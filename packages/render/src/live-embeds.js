@@ -49,24 +49,21 @@ export function mountLiveEmbeds({ host, svg, embeds, origin, document: doc = hos
   const entries = wanted.map(({ path, src, title, area }) => {
     const box = doc.createElement("div");
     box.setAttribute("data-opf-live-embed", path);
-    box.style.cssText = "position:absolute;pointer-events:auto;overflow:hidden;visibility:hidden";
+    box.style.cssText = "position:absolute;pointer-events:auto;overflow:hidden;opacity:0";
     const frame = doc.createElement("iframe");
     frame.setAttribute("sandbox", LIVE_EMBED_SANDBOX);
     frame.setAttribute("referrerpolicy", "no-referrer");
-    // A lazy frame can wait for visibility, which waits for its load event.
+    // Eager loading also starts frames outside the viewport.
     frame.setAttribute("loading", "eager");
     frame.setAttribute("title", title);
     // Tab skips the frame (and everything in it) until the viewer has clicked it: a press inside a frame blurs this window with the frame as its active element.
     frame.setAttribute("tabindex", "-1");
     frame.style.cssText = "display:block;width:100%;height:100%;border:0;background:#fff";
-    // The static form stays visible under the frame until the page has loaded; a page that never loads leaves the static form.
-    frame.addEventListener("load", () => { box.style.visibility = "visible"; });
     box.append(frame);
     // Nothing a press on the frame's box does reaches the presenter's own zones.
     for (const type of ["click", "pointerdown", "pointerup", "touchstart", "touchend"]) box.addEventListener(type, (event) => event.stopPropagation());
     layer.append(box);
-    frame.setAttribute("src", src);
-    return { box, frame, area };
+    return { box, frame, area, src };
   });
   const place = () => {
     const base = layer.getBoundingClientRect();
@@ -78,6 +75,16 @@ export function mountLiveEmbeds({ host, svg, embeds, origin, document: doc = hos
   const onBlur = () => { for (const { frame } of entries) if (doc.activeElement === frame) frame.setAttribute("tabindex", "0"); };
   host.append(layer);
   place();
+  for (const { box, frame, src } of entries) {
+    // Start loading after placement; opacity keeps the static form visible without hiding the frame.
+    frame.setAttribute("src", src);
+    const reveal = () => { box.style.opacity = "1"; };
+    frame.addEventListener("load", reveal, { once: true });
+    try {
+      const loaded = frame.contentDocument;
+      if (loaded?.readyState === "complete" && loaded.URL !== "about:blank") reveal();
+    } catch { /* Cross-origin pages reveal on load. */ }
+  }
   const observer = typeof win.ResizeObserver === "function" ? new win.ResizeObserver(place) : undefined;
   observer?.observe(host);
   win.addEventListener("resize", place);

@@ -84,7 +84,7 @@ try {
   const attributes = await frame.evaluate((node) => ({ sandbox: node.getAttribute('sandbox'), referrerpolicy: node.getAttribute('referrerpolicy'), loading: node.getAttribute('loading'), title: node.getAttribute('title'), allow: node.getAttribute('allow'), tabindex: node.getAttribute('tabindex'), src: node.getAttribute('src') }));
   assert.deepEqual(attributes, { sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'eager', title: 'Revenue dashboard', allow: null, tabindex: '-1', src: 'https://frame.example.test/dashboard' });
   mark('a page the host allows is a sandboxed frame with no referrer, eager, titled, with no allow features');
-  await page.waitForFunction(() => document.querySelector('.opf-presenter [data-opf-live-embed]')?.style.visibility === 'visible');
+  await page.waitForFunction(() => document.querySelector('.opf-presenter [data-opf-live-embed]')?.style.opacity === '1');
   assert.deepEqual(requested, ['https://frame.example.test/dashboard']);
   const placed = await page.evaluate(() => {
     const area = document.querySelector('.opf-presenter [data-opf-link-area]').getBoundingClientRect(), box = document.querySelector('.opf-presenter [data-opf-live-embed]').getBoundingClientRect();
@@ -106,7 +106,7 @@ try {
   mark('the slide keys move on and back while the frame has no focus; an unlisted page is not framed');
 
   // ---- a click on the frame never changes the slide; Tab enters it only after a click -------------------------------------------------------------
-  await page.waitForFunction(() => document.querySelector('.opf-presenter [data-opf-live-embed]')?.style.visibility === 'visible');
+  await page.waitForFunction(() => document.querySelector('.opf-presenter [data-opf-live-embed]')?.style.opacity === '1');
   const box = await frame.boundingBox();
   assert.ok(box.x < 333 || box.x + box.width / 2 > 333);
   await page.mouse.click(box.x + 20, box.y + 20);
