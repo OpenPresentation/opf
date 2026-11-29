@@ -12,6 +12,18 @@ const checks = [];
 const mark = (name) => checks.push(name);
 const app = await startPresenterPage();
 const { page, context, errors } = app;
+// fullscreenElement can clear before an exit finishes; wait for its promise before reopening.
+await page.evaluate(() => {
+  const exit = Document.prototype.exitFullscreen;
+  window.fullscreenExitsPending = 0;
+  Document.prototype.exitFullscreen = function () {
+    window.fullscreenExitsPending++;
+    const answer = Promise.resolve(exit.call(this));
+    const done = () => { window.fullscreenExitsPending--; };
+    answer.then(done, done);
+    return answer;
+  };
+});
 const framed = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Framed page</title><body style="margin:0;background:#fffbe6;font:20px sans-serif"><p>A live page</p><input id="field" aria-label="Field"><script>window.keys=[];addEventListener('keydown',event=>window.keys.push(event.key));</script></body></html>`;
 const requested = [];
 await page.route(/^https:\/\/(frame|blocked)\.example\.test\//, (route) => {
@@ -37,7 +49,17 @@ try {
   }, [deck, embeds]);
   const shown = () => page.evaluate(() => window.presenter.getSlide());
   const open = async (index) => {
-    await page.waitForFunction(() => !document.fullscreenElement);
+    await page.waitForFunction(() => !document.fullscreenElement && window.fullscreenExitsPending === 0);
+    await page.evaluate((i) => window.presenter.start(i), index);
+    try {
+      await page.waitForFunction((i) => window.presenter.isRunning() && window.presenter.getSlide() === i && document.querySelector('.opf-presenter-slide svg'), index, { timeout: 5000 });
+      return;
+    } catch (error) {
+      if (error.name !== 'TimeoutError') throw error;
+    }
+    // A late fullscreenchange from the previous presenter can stop this start; retry once after fullscreen clears.
+    await page.evaluate(() => window.presenter.stop());
+    await page.waitForFunction(() => !document.fullscreenElement && window.fullscreenExitsPending === 0);
     await page.evaluate((i) => window.presenter.start(i), index);
     await page.waitForFunction((i) => window.presenter.getSlide() === i && document.querySelector('.opf-presenter-slide svg'), index);
   };
