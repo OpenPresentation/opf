@@ -53,7 +53,8 @@ export function mountLiveEmbeds({ host, svg, embeds, origin, document: doc = hos
     const frame = doc.createElement("iframe");
     frame.setAttribute("sandbox", LIVE_EMBED_SANDBOX);
     frame.setAttribute("referrerpolicy", "no-referrer");
-    frame.setAttribute("loading", "lazy");
+    // A lazy frame can wait for visibility, which waits for its load event.
+    frame.setAttribute("loading", "eager");
     frame.setAttribute("title", title);
     // Tab skips the frame (and everything in it) until the viewer has clicked it: a press inside a frame blurs this window with the frame as its active element.
     frame.setAttribute("tabindex", "-1");

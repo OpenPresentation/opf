@@ -60,8 +60,8 @@ try {
   await page.waitForSelector('.opf-presenter [data-opf-live-embed] iframe');
   const frame = page.locator('.opf-presenter [data-opf-live-embed] iframe');
   const attributes = await frame.evaluate((node) => ({ sandbox: node.getAttribute('sandbox'), referrerpolicy: node.getAttribute('referrerpolicy'), loading: node.getAttribute('loading'), title: node.getAttribute('title'), allow: node.getAttribute('allow'), tabindex: node.getAttribute('tabindex'), src: node.getAttribute('src') }));
-  assert.deepEqual(attributes, { sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'lazy', title: 'Revenue dashboard', allow: null, tabindex: '-1', src: 'https://frame.example.test/dashboard' });
-  mark('a page the host allows is a sandboxed frame with no referrer, lazy, titled, with no allow features');
+  assert.deepEqual(attributes, { sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'eager', title: 'Revenue dashboard', allow: null, tabindex: '-1', src: 'https://frame.example.test/dashboard' });
+  mark('a page the host allows is a sandboxed frame with no referrer, eager, titled, with no allow features');
   await page.waitForFunction(() => document.querySelector('.opf-presenter [data-opf-live-embed]')?.style.visibility === 'visible');
   assert.deepEqual(requested, ['https://frame.example.test/dashboard']);
   const placed = await page.evaluate(() => {

@@ -54,6 +54,25 @@ try {
   assert.deepEqual(pure, {sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', own: true, differentPort: false, other: false, none: false, opaque: false});
   mark('the sandbox and the same-origin test');
 
+  // ---- a hidden frame loads before it is revealed, even outside the viewport ----------------------------------------------------------------
+  let delayed;
+  await context.route('https://frame.example.test/delayed', route => { delayed = route; });
+  const requested = page.waitForRequest('https://frame.example.test/delayed');
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.id = 'delayed';
+    host.style.cssText = 'position:absolute;top:20000px;width:960px;height:540px';
+    host.innerHTML = '<svg width="960" height="540"><g data-opf-embed="/slides/0/embed" data-opf-embed-src="https://frame.example.test/delayed"><rect data-opf-link-area="" width="960" height="540"/></g></svg>';
+    document.body.append(host);
+    window.delayedEmbed = window.opf.mountLiveEmbeds({host, svg: host.querySelector('svg'), embeds: () => true});
+  });
+  await requested;
+  assert.equal(await page.locator('#delayed [data-opf-live-embed]').evaluate(node => getComputedStyle(node).visibility), 'hidden', 'the static form stays visible while the page is loading');
+  await delayed.fulfill({status: 200, contentType: 'text/html', body: framed});
+  await page.waitForFunction(() => document.querySelector('#delayed [data-opf-live-embed]').style.visibility === 'visible');
+  await page.evaluate(() => { window.delayedEmbed.destroy(); document.getElementById('delayed').remove(); });
+  mark('a hidden frame loads outside the viewport and is revealed only after its page loads');
+
   // ---- nothing is live by default -----------------------------------------------------------------------------------------------------------
   await page.evaluate(async () => { window.session = await window.opf.present(window.__deck, {container: document.getElementById('stage'), fullscreen: false, channel: false}); });
   await page.waitForFunction(() => document.querySelector('[data-opf-player]')?.shadowRoot?.querySelector('svg [data-opf-embed]'));
@@ -70,7 +89,7 @@ try {
     const frame = document.querySelector('[data-opf-player]').shadowRoot.querySelector('[data-opf-live-embed] iframe');
     return {sandbox: frame.getAttribute('sandbox'), referrerpolicy: frame.getAttribute('referrerpolicy'), loading: frame.getAttribute('loading'), title: frame.getAttribute('title'), allow: frame.getAttribute('allow'), src: frame.getAttribute('src')};
   });
-  assert.deepEqual(attributes, {sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'lazy', title: 'Revenue dashboard', allow: null, src: 'https://frame.example.test/dashboard'});
+  assert.deepEqual(attributes, {sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'eager', title: 'Revenue dashboard', allow: null, src: 'https://frame.example.test/dashboard'});
   mark('the player frames a page the host allows, sandboxed, with no referrer and no allow features');
   const slide = () => page.evaluate(() => window.session.slide);
 
