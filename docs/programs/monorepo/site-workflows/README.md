@@ -36,6 +36,10 @@ pull request stays open:
 
 The deploy path is the site's own and unchanged; nothing here deploys, logs in to a host or touches DNS.
 
+### Concurrent changes to the default branch
+
+The pre-merge comparison checks the default branch at the time of the request. GitHub's squash merge pins the pull request head. If the default branch advances between comparison and merge, the squash may have a different tree from the accepted Preview, and the production gate holds that deployment. For an atomic up-to-date check, use a GitHub plan that supports protection for these private repositories. On each default branch, require pull requests and the site's required status checks, enable **Require branches to be up to date before merging**, and apply the rules to administrators and the release App without a bypass. Keep the site's exact-head Native Preview check and production tree comparison. After a contested merge is rejected, update the bump branch and run CI and Native Preview on its new head. [GitHub branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
 ## Install notes (owner steps O4 and O8 first)
 
 1. **The App** (`docs/programs/monorepo/owner-steps.md`, O4 and O8): installed on the three site repositories with Contents and Pull
@@ -61,7 +65,10 @@ The deploy path is the site's own and unchanged; nothing here deploys, logs in t
    (`bump-sites.yml` passes its own, with the tag fetched), else `$OPF_CHECKOUT`, else a shallow clone of the tag. By hand, on the default branch
    of a site: `pnpm opf:bump 0.26.2` (it needs network access to the registry and GitHub). `ALLOWED_FILES` in each merge workflow lists the files
    a bump may change, which is exactly what that site's script writes; extend it in the same pull request when the script learns a new output. A release that changes behavior a site's tests assert, or an advisory published
-   after the lockfile was resolved, still turns the site's CI red and the pull request stays open for a person.
+   after the lockfile was resolved, still turns the site's CI red and the pull request stays open for a person. If an authored deck prevents
+   the public site's homepage or tutorial preview generation after it verifies the release files, the bump driver publishes those files on
+   a `needs-review` PR. Use the failing generators named in the PR and the workflow log to repair the inputs, then rerun `pnpm opf:bump`
+   on the PR branch and run CI and Native Preview before merging.
 4. **Rollback.** Delete the workflow files from the sites (and disable `bump-sites.yml`); the labels and pull requests are harmless.
 5. **Dry run before the first release:** Actions, **Bump sites**, **Run workflow** in OpenPresentation/opf with an already published
    version (dry-run is true by default: the edits and the lockfile diff are shown in the job summary and nothing is pushed), then once
