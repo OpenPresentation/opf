@@ -28,6 +28,7 @@
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 import {children, SERIES_SEQUENCES} from './chart-order.js';
 import {REFERENCE_URI} from './chart-references.js';
+import {XMLParser} from 'fast-xml-parser';
 
 export const POINT_SERIES_URI = 'urn:openpresentation:chart-point-series:v1';
 // The chart groups where PowerPoint lists the points of a lone series with a formatted point and OPF writes such points: column and
@@ -241,17 +242,31 @@ export function writePointSeriesWorkbook(workbook, plan) {
  * Import: the split series of every one-series chart back into the authored series (see the module comment). Returns the chart part
  * unchanged when it has none, or when the split no longer has its exported shape (then `report` names it).
  */
-export function joinPointSeries(xml, report) {
+export function joinPointSeries(xml, report, workbookReader) {
   if (!xml.includes(POINT_SERIES_URI)) return xml;
   try {
-    return join(xml);
+    return join(xml, workbookReader);
   } catch (error) {
-    report?.({code: 'chart-point-series-uncertain', option: 'highlight', message: `A chart's series that its export split for the legend (one series per point color, so the legend names the series) no longer have the exported shape (${error.message}); the series import as the file holds them: separate series, and gaps where the points of a removed series were.`});
+    if (error?.code === 'pptx-limit-exceeded') throw error;
+    report?.({code: 'chart-point-series-uncertain', option: 'highlight', message: `A chart's series that its export split for the legend could not be joined (${error.message}). The chart imports its separate series from the chart cache, with gaps for missing points.`});
     return xml;
   }
 }
 
-function join(xml) {
+const categoryParser = new XMLParser({ignoreAttributes: false, parseTagValue: false, trimValues: false});
+const categories = series => JSON.stringify(categoryParser.parse(item(series, 'c:cat')?.text.trim() ?? ''));
+function numericPoints(points) {
+  const values = new Map();
+  for (const {row, text} of points) {
+    const raw = /<c:v>\s*([^<]+?)\s*<\/c:v>/.exec(text)?.[1];
+    if (raw === undefined || !raw.trim() || !Number.isFinite(Number(raw)) || values.has(row)) throw Error('a marker series cache point is not a unique number');
+    values.set(row, Number(raw));
+  }
+  return values;
+}
+const matchesPoints = (base, extra) => [...extra].every(([row, value]) => base.has(row) && base.get(row) === value);
+
+function join(xml, workbookReader) {
   const plot = /<c:plotArea>[\s\S]*<\/c:plotArea>/.exec(xml);
   if (!plot) throw Error('no plot area');
   const all = plotSeries(plot[0]);
@@ -279,11 +294,31 @@ function join(xml) {
   const O = valOf(item(series, 'c:order')?.text ?? '');
   const pointsOf = ser => [...(item(ser, 'c:val')?.text ?? '').matchAll(POINT)].map(match => ({row: Number(match[1]), text: match[0]}));
   const dPts = [], labels = [], values = [];
-  const taken = new Set(pointsOf(series).map(point => point.row));
+  const basePoints = pointsOf(series);
+  const taken = new Set(basePoints.map(point => point.row));
+  const baseValues = kind === 'line' ? numericPoints(basePoints) : undefined;
+  const baseCategories = kind === 'line' ? categories(series) : undefined;
+  const readWorkbook = kind === 'line' ? workbookReader?.() : undefined;
+  const workbookPoints = ser => {
+    const range = reference(formulaOf(item(ser, 'c:val')?.text));
+    if (!range) throw Error('a marker series workbook range cannot be read');
+    return readWorkbook(range);
+  };
+  const baseWorkbook = readWorkbook ? workbookPoints(series) : undefined;
   for (const entry of extras) {
     const extra = parse(entry.text);
     if (!extra) throw Error('a split series cannot be read');
-    for (const point of pointsOf(extra)) {
+    const extraPoints = pointsOf(extra);
+    if (kind === 'line') {
+      if (categories(extra) !== baseCategories) throw Error('a marker series uses different categories');
+      if (!matchesPoints(baseValues, numericPoints(extraPoints))) throw Error('a marker series has different cached values');
+      if (baseWorkbook) {
+        const markerWorkbook = workbookPoints(extra);
+        if (markerWorkbook.size !== extraPoints.length || extraPoints.some(point => !markerWorkbook.has(point.row)) ||
+            !matchesPoints(baseWorkbook, markerWorkbook)) throw Error('a marker series has different workbook values');
+      }
+    }
+    for (const point of extraPoints) {
       if (kind === 'bar') {
         if (taken.has(point.row)) throw Error('a point has two values');
         taken.add(point.row);
