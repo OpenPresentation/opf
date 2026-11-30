@@ -232,6 +232,7 @@ test("a variant that did not export is left out and named; a tier entry the buil
     build.decks = build.decks.filter((deck) => deck.id !== "footers");
     writeFileSync(path.join(dir, "build.json"), JSON.stringify(build));
     assert.throws(() => qualificationSelection(dir, { tier: "smoke" }), /deck footers is not in/);
+    assert.deepEqual(qualificationSelection(dir, { tier: "smoke", ids: ["q-smartart"] }).cases.map((entry) => entry.id), ["q-smartart"]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

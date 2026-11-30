@@ -322,6 +322,12 @@ test('summary: compact, valid, and read back as the same baseline', async () => 
   // Against itself, only the slides that were new stay new.
   const again = classifyResults({ results, known, baseline: back });
   assert.equal(again.counts.slides.new, 2);
+  assert.equal(again.files[0].findings.find((entry) => entry.kind === 'warning').class, 'new');
+  const [reviewed] = summary.files;
+  reviewed.reviewedWarnings = [summary.warnings[0].text];
+  const other = result('other', 'default', [0.002], { lines: [{ text: summary.warnings[0].text }] });
+  const rerun = classifyResults({ results: [results[0], other], known, baseline: baselineOf(summary) });
+  assert.deepEqual(rerun.files.map((entry) => entry.findings.find((finding) => finding.kind === 'warning').class), ['known-present', 'new']);
   const broken = { ...summary, files: [{ ...summary.files[0], classes: 'gk' }] };
   assert.equal(validateSummary(broken).ok, false);
 });
