@@ -6,6 +6,7 @@
 import { docs } from "@openpresentation/opf/docs";
 import { examples } from "@openpresentation/opf/examples";
 import { installedIconSets } from "@openpresentation/gallery/icon-sets";
+import { isLocalImage } from "./example-image-path.js";
 import type { DocPage, ExamplePage, OpfMcpSources } from "./server.js";
 
 declare const OPF_MCP_SKILLS: Record<string, Record<string, string>>;
@@ -24,13 +25,8 @@ function exampleFilesOf(file: string, deck: unknown): Record<string, string> | u
 	const found: Record<string, string> = {};
 	const visit = (value: unknown): void => {
 		if (typeof value === "string") {
-			if (!value.startsWith("./") || Object.hasOwn(found, value)) return;
-			const parts = [...folder];
-			for (const part of value.slice(2).split("/")) {
-				if (part === "..") parts.pop();
-				else if (part !== "." && part !== "") parts.push(part);
-			}
-			const key = parts.join("/");
+			if (!isLocalImage(value) || Object.hasOwn(found, value)) return;
+			const key = [...folder, value.slice(2)].join("/");
 			if (Object.hasOwn(EXAMPLE_FILES, key)) found[value] = EXAMPLE_FILES[key] as string;
 		} else if (Array.isArray(value)) value.forEach(visit);
 		else if (value && typeof value === "object") Object.values(value).forEach(visit);
