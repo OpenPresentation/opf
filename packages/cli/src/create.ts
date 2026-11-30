@@ -1,14 +1,14 @@
 // `opf create [output]`: a new deck, a one-slide starter or one of core's bundled examples (`--example <slug>`, RR-75; `opf
 // catalog examples` lists them). It replaced `create --from`, which `opf convert` covers.
-import { copyFile, lstat, mkdir, readFile } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { localAssetSources } from "@openpresentation/opf";
 import { type CommandSpec, nearest, parseArgs, printHelp } from "./args.js";
 import { deckFormatFlag } from "./deck.js";
-import { CliError, usage } from "./errors.js";
-import { type Host, type OutputFact, destinationOf, failOnOf, outputFact, writeDeck } from "./runtime.js";
+import { usage } from "./errors.js";
+import { type CompanionFile, type Host, destinationOf, failOnOf, writeDeck } from "./runtime.js";
 
 export const spec: CommandSpec = {
 	name: "create",
@@ -57,10 +57,7 @@ export async function run(args: string[], _host: Host): Promise<void> {
 		document = { $schema: "https://openpresentation.org/schema/opf/v1", id: randomUUID(), name: title, language: options.language === undefined ? "en-US" : String(options.language), slides: [{ id: "slide-1", title }] };
 	}
 	const files = exampleFolder !== undefined && destination.file !== "-" ? await exampleFiles(document, exampleFolder, path.dirname(path.resolve(destination.file))) : [];
-	if (!destination.overwrite) {
-		for (const file of files) if (await lstat(file.to).then(() => true, () => false)) throw new CliError(`Output already exists: ${file.to}. Use --force to replace it.`, "output-exists", 1, { file: file.to });
-	}
-	await writeDeck("create", document, destination, { afterWrite: () => copyFiles(files),  to, schemaComment: options["schema-comment"] === true, failOn, ...(options.example !== undefined ? { extra: { example: String(options.example) } } : {}) });
+	await writeDeck("create", document, destination, { companions: files, to, schemaComment: options["schema-comment"] === true, failOn, ...(options.example !== undefined ? { extra: { example: String(options.example) } } : {}) });
 }
 
 /** A copy of a bundled example is a new deck: it gets its own id (core never mints one; `opf create` does), placed after `$schema`. */
@@ -69,32 +66,18 @@ function withNewId(deck: unknown): unknown {
 	return { ...($schema === undefined ? {} : { $schema }), id: randomUUID(), ...rest };
 }
 
-interface ExampleFile {
-	from: string;
-	to: string;
-}
-
 /** The files an example deck names (./assets/logo.svg) that the package ships, with where they go next to the new deck. */
-async function exampleFiles(document: unknown, folder: string, directory: string): Promise<ExampleFile[]> {
+async function exampleFiles(document: unknown, folder: string, directory: string): Promise<CompanionFile[]> {
 	const root = path.join(path.dirname(createRequire(import.meta.url).resolve("@openpresentation/opf/package.json")), "dist", "example-files", folder);
-	const files: ExampleFile[] = [];
+	const files: CompanionFile[] = [];
 	for (const source of new Set(localAssetSources(document))) {
 		if (!source.startsWith("./")) continue;
 		const from = path.resolve(root, source);
 		const to = path.resolve(directory, source);
 		if (path.relative(root, from).startsWith("..") || path.relative(directory, to).startsWith("..")) continue;
-		if (await lstat(from).then((stat) => stat.isFile(), () => false)) files.push({ from, to });
+		if (!(await lstat(from).then((stat) => stat.isFile(), () => false))) continue;
+		const ext = path.extname(to).slice(1).toLowerCase();
+		files.push({ file: to, bytes: await readFile(from), mediaType: ext === "svg" ? "image/svg+xml" : `image/${ext === "jpg" ? "jpeg" : ext}` });
 	}
 	return files;
-}
-
-async function copyFiles(files: ExampleFile[]): Promise<OutputFact[]> {
-	const facts: OutputFact[] = [];
-	for (const file of files) {
-		await mkdir(path.dirname(file.to), { recursive: true });
-		await copyFile(file.from, file.to);
-		const ext = path.extname(file.to).slice(1).toLowerCase();
-		facts.push(outputFact(file.to, await readFile(file.to), ext === "svg" ? "image/svg+xml" : `image/${ext === "jpg" ? "jpeg" : ext}`));
-	}
-	return facts;
 }
