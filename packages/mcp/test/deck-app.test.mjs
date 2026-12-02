@@ -95,11 +95,12 @@ describe("the deck view", () => {
 		const client = await connected({});
 		const result = await client.callTool({ name: "show_deck", arguments: { document: deck, view: "both", slide: 2 } });
 		assert.equal(result.isError, undefined);
-		assert.match(result.content[0].text, /^Opened "Quarterly update" in the OPF viewer \(2 slides\)/);
+		assert.match(result.content[0].text, /^Prepared "Quarterly update" \(2 slides\)/);
 		assert.match(result.content[0].text, /Slides: 1\. Revenue grew 18%; 2\. Next steps\./);
 		assert.match(result.content[0].text, /Checks: 0 errors, \d+ warnings/);
+		assert.deepEqual(JSON.parse(result.content[1].text), deck);
 		const { viewer, ...rest } = result.structuredContent;
-		assert.deepEqual({ ...rest, findings: undefined, counts: undefined }, { opened: true, checked: true, view: "both", slide: 2, iconSets: ["lucide", "tabler"], format: "json", name: "Quarterly update", slides: 2, outline: [{ slide: 1, title: "Revenue grew 18%" }, { slide: 2, title: "Next steps" }], valid: true, findings: undefined, counts: undefined });
+		assert.deepEqual({ ...rest, findings: undefined, counts: undefined }, { opened: true, display: "unconfirmed", checked: true, view: "both", slide: 2, iconSets: ["lucide", "tabler"], format: "json", name: "Quarterly update", slides: 2, outline: [{ slide: 1, title: "Revenue grew 18%" }, { slide: 2, title: "Next steps" }], valid: true, findings: undefined, counts: undefined });
 		assert.match(viewer.session, /^deck-[0-9a-f]{32}$/, "derived from the deck name");
 		assert.match(result.content[0].text, new RegExp(`Viewer session: ${viewer.session}\. `));
 		const yaml = await client.callTool({ name: "show_deck", arguments: { document: "name: Y\nslides:\n  - title: One\n", format: "yaml" } });
@@ -178,15 +179,18 @@ describe("the deck view", () => {
 		await client.close();
 	});
 
-	test("the results say where the viewer is and that it can take a few seconds", async () => {
-		// The model told a ChatGPT user on an iPhone the viewer "isn't appearing ... a compatibility limitation" while it was still loading.
-		const arriving = /opens in the conversation above this message; on a phone or a slow connection it can take several seconds to appear\. If the user does not see it yet, ask them to wait a moment or scroll up; never say it cannot be shown\./;
+	test("unconfirmed views offer the original source and local file-open route in both server modes", async () => {
+		const source = '\uFEFF{ "name": "Local deck", "slides": [{ "title": "One" }] }\r\n';
 		for (const processDecks of [true, false]) {
 			const client = await connected({ processDecks });
-			const shown = await client.callTool({ name: "show_deck", arguments: { document: { name: "Arriving", slides: [{ title: "One" }] } } });
-			assert.match(shown.content[0].text, arriving, `show_deck (processDecks ${processDecks})`);
-			assert.match((await client.callTool({ name: "open_editor", arguments: {} })).content[0].text, arriving);
-			if (processDecks) assert.match((await client.callTool({ name: "show_deck", arguments: { document: "{ not json", format: "json" } })).content[0].text, arriving, "an unreadable deck still opens, and the result says where");
+			for (const [document, format] of [[source, "json"], ["name: Y\nslides:\n  - title: One\n", "yaml"], ["# Deck\n\n## One\n", "markdown"], ["{ invalid", "json"]]) {
+				const shown = await client.callTool({ name: "show_deck", arguments: { document, format } });
+				assert.equal(shown.structuredContent.display, "unconfirmed");
+				assert.equal(shown.content[1].text, document);
+				assert.match(shown.content[0].text, /https:\/\/www\.openpresentation\.org\/playground and say “Choose Open and select the saved file/);
+			}
+			const entry = await client.callTool({ name: "open_editor", arguments: {} });
+			assert.deepEqual(JSON.parse(entry.content[1].text), entry.structuredContent.document);
 			// The model said the server "doesn't directly export PPTX or PDF": the description and the instructions say where it does.
 			const exports = /Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI (does \(opf convert deck\.opf\.json deck\.pptx\)|makes them on the user's machine)\./;
 			assert.match((await client.listTools()).tools.find((tool) => tool.name === "show_deck").description, exports);
@@ -218,7 +222,7 @@ describe("the deck view", () => {
 		assert.equal(empty.structuredContent.name, "Untitled deck");
 		assert.equal(empty.structuredContent.example, null);
 		assert.ok(empty.structuredContent.examples.length > 5 && empty.structuredContent.examples.every((item) => typeof item.slug === "string"));
-		assert.match(empty.content[0].text, /^Opened the OPF viewer's editor with a starter deck "Untitled deck" \(2 slides\)\./);
+		assert.match(empty.content[0].text, /^Prepared a starter deck "Untitled deck" \(2 slides\)\./);
 		const checked = await client.callTool({ name: "validate_deck", arguments: { document: empty.structuredContent.document, failOn: "warning" } });
 		assert.equal(checked.structuredContent.ok, true, `the starter deck is clean: ${JSON.stringify(checked.structuredContent.findings)}`);
 		const titled = await client.callTool({ name: "open_editor", arguments: { title: "Board update" } });
@@ -283,12 +287,12 @@ describe("the deck view", () => {
 		assert.doesNotMatch(client.getInstructions(), /validate_deck|convert/);
 		const result = await client.callTool({ name: "show_deck", arguments: { document: deck } });
 		const { viewer: key, ...opened } = result.structuredContent;
-		assert.deepEqual(opened, { opened: true, checked: false, view: "preview", iconSets: ["lucide", "tabler"], format: "json" });
+		assert.deepEqual(opened, { opened: true, display: "unconfirmed", checked: false, view: "preview", iconSets: ["lucide", "tabler"], format: "json" });
 		assert.ok(key.session && key.createdAt > 0 && Number.isInteger(key.tie));
 		assert.match(result.content[0].text, /does not check decks itself/);
 		// Not even a broken deck is read.
 		const broken = await client.callTool({ name: "show_deck", arguments: { document: "{ not json" } });
-		assert.deepEqual({ ...broken.structuredContent, viewer: undefined }, { opened: true, checked: false, view: "preview", iconSets: ["lucide", "tabler"], viewer: undefined });
+		assert.deepEqual({ ...broken.structuredContent, viewer: undefined }, { opened: true, display: "unconfirmed", checked: false, view: "preview", iconSets: ["lucide", "tabler"], viewer: undefined });
 		const path = (await client.callTool({ name: "start_here", arguments: { goal: "a board update" } })).structuredContent;
 		assert.equal(path.validate.tool, "show_deck");
 		assert.ok(path.steps.every((step) => step.tool !== "validate_deck" && step.tool !== "convert"));

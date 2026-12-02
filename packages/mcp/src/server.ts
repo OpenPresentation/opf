@@ -859,9 +859,14 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		const viewerSchema = z.object({ session: z.string(), createdAt: z.number(), tie: z.number() });
 		// RR-111: the icon sets the viewer can read through read_icons (empty: the tool is not offered), so it asks only for those.
 		const iconSetsSchema = z.array(z.string()).optional().describe("The icon sets the viewer reads icons from (read_icons).");
-		// What the model tells the person while the viewer is still on its way: a host can take several seconds to draw a 9 MB view on a phone.
-		const ARRIVING = "The viewer opens in the conversation above this message; on a phone or a slow connection it can take several seconds to appear. If the user does not see it yet, ask them to wait a moment or scroll up; never say it cannot be shown.";
+		// A server result requests the view. Only the mounted editor can report the open deck.
+		const display = "The editor may take a few seconds to appear. Report it as open only after this viewer sends deck context or its read_deck tool confirms the deck.";
 		const sessionLine = (key: { session: string }) => `Viewer session: ${key.session}. A later show_deck or open_editor call for the same deck (or with this session) replaces this viewer.`;
+		const deliver = (summary: string, source: string, format: DeckFormat | undefined, viewer: { session: string }) => {
+			const file = format ? `an .opf.${format === "markdown" ? "md" : format} file` : "a file in its original format";
+			const fallback = `If display is unconfirmed, offer the following exact source as ${file} using a private chat attachment, or as copyable text. Beside it link to https://www.openpresentation.org/playground and say “Choose Open and select the saved file.”`;
+			return [{ type: "text" as const, text: [summary, display, fallback, sessionLine(viewer)].join("\n") }, { type: "text" as const, text: source }];
+		};
 		const outlineSchema = z.array(z.object({ slide: z.number(), title: z.string().nullable() }));
 		/** The deck's name and slide titles, read without checking it. */
 		const outlineOf = (input: { raw: string; format: DeckFormat }) => {
@@ -877,7 +882,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		};
 		const summaryOf = (result: { name: string | null; slides: number | null; outline: { slide: number; title: string | null }[]; counts: { error: number; warning: number; info: number }; findings: Finding[] }) =>
 			[
-				`Opened ${result.name ? `"${result.name}"` : "the deck"} in the OPF viewer${result.slides === null ? "" : ` (${result.slides} slide${result.slides === 1 ? "" : "s"})`}. In a client that supports MCP Apps the user sees it there and can edit it; their edits come back to you as context. ${ARRIVING}`,
+				`Prepared ${result.name ? `"${result.name}"` : "the deck"}${result.slides === null ? "" : ` (${result.slides} slide${result.slides === 1 ? "" : "s"})`}.`,
 				...(result.outline.length ? [`Slides: ${result.outline.map((item) => `${item.slide}. ${item.title ?? "(untitled)"}`).join("; ")}.`] : []),
 				`Checks: ${result.counts.error} errors, ${result.counts.warning} warnings, ${result.counts.info} notes.`,
 				...result.findings.filter((finding) => finding.severity !== "info").slice(0, 10).map((finding) => `- ${finding.severity} ${finding.ruleId} at ${finding.path || "/"}: ${finding.message}`),
@@ -898,7 +903,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					session: sessionSchema,
 				},
 				outputSchema: {
-					opened: z.boolean(),
+					opened: z.boolean().describe("The server accepted the viewer request. Display confirmation comes from the editor."),
+					display: z.literal("unconfirmed"),
 					checked: z.boolean(),
 					view,
 					slide: z.number().optional(),
@@ -918,22 +924,23 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			},
 			async ({ document, format, view: first, slide, session }) => {
 				const viewer = await viewerKey(session, fieldOf(document, "id"), fieldOf(document, "name"));
-				const opened = { opened: true, view: first ?? "preview", ...(slide ? { slide } : {}), viewer, iconSets: setNames };
+				const source = () => typeof document === "string" ? document : `${JSON.stringify(document, null, 2)}\n`;
+				const opened = { opened: true, display: "unconfirmed" as const, view: first ?? "preview", ...(slide ? { slide } : {}), viewer, iconSets: setNames };
 				if (!processDecks) {
 					// No deck work here: the view reads and checks the deck. Only the shape of the arguments is looked at.
 					const result = { ...opened, checked: false, ...(format ? { format } : typeof document === "string" ? {} : { format: "json" as const }) };
-					return { content: [{ type: "text" as const, text: `Opened the deck in the OPF viewer. In a client that supports MCP Apps the user sees it there and can edit it; the viewer checks it on the user's machine and sends you its findings, and the user's edits, as context. This server does not check decks itself. ${ARRIVING}\n${sessionLine(viewer)}` }], structuredContent: result };
+					return { content: deliver("Viewer requested. This server does not check decks itself.", source(), result.format, viewer), structuredContent: result };
 				}
 				try {
 					const input = inputOf(document, format);
 					const report = await check(input.raw, input.format, { catalogs: checkCatalogs });
 					const deck = outlineOf(input);
 					const result = { ...opened, checked: true, format: input.format, ...deck, valid: report.valid, counts: report.counts, findings: report.findings.slice(0, 20) };
-					return { content: [{ type: "text" as const, text: `${summaryOf({ ...deck, counts: report.counts, findings: report.findings })}\n${sessionLine(viewer)}` }], structuredContent: result };
+					return { content: deliver(summaryOf({ ...deck, counts: report.counts, findings: report.findings }), input.raw, input.format, viewer), structuredContent: result };
 				} catch (error) {
 					// A deck the server cannot read still opens: the view shows the text and its syntax error in Source.
 					const message = error instanceof Error ? error.message : String(error);
-					return { content: [{ type: "text" as const, text: `Opened the deck in the OPF viewer, but it could not be read: ${message} ${ARRIVING}\n${sessionLine(viewer)}` }], structuredContent: { ...opened, checked: false, ...(format ? { format } : {}) } };
+					return { content: deliver(`The deck could not be read: ${message}`, source(), format, viewer), structuredContent: { ...opened, checked: false, ...(format ? { format } : {}) } };
 				}
 			},
 		);
@@ -961,7 +968,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					session: sessionSchema,
 				},
 				outputSchema: {
-					opened: z.boolean(),
+					opened: z.boolean().describe("The server accepted the viewer request. Display confirmation comes from the editor."),
+					display: z.literal("unconfirmed"),
 					editor: z.literal(true),
 					nameFromOpeningTitle: z.boolean().optional(),
 					example: z.string().nullable(),
@@ -986,16 +994,11 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				const viewer = await viewerKey(session, deck.id, deck.name);
 				const slides = Array.isArray(deck.slides) ? deck.slides.length : 0;
 				const deckName = typeof deck.name === "string" ? deck.name : null;
-				const result = { opened: true, editor: true as const, ...(!found && !named ? { nameFromOpeningTitle: true } : {}), example: found ? found.slug : null, name: deckName, slides, document: deck, examples: exampleList(), viewer, iconSets: setNames };
+				const result = { opened: true, display: "unconfirmed" as const, editor: true as const, ...(!found && !named ? { nameFromOpeningTitle: true } : {}), example: found ? found.slug : null, name: deckName, slides, document: deck, examples: exampleList(), viewer, iconSets: setNames };
 				const what = found ? `the example deck ${found.slug}${named ? `, named "${named}"` : deckName ? ` ("${deckName}")` : ""}` : `a starter deck "${name}"`;
-				const missed = example !== undefined && !found ? ` There is no bundled example ${example}.${didYouMean(example, sources.examples.map((item) => item.slug))} It opened the starter deck instead (list_examples lists the slugs).` : "";
-				const text = [
-					`Opened the OPF viewer's editor with ${what} (${slides} slide${slides === 1 ? "" : "s"}).${missed}`,
-					"In a client that supports MCP Apps the user sees it in the viewer's editor and can edit it, open a local OPF file, browse bundled examples or paste a deck into Source; their edits come back to you as context. Where the viewer's tools are offered, read_deck and edit_deck read and change this deck in place.",
-					ARRIVING,
-					sessionLine(viewer),
-				].join("\n");
-				return { content: [{ type: "text" as const, text }], structuredContent: result };
+				const missed = example !== undefined && !found ? ` There is no bundled example ${example}.${didYouMean(example, sources.examples.map((item) => item.slug))} Prepared the starter deck instead (list_examples lists the slugs).` : "";
+				const summary = `Prepared ${what} (${slides} slide${slides === 1 ? "" : "s"}).${missed}`;
+				return { content: deliver(summary, `${JSON.stringify(deck, null, 2)}\n`, "json", viewer), structuredContent: result };
 			},
 		);
 
