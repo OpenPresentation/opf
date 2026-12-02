@@ -189,6 +189,10 @@ describe("the deck view", () => {
 				assert.equal(shown.content[1].text, document);
 				assert.match(shown.content[0].text, /https:\/\/www\.openpresentation\.org\/playground and say “Choose Open and select the saved file/);
 			}
+			const mismatch = await client.callTool({ name: "show_deck", arguments: { document: deck, format: "markdown" } });
+			assert.equal(mismatch.structuredContent.format, "json");
+			assert.match(mismatch.content[0].text, /an \.opf\.json file/);
+			assert.deepEqual(JSON.parse(mismatch.content[1].text), deck);
 			const entry = await client.callTool({ name: "open_editor", arguments: {} });
 			assert.deepEqual(JSON.parse(entry.content[1].text), entry.structuredContent.document);
 			// The model said the server "doesn't directly export PPTX or PDF": the description and the instructions say where it does.

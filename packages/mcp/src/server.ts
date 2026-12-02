@@ -924,12 +924,13 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			},
 			async ({ document, format, view: first, slide, session }) => {
 				const viewer = await viewerKey(session, fieldOf(document, "id"), fieldOf(document, "name"));
+				const sourceFormat = typeof document === "string" ? format : "json";
 				const source = () => typeof document === "string" ? document : `${JSON.stringify(document, null, 2)}\n`;
 				const opened = { opened: true, display: "unconfirmed" as const, view: first ?? "preview", ...(slide ? { slide } : {}), viewer, iconSets: setNames };
 				if (!processDecks) {
 					// No deck work here: the view reads and checks the deck. Only the shape of the arguments is looked at.
-					const result = { ...opened, checked: false, ...(format ? { format } : typeof document === "string" ? {} : { format: "json" as const }) };
-					return { content: deliver("Viewer requested. This server does not check decks itself.", source(), result.format, viewer), structuredContent: result };
+					const result = { ...opened, checked: false, ...(sourceFormat ? { format: sourceFormat } : {}) };
+					return { content: deliver("Viewer requested. This server does not check decks itself.", source(), sourceFormat, viewer), structuredContent: result };
 				}
 				try {
 					const input = inputOf(document, format);
@@ -940,7 +941,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				} catch (error) {
 					// A deck the server cannot read still opens: the view shows the text and its syntax error in Source.
 					const message = error instanceof Error ? error.message : String(error);
-					return { content: deliver(`The deck could not be read: ${message}`, source(), format, viewer), structuredContent: { ...opened, checked: false, ...(format ? { format } : {}) } };
+					return { content: deliver(`The deck could not be read: ${message}`, source(), sourceFormat, viewer), structuredContent: { ...opened, checked: false, ...(sourceFormat ? { format: sourceFormat } : {}) } };
 				}
 			},
 		);
