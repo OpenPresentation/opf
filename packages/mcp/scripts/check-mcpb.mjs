@@ -23,7 +23,8 @@ try {
 	const [view] = (await client.readResource({ uri: viewUri })).contents;
 	assert.equal(view.mimeType, "text/html;profile=mcp-app");
 	const shown = await client.callTool({ name: "show_deck", arguments: { document: { name: "Bundle check", slides: [{ title: "It runs" }] } } });
-	assert.match(shown.content[0].text, /^Opened "Bundle check" in the OPF viewer/);
+	assert.equal(shown.structuredContent.display, "unconfirmed");
+	assert.equal(JSON.parse(shown.content[1].text).name, "Bundle check");
 	const read = async (file) => {
 		const result = await client.callTool({ name: "read_font_file", arguments: { file } });
 		return result.isError ? undefined : result.structuredContent.total;
