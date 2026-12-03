@@ -1,0 +1,616 @@
+[
+ {
+  "deck": "D14",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Split title: landscape photo of a modern house at dusk fills the left 48%; huge four-line bold maroon title stacked on a light gray to pink gradient at right with a small subtitle.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "light gray with pink glow at bottom right"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large title",
+    "four-line stacked title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.48
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture flush to left, top, bottom"
+  },
+  "hardest": "Title set very large with tight leading spanning nearly full height; soft radial pink glow in background.",
+  "designNotes": "Monochrome maroon type against a warm dusk photo echoes the photo's pink sky."
+ },
+ {
+  "deck": "D14",
+  "slide": 2,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart",
+   "picture-text"
+  ],
+  "summary": "Dark maroon dashboard: left-aligned title and subtitle above a bento grid of five tiles: area chart, donut gauge 85%, big number tile, text callout with eyebrow label, and one photo tile at right.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "very dark maroon with lighter maroon tiles"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 40,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "eyebrow label above title",
+    "very large numeral",
+    "mixed sizes in tile"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [
+   {
+    "type": "area",
+    "features": [
+     "gridlines",
+     "single series",
+     "red fill"
+    ]
+   },
+   {
+    "type": "radial progress",
+    "features": [
+     "value centered",
+     "white arc on translucent track"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles (rectangles with no radius)"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento grid, tiles of different sizes with equal gutters"
+  },
+  "hardest": "Bento grid with mixed-span tiles plus radial progress and area chart with centered value.",
+  "designNotes": "Tone-on-tone tiles with one red accent in charts; dense yet orderly."
+ },
+ {
+  "deck": "D14",
+  "slide": 3,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "statement"
+  ],
+  "summary": "One enormous dark maroon numeral spanning most of the width on light gray with a pink radial glow at the bottom; thin rule and small label under it.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "gray with radial pink glow at bottom center"
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 3,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "wide extended heavy type",
+    "thin rule over label"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [
+   "radial gradient glow"
+  ],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Numeral fills slide width and touches glyphs; radial gradient background.",
+  "designNotes": "Single bold number with extreme scale; glow adds depth without clutter."
+ },
+ {
+  "deck": "D14",
+  "slide": 4,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Large photo tile at left with a blurred dark panel behind a centered white title; right column of three stacked stat tiles (maroon, orange, gray) each with a small label and a huge numeral.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "light gray"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 12,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "title over frosted panel"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.46
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "colored tiles"
+  ],
+  "icons": 0,
+  "effects": [
+   "blur behind title panel",
+   "transparency"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "photo 55% / tiles 40%"
+  },
+  "hardest": "Frosted blurred panel behind the title on the photo; three tiles in different brand colors.",
+  "designNotes": "Color-blocked tiles with oversized numerals read instantly."
+ },
+ {
+  "deck": "D14",
+  "slide": 5,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Title and subtitle left, bento of gray tiles: a big currency value with a green up-arrow pill and YoY, donut gauge 96%, two more big-number tiles, and a wide maroon tile with a large statement figure.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "light gray"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 30,
+   "blocks": 11,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "pill tag",
+    "mixed sizes"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "donut",
+    "features": [
+     "value centered",
+     "red arc on pale track"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles",
+   "pills/tags"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento grid with a wide tile spanning two columns"
+  },
+  "hardest": "Bento grid with different tile spans plus a donut in a tile with caption below; pill with arrow glyph.",
+  "designNotes": "Consistent tile gray and maroon text; red accent only in gauge."
+ },
+ {
+  "deck": "D14",
+  "slide": 6,
+  "kind": "chart",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Tall photo strip bleeding on left; title and subtitle at top right; horizontal bar chart with four bars, last in red, axis titles on both axes and vertical gridlines.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "gray to pink gradient at left"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 8,
+   "blocks": 4,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.27
+   }
+  ],
+  "charts": [
+   {
+    "type": "bar",
+    "features": [
+     "gridlines",
+     "axis titles",
+     "one highlighted bar",
+     "axis labels in currency",
+     "no data labels"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture 27% flush left/top/bottom, chart in right 60%"
+  },
+  "hardest": "Single bar highlighted in accent color; axis titles on both axes.",
+  "designNotes": "Dark bars with one red highlight pointing to the answer."
+ },
+ {
+  "deck": "D14",
+  "slide": 7,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart",
+   "text"
+  ],
+  "summary": "Title and paragraph left; right a bento grid: gray tile with big currency number, a red tile with huge single number, a maroon tile with white donut 95%, and a gray tile with a small line chart.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "light gray"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 40,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "radial progress",
+    "features": [
+     "value centered",
+     "white arc on translucent track"
+    ]
+   },
+   {
+    "type": "line",
+    "features": [
+     "gridlines",
+     "axis labels"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "1/3 text, 2/3 grid with irregular row heights"
+  },
+  "hardest": "Tiles with non-aligned row heights (staggered bento) and mixed content types.",
+  "designNotes": "Color-block variety (gray, maroon, red) over a shared grid keeps interest."
+ },
+ {
+  "deck": "D14",
+  "slide": 8,
+  "kind": "statement",
+  "secondaryKinds": [
+   "comparison",
+   "list"
+  ],
+  "summary": "Dark maroon slide: a large four-line bold white statement at top, below two columns (Opportunities, Risks) each with a thin rule under the heading and four items with small red bullet dots.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 62,
+   "blocks": 4,
+   "levels": 2,
+   "special": [
+    "large statement heading"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules",
+   "bullet dots"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "statement full width, two lists in inset columns"
+  },
+  "hardest": "None; plain text and bullets, but sizing of the statement must be large.",
+  "designNotes": "Big type and a restrained accent bullet color make a simple slide poised."
+ },
+ {
+  "deck": "D14",
+  "slide": 9,
+  "kind": "table",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Title and paragraph left; right a large 4-column 5-row table with a dark maroon header and gray cells with thin dividing hairlines, centered text.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "gray with pink glow at lower right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 28,
+   "blocks": 3,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [
+   {
+    "rows": 5,
+    "cols": 4,
+    "features": [
+     "header fill",
+     "hairline grid",
+     "centered cells",
+     "tall rows"
+    ]
+   }
+  ],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "1/3 text, 2/3 table full height"
+  },
+  "hardest": "Table with a tall header and equal row heights on a glow background.",
+  "designNotes": "Spacious rows and centered numbers; only header filled."
+ },
+ {
+  "deck": "D14",
+  "slide": 10,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart",
+   "picture-text"
+  ],
+  "summary": "Dark maroon dashboard with title and subtitle; tiles: bar chart (two series) with legend at right, two big-number tiles with units below, and a photo tile on right.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 20,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "very large numeral"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [
+   {
+    "type": "bar",
+    "features": [
+     "gridlines",
+     "legend",
+     "two series stacked in one category",
+     "hot pink and red colors"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles",
+   "circles in legend"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento grid"
+  },
+  "hardest": "Legend placed to the right inside a tile; mixed bento.",
+  "designNotes": "Tile-based dashboard on dark maroon; red/pink accents on charts."
+ },
+ {
+  "deck": "D14",
+  "slide": 11,
+  "kind": "list",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Tall photo at left 38% bleeding left/top/bottom; right title and a list of four statements each with a red outline check circle icon.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 40,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "bold body text sized as large list"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.38
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outline circle icons"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Check icons aligned to multi-line bold items.",
+  "designNotes": "Large readable list items with consistent red icon; photo provides color link."
+ },
+ {
+  "deck": "D14",
+  "slide": 12,
+  "kind": "cards",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Title at top; three column cards: a maroon card with an outlined circle icon (binoculars), heading and text, a full-height photo tile in the middle, and two stacked pale gray text cards at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 50,
+   "blocks": 6,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.28
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles",
+   "circle outline"
+  ],
+  "icons": 1,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "three columns equal width, third split into two rows"
+  },
+  "hardest": "Mixed card grid with a picture tile and a column split into two rows.",
+  "designNotes": "Alternating dark, photo and light tiles create rhythm."
+ }
+]

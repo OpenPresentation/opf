@@ -1,0 +1,286 @@
+[
+ {
+  "deck": "D14",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Title: photo left half, four-line maroon display title, small subtitle, soft gradient",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 18,
+  "differences": [
+   {
+    "what": "Display title draws at most about 75 px tall; the original is about 125 px. A run fontSize on the title is ignored by the heading fit",
+    "cause": "F",
+    "key": "title size (TextRun.fontSize on title, or a heading 'size'/'scale' key)",
+    "severity": "visible"
+   },
+   {
+    "what": "Forced line breaks in a title make it draw smaller; four one-word lines not reachable at display size",
+    "cause": "R",
+    "key": "title with \\n",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native picture, text, gradient background (a:gradFill on p:bg)."
+  },
+  "wouldFix": "Same as D13 s01: honor title fontSize or add a display-size key."
+ },
+ {
+  "deck": "D14",
+  "slide": 2,
+  "kind": "dashboard",
+  "whyChosen": "Bento dashboard on dark: area chart card, ring card, figure card, statement card, photo column (hardest)",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 42,
+  "differences": [
+   {
+    "what": "Ring with centered percentage is a doughnut chart plus a text overlay; the doughnut draws small and the overlay is not centered on it",
+    "cause": "F",
+    "key": "metric ring (full-circle gauge / progress ring)",
+    "severity": "visible"
+   },
+   {
+    "what": "Custom layout needed; title + 2x2 cards + photo column hits the 3-level nesting limit unless the title is left implicit",
+    "cause": "F",
+    "key": "layout nesting depth (3)",
+    "severity": "minor"
+   },
+   {
+    "what": "An invalid custom layout makes 'opf validate' exit with internal-error instead of a finding",
+    "cause": "R",
+    "key": "validate on bad catalogs.custom.layouts",
+    "severity": "minor"
+   },
+   {
+    "what": "Eyebrow + large statement inside a card done with run sizes",
+    "cause": "-",
+    "key": "-",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Area and doughnut charts native; picture and cards native."
+  },
+  "wouldFix": "metric: {value: 0.85, format: '0%', ring: {max: 1}} drawing a full ring with the value inside."
+ },
+ {
+  "deck": "D14",
+  "slide": 3,
+  "kind": "big number",
+  "whyChosen": "One huge number over a pink radial glow, a rule and a label",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 14,
+  "differences": [
+   {
+    "what": "Number about 130 px vs 330 px tall",
+    "cause": "R",
+    "key": "metric value size in statement layout",
+    "severity": "visible"
+   },
+   {
+    "what": "Background has no radial gradient; glow drawn as back-layer ellipse with radial gradient fill",
+    "cause": "F",
+    "key": "radial gradient background",
+    "severity": "minor"
+   },
+   {
+    "what": "No rule between value and label",
+    "cause": "F",
+    "key": "metric divider",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Glow ellipse written as native radial a:gradFill with alpha."
+  },
+  "wouldFix": "background: {type: gradient, gradient: {type: radial, center: [0.5, 1], stops: [...]}}."
+ },
+ {
+  "deck": "D14",
+  "slide": 5,
+  "kind": "metrics bento",
+  "whyChosen": "Light bento: big figure with green change pill, red ring, dark banner, two figure cards",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 32,
+  "differences": [
+   {
+    "what": "Figure values smaller than the original's very large numerals",
+    "cause": "R",
+    "key": "metric value size in tile",
+    "severity": "visible"
+   },
+   {
+    "what": "Change shows as arrow + text, not a filled green pill",
+    "cause": "F",
+    "key": "metric delta style 'pill'",
+    "severity": "minor"
+   },
+   {
+    "what": "Ring is a doughnut chart + overlay text",
+    "cause": "F",
+    "key": "metric ring",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Doughnut native; metrics native text; trend arrow as native upArrow."
+  },
+  "wouldFix": "metric.delta style pill and metric ring (see s02)."
+ },
+ {
+  "deck": "D14",
+  "slide": 6,
+  "kind": "chart with picture",
+  "whyChosen": "Horizontal bar chart beside a tall inset photo; the last bar red, others dark maroon",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 26,
+  "differences": [
+   {
+    "what": "highlight draws the named bar in the primary color and the others gray; 'others dark, one bar red' needs per-category colors that bar charts do not take",
+    "cause": "F",
+    "key": "chart per-point color / highlight color",
+    "severity": "visible"
+   },
+   {
+    "what": "Bars thinner, fewer axis ticks",
+    "cause": "R",
+    "key": "bar gap width / axis",
+    "severity": "minor"
+   },
+   {
+    "what": "Photo bleeds to edges; original has 10 px margin",
+    "cause": "F",
+    "key": "placement inset amount",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native bar chart."
+  },
+  "wouldFix": "chart.highlight: {categories: ['Year 4'], color: accent2, others: series} (keep series color for the rest)."
+ },
+ {
+  "deck": "D14",
+  "slide": 8,
+  "kind": "two lists",
+  "whyChosen": "Long assertion title on dark, two headed columns of red-bulleted points with rules",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 15,
+  "differences": [
+   {
+    "what": "Bullets white, not red",
+    "cause": "F",
+    "key": "list bullet color",
+    "severity": "visible"
+   },
+   {
+    "what": "No hairline rule under each column heading",
+    "cause": "F",
+    "key": "heading rule",
+    "severity": "minor"
+   },
+   {
+    "what": "Second column heading sits lower than the first (column content aligned by wrap)",
+    "cause": "R",
+    "key": "two-column text+bullets top alignment",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native text boxes."
+  },
+  "wouldFix": "design.listBulletColor: accent2 (or bullets: {marker: {color: accent2}})."
+ },
+ {
+  "deck": "D14",
+  "slide": 9,
+  "kind": "table",
+  "whyChosen": "Title and blurb beside a full-height table with a dark header row",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 29,
+  "differences": [
+   {
+    "what": "Table rows do not stretch to fill the region height; header row not tall",
+    "cause": "F",
+    "key": "table row height / fill region",
+    "severity": "visible"
+   },
+   {
+    "what": "Custom layout needed to put title beside the table",
+    "cause": "-",
+    "key": "-",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native a:tbl."
+  },
+  "wouldFix": "table: {fit: fill} (rows share the region height)."
+ },
+ {
+  "deck": "D14",
+  "slide": 11,
+  "kind": "checklist with picture",
+  "whyChosen": "Four check items with outlined circle-check icons beside an inset photo",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 10,
+  "differences": [
+   {
+    "what": "Icon drawn on a tinted chip in a muted color rather than a red outline",
+    "cause": "F",
+    "key": "icon color / chip off",
+    "severity": "minor"
+   },
+   {
+    "what": "Photo bleeds to edges; original has margin",
+    "cause": "F",
+    "key": "placement inset amount",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Work Sans named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Icons written as native custGeom."
+  },
+  "wouldFix": "items[].icon object {name, color: accent2, chip: false}."
+ }
+]

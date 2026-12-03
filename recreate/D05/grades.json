@@ -1,0 +1,218 @@
+[
+  {
+    "deck": "D05",
+    "slide": 1,
+    "kind": "title",
+    "whyChosen": "Title slide: cut-out portrait bleeding off the bottom-left on a navy-to-indigo gradient, very large two-word title.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 67,
+    "differences": [
+      {
+        "what": "Display title capped near 80 px; fontSize 110 pt on the title run is not honored, so a two-line title becomes one line",
+        "cause": "R",
+        "key": "slides[].title[].fontSize",
+        "severity": "visible"
+      },
+      {
+        "what": "Gradient background drawn natively but with OPF's stop positions (exported as gradFill)",
+        "cause": "R",
+        "key": "design.background gradient",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Gradient written as native p:bg gradFill."
+    },
+    "wouldFix": "design.titleSize: {\"design\": {\"titleSize\": 110}}"
+  },
+  {
+    "deck": "D05",
+    "slide": 4,
+    "kind": "dashboard",
+    "whyChosen": "Bento dashboard: tall KPI tile, bar chart card, small KPI tile and a text card with a colored eyebrow.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 96,
+    "differences": [
+      {
+        "what": "Metric tiles place the value at the top with the label under it; the original puts the label at the top and the caption at the foot with the value centered",
+        "cause": "F",
+        "key": "metric tile arrangement",
+        "severity": "visible"
+      },
+      {
+        "what": "Two bars of one series in two colors not possible (chart.colors is per series)",
+        "cause": "F",
+        "key": "chart point colors",
+        "severity": "visible"
+      },
+      {
+        "what": "Layout records nest at most 3 levels, so the board had to be groups instead of a custom layout",
+        "cause": "F",
+        "key": "layout nesting depth",
+        "severity": "minor"
+      },
+      {
+        "what": "maxFontSizePx also caps metric values; it had to be removed for the big number",
+        "cause": "R",
+        "key": "composition.maxFontSizePx",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "metric.layout: {\"metric\": {\"value\": 587, \"label\": \"...\", \"layout\": \"label-top\"}}"
+  },
+  {
+    "deck": "D05",
+    "slide": 5,
+    "kind": "chart + callouts",
+    "whyChosen": "Title band, line chart with a ringed end value, blue findings card and a dark significance card.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 181,
+    "differences": [
+      {
+        "what": "Title band and blue findings card are back-layer overlay shapes; the only card a block can carry is the one emphasis card",
+        "cause": "F",
+        "key": "block card fill",
+        "severity": "visible"
+      },
+      {
+        "what": "Ring label duplicates the end value instead of replacing a data label",
+        "cause": "F",
+        "key": "chart point callout",
+        "severity": "minor"
+      },
+      {
+        "what": "Findings card has no inner padding: an `at` overlay hugs the text box",
+        "cause": "F",
+        "key": "card padding",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "block card: {\"blocks\": [...], \"card\": {\"fill\": \"accent1\", \"padding\": 24}}"
+  },
+  {
+    "deck": "D05",
+    "slide": 7,
+    "kind": "card list",
+    "whyChosen": "Title column beside three outlined cards with numbered badges straddling their left edges, outline color stepping lighter.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 157,
+    "differences": [
+      {
+        "what": "Outlined cards and badges are overlay shapes attached to blocks (`at`), not a card style",
+        "cause": "F",
+        "key": "block card stroke",
+        "severity": "minor"
+      },
+      {
+        "what": "The paragraph under the title is the subtitle role, drawn smaller and further below the title than the original body paragraph",
+        "cause": "F",
+        "key": "slide subtitle vs. body beside title",
+        "severity": "minor"
+      },
+      {
+        "what": "Card text starts at the badge; no inner padding inside an `at` overlay card",
+        "cause": "F",
+        "key": "card padding",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "card stroke: {\"text\": \"...\", \"card\": {\"fill\": \"none\", \"stroke\": {\"color\": \"accent1\"}}, \"badge\": 1}"
+  },
+  {
+    "deck": "D05",
+    "slide": 8,
+    "kind": "multi-chart",
+    "whyChosen": "Three charts (line, clustered column, two-color column) beside a title with a mono eyebrow and a bold-number list.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 262,
+    "differences": [
+      {
+        "what": "The small clustered-column chart's value axis runs to 80 although its data peak at 17 (appears to share the line chart's scale)",
+        "cause": "R",
+        "key": "chart value axis range",
+        "severity": "visible"
+      },
+      {
+        "what": "Per-category colors need the stacked-column workaround",
+        "cause": "F",
+        "key": "chart point colors",
+        "severity": "visible"
+      },
+      {
+        "what": "No bundled monospace family for the eyebrow",
+        "cause": "F",
+        "key": "fonts (code/mono family not bundled)",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Three native charts."
+    },
+    "wouldFix": "chart.axis: {\"chart\": {\"axis\": {\"value\": {\"min\": 0, \"max\": 20}}}}"
+  },
+  {
+    "deck": "D05",
+    "slide": 10,
+    "kind": "process",
+    "whyChosen": "Four chevrons (first filled, rest outlined) with number badges above and a description under each.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 263,
+    "differences": [
+      {
+        "what": "Chevron row sits under the subtitle; badges overlap the subtitle; no way to place the row lower",
+        "cause": "F",
+        "key": "vertical placement of body",
+        "severity": "visible"
+      },
+      {
+        "what": "Single-word chevron text grows larger than its siblings although each run sets fontSize 15",
+        "cause": "R",
+        "key": "shape text growth / TextRun.fontSize",
+        "severity": "visible"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. homePlate + chevron presets native."
+    },
+    "wouldFix": "shape text size lock: {\"shape\": \"chevron\", \"text\": \"...\", \"textSize\": \"fixed\"}"
+  }
+]

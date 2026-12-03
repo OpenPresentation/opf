@@ -1,0 +1,250 @@
+[
+ {
+  "deck": "D09",
+  "slide": 1,
+  "kind": "cover",
+  "whyChosen": "Title slide: photo on the left half, yellow right half with a giant three-line serif title",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 12,
+  "differences": [
+   {
+    "what": "Cover layout puts the title low and smaller with an accent rule above it; original title fills the panel height, no rule",
+    "cause": "F",
+    "key": "cover title size / anchor",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native picture and text."
+  },
+  "wouldFix": "layout: cover, design: {titleSize: display-xl, titleAnchor: middle, rule: false}"
+ },
+ {
+  "deck": "D09",
+  "slide": 2,
+  "kind": "doughnut beside summary",
+  "whyChosen": "Chart kind on dark: eyebrow, title, divider, paragraph at left; doughnut with outside labels and a heading",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 19,
+  "differences": [
+   {
+    "what": "Doughnut labels cannot go outside; labels inside show percent only (pptx/chart-option-adapted drops category)",
+    "cause": "F",
+    "key": "doughnut dataLabels.position outside-end",
+    "severity": "visible"
+   },
+   {
+    "what": "Chart heading above the doughnut: caption drawn tiny and nearly invisible under the chart",
+    "cause": "F",
+    "key": "Chart.title",
+    "severity": "visible"
+   },
+   {
+    "what": "Paragraph under the title written as subtitle (smaller than original); divider between title and paragraph not possible",
+    "cause": "F",
+    "key": "heading divider",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)",
+    "pptx/chart-option-adapted x2 (label position and content)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:chart doughnut."
+  },
+  "wouldFix": "chart: {type: doughnut, title: Donor Funding, dataLabels: {content: [category, percent], position: outside-end}}"
+ },
+ {
+  "deck": "D09",
+  "slide": 3,
+  "kind": "bento metrics with gauges + photo",
+  "whyChosen": "Hardest: bento grid of five tiles of different sizes and fills, two ring gauges, photo at the right",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 23,
+  "differences": [
+   {
+    "what": "Gauges draw as a half-circle dial with 0%/100% ticks; original is a full ring with the value in the center",
+    "cause": "F",
+    "key": "metric.gauge.shape: ring",
+    "severity": "visible"
+   },
+   {
+    "what": "Tile fills differ per tile (yellow, dark, gray); only one tile can be emphasized and the rest share the surface",
+    "cause": "F",
+    "key": "per-block card fill",
+    "severity": "visible"
+   },
+   {
+    "what": "Metric values drawn in primary yellow on gray (contrast warning); original values dark",
+    "cause": "F",
+    "key": "metric value color role",
+    "severity": "visible"
+   },
+   {
+    "what": "Label above the value (eyebrow) in the original tiles; OPF puts the label under the value",
+    "cause": "F",
+    "key": "metric label position",
+    "severity": "visible"
+   },
+   {
+    "what": "Photo is boxed by contentBox; original photo bleeds without a card",
+    "cause": "F",
+    "key": "contentBox per block",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Gauges exported as native blockArc shapes; tiles native."
+  },
+  "wouldFix": "metric: {value: 0.84, format: '0%', gauge: {max: 1, shape: ring}, labelPosition: top, card: {fill: accent1}}"
+ },
+ {
+  "deck": "D09",
+  "slide": 4,
+  "kind": "radial ribbon diagram",
+  "whyChosen": "Diagram drawn from a big circle to four colored ribbons with numbered labels, text band at the foot",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "No arrangement for 'one hub fanning out to N bands'; drawn as four custom paths in slide coordinates plus ellipses and text boxes",
+    "cause": "F",
+    "key": "arrangement: fan-out / hub list",
+    "severity": "visible"
+   },
+   {
+    "what": "Labels centered in their boxes, not left aligned; digits fitted small",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "minor"
+   },
+   {
+    "what": "Slide has no title (title is inside the circle); validator warns missing title and empty slide",
+    "cause": "R",
+    "key": "opf/empty-slide on a drawn slide",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "custGeom paths and native shapes."
+  },
+  "wouldFix": "layout: list, region arrangement: hub  # first entry in the hub circle, the rest as bands"
+ },
+ {
+  "deck": "D09",
+  "slide": 7,
+  "kind": "status grid (table) + photo",
+  "whyChosen": "Title on a full-width color band; rows of status labels with colored goal boxes; photo at the right",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 23,
+  "differences": [
+   {
+    "what": "Title band drawn as a back-layer overlay rect; no title-area fill in the format",
+    "cause": "F",
+    "key": "HeadingRegion fill / title band",
+    "severity": "minor"
+   },
+   {
+    "what": "Goal boxes are table cells: no rounded corners, row height cannot be set, gaps between cells via thick borders come out thin",
+    "cause": "F",
+    "key": "Table row height, cell spacing, cell radius",
+    "severity": "visible"
+   },
+   {
+    "what": "Empty cells pick up a gray fill",
+    "cause": "R",
+    "key": "table default banding with empty cells",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native a:tbl and p:pic."
+  },
+  "wouldFix": "table: {cellSpacing: 10, rowHeight: 0.14, cellRadius: 6}"
+ },
+ {
+  "deck": "D09",
+  "slide": 10,
+  "kind": "word panel + statement",
+  "whyChosen": "Dark inset panel with four large yellow words separated by rules, title and paragraph at the right",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "Words left aligned and at the top of the panel; original centered and spread over the panel height",
+    "cause": "F",
+    "key": "per-region alignment and distribution",
+    "severity": "visible"
+   },
+   {
+    "what": "Title smaller and paragraph smaller than the original's display sizes; divider under title missing",
+    "cause": "F",
+    "key": "title size / heading divider",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native shapes."
+  },
+  "wouldFix": "regions: [{name: lead, contentAlignment: center, distribute: true}]"
+ },
+ {
+  "deck": "D09",
+  "slide": 11,
+  "kind": "closing with three icon columns",
+  "whyChosen": "Closing kind: eyebrow, huge centered title, three icon chips with heading and description",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 15,
+  "differences": [
+   {
+    "what": "Icon chips small at the left of each column; original large centered chips",
+    "cause": "F",
+    "key": "group icon size / position",
+    "severity": "visible"
+   },
+   {
+    "what": "Title drawn about 40% smaller than the original display title",
+    "cause": "R",
+    "key": "closing title size",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Icons as custGeom vector shapes."
+  },
+  "wouldFix": "group: {icon: 'lucide:globe', iconSize: large, iconPosition: center}"
+ }
+]

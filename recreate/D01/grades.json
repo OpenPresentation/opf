@@ -1,0 +1,55 @@
+[
+  {"deck":"D01","slide":1,"kind":"title","whyChosen":"Title slide: framed photo bleeding off the left edge, eyebrow with a mark, dark background with a warm corner glow and thin orbit circles.","grade":"close","authored":"mixed","opfLines":126,
+   "differences":[
+     {"what":"Picture frame runs the full slide height; the original insets it about 7% from top and bottom while bleeding off the left edge only","cause":"F","key":"blocks[].placement (edge bleed is all-or-nothing on the cross axis; inset insets every side)","severity":"visible"},
+     {"what":"Only the right-hand corners of the original frame are rounded; roundRect rounds all four (two hidden by the bleed in the original)","cause":"F","key":"image shape/adjust with placement","severity":"minor"},
+     {"what":"Corner glow is radial in the original; a slide background gradient takes no type, so only a linear gradient is possible","cause":"F","key":"design.background.gradient.type","severity":"visible"},
+     {"what":"Heading group sits lower and is set lighter than the original's bold display title; no way to set the title weight or move the heading group","cause":"F","key":"title font weight / heading group anchor on a slide without a layout","severity":"visible"},
+     {"what":"Eyebrow mark is an overlay star8 placed by hand beside the tag; it does not follow the tag","cause":"F","key":"tag icon","severity":"minor"}],
+   "pptx":{"findings":["pptx/typeface-not-office-safe (Figtree, Red Hat Display)"],"nativeObjects":"all","notes":"Picture as p:pic with roundRect geometry and line; gradient background as native a:gradFill; orbit circles and dots as native ellipses."},
+   "wouldFix":"placement.inset per side and a radial background gradient: {\"placement\":{\"edge\":\"start\",\"size\":0.37,\"inset\":{\"top\":0.07,\"bottom\":0.07}}} and {\"background\":{\"type\":\"gradient\",\"gradient\":{\"type\":\"radial\",\"center\":{\"x\":1,\"y\":1},\"stops\":[...]}}}"},
+  {"deck":"D01","slide":2,"kind":"metrics + picture","whyChosen":"Metric cards beside a full-height grayscale photo, with an accent callout card.","grade":"close","authored":"intended","opfLines":52,
+   "differences":[
+     {"what":"Metric cards have no orange outline; contentBox cards take the scheme surface and neutral border","cause":"F","key":"card stroke / fill per block","severity":"visible"},
+     {"what":"Callout card is the dark emphasis surface; the original fills it with the accent (orange) and sets a large heading over a small paragraph","cause":"F","key":"emphasis surface color","severity":"visible"},
+     {"what":"Callout heading drawn at body size bold; original heading is display size","cause":"F","key":"text heading size","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Grayscale picture written natively (a:grayscl)."},
+   "wouldFix":"Let emphasis name its surface: {\"emphasis\":{\"fill\":\"accent1\"},\"text\":\"Main forces\\n...\"} and a card stroke on contentBox: {\"design\":{\"card\":{\"stroke\":\"accent1\"}}}"},
+  {"deck":"D01","slide":6,"kind":"pyramid with descriptions","whyChosen":"Four-level pyramid with a number in each level and a label and description beside each level, staggered along the pyramid edge.","grade":"close","authored":"drawn","opfLines":113,
+   "differences":[
+     {"what":"Layout pyramid with labeled entries and descriptions (or numbering) falls back to a plain list (opf/arrangement-adapted); pyramid drawn as four overlay custom paths","cause":"F","key":"layout pyramid with ListItem.description","severity":"essential"},
+     {"what":"Trapezoid preset adj is capped at 0.5 by the validator, so the wide flat levels needed custom paths","cause":"R","key":"shapes[].adjust.adj on trapezoid","severity":"minor"},
+     {"what":"Labels do not step right along the pyramid's slope; list rows are left-aligned in one column","cause":"F","key":"list entry indent per row","severity":"visible"},
+     {"what":"List text is the dark text color on the orange slide; original sets it white","cause":"F","key":"variant text color on an accent background","severity":"visible"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Levels are a:custGeom shapes with text; list as text boxes."},
+   "wouldFix":"Draw the pyramid with descriptions beside the levels: {\"layout\":\"pyramid\",\"items\":[{\"text\":\"Product groups\",\"description\":\"...\"}],\"numbering\":\"arabic\"} keeping arrangement pyramid with numbers in the levels"},
+  {"deck":"D01","slide":7,"kind":"SWOT 2x2","whyChosen":"2x2 card grid with headings, short lists and the four letters on tiles at the inner corners.","grade":"close","authored":"mixed","opfLines":177,
+   "differences":[
+     {"what":"Cards are the dark surface of the dark variant; original uses off-white cards on the dark slide","cause":"F","key":"card fill","severity":"visible"},
+     {"what":"Card headings drawn as small caps eyebrow labels; original uses sentence-case bold heading","cause":"R","key":"first short text in a group","severity":"visible"},
+     {"what":"Letter tiles had to be placed by hand as overlay shapes; list text of the right-hand cards is not indented to clear them, so a tile covers text","cause":"F","key":"shapes at a block corner (at.edge has no corners)","severity":"visible"},
+     {"what":"Background corner glow linear instead of radial; orbit arcs omitted","cause":"F","key":"design.background.gradient.type","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Cards as rect shapes, letters as roundRect shapes with text."},
+   "wouldFix":"Corner anchors for overlays: {\"shape\":\"roundRect\",\"text\":\"S\",\"at\":{\"block\":\"q1\",\"edge\":\"bottom-end\",\"inside\":true,\"widthPx\":80,\"heightPx\":80}}"},
+  {"deck":"D01","slide":8,"kind":"pricing","whyChosen":"Three pricing cards (the premium one taller), title and check list beside them on the right.","grade":"close","authored":"drawn","opfLines":173,
+   "differences":[
+     {"what":"Cards had to be drawn as overlay rectangles with centered runs: group cards (contentBox) put every child in its own card and body text cannot be centered","cause":"F","key":"text alignment on body text; one card per group","severity":"essential"},
+     {"what":"Title and number are body text blocks: the heading group cannot sit in a column with other body content under it (titlePosition start gives the column to the heading alone)","cause":"F","key":"titlePosition with body content in the title column","severity":"visible"},
+     {"what":"Short rule under the title missing; check marks drawn on round chips instead of plain white checks","cause":"F","key":"list marker icon style","severity":"minor"}],
+   "pptx":{"findings":["pptx/small-cell on the right column text"],"nativeObjects":"all","notes":"Card shapes with text natively; check icons as custGeom."},
+   "wouldFix":"Body text alignment and group cards: {\"blocks\":[...],\"card\":true,\"align\":\"center\"} on a group draws one card for the group with centered text"},
+  {"deck":"D01","slide":11,"kind":"chart + metric tiles","whyChosen":"Clustered column chart with legend, an assumptions note, and four metric tiles including a ring gauge and one accent tile.","grade":"close","authored":"intended","opfLines":104,
+   "differences":[
+     {"what":"Tiles take the dark surface with accent values; original uses cream tiles with dark values","cause":"F","key":"card fill / metric value color","severity":"visible"},
+     {"what":"Gauge is a half-circle arc; original is a full ring with the value and label in its middle","cause":"F","key":"metric.gauge shape (ring)","severity":"visible"},
+     {"what":"Chart also sits on a card (contentBox applies to every block) and shows data labels and an axis line; original has gridlines, no labels","cause":"F","key":"per-block contentBox; chart gridlines","severity":"minor"},
+     {"what":"Metric value and label centered; original left-aligned with the label at the tile foot","cause":"F","key":"metric alignment","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Native column chart (graphicFrame + chart1.xml); gauge as native blockArc shapes."},
+   "wouldFix":"{\"metric\":{\"value\":0.71,\"format\":\"0%\",\"gauge\":{\"max\":1,\"style\":\"ring\"}}} and dataLabels:false/gridlines:true on the chart"},
+  {"deck":"D01","slide":12,"kind":"gantt roadmap","whyChosen":"Gantt-style roadmap: staggered bars on a quarter grid with duration labels.","grade":"close","authored":"drawn","opfLines":314,
+   "differences":[
+     {"what":"timeline with event duration draws markers on a proportional band, not bars on rows; whole slide drawn as overlay rectangles, grid lines and labels","cause":"F","key":"timeline style gantt","severity":"essential"},
+     {"what":"Bar text is centered and the vertical divider before the day count is a typed bar character; original left-aligns the label and right-aligns the count","cause":"F","key":"shape text alignment","severity":"visible"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"All rect/roundRect shapes; no chart or SmartArt object."},
+   "wouldFix":"{\"timeline\":{\"style\":\"gantt\",\"axis\":[\"Q1 2026\",\"Q2 2026\",\"Q3 2026\",\"Q4 2026\",\"Q1 2027\"],\"events\":[{\"what\":\"First pilots\",\"duration\":91,\"label\":\"91 days\"}]}}"}
+]

@@ -1,0 +1,334 @@
+[
+ {
+  "deck": "D07",
+  "slide": 1,
+  "kind": "cover",
+  "whyChosen": "Title slide: full-slide picture, right-aligned display title with one colored word, short rule under the title",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 15,
+  "differences": [
+   {
+    "what": "Original is one full-slide picture (photo plus ribbons baked in) and text; reproduced as an image background with appearance light. Title draws about 25% smaller than the original's ~100 px cap size: a run fontSize 72 on the title is not honored (title is fitted by the layout)",
+    "cause": "R",
+    "key": "Slide.title TextRun.fontSize",
+    "severity": "visible"
+   },
+   {
+    "what": "Eyebrow (tag) draws bold, letter-spaced and in the primary color; the original is regular weight, muted gray, no tracking",
+    "cause": "F",
+    "key": "tag style (weight, color, tracking)",
+    "severity": "visible"
+   },
+   {
+    "what": "Rule under the title: layout rule is drawn above a title only; drawn here as an overlay rect",
+    "cause": "F",
+    "key": "layout HeadingRegion.rule position",
+    "severity": "minor"
+   },
+   {
+    "what": "Subtitle drawn in body text color, larger; original is muted gray",
+    "cause": "F",
+    "key": "subtitle color role",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background picture exported as native slide background (p:bg blipFill); text and rule native shapes."
+  },
+  "wouldFix": "title: {size: display} or honor run fontSize on titles; tag: {style: plain}  e.g.\n  design: {tagStyle: muted}\n  title: [{text: 'The Future', fontSize: 72}]"
+ },
+ {
+  "deck": "D07",
+  "slide": 2,
+  "kind": "split panel: big number + numbered list",
+  "whyChosen": "Two-tone split slide: light panel with a giant serif metric, dark panel with title and a ruled numbered list",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 26,
+  "differences": [
+   {
+    "what": "Light left panel on a dark slide needed a back-layer overlay rect; the format has no per-region background/variant, so validation thinks the left text sits on the dark background (two false text-contrast warnings)",
+    "cause": "F",
+    "key": "Region.variant / Region.fill",
+    "severity": "visible"
+   },
+   {
+    "what": "Big metric written as a text block with run fontSize 108 and color; drawn at ~75 px cap instead of ~120 px",
+    "cause": "R",
+    "key": "TextRun.fontSize in a lead region",
+    "severity": "visible"
+   },
+   {
+    "what": "Numbered list: arrangement numbered draws plain '01' digits, not small filled accent squares with a digit; descriptions drawn in a low-contrast gray",
+    "cause": "F",
+    "key": "arrangement numbered badge style (square, filled)",
+    "severity": "visible"
+   },
+   {
+    "what": "Accent rule under the title missing (layout rule:true gave none here)",
+    "cause": "R",
+    "key": "HeadingRegion.rule",
+    "severity": "minor"
+   },
+   {
+    "what": "Ribbon picture (transparent PNG in the original) drawn as stroked custom paths instead",
+    "cause": "F",
+    "key": "none needed (a picture would do)",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Paths exported as a:custGeom; list numbers as text runs, not buAutoNum."
+  },
+  "wouldFix": "regions: [{name: lead, size: 0.46, variant: light1}]  # a region drawn on its own surface\nlayout region numbered: {badge: square}"
+ },
+ {
+  "deck": "D07",
+  "slide": 5,
+  "kind": "line chart + KPI tiles",
+  "whyChosen": "Chart kind on dark: line chart with markers plus three stacked metric tiles, the first accent-filled",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 30,
+  "differences": [
+   {
+    "what": "Chart heading sits at the top-left in the original; OPF puts it as a small caption under the chart",
+    "cause": "F",
+    "key": "Chart.title (heading above the plot)",
+    "severity": "visible"
+   },
+   {
+    "what": "First tile should be accent (blue) filled, others light gray with dark text; emphasis:true draws the first tile light gray, the others dark surface cards",
+    "cause": "F",
+    "key": "per-block card fill (Block.fill / surface)",
+    "severity": "visible"
+   },
+   {
+    "what": "contentBox puts the chart in a card too; the original chart has no card",
+    "cause": "F",
+    "key": "contentBox per block",
+    "severity": "visible"
+   },
+   {
+    "what": "Blue series lightened automatically for 3:1 contrast (opf/chart-colors-adjusted); original keeps 2.8:1",
+    "cause": "R",
+    "key": "chart.colors (forced contrast adjustment)",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:chart line chart; tiles native shapes."
+  },
+  "wouldFix": "blocks: [{metric: {...}, card: {fill: accent1}}]\nchart: {title: 'Global market size', titlePosition: top-start}"
+ },
+ {
+  "deck": "D07",
+  "slide": 6,
+  "kind": "dashboard: KPI cards + column + doughnut",
+  "whyChosen": "Dashboard kind: four metric cards, a column chart with one highlighted bar, a doughnut with legend",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 34,
+  "differences": [
+   {
+    "what": "Metric values drawn in primary blue and centered vertically; original values are near-black, left aligned at the top of each card",
+    "cause": "F",
+    "key": "metric value color role",
+    "severity": "visible"
+   },
+   {
+    "what": "contentBox boxes the two charts too; original charts sit on the slide",
+    "cause": "F",
+    "key": "contentBox per block",
+    "severity": "visible"
+   },
+   {
+    "what": "Highlight draws other bars in neutral gray; original uses a slate accent for the other bars (highlight has no color for the rest)",
+    "cause": "F",
+    "key": "chart.highlight.mutedColor",
+    "severity": "visible"
+   },
+   {
+    "what": "Doughnut labels inside the ring at small size; original puts large percentages outside the ring ('outside-end' not allowed for doughnut)",
+    "cause": "F",
+    "key": "doughnut dataLabels.position outside",
+    "severity": "visible"
+   },
+   {
+    "what": "Light slice colors darkened for contrast (opf/chart-colors-adjusted)",
+    "cause": "R",
+    "key": "chart.colors",
+    "severity": "minor"
+   },
+   {
+    "what": "Engine adds a series heading 'Assets by year' above the column chart",
+    "cause": "R",
+    "key": "(implicit chart title from column name)",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Two native c:chart objects."
+  },
+  "wouldFix": "chart: {type: doughnut, dataLabels: {position: outside-end}}\nchart.highlight: {categories: ['2025'], others: accent2}"
+ },
+ {
+  "deck": "D07",
+  "slide": 7,
+  "kind": "process diagram (interlocking rings)",
+  "whyChosen": "Hardest diagram: four ring arcs that interlock in a wave, dashed guide circles, labels above and below",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 23,
+  "differences": [
+   {
+    "what": "No arrangement draws interlocking open rings; layout cycle draws a ring with arrows. Drawn as four blockArc presets plus dashed ellipses and text boxes: a reader sees the same design, but it is not a diagram object",
+    "cause": "F",
+    "key": "arrangement: linked-rings (or a cycle variant)",
+    "severity": "visible"
+   },
+   {
+    "what": "Arc ends are square; the original has rounded caps on the ring ends",
+    "cause": "F",
+    "key": "blockArc has no rounded end (needs stroked arc with cap round)",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "blockArc presets exported natively (prstGeom blockArc), editable."
+  },
+  "wouldFix": "layout: process\nregion arrangement: rings  # alternating up/down open rings, last one highlighted"
+ },
+ {
+  "deck": "D07",
+  "slide": 8,
+  "kind": "bubble chart + numbered notes",
+  "whyChosen": "Chart kind with no OPF type: bubbles placed by risk and return on a grid with labels beside bubbles",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 31,
+  "differences": [
+   {
+    "what": "No bubble chart type (chart.type has scatter but no bubble size); drawn as ellipses over a grid-pattern rect and arrow lines. Not a chart: no data, no axis",
+    "cause": "F",
+    "key": "chart.type: bubble (mapping.size)",
+    "severity": "essential"
+   },
+   {
+    "what": "Labels beside bubbles are centered in their boxes; overlay shape text has no paragraph alignment",
+    "cause": "F",
+    "key": "OverlayShape.align / text alignment",
+    "severity": "minor"
+   },
+   {
+    "what": "Big serif numbers 01-03 with thin rules between notes: rules missing (listStyle rows did not apply to text blocks)",
+    "cause": "F",
+    "key": "divider between stacked text blocks",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "All native shapes; grid as a:pattFill lgGrid."
+  },
+  "wouldFix": "chart: {type: bubble, data: {columns: [Sector, Risk, Return, Size], rows: [...]}, mapping: {x: Risk, series: [Return], size: Size}, dataLabels: {content: [category], position: right}}"
+ },
+ {
+  "deck": "D07",
+  "slide": 9,
+  "kind": "team (picture layout)",
+  "whyChosen": "Picture layout: four square portraits with accent frames, centered names and roles, full-slide decorative background",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 23,
+  "differences": [
+   {
+    "what": "Names drawn bold and left aligned under the photos; original names regular weight, centered (contentAlignment center did not center them)",
+    "cause": "R",
+    "key": "design.contentAlignment on team layout",
+    "severity": "visible"
+   },
+   {
+    "what": "Portrait frames get rounded corners; original square",
+    "cause": "F",
+    "key": "image corner radius",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Four native p:pic with outlines; background picture as slide background."
+  },
+  "wouldFix": "design: {contentAlignment: center}  # applied to team names\nimage: {..., radius: 0}"
+ },
+ {
+  "deck": "D07",
+  "slide": 10,
+  "kind": "waterfall chart",
+  "whyChosen": "Office 2016 chart construct on dark: waterfall with a highlighted total bar",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "Chart heading above the plot in the original; OPF draws it as a caption under the chart",
+    "cause": "F",
+    "key": "Chart.title",
+    "severity": "visible"
+   },
+   {
+    "what": "Value axis shown; original hides it and keeps only gridlines",
+    "cause": "F",
+    "key": "chart.axes.value.visible",
+    "severity": "visible"
+   },
+   {
+    "what": "Data labels plain numbers above bars; original writes currency labels inside the bars ($400k)",
+    "cause": "F",
+    "key": "dataLabels.position inside / number format per point",
+    "severity": "minor"
+   },
+   {
+    "what": "Total bar color: set by colors[2] by palette index; works but the meaning is positional",
+    "cause": "F",
+    "key": "waterfall totals: explicit total flag",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native chartex waterfall (cx:chart) in mc:AlternateContent with a picture fallback for older apps."
+  },
+  "wouldFix": "chart: {type: waterfall, title: '...', axes: {value: false}, dataLabels: {position: inside, format: '$0.0,\"k\"'}}"
+ }
+]

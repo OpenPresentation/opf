@@ -1,0 +1,609 @@
+[
+ {
+  "deck": "D04",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Title slide split in two: left half full-height warm interior photo, right half dark olive panel with large serif two-line title and sans subtitle.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 4,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "serif display title",
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.5
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "50/50 vertical split, picture bleeds top, left, bottom"
+  },
+  "hardest": "Nothing structurally hard; half-and-half split.",
+  "designNotes": "Warm earthy photo palette matches the olive ground; large serif gives an editorial luxury tone."
+ },
+ {
+  "deck": "D04",
+  "slide": 2,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Olive slide: eyebrow, serif title, paragraph, three cream stat cards with serif numerals and sans labels, small caps location line; tall rounded-corner photo at right.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 45,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title (small caps)",
+    "serif/sans mix",
+    "very large serif numerals",
+    "tracked uppercase line"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.28
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "cream rounded cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left 60% text and cards (cards start left of the text margin), photo right 35%"
+  },
+  "hardest": "Cards that protrude slightly left of text margin; serif numerals.",
+  "designNotes": "Cream cards on dark olive pop; serif numerals feel financial and refined."
+ },
+ {
+  "deck": "D04",
+  "slide": 3,
+  "kind": "cards",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Cream slide with eyebrow and serif title across, and three outlined cards with numbered circular badges straddling the top border, heading and body text.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 7,
+   "bodyWords": 60,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title (small caps)",
+    "numbered badge on card border",
+    "serif title"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outlined rounded cards",
+   "circle badges"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "3 equal cards low on slide; large empty band between title and cards"
+  },
+  "hardest": "Numbered circle badges that straddle (overlap) the card's top border with background-colored fill.",
+  "designNotes": "Thin outlines and lots of empty space; badges anchor each card."
+ },
+ {
+  "deck": "D04",
+  "slide": 4,
+  "kind": "table",
+  "secondaryKinds": [
+   "picture-text",
+   "list"
+  ],
+  "summary": "Split slide: tall photo left 1/3 with building detail; right side cream with eyebrow, title and a two-column key-value list separated by hairline rules, labels in terracotta caps.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 50,
+   "blocks": 14,
+   "levels": 1,
+   "special": [
+    "eyebrow label above title (small caps)",
+    "terracotta uppercase labels",
+    "serif title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   }
+  ],
+  "charts": [],
+  "tables": [
+   {
+    "rows": 6,
+    "cols": 2,
+    "features": [
+     "no header",
+     "hairline row dividers",
+     "label column in accent color caps"
+    ]
+   }
+  ],
+  "diagram": null,
+  "shapes": [
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture 34% left bleed; key-value table right"
+  },
+  "hardest": "Borderless key-value table with hairlines between rows.",
+  "designNotes": "Hairlines and accent-colored caps labels give a refined fact sheet."
+ },
+ {
+  "deck": "D04",
+  "slide": 5,
+  "kind": "chart",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Dark olive slide: serif title, two text blocks separated by a rule at left, and a column chart at right with one orange highlighted bar, data labels and a circled value callout on the highlight.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 5,
+   "levels": 2,
+   "special": [
+    "serif title"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "data labels",
+     "gridlines",
+     "one highlighted bar",
+     "callout circle on highlighted value",
+     "chart title",
+     "value axis"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rule",
+   "ring callout"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "text left 45%, chart right 45%"
+  },
+  "hardest": "Ring callout around the highlighted bar's label, highlighted bar in different color.",
+  "designNotes": "Muted tan bars with a single orange highlight guide the eye."
+ },
+ {
+  "deck": "D04",
+  "slide": 6,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Cream slide with serif title and a 3x2 grid of outlined cards, each with a very large serif numeral and a centered label; the last card is filled dark with inverted colors.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 12,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "very large serif numerals",
+    "one inverted card"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outlined rounded cards",
+   "one filled card"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "3 cols x 2 rows, equal cards, centered content"
+  },
+  "hardest": "Auto-fitted huge numerals within cards; one card filled for emphasis.",
+  "designNotes": "Very large serif numerals make this scannable; the filled card is the punch."
+ },
+ {
+  "deck": "D04",
+  "slide": 7,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics",
+   "list"
+  ],
+  "summary": "Very dark olive slide: serif title; line chart with two series (copper and cream), markers, legend, and a ring callout on first point; at right four rows of tan numeral beside a label and description, separated by rules.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "serif title",
+    "tan numerals",
+    "two-line label (white title, gray detail)"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "markers",
+     "legend",
+     "gridlines",
+     "callout circle on a point",
+     "two series",
+     "value axis in M"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chart left 45%, 4-row stat list right 45%"
+  },
+  "hardest": "Ring callout over first line point; stat list with number column and 2-line description.",
+  "designNotes": "Gold numerals on near-black look premium; rules structure the list."
+ },
+ {
+  "deck": "D04",
+  "slide": 8,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Split slide: left light panel with four numbered items separated by rules, right full-height dark interior photo with a translucent dark rounded label carrying a serif title over it.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 50,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "numbered square badge",
+    "text over photo on a translucent glow box"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.4
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outlined rounded square badges",
+   "thin rules",
+   "translucent label box"
+  ],
+  "icons": 0,
+  "effects": [
+   "transparency",
+   "blur"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": "list 57% left, photo 43% right bleeding; title label overlaps the photo"
+  },
+  "hardest": "Title set on a soft translucent (blurred) panel over the photo.",
+  "designNotes": "Photo and title give a visual chapter heading while the list stays quiet."
+ },
+ {
+  "deck": "D04",
+  "slide": 9,
+  "kind": "chart",
+  "secondaryKinds": [
+   "table"
+  ],
+  "summary": "Cream slide with serif title, a column chart with one orange highlighted bar and ring callout at left, and a five-row table at right with highlighted first row.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 0,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "serif title",
+    "bold highlighted table row"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "one highlighted bar",
+     "callout circle on value",
+     "gridlines",
+     "value axis"
+    ]
+   }
+  ],
+  "tables": [
+   {
+    "rows": 6,
+    "cols": 5,
+    "features": [
+     "header row without fill",
+     "hairline row dividers",
+     "highlighted row tinted fill",
+     "bold highlighted row"
+    ]
+   }
+  ],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chart left 40%, table right 50%"
+  },
+  "hardest": "Chart and table sharing categories with matching highlight; ring callout.",
+  "designNotes": "Highlight appears in both bar and row, linking visuals."
+ },
+ {
+  "deck": "D04",
+  "slide": 10,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "comparison",
+   "list"
+  ],
+  "summary": "Dark olive slide: serif title and a symmetrical funnel/merge diagram, four gray trapezoid bands converging from left and from right into a central cream circle with statement text; numbered circles on bands.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 40,
+   "blocks": 10,
+   "levels": 1,
+   "special": [
+    "serif numerals in badges"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "funnel",
+   "notes": "two mirrored sets of 4 horizontal bands that taper (perspective) toward a central circle; bands bleed off both edges; bands in graded gray tints"
+  },
+  "shapes": [
+   "tapered bands",
+   "circle",
+   "numbered badges"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "left bands and right bands bleed to slide edges; central circle"
+  },
+  "hardest": "Mirrored converging trapezoid bands with 3D-like taper bleeding off both edges into a center circle.",
+  "designNotes": "Tonal gray bands on olive; central circle is the only light disc."
+ },
+ {
+  "deck": "D04",
+  "slide": 11,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Beige slide with serif title and a full-width line with five nodes alternating above and below, each with a small date label, bold heading and description, stems with filled and hollow dots.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 50,
+   "blocks": 15,
+   "levels": 3,
+   "special": [
+    "serif title",
+    "alternating above/below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "full-width line",
+   "stems",
+   "hollow and filled dots"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "line bleeds both edges; 5 stops"
+  },
+  "hardest": "Alternating timeline with 3-level text per stop.",
+  "designNotes": "Restrained single-color timeline, generous spacing."
+ },
+ {
+  "deck": "D04",
+  "slide": 12,
+  "kind": "process",
+  "secondaryKinds": [
+   "list",
+   "picture-text"
+  ],
+  "summary": "Cream slide with serif title, four outlined arrow-shaped banners (pentagon arrow with a skewed left tail) in four colors stacked at left bleeding off the left edge, each with serif numeral and label, and a rounded photo at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "serif numerals",
+    "outline arrows in four colors",
+    "banners different lengths"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "stairs",
+   "notes": "outlined pentagon arrow shapes with a slanted trapezoid tail that bleeds off the left edge; points vary in length"
+  },
+  "shapes": [
+   "outlined arrow banners (homePlate-like with skewed tail)"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "arrows left 50% bleeding off left edge; picture right"
+  },
+  "hardest": "Outlined arrow banners with skewed tail bleeding off the slide edge, each with a different tip length.",
+  "designNotes": "Outline-only arrows keep it light; color per step."
+ }
+]

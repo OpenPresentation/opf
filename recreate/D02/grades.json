@@ -1,0 +1,53 @@
+[
+  {"deck":"D02","slide":1,"kind":"title","whyChosen":"Title slide made of three vertical bands: accent panel with a two-weight display title, a full-height photo strip, and a cream band with a large green circle bleeding off the right edge.","grade":"close","authored":"mixed","opfLines":75,
+   "differences":[
+     {"what":"A picture cannot be placed as a middle band; the photo is the slide background (cover) and the accent panel, cream band and circle are back-layer overlay shapes over it","cause":"F","key":"image block free placement (x, y, width, height)","severity":"visible"},
+     {"what":"Title had to be a body text block to reach display size; as slide title the heading stays at content-title size (run fontSize 54 is not honored) and the slide loses its title (opf/missing-slide-title)","cause":"R","key":"title TextRun.fontSize","severity":"visible"},
+     {"what":"Display title set in the body font; title wraps word by word because the text column is narrower than the panel","cause":"F","key":"text block font role (heading) / column width","severity":"visible"},
+     {"what":"An automatic scrim darkens the background photo because text sits on a picture background","cause":"R","key":"design.background.overlay (automatic)","severity":"minor"}],
+   "pptx":{"findings":["pptx/typeface-not-office-safe"],"nativeObjects":"all","notes":"Background picture as blipFill; bands and circle as native rect/ellipse."},
+   "wouldFix":"Free-placed picture overlays: {\"shapes\":[{\"x\":0.454,\"y\":0,\"width\":0.36,\"height\":1,\"image\":{\"src\":\"./assets/campus.png\",\"fit\":\"cover\"},\"layer\":\"back\"}]}"},
+  {"deck":"D02","slide":3,"kind":"numbered list beside title","whyChosen":"Title and muted subtitle in a left column, four numbered entries with headings and descriptions on the right.","grade":"close","authored":"intended","opfLines":28,
+   "differences":[
+     {"what":"Numbers drawn as plain '01' text; original uses light rounded-square badges with dark digits that fade by step","cause":"F","key":"agenda badge style","severity":"visible"},
+     {"what":"Hairline rows between entries (agenda default) are not in the original; descriptions are not muted","cause":"F","key":"listStyle / description color","severity":"minor"},
+     {"what":"Title set lighter than the original's heavy display face","cause":"F","key":"heading weight","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Text boxes and numbers as native shapes."},
+   "wouldFix":"{\"layout\":\"agenda\",\"design\":{\"listMarker\":{\"shape\":\"roundRect\",\"fill\":\"light2\"}}}"},
+  {"deck":"D02","slide":4,"kind":"diagram (hexagon row)","whyChosen":"Four touching pointy-top hexagons in four colors with labels alternating above and below, on graph-paper background.","grade":"close","authored":"drawn","opfLines":154,
+   "differences":[
+     {"what":"Hexagons do not touch: each sits in its own grid cell at its aspect ratio with the cell gap and padding around it; a pointy-top hexagon needed a custom path (DrawingML hexagon is flat-top and rotating turns the text)","cause":"F","key":"shape blocks that tile/abut; hexagon orientation","severity":"visible"},
+     {"what":"Empty grid cells need invisible style-none shapes as spacers","cause":"F","key":"grid cell placement (row/column span or empty cell)","severity":"minor"},
+     {"what":"Graph-paper background is a pattern preset; its grid is finer and denser than the original's","cause":"F","key":"pattern scale","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Hexagons as a:custGeom with text; background as native a:pattFill."},
+   "wouldFix":"{\"composition\":{\"mode\":\"grid\",\"columns\":4,\"gap\":0,\"cellAspect\":0.87}} plus a preset rotation that keeps text upright: {\"shape\":\"hexagon\",\"orientation\":\"pointy\"}"},
+  {"deck":"D02","slide":5,"kind":"column chart + picture","whyChosen":"Column chart with one color per category and axis titles; framed photo on the right with decorative angular color blocks.","grade":"close","authored":"mixed","opfLines":98,
+   "differences":[
+     {"what":"One color per category needed a stacked-column hack (three series with empty cells); chart.colors colors series, not categories, on a column chart","cause":"F","key":"chart.colors by category (varyColors) on column/bar","severity":"visible"},
+     {"what":"Yellow and lavender bars are drawn darker to reach 3:1 contrast (opf/chart-colors-adjusted); the original keeps the light colors","cause":"R","key":"chart.colors","severity":"visible"},
+     {"what":"Axis titles regular weight; original bold","cause":"F","key":"axisTitles style","severity":"minor"},
+     {"what":"Decorative color blocks placed by hand over the picture","cause":"F","key":"none (works via overlays)","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Native stacked bar chart (barDir col, grouping stacked); picture native with roundRect."},
+   "wouldFix":"{\"chart\":{\"type\":\"column\",\"colorBy\":\"category\",\"colors\":[\"accent2\",\"accent5\",\"accent6\"]}}"},
+  {"deck":"D02","slide":6,"kind":"pie chart","whyChosen":"Large pie beside a title column, slice labels inside the slices with a bold large percent under a small bold category.","grade":"close","authored":"intended","opfLines":53,
+   "differences":[
+     {"what":"Slice labels are one line 'Category, 41%' at chart label size; original stacks a small bold category over a large bold percent","cause":"F","key":"chart.dataLabels style (separator, size per part)","severity":"visible"},
+     {"what":"Lavender and green slices are adjusted darker for contrast","cause":"R","key":"chart.colors","severity":"minor"},
+     {"what":"Slice order starts at 12 o'clock clockwise with a different first slice angle","cause":"F","key":"chart.firstSliceAngle","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Native pie chart."},
+   "wouldFix":"{\"dataLabels\":{\"content\":[\"category\",\"percent\"],\"separator\":\"\\n\",\"emphasize\":\"percent\"}}"},
+  {"deck":"D02","slide":7,"kind":"line chart + picture","whyChosen":"Line chart with large colored circular markers holding the values, value axis starting at 50; tall photo with pill shapes above and below it.","grade":"close","authored":"mixed","opfLines":94,
+   "differences":[
+     {"what":"Markers are small and one color; original uses large circles in a different color per point with the value inside","cause":"F","key":"chart marker size and per-point color","severity":"essential"},
+     {"what":"Value axis starts at 0; original 50 to 100","cause":"F","key":"chart value axis min/max","severity":"visible"},
+     {"what":"Title spans the whole slide above picture and chart; original puts title and subtitle over the right column only, with the picture full height","cause":"F","key":"heading over one region of a layout","severity":"visible"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Native line chart with markers; pills as roundRect shapes."},
+   "wouldFix":"{\"chart\":{\"type\":\"line-with-markers\",\"markers\":{\"size\":24,\"colorBy\":\"category\",\"labels\":\"inside\"},\"axis\":{\"value\":{\"min\":50,\"max\":100}}}}"},
+  {"deck":"D02","slide":8,"kind":"statement + three cards","whyChosen":"Statement in large heavy type on an accent card, three cards below with colored headings.","grade":"close","authored":"mixed","opfLines":73,
+   "differences":[
+     {"what":"Accent card is a back-layer shape placed by hand behind the title; emphasis gives a dark card, not the accent","cause":"F","key":"emphasis surface color","severity":"visible"},
+     {"what":"Statement drawn at title size (two lines) instead of display size over three lines","cause":"R","key":"title TextRun.fontSize","severity":"visible"},
+     {"what":"Card headings top-aligned; original vertically centers the card content","cause":"F","key":"card content anchor","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Cards and accent panel native shapes."},
+   "wouldFix":"{\"layout\":\"statement\",\"design\":{\"emphasis\":{\"fill\":\"accent1\"}}} with the title drawn at display size inside the emphasis card"}
+]

@@ -1,0 +1,615 @@
+## D01 s-01 [title] grade=close auth=mixed lines=126 native=all
+  - F/visible key=blocks[].placement (edge bleed is all-or-nothing on the cross axis; inset insets every side) :: Picture frame runs the full slide height; the original insets it about 7% from top and bottom while bleeding off the left edge only
+  - F/minor key=image shape/adjust with placement :: Only the right-hand corners of the original frame are rounded; roundRect rounds all four (two hidden by the bleed in the original)
+  - F/visible key=design.background.gradient.type :: Corner glow is radial in the original; a slide background gradient takes no type, so only a linear gradient is possible
+  - F/visible key=title font weight / heading group anchor on a slide without a layout :: Heading group sits lower and is set lighter than the original's bold display title; no way to set the title weight or move the heading group
+  - F/minor key=tag icon :: Eyebrow mark is an overlay star8 placed by hand beside the tag; it does not follow the tag
+  pptx: Picture as p:pic with roundRect geometry and line; gradient background as native a:gradFill; orbit circles and dots as native ellipses.
+## D01 s-02 [metrics + picture] grade=close auth=intended lines=52 native=all
+  - F/visible key=card stroke / fill per block :: Metric cards have no orange outline; contentBox cards take the scheme surface and neutral border
+  - F/visible key=emphasis surface color :: Callout card is the dark emphasis surface; the original fills it with the accent (orange) and sets a large heading over a small paragraph
+  - F/minor key=text heading size :: Callout heading drawn at body size bold; original heading is display size
+  pptx: Grayscale picture written natively (a:grayscl).
+## D01 s-06 [pyramid with descriptions] grade=close auth=drawn lines=113 native=all
+  - F/essential key=layout pyramid with ListItem.description :: Layout pyramid with labeled entries and descriptions (or numbering) falls back to a plain list (opf/arrangement-adapted); pyramid drawn as four overlay custom paths
+  - R/minor key=shapes[].adjust.adj on trapezoid :: Trapezoid preset adj is capped at 0.5 by the validator, so the wide flat levels needed custom paths
+  - F/visible key=list entry indent per row :: Labels do not step right along the pyramid's slope; list rows are left-aligned in one column
+  - F/visible key=variant text color on an accent background :: List text is the dark text color on the orange slide; original sets it white
+  pptx: Levels are a:custGeom shapes with text; list as text boxes.
+## D01 s-07 [SWOT 2x2] grade=close auth=mixed lines=177 native=all
+  - F/visible key=card fill :: Cards are the dark surface of the dark variant; original uses off-white cards on the dark slide
+  - R/visible key=first short text in a group :: Card headings drawn as small caps eyebrow labels; original uses sentence-case bold heading
+  - F/visible key=shapes at a block corner (at.edge has no corners) :: Letter tiles had to be placed by hand as overlay shapes; list text of the right-hand cards is not indented to clear them, so a tile covers text
+  - F/minor key=design.background.gradient.type :: Background corner glow linear instead of radial; orbit arcs omitted
+  pptx: Cards as rect shapes, letters as roundRect shapes with text.
+## D01 s-08 [pricing] grade=close auth=drawn lines=173 native=all
+  - F/essential key=text alignment on body text; one card per group :: Cards had to be drawn as overlay rectangles with centered runs: group cards (contentBox) put every child in its own card and body text cannot be centered
+  - F/visible key=titlePosition with body content in the title column :: Title and number are body text blocks: the heading group cannot sit in a column with other body content under it (titlePosition start gives the column to the heading alone)
+  - F/minor key=list marker icon style :: Short rule under the title missing; check marks drawn on round chips instead of plain white checks
+  pptx: Card shapes with text natively; check icons as custGeom.
+## D01 s-11 [chart + metric tiles] grade=close auth=intended lines=104 native=all
+  - F/visible key=card fill / metric value color :: Tiles take the dark surface with accent values; original uses cream tiles with dark values
+  - F/visible key=metric.gauge shape (ring) :: Gauge is a half-circle arc; original is a full ring with the value and label in its middle
+  - F/minor key=per-block contentBox; chart gridlines :: Chart also sits on a card (contentBox applies to every block) and shows data labels and an axis line; original has gridlines, no labels
+  - F/minor key=metric alignment :: Metric value and label centered; original left-aligned with the label at the tile foot
+  pptx: Native column chart (graphicFrame + chart1.xml); gauge as native blockArc shapes.
+## D01 s-12 [gantt roadmap] grade=close auth=drawn lines=314 native=all
+  - F/essential key=timeline style gantt :: timeline with event duration draws markers on a proportional band, not bars on rows; whole slide drawn as overlay rectangles, grid lines and labels
+  - F/visible key=shape text alignment :: Bar text is centered and the vertical divider before the day count is a typed bar character; original left-aligns the label and right-aligns the count
+  pptx: All rect/roundRect shapes; no chart or SmartArt object.
+## D02 s-01 [title] grade=close auth=mixed lines=75 native=all
+  - F/visible key=image block free placement (x, y, width, height) :: A picture cannot be placed as a middle band; the photo is the slide background (cover) and the accent panel, cream band and circle are back-layer overlay shapes over it
+  - R/visible key=title TextRun.fontSize :: Title had to be a body text block to reach display size; as slide title the heading stays at content-title size (run fontSize 54 is not honored) and the slide loses its title (opf/missing-slide-title)
+  - F/visible key=text block font role (heading) / column width :: Display title set in the body font; title wraps word by word because the text column is narrower than the panel
+  - R/minor key=design.background.overlay (automatic) :: An automatic scrim darkens the background photo because text sits on a picture background
+  pptx: Background picture as blipFill; bands and circle as native rect/ellipse.
+## D02 s-03 [numbered list beside title] grade=close auth=intended lines=28 native=all
+  - F/visible key=agenda badge style :: Numbers drawn as plain '01' text; original uses light rounded-square badges with dark digits that fade by step
+  - F/minor key=listStyle / description color :: Hairline rows between entries (agenda default) are not in the original; descriptions are not muted
+  - F/minor key=heading weight :: Title set lighter than the original's heavy display face
+  pptx: Text boxes and numbers as native shapes.
+## D02 s-04 [diagram (hexagon row)] grade=close auth=drawn lines=154 native=all
+  - F/visible key=shape blocks that tile/abut; hexagon orientation :: Hexagons do not touch: each sits in its own grid cell at its aspect ratio with the cell gap and padding around it; a pointy-top hexagon needed a custom path (DrawingML hexagon is flat-top and rotating turns the text)
+  - F/minor key=grid cell placement (row/column span or empty cell) :: Empty grid cells need invisible style-none shapes as spacers
+  - F/minor key=pattern scale :: Graph-paper background is a pattern preset; its grid is finer and denser than the original's
+  pptx: Hexagons as a:custGeom with text; background as native a:pattFill.
+## D02 s-05 [column chart + picture] grade=close auth=mixed lines=98 native=all
+  - F/visible key=chart.colors by category (varyColors) on column/bar :: One color per category needed a stacked-column hack (three series with empty cells); chart.colors colors series, not categories, on a column chart
+  - R/visible key=chart.colors :: Yellow and lavender bars are drawn darker to reach 3:1 contrast (opf/chart-colors-adjusted); the original keeps the light colors
+  - F/minor key=axisTitles style :: Axis titles regular weight; original bold
+  - F/minor key=none (works via overlays) :: Decorative color blocks placed by hand over the picture
+  pptx: Native stacked bar chart (barDir col, grouping stacked); picture native with roundRect.
+## D02 s-06 [pie chart] grade=close auth=intended lines=53 native=all
+  - F/visible key=chart.dataLabels style (separator, size per part) :: Slice labels are one line 'Category, 41%' at chart label size; original stacks a small bold category over a large bold percent
+  - R/minor key=chart.colors :: Lavender and green slices are adjusted darker for contrast
+  - F/minor key=chart.firstSliceAngle :: Slice order starts at 12 o'clock clockwise with a different first slice angle
+  pptx: Native pie chart.
+## D02 s-07 [line chart + picture] grade=close auth=mixed lines=94 native=all
+  - F/essential key=chart marker size and per-point color :: Markers are small and one color; original uses large circles in a different color per point with the value inside
+  - F/visible key=chart value axis min/max :: Value axis starts at 0; original 50 to 100
+  - F/visible key=heading over one region of a layout :: Title spans the whole slide above picture and chart; original puts title and subtitle over the right column only, with the picture full height
+  pptx: Native line chart with markers; pills as roundRect shapes.
+## D02 s-08 [statement + three cards] grade=close auth=mixed lines=73 native=all
+  - F/visible key=emphasis surface color :: Accent card is a back-layer shape placed by hand behind the title; emphasis gives a dark card, not the accent
+  - R/visible key=title TextRun.fontSize :: Statement drawn at title size (two lines) instead of display size over three lines
+  - F/minor key=card content anchor :: Card headings top-aligned; original vertically centers the card content
+  pptx: Cards and accent panel native shapes.
+## D03 s-01 [title] grade=close auth=intended lines=27 native=all
+  - F/minor key=placement.inset amount :: Photo band is shorter and inset further than the original (placement inset uses the slide padding on all sides)
+  - F/visible key=title size/weight :: Title smaller and lighter than the original's heavy display title
+  pptx: p:pic with roundRect geometry.
+## D03 s-02 [card grid (business model canvas)] grade=close auth=mixed lines=180 native=all
+  - F/visible key=one card per group (contentBox applies to leaves) :: Each tile had to be one text block with a heading run and a body run: a group of heading + body draws every child on its own card under contentBox
+  - F/visible key=text run font role (heading) inside body text :: Tile headings are in the body family (bold run) instead of the heading display face; heading sizes set by hand per tile
+  - F/visible key=card fill, radius, stroke :: Card surface is the scheme's lighter surface with rounded corners and an outline; original uses flat square tiles one step lighter than the background
+  - F/minor key=hidden or visually omitted title :: No slide title (the original has none), which warns opf/missing-slide-title
+  pptx: Tiles as rect shapes, text as text boxes.
+## D03 s-03 [icon grid] grade=close auth=intended lines=60 native=all
+  - F/visible key=icon chip size and color per group :: Icon chips are small, pale and all one color; original uses large circles in four different accent colors
+  - R/visible key=group heading text (first short text) :: Labels of the first three cards are drawn as caps eyebrows while the fourth is plain body text: the same structure draws differently
+  - F/minor key=group heading style :: Labels not bold sentence-case headings; descriptions not muted gray
+  pptx: Icons written as custGeom shapes.
+## D03 s-04 [hub and spoke diagram] grade=close auth=drawn lines=306 native=all
+  - F/essential key=layout arrangement radial / hub :: Whole diagram drawn as overlay ellipses, label shapes and connectors; no diagram kind or layout for hub-and-spoke
+  - F/visible key=shape icon :: Satellites carry no icons: overlay and shape blocks take text only, icons exist only on lists, metrics and groups
+  - F/visible key=shape text alignment :: Labels beside left-hand satellites are centered, not right-aligned against the circle
+  - R/minor key=shapes[].stroke.end on connector into an ellipse :: Connector arrowheads at the hub are not visible in the preview
+  - F/minor key=title column surface :: Left panel is a back-layer rectangle placed by hand under titlePosition start
+  pptx: 6 native p:cxnSp connectors glued to the ellipses.
+## D03 s-06 [cycle] grade=close auth=intended lines=50 native=all
+  - F/visible key=titlePosition start with body content in the title column :: Bullet list had to be the subtitle (typed bullets in runs) because body content cannot sit under the title in the start column; drawn small
+  - F/visible key=cycle style (node size, icon, arrow style, per-node color) :: Nodes are large lime circles with the label inside and block arrows; original uses small colored icon circles with labels outside and thin curved arrows
+  - F/minor key=title rule with tag :: Rule under the title missing
+  pptx: Written as live SmartArt (diagram data, colors, quickStyle, drawing parts).
+## D03 s-07 [bar chart + metric + picture] grade=close auth=mixed lines=89 native=all
+  - F/visible key=chart.colors by category :: One color per bar needed the stacked-bar hack (four series with empty cells)
+  - F/visible key=emphasis fill; metric alignment :: Metric card is the lime emphasis card with left-aligned value; original is an aqua card with centered value and a bold two-line label
+  - F/minor key=chart title; heading over one column :: Chart heading is a caption below the chart; original has a small bold heading above the plot; title centered over the chart column only
+  pptx: Native bar chart, native picture.
+## D03 s-11 [doughnut chart] grade=close auth=intended lines=59 native=all
+  - F/visible key=chart.dataLabels.position outside-end on doughnut :: Doughnut labels cannot be outside (opf/chart-option-adapted); they sit inside as percent only, no category
+  - F/visible key=chart point explosion :: Largest slice is not exploded
+  - F/minor key=chart.firstSliceAngle :: Slice order and start angle differ
+  pptx: Native doughnut chart.
+## D04 s-01 [title] grade=close auth=intended lines=42 native=all
+  - R/visible key=slides[].title[].fontSize :: Display title is drawn about 25% smaller than the original and with looser leading; a run fontSize of 56 pt on the title is not honored past the fitted size
+  - F/minor key=layout record (catalogs.custom.layouts) :: Custom layout needed (catalog cover anchors the title to the bottom with an accent rule)
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D04 s-02 [picture layout + metrics] grade=close auth=mixed lines=152 native=all
+  - F/visible key=block card style / shape text alignment :: KPI cards drawn as roundRect shape blocks with text runs because contentBox cards take the scheme surface (dark on a dark slide) and apply to every body region; card text is centered, the original is start-aligned
+  - F/minor key=tag style :: Eyebrow drawn bold and letter-spaced in the body family; original is regular weight
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D04 s-05 [chart] grade=close auth=mixed lines=86 native=all
+  - F/visible key=chart point colors (chart.highlight color) :: Gold bars with one orange bar needs a stacked-column two-series workaround: chart.highlight draws others in a muted neutral and the highlight in primary, and chart.colors is per series, not per point
+  - F/minor key=chart.dataLabels.position :: Data labels sit inside the stacked bars (outside-end is not allowed on stacked columns)
+  - R/minor key=chart.colors :: Orange was lightened by the 3:1 contrast rule although the author set it
+  - F/minor key=design.listStyle / rule between blocks :: Hairline between the two paragraphs not drawn (listStyle rows changes the item layout to label-beside-description)
+  - F/minor key=chart axis text size :: Axis tick labels larger than in the original; no key for axis label size
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. The ring is a native ellipse placed at the chart point.
+## D04 s-06 [metrics / card grid] grade=close auth=intended lines=49 native=all
+  - F/visible key=design.contentBox card style (fill/stroke) :: Cards are tinted surfaces; the original uses outlined cards (1 px dark line, no fill)
+  - F/minor key=font features (lining numerals) :: Old-style figures in the substitute serif (Playfair Display); Fraunces uses lining figures
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D04 s-09 [chart + table] grade=close auth=mixed lines=326 native=all
+  - F/visible key=chart point colors :: Same per-point color workaround as s-05
+  - R/visible key=chart.colors :: Gold comparables bars darkened to brown by the 3:1 contrast rule on the cream slide
+  - F/minor key=table text size :: Table text size needed a fontSize run in every cell; there is no table font-size key
+  - R/minor key=table.columns[].style.bold :: Header style bold:false ignored, header still bold
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Table is a native a:tbl, chart a native chart.
+## D04 s-10 [diagram (hardest)] grade=close auth=drawn lines=485 native=all
+  - F/visible key=diagram arrangement (two-sided funnel / bowtie) :: Only possible as 26 overlay shapes with custom paths placed by slide fractions; no diagram kind for a two-sided funnel
+  - F/visible key=shape text alignment / line spacing :: Band text is centered in its box; the original is start-aligned; line spacing is looser
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. 8 custom-geometry paths (a:custGeom) plus ellipses and text rectangles, all native and editable.
+## D04 s-11 [timeline] grade=close auth=intended lines=40 native=all
+  - F/visible key=timeline style (stems, axis bleed, text alignment) :: Axis does not run edge to edge; markers sit on the axis without stems; event text is centered, original start-aligned beside a stem
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Timeline written as native shapes and text.
+## D05 s-01 [title] grade=close auth=intended lines=67 native=all
+  - R/visible key=slides[].title[].fontSize :: Display title capped near 80 px; fontSize 110 pt on the title run is not honored, so a two-line title becomes one line
+  - R/minor key=design.background gradient :: Gradient background drawn natively but with OPF's stop positions (exported as gradFill)
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Gradient written as native p:bg gradFill.
+## D05 s-04 [dashboard] grade=close auth=intended lines=96 native=all
+  - F/visible key=metric tile arrangement :: Metric tiles place the value at the top with the label under it; the original puts the label at the top and the caption at the foot with the value centered
+  - F/visible key=chart point colors :: Two bars of one series in two colors not possible (chart.colors is per series)
+  - F/minor key=layout nesting depth :: Layout records nest at most 3 levels, so the board had to be groups instead of a custom layout
+  - R/minor key=composition.maxFontSizePx :: maxFontSizePx also caps metric values; it had to be removed for the big number
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D05 s-05 [chart + callouts] grade=close auth=mixed lines=181 native=all
+  - F/visible key=block card fill :: Title band and blue findings card are back-layer overlay shapes; the only card a block can carry is the one emphasis card
+  - F/minor key=chart point callout :: Ring label duplicates the end value instead of replacing a data label
+  - F/minor key=card padding :: Findings card has no inner padding: an `at` overlay hugs the text box
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D05 s-07 [card list] grade=close auth=mixed lines=157 native=all
+  - F/minor key=block card stroke :: Outlined cards and badges are overlay shapes attached to blocks (`at`), not a card style
+  - F/minor key=slide subtitle vs. body beside title :: The paragraph under the title is the subtitle role, drawn smaller and further below the title than the original body paragraph
+  - F/minor key=card padding :: Card text starts at the badge; no inner padding inside an `at` overlay card
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D05 s-08 [multi-chart] grade=close auth=mixed lines=262 native=all
+  - R/visible key=chart value axis range :: The small clustered-column chart's value axis runs to 80 although its data peak at 17 (appears to share the line chart's scale)
+  - F/visible key=chart point colors :: Per-category colors need the stacked-column workaround
+  - F/minor key=fonts (code/mono family not bundled) :: No bundled monospace family for the eyebrow
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Three native charts.
+## D05 s-10 [process] grade=close auth=mixed lines=263 native=all
+  - F/visible key=vertical placement of body :: Chevron row sits under the subtitle; badges overlap the subtitle; no way to place the row lower
+  - R/visible key=shape text growth / TextRun.fontSize :: Single-word chevron text grows larger than its siblings although each run sets fontSize 15
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. homePlate + chevron presets native.
+## D06 s-01 [title] grade=close auth=intended lines=145 native=all
+  - R/visible key=slides[].title[].fontSize :: Display title drawn on one line at a smaller size than the two-line original
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Preset tiles flowChartDelay, round2SameRect, ellipse; picture masked by ellipse preset.
+## D06 s-03 [big number] grade=close auth=intended lines=16 native=all
+  - R/visible key=metric value color on accent variant :: Metric value is drawn in the primary color, which equals the accent1 background; a slide-level colorScheme primary override fixed the number but darkened the background
+  - R/visible key=metric.description size :: Description drawn small (16 px) instead of a large two-line caption
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D06 s-04 [diagram (hardest)] grade=close auth=drawn lines=233 native=all
+  - F/visible key=area/growth arrangement :: Curve stages are custom paths placed by slide fractions; captions needed a layout with an empty spacer region to sit under the art
+  - R/minor key=overlay text fit :: Numbers in badges set small; caption heading weights differ
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. 3 native custom-geometry paths.
+## D06 s-07 [process] grade=close auth=mixed lines=173 native=all
+  - R/visible key=shape text growth :: Single-line chevron text grows larger than the two-line ones (sizes not shared across groups)
+  - F/minor key=vertical placement :: Spacer region needed to push the row to mid-slide
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D06 s-09 [bento grid] grade=close auth=mixed lines=341 native=all
+  - F/visible key=block card fill / block variant :: Card fills per block are back-layer overlays attached with `at`; text on them had to be colored run by run
+  - R/visible key=chart.colors :: Doughnut colors forced gray by the contrast rule against the slide background (not the card under it)
+  - R/minor key=validator opf/text-contrast :: Validator reports 11 false contrast warnings because it ignores back-layer panels
+  - F/minor key=card around chart + caption :: Caption of the ring chart falls outside the panel
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Doughnut is a native chart; masked pictures native.
+## D06 s-11 [metric cards] grade=close auth=mixed lines=193 native=all
+  - F/visible key=block variant / metric text colors :: Metric blocks could not be used: values take the primary color and labels the slide text color, so each card is a text block with colored runs on a back-layer overlay
+  - F/minor key=free card placement in grid :: Cards span the full region; the original offsets the lower row
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D06 s-14 [quote + pyramid] grade=close auth=mixed lines=117 native=all
+  - F/visible key=pyramid style (stacked bars, labels inside) :: Layout pyramid draws a stepped pyramid with labels beside it (or a triangle for short entries); bars with labels inside needed four rect shape blocks
+  - F/minor key=quote.icon / quote rule :: Quote icon chip and rule under the quote missing; attribution smaller
+  pptx: Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine.
+## D07 s-01 [cover] grade=close auth=intended lines=15 native=all
+  - R/visible key=Slide.title TextRun.fontSize :: Original is one full-slide picture (photo plus ribbons baked in) and text; reproduced as an image background with appearance light. Title draws about 25% smaller than the original's ~100 px cap size: a run fontSize 72 on the title is not honored (title is fitted by the layout)
+  - F/visible key=tag style (weight, color, tracking) :: Eyebrow (tag) draws bold, letter-spaced and in the primary color; the original is regular weight, muted gray, no tracking
+  - F/minor key=layout HeadingRegion.rule position :: Rule under the title: layout rule is drawn above a title only; drawn here as an overlay rect
+  - F/minor key=subtitle color role :: Subtitle drawn in body text color, larger; original is muted gray
+  pptx: Background picture exported as native slide background (p:bg blipFill); text and rule native shapes.
+## D07 s-02 [split panel: big number + numbered list] grade=close auth=mixed lines=26 native=all
+  - F/visible key=Region.variant / Region.fill :: Light left panel on a dark slide needed a back-layer overlay rect; the format has no per-region background/variant, so validation thinks the left text sits on the dark background (two false text-contrast warnings)
+  - R/visible key=TextRun.fontSize in a lead region :: Big metric written as a text block with run fontSize 108 and color; drawn at ~75 px cap instead of ~120 px
+  - F/visible key=arrangement numbered badge style (square, filled) :: Numbered list: arrangement numbered draws plain '01' digits, not small filled accent squares with a digit; descriptions drawn in a low-contrast gray
+  - R/minor key=HeadingRegion.rule :: Accent rule under the title missing (layout rule:true gave none here)
+  - F/minor key=none needed (a picture would do) :: Ribbon picture (transparent PNG in the original) drawn as stroked custom paths instead
+  pptx: Paths exported as a:custGeom; list numbers as text runs, not buAutoNum.
+## D07 s-05 [line chart + KPI tiles] grade=close auth=intended lines=30 native=all
+  - F/visible key=Chart.title (heading above the plot) :: Chart heading sits at the top-left in the original; OPF puts it as a small caption under the chart
+  - F/visible key=per-block card fill (Block.fill / surface) :: First tile should be accent (blue) filled, others light gray with dark text; emphasis:true draws the first tile light gray, the others dark surface cards
+  - F/visible key=contentBox per block :: contentBox puts the chart in a card too; the original chart has no card
+  - R/minor key=chart.colors (forced contrast adjustment) :: Blue series lightened automatically for 3:1 contrast (opf/chart-colors-adjusted); original keeps 2.8:1
+  pptx: Native c:chart line chart; tiles native shapes.
+## D07 s-06 [dashboard: KPI cards + column + doughnut] grade=close auth=intended lines=34 native=all
+  - F/visible key=metric value color role :: Metric values drawn in primary blue and centered vertically; original values are near-black, left aligned at the top of each card
+  - F/visible key=contentBox per block :: contentBox boxes the two charts too; original charts sit on the slide
+  - F/visible key=chart.highlight.mutedColor :: Highlight draws other bars in neutral gray; original uses a slate accent for the other bars (highlight has no color for the rest)
+  - F/visible key=doughnut dataLabels.position outside :: Doughnut labels inside the ring at small size; original puts large percentages outside the ring ('outside-end' not allowed for doughnut)
+  - R/minor key=chart.colors :: Light slice colors darkened for contrast (opf/chart-colors-adjusted)
+  - R/minor key=(implicit chart title from column name) :: Engine adds a series heading 'Assets by year' above the column chart
+  pptx: Two native c:chart objects.
+## D07 s-07 [process diagram (interlocking rings)] grade=close auth=drawn lines=23 native=all
+  - F/visible key=arrangement: linked-rings (or a cycle variant) :: No arrangement draws interlocking open rings; layout cycle draws a ring with arrows. Drawn as four blockArc presets plus dashed ellipses and text boxes: a reader sees the same design, but it is not a diagram object
+  - F/minor key=blockArc has no rounded end (needs stroked arc with cap round) :: Arc ends are square; the original has rounded caps on the ring ends
+  pptx: blockArc presets exported natively (prstGeom blockArc), editable.
+## D07 s-08 [bubble chart + numbered notes] grade=close auth=drawn lines=31 native=all
+  - F/essential key=chart.type: bubble (mapping.size) :: No bubble chart type (chart.type has scatter but no bubble size); drawn as ellipses over a grid-pattern rect and arrow lines. Not a chart: no data, no axis
+  - F/minor key=OverlayShape.align / text alignment :: Labels beside bubbles are centered in their boxes; overlay shape text has no paragraph alignment
+  - F/minor key=divider between stacked text blocks :: Big serif numbers 01-03 with thin rules between notes: rules missing (listStyle rows did not apply to text blocks)
+  pptx: All native shapes; grid as a:pattFill lgGrid.
+## D07 s-09 [team (picture layout)] grade=close auth=intended lines=23 native=all
+  - R/visible key=design.contentAlignment on team layout :: Names drawn bold and left aligned under the photos; original names regular weight, centered (contentAlignment center did not center them)
+  - F/minor key=image corner radius :: Portrait frames get rounded corners; original square
+  pptx: Four native p:pic with outlines; background picture as slide background.
+## D07 s-10 [waterfall chart] grade=close auth=intended lines=20 native=all
+  - F/visible key=Chart.title :: Chart heading above the plot in the original; OPF draws it as a caption under the chart
+  - F/visible key=chart.axes.value.visible :: Value axis shown; original hides it and keeps only gridlines
+  - F/minor key=dataLabels.position inside / number format per point :: Data labels plain numbers above bars; original writes currency labels inside the bars ($400k)
+  - F/minor key=waterfall totals: explicit total flag :: Total bar color: set by colors[2] by palette index; works but the meaning is positional
+  pptx: Native chartex waterfall (cx:chart) in mc:AlternateContent with a picture fallback for older apps.
+## D08 s-01 [cover] grade=close auth=intended lines=11 native=all
+  - R/visible key=ImageBackground.overlay (auto scrim) :: Cover layout draws an automatic dark scrim over the picture unless an overlay is given; needed overlay opacity 0 to turn it off
+  - F/visible key=cover title size / rule off :: Title drawn smaller and lower, with an accent rule above it; original title larger, vertically centered, no rule
+  - F/visible key=HeaderFooterItem.text runs / color :: Footer 'speaker name' drawn faint (muted color, 1.9:1 per validator); footer text color cannot be set (footer text is a string)
+  pptx: Background picture as native slide background.
+## D08 s-02 [agenda beside picture] grade=close auth=mixed lines=13 native=all
+  - F/minor key=numbered arrangement badge shape :: Badges are filled circles; original uses small rounded squares
+  - F/minor key=HeadingRegion.rule below title :: Thin rule under the heading drawn as an overlay line
+  - R/minor key= :: Title and list larger than the original's small title
+  pptx: Native shapes and picture; numbers as text, not buAutoNum.
+## D08 s-04 [picture + three cards] grade=close auth=mixed lines=16 native=all
+  - F/visible key=ShapeBlock.align (a:pPr algn) :: Card text centered; original left aligned. Shape text has no paragraph alignment
+  - R/visible key=OverlayShape.text in a small ellipse :: Number circles anchored with 'at' straddle the edge correctly, but the digit draws low and the finding text-overflow fires for one digit in a 40 px circle
+  pptx: Picture native p:pic; cards roundRect.
+## D08 s-05 [metric tiles] grade=close auth=intended lines=16 native=all
+  - F/visible key=metric value color role :: Metric values drawn in primary blue; original near-black
+  - F/minor key=design.surface override :: White tiles needed a whole slide-level color scheme copy with surface #FFFFFF; a per-slide surface override alone is not possible without restating the scheme
+  - F/visible key=OverlayShape image fill / free picture placement :: Illustration overlapping the corner of a tile cannot be placed: an image cannot be an overlay or be placed freely
+  pptx: Native shapes.
+## D08 s-07 [pie chart beside statement] grade=close auth=intended lines=15 native=all
+  - R/essential key=chart.colors (forced contrast adjustment) :: Pie colors (yellow, orange) are darkened automatically for 3:1 contrast against the cream background; the chart looks olive and rust instead of the bright palette (opf/chart-colors-adjusted). Author cannot opt out
+  - F/visible key=dataLabels per-part size / line break separator :: Labels small, one line 'category, percent'; original two lines with a large percent
+  pptx: Native c:chart pie.
+## D08 s-08 [calendar (table)] grade=close auth=intended lines=42 native=all
+  - F/visible key=per-paragraph alignment in table cells :: A cell has one alignment: the day number and the event label cannot be aligned differently (top-right number, centered label)
+  - F/visible key=Table row height :: Rows drawn shorter than in the original; table row height cannot be set
+  - R/minor key=composition.minFontSizePx vs explicit run sizes :: Day numbers at 8 pt trip opf/min-font-size (11 pt floor) 25 times; table overflow warning
+  pptx: Native a:tbl with cell fills.
+## D08 s-09 [quotes in speech bubbles] grade=close auth=mixed lines=13 native=all
+  - F/visible key=ShapeBlock text alignment :: Quote text centered and fitted smaller; original left aligned and larger
+  - F/visible key=quote.frame: wedgeRectCallout :: Attribution placed by overlay inside the bubble; quote payload has no bubble frame, so the quote is a shape with runs, not a quote
+  pptx: wedgeRectCallout native shapes.
+## D08 s-10 [link cards with icons] grade=not possible auth=intended lines=22 native=all
+  - F/essential key=group card (Group.card / per-group surface) :: contentBox on a colored slide draws each leaf block as its own translucent box, not one card per group; cards do not fill the height
+  - F/visible key=icon chip color per group :: Icon chips sit outside the cards and all take the primary color; original chips are blue, green and orange inside the cards
+  - R/visible key=icon-dropped :: Small label above the heading had to be dropped to keep the icons from being dropped (opf/icon-dropped)
+  - F/minor key=OverlayShape image :: Link drawn underlined in hyperlink color; the decorative yellow face peeking behind the first card cannot be placed
+  pptx: Icons exported as custGeom vector shapes; links as hlinkClick.
+## D09 s-01 [cover] grade=close auth=intended lines=12 native=all
+  - F/visible key=cover title size / anchor :: Cover layout puts the title low and smaller with an accent rule above it; original title fills the panel height, no rule
+  pptx: Native picture and text.
+## D09 s-02 [doughnut beside summary] grade=close auth=intended lines=19 native=all
+  - F/visible key=doughnut dataLabels.position outside-end :: Doughnut labels cannot go outside; labels inside show percent only (pptx/chart-option-adapted drops category)
+  - F/visible key=Chart.title :: Chart heading above the doughnut: caption drawn tiny and nearly invisible under the chart
+  - F/minor key=heading divider :: Paragraph under the title written as subtitle (smaller than original); divider between title and paragraph not possible
+  pptx: Native c:chart doughnut.
+## D09 s-03 [bento metrics with gauges + photo] grade=close auth=intended lines=23 native=all
+  - F/visible key=metric.gauge.shape: ring :: Gauges draw as a half-circle dial with 0%/100% ticks; original is a full ring with the value in the center
+  - F/visible key=per-block card fill :: Tile fills differ per tile (yellow, dark, gray); only one tile can be emphasized and the rest share the surface
+  - F/visible key=metric value color role :: Metric values drawn in primary yellow on gray (contrast warning); original values dark
+  - F/visible key=metric label position :: Label above the value (eyebrow) in the original tiles; OPF puts the label under the value
+  - F/minor key=contentBox per block :: Photo is boxed by contentBox; original photo bleeds without a card
+  pptx: Gauges exported as native blockArc shapes; tiles native.
+## D09 s-04 [radial ribbon diagram] grade=close auth=drawn lines=20 native=all
+  - F/visible key=arrangement: fan-out / hub list :: No arrangement for 'one hub fanning out to N bands'; drawn as four custom paths in slide coordinates plus ellipses and text boxes
+  - F/minor key=OverlayShape text alignment :: Labels centered in their boxes, not left aligned; digits fitted small
+  - R/minor key=opf/empty-slide on a drawn slide :: Slide has no title (title is inside the circle); validator warns missing title and empty slide
+  pptx: custGeom paths and native shapes.
+## D09 s-07 [status grid (table) + photo] grade=close auth=intended lines=23 native=all
+  - F/minor key=HeadingRegion fill / title band :: Title band drawn as a back-layer overlay rect; no title-area fill in the format
+  - F/visible key=Table row height, cell spacing, cell radius :: Goal boxes are table cells: no rounded corners, row height cannot be set, gaps between cells via thick borders come out thin
+  - R/minor key=table default banding with empty cells :: Empty cells pick up a gray fill
+  pptx: Native a:tbl and p:pic.
+## D09 s-10 [word panel + statement] grade=close auth=mixed lines=20 native=all
+  - F/visible key=per-region alignment and distribution :: Words left aligned and at the top of the panel; original centered and spread over the panel height
+  - F/visible key=title size / heading divider :: Title smaller and paragraph smaller than the original's display sizes; divider under title missing
+  pptx: Native shapes.
+## D09 s-11 [closing with three icon columns] grade=close auth=intended lines=15 native=all
+  - F/visible key=group icon size / position :: Icon chips small at the left of each column; original large centered chips
+  - R/visible key=closing title size :: Title drawn about 40% smaller than the original display title
+  pptx: Icons as custGeom vector shapes.
+## D10 s-01 [title / split cover] grade=close auth=intended lines=27 native=all
+  - R/visible key=title[].fontSize :: Display title drawn at 76 px (57 pt) though the run says 72 pt (96 px), measured in the SVG: a heading run's fontSize is capped by the heading fit. Original title is about 75 pt.
+  - F/minor key=layouts.cover (no per-slide title anchor or media share) :: Built-in cover layout anchors the title to the bottom with an accent rule and splits 50/50; a custom layout record (catalogs.custom) was needed to get a middle-anchored title and a 45/55 split.
+  pptx: picture + text boxes; slide background written as a solid fill
+## D10 s-02 [agenda] grade=close auth=mixed lines=79 native=all
+  - R/visible key=layout agenda :: Numbered badges are larger and joined by a vertical rule; entries sit higher and spread over more height.
+  - F/minor key=region background / design.titlePanel :: The darker left panel needs a back-layer overlay rectangle; the format has no per-region background fill.
+  - F/minor key=items font role :: Agenda entries in the heading font needed a fontFamily run override on every entry (no list-level font role).
+  pptx: native numbered text and ellipse badges
+## D10 s-03 [metrics bento] grade=close auth=intended lines=68 native=all
+  - F/visible key=metric.color / metric value run :: Metric values are drawn in the accent color; the original big value is white (only one value is accent). No key sets a metric value color.
+  - F/minor key=metric label font role :: Metric labels drawn in the body font; original labels are in the serif heading face.
+  - F/visible key=design.contentBox card radius/border, image bleed in card :: With contentBox the picture tile is drawn inset inside a card instead of filling the tile edge to edge; cards have rounded corners and a hairline border the original lacks.
+  - F/minor key=paragraph lead-line font role :: Heading line of the text tile drawn in the body font bold, not the serif heading face.
+  pptx: roundRect cards, text boxes, picture
+## D10 s-04 [column chart + photo] grade=close auth=intended lines=89 native=all
+  - F/visible key=chart point color (per-category colors on a one-series column chart) :: The last bar is drawn in a darker olive in the original; a single-series chart cannot color one category (highlight mutes all others to gray instead).
+  - R/minor key=subtitle with placement edge start :: Subtitle wraps onto two lines in the narrower heading column.
+  - F/minor key=chart font role :: Axis titles in the body font, not the serif face.
+  pptx: value bubble is a native ellipse anchored at the point
+## D10 s-05 [pie + side panel] grade=close auth=mixed lines=75 native=all
+  - F/visible key=chart.dataLabels per point (size, position) :: Slice labels are all one small size on one line; the original sets the two big slices' labels large (name over a very large percent) inside and the small ones outside.
+  - F/minor key=chart.firstSliceAngle :: Slice start angle differs (OPF starts at 12 o'clock); no key for the first slice angle.
+  - F/minor key=region background, divider :: Side panel needs a back-layer overlay rectangle; the short rule between heading and body has no key.
+  - F/minor key=group icon size :: Icon chip drawn small (about 48 px vs 100 px).
+  pptx: the color shift is an export-only difference
+## D10 s-06 [diagram: converging bands] grade=close auth=drawn lines=143 native=all
+  - F/visible key=diagram/arrangement for converging flow :: Whole figure is free overlay shapes (four custom paths, four label boxes, one ellipse); no content kind says 'parts flowing into a total'. A drawn picture, not a diagram.
+  - F/visible key=shape text align :: Band labels are centered in their boxes; the original starts them at one left edge. Shape text has no horizontal alignment key.
+  - F/minor key=opf/missing-slide-title (warning only) :: Missing slide title warning (the original has none).
+  pptx: all native shapes
+## D10 s-08 [dashboard: donut KPIs + annotated line chart] grade=close auth=mixed lines=220 native=all
+  - F/visible key=metric.gauge shape: ring :: Small donut rings with the value inside are drawn as half-circle gauges with min/max tick labels (metric.gauge is the only KPI dial).
+  - R/visible key=chart category axis label fit :: Category labels rotate 45 degrees at this chart width; original keeps them horizontal at a smaller size.
+  - F/minor key=chart.smooth :: Line is straight-segmented; original is smoothed.
+  - R/visible key=shapes[].text[].fontSize :: Overlay text in the value ring is authored at 11 pt but drawn at 23 px (about 17 pt): shape text never goes below the body size / readability floor (measured in the SVG), so it overflows the ring; the original label is about 11 pt.
+  - F/minor key=titlePosition start column share :: Heading column is 2/5 of the slide (fixed); original about 1/3.
+  - R/minor key=NumberFormat quoted literal :: Number format "$0\"m\"" (quoted literal) prints the quotes; plain "$0m" works.
+  pptx: point-anchored overlays written as plain positioned shapes
+## D10 s-09 [KPI rings] grade=close auth=drawn lines=247 native=all
+  - F/essential key=metric.gauge style ring :: Intended attempt (four metric gauges) draws half arcs with 0%/110% tick labels and the value in accent color, which reads as a different design; the slide was redrawn as donut + blockArc overlay shapes plus text boxes (16 overlay shapes).
+  pptx: rings are editable shapes but not data-driven
+## D10 s-12 [diagram: honeycomb] grade=close auth=drawn lines=136 native=all
+  - F/visible key=arrangement honeycomb :: Hexagons and their outside labels are overlay shapes placed by coordinates; no arrangement says 'staggered honeycomb with labels outside'.
+  - F/visible key=titlePosition start column share :: The heading column is fixed at 2/5 of the slide, so the accent panel had to widen from 1/3 to 2/5 to hold the title and text.
+## D11 s-01 [title + illustration] grade=close auth=intended lines=23 native=all
+  - F/minor key=layouts.cover title anchor :: A custom layout record was needed for a middle-anchored title (built-in cover anchors bottom with a rule).
+  - F/minor key=fontScheme heading weight :: Title weight: heading is drawn bold by default; bold:false on the run gives regular, while the original is a medium weight (no medium face bundled for Lora).
+  - R/minor key=subtitle size :: Subtitle drawn larger than the original's small caption-size line.
+  pptx: title not a placeholder in PowerPoint
+## D11 s-03 [table-like label/description rows with picture] grade=close auth=mixed lines=203 native=all
+  - F/visible key=table cell image / row height :: Three one-row tables were needed (one table cannot hold a picture in one cell); rows do not stretch to equal heights, so the rows are shorter and unevenly spaced.
+  - F/visible key=table.cellSpacing :: No gap between the label and description cells (the original has 10 px gutters); table has no cell spacing key.
+  - F/visible key=table column widths :: Column widths follow the content (label column narrower in some rows); no key fixes table column widths.
+## D11 s-04 [timeline (alternating)] grade=close auth=intended lines=31 native=all
+  - F/visible key=timeline event color / numbering :: No numbered colored badges per event; markers are small dots in one color. No key gives a timeline event its own color or a numbered marker.
+  - R/visible key=timeline label arrangement :: Labels centered over the marker instead of starting beside a badge at the top of a stem; durations above the titles instead of below.
+  - R/minor key=layout timeline :: The axis does not run edge to edge and the events are compressed into the middle third of the slide height.
+## D11 s-05 [numbered card row] grade=close auth=mixed lines=121 native=all
+  - R/visible key=composition row stretch / card height :: Cards stretch to the full body height; the original cards are short and vertically centered. No key sizes a card to its content in a row.
+  - F/visible key=badge on card :: Badges are overlay shapes anchored at each card (works well) but they overlap the card heading: the card has no top inset for a badge.
+  - F/minor key=lead-line style :: Card heading is bold body face at near body size; original heading is larger and regular weight.
+  - R/minor key=design.variant accentN with contentBox :: design.variant accent5 made the cards transparent outlines; the hex background plus contentBox was needed for white cards.
+  pptx: card corners rounded; original square
+## D11 s-08 [chevron process with badges and notes] grade=close auth=mixed lines=263 native=all
+  - F/visible key=shape text align :: Step label inside each chevron is centered; original starts it at the left. No horizontal alignment for shape text.
+  - R/visible key=shape text growth :: Shape text grows (one size for all siblings) to about twice the original's label size.
+  - R/minor key=composition column with shape :: Large gap between chevrons and the descriptions (column weights cannot express 'chevron height then text').
+  - F/visible key=layout chevrons items description/color :: Layout 'chevrons' could not be used: it takes one items list without descriptions and without per-step colors.
+  pptx: not SmartArt (drawn as shapes)
+## D11 s-09 [ruled numbered list beside title] grade=close auth=intended lines=27 native=all
+  - F/visible key=numbering marker style (badge, per-item color) :: Numbers are plain '1.' text; original uses small filled squares, each in a different accent color, with the digit in white.
+  - F/minor key=titlePosition start column share :: Heading column about 2/5 wide (original about 1/3); title smaller than original.
+## D11 s-11 [quote in speech bubble] grade=close auth=mixed lines=32 native=all
+  - F/minor key=quote card shape :: The bubble is a back-layer wedgeRectCallout overlay; the quote block itself cannot take a callout-shaped card.
+  - F/visible key=quote.alignment / quote mark style :: Quote is start-aligned and smaller; original is centered with large accent-colored hanging quote marks.
+  - R/minor key=layout quote with background :: Layout 'quote' moved the slide onto a surface variant and put the title inside the bubble; dropped the layout and placed the quote automatically.
+## D12 s-01 [title over photo with diagonal panels] grade=close auth=mixed lines=52 native=all
+  - R/visible key=title size on cover :: Title set smaller and on one line where the original breaks it over three lines at about 80 pt; no key forces the display size.
+  - F/minor key=shape backdrop blur :: Diagonal panels are back-layer custom paths with opacity: they work, but the left panel in the original is a blurred, frosted tint of the photo (no backdrop blur key).
+## D12 s-04 [bento: statement + donut + bar + metric] grade=close auth=intended lines=148 native=all
+  - F/visible key=block card fill :: Statement card is teal: the emphasis card uses dark2, which this deck had to set to teal for the dark slides' cards; no per-block card fill.
+  - F/visible key=chart doughnut center label / hole size :: Donut has no value in its hole; an overlay text was added and the hole is smaller than the original ring.
+  - F/minor key=text anchor in card :: Statement text starts at the card top; original centers it vertically and sets it larger.
+  - F/minor key=metric value color :: Metric value in accent color, original in near-black; label order differs.
+## D12 s-06 [hub and spoke] grade=close auth=mixed lines=139 native=all
+  - F/visible key=shape block size in cell grid :: Hub circle small: a shape block takes the size of its grid cell (1/3 x 1/3); original hub about 35% of slide height.
+  - F/visible key=title optional on diagram slide :: Original has no slide title (the hub is the title); OPF warns without one, so a title was added.
+  - R/minor key=stroke.start oval :: Dot ends of the connectors (oval arrowheads, small) are hard to see; connectors run to the block edges, not to a point beside the text.
+  - R/minor key=text size :: Corner text drawn larger and bold-heading/regular-body; close in structure.
+## D12 s-07 [floating step chart + photo] grade=close auth=intended lines=64 native=all
+  - F/visible key=waterfall label content cumulative :: Waterfall labels show signed changes (+4, +14) instead of the running level (28, 42); first bar starts at zero instead of floating.
+  - R/visible key=image placement with shape roundRect :: Photo bleeds to the edge with no rounded corners or inset; original is inset with rounded corners (placement + shape roundRect did not round the bled frame).
+  pptx: chartex requires PowerPoint 2016+
+## D12 s-09 [icon tiles] grade=close auth=intended lines=67 native=all
+  - F/visible key=group icon chip size/shape :: Icons sit on a small round chip; original uses a large rounded square tile (about 160 px) with a big white icon. No icon size/shape key.
+  - F/visible key=group content alignment :: Text start-aligned; original centered under the tile.
+  - R/visible key=items with icon, dark variant :: First attempt (items with icon + description) drew 2x2 cards whose descriptions were nearly invisible (dark text on teal card, no contrast warning).
+## D12 s-10 [staggered tall cards with pattern] grade=close auth=intended lines=24 native=all
+  - F/visible key=block offset in row :: Cards cannot be offset (staggered) vertically; all three align top and bottom.
+  - F/visible key=card decoration :: Radiating-line decoration missing (would need a picture or many path overlays).
+  - F/minor key=text anchor in card :: Middle card text at top, original at bottom of the card.
+## D12 s-11 [comparison table] grade=close auth=intended lines=204 native=all
+  - F/visible key=table row height / fill :: Rows are content height; the original rows are tall and the table fills the slide height. No row height key.
+  - F/minor key=table.style (header/body defaults) :: Every cell needed its own style object (fill, color, align, anchor) since there is no table-level style; 204 lines for 20 cells.
+  - R/minor key=columns style bold default :: Header text drawn bold; original regular weight.
+## D13 s-01 [title] grade=close auth=mixed lines=21 native=all
+  - F/visible key=title size (TextRun.fontSize on title, or a heading 'size'/'scale' key) :: Display title draws at most about 75 px tall; the original is about 125 px. A run fontSize on the title is ignored by the heading fit
+  - F/minor key=layout region 'rule' only switchable in a custom layout record :: Built-in cover draws an accent rule above the title; needed a custom layout copy (cover-plain) without rule
+  - -/minor key=- :: Placeholder picture (expected)
+  pptx: Picture, title and subtitle written as native picture and text boxes.
+## D13 s-02 [agenda] grade=close auth=intended lines=20 native=all
+  - F/visible key=numbering separator / marker style (e.g. numbering.suffix 'bar') :: Numbers sit with a period and no thin vertical bar between number and entry
+  - R/minor key=items run fontSize 22 kept, list block placement :: List starts lower and at a smaller size than the original's 28 px bold
+  pptx: Numbered list written as native numbered paragraphs (7 text boxes), picture native.
+## D13 s-03 [process] grade=close auth=drawn lines=13 native=all
+  - F/essential key=chevrons arrangement: wrap rows, per-item style/emphasis :: Only reachable by drawing: layout 'chevrons' draws one row with one fill; no two-row offset wrap, per-step outline color or 'last step filled'
+  - -/minor key=- :: Looks the same once drawn as 7 overlay shapes (homePlate + chevron)
+  pptx: homePlate and chevron presets written natively with text.
+## D13 s-05 [diagram] grade=close auth=drawn lines=27 native=all
+  - F/essential key=arrangement 'radial' (hub + satellites) :: No radial/hub-and-spoke arrangement; drawn as overlay ellipses, path checks, label boxes and glued connectors
+  - F/visible key=icon on overlay shapes :: Check glyph U+2713 not in Figtree, so an icon cannot be written as text; overlays take no icon key, so the check is a hand-written path
+  - R/minor key=stroke.end size :: Arrowheads drawn small (scale with 1.5 px line); original has a gap between arrow and circle
+  pptx: 5 native connectors (straightConnector1 with tailEnd), 5 custGeom checks, ellipses.
+## D13 s-06 [chart] grade=close auth=mixed lines=35 native=all
+  - F/visible key=contentBox color / card fill :: Cards are drawn as outlined tints of the slide, not the light (#F9F6F0) fill; no key for card color
+  - F/visible key=chart value axis min/max :: Line chart value axis cannot start at $1.0M
+  - R/visible key=chart.colors (contrast measured against slide, not card) :: Series colors forced darker for 3:1 contrast against the slide background, though the plot sits on a light card
+  - R/visible key=shapes[].at.point on bar chart :: Overlay anchored to a bar-chart point fails validation (shape-anchor-missing) with two sibling charts, so the $2.1M bar callout was dropped; used highlight instead
+  - F/minor key=chart annotation (difference bracket) :: Dotted bracket from Feb point to the top with +41% label not expressible except by drawing
+  pptx: Both charts native (graphicFrame + chart parts); overlays native ellipse/rect.
+## D13 s-09 [timeline] grade=close auth=intended lines=11 native=all
+  - F/visible key=timeline style (stems, bleed) :: No leader lines from marker to label, and the line does not bleed to the left edge
+  - F/visible key=timeline label emphasis :: Hierarchy reversed: original has big tinted 'Q1' over normal text; OPF draws the 'when' small and 'what' bold
+  - F/minor key=timeline axis end label :: No end label ('2025') on the axis
+  - R/minor key=composition.maxFontSizePx on timeline :: maxFontSizePx 28 drew the labels at about 13 px
+  pptx: Timeline written as native line, ellipse and text shapes.
+## D13 s-10 [metric] grade=close auth=intended lines=11 native=all
+  - R/visible key=metric value size in statement layout :: Number about 120 px vs 260 px tall
+  - F/minor key=metric unit position (superscript prefix) :: Currency sign not raised as superscript
+  - F/minor key=metric divider :: No short rule between value and label
+  - R/minor key=slide design.colorScheme partial override :: Value draws in the primary color; dark value needed a slide colorScheme override, which also dropped the theme background (had to repeat it as hex)
+  pptx: Two native text boxes.
+## D13 s-11 [list with picture] grade=close auth=mixed lines=14 native=all
+  - F/visible key=list style 'pills' / per-item fill :: Pills drawn as overlays; a half-rounded rectangle needed a custom path (flowChartDelay stretches to an ogive)
+  - F/visible key=shape text align :: Shape text has no horizontal alignment key; left-aligned text faked with right padding (max 200 px)
+  - F/minor key=placement inset amount :: Photo bleeds to the edge; original keeps a 10 px margin on three sides
+  pptx: Pills written as custGeom with text, picture native.
+## D14 s-01 [title] grade=close auth=mixed lines=18 native=all
+  - F/visible key=title size (TextRun.fontSize on title, or a heading 'size'/'scale' key) :: Display title draws at most about 75 px tall; the original is about 125 px. A run fontSize on the title is ignored by the heading fit
+  - R/visible key=title with \n :: Forced line breaks in a title make it draw smaller; four one-word lines not reachable at display size
+  pptx: Native picture, text, gradient background (a:gradFill on p:bg).
+## D14 s-02 [dashboard] grade=close auth=mixed lines=42 native=all
+  - F/visible key=metric ring (full-circle gauge / progress ring) :: Ring with centered percentage is a doughnut chart plus a text overlay; the doughnut draws small and the overlay is not centered on it
+  - F/minor key=layout nesting depth (3) :: Custom layout needed; title + 2x2 cards + photo column hits the 3-level nesting limit unless the title is left implicit
+  - R/minor key=validate on bad catalogs.custom.layouts :: An invalid custom layout makes 'opf validate' exit with internal-error instead of a finding
+  - -/minor key=- :: Eyebrow + large statement inside a card done with run sizes
+  pptx: Area and doughnut charts native; picture and cards native.
+## D14 s-03 [big number] grade=close auth=mixed lines=14 native=all
+  - R/visible key=metric value size in statement layout :: Number about 130 px vs 330 px tall
+  - F/minor key=radial gradient background :: Background has no radial gradient; glow drawn as back-layer ellipse with radial gradient fill
+  - F/minor key=metric divider :: No rule between value and label
+  pptx: Glow ellipse written as native radial a:gradFill with alpha.
+## D14 s-05 [metrics bento] grade=close auth=intended lines=32 native=all
+  - R/visible key=metric value size in tile :: Figure values smaller than the original's very large numerals
+  - F/minor key=metric delta style 'pill' :: Change shows as arrow + text, not a filled green pill
+  - F/visible key=metric ring :: Ring is a doughnut chart + overlay text
+  pptx: Doughnut native; metrics native text; trend arrow as native upArrow.
+## D14 s-06 [chart with picture] grade=close auth=intended lines=26 native=all
+  - F/visible key=chart per-point color / highlight color :: highlight draws the named bar in the primary color and the others gray; 'others dark, one bar red' needs per-category colors that bar charts do not take
+  - R/minor key=bar gap width / axis :: Bars thinner, fewer axis ticks
+  - F/minor key=placement inset amount :: Photo bleeds to edges; original has 10 px margin
+  pptx: Native bar chart.
+## D14 s-08 [two lists] grade=close auth=intended lines=15 native=all
+  - F/visible key=list bullet color :: Bullets white, not red
+  - F/minor key=heading rule :: No hairline rule under each column heading
+  - R/minor key=two-column text+bullets top alignment :: Second column heading sits lower than the first (column content aligned by wrap)
+  pptx: Native text boxes.
+## D14 s-09 [table] grade=close auth=mixed lines=29 native=all
+  - F/visible key=table row height / fill region :: Table rows do not stretch to fill the region height; header row not tall
+  - -/minor key=- :: Custom layout needed to put title beside the table
+  pptx: Native a:tbl.
+## D14 s-11 [checklist with picture] grade=close auth=intended lines=10 native=all
+  - F/minor key=icon color / chip off :: Icon drawn on a tinted chip in a muted color rather than a red outline
+  - F/minor key=placement inset amount :: Photo bleeds to edges; original has margin
+  pptx: Icons written as native custGeom.
+## D15 s-01 [title] grade=close auth=intended lines=21 native=all
+  - F/visible key=title size (TextRun.fontSize on title, or a heading 'size'/'scale' key) :: Display title draws at most about 75 px tall; the original is about 125 px. A run fontSize on the title is ignored by the heading fit
+  - -/minor key=- :: Placeholder silhouette (expected); a transparent cut-out bleeds fine
+  pptx: Native picture with alpha, gradient background.
+## D15 s-02 [metrics rings] grade=close auth=intended lines=10 native=all
+  - F/visible key=full-circle gauge (ring) :: metric.gauge draws a half arc with min/max ticks, not a full ring
+  - F/visible key=metric color :: All gauges use the primary color; no per-metric color
+  pptx: Gauges written as native blockArc shapes.
+## D15 s-03 [diagram with picture] grade=close auth=drawn lines=17 native=all
+  - F/essential key=arrangement 'arrows' :: Only by drawing: no list arrangement of arrows; tails are custom paths
+  - F/minor key=shape text align :: Shape text left alignment faked with right padding
+  pptx: rightArrow presets and custGeom tails native.
+## D15 s-05 [diagram] grade=close auth=drawn lines=31 native=all
+  - F/essential key=arrangement 'radial' :: No radial arrangement; drawn with overlays, connectors with oval ends
+  - F/visible key=icon on overlay shapes :: Overlay shapes take no icon; icons pasted in as Lucide path data with a 24-unit viewBox
+  - R/minor key=overlay text fit with line breaks :: Two-line labels in overlay text draw smaller than one-line labels
+  pptx: 6 native connectors with oval tailEnd, icons as custGeom.
+## D15 s-06 [timeline] grade=close auth=intended lines=11 native=all
+  - F/visible key=timeline style (alternate, stems, compact) :: With descriptions the timeline draws all labels on one side at large size; no alternation, no stems, period part not two-colored
+  pptx: Native shapes.
+## D15 s-07 [positioning map] grade=close auth=mixed lines=31 native=all
+  - F/visible key=chart type bubble :: No bubble chart; bubbles are overlays anchored to scatter points
+  - F/minor key=chart axis style (arrows, ticks off, grid spacing) :: Axis arrows and hidden tick labels not settable; grid is coarser
+  pptx: Native scatter chart plus native ellipses.
+## D15 s-09 [chart with metric panel] grade=close auth=mixed lines=26 native=all
+  - F/visible key=chart line smooth :: No smoothed line
+  - F/minor key=chart value axis min :: Value axis from 0, not 10k
+  - F/minor key=metric label position / divider :: Metric label under value (original: label above, short rule between figures)
+  pptx: Native line chart; emphasis panel native roundRect.
+## D15 s-10 [cards with picture] grade=close auth=mixed lines=21 native=all
+  - F/visible key=block fill / card color per block :: No per-block card fill; colored cards are back-layer overlays at fixed positions, so text has no inner padding
+  - R/minor key=text-contrast with back-layer shapes :: Contrast warnings because text is checked against the slide, not the overlay behind it
+  pptx: Native roundRects, text and picture (rounded crop as prstGeom roundRect).
+## D16 s-01 [title / full-bleed photo cover] grade=close auth=intended lines=25 native=all
+  - F/visible key=Slide.title size (no title size / display scale key) :: Title drawn about 75% of the original size; a run fontSize on the title is ignored (heading keeps its fitted size), so the 2-line display title cannot be made as large
+  - F/minor key=tag size / tracking :: Eyebrow: run color and bold:false work (white, regular), but size is fixed at 22 px and tracking added; original about 30 px, no tracking
+  - -/minor key=design.background.overlay :: Text over photo gets the scrim; matched with an explicit overlay, fine
+  pptx: Background picture written as slide background fill; title and tag native text.
+## D16 s-02 [picture beside icon card list] grade=close auth=intended lines=63 native=all
+  - R/visible key=group icon (ContentPayload.icon) dropped for lack of room :: Icon badges are not drawn: groups with icon report opf/icon-dropped; an items list keeps the icons but then draws no cards
+  - F/visible key=icon position / overlay shape with icon :: A badge straddling the card edge (half outside the card) cannot be said
+  - F/minor key=card corner radius / border on group cards :: Card fill set by overriding surface per slide; cards get rounded corners and a border, original has square mint cards with no border
+  - R/minor key=composition text size :: Card text a step larger, so less air in the cards
+  pptx: Cards and text native shapes, picture native p:pic.
+## D16 s-05 [metric card + proportional circles] grade=close auth=intended lines=87 native=all
+  - F/visible key=metric value color / icon chip size :: Metric value drawn in the primary (bright green) color instead of white; icon chip is small (about 36 px vs 140 px)
+  - F/visible key=shape block size (no explicit size in a flowing layout) :: Circle sizes follow cell width, not the market value; a ratio of sizes is only reachable by tuning composition weights
+  - R/minor key=contentAlignment in nested column group :: Circle labels sit lower and left-aligned instead of centered under the circles
+  pptx: Ellipses native prstGeom ellipse; metric native text; gradient background native gradFill.
+## D16 s-06 [bubble / quadrant chart] grade=close auth=mixed lines=263 native=all
+  - F/essential key=chart.type 'bubble' (size column) :: No bubble chart: all markers are the same small size; the leader bubble cannot be large
+  - F/visible key=dataLabels content 'name' on scatter :: Point names cannot be data labels (scatter category label shows the X value); drawn as overlay text anchored at each point with at.point
+  - F/visible key=chart.referenceLines on scatter / category-axis reference :: Quadrant lines at a value on both axes: referenceLines are rejected on scatter (opf/chart-reference-unsupported-type); drawn as overlay lines at slide fractions, so they only approximately meet the plot
+  - F/visible key=chart axis visibility / minor gridlines :: Axis tick numbers and the axes are shown; original hides them and draws a fine grid
+  - F/minor key=OverlayShape text align :: Quadrant corner labels are overlay text, centered in their boxes (no horizontal alignment on shape text)
+  pptx: Native c:scatterChart; labels and lines native shapes (not glued to the chart: they will not follow a chart edit in PowerPoint).
+## D16 s-08 [dashboard: KPI tiles, bar chart, ring gauge] grade=close auth=mixed lines=195 native=all
+  - F/visible key=fill on a block or group (card color per block) :: Tile and chart-panel fills only reachable by back-layer overlay rectangles at fixed slide fractions (only one emphasis card per slide, no per-block fill)
+  - F/visible key=chart.colors by category for bar/column :: One color per bar in a one-series bar chart is impossible ('colors' are per series); faked with a stacked bar of three series that each hold one value
+  - R/visible key=chart.colors (contrast adjusted against slide, not panel) :: Yellow bar darkened to olive: chart colors are forced to 3:1 against the slide background, ignoring the panel the chart actually sits on
+  - F/visible key=metric.gauge full-circle ring style :: Ring gauge: metric.gauge draws a half arc; a doughnut chart was used, drawn small with the label beside it, and its white value text is barely readable
+  - R/minor key=metric value fitting :: KPI value size smaller than original (about 80 px vs 110 px)
+  pptx: Native c:barChart and c:doughnutChart; back panels native rects.
+## D16 s-09 [team with circular portraits] grade=close auth=intended lines=102 native=all
+  - R/visible key=ImagePayload shape ellipse with portrait top :: With portrait 'top' (the default for 3 people) the picture is a rounded rectangle and the image 'shape: ellipse' is ignored; with 'avatar' the circle appears but at about 40% of the original diameter
+  - R/minor key=team name size :: Names wrap and are set larger and bold; roles larger; original names regular serif, roles in a sans
+  pptx: Pictures native p:pic with prstGeom ellipse.
+## D16 s-10 [phase cards + bar chart] grade=close auth=mixed lines=141 native=all
+  - F/visible key=title size :: Title set at about 60% of the original's display size and not stacked word per line
+  - F/visible key=chart.colors by category :: Per-bar colors via the stacked-bar workaround; bright green and yellow adjusted for contrast
+  - F/minor key=block fill :: Chart panel is a back-layer overlay at fixed position; cards' text larger and centered
+  pptx: Native c:barChart; cards native rect shapes with text.
+## D17 s-01 [title, centered, corner illustrations] grade=close auth=mixed lines=121 native=all
+  - F/visible key=OverlayShape image / picture fill (a:blipFill) :: Corner illustrations are pictures in the original; an overlay shape cannot carry a picture fill and an image block cannot be placed freely, so the stickers were drawn as preset shapes (foldedCorner, ellipse, star5) and blobs as ellipses
+  - -/minor key=catalogs.custom.layouts :: Centered vertical placement needed a custom layout record (anchor middle) in catalogs.custom: this worked well
+  - F/minor key=subtitle size :: Byline drawn at subtitle size (about 28 px) instead of 18 px
+  pptx: All shapes native (foldedCorner, star5, ellipse).
+## D17 s-03 [diagram: five interlocking rings] grade=close auth=drawn lines=382 native=all
+  - F/visible key=arrangement for linked rings / alternating timeline :: Only possible by drawing: 'arc' presets with a thick round-capped stroke at absolute positions plus overlay text; no arrangement or SmartArt-like diagram says this (layout cycle draws a single ring)
+  - R/visible key=OverlayShape text at fontSize < floor (line height) :: Description text in overlay boxes wraps with very loose line spacing and is flagged opf/text-overflow because 11 pt is under the 16 px floor
+  - F/minor key=arc stacking :: Arc ends overlap rather than tuck under the next ring (no per-segment z-order inside one ring)
+  pptx: Native prstGeom arc with round caps, ellipses with dashed lines, text boxes.
+## D17 s-04 [icon card grid + prompt card with illustration] grade=not possible auth=intended lines=109 native=all
+  - R/essential key=group icon cards (ContentPayload.icon) :: No card surfaces and no icons: groups with icon, label and description should draw icon cards, but all five icons were dropped (opf/icon-dropped) and the cards were drawn as plain text
+  - F/essential key=fill on a group/card :: Each card in a different pastel color: no per-block fill
+  - F/visible key=icon chip position :: Badge straddling the card's top edge
+  - F/visible key=emphasis surface color / text align on blocks :: Prompt card is the slide's emphasis surface and is dark; its color cannot be chosen (orange in the original); quote right-aligned in original, start-aligned here
+  - -/minor key=image fit contain :: Illustration placeholder drawn whole in the lower part of the card: OK
+  pptx: Text broken into many native measured text boxes (35 p:sp).
+## D17 s-06 [stepped drop-off bars] grade=close auth=drawn lines=265 native=all
+  - F/visible key=chart data labels with rich text / funnel alignment start :: Drawn with overlay rectangles: no bar chart or funnel puts a big step number inside a bar and a two-level label after its end
+  - F/visible key=OverlayShape/shape block text align :: Text beside the bars and the number in the bars are centered, not left-aligned: shape and overlay text have no horizontal alignment key
+  - R/minor key=overlay text minimum size :: Description text below the 16 px floor reported as overflow
+  pptx: Native rect shapes and text boxes; every text paragraph algn=ctr.
+## D17 s-08 [activity cards + timer ring] grade=close auth=mixed lines=121 native=all
+  - F/visible key=shape block text align :: Card text is centered; original left-aligned (shape text has no align key)
+  - R/minor key=shape block aspectRatio vs. cell :: Cards narrower than original (shape block frame follows aspectRatio, not the cell width)
+  - R/minor key=shape block fills its cell :: Ring larger than original
+  pptx: Native roundRect and ellipse shapes with text.
+## D17 s-10 [2x2 prioritization matrix] grade=close auth=mixed lines=320 native=all
+  - F/visible key=marker size/label on scatter :: Point names and numbered colored markers drawn as overlay shapes anchored with at.point (works well); scatter markers themselves cannot be large numbered circles
+  - F/visible key=chart axis visibility / minor grid / axis arrows :: Axis tick labels and major gridlines are drawn; original has no numbers, a fine minor grid and arrowed axes
+  - F/minor key=referenceLines on scatter / text align :: Quadrant lines are overlay lines at fixed fractions (no x reference line); quadrant labels centered not left-aligned
+  pptx: Native c:scatterChart; overlay ellipses and labels native shapes.
+## D17 s-11 [table on dark slide] grade=close auth=intended lines=459 native=all
+  - F/visible key=OverlayShape image :: Illustration overlapping the table edge: a picture cannot be an overlay, so a plain ellipse stands in
+  - -/minor key=TableCellStyle :: Table and header styling matched with styled cells (fill, padding, borders); this was easy
+  - F/minor key=table row/column style :: Styling repeats on every cell (no column or row style), hence the line count
+  pptx: Native a:tbl with cell fills and borders.

@@ -1,0 +1,495 @@
+[
+ {
+  "deck": "D08",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Saturated blue title slide, left-aligned bold rounded sans title in three lines plus small bracketed subtitle and presenter name; cluster of four overlapping cute-faced illustrated shapes (star, circle, square, cloud) bottom right bleeding off the edge, with small spark strokes.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "flat bright blue"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 6,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "rounded geometric sans"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.28
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": "text left, illustration cluster lower right"
+  },
+  "hardest": "Overlapping illustrated mascot cluster bleeding off the bottom/right edge (raster illustration with transparency).",
+  "designNotes": "Big type, one flat color, playful illustration in a bold palette."
+ },
+ {
+  "deck": "D08",
+  "slide": 2,
+  "kind": "agenda",
+  "secondaryKinds": [],
+  "summary": "Cream slide: big yellow circle mascot with face and spark strokes on the left, right column agenda heading with hairline and six numbered rows with orange rounded-square number badges.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 14,
+   "blocks": 8,
+   "levels": 1,
+   "special": [
+    "numbered badge"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.28
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded square badges",
+   "hairline rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Mascot illustration is a picture; badges are simple.",
+  "designNotes": "Clear list rhythm, generous leading, hero illustration balances list."
+ },
+ {
+  "deck": "D08",
+  "slide": 3,
+  "kind": "statement",
+  "secondaryKinds": [],
+  "summary": "Centered two-line statement on cream with the word 'Colorful' in a pink-to-purple gradient letter by letter, thin rule and centered subtitle; mascots (blue circle top right, green rotated square bottom left) cropped off the corners.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 7,
+   "bodyWords": 18,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "highlighted word in other color",
+    "gradient text fill"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.08
+   },
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.07
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "centered text, two corner decorations"
+  },
+  "hardest": "Gradient-filled word in headline; corner illustrations rotated and clipped by slide edge.",
+  "designNotes": "Centered composition with oversized corner characters creates play and whitespace."
+ },
+ {
+  "deck": "D08",
+  "slide": 4,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list",
+   "cards"
+  ],
+  "summary": "Left 36% a bright interior photo (children's room) bleeding off edges; right a heading and three full-width orange rounded cards each with white heading and subline plus a white circle number badge hanging on the left edge of the card.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 20,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "numbered badge",
+    "badge overlaps card edge"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.36
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards",
+   "circles with outline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Number badges outlined in orange straddling the card's left edge.",
+  "designNotes": "Saturated cards over cream; warm photo with matching colors."
+ },
+ {
+  "deck": "D08",
+  "slide": 5,
+  "kind": "metrics",
+  "secondaryKinds": [],
+  "summary": "Bright yellow slide with centered eyebrow and title and a 2x2 grid of white rounded KPI cards (first card black inverted) with huge rounded numerals and captions; small blue face illustration peeks from the bottom right corner of the last card, clipped by card.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "yellow"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 10,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "eyebrow label above title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.04
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "2x2 grid"
+  },
+  "hardest": "Mascot clipped by the card bottom edge and overlapping card text region.",
+  "designNotes": "Strong color blocking, big numerals, one inverted card for emphasis."
+ },
+ {
+  "deck": "D08",
+  "slide": 6,
+  "kind": "team",
+  "secondaryKinds": [],
+  "summary": "Bright green slide, centered white title, four rounded-corner portraits with white thin border in a row, bold name and role below.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "green"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 12,
+   "blocks": 9,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Portrait photos with rounded corners and white outline.",
+  "designNotes": "Same structure as a standard team grid; saturated background makes white text pop."
+ },
+ {
+  "deck": "D08",
+  "slide": 7,
+  "kind": "chart",
+  "secondaryKinds": [],
+  "summary": "Cream slide with a very large pie chart (3 slices, no legend) in orange, blue and yellow with labels inside showing category and large percent, title at left.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 6,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "two sizes inside label",
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "pie",
+    "features": [
+     "data labels inside",
+     "category labels",
+     "white slice separators",
+     "no legend",
+     "3 slices"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Pie sized to almost full slide height and nearly touching top/bottom edges; two-size labels inside slices.",
+  "designNotes": "Bold simple chart as hero; big flat colors; direct labels no legend."
+ },
+ {
+  "deck": "D08",
+  "slide": 8,
+  "kind": "table",
+  "secondaryKinds": [
+   "timeline"
+  ],
+  "summary": "Lavender slide with calendar grid (5 weekday columns, 5 rows) outlined in gray, white cells with small day numbers top-right, five cells filled in different bright colors with event labels; Mon-Thu header row without cells and first row has empty leading cells.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "light lavender"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 14,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "day numbers in cell corners"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [
+   {
+    "rows": 6,
+    "cols": 5,
+    "features": [
+     "fills per cell",
+     "number corner labels",
+     "outline grid",
+     "no header fill",
+     "empty cells without borders"
+    ]
+   }
+  ],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 5,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Calendar month grid with colored event cells, some cells absent in first week.",
+  "designNotes": "Clear grid, colors used only for events; header labels unframed."
+ },
+ {
+  "deck": "D08",
+  "slide": 9,
+  "kind": "quote",
+  "secondaryKinds": [],
+  "summary": "Cream slide, two speech-bubble shaped colored panels (blue, pink) side by side with a tail at bottom left, huge bold quote text with colored quotation marks, name and role at bottom right of each bubble.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 32,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "oversized quote marks in accent color",
+    "speech bubble tails"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "speech bubbles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Speech bubble shape (rounded rectangle with triangle tail) and hanging quote marks.",
+  "designNotes": "Large legible quote text, two strongly colored bubbles, restrained layout."
+ },
+ {
+  "deck": "D08",
+  "slide": 10,
+  "kind": "closing",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Purple slide with centered title and a yellow smiley circle clipped by the top of the first card; three cream rounded cards each with a colored circular icon, small label, big two-line heading, description, hairline, and blue 'OPEN LINK' uppercase text link.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "purple"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 27,
+   "blocks": 15,
+   "levels": 4,
+   "special": [
+    "uppercase link label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.02
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards",
+   "circles",
+   "hairline"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": true,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Mascot sits behind card edge with face clipped; links are hyperlink text.",
+  "designNotes": "Equal cards, clear 4-level hierarchy repeated in each, colored icons add variety."
+ }
+]

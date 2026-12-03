@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Report 1 probe",
+  "design": { "theme": "minimal", "variant": "light1" },
+  "slides": [
+    { "id": "t-plain", "title": "Big title" },
+    { "id": "t-110", "title": [ { "text": "Big title", "fontSize": 110 } ] },
+    { "id": "t-40", "title": [ { "text": "Big title", "fontSize": 40 } ] },
+    { "id": "t-20", "title": [ { "text": "Big title", "fontSize": 20 } ] },
+    { "id": "cover-110", "layout": "cover", "title": [ { "text": "Big title", "fontSize": 110 } ] },
+    { "id": "txt-108", "title": "Text block run", "blocks": [ { "id": "b", "text": [ { "text": "87%", "fontSize": 108, "bold": true } ] } ] },
+    { "id": "ov-sizes", "title": "Overlay sizes",
+      "shapes": [
+        { "shape": "rect", "x": 0.05, "y": 0.3, "width": 0.5, "height": 0.35, "style": "none", "anchor": "top", "text": [ { "text": "72pt", "fontSize": 72 } ] },
+        { "shape": "rect", "x": 0.6, "y": 0.3, "width": 0.35, "height": 0.2, "style": "none", "anchor": "top", "text": [ { "text": "eleven point text", "fontSize": 11 } ] },
+        { "shape": "rect", "x": 0.6, "y": 0.6, "width": 0.35, "height": 0.2, "style": "none", "anchor": "top", "text": [ { "text": "thirty pt", "fontSize": 30 } ] }
+      ] },
+    { "id": "align", "title": "Shape text alignment",
+      "blocks": [ { "id": "sb", "shape": "rect", "fill": "light2", "anchor": "top", "text": "Short line in a wide shape block" } ],
+      "shapes": [ { "shape": "rect", "x": 0.05, "y": 0.75, "width": 0.9, "height": 0.15, "fill": "#EEEEEE", "anchor": "middle", "text": "Short overlay line" } ] },
+    { "id": "chart-colors", "title": "Chart colors",
+      "blocks": [
+        { "id": "c1", "chart": { "type": "column", "data": { "columns": ["Year", "A", "B"], "rows": [["2024", 4, 6], ["2025", 5, 7]] }, "colors": ["#D9EF00", "#F5C518"] } },
+        { "id": "c2", "chart": { "type": "pie", "data": { "columns": ["Part", "Share"], "rows": [["X", 50], ["Y", 30], ["Z", 20]] }, "colors": ["#FFD600", "#FF9F1C", "#2EC4B6"] } }
+      ] }
+  ]
+}

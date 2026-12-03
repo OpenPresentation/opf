@@ -1,0 +1,198 @@
+D01 s-01 title|||orange outline on picture,thin concentric circles,small dots|gradient fill,outline only|photo/rounded/bleed|ic0|Radial glow gradient background with orbit-line decoration; picture bleeding off one edge with outline on thre
+D01 s-02 metrics|||outlined rounded cards,solid orange rounded card||photo/full-bleed/bleed|ic0|Mixed card styles (outline vs filled) in one grid with spanning card; grayscale-treated picture panel.
+D01 s-03 cards|||staircase of full-bleed rectangles,thin concentric circles,dots|||ic0|Stair-stepped rectangles that are flush to the right slide edge and to each other with different x starts.
+D01 s-04 device-mockup|||thin divider rules|gradient fill,shadow|screenshot/device frame|ic0|Laptop device frame with screen picture and reflection shadow.
+D01 s-05 diagram||interlocking rings|thick arcs (block arc),dashed circles|||ic4|Interlocking ring chain made of partial thick arcs with dashed completion arcs.
+D01 s-06 diagram||pyramid|trapezoids,thin rules|||ic0|Pyramid with text rows whose left indent follows each tier's edge.
+D01 s-07 diagram||swot|rounded cards,rounded square tiles,thin circles,dot|||ic0|Letter tiles overlapping the grid intersection; subtle orbit line behind cards.
+D01 s-08 pricing|||white cards of staggered heights,thin rule|||ic4|Cards of increasing height with centered stacked content; check-mark bullet glyphs.
+D01 s-09 timeline|||full-width line,stems,hollow and filled dots,thin ellipses|||ic0|Alternating up/down labels on a timeline with connector stems and colored dots.
+D01 s-10 picture-text|||circles,orbit lines faint||screenshot/rounded|ic4|Rounded-corner picture with decorative orbit lines passing behind and over it.
+D01 s-11 chart|column(legend,gridlines,no value axis labels,two series,category labels);radial progress(center label,thick ring)||rounded cream cards,orange card|||ic0|Chart with no axis numbers and gridlines on dark; donut gauge with center text inside a tile.
+D01 s-12 timeline|||vertical gridlines,rounded bars,orbit lines faint|||ic0|Gantt bars positioned by actual dates with inline label and duration columns.
+D02 s-01 title|||giant circle clipped by slide edge||photo/rect/bleed|ic0|Giant circle clipped by the right edge; three full-bleed vertical panels with a picture in the middle.
+D02 s-02 list|||rounded card,colored dots,thin rule||photo/rounded|ic0|Monospace secondary font in a card plus per-item colored bullet dots.
+D02 s-03 list|||rounded square badges|||ic0|Numbered badges whose fill tint changes row by row.
+D02 s-04 diagram||hexagons|hexagons with white outline|||ic0|Grid-paper pattern background; touching hexagon chain with alternating captions.
+D02 s-05 chart|column(axis titles,gridlines,value axis 0-100,one color per bar,category labels)||rounded panel,orange frame with notch,blue triangle notch||photo/custom mask/bleed|ic0|Picture inside orange frame with a V-shaped sky notch (custom mask composite).
+D02 s-06 chart|pie(labels inside slices,percent data labels,white slice separators,no legend)|||||ic0|Direct slice labels with category plus large percent set inside the slice, per-slice text color.
+D02 s-07 chart|line(axis titles,gridlines,data points as large filled circles with values,each point a different color)||rounded tabs top and bottom of picture||photo/rect|ic0|Line chart markers that are big colored discs carrying the value as text.
+D02 s-08 statement|||rounded rectangle,3 rounded cards|||ic0|Text auto-fit sized huge inside a banner; cards with bottom-anchored text.
+D02 s-09 picture-text|||rounded icon tiles,cream box||photo/rounded|ic3|Text box overlapping a photo with bleed to its edge; icon tiles with distinct fills.
+D02 s-10 list||||||ic0|Nothing structurally difficult; two-column bullet list.
+D02 s-11 closing|||rounded panel||photo/rounded|ic0|Rounded picture and panel pair of equal height with tight gap.
+D03 s-01 title|||squircle (superellipse) picture mask||photo/custom mask|ic0|Picture masked by a superellipse (rounded-square with bulging sides).
+D03 s-02 diagram||other|flush rectangles with 10 px gaps|||ic0|Irregular bento tiling with row and column spans and exact equal gutters.
+D03 s-03 cards|||colored circles|||ic4|Icon-in-circle items with centered captions in 2x2 grid; icon from outline icon set.
+D03 s-04 diagram||hub and spoke|circles,thin arrows,left color band|||ic6|Hub-and-spoke with diagonal arrows and side-dependent label alignment.
+D03 s-05 picture-text||stairs|rectangles of growing width||photo/rect/bleed|ic0|Bars whose width grows in steps with description text positioned at each bar end.
+D03 s-06 diagram||cycle|circles,curved arrows,thin rule|||ic4|Cycle of nodes joined by arc arrows; mixed bold/regular runs in one line.
+D03 s-07 chart|bar(gridlines vertical,value axis,one color per bar,rounded bar ends,chart sub-title)||pale card||photo/rect|ic0|Right column stack of stat card and photo flush to slide edges; per-bar colors on dark.
+D03 s-08 cards|||colored circles|||ic4|Plain 4-column icon cards; vertically centered block.
+D03 s-09 process||interlocking rings|thick arcs,dashed circles|||ic0|Chain of interlocking partial rings with dashed arcs; same device as D01 s-05.
+D03 s-10 cards|||neon circles||photo/rect/bleed|ic5|Icon-left item grid with uneven last column (3 + 2).
+D03 s-11 chart|donut(exploded slice,outside labels with percent,thin dark slice separators,varying label sizes by slice)|||||ic0|Exploded donut slice and outside labels whose size varies with slice size.
+D04 s-01 title|||||photo/rect/bleed|ic0|Nothing structurally hard; half-and-half split.
+D04 s-02 metrics|||cream rounded cards||photo/rounded|ic0|Cards that protrude slightly left of text margin; serif numerals.
+D04 s-03 cards|||outlined rounded cards,circle badges|||ic0|Numbered circle badges that straddle (overlap) the card's top border with background-colored fill.
+D04 s-04 table|||thin rules||photo/rect/bleed|ic0|Borderless key-value table with hairlines between rows.
+D04 s-05 chart|column(data labels,gridlines,one highlighted bar,callout circle on highlighted value,chart title,value axis)||thin rule,ring callout|||ic0|Ring callout around the highlighted bar's label, highlighted bar in different color.
+D04 s-06 metrics|||outlined rounded cards,one filled card|||ic0|Auto-fitted huge numerals within cards; one card filled for emphasis.
+D04 s-07 chart|line(markers,legend,gridlines,callout circle on a point,two series,value axis in M)||thin rules|||ic0|Ring callout over first line point; stat list with number column and 2-line description.
+D04 s-08 picture-text|||outlined rounded square badges,thin rules,translucent label box|transparency,blur|photo/rect/bleed|ic0|Title set on a soft translucent (blurred) panel over the photo.
+D04 s-09 chart|column(one highlighted bar,callout circle on value,gridlines,value axis)|||||ic0|Chart and table sharing categories with matching highlight; ring callout.
+D04 s-10 diagram||funnel|tapered bands,circle,numbered badges|||ic0|Mirrored converging trapezoid bands with 3D-like taper bleeding off both edges into a center circle.
+D04 s-11 timeline|||full-width line,stems,hollow and filled dots|||ic0|Alternating timeline with 3-level text per stop.
+D04 s-12 process||stairs|outlined arrow banners (homePlate-like with skewed tail)||photo/rounded|ic0|Outlined arrow banners with skewed tail bleeding off the slide edge, each with a different tip length.
+D05 s-01 title||||gradient fill|photo/cutout/bleed|ic0|Background-removed person photo (cutout with alpha) bleeding off two edges.
+D05 s-02 picture-text|||thin rule,dots as bullets||photo/rounded;photo/rounded|ic0|Monospace secondary type for eyebrow; two stacked pictures with equal gaps.
+D05 s-03 list||||gradient fill||ic0|Nothing difficult; left title with right list.
+D05 s-04 metrics|bar(two bars,gridlines vertical,value axis,different color per bar)||rounded cards|||ic0|Giant numeral fit-to-card with caption anchored bottom; bento arrangement with unequal spans.
+D05 s-05 chart|line(legend top,axis titles,gridlines,callout circle on last point,two series,negative value axis)||header band,rounded cards|||ic0|Header band with centered title over a light body; ring callout on final data point.
+D05 s-06 picture-text|||dots as bullets||photo/rounded/bleed|ic0|Three-level bullet hierarchy with distinct sizes and bullet sizes.
+D05 s-07 cards|||outlined rounded cards,circle badges|||ic0|Badges straddling card borders; border color varies per card.
+D05 s-08 chart|line(legend right,gridlines,two series);column(two series per category,legend bottom,gridlines);column(two bars one per category,different colors,gridlines)||thin rule|||ic0|Three charts of different types in one dashboard grid with consistent styling on dark.
+D05 s-09 text|||dark rounded card,thin rules,outlined picture frame||photo/rounded|ic0|Picture with colored outline stroke; card with internal hairline dividers.
+D05 s-10 process||flow|chevrons/pentagons,circles|||ic0|Chevron chain with first filled and rest outlined with fading stroke; badges straddling top edge.
+D06 s-01 title|||circle,square,arch (round-top rectangle),half-rounded rectangle (round2same),circle,portra||photo/circle;photo/cutout|ic0|Mosaic of mixed geometric masks (circle, arch, D-shape) holding cutout portraits with colored backdrops.
+D06 s-02 picture-text|||rounded panels,orange rounded icon tiles,thin rules||photo/cutout/bleed|ic4|Cutout person emerging from a colored rounded panel and overlapped by text.
+D06 s-03 statement||||||ic0|Auto-fit of a numeral to slide width.
+D06 s-04 timeline||stairs|curved-top blocks,circle badges|||ic0|Blocks with a shared curved top edge (freeform area segments) and markers placed on the curve.
+D06 s-05 comparison|||square,circle,arch mask,thin rules||photo/custom mask|ic6|Stack of mixed-mask shapes (square, arch picture, circle) as a margin decoration; icon bullets.
+D06 s-06 diagram||cycle|circles,curved arrows|||ic4|Cycle with arc arrows and side-dependent label alignment (same device as D03 s-06).
+D06 s-07 process||flow|chevrons|||ic0|Chevron chain (homePlate + chevron) with highlight on the last.
+D06 s-08 logos|||white thin-outlined tiles||logo/rect;logo/rect;logo/rect;logo/rect|ic0|Logo tiles with centered contain-fit images of varying aspect.
+D06 s-09 metrics|radial progress(thick ring,center value,label below)||rounded cards of different colors||photo/custom mask;photo/rect|ic0|Bento grid with unequal widths per row; pill (stadium) mask on a photo inside a colored tile.
+D06 s-10 timeline|||full-width line,stems,hollow and filled dots|||ic0|Alternating timeline with staggered label heights.
+D06 s-11 metrics|||rounded colored cards|||ic0|Rows offset from each other; per-card text color contrast.
+D06 s-12 cards|||white rounded squares|||ic4|Straightforward; icon tiles in a row.
+D06 s-13 team|||rounded squares||photo/rounded;photo/rounded;photo/rounded;photo/rounded|ic0|Portraits as cutouts on solid colored tiles (backgrounds baked in).
+D06 s-14 quote||pyramid|dark rounded card,stepped rectangles,thin rule|||ic1|Stepped (rectangular) pyramid with centered labels; quote card with icon tile.
+D06 s-15 closing|||arch,circle,square,quarter circle,icon tiles||photo/custom mask;photo/cutout|ic2|Mosaic of masks (arch, quarter-circle) holding portraits, same as D06 s-01.
+D07 s-01 title|||curved striped ribbon freeform,thin rule||photo/custom mask/bleed|ic0|The photo is cut by a curved striped ribbon that sweeps across it and off the bottom/top edges (custom mask wi
+D07 s-02 metrics|||curved stripe ribbon,numbered square badges,hairline dividers,thin rule|||ic0|Decorative curved stripes bleeding off top/bottom edges on the light panel, partly pale ghost stripes under th
+D07 s-03 picture-text|||gray tiles,circles,thin rule||photo/rect/bleed|ic3|Photo is grayscale and full-height; tiles with circular icon badges are simple.
+D07 s-04 cards|||rectangular tiles,outlined circles with numbers,curved stripe ribbon,thin rule|||ic0|Badges straddling card edges, and a ribbon decoration partly ghosted behind cards.
+D07 s-05 chart|line(markers,legend,gridlines,chart title,3 series)||rect KPI tiles,thin rule|||ic0|Chart on dark theme with colored line series (blue, white, gray-blue) matched to tiles; tiles stacked with no 
+D07 s-06 metrics|column(data labels,one highlighted bar,gridlines);donut(outside percent labels,legend,5 segments)||rect tiles,thin rule|||ic0|Combination of 4 KPI tiles plus two different charts on one slide with consistent palette; donut with outside 
+D07 s-07 process||interlocking rings|arc strokes with round caps,dashed circles,thin rule|transparency||ic0|Open arc rings (partial circles with round caps) interlocking and alternating up/down with dashed connecting c
+D07 s-08 chart|scatter(bubble sizes,axis titles,axis arrows,fine gridlines,labels on points)||circles,axis arrows,grid lines,hairline dividers|||ic0|Bubble chart with labels inside/next to bubbles and arrowed axes with fine grid; custom positioning, no data s
+D07 s-09 team|||outlined photo frames,white curved stripes,thin rule||photo/rect;photo/rect;photo/rect;photo/rect|ic0|Ribbon stripes behind and between photos (decorative freeform).
+D07 s-10 chart|waterfall(data labels,one highlighted bar,gridlines,floating bars,no value axis labels)||thin rule|||ic0|Waterfall with floating bars (stacked invisible base) and highlight on total.
+D07 s-11 picture-text|||circles,striped ribbon,thin rule||photo/rect/bleed|ic3|S-shaped striped ribbon crossing the photo and edge of the slide (blue/white/navy/pale stripes with twist).
+D07 s-12 timeline|||curved path stroke,dashed line,map pin icons,thin rule|gradient fill,transparency||ic4|Curved road path (freeform stroke with dashed center) with labels placed by hand along the curve.
+D08 s-01 title|||||illustration/cutout/bleed|ic0|Overlapping illustrated mascot cluster bleeding off the bottom/right edge (raster illustration with transparen
+D08 s-02 agenda|||rounded square badges,hairline rule||illustration/cutout|ic0|Mascot illustration is a picture; badges are simple.
+D08 s-03 statement|||thin rule||illustration/cutout/bleed;illustration/cutout/bleed|ic0|Gradient-filled word in headline; corner illustrations rotated and clipped by slide edge.
+D08 s-04 picture-text|||rounded cards,circles with outline||photo/rect/bleed|ic0|Number badges outlined in orange straddling the card's left edge.
+D08 s-05 metrics|||rounded cards||illustration/cutout|ic0|Mascot clipped by the card bottom edge and overlapping card text region.
+D08 s-06 team|||||photo/rounded;photo/rounded;photo/rounded;photo/rounded|ic0|Portrait photos with rounded corners and white outline.
+D08 s-07 chart|pie(data labels inside,category labels,white slice separators,no legend,3 slices)|||||ic0|Pie sized to almost full slide height and nearly touching top/bottom edges; two-size labels inside slices.
+D08 s-08 table||||||ic0|Calendar month grid with colored event cells, some cells absent in first week.
+D08 s-09 quote|||speech bubbles|||ic0|Speech bubble shape (rounded rectangle with triangle tail) and hanging quote marks.
+D08 s-10 closing|||rounded cards,circles,hairline||illustration/cutout|ic3|Mascot sits behind card edge with face clipped; links are hyperlink text.
+D09 s-01 title|||||photo/rect/bleed|ic0|Nothing special: photo-left, color-block right.
+D09 s-02 chart|donut(outside labels with two sizes,chart title,no legend,3 segments,thin gap borders)||hairline|||ic0|Donut labels outside each segment: small bold category above a big numeral.
+D09 s-03 metrics|radial progress(percent in center,pale remainder track);radial progress(percent in center)||rect tiles,ring||photo/rect|ic0|Non-uniform tile grid (different widths/heights, aligned with shared gutter) and ring progress charts inside t
+D09 s-04 diagram||hub and spoke|circle,bent band polygons,number circles,footer band|||ic0|Ribbons from circle to bars bend (custom polygon with kink) so they look like a branching hub.
+D09 s-05 quote|||hairline,yellow border around the photo||photo/rect|ic0|Nothing hard; quote text very large and wrapping to 6 lines.
+D09 s-06 chart|donut(outside labels with two sizes,no legend,4 segments,white separators)||circle icon badge|||ic1|Donut with outside labels of varied text size and manually placed positions.
+D09 s-07 comparison|||rounded tiles,header band||photo/rect|ic0|Tiles placed on a grid with different counts per row (status matrix) and color coding by row.
+D09 s-08 list|||yellow numbered circles,hairlines||photo/rect|ic0|Two columns of badge lists with hairlines is standard.
+D09 s-09 timeline|||curved path stroke,dashed line,circle markers|||ic4|Curved freeform path with labels placed along it (same device as D07 s-12).
+D09 s-10 closing|||slate panel,hairlines|||ic0|No special difficulty.
+D09 s-11 closing|||circles|||ic3|No special difficulty.
+D10 s-01 title|||||photo/rect/bleed|ic0|None; photo left, color block right.
+D10 s-02 agenda|||circle badges|gradient fill||ic0|Subtle gradient background on a half slide.
+D10 s-03 metrics|||rect tiles||3d render/rect|ic0|Bento tiles with different heights around shared gutter; glowing 3D render.
+D10 s-04 chart|column(callout/annotation on a point,one dimmed bar,axis titles,gridlines,currency axis labels,rounded top corners)||circle callout||photo/rect/bleed|ic0|Callout badge (ring with value) attached to a bar top; dimmed last bar (forecast).
+D10 s-05 chart|pie(data labels inside and outside,two-size labels,dark outlines,4 slices)||circle icon badge,hairline|||ic1|Pie with labels inside large slices and outside small slices with leader-less positions; slice outlines in dar
+D10 s-06 diagram||hub and spoke|bent bands,circle with thick outline|gradient fill||ic0|Converging bands (custom polygons with kink) funnel into a circle; bands bleed off the left edge.
+D10 s-07 metrics|||rect tiles||3d render/rect/bleed|ic0|Bento with staggered tile heights and image beyond grid.
+D10 s-08 chart|line(callout/annotation on a point,leader line annotation,markers,legend,vertical gridlines,2 series);radial progress(percent in center);radial progress(percent in center)||tiles,callout ring|||ic0|Line chart with ring callout on a point and leader-line annotation box; ring gauge tiles.
+D10 s-09 metrics|radial progress(percent in center,muted remainder track,4 rings)|||||ic0|Ring gauges: arcs of different colors with muted remaining track; values above 100% shown as full ring.
+D10 s-10 chart|column(per-bar colors,gridlines,axis labels,rounded corners)|||||ic0|None; bars rounded top corners and colored per category.
+D10 s-11 cards|||circles|||ic3|None.
+D10 s-12 diagram||hexagons|hexagons|||ic0|Staggered hexagon trio with captions alternately above and below; hexagons nearly touching.
+D11 s-01 title|||pale rectangle behind illustration||illustration/cutout|ic0|Line drawing overlapping a pale offset rectangle (illustration that breaks out of the block).
+D11 s-02 list|||small color squares||illustration/rect|ic4|Illustration is a raster square with grainy texture.
+D11 s-03 table|||rectangles,outlined rectangles||illustration/rect|ic0|Row grid of two wide cells with a small picture in only one row (irregular grid with thin outlines).
+D11 s-04 timeline|||horizontal line,stems,circles,small hollow dots|||ic0|Alternating labels with stems and tiny hollow dots on a line; line bleeds off both edges.
+D11 s-05 cards|||white rectangles,circles with outline|||ic0|Badges straddle card edge.
+D11 s-06 picture-text|||colored squares,rotated rectangle||illustration/cutout|ic0|Illustration with rotated background rectangle overlapping the outline.
+D11 s-07 picture-text|||square panel,hairline||illustration/rect|ic0|Illustration overlapping an offset pale rectangle on a colored square.
+D11 s-08 process||flow|chevrons,circles with colored outline|||ic0|Chevron row with gaps and badges overlapping top edge of chevrons.
+D11 s-09 list|||color squares,hairlines|||ic0|None.
+D11 s-10 cards|||white squares|||ic4|None.
+D11 s-11 quote|||speech bubble|||ic0|Speech bubble shape (rectangle with tail).
+D11 s-12 closing|||hairline||illustration/cutout|ic0|Illustration with a flat white triangle overlapping line art.
+D12 s-01 title|||translucent diagonal panels|transparency,blur|photo/full-bleed/bleed|ic0|Diagonally clipped translucent color overlays on a photo (parallelogram shapes with blur/transparency edge).
+D12 s-02 device-mockup|||monitor frame,rounded badges|gradient fill|3d render/device frame|ic0|Device frame (monitor) holding a picture with diagonal translucent teal wedges.
+D12 s-03 statement|||frosted panel,short hairlines|blur,transparency|photo/full-bleed/bleed|ic0|Blurred/tinted panel (frosted glass) over a photo with soft edge fade.
+D12 s-04 metrics|radial progress(percent in center,muted remainder track,tile title);bar(axis labels,gridlines,single color,category labels)||rounded tiles|||ic0|Bento of four tiles with different widths mixing text, ring gauge, bar chart and KPI.
+D12 s-05 picture-text|||rounded square badges||photo/rounded|ic3|None.
+D12 s-06 diagram||hub and spoke|circle,dashed connectors,dots|gradient fill||ic0|Dashed connector lines from circle to four corners with end dots, lines clipped at circle.
+D12 s-07 chart|waterfall(data labels,axis titles,gridlines,floating bars,rounded corners)||||photo/rounded|ic0|Floating step bars (waterfall-like stacked invisible base) with data labels placed in or above bars.
+D12 s-08 metrics|bar(axis labels,gridlines,4 bars,tile title);radial progress(percent in center,muted remainder track,purple accent)||rounded tiles||photo/rounded|ic0|Bento with a rounded photo inside a dark tile plus bar and ring charts; accent changes to purple for one gauge
+D12 s-09 cards|||rounded squares|gradient fill||ic4|None.
+D12 s-10 cards|||tall rounded cards,radial line arcs|transparency||ic0|Radial sunburst line decoration clipped by card edges (many thin lines in an arc); cards staggered and bleedin
+D12 s-11 table||||||ic0|None; plain table with header fill.
+D12 s-12 picture-text|||rounded badges,hairlines,translucent diagonals||photo/rounded|ic0|Photo with diagonal translucent overlays (parallelogram clip) near edges.
+D12 s-13 cards|||dark rounded cards,rounded square icons,hairline|||ic3|None.
+D12 s-14 closing|||rounded square icons,footer band,translucent diagonals||photo/custom mask/bleed|ic3|Photo clipped by diagonal translucent shapes at top right and bottom.
+D13 s-01 title|||||photo/rect/bleed|ic0|Photo crop flush to three slide edges; title set very large with tight leading.
+D13 s-02 agenda|||thin rules||photo/rect/bleed|ic0|Numbered items with a rule separator as a repeated tight unit; photo bleeding on three edges.
+D13 s-03 process|||chevron (homePlate/chevron) arrows,outline only,thin rules|outline only,color ramp on outlines||ic0|Chevrons overlap-nest in a wrapped, centered staggered second row; outline color gradient across items.
+D13 s-04 team|||||photo/rect;photo/rect;photo/rect;photo/rect|ic0|2x2 grid inside a right column with the title block vertically centered separately.
+D13 s-05 diagram||hub and spoke|circles,connector lines with arrowheads|||ic5|Straight arrows at free angles from a hub to satellites; labels placed left or right of the targets.
+D13 s-06 chart|line(gridlines,callout/annotation on a point,dotted leader line,circle badge value,y axis labels);bar(gridlines,circle badge value on one bar,rotated axis labels,no legend)||white panels,circles,pills/tags|||ic0|Callout annotations (circle badge, dotted bracket, tag) anchored to chart data points.
+D13 s-07 picture-text|||thin rules||photo/rect/bleed;photo/rect/bleed;photo/rect/bleed|ic0|Stack of three photos as a gap-separated column flush to edges.
+D13 s-08 cards|||||photo/rounded;photo/rounded;photo/rounded|ic0|None in particular; equal-width picture cards.
+D13 s-09 timeline|||thin rules,small hollow circles,tick lines|||ic0|Alternating above/below milestone labels with vertical stems at irregular x positions.
+D13 s-10 metrics|||thin rules|||ic0|Numeral that fills the slide width with superscript currency symbol.
+D13 s-11 list|||pill-ended bars (half-rounded right end),outline only||photo/rect/bleed|ic0|Bars with only the right end rounded and stepped lengths; photo with faded blur edge.
+D14 s-01 title|||||photo/rect/bleed|ic0|Title set very large with tight leading spanning nearly full height; soft radial pink glow in background.
+D14 s-02 metrics|area(gridlines,single series,red fill);radial progress(value centered,white arc on translucent track)||tiles (rectangles with no radius)||photo/rect|ic0|Bento grid with mixed-span tiles plus radial progress and area chart with centered value.
+D14 s-03 metrics|||thin rules|radial gradient glow||ic0|Numeral fills slide width and touches glyphs; radial gradient background.
+D14 s-04 metrics|||colored tiles|blur behind title panel,transparency|photo/rect|ic0|Frosted blurred panel behind the title on the photo; three tiles in different brand colors.
+D14 s-05 metrics|donut(value centered,red arc on pale track)||tiles,pills/tags|||ic0|Bento grid with different tile spans plus a donut in a tile with caption below; pill with arrow glyph.
+D14 s-06 chart|bar(gridlines,axis titles,one highlighted bar,axis labels in currency,no data labels)||||photo/rect/bleed|ic0|Single bar highlighted in accent color; axis titles on both axes.
+D14 s-07 metrics|radial progress(value centered,white arc on translucent track);line(gridlines,axis labels)||tiles|||ic0|Tiles with non-aligned row heights (staggered bento) and mixed content types.
+D14 s-08 statement|||thin rules,bullet dots|||ic0|None; plain text and bullets, but sizing of the statement must be large.
+D14 s-09 table||||||ic0|Table with a tall header and equal row heights on a glow background.
+D14 s-10 metrics|bar(gridlines,legend,two series stacked in one category,hot pink and red colors)||tiles,circles in legend||photo/rect|ic0|Legend placed to the right inside a tile; mixed bento.
+D14 s-11 list|||outline circle icons||photo/rect/bleed|ic4|Check icons aligned to multi-line bold items.
+D14 s-12 cards|||tiles,circle outline||photo/rect|ic1|Mixed card grid with a picture tile and a column split into two rows.
+D15 s-01 title||||gradient fill|photo/cutout/bleed|ic0|Background-removed portrait cutout flush to bottom edge; left-to-right color gradient.
+D15 s-02 metrics|radial progress(value centered,thin arc over darker track,each ring a different accent)||circle rings|||ic0|Three thin-stroke radial progress rings with different accent colors and a tinted track.
+D15 s-03 process|||block arrows (rightArrow),flared trapezoid tails||photo/rect/bleed|ic0|Arrow shapes with flared trapezoid tails that bleed off the left edge and have increasing length.
+D15 s-04 device-mockup|||laptop frame outline,rounded squares||screenshot/device frame|ic3|Screenshot inside a laptop drawing that is part of the artwork; icon chips beside heading/description pairs.
+D15 s-05 diagram||hub and spoke|circles,connector lines with dot ends|||ic6|Angled connectors with end dots from a hub, with labels right- or left-aligned to the side.
+D15 s-06 timeline|||thin rules,small hollow circles|||ic0|Alternating above/below milestone blocks with a two-color label (accent Q3, white year).
+D15 s-07 diagram|scatter(gridlines,axis titles,bubble labels,highlighted bubble,arrow axes)|matrix 2x2|circles,arrows,grid lines|||ic0|Free-positioned bubbles on a grid with arrow axes (a positioning map).
+D15 s-08 team|||||photo/rounded;photo/rounded;photo/rounded|ic0|None; three image cards.
+D15 s-09 chart|line(smooth curve,markers,gridlines,legend,axis title,circle callout on a point,y axis labels)||rounded rect panel,thin rules,circle callout|||ic0|Smoothed line with a circled callout on a data point; KPI panel with thin dividers.
+D15 s-10 cards|||rounded cards||photo/rounded|ic0|Full-slide tile layout with very narrow outer margin and uniform gutter.
+D16 s-01 title||||gradient overlay|photo/full-bleed/bleed|ic0|Text over a photo with a bottom-darkening gradient overlay; very large title that nearly spans slide height sh
+D16 s-02 cards|||rect cards,circles with outline||photo/rect|ic3|Icon discs straddling the left edge of cards and the gap to the picture.
+D16 s-03 list|||circles||photo/rect/bleed;photo/rect/bleed|ic0|Two stacked bleeding photos with no gap at right.
+D16 s-04 list|||rect cards,circles|||ic0|Number discs placed straddling the card edge with white fill and mint outline.
+D16 s-05 metrics||other|rounded card,circles|gradient fill||ic1|Proportionally sized circles (area proportional to values) with labels beneath.
+D16 s-06 diagram|scatter(gridlines,bubble size varies,bubble labels,quadrant labels,highlighted bubble)|matrix 2x2|circles,thin rules,grid lines|transparency,gradient fill||ic0|Free-placed bubbles of varying size with labels on a gridded 2x2 map with corner labels.
+D16 s-07 list|||circles||photo/rect/bleed|ic0|None; photo flush to right edge.
+D16 s-08 metrics|bar(gridlines,per-bar colors,category labels,no legend);radial progress(value centered,white arc on translucent track)||tiles|||ic0|Bento layout with a different column split in each row; per-bar colors.
+D16 s-09 team|||||photo/circle|ic0|Circle photo masks with outline.
+D16 s-10 chart|bar(gridlines,per-bar colors,category labels,no legend)||tiles|||ic0|Three equal tiles above a chart tile sharing the same right column edges.
+D16 s-11 closing|||bullet dots|gradient fill|photo/rect/bleed|ic0|Run-in bold lead-ins in bullet items; diagonal gradient background.
+D17 s-01 title|||freeform blob,doodle sparks||illustration/custom mask/bleed|ic0|Freeform pastel blobs with doodle illustrations clipped by the slide corners.
+D17 s-02 list|||rounded cards,circles with outline,freeform blob||illustration/cutout/bleed|ic0|Badges straddling card edges; illustration cutout over a blob bleeding off two edges.
+D17 s-03 process||interlocking rings|thick arcs with rounded caps,dashed circles|||ic0|Interlocking open arcs with rounded caps and white cut-out where they cross; dashed connector ellipses.
+D17 s-04 cards|||rounded cards,circles||illustration/cutout|ic5|Second row of the card grid has different widths; icons straddle the card tops; illustration inside the tall c
+D17 s-05 picture-text|||rounded square badges,freeform blob||illustration/cutout/bleed|ic0|Illustration bleeding off two edges over a colored half with a blob behind.
+D17 s-06 process||funnel|rectangles,color ramp|||ic0|Text start positions follow each bar's end (staggered); color ramp from saturated to pale.
+D17 s-07 quote|||rounded panel with speech tail|||ic0|Speech-bubble panel with a tail; oversized hanging quote marks placed outside the text block at top left and b
+D17 s-08 list|radial progress(value centered (time),thick single-color ring,nearly full ring)||rounded cards,circle ring|||ic0|Timer ring with a time-format label in the center; stacked cards with tight gaps.
+D17 s-09 process|||freeform curved path (thick stroke, dashed center),circles||illustration/cutout|ic4|Winding road path with nodes at positions along a curve and text blocks placed freely around it.
+D17 s-10 diagram|scatter(gridlines,axis titles,quadrant labels,numbered points)|matrix 2x2|circles,arrow axes,burst doodle|||ic0|Free-placed numbered circles on a quadrant grid with corner labels and a decorative burst.
+D17 s-11 table|||||illustration/cutout|ic0|Illustration cut off by the table's top edge (sits behind or touches).
+D17 s-12 closing|||rounded cards,freeform blob,doodles||illustration/custom mask/bleed|ic0|Blobs clipped at slide corners; cards flush to the right edge (bleed).

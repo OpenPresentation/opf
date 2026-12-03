@@ -1,0 +1,766 @@
+[
+ {
+  "deck": "D06",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Cream title slide: left half is a 2x3 mosaic of geometric tiles (circle with portrait, orange half-rounded block, blue square, cyan circle, green arch, yellow square with cutout portrait), right a huge bold two-line title and small subtitle.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large bold title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "circle",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.05
+   },
+   {
+    "role": "photo",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.05
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circle",
+   "square",
+   "arch (round-top rectangle)",
+   "half-rounded rectangle (round2same)",
+   "circle",
+   "portrait inside circle mask"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "mosaic 35% left, title right; tiles equal cells with 6 px gaps"
+  },
+  "hardest": "Mosaic of mixed geometric masks (circle, arch, D-shape) holding cutout portraits with colored backdrops.",
+  "designNotes": "Four saturated flat colors on cream, geometric mosaic as brand motif."
+ },
+ {
+  "deck": "D06",
+  "slide": 2,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list",
+   "metrics"
+  ],
+  "summary": "Dark frame with a large blue rounded panel holding title and paragraph over a cut-out portrait that overlaps from the right, and a cream rounded card at right with four orange icon tiles and stats separated by rules.",
+  "background": {
+   "type": "split",
+   "tone": "color",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 20,
+   "blocks": 10,
+   "levels": 1,
+   "special": [
+    "text over photo",
+    "icon tiles"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.4
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded panels",
+   "orange rounded icon tiles",
+   "thin rules"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": "blue panel 65% with person cutout bleeding off its bottom; cream card 30% right; black gutter 10 px"
+  },
+  "hardest": "Cutout person emerging from a colored rounded panel and overlapped by text.",
+  "designNotes": "Blue panel gives a strong ground for white text; person's face is the focal point."
+ },
+ {
+  "deck": "D06",
+  "slide": 3,
+  "kind": "statement",
+  "secondaryKinds": [],
+  "summary": "Full bright-blue slide with a gigantic white numeral spanning the slide width and a two-line caption centered below.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 8,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large numeral (fills width)",
+    "centered caption"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "numeral fills about 85% of slide width"
+  },
+  "hardest": "Auto-fit of a numeral to slide width.",
+  "designNotes": "One number, one color: maximum impact."
+ },
+ {
+  "deck": "D06",
+  "slide": 4,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "chart",
+   "process"
+  ],
+  "summary": "Cream slide with centered title and subtitle; three adjacent colored blocks (green, orange, blue) under a rising curved top edge (exponential curve), year/phase labels inside, numbered circle markers on the curve and captions below.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 40,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "numbered badge on curve",
+    "phase label inside block"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "stairs",
+   "notes": "three area blocks whose shared top edge is a rising curve; each block clipped to a curve segment"
+  },
+  "shapes": [
+   "curved-top blocks",
+   "circle badges"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "3 equal columns, block height rising left to right to bleed at top right"
+  },
+  "hardest": "Blocks with a shared curved top edge (freeform area segments) and markers placed on the curve.",
+  "designNotes": "Growth metaphor in shape; saturated color per phase."
+ },
+ {
+  "deck": "D06",
+  "slide": 5,
+  "kind": "comparison",
+  "secondaryKinds": [
+   "list",
+   "picture-text"
+  ],
+  "summary": "Cream slide with a column of three stacked shapes at far left (green square, arched photo, blue circle), centered title and two columns (problem and solution) with hairline-underlined headings and three icon items each (red X vs green check).",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 60,
+   "blocks": 14,
+   "levels": 2,
+   "special": [
+    "X and check icon bullets",
+    "two-column heading with rule"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.07
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "square",
+   "circle",
+   "arch mask",
+   "thin rules"
+  ],
+  "icons": 6,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "decor column left 15%, two comparison columns right 70%"
+  },
+  "hardest": "Stack of mixed-mask shapes (square, arch picture, circle) as a margin decoration; icon bullets.",
+  "designNotes": "Red X and green check give instant polarity; shape stack echoes the title mosaic."
+ },
+ {
+  "deck": "D06",
+  "slide": 6,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Split slide: dark left panel with bold title and paragraph, cream right with a four-node cycle (blue, orange, green, yellow circles with icons) joined by curved arrows; labels placed above, right, below and left.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 60,
+   "blocks": 9,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "cycle",
+   "notes": "4 nodes on a circle, curved arrow arcs between them, text beside each node aligned outward"
+  },
+  "shapes": [
+   "circles",
+   "curved arrows"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left panel 30% dark, right cycle"
+  },
+  "hardest": "Cycle with arc arrows and side-dependent label alignment (same device as D03 s-06).",
+  "designNotes": "Four deck colors used once each; dark panel adds contrast."
+ },
+ {
+  "deck": "D06",
+  "slide": 7,
+  "kind": "process",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Dark slide with centered title and subtitle; four chevrons in a row (first three dark blue, last bright blue), labels inside, descriptions below.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 45,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "last chevron highlighted"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "flow",
+   "notes": "4 chevron arrows touching with a gap"
+  },
+  "shapes": [
+   "chevrons"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "4 equal chevrons across full width with 10 px gap"
+  },
+  "hardest": "Chevron chain (homePlate + chevron) with highlight on the last.",
+  "designNotes": "Highlight on last step sends the eye to the end goal."
+ },
+ {
+  "deck": "D06",
+  "slide": 8,
+  "kind": "logos",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Cream slide with title and paragraph at left and a 2x2 grid of white tiles, each with one centered client logo.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 20,
+   "blocks": 2,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "logo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.1
+   },
+   {
+    "role": "logo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.1
+   },
+   {
+    "role": "logo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.1
+   },
+   {
+    "role": "logo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.1
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "white thin-outlined tiles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "text left 25%, 2x2 grid right 60%"
+  },
+  "hardest": "Logo tiles with centered contain-fit images of varying aspect.",
+  "designNotes": "White tiles neutralize varied logo colors; large tiles feel generous."
+ },
+ {
+  "deck": "D06",
+  "slide": 9,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "cards",
+   "picture-text"
+  ],
+  "summary": "Cream bento grid: yellow tile with a pill-shaped photo mask, dark tile with bullet list, small dark stat tile, dark tile with huge numeral, a plain photo tile, and a blue tile with a ring gauge showing a percentage.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 15,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "pill-masked photo",
+    "bullet in cards"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.12
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.12
+   }
+  ],
+  "charts": [
+   {
+    "type": "radial progress",
+    "features": [
+     "thick ring",
+     "center value",
+     "label below"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards of different colors"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "two rows of unequal-width tiles; row 1 widths 46/30/14, row 2 30/30/30"
+  },
+  "hardest": "Bento grid with unequal widths per row; pill (stadium) mask on a photo inside a colored tile.",
+  "designNotes": "Color-blocked tiles read as a dashboard; photos alternate with numbers."
+ },
+ {
+  "deck": "D06",
+  "slide": 10,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Cream slide with centered title, subtitle and a full-width blue line with six nodes, labels alternating above and below with colored dots and stems, ones above placed at different heights.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 45,
+   "blocks": 14,
+   "levels": 2,
+   "special": [
+    "alternating above/below",
+    "year in heading"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "full-width line",
+   "stems",
+   "hollow and filled dots"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "six stops; each stop's stem and label offset to the right of its node"
+  },
+  "hardest": "Alternating timeline with staggered label heights.",
+  "designNotes": "One accent blue; headings carry the year so no extra axis labels."
+ },
+ {
+  "deck": "D06",
+  "slide": 11,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Dark slide with title and sentence at left and four colored cards (blue, green, orange, yellow) in a 2x2 arrangement where the second row is offset; each with product name, huge value and growth line.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 10,
+   "blocks": 14,
+   "levels": 1,
+   "special": [
+    "very large numerals",
+    "card text color depends on card color"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded colored cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "cards in two rows of 2 where row 2 is shifted inward from row 1"
+  },
+  "hardest": "Rows offset from each other; per-card text color contrast.",
+  "designNotes": "Four color cards pop on charcoal; big numerals are legible."
+ },
+ {
+  "deck": "D06",
+  "slide": 12,
+  "kind": "cards",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Full yellow slide with title and a large bold subtitle sentence at top, and four white rounded-square icon tiles in a row with centered captions.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 45,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "bold subtitle sentence larger than body"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "white rounded squares"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "four tiles low on slide, content vertically empty between sentence and tiles"
+  },
+  "hardest": "Straightforward; icon tiles in a row.",
+  "designNotes": "Single yellow field with white tiles; large gap gives calm."
+ },
+ {
+  "deck": "D06",
+  "slide": 13,
+  "kind": "team",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Cream slide with title and paragraph at left and 2x2 grid of square rounded portraits each on a different saturated background (blue, orange, green, yellow), with name under each.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "cutout portraits on colored backdrops"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.07
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.07
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.07
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.07
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded squares"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "text 25% left, grid right 55%, with generous gutter"
+  },
+  "hardest": "Portraits as cutouts on solid colored tiles (backgrounds baked in).",
+  "designNotes": "Color backdrops unify different portrait photos."
+ },
+ {
+  "deck": "D06",
+  "slide": 14,
+  "kind": "quote",
+  "secondaryKinds": [
+   "diagram",
+   "list"
+  ],
+  "summary": "Cream slide with centered title; left a dark rounded card with blue quote-mark tile, large white quote and attribution under a hairline; right a pyramid-like stack of four blue rectangles of increasing width and darkness with centered labels.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 25,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "quote mark icon tile",
+    "bars darken toward the bottom"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "pyramid",
+   "notes": "4 stacked centered rectangles widening downward (stepped pyramid, not triangles)"
+  },
+  "shapes": [
+   "dark rounded card",
+   "stepped rectangles",
+   "thin rule"
+  ],
+  "icons": 1,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "card left 40%, stack right 40%"
+  },
+  "hardest": "Stepped (rectangular) pyramid with centered labels; quote card with icon tile.",
+  "designNotes": "Blue gradient of steps conveys foundation; dark quote card balances."
+ },
+ {
+  "deck": "D06",
+  "slide": 15,
+  "kind": "closing",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Cream closing slide with large company name and contact lines with blue rounded icon tiles at left; at right a 2x2 mosaic of geometric tiles (arch with portrait, blue circle, green square, orange quarter-circle with cutout portrait).",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 12,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "very large bold title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.08
+   },
+   {
+    "role": "photo",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.08
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "arch",
+   "circle",
+   "square",
+   "quarter circle",
+   "icon tiles"
+  ],
+  "icons": 2,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "text left 45%, mosaic right 45%; echoes title slide"
+  },
+  "hardest": "Mosaic of masks (arch, quarter-circle) holding portraits, same as D06 s-01.",
+  "designNotes": "Bookends the opening mosaic; contact info kept compact and clear."
+ }
+]

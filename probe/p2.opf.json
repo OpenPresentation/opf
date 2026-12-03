@@ -1,0 +1,38 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Capability probe 2",
+  "language": "en-US",
+  "design": { "theme": "minimal", "variant": "light1", "footer": { "start": { "text": "{{slide.number}}" } } },
+  "slides": [
+    {
+      "id": "b1",
+      "tag": "Bento",
+      "title": "Per-card fills through back-layer overlays",
+      "composition": { "mode": "grid", "columns": 3 },
+      "blocks": [
+        { "id": "c1", "blocks": [ { "text": "Card one" }, { "text": "A short supporting line." } ] },
+        { "id": "c2", "blocks": [ { "metric": { "value": 120, "unit": "k", "label": "Users" } } ] },
+        { "id": "c3", "blocks": [ { "text": "Card three" }, { "text": "Another supporting line." } ] }
+      ],
+      "shapes": [
+        { "shape": "roundRect", "layer": "back", "at": { "block": "c1", "edge": "center", "width": 1, "height": 1 }, "fill": { "color": "accent1", "lighten": 0.8 }, "stroke": "none", "decorative": true },
+        { "shape": "roundRect", "layer": "back", "at": { "block": "c2", "edge": "center", "width": 1, "height": 1 }, "fill": "accent2", "stroke": "none", "decorative": true },
+        { "shape": "roundRect", "layer": "back", "at": { "block": "c3", "edge": "center", "width": 1, "height": 1 }, "fill": { "color": "accent3", "lighten": 0.6 }, "stroke": "none", "decorative": true }
+      ]
+    },
+    {
+      "id": "b2",
+      "title": "Mermaid gantt and quadrant",
+      "blocks": [
+        { "diagram": "gantt\n  dateFormat YYYY-MM-DD\n  section Build\n  Design :a1, 2026-01-01, 30d\n  Develop :a2, after a1, 45d\n  section Launch\n  Pilot :a3, after a2, 20d" },
+        { "diagram": "quadrantChart\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do now\n  quadrant-3 Skip\n  quadrant-4 Delegate\n  A: [0.3, 0.8]\n  B: [0.7, 0.3]" }
+      ]
+    },
+    {
+      "id": "b3",
+      "layout": "agenda",
+      "title": "Agenda",
+      "items": ["Context", "Findings", "Plan", "Next steps"]
+    }
+  ]
+}

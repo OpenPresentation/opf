@@ -1,0 +1,277 @@
+[
+ {
+  "deck": "D17",
+  "slide": 1,
+  "kind": "title, centered, corner illustrations",
+  "whyChosen": "Title slide: centered eyebrow/title/byline with hand-drawn sticker illustrations on soft blobs in all four corners.",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 121,
+  "differences": [
+   {
+    "what": "Corner illustrations are pictures in the original; an overlay shape cannot carry a picture fill and an image block cannot be placed freely, so the stickers were drawn as preset shapes (foldedCorner, ellipse, star5) and blobs as ellipses",
+    "cause": "F",
+    "key": "OverlayShape image / picture fill (a:blipFill)",
+    "severity": "visible"
+   },
+   {
+    "what": "Centered vertical placement needed a custom layout record (anchor middle) in catalogs.custom: this worked well",
+    "cause": "-",
+    "key": "catalogs.custom.layouts",
+    "severity": "minor"
+   },
+   {
+    "what": "Byline drawn at subtitle size (about 28 px) instead of 18 px",
+    "cause": "F",
+    "key": "subtitle size",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "All shapes native (foldedCorner, star5, ellipse)."
+  },
+  "wouldFix": "Allow a picture on an overlay shape: {\"shapes\":[{\"x\":0.03,\"y\":0.05,\"width\":0.12,\"height\":0.2,\"image\":{\"src\":\"./assets/sticker.png\",\"alt\":\"\"}}]}"
+ },
+ {
+  "deck": "D17",
+  "slide": 3,
+  "kind": "diagram: five interlocking rings",
+  "whyChosen": "Hardest slide: five ring arcs that hook into each other with dashed guide circles, numbers inside, labels alternating above and below.",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 382,
+  "differences": [
+   {
+    "what": "Only possible by drawing: 'arc' presets with a thick round-capped stroke at absolute positions plus overlay text; no arrangement or SmartArt-like diagram says this (layout cycle draws a single ring)",
+    "cause": "F",
+    "key": "arrangement for linked rings / alternating timeline",
+    "severity": "visible"
+   },
+   {
+    "what": "Description text in overlay boxes wraps with very loose line spacing and is flagged opf/text-overflow because 11 pt is under the 16 px floor",
+    "cause": "R",
+    "key": "OverlayShape text at fontSize < floor (line height)",
+    "severity": "visible"
+   },
+   {
+    "what": "Arc ends overlap rather than tuck under the next ring (no per-segment z-order inside one ring)",
+    "cause": "F",
+    "key": "arc stacking",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/text-overflow (warning) on overlay text set below the 16 px readability floor; drawn as written",
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native prstGeom arc with round caps, ellipses with dashed lines, text boxes."
+  },
+  "wouldFix": "A 'linked-rings' arrangement on a list: {\"layout\":\"process\",\"items\":[...],\"design\":{\"arrangement\":\"linked-rings\"}} (regions take 'arrangement' today; expose it per slide)"
+ },
+ {
+  "deck": "D17",
+  "slide": 4,
+  "kind": "icon card grid + prompt card with illustration",
+  "whyChosen": "Five pastel cards each in its own color with a circular icon badge straddling the top edge, plus an orange prompt card holding a right-aligned quote and an illustration.",
+  "grade": "not possible",
+  "authored": "intended",
+  "opfLines": 109,
+  "differences": [
+   {
+    "what": "No card surfaces and no icons: groups with icon, label and description should draw icon cards, but all five icons were dropped (opf/icon-dropped) and the cards were drawn as plain text",
+    "cause": "R",
+    "key": "group icon cards (ContentPayload.icon)",
+    "severity": "essential"
+   },
+   {
+    "what": "Each card in a different pastel color: no per-block fill",
+    "cause": "F",
+    "key": "fill on a group/card",
+    "severity": "essential"
+   },
+   {
+    "what": "Badge straddling the card's top edge",
+    "cause": "F",
+    "key": "icon chip position",
+    "severity": "visible"
+   },
+   {
+    "what": "Prompt card is the slide's emphasis surface and is dark; its color cannot be chosen (orange in the original); quote right-aligned in original, start-aligned here",
+    "cause": "F",
+    "key": "emphasis surface color / text align on blocks",
+    "severity": "visible"
+   },
+   {
+    "what": "Illustration placeholder drawn whole in the lower part of the card: OK",
+    "cause": "-",
+    "key": "image fit contain",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/icon-dropped (warning) x5",
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "Text broken into many native measured text boxes (35 p:sp)."
+  },
+  "wouldFix": "Per-group card styling: {\"icon\":\"lucide:target\",\"card\":{\"fill\":\"#F6DDDC\",\"iconPosition\":\"top-edge\"},\"blocks\":[{\"text\":\"Product\"},{\"text\":\"...\"}]}"
+ },
+ {
+  "deck": "D17",
+  "slide": 6,
+  "kind": "stepped drop-off bars",
+  "whyChosen": "Funnel-like stepped bars that shrink row by row, big number in each bar, a heading and description at the end of each bar.",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 265,
+  "differences": [
+   {
+    "what": "Drawn with overlay rectangles: no bar chart or funnel puts a big step number inside a bar and a two-level label after its end",
+    "cause": "F",
+    "key": "chart data labels with rich text / funnel alignment start",
+    "severity": "visible"
+   },
+   {
+    "what": "Text beside the bars and the number in the bars are centered, not left-aligned: shape and overlay text have no horizontal alignment key",
+    "cause": "F",
+    "key": "OverlayShape/shape block text align",
+    "severity": "visible"
+   },
+   {
+    "what": "Description text below the 16 px floor reported as overflow",
+    "cause": "R",
+    "key": "overlay text minimum size",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/text-overflow (warning) on overlay text set below the 16 px readability floor; drawn as written",
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native rect shapes and text boxes; every text paragraph algn=ctr."
+  },
+  "wouldFix": "Text alignment on shapes: {\"shape\":\"rect\",\"text\":\"1\",\"align\":\"start\"} (a:pPr algn)"
+ },
+ {
+  "deck": "D17",
+  "slide": 8,
+  "kind": "activity cards + timer ring",
+  "whyChosen": "Three tinted rounded cards stacked beside a large ring with a countdown.",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 121,
+  "differences": [
+   {
+    "what": "Card text is centered; original left-aligned (shape text has no align key)",
+    "cause": "F",
+    "key": "shape block text align",
+    "severity": "visible"
+   },
+   {
+    "what": "Cards narrower than original (shape block frame follows aspectRatio, not the cell width)",
+    "cause": "R",
+    "key": "shape block aspectRatio vs. cell",
+    "severity": "minor"
+   },
+   {
+    "what": "Ring larger than original",
+    "cause": "R",
+    "key": "shape block fills its cell",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native roundRect and ellipse shapes with text."
+  },
+  "wouldFix": "{\"shape\":\"roundRect\",\"fill\":\"#FAEAC4\",\"align\":\"start\",\"fit\":\"fill-cell\"}"
+ },
+ {
+  "deck": "D17",
+  "slide": 10,
+  "kind": "2x2 prioritization matrix",
+  "whyChosen": "Scatter-like matrix with numbered colored dots, bold item names, quadrant names in the corners, axis titles and arrows, fine grid.",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 320,
+  "differences": [
+   {
+    "what": "Point names and numbered colored markers drawn as overlay shapes anchored with at.point (works well); scatter markers themselves cannot be large numbered circles",
+    "cause": "F",
+    "key": "marker size/label on scatter",
+    "severity": "visible"
+   },
+   {
+    "what": "Axis tick labels and major gridlines are drawn; original has no numbers, a fine minor grid and arrowed axes",
+    "cause": "F",
+    "key": "chart axis visibility / minor grid / axis arrows",
+    "severity": "visible"
+   },
+   {
+    "what": "Quadrant lines are overlay lines at fixed fractions (no x reference line); quadrant labels centered not left-aligned",
+    "cause": "F",
+    "key": "referenceLines on scatter / text align",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/text-overflow (warning) on overlay text set below the 16 px readability floor; drawn as written",
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:scatterChart; overlay ellipses and labels native shapes."
+  },
+  "wouldFix": "{\"chart\":{\"type\":\"scatter\",\"axes\":{\"labels\":false,\"minorGrid\":true,\"arrows\":true},\"quadrants\":{\"x\":10,\"y\":5}}}"
+ },
+ {
+  "deck": "D17",
+  "slide": 11,
+  "kind": "table on dark slide",
+  "whyChosen": "Dark slide with a 4x5 table: blue header row, cream body, vertical cell rules, and a small illustration overlapping the table's top edge.",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 459,
+  "differences": [
+   {
+    "what": "Illustration overlapping the table edge: a picture cannot be an overlay, so a plain ellipse stands in",
+    "cause": "F",
+    "key": "OverlayShape image",
+    "severity": "visible"
+   },
+   {
+    "what": "Table and header styling matched with styled cells (fill, padding, borders); this was easy",
+    "cause": "-",
+    "key": "TableCellStyle",
+    "severity": "minor"
+   },
+   {
+    "what": "Styling repeats on every cell (no column or row style), hence the line count",
+    "cause": "F",
+    "key": "table row/column style",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Poppins, Work Sans named"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native a:tbl with cell fills and borders."
+  },
+  "wouldFix": "Row and column styles: {\"table\":{\"headerStyle\":{\"fill\":\"accent4\"},\"bodyStyle\":{\"fill\":\"#FFFDF8\"},\"rules\":{\"vertical\":true}}}"
+ }
+]

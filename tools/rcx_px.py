@@ -1,0 +1,7 @@
+import sys
+from PIL import Image
+# usage: rcx_px.py img x,y x,y ...
+im=Image.open(sys.argv[1]).convert('RGB')
+for p in sys.argv[2:]:
+    x,y=map(int,p.split(','))
+    print(p,'#%02X%02X%02X'%im.getpixel((x,y)))

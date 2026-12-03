@@ -1,0 +1,2942 @@
+[
+ {
+  "deck": "D01",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G06",
+   "G08",
+   "G15",
+   "G18",
+   "G22",
+   "G42"
+  ],
+  "note": "Team severity \"visible\" (frame inset, title weight); seen: reads as the same slide, differences only side by side."
+ },
+ {
+  "deck": "D01",
+  "slide": 2,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G08"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 3,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G10",
+   "G37"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 4,
+  "kind": "device-mockup",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G20",
+   "G21"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 5,
+  "kind": "diagram",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G15",
+   "G33"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 6,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G03",
+   "G39",
+   "G48"
+  ],
+  "note": "Pyramid drawn as four overlay custom paths (team: authored drawn)."
+ },
+ {
+  "deck": "D01",
+  "slide": 7,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G09",
+   "G14",
+   "G22"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 8,
+  "kind": "pricing",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G01",
+   "G10",
+   "G11",
+   "G13",
+   "G42",
+   "G43"
+  ],
+  "note": "Pricing cards are overlay rectangles at slide fractions (team: drawn)."
+ },
+ {
+  "deck": "D01",
+  "slide": 9,
+  "kind": "timeline",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G40"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 10,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 11,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G10",
+   "G28",
+   "G31"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D01",
+  "slide": 12,
+  "kind": "timeline",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G10",
+   "G36"
+  ],
+  "note": "Gantt drawn as overlay rectangles; looks near identical but is not a timeline object."
+ },
+ {
+  "deck": "D02",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G02",
+   "G06",
+   "G17",
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 2,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G08"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 3,
+  "kind": "list",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G08",
+   "G12"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 4,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G35",
+   "G52"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 5,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G19",
+   "G23",
+   "G24"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 6,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G24",
+   "G26",
+   "G28"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 7,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G23",
+   "G28",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 8,
+  "kind": "statement",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G06",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 9,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 10,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G08"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D02",
+  "slide": 11,
+  "kind": "closing",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G08",
+   "G18",
+   "G19"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 2,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G08",
+   "G43",
+   "G49"
+  ],
+  "note": "Team marks three visible differences; seen: the canvas grid, tile proportions and color read the same; tile headings lack the display face."
+ },
+ {
+  "deck": "D03",
+  "slide": 3,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G08",
+   "G09",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 4,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G02",
+   "G10",
+   "G15",
+   "G32",
+   "G48"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 5,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G02",
+   "G10",
+   "G37"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 6,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G11",
+   "G39",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 7,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G05",
+   "G23",
+   "G27",
+   "G28",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 8,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 9,
+  "kind": "process",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G33"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 10,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D03",
+  "slide": 11,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G26",
+   "G28"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G50"
+  ],
+  "note": "Team: visible (title ~25% smaller); seen: same cover, difference only side by side."
+ },
+ {
+  "deck": "D04",
+  "slide": 2,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G05",
+   "G06",
+   "G08",
+   "G10"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 3,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G14"
+  ],
+  "note": "Outlined cards and straddling badges reachable with at overlays (as D05 s-07)."
+ },
+ {
+  "deck": "D04",
+  "slide": 4,
+  "kind": "table",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G41"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 5,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G11",
+   "G23",
+   "G24",
+   "G26",
+   "G27",
+   "G28",
+   "G54"
+  ],
+  "note": "Per-bar colors via a stacked two-series workaround; the chart stays a native chart but its data is reshaped for the look."
+ },
+ {
+  "deck": "D04",
+  "slide": 6,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05"
+  ],
+  "note": "Team: visible (tinted vs outlined cards); seen: minor."
+ },
+ {
+  "deck": "D04",
+  "slide": 7,
+  "kind": "chart",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G28"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 8,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G10",
+   "G20"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 9,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G23",
+   "G24",
+   "G41",
+   "G48"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 10,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G08",
+   "G10",
+   "G34"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 11,
+  "kind": "timeline",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G40"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D04",
+  "slide": 12,
+  "kind": "process",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G10",
+   "G37"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G06"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 2,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G08",
+   "G18"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 3,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "exact",
+  "authored": "",
+  "gaps": [],
+  "note": "Team predicts exact (titlePosition start + items with descriptions on a gradient)."
+ },
+ {
+  "deck": "D05",
+  "slide": 4,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G07",
+   "G23",
+   "G43",
+   "G48",
+   "G50"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 5,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G02",
+   "G14"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 6,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G08"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 7,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G14",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 8,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G08",
+   "G23",
+   "G47"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 9,
+  "kind": "text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G02",
+   "G03",
+   "G11"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D05",
+  "slide": 10,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G14",
+   "G39",
+   "G43",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 2,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G02",
+   "G13",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 3,
+  "kind": "statement",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G04",
+   "G07"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 4,
+  "kind": "timeline",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G37",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 5,
+  "kind": "comparison",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G13",
+   "G19"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 6,
+  "kind": "diagram",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G02",
+   "G15",
+   "G39"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 7,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G39",
+   "G43",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 8,
+  "kind": "logos",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 9,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G03",
+   "G04",
+   "G05",
+   "G24",
+   "G31",
+   "G43"
+  ],
+  "note": "Card fills are back-layer overlays anchored with at (they follow the blocks, so not \"drawn\"); ring chart forced gray and caption falls outside."
+ },
+ {
+  "deck": "D06",
+  "slide": 10,
+  "kind": "timeline",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G40"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 11,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G03",
+   "G05",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 12,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 13,
+  "kind": "team",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D06",
+  "slide": 14,
+  "kind": "quote",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G39",
+   "G51"
+  ],
+  "note": "Quote icon chip missing; pyramid as four shape blocks in a column (still composed)."
+ },
+ {
+  "deck": "D06",
+  "slide": 15,
+  "kind": "closing",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G17",
+   "G19"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G08",
+   "G11",
+   "G19"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 2,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G02",
+   "G03",
+   "G04",
+   "G07",
+   "G11",
+   "G12",
+   "G48",
+   "G53"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 3,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G11",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 4,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G11",
+   "G14",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 5,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G24",
+   "G27"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 6,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G23",
+   "G24",
+   "G26",
+   "G27",
+   "G47"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 7,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G33"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 8,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G10",
+   "G11",
+   "G28",
+   "G29"
+  ],
+  "note": "Bubble chart drawn as ellipses over a pattern rectangle: no data, no axis."
+ },
+ {
+  "deck": "D07",
+  "slide": 9,
+  "kind": "team",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G46"
+  ],
+  "note": "Team: visible (names bold, start-aligned); seen: minor."
+ },
+ {
+  "deck": "D07",
+  "slide": 10,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G26",
+   "G27",
+   "G28"
+  ],
+  "note": "Team: visible (no chart heading, axis shown); seen: the waterfall reads the same."
+ },
+ {
+  "deck": "D07",
+  "slide": 11,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G11",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D07",
+  "slide": 12,
+  "kind": "timeline",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G10",
+   "G11",
+   "G15",
+   "G38"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G08",
+   "G11",
+   "G46",
+   "G50"
+  ],
+  "note": "Characters are pictures in the original; recreated as colored preset shapes (placeholder). Title smaller with an unwanted rule."
+ },
+ {
+  "deck": "D08",
+  "slide": 2,
+  "kind": "agenda",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G11",
+   "G12",
+   "G53"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 3,
+  "kind": "statement",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G06",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 4,
+  "kind": "picture-text",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 5,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 6,
+  "kind": "team",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 7,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G24",
+   "G26"
+  ],
+  "note": "Team severity essential (colors darkened to olive/rust); seen: same chart, clear palette loss, so close-visible rather than not possible."
+ },
+ {
+  "deck": "D08",
+  "slide": 8,
+  "kind": "table",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G41",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 9,
+  "kind": "quote",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G51"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D08",
+  "slide": 10,
+  "kind": "closing",
+  "source": "recreated",
+  "teamGrade": "not possible",
+  "grade": "not possible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G13",
+   "G16",
+   "G17"
+  ],
+  "note": "Agree with team: not possible (cards per group missing, icons outside cards)."
+ },
+ {
+  "deck": "D09",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G11",
+   "G50"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 2,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G11",
+   "G26",
+   "G27",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 3,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G31"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 4,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G02",
+   "G10",
+   "G34",
+   "G49"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 5,
+  "kind": "quote",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G11",
+   "G51"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 6,
+  "kind": "chart",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G26"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 7,
+  "kind": "comparison",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G02",
+   "G41",
+   "G48"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 8,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G12"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 9,
+  "kind": "timeline",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G10",
+   "G15",
+   "G38"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 10,
+  "kind": "closing",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G02",
+   "G06",
+   "G10",
+   "G11",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D09",
+  "slide": 11,
+  "kind": "closing",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G50"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 2,
+  "kind": "agenda",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G02",
+   "G08",
+   "G53"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 3,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G08",
+   "G18"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 4,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G08",
+   "G23",
+   "G25"
+  ],
+  "note": "Last bar's darker color missing; minor on its own. Separately the exported PPTX writes #8F9D00 for #D9EF00 (measured, X)."
+ },
+ {
+  "deck": "D10",
+  "slide": 5,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G02",
+   "G13",
+   "G25",
+   "G26",
+   "G28"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 6,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G10",
+   "G34",
+   "G49"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 7,
+  "kind": "metrics",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G03",
+   "G05",
+   "G07",
+   "G17",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 8,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G25",
+   "G28",
+   "G31",
+   "G42",
+   "G45",
+   "G47",
+   "G54"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 9,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G31"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 10,
+  "kind": "chart",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G23",
+   "G25",
+   "G28"
+  ],
+  "note": "Per-category bar colors need the stacked workaround; on a dark slide the contrast rule keeps the colors."
+ },
+ {
+  "deck": "D10",
+  "slide": 11,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D10",
+  "slide": 12,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G02",
+   "G35",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G08",
+   "G17",
+   "G50"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 2,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 3,
+  "kind": "table",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G41"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 4,
+  "kind": "timeline",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G12",
+   "G40"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 5,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G08",
+   "G14",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 6,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G12",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 7,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G11",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 8,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G14",
+   "G39",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 9,
+  "kind": "list",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G12",
+   "G42"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 10,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 11,
+  "kind": "quote",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G51"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D11",
+  "slide": 12,
+  "kind": "closing",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G02",
+   "G11"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G06",
+   "G20"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 2,
+  "kind": "device-mockup",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G12",
+   "G21"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 3,
+  "kind": "statement",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G06",
+   "G20"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 4,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G27",
+   "G31",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 5,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 6,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G32",
+   "G44",
+   "G48",
+   "G49"
+  ],
+  "note": "Hub and spokes are shape blocks in a 3x3 grid plus glued connectors, so it reflows; hub is too small."
+ },
+ {
+  "deck": "D12",
+  "slide": 7,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G26",
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 8,
+  "kind": "metrics",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G03",
+   "G05",
+   "G23",
+   "G27",
+   "G31"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 9,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G03",
+   "G04",
+   "G10",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 10,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 11,
+  "kind": "table",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G41",
+   "G48"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 12,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G12"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 13,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G03",
+   "G13"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D12",
+  "slide": 14,
+  "kind": "closing",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G02",
+   "G13",
+   "G19"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G06",
+   "G11",
+   "G50"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 2,
+  "kind": "agenda",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G11",
+   "G12"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 3,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G39"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 4,
+  "kind": "team",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G42",
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 5,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G15",
+   "G32",
+   "G48"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 6,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G24",
+   "G28",
+   "G47",
+   "G54"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 7,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G18"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 8,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 9,
+  "kind": "timeline",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G40",
+   "G48"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D13",
+  "slide": 10,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G05",
+   "G07",
+   "G11"
+  ],
+  "note": "Team: visible (number 120 px vs 260 px); seen: the numeral is still the dominant element; minor."
+ },
+ {
+  "deck": "D13",
+  "slide": 11,
+  "kind": "list",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G18",
+   "G20"
+  ],
+  "note": "Team: mixed; the pill list is overlay shapes at slide fractions with padded text, so the core element is drawn."
+ },
+ {
+  "deck": "D14",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G06",
+   "G22"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 2,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G31",
+   "G43",
+   "G48",
+   "G50"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 3,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G05",
+   "G07",
+   "G11",
+   "G22"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 4,
+  "kind": "metrics",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G03",
+   "G05",
+   "G20"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 5,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G05",
+   "G07",
+   "G31",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 6,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G18",
+   "G23",
+   "G28"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 7,
+  "kind": "metrics",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G05",
+   "G07",
+   "G31",
+   "G43"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 8,
+  "kind": "statement",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G11",
+   "G12"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 9,
+  "kind": "table",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G22",
+   "G41"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 10,
+  "kind": "metrics",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G23"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 11,
+  "kind": "list",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G13",
+   "G18"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D14",
+  "slide": 12,
+  "kind": "cards",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G13"
+  ],
+  "note": "Only one dark card: emphasis covers it; icon chip style differs."
+ },
+ {
+  "deck": "D15",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G06"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 2,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G05",
+   "G31"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 3,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G10",
+   "G37"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 4,
+  "kind": "device-mockup",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G13",
+   "G21"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 5,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G15",
+   "G32",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 6,
+  "kind": "timeline",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G40"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 7,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G28",
+   "G29",
+   "G30",
+   "G54"
+  ],
+  "note": "Native scatter with overlay bubbles anchored at points (at.point); bubble size is not data. Reads the same."
+ },
+ {
+  "deck": "D15",
+  "slide": 8,
+  "kind": "team",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 9,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G05",
+   "G11",
+   "G28"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D15",
+  "slide": 10,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G03",
+   "G04",
+   "G14"
+  ],
+  "note": "Card fills as back-layer overlays at fixed positions; text hugs the card edge (no padding). Reads the same."
+ },
+ {
+  "deck": "D16",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G06",
+   "G08"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 2,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G14",
+   "G16"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 3,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G12",
+   "G18"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 4,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G14"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 5,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G05",
+   "G13",
+   "G44"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 6,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G28",
+   "G29",
+   "G30",
+   "G54"
+  ],
+  "note": "Team severity essential (bubble sizes); seen: quadrant map survives, bubbles all one small size, so close-visible."
+ },
+ {
+  "deck": "D16",
+  "slide": 7,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G12"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 8,
+  "kind": "metrics",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G03",
+   "G05",
+   "G07",
+   "G23",
+   "G24",
+   "G31",
+   "G43"
+  ],
+  "note": "Panels are back-layer overlays at fixed slide fractions; ring tiny and unreadable; yellow bar darkened."
+ },
+ {
+  "deck": "D16",
+  "slide": 9,
+  "kind": "team",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "intended",
+  "gaps": [
+   "G46"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 10,
+  "kind": "chart",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-visible",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G06",
+   "G23",
+   "G24"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D16",
+  "slide": 11,
+  "kind": "closing",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G02"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 1,
+  "kind": "title",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G06",
+   "G08",
+   "G17",
+   "G19",
+   "G50"
+  ],
+  "note": "Corner illustrations recreated as preset shapes because a picture cannot be placed freely; reads the same."
+ },
+ {
+  "deck": "D17",
+  "slide": 2,
+  "kind": "list",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G12",
+   "G14",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 3,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G33",
+   "G45"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 4,
+  "kind": "cards",
+  "source": "recreated",
+  "teamGrade": "not possible",
+  "grade": "not possible",
+  "authored": "intended",
+  "gaps": [
+   "G01",
+   "G10",
+   "G13",
+   "G14",
+   "G16",
+   "G43",
+   "G55"
+  ],
+  "note": "Agree with team: not possible (icons dropped, no per-card fills)."
+ },
+ {
+  "deck": "D17",
+  "slide": 5,
+  "kind": "picture-text",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-visible",
+  "authored": "",
+  "gaps": [
+   "G12",
+   "G17"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 6,
+  "kind": "process",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-drawn",
+  "authored": "drawn",
+  "gaps": [
+   "G10",
+   "G37",
+   "G45"
+  ],
+  "note": "Stepped bars and labels as overlays at slide fractions; text centered instead of start-aligned."
+ },
+ {
+  "deck": "D17",
+  "slide": 7,
+  "kind": "quote",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-minor",
+  "authored": "",
+  "gaps": [
+   "G51"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 8,
+  "kind": "list",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G01",
+   "G10",
+   "G31",
+   "G44"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 9,
+  "kind": "process",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "not possible",
+  "authored": "",
+  "gaps": [
+   "G10",
+   "G15",
+   "G17",
+   "G38"
+  ],
+  "note": "Team predicts not possible (icons on overlay shapes, free illustration, start-aligned labels)."
+ },
+ {
+  "deck": "D17",
+  "slide": 10,
+  "kind": "diagram",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "mixed",
+  "gaps": [
+   "G10",
+   "G28",
+   "G30",
+   "G54"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 11,
+  "kind": "table",
+  "source": "recreated",
+  "teamGrade": "close",
+  "grade": "close-minor",
+  "authored": "intended",
+  "gaps": [
+   "G17",
+   "G41"
+  ],
+  "note": ""
+ },
+ {
+  "deck": "D17",
+  "slide": 12,
+  "kind": "closing",
+  "source": "predicted",
+  "teamGrade": "predicted ",
+  "grade": "close-drawn",
+  "authored": "",
+  "gaps": [
+   "G01",
+   "G10",
+   "G17",
+   "G19"
+  ],
+  "note": ""
+ }
+]

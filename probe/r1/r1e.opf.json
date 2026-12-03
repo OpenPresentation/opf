@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Report 1 probe e",
+  "design": { "theme": "minimal", "variant": "light1" },
+  "slides": [
+    { "id": "chev", "title": "Chevron row",
+      "composition": { "mode": "row" },
+      "blocks": [
+        { "shape": "chevron", "text": [ { "text": "Plan", "fontSize": 15 } ] },
+        { "shape": "chevron", "text": [ { "text": "Build the first version", "fontSize": 15 } ] },
+        { "shape": "chevron", "text": [ { "text": "Ship", "fontSize": 15 } ] }
+      ] }
+  ]
+}

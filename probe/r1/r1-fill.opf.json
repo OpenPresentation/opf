@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Report 1 fill probe",
+  "slides": [
+    { "id": "g-fill", "title": "Group fill",
+      "blocks": [
+        { "id": "g1", "fill": "#FF8800", "blocks": [ { "text": "Heading" }, { "text": "Body of the card" } ] },
+        { "id": "t1", "fill": "#0088FF", "text": "Text block with fill" }
+      ] }
+  ]
+}

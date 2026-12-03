@@ -1,0 +1,569 @@
+[
+ {
+  "deck": "D10",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Split title: left 45% full-height photo of a person at a desktop showing a dashboard, right lime-green panel with huge heavy serif title in two lines and olive-toned subtitle.",
+  "background": {
+   "type": "split",
+   "tone": "color",
+   "notes": "lime panel + photo"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large serif title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.45
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "45/55 split"
+  },
+  "hardest": "None; photo left, color block right.",
+  "designNotes": "Huge heavy serif in near-black on lime, photo tone-matched to the lime/yellow palette."
+ },
+ {
+  "deck": "D10",
+  "slide": 2,
+  "kind": "agenda",
+  "secondaryKinds": [],
+  "summary": "Near-black slide with subtle vertical gradient; left narrow darker panel with two-line serif title vertically centered, right eight numbered rows with lime circle badges and white serif labels.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "darker left panel, right panel with soft gradient to lighter charcoal at bottom"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 16,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "numbered badge"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circle badges"
+  ],
+  "icons": 0,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Subtle gradient background on a half slide.",
+  "designNotes": "Dark with single lime accent; consistent row spacing."
+ },
+ {
+  "deck": "D10",
+  "slide": 3,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Dark slide, centered title, bento grid: a small text tile, a lime tile with huge '6%', a wide charcoal tile with huge white '$4.2M' and a tile '+18%' in lime; right third a 3D render photo of glowing lime translucent bars.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "near-black"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 25,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "very large numeral",
+    "uppercase small label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "3d render",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.22
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect tiles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento: 2 columns of stacked tiles + image"
+  },
+  "hardest": "Bento tiles with different heights around shared gutter; glowing 3D render.",
+  "designNotes": "One lime tile as the hotspot among charcoal tiles; image echoes accent color."
+ },
+ {
+  "deck": "D10",
+  "slide": 4,
+  "kind": "chart",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Left 41% photo of people around a table (bleeds off left/top/bottom), right dark panel with title, subtitle and column chart of four bars in lime, last bar darkened, with a black circle callout on the third bar and rotated axis title.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "charcoal right panel with soft gradient"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 10,
+   "blocks": 4,
+   "levels": 1,
+   "special": [
+    "rotated text",
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.41
+   }
+  ],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "callout/annotation on a point",
+     "one dimmed bar",
+     "axis titles",
+     "gridlines",
+     "currency axis labels",
+     "rounded top corners"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circle callout"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Callout badge (ring with value) attached to a bar top; dimmed last bar (forecast).",
+  "designNotes": "Dark panel chart with a single accent color; photo gives context."
+ },
+ {
+  "deck": "D10",
+  "slide": 5,
+  "kind": "chart",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Split: left dark area with centered title and large pie chart with five-ish slices in lime, blue-gray, beige with inside and outside labels (two text sizes); right lighter charcoal panel with lime circle icon, bold statement, hairline, paragraph.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "near-black left, charcoal right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 30,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "two sizes in data label",
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "pie",
+    "features": [
+     "data labels inside and outside",
+     "two-size labels",
+     "dark outlines",
+     "4 slices"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circle icon badge",
+   "hairline"
+  ],
+  "icons": 1,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Pie with labels inside large slices and outside small slices with leader-less positions; slice outlines in dark.",
+  "designNotes": "Natural-toned palette plus lime; chart is the hero."
+ },
+ {
+  "deck": "D10",
+  "slide": 6,
+  "kind": "diagram",
+  "secondaryKinds": [],
+  "summary": "Dark slide with four horizontal colored bands (lime, blue-gray, beige, white) entering from the left edge, narrowing via a kink into a white circle with title at right; centered caption at bottom.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "soft vertical gradient"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 22,
+   "blocks": 6,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hub and spoke",
+   "notes": "four bands converge on a central circle (mirror of D09 s-04)"
+  },
+  "shapes": [
+   "bent bands",
+   "circle with thick outline"
+  ],
+  "icons": 0,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Converging bands (custom polygons with kink) funnel into a circle; bands bleed off the left edge.",
+  "designNotes": "Bold color bands on dark; text inside bands is bold serif."
+ },
+ {
+  "deck": "D10",
+  "slide": 7,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Dark slide: left two stacked tiles (big charcoal '42%', lime '18%') and right column with blue-gray '11%' tile above a text tile; far right ~28% 3D render photo of lime bar city bleeding off right.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 28,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "very large numeral"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "3d render",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect tiles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Bento with staggered tile heights and image beyond grid.",
+  "designNotes": "Tile colors from the same palette create hierarchy; big numeral hero."
+ },
+ {
+  "deck": "D10",
+  "slide": 8,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics"
+  ],
+  "summary": "Dark slide: left title and paragraph; right two KPI tiles with radial rings (85%, 68%) above a large tile with a line chart (two series, markers, vertical gridlines) with a ringed value callout and a white rectangular annotation with leader line.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 27,
+   "blocks": 8,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "callout/annotation on a point",
+     "leader line annotation",
+     "markers",
+     "legend",
+     "vertical gridlines",
+     "2 series"
+    ]
+   },
+   {
+    "type": "radial progress",
+    "features": [
+     "percent in center"
+    ]
+   },
+   {
+    "type": "radial progress",
+    "features": [
+     "percent in center"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles",
+   "callout ring"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Line chart with ring callout on a point and leader-line annotation box; ring gauge tiles.",
+  "designNotes": "Dark on dark tiles; lime line stands out; callouts guide the reading."
+ },
+ {
+  "deck": "D10",
+  "slide": 9,
+  "kind": "metrics",
+  "secondaryKinds": [],
+  "summary": "Dark slide with centered title and subtitle, four large ring gauges in a row (lime, blue-gray, beige, lime) with big white percentages (110, 105 beyond 100) and labels beneath.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "soft gradient"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 28,
+   "blocks": 10,
+   "levels": 1,
+   "special": [
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "radial progress",
+    "features": [
+     "percent in center",
+     "muted remainder track",
+     "4 rings"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Ring gauges: arcs of different colors with muted remaining track; values above 100% shown as full ring.",
+  "designNotes": "Only four elements, large, evenly spaced; color from palette."
+ },
+ {
+  "deck": "D10",
+  "slide": 10,
+  "kind": "chart",
+  "secondaryKinds": [],
+  "summary": "Split dark slide: left darker panel with title and paragraph, right lighter panel with three-bar column chart each bar a different palette color, with gridlines and long category labels.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 22,
+   "blocks": 3,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "per-bar colors",
+     "gridlines",
+     "axis labels",
+     "rounded corners"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "None; bars rounded top corners and colored per category.",
+  "designNotes": "Simple chart with generous size, per-bar colors from palette."
+ },
+ {
+  "deck": "D10",
+  "slide": 11,
+  "kind": "cards",
+  "secondaryKinds": [],
+  "summary": "Dark centered slide with title and two-line subtitle and three columns each with a big lime circle holding a line icon, bold serif heading and gray description.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "soft gradient"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 38,
+   "blocks": 8,
+   "levels": 3,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "None.",
+  "designNotes": "Large circular icons carry the content; calm and balanced."
+ },
+ {
+  "deck": "D10",
+  "slide": 12,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Split: left lime panel with title and paragraph; right dark panel with three flat-topped hexagons (lime, blue-gray, beige) arranged in a staggered zigzag with numbers inside and captions above or below.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "lime left, near-black right"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 30,
+   "blocks": 8,
+   "levels": 1,
+   "special": [
+    "numbered badge"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hexagons",
+   "notes": "3 hexagons in zigzag"
+  },
+  "shapes": [
+   "hexagons"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "34/66 split"
+  },
+  "hardest": "Staggered hexagon trio with captions alternately above and below; hexagons nearly touching.",
+  "designNotes": "Bold color panel and tonal hexagons; staggered layout adds rhythm."
+ }
+]

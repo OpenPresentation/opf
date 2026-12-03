@@ -1,0 +1,533 @@
+[
+ {
+  "deck": "D02",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Title slide in three vertical panels: burnt-orange panel with huge white extra-bold title, full-height photo panel in the middle, cream strip at right with a giant green circle cropped by the edge.",
+  "background": {
+   "type": "split",
+   "tone": "color",
+   "notes": "three vertical bands: orange, photo, cream with green circle segment"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 0,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "mixed weights in one line (heavy + light)",
+    "very large wide display type"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.36
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "giant circle clipped by slide edge"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "orange 45% / photo 36% / cream+circle 19%, all full height"
+  },
+  "hardest": "Giant circle clipped by the right edge; three full-bleed vertical panels with a picture in the middle.",
+  "designNotes": "Saturated primaries and a wide extra-bold grotesk give a confident, poster-like opener."
+ },
+ {
+  "deck": "D02",
+  "slide": 2,
+  "kind": "list",
+  "secondaryKinds": [
+   "picture-text",
+   "cards"
+  ],
+  "summary": "Left stack: rounded green title card with subtitle, rule, monospace keywords, plus small rounded photo below; right column four bullet headings with short paragraphs and colored dots.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 70,
+   "blocks": 11,
+   "levels": 2,
+   "special": [
+    "monospace keyword line",
+    "colored bullet dots (four colors)",
+    "mixed weights"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.09
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded card",
+   "colored dots",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left card 40%, right text 55%; photo hugs card bottom with 8 px gap"
+  },
+  "hardest": "Monospace secondary font in a card plus per-item colored bullet dots.",
+  "designNotes": "Big bold headings with light body; color dots add a quiet palette key."
+ },
+ {
+  "deck": "D02",
+  "slide": 3,
+  "kind": "list",
+  "secondaryKinds": [
+   "agenda"
+  ],
+  "summary": "Deep plum slide with title and subtitle at left and four numbered items right, each with a rounded light square badge, bold white heading and muted pink body.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 60,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "badges fade from light to darker",
+    "muted body color"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded square badges"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left 35% title, right 60% numbered list"
+  },
+  "hardest": "Numbered badges whose fill tint changes row by row.",
+  "designNotes": "Very dark ground with high-contrast white headings and dimmed body keeps hierarchy clear."
+ },
+ {
+  "deck": "D02",
+  "slide": 4,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Cream graph-paper background with four joined hexagons (plum, orange, blue, green) in a row labeled A-D, captions alternating above and below.",
+  "background": {
+   "type": "pattern",
+   "tone": "light",
+   "notes": "fine orange grid (graph paper) on cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "letters in shapes",
+    "captions alternate above/below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hexagons",
+   "notes": "4 touching pointy-top hexagons with white outline in a horizontal chain"
+  },
+  "shapes": [
+   "hexagons with white outline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chain centered, labels alternate"
+  },
+  "hardest": "Grid-paper pattern background; touching hexagon chain with alternating captions.",
+  "designNotes": "Strong saturated hexagons on subtle grid evoke notebook; alternating captions create rhythm."
+ },
+ {
+  "deck": "D02",
+  "slide": 5,
+  "kind": "chart",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Cream slide with title and subtitle top left, a vertical bar chart with three bars in different colors (plum, yellow, lavender), and a tall rounded picture panel at right whose top is an orange block with a sky-blue notch.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 20,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "bars colored per category"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "axis titles",
+     "gridlines",
+     "value axis 0-100",
+     "one color per bar",
+     "category labels"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded panel",
+   "orange frame with notch",
+   "blue triangle notch"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "chart left 60%; picture panel right 33% with orange frame left and top"
+  },
+  "hardest": "Picture inside orange frame with a V-shaped sky notch (custom mask composite).",
+  "designNotes": "Chart kept bare with light gridlines; color-coded bars repeat the deck palette."
+ },
+ {
+  "deck": "D02",
+  "slide": 6,
+  "kind": "chart",
+  "secondaryKinds": [],
+  "summary": "Graph-paper background with a very large pie (three slices plum, lavender, green) with white category label and big percent inside each slice, title and subtitle at left.",
+  "background": {
+   "type": "pattern",
+   "tone": "light",
+   "notes": "fine orange grid on cream"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 10,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "slice labels with large percent numerals",
+    "mixed weights in one label"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "pie",
+    "features": [
+     "labels inside slices",
+     "percent data labels",
+     "white slice separators",
+     "no legend"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "pie fills right 50% of the slide almost edge to edge"
+  },
+  "hardest": "Direct slice labels with category plus large percent set inside the slice, per-slice text color.",
+  "designNotes": "Oversized pie is the hero; labels in slices remove need for legend."
+ },
+ {
+  "deck": "D02",
+  "slide": 7,
+  "kind": "chart",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Beige slide with tall photo at left capped and footed by yellow and lavender rounded tabs, and title, subtitle and a line chart with large colored numbered dots at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 17,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "data points as colored circles with values inside"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.25
+   }
+  ],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "axis titles",
+     "gridlines",
+     "data points as large filled circles with values",
+     "each point a different color"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded tabs top and bottom of picture"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "picture left 35% with rounded colored caps; chart right 55%"
+  },
+  "hardest": "Line chart markers that are big colored discs carrying the value as text.",
+  "designNotes": "Colored discs turn a plain line into the deck's visual signature."
+ },
+ {
+  "deck": "D02",
+  "slide": 8,
+  "kind": "statement",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Large orange rounded rectangle with a huge white statement, and below it three beige rounded cards with plum heading and short text.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 40,
+   "blocks": 5,
+   "levels": 2,
+   "special": [
+    "very large statement text",
+    "plum card headings"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded rectangle",
+   "3 rounded cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "hero banner full width over a 3-card row; cards bottom-aligned text"
+  },
+  "hardest": "Text auto-fit sized huge inside a banner; cards with bottom-anchored text.",
+  "designNotes": "Contrast of scale between the banner statement and quiet cards."
+ },
+ {
+  "deck": "D02",
+  "slide": 9,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list",
+   "quote"
+  ],
+  "summary": "Plum slide: left tall rounded photo with a cream label box overlapping its top left carrying a statement; right title and three icon-tile items with bold heading and muted body.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 45,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "cream label box on picture",
+    "colored square icon tiles (green, lavender, yellow)"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.4
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded icon tiles",
+   "cream box"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "picture 50% left; cream statement box overlaps picture's top and left"
+  },
+  "hardest": "Text box overlapping a photo with bleed to its edge; icon tiles with distinct fills.",
+  "designNotes": "Photo warm tones echo the plum ground; cream box makes the statement pop."
+ },
+ {
+  "deck": "D02",
+  "slide": 10,
+  "kind": "list",
+  "secondaryKinds": [],
+  "summary": "Full bright-blue slide with title and two columns of bold white reference bullets, extra-bold throughout.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 60,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "all-bold body text",
+    "large bullets"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "two columns, 3 and 3 items"
+  },
+  "hardest": "Nothing structurally difficult; two-column bullet list.",
+  "designNotes": "Single saturated blue field and uniform bold type make a bold, simple back-matter slide."
+ },
+ {
+  "deck": "D02",
+  "slide": 11,
+  "kind": "closing",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Beige slide with title, a rounded photo on the left and a light-blue rounded panel on the right holding a large bold thank-you paragraph and a small monospace line.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 45,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "very large bold paragraph",
+    "monospace small line"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded panel"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "picture 40% / panel 55%, equal height"
+  },
+  "hardest": "Rounded picture and panel pair of equal height with tight gap.",
+  "designNotes": "Even tight gutters and big type give a poster-like close."
+ }
+]

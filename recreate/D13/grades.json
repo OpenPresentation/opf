@@ -1,0 +1,310 @@
+[
+ {
+  "deck": "D13",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Title slide: picture bled to the left 39%, oversized two-line title in a tint, subtitle under it",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 21,
+  "differences": [
+   {
+    "what": "Display title draws at most about 75 px tall; the original is about 125 px. A run fontSize on the title is ignored by the heading fit",
+    "cause": "F",
+    "key": "title size (TextRun.fontSize on title, or a heading 'size'/'scale' key)",
+    "severity": "visible"
+   },
+   {
+    "what": "Built-in cover draws an accent rule above the title; needed a custom layout copy (cover-plain) without rule",
+    "cause": "F",
+    "key": "layout region 'rule' only switchable in a custom layout record",
+    "severity": "minor"
+   },
+   {
+    "what": "Placeholder picture (expected)",
+    "cause": "-",
+    "key": "-",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Picture, title and subtitle written as native picture and text boxes."
+  },
+  "wouldFix": "Let the title take an explicit display size: title: [{text: 'Studio Roadmap', fontSize: 92}] honored, or design: {titleSize: 92} on the slide."
+ },
+ {
+  "deck": "D13",
+  "slide": 2,
+  "kind": "agenda",
+  "whyChosen": "Agenda: dark half with a numbered list next to a photo half",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "Numbers sit with a period and no thin vertical bar between number and entry",
+    "cause": "F",
+    "key": "numbering separator / marker style (e.g. numbering.suffix 'bar')",
+    "severity": "visible"
+   },
+   {
+    "what": "List starts lower and at a smaller size than the original's 28 px bold",
+    "cause": "R",
+    "key": "items run fontSize 22 kept, list block placement",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Numbered list written as native numbered paragraphs (7 text boxes), picture native."
+  },
+  "wouldFix": "numbering: {style: arabic, suffix: none, separator: rule} drawing a thin rule between number and text."
+ },
+ {
+  "deck": "D13",
+  "slide": 3,
+  "kind": "process",
+  "whyChosen": "Seven outlined chevrons in two offset rows with graded outline colors, the last filled (hardest diagram)",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 13,
+  "differences": [
+   {
+    "what": "Only reachable by drawing: layout 'chevrons' draws one row with one fill; no two-row offset wrap, per-step outline color or 'last step filled'",
+    "cause": "F",
+    "key": "chevrons arrangement: wrap rows, per-item style/emphasis",
+    "severity": "essential"
+   },
+   {
+    "what": "Looks the same once drawn as 7 overlay shapes (homePlate + chevron)",
+    "cause": "-",
+    "key": "-",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "homePlate and chevron presets written natively with text."
+  },
+  "wouldFix": "items with a per-entry style on a chevrons layout: items: [{text: 'Plan', style: outline}, ..., {text: 'Close', emphasis: true}] and region arrangement option rows: 2."
+ },
+ {
+  "deck": "D13",
+  "slide": 5,
+  "kind": "diagram",
+  "whyChosen": "Hub and five check-mark satellites with arrows and outside labels",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 27,
+  "differences": [
+   {
+    "what": "No radial/hub-and-spoke arrangement; drawn as overlay ellipses, path checks, label boxes and glued connectors",
+    "cause": "F",
+    "key": "arrangement 'radial' (hub + satellites)",
+    "severity": "essential"
+   },
+   {
+    "what": "Check glyph U+2713 not in Figtree, so an icon cannot be written as text; overlays take no icon key, so the check is a hand-written path",
+    "cause": "F",
+    "key": "icon on overlay shapes",
+    "severity": "visible"
+   },
+   {
+    "what": "Arrowheads drawn small (scale with 1.5 px line); original has a gap between arrow and circle",
+    "cause": "R",
+    "key": "stroke.end size",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "5 native connectors (straightConnector1 with tailEnd), 5 custGeom checks, ellipses."
+  },
+  "wouldFix": "A 'radial' diagram arrangement: layout region arrangement: radial with items [{text:'Main aim'}, {text:'Target 1', icon:'lucide:check'}, ...]."
+ },
+ {
+  "deck": "D13",
+  "slide": 6,
+  "kind": "chart",
+  "whyChosen": "Two charts in light cards on a lime slide, with value callouts on the key points",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 35,
+  "differences": [
+   {
+    "what": "Cards are drawn as outlined tints of the slide, not the light (#F9F6F0) fill; no key for card color",
+    "cause": "F",
+    "key": "contentBox color / card fill",
+    "severity": "visible"
+   },
+   {
+    "what": "Line chart value axis cannot start at $1.0M",
+    "cause": "F",
+    "key": "chart value axis min/max",
+    "severity": "visible"
+   },
+   {
+    "what": "Series colors forced darker for 3:1 contrast against the slide background, though the plot sits on a light card",
+    "cause": "R",
+    "key": "chart.colors (contrast measured against slide, not card)",
+    "severity": "visible"
+   },
+   {
+    "what": "Overlay anchored to a bar-chart point fails validation (shape-anchor-missing) with two sibling charts, so the $2.1M bar callout was dropped; used highlight instead",
+    "cause": "R",
+    "key": "shapes[].at.point on bar chart",
+    "severity": "visible"
+   },
+   {
+    "what": "Dotted bracket from Feb point to the top with +41% label not expressible except by drawing",
+    "cause": "F",
+    "key": "chart annotation (difference bracket)",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Both charts native (graphicFrame + chart parts); overlays native ellipse/rect."
+  },
+  "wouldFix": "chart: {valueAxis: {min: 1.0, max: 2.0}} and design.cardFill: light1 (or contentBox: {fill: light1})."
+ },
+ {
+  "deck": "D13",
+  "slide": 9,
+  "kind": "timeline",
+  "whyChosen": "Timeline: four quarters alternating above and below a long line, leader lines, year at the end",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 11,
+  "differences": [
+   {
+    "what": "No leader lines from marker to label, and the line does not bleed to the left edge",
+    "cause": "F",
+    "key": "timeline style (stems, bleed)",
+    "severity": "visible"
+   },
+   {
+    "what": "Hierarchy reversed: original has big tinted 'Q1' over normal text; OPF draws the 'when' small and 'what' bold",
+    "cause": "F",
+    "key": "timeline label emphasis",
+    "severity": "visible"
+   },
+   {
+    "what": "No end label ('2025') on the axis",
+    "cause": "F",
+    "key": "timeline axis end label",
+    "severity": "minor"
+   },
+   {
+    "what": "maxFontSizePx 28 drew the labels at about 13 px",
+    "cause": "R",
+    "key": "composition.maxFontSizePx on timeline",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Timeline written as native line, ellipse and text shapes."
+  },
+  "wouldFix": "timeline: {style: stems, emphasis: when, end: '2027', events: [...]}."
+ },
+ {
+  "deck": "D13",
+  "slide": 10,
+  "kind": "metric",
+  "whyChosen": "One big number on lime with a short rule and label",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 11,
+  "differences": [
+   {
+    "what": "Number about 120 px vs 260 px tall",
+    "cause": "R",
+    "key": "metric value size in statement layout",
+    "severity": "visible"
+   },
+   {
+    "what": "Currency sign not raised as superscript",
+    "cause": "F",
+    "key": "metric unit position (superscript prefix)",
+    "severity": "minor"
+   },
+   {
+    "what": "No short rule between value and label",
+    "cause": "F",
+    "key": "metric divider",
+    "severity": "minor"
+   },
+   {
+    "what": "Value draws in the primary color; dark value needed a slide colorScheme override, which also dropped the theme background (had to repeat it as hex)",
+    "cause": "R",
+    "key": "slide design.colorScheme partial override",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Two native text boxes."
+  },
+  "wouldFix": "metric: {value: 48000, format: '$#,##0', unitStyle: superscript, divider: true, size: display}."
+ },
+ {
+  "deck": "D13",
+  "slide": 11,
+  "kind": "list with picture",
+  "whyChosen": "Three numbered goal pills of growing width, the last filled, photo on the right third",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 14,
+  "differences": [
+   {
+    "what": "Pills drawn as overlays; a half-rounded rectangle needed a custom path (flowChartDelay stretches to an ogive)",
+    "cause": "F",
+    "key": "list style 'pills' / per-item fill",
+    "severity": "visible"
+   },
+   {
+    "what": "Shape text has no horizontal alignment key; left-aligned text faked with right padding (max 200 px)",
+    "cause": "F",
+    "key": "shape text align",
+    "severity": "visible"
+   },
+   {
+    "what": "Photo bleeds to the edge; original keeps a 10 px margin on three sides",
+    "cause": "F",
+    "key": "placement inset amount",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Pills written as custGeom with text, picture native."
+  },
+  "wouldFix": "Overlay/shape key align: start, and placement: {edge: end, size: 0.33, margin: 0.014}."
+ }
+]

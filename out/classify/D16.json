@@ -1,0 +1,565 @@
+[
+ {
+  "deck": "D16",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Full-bleed landscape photo (wind turbines at dusk) darkened toward the bottom with a small all-caps eyebrow and a very large white serif two-line title at lower left.",
+  "background": {
+   "type": "picture",
+   "tone": "dark",
+   "notes": "full-bleed photo with dark bottom gradient for legibility"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 0,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "eyebrow label above title",
+    "very large serif title",
+    "all-caps label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "full-bleed",
+    "overlay": "gradient",
+    "bleedsOffEdge": true,
+    "areaShare": 1.0
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [
+   "gradient overlay"
+  ],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "text anchored bottom left, overlapping picture"
+  },
+  "hardest": "Text over a photo with a bottom-darkening gradient overlay; very large title that nearly spans slide height share.",
+  "designNotes": "Large white serif on a darkened photo bottom reads instantly; photo supplies the mood."
+ },
+ {
+  "deck": "D16",
+  "slide": 2,
+  "kind": "cards",
+  "secondaryKinds": [
+   "picture-text",
+   "list"
+  ],
+  "summary": "Pale green background; left-aligned serif title and subtitle; at left a tall portrait photo; to the right three mint-green wide cards (heading + two-line text) each with an outlined circle icon straddling the card's left edge.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "very pale green"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 60,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "serif headings",
+    "icon circle overlapping card edge"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.14
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect cards",
+   "circles with outline"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "icon circles overlap the picture/card boundary"
+  },
+  "hardest": "Icon discs straddling the left edge of cards and the gap to the picture.",
+  "designNotes": "Serif type with mint cards is warm and editorial; icons add scanability."
+ },
+ {
+  "deck": "D16",
+  "slide": 3,
+  "kind": "list",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Sage-gray left panel with serif title, two-line subtitle and four lettered items (dark green letter disc, serif heading, description); right 45% two stacked photos flush to edges.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "left pale sage, right two pictures"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 70,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "numbered badge (letters A to D)",
+    "serif headings"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.25
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.25
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "photos stacked, bleed top, right, bottom"
+  },
+  "hardest": "Two stacked bleeding photos with no gap at right.",
+  "designNotes": "Lettered badges and serif headings structure the list; photos bring color."
+ },
+ {
+  "deck": "D16",
+  "slide": 4,
+  "kind": "list",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Deep forest green background; large serif title Why Now at left vertically centered; at right three tall mint cards with number discs overlapping the left edge, each with a heading and two-line description.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "very dark green"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 50,
+   "blocks": 7,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "icon circle overlapping card edge",
+    "very large serif title"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect cards",
+   "circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "1/3 title, 2/3 cards, number discs overlap card edges"
+  },
+  "hardest": "Number discs placed straddling the card edge with white fill and mint outline.",
+  "designNotes": "Strong contrast between dark green and mint cards; large title balances."
+ },
+ {
+  "deck": "D16",
+  "slide": 5,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "diagram"
+  ],
+  "summary": "Pale green gradient with top-right mint glow; left-aligned serif title; a dark green rounded card with a mint icon disc, big 5% figure and caption at left; right two circles of different sizes (large mint, small dark green) with values inside and labels beneath.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "very pale green to mint glow at top right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 22,
+   "blocks": 8,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "proportional circles"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "other",
+   "notes": "two circles sized to represent market sizes, not nested"
+  },
+  "shapes": [
+   "rounded card",
+   "circles"
+  ],
+  "icons": 1,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Proportionally sized circles (area proportional to values) with labels beneath.",
+  "designNotes": "Dark card anchors the left; circle size conveys the story with no chart axes."
+ },
+ {
+  "deck": "D16",
+  "slide": 6,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Dark green gradient with a quadrant positioning map: a thin-bordered grid with faint grid lines, corner labels, cross axes, and five bubbles of different sizes with labels below; the hero bubble in bright mint.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": "dark green to teal at bottom right"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 20,
+   "blocks": 11,
+   "levels": 1,
+   "special": [
+    "one highlighted bubble",
+    "corner labels in small sans"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "scatter",
+    "features": [
+     "gridlines",
+     "bubble size varies",
+     "bubble labels",
+     "quadrant labels",
+     "highlighted bubble"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": {
+   "type": "matrix 2x2",
+   "notes": "positioning map with quadrant labels, bubble sizes vary, free placed"
+  },
+  "shapes": [
+   "circles",
+   "thin rules",
+   "grid lines"
+  ],
+  "icons": 0,
+  "effects": [
+   "transparency",
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Free-placed bubbles of varying size with labels on a gridded 2x2 map with corner labels.",
+  "designNotes": "Transparent green bubbles with a single bright hero bubble; fine grid is subtle."
+ },
+ {
+  "deck": "D16",
+  "slide": 7,
+  "kind": "list",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Pale green left 60% with serif title and four numbered items (small mint disc with numeral, serif heading, description); right 40% full-bleed landscape photo of turbine and field.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "pale sage-green left; photo right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 60,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "serif headings"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.4
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "None; photo flush to right edge.",
+  "designNotes": "Even vertical rhythm of list items; photo with generous sky matches the text-light slide."
+ },
+ {
+  "deck": "D16",
+  "slide": 8,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Pale green; title and subtitle; bento: two top tiles (mint, bright mint) with huge serif numerals, a bar chart in a sage tile with multi-colored bars, and a dark green tile with a white donut 65%.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "pale green"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 22,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "serif numerals"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "bar",
+    "features": [
+     "gridlines",
+     "per-bar colors",
+     "category labels",
+     "no legend"
+    ]
+   },
+   {
+    "type": "radial progress",
+    "features": [
+     "value centered",
+     "white arc on translucent track"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento with two wide top tiles and two bottom tiles of different widths"
+  },
+  "hardest": "Bento layout with a different column split in each row; per-bar colors.",
+  "designNotes": "Giant serif numerals on mint make the numbers the heroes."
+ },
+ {
+  "deck": "D16",
+  "slide": 9,
+  "kind": "team",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Pale gradient (white to mint glow at bottom left); left serif title two lines; right three circular portrait photos with dark thin outline and name in serif plus role in sans beneath.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "pale green to mint at bottom left"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 8,
+   "blocks": 7,
+   "levels": 2,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "circle",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.25
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "title left 30%, three circles in right 65%"
+  },
+  "hardest": "Circle photo masks with outline.",
+  "designNotes": "Calm and simple; circle masks soften portraits."
+ },
+ {
+  "deck": "D16",
+  "slide": 10,
+  "kind": "chart",
+  "secondaryKinds": [
+   "process",
+   "text"
+  ],
+  "summary": "Pale green; large serif four-line title with subtitle at left; right three dark green square phase tiles with mint labels and a bar chart in a sage tile with per-bar colors and gridlines.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 26,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "very large serif title",
+    "two-tone label in a tile"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "bar",
+    "features": [
+     "gridlines",
+     "per-bar colors",
+     "category labels",
+     "no legend"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "tiles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "1/3 title, 2/3 tiles and chart"
+  },
+  "hardest": "Three equal tiles above a chart tile sharing the same right column edges.",
+  "designNotes": "Dark tiles carry the phase structure; the bright chart gets space below."
+ },
+ {
+  "deck": "D16",
+  "slide": 11,
+  "kind": "closing",
+  "secondaryKinds": [
+   "picture-text",
+   "list"
+  ],
+  "summary": "Split: left 41% photo of turbines over wheat, bleeding on three edges; right dark green to teal gradient with a small sans eyebrow, white serif title, two subheads and two bullets with bold run-in heads.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "left photo; right dark green diagonal gradient to teal"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 55,
+   "blocks": 7,
+   "levels": 3,
+   "special": [
+    "eyebrow label above title",
+    "mixed weights in one line",
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.41
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "bullet dots"
+  ],
+  "icons": 0,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Run-in bold lead-ins in bullet items; diagonal gradient background.",
+  "designNotes": "Soft gradient and a calm photo end the deck; text hierarchy has three clear levels."
+ }
+]

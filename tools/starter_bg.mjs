@@ -1,0 +1,11 @@
+import {createRequire} from 'module';
+const require=createRequire(process.argv[2]+'/package.json');
+const {toSvg}=await import(require.resolve('@openpresentation/opf-render'));
+const deck={name:'Untitled presentation',language:'en-US',slides:[{id:'slide-1',title:'Untitled presentation'}]};
+const svgs=await toSvg(deck);
+const s=svgs[0];
+console.log(s.length, (s.match(/fill="#[0-9A-Fa-f]{6}"/g)||[]).slice(0,5), (s.match(/font-family="[^"]*"/g)||[]).slice(0,3));
+const deck2={name:'t',design:{theme:'classic'},slides:[{id:'a',title:'x'}]};
+const s2=(await toSvg(deck2))[0];console.log((s2.match(/fill="#[0-9A-Fa-f]{6}"/g)||[]).slice(0,5));
+const deck3={name:'t',design:{theme:'bold'},slides:[{id:'a',title:'x'}]};
+console.log(((await toSvg(deck3))[0].match(/fill="#[0-9A-Fa-f]{6}"/g)||[]).slice(0,5));

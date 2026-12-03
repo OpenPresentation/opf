@@ -1,0 +1,514 @@
+[
+ {
+  "deck": "D03",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Dark forest-green title slide: wide top photo cropped with a soft squircle mask, neon-green title and gray subtitle below, left-aligned.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "neon green title",
+    "mixed weights"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.6
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "squircle (superellipse) picture mask"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "picture top 2/3 inset with margin; title block bottom"
+  },
+  "hardest": "Picture masked by a superellipse (rounded-square with bulging sides).",
+  "designNotes": "Rich photo against near-black green and one neon accent for the title."
+ },
+ {
+  "deck": "D03",
+  "slide": 2,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Business-model-canvas grid on dark green: nine dark-green tiles with differing sizes tiling the full slide in a bento arrangement, each with neon heading and text or bullets.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 12,
+   "bodyWords": 95,
+   "blocks": 18,
+   "levels": 2,
+   "special": [
+    "neon green headings",
+    "tight gutters 10 px",
+    "text anchored top"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "other",
+   "notes": "canvas: irregular tiling (tall, short, wide tiles) of 9 blocks; not a regular grid"
+  },
+  "shapes": [
+   "flush rectangles with 10 px gaps"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "4 columns with unequal spans: tiles span 1-2 rows and 1-2 cols; margins 10 px, no outer padding"
+  },
+  "hardest": "Irregular bento tiling with row and column spans and exact equal gutters.",
+  "designNotes": "Tile-on-tile tonal contrast; tight gutters make a single dense canvas, heading size does the hierarchy."
+ },
+ {
+  "deck": "D03",
+  "slide": 3,
+  "kind": "cards",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Pale-gray slide with title and intro at left and a 2x2 grid of colored circles with line icons, bold labels and body underneath.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 60,
+   "blocks": 10,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "colored circles"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "title column 1/3; 2x2 centered items 2/3"
+  },
+  "hardest": "Icon-in-circle items with centered captions in 2x2 grid; icon from outline icon set.",
+  "designNotes": "Four soft pastel/neon discs on pale ground read as friendly; centered captions simple."
+ },
+ {
+  "deck": "D03",
+  "slide": 4,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Dark slide with a darker left band holding title and subtitle and a hub-and-spoke diagram at right: lime central circle, six icon discs around it connected by thin arrows pointing in.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 25,
+   "blocks": 9,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hub and spoke",
+   "notes": "6 satellites, arrows from each to the hub, labels placed outside left/right depending on side"
+  },
+  "shapes": [
+   "circles",
+   "thin arrows",
+   "left color band"
+  ],
+  "icons": 6,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left band 27% darker green; diagram right"
+  },
+  "hardest": "Hub-and-spoke with diagonal arrows and side-dependent label alignment.",
+  "designNotes": "Hub in neon green draws the eye; muted arrows keep it calm."
+ },
+ {
+  "deck": "D03",
+  "slide": 5,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "process",
+   "list"
+  ],
+  "summary": "Pale slide with tall full-height photo left, centered title, and a descending-width staircase of five green bars (lightening) each with a label inside and a description at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 45,
+   "blocks": 11,
+   "levels": 2,
+   "special": [
+    "bar lengths grow row by row",
+    "bar tint lightens row by row"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "stairs",
+   "notes": "5 horizontal bars of growing width and lightening green; text follows bar end"
+  },
+  "shapes": [
+   "rectangles of growing width"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture left 30%; right bars from a common left edge with description starting just after each bar"
+  },
+  "hardest": "Bars whose width grows in steps with description text positioned at each bar end.",
+  "designNotes": "Tone-on-tone green steps convey funnel progress without any chart."
+ },
+ {
+  "deck": "D03",
+  "slide": 6,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "list",
+   "process"
+  ],
+  "summary": "Dark slide with small eyebrow, large title, hairline, four bullet stats with bold leading numbers at left; at right a four-node cycle of circles connected by curved arrows with labels.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 20,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "bold lead number inside regular line",
+    "neon bullets"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "cycle",
+   "notes": "4 nodes at N,E,S,W of a circle with arc arrows between them; icon in each node"
+  },
+  "shapes": [
+   "circles",
+   "curved arrows",
+   "thin rule"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left 45% text, right 45% cycle"
+  },
+  "hardest": "Cycle of nodes joined by arc arrows; mixed bold/regular runs in one line.",
+  "designNotes": "Neon bullets and icon discs repeat accent; title huge and tight-leaded."
+ },
+ {
+  "deck": "D03",
+  "slide": 7,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics",
+   "picture-text"
+  ],
+  "summary": "Dark slide: centered title and horizontal bar chart (four bars each different color) at left, and at right a pale-cyan stat card with huge numeral over a full-width photo of produce.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "bars colored per category"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   }
+  ],
+  "charts": [
+   {
+    "type": "bar",
+    "features": [
+     "gridlines vertical",
+     "value axis",
+     "one color per bar",
+     "rounded bar ends",
+     "chart sub-title"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "pale card"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "chart left 62%; right column stat card over photo, both flush to right and top/bottom edges with 10 px margins"
+  },
+  "hardest": "Right column stack of stat card and photo flush to slide edges; per-bar colors on dark.",
+  "designNotes": "Stat card brightness balances the dark slide; produce photo adds color."
+ },
+ {
+  "deck": "D03",
+  "slide": 8,
+  "kind": "cards",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Dark slide with title top-left and four equal columns each with a colored circle icon, white heading and muted centered text.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 8,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "colored circles"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "4 equal columns, content vertically centered low on the slide"
+  },
+  "hardest": "Plain 4-column icon cards; vertically centered block.",
+  "designNotes": "Plenty of empty dark space; color circles are the only ornament."
+ },
+ {
+  "deck": "D03",
+  "slide": 9,
+  "kind": "process",
+  "secondaryKinds": [
+   "diagram"
+  ],
+  "summary": "Pale slide with a chain of six interlocking open rings in descending green tints, labels alternating above and below, dashed completion arcs between them.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 60,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "labels alternate above/below",
+    "tint gradient along sequence"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "interlocking rings",
+   "notes": "6 partial thick arcs with rounded caps in a zigzag chain with dashed circles"
+  },
+  "shapes": [
+   "thick arcs",
+   "dashed circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chain spans nearly full width; centered title"
+  },
+  "hardest": "Chain of interlocking partial rings with dashed arcs; same device as D01 s-05.",
+  "designNotes": "Gradient from light to dark green shows progression."
+ },
+ {
+  "deck": "D03",
+  "slide": 10,
+  "kind": "cards",
+  "secondaryKinds": [
+   "picture-text",
+   "list"
+  ],
+  "summary": "Dark slide with narrow full-height photo left, centered title, and five icon+text items in two columns (3 + 2) with neon circle icons.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 45,
+   "blocks": 11,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "neon circles"
+  ],
+  "icons": 5,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture left 20%, text grid 2 columns right"
+  },
+  "hardest": "Icon-left item grid with uneven last column (3 + 2).",
+  "designNotes": "Photo's busy color contrasts calm dark text area."
+ },
+ {
+  "deck": "D03",
+  "slide": 11,
+  "kind": "chart",
+  "secondaryKinds": [],
+  "summary": "Dark slide: donut chart with a slightly exploded largest slice, six segments in lime, coral, cyan, pale greens, with category and large percent labels outside, title and body left.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 20,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "labels outside with large percent numerals",
+    "mixed sizes in label"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "donut",
+    "features": [
+     "exploded slice",
+     "outside labels with percent",
+     "thin dark slice separators",
+     "varying label sizes by slice"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "donut right 55%; text left"
+  },
+  "hardest": "Exploded donut slice and outside labels whose size varies with slice size.",
+  "designNotes": "Bright segments on dark; largest slice pulled out as emphasis."
+ }
+]

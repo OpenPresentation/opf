@@ -1,0 +1,53 @@
+[
+  {"deck":"D03","slide":1,"kind":"title","whyChosen":"Title slide: wide rounded photo across the top, display title in the accent color with a subtitle under it on a dark background.","grade":"close","authored":"intended","opfLines":27,
+   "differences":[
+     {"what":"Photo band is shorter and inset further than the original (placement inset uses the slide padding on all sides)","cause":"F","key":"placement.inset amount","severity":"minor"},
+     {"what":"Title smaller and lighter than the original's heavy display title","cause":"F","key":"title size/weight","severity":"visible"}],
+   "pptx":{"findings":["pptx/typeface-not-office-safe"],"nativeObjects":"all","notes":"p:pic with roundRect geometry."},
+   "wouldFix":"{\"placement\":{\"edge\":\"top\",\"size\":0.66,\"inset\":0.02}} and a cover title size: {\"design\":{\"titleSize\":\"display\"}}"},
+  {"deck":"D03","slide":2,"kind":"card grid (business model canvas)","whyChosen":"Hardest slide: nine tiles of different sizes in an irregular grid, each with a large accent heading and body text, no slide title.","grade":"close","authored":"mixed","opfLines":180,
+   "differences":[
+     {"what":"Each tile had to be one text block with a heading run and a body run: a group of heading + body draws every child on its own card under contentBox","cause":"F","key":"one card per group (contentBox applies to leaves)","severity":"visible"},
+     {"what":"Tile headings are in the body family (bold run) instead of the heading display face; heading sizes set by hand per tile","cause":"F","key":"text run font role (heading) inside body text","severity":"visible"},
+     {"what":"Card surface is the scheme's lighter surface with rounded corners and an outline; original uses flat square tiles one step lighter than the background","cause":"F","key":"card fill, radius, stroke","severity":"visible"},
+     {"what":"No slide title (the original has none), which warns opf/missing-slide-title","cause":"F","key":"hidden or visually omitted title","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Tiles as rect shapes, text as text boxes."},
+   "wouldFix":"{\"design\":{\"card\":{\"fill\":\"accent6\",\"radius\":0,\"stroke\":\"none\"}},\"blocks\":[{\"card\":true,\"blocks\":[{\"text\":\"Main partners\",\"role\":\"heading\"},{\"text\":\"...\"}]}]}"},
+  {"deck":"D03","slide":3,"kind":"icon grid","whyChosen":"Title and blurb on the left, 2x2 grid of large colored icon circles with centered labels and descriptions.","grade":"close","authored":"intended","opfLines":60,
+   "differences":[
+     {"what":"Icon chips are small, pale and all one color; original uses large circles in four different accent colors","cause":"F","key":"icon chip size and color per group","severity":"visible"},
+     {"what":"Labels of the first three cards are drawn as caps eyebrows while the fourth is plain body text: the same structure draws differently","cause":"R","key":"group heading text (first short text)","severity":"visible"},
+     {"what":"Labels not bold sentence-case headings; descriptions not muted gray","cause":"F","key":"group heading style","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Icons written as custGeom shapes."},
+   "wouldFix":"{\"icon\":\"lucide:briefcase\",\"iconStyle\":{\"size\":\"large\",\"fill\":\"accent1\"}} on the group"},
+  {"deck":"D03","slide":4,"kind":"hub and spoke diagram","whyChosen":"Hub circle with six icon satellites and arrows into the hub, labels beside the satellites; title on a darker left panel.","grade":"close","authored":"drawn","opfLines":306,
+   "differences":[
+     {"what":"Whole diagram drawn as overlay ellipses, label shapes and connectors; no diagram kind or layout for hub-and-spoke","cause":"F","key":"layout arrangement radial / hub","severity":"essential"},
+     {"what":"Satellites carry no icons: overlay and shape blocks take text only, icons exist only on lists, metrics and groups","cause":"F","key":"shape icon","severity":"visible"},
+     {"what":"Labels beside left-hand satellites are centered, not right-aligned against the circle","cause":"F","key":"shape text alignment","severity":"visible"},
+     {"what":"Connector arrowheads at the hub are not visible in the preview","cause":"R","key":"shapes[].stroke.end on connector into an ellipse","severity":"minor"},
+     {"what":"Left panel is a back-layer rectangle placed by hand under titlePosition start","cause":"F","key":"title column surface","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"6 native p:cxnSp connectors glued to the ellipses."},
+   "wouldFix":"{\"layout\":\"radial\",\"items\":[{\"text\":\"Our service\"},{\"text\":\"Save hours\",\"icon\":\"lucide:clock\"}]} with arrangement radial (first entry the hub)"},
+  {"deck":"D03","slide":6,"kind":"cycle","whyChosen":"Four-step cycle with icon nodes and curved arrows; eyebrow, title, rule and bullet list with bold figures in the left column.","grade":"close","authored":"intended","opfLines":50,
+   "differences":[
+     {"what":"Bullet list had to be the subtitle (typed bullets in runs) because body content cannot sit under the title in the start column; drawn small","cause":"F","key":"titlePosition start with body content in the title column","severity":"visible"},
+     {"what":"Nodes are large lime circles with the label inside and block arrows; original uses small colored icon circles with labels outside and thin curved arrows","cause":"F","key":"cycle style (node size, icon, arrow style, per-node color)","severity":"visible"},
+     {"what":"Rule under the title missing","cause":"F","key":"title rule with tag","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Written as live SmartArt (diagram data, colors, quickStyle, drawing parts)."},
+   "wouldFix":"{\"layout\":\"cycle\",\"items\":[{\"text\":\"Win\",\"icon\":\"lucide:star\"}],\"design\":{\"cycle\":{\"nodes\":\"small\",\"labels\":\"outside\",\"arrows\":\"arc\"}}}"},
+  {"deck":"D03","slide":7,"kind":"bar chart + metric + picture","whyChosen":"Horizontal bar chart, one color per bar, with a large metric card and a photo stacked on the right.","grade":"close","authored":"mixed","opfLines":89,
+   "differences":[
+     {"what":"One color per bar needed the stacked-bar hack (four series with empty cells)","cause":"F","key":"chart.colors by category","severity":"visible"},
+     {"what":"Metric card is the lime emphasis card with left-aligned value; original is an aqua card with centered value and a bold two-line label","cause":"F","key":"emphasis fill; metric alignment","severity":"visible"},
+     {"what":"Chart heading is a caption below the chart; original has a small bold heading above the plot; title centered over the chart column only","cause":"F","key":"chart title; heading over one column","severity":"minor"}],
+   "pptx":{"findings":[],"nativeObjects":"all","notes":"Native bar chart, native picture."},
+   "wouldFix":"{\"chart\":{\"type\":\"bar\",\"colorBy\":\"category\",\"title\":\"Income mix\"}}"},
+  {"deck":"D03","slide":11,"kind":"doughnut chart","whyChosen":"Doughnut with outside labels (small category over large percent) and the largest slice pulled out.","grade":"close","authored":"intended","opfLines":59,
+   "differences":[
+     {"what":"Doughnut labels cannot be outside (opf/chart-option-adapted); they sit inside as percent only, no category","cause":"F","key":"chart.dataLabels.position outside-end on doughnut","severity":"visible"},
+     {"what":"Largest slice is not exploded","cause":"F","key":"chart point explosion","severity":"visible"},
+     {"what":"Slice order and start angle differ","cause":"F","key":"chart.firstSliceAngle","severity":"minor"}],
+   "pptx":{"findings":["pptx/chart-option-adapted: doughnut labels show percent only"],"nativeObjects":"all","notes":"Native doughnut chart."},
+   "wouldFix":"{\"chart\":{\"type\":\"doughnut\",\"dataLabels\":{\"content\":[\"category\",\"percent\"],\"position\":\"outside-end\"},\"explode\":{\"Food\":0.08}}}"}
+]

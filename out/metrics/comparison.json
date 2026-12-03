@@ -1,0 +1,3882 @@
+[
+ {
+  "group": "Type",
+  "label": "title",
+  "sec": "type",
+  "key": "title_size",
+  "dataset": {
+   "median": 37.5,
+   "min": 30.0,
+   "max": 41.2,
+   "q1": 37.5,
+   "q3": 37.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 40.5,
+   "min": 40.5,
+   "max": 40.5,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 40.5,
+   "min": 40.5,
+   "max": 40.5,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 40.5,
+   "min": 37.1,
+   "max": 56.2,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 40.5,
+   "min": 36.0,
+   "max": 60.0,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 56.2,
+   "min": 56.2,
+   "max": 56.2,
+   "q1": 56.2,
+   "q3": 56.2,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.8,
+  "size:OPF layout samples": 0.8,
+  "size:OPF technical+md examples": 0.8
+ },
+ {
+  "group": "Type",
+  "label": "title cont.",
+  "sec": "type",
+  "key": "title_size_content",
+  "dataset": {
+   "median": 37.5,
+   "min": 30.0,
+   "max": 41.2,
+   "q1": 37.5,
+   "q3": 37.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 40.5,
+   "min": 40.5,
+   "max": 40.5,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 40.5,
+   "min": 40.5,
+   "max": 40.5,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 40.5,
+   "min": 37.1,
+   "max": 56.2,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 40.5,
+   "min": 36.0,
+   "max": 60.0,
+   "q1": 40.5,
+   "q3": 40.5,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 56.2,
+   "min": 56.2,
+   "max": 56.2,
+   "q1": 56.2,
+   "q3": 56.2,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.8,
+  "size:OPF layout samples": 0.8,
+  "size:OPF technical+md examples": 0.8
+ },
+ {
+  "group": "Type",
+  "label": "subtitle",
+  "sec": "type",
+  "key": "subtitle_size",
+  "dataset": {
+   "median": 19.5,
+   "min": 17.0,
+   "max": 33.0,
+   "q1": 18.0,
+   "q3": 22.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 24.5,
+   "min": 18.0,
+   "max": 37.0,
+   "q1": 23.0,
+   "q3": 28.0,
+   "n": 83
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 27.75,
+   "min": 18.0,
+   "max": 37.0,
+   "q1": 19.0,
+   "q3": 32.0,
+   "n": 24
+  },
+  "OPF technical+md examples": {
+   "median": 34.25,
+   "min": 21.0,
+   "max": 42.0,
+   "q1": 30.375,
+   "q3": 36.25,
+   "n": 16
+  },
+  "OPF layout samples": {
+   "median": 29.0,
+   "min": 17.0,
+   "max": 36.0,
+   "q1": 24.0,
+   "q3": 34.5,
+   "n": 12
+  },
+  "OPF starter": null,
+  "size:OPF gallery examples": 1.1111111111111112,
+  "size:OPF layout samples": 2.111111111111111,
+  "size:OPF technical+md examples": 3.2777777777777777
+ },
+ {
+  "group": "Type",
+  "label": "body",
+  "sec": "type",
+  "key": "body_size",
+  "dataset": {
+   "median": 15.0,
+   "min": 15.0,
+   "max": 19.0,
+   "q1": 15.0,
+   "q3": 16.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 16.0,
+   "min": 12.0,
+   "max": 42.0,
+   "q1": 12.0,
+   "q3": 27.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 23.0,
+   "min": 12.0,
+   "max": 42.0,
+   "q1": 12.0,
+   "q3": 27.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 30.0,
+   "min": 12.0,
+   "max": 56.0,
+   "q1": 21.75,
+   "q3": 41.625,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 28.0,
+   "min": 12.0,
+   "max": 54.0,
+   "q1": 13.875,
+   "q3": 28.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 56.0,
+   "min": 56.0,
+   "max": 56.0,
+   "q1": 56.0,
+   "q3": 56.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.6666666666666666,
+  "size:OPF layout samples": 8.666666666666666,
+  "size:OPF technical+md examples": 10.0
+ },
+ {
+  "group": "Type",
+  "label": "caption",
+  "sec": "type",
+  "key": "caption_size",
+  "dataset": {
+   "median": 10.5,
+   "min": 9.0,
+   "max": 12.0,
+   "q1": 9.0,
+   "q3": 11.0,
+   "n": 15
+  },
+  "OPF gallery examples": {
+   "median": 12.0,
+   "min": 12.0,
+   "max": 16.5,
+   "q1": 12.0,
+   "q3": 15.0,
+   "n": 51
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 12.0,
+   "min": 12.0,
+   "max": 15.0,
+   "q1": 12.0,
+   "q3": 15.0,
+   "n": 20
+  },
+  "OPF technical+md examples": {
+   "median": 15.0,
+   "min": 11.0,
+   "max": 40.5,
+   "q1": 13.5,
+   "q3": 21.0,
+   "n": 36
+  },
+  "OPF layout samples": {
+   "median": 12.0,
+   "min": 12.0,
+   "max": 12.0,
+   "q1": 12.0,
+   "q3": 12.0,
+   "n": 29
+  },
+  "OPF starter": null,
+  "size:OPF gallery examples": 0.75,
+  "size:OPF layout samples": 0.75,
+  "size:OPF technical+md examples": 2.25
+ },
+ {
+  "group": "Type",
+  "label": "big num.",
+  "sec": "type",
+  "key": "big_numeral_size",
+  "dataset": {
+   "median": 43.4,
+   "min": 22.5,
+   "max": 113.1,
+   "q1": 37.5,
+   "q3": 70.42500000000001,
+   "n": 16
+  },
+  "OPF gallery examples": {
+   "median": 54.2,
+   "min": 27.7,
+   "max": 90.0,
+   "q1": 43.650000000000006,
+   "q3": 64.9,
+   "n": 40
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 54.0,
+   "min": 46.1,
+   "max": 75.0,
+   "q1": 48.4,
+   "q3": 57.0,
+   "n": 13
+  },
+  "OPF technical+md examples": {
+   "median": 100.8,
+   "min": 24.0,
+   "max": 189.0,
+   "q1": 66.2,
+   "q3": 154.5,
+   "n": 11
+  },
+  "OPF layout samples": {
+   "median": 57.0,
+   "min": 57.0,
+   "max": 100.8,
+   "q1": 57.0,
+   "q3": 78.9,
+   "n": 3
+  },
+  "OPF starter": null,
+  "size:OPF gallery examples": 0.32801822323462415,
+  "size:OPF layout samples": 0.41305998481397105,
+  "size:OPF technical+md examples": 1.7433561123766128
+ },
+ {
+  "group": "Type",
+  "label": "title %H",
+  "sec": "type",
+  "key": "title_share_h",
+  "dataset": {
+   "median": 6.9,
+   "min": 5.6,
+   "max": 7.6,
+   "q1": 6.9,
+   "q3": 6.9,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 7.5,
+   "min": 7.5,
+   "max": 7.5,
+   "q1": 7.5,
+   "q3": 7.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 7.5,
+   "min": 7.5,
+   "max": 7.5,
+   "q1": 7.5,
+   "q3": 7.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 7.5,
+   "min": 6.9,
+   "max": 10.4,
+   "q1": 7.5,
+   "q3": 7.5,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 7.5,
+   "min": 6.7,
+   "max": 11.1,
+   "q1": 7.5,
+   "q3": 7.5,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 10.4,
+   "min": 10.4,
+   "max": 10.4,
+   "q1": 10.4,
+   "q3": 10.4,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.8695652173913038,
+  "size:OPF layout samples": 0.8695652173913038,
+  "size:OPF technical+md examples": 0.8695652173913038
+ },
+ {
+  "group": "Type",
+  "label": "body %H",
+  "sec": "type",
+  "key": "body_share_h",
+  "dataset": {
+   "median": 2.78,
+   "min": 2.78,
+   "max": 3.52,
+   "q1": 2.78,
+   "q3": 3.06,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 2.96,
+   "min": 2.22,
+   "max": 7.78,
+   "q1": 2.22,
+   "q3": 5.09,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 4.26,
+   "min": 2.22,
+   "max": 7.78,
+   "q1": 2.22,
+   "q3": 5.09,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 5.56,
+   "min": 2.22,
+   "max": 10.37,
+   "q1": 4.0275,
+   "q3": 7.71,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 5.19,
+   "min": 2.22,
+   "max": 10.0,
+   "q1": 2.57,
+   "q3": 5.19,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 10.37,
+   "min": 10.37,
+   "max": 10.37,
+   "q1": 10.37,
+   "q3": 10.37,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.6428571428571429,
+  "size:OPF layout samples": 8.607142857142852,
+  "size:OPF technical+md examples": 9.92857142857142
+ },
+ {
+  "group": "Type",
+  "label": "title/body",
+  "sec": "type",
+  "key": "title_body_ratio",
+  "dataset": {
+   "median": 2.5,
+   "min": 1.97,
+   "max": 2.75,
+   "q1": 2.21,
+   "q3": 2.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 2.53,
+   "min": 0.96,
+   "max": 3.38,
+   "q1": 1.47,
+   "q3": 3.38,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.76,
+   "min": 0.96,
+   "max": 3.38,
+   "q1": 1.47,
+   "q3": 3.38,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 1.4,
+   "min": 0.72,
+   "max": 3.38,
+   "q1": 0.97,
+   "q3": 1.93,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 1.45,
+   "min": 0.75,
+   "max": 4.69,
+   "q1": 1.45,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.10344827586206828,
+  "size:OPF layout samples": -3.6206896551724137,
+  "size:OPF technical+md examples": -3.793103448275862
+ },
+ {
+  "group": "Type",
+  "label": "steps",
+  "sec": "type",
+  "key": "scale_steps",
+  "dataset": {
+   "median": 12.0,
+   "min": 8.0,
+   "max": 15.0,
+   "q1": 10.0,
+   "q3": 13.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 10.0,
+   "min": 5.0,
+   "max": 14.0,
+   "q1": 8.0,
+   "q3": 12.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 9.0,
+   "min": 5.0,
+   "max": 13.0,
+   "q1": 8.0,
+   "q3": 12.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 3.0,
+   "min": 1.0,
+   "max": 13.0,
+   "q1": 2.25,
+   "q3": 5.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 7.0,
+   "q1": 3.0,
+   "q3": 4.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.6666666666666666,
+  "size:OPF layout samples": -3.0,
+  "size:OPF technical+md examples": -3.0
+ },
+ {
+  "group": "Type",
+  "label": "families",
+  "sec": "type",
+  "key": "families",
+  "dataset": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 4.0,
+   "q1": 1.0,
+   "q3": 3.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.0,
+  "size:OPF layout samples": 0.0,
+  "size:OPF technical+md examples": 0.0
+ },
+ {
+  "group": "Type",
+  "label": "faces",
+  "sec": "type",
+  "key": "faces",
+  "dataset": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 6.0,
+   "q1": 3.0,
+   "q3": 4.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 5.0,
+   "q1": 3.0,
+   "q3": 5.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 5.0,
+   "q1": 3.0,
+   "q3": 3.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 6.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.0,
+  "size:OPF layout samples": -1.0,
+  "size:OPF technical+md examples": 0.0
+ },
+ {
+  "group": "Type",
+  "label": "fam./slide",
+  "sec": "type",
+  "key": "families_per_slide_median",
+  "dataset": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 1.0,
+   "q3": 2.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 2.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 2.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 2.5,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.0,
+  "size:OPF layout samples": 0.0,
+  "size:OPF technical+md examples": 0.0
+ },
+ {
+  "group": "Type",
+  "label": "faces/slide",
+  "sec": "type",
+  "key": "faces_per_slide_median",
+  "dataset": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 3.5,
+   "q1": 2.5,
+   "q3": 3.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 3.0,
+   "q1": 3.0,
+   "q3": 3.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 3.0,
+   "q1": 3.0,
+   "q3": 3.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.0,
+  "size:OPF layout samples": -2.0,
+  "size:OPF technical+md examples": -2.0
+ },
+ {
+  "group": "Type",
+  "label": "bold share",
+  "sec": "type",
+  "key": "bold_share",
+  "dataset": {
+   "median": 0.276,
+   "min": 0.0,
+   "max": 0.563,
+   "q1": 0.131,
+   "q3": 0.373,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.261,
+   "min": 0.0,
+   "max": 0.368,
+   "q1": 0.197,
+   "q3": 0.278,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.264,
+   "min": 0.184,
+   "max": 0.368,
+   "q1": 0.196,
+   "q3": 0.283,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.34,
+   "min": 0.106,
+   "max": 0.806,
+   "q1": 0.247,
+   "q3": 0.49824999999999997,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.28,
+   "min": 0.052,
+   "max": 0.529,
+   "q1": 0.219,
+   "q3": 0.34525,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.06198347107438022,
+  "size:OPF layout samples": 0.016528925619834725,
+  "size:OPF technical+md examples": 0.2644628099173554
+ },
+ {
+  "group": "Type",
+  "label": "caps share",
+  "sec": "type",
+  "key": "upper_char_share",
+  "dataset": {
+   "median": 0.009,
+   "min": 0.0,
+   "max": 0.052,
+   "q1": 0.002,
+   "q3": 0.017,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.009,
+   "min": 0.002,
+   "max": 0.049,
+   "q1": 0.006,
+   "q3": 0.015,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.007,
+   "min": 0.002,
+   "max": 0.042,
+   "q1": 0.006,
+   "q3": 0.015,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.12,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.0,
+  "size:OPF layout samples": -0.5999999999999999,
+  "size:OPF technical+md examples": -0.5999999999999999
+ },
+ {
+  "group": "Type",
+  "label": "caps tracking em",
+  "sec": "type",
+  "key": "tracking_upper_median_em",
+  "dataset": {
+   "median": -0.005,
+   "min": -0.03,
+   "max": 0.0,
+   "q1": -0.0225,
+   "q3": 0.0,
+   "n": 12
+  },
+  "OPF gallery examples": {
+   "median": 0.08,
+   "min": 0.073,
+   "max": 0.08,
+   "q1": 0.08,
+   "q3": 0.08,
+   "n": 100
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.08,
+   "min": 0.073,
+   "max": 0.08,
+   "q1": 0.08,
+   "q3": 0.08,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": -0.0,
+   "min": -0.01,
+   "max": 0.08,
+   "q1": -0.00625,
+   "q3": 0.0,
+   "n": 8
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": 3.777777777777778,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": 0.22222222222222224
+ },
+ {
+  "group": "Type",
+  "label": "spaced runs",
+  "sec": "type",
+  "key": "letterspaced_runs",
+  "dataset": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 12.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 12.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.0,
+  "size:OPF layout samples": 0.0,
+  "size:OPF technical+md examples": 0.0
+ },
+ {
+  "group": "Line length and density",
+  "label": "chars/line med",
+  "sec": "density",
+  "key": "chars_per_line_median",
+  "dataset": {
+   "median": 21.0,
+   "min": 13.0,
+   "max": 32.0,
+   "q1": 20.0,
+   "q3": 22.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 15.0,
+   "min": 9.0,
+   "max": 56.5,
+   "q1": 13.0,
+   "q3": 23.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 15.0,
+   "min": 10.5,
+   "max": 56.5,
+   "q1": 14.0,
+   "q3": 23.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 19.25,
+   "min": 2.0,
+   "max": 63.0,
+   "q1": 10.125,
+   "q3": 28.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 24.75,
+   "min": 7.0,
+   "max": 56.0,
+   "q1": 19.0,
+   "q3": 37.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 21.0,
+   "min": 21.0,
+   "max": 21.0,
+   "q1": 21.0,
+   "q3": 21.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -3.0,
+  "size:OPF layout samples": 1.875,
+  "size:OPF technical+md examples": -0.875
+ },
+ {
+  "group": "Line length and density",
+  "label": "chars/line p90",
+  "sec": "density",
+  "key": "chars_per_line_p90",
+  "dataset": {
+   "median": 47.8,
+   "min": 29.0,
+   "max": 66.0,
+   "q1": 35.2,
+   "q3": 57.4,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 26.6,
+   "min": 13.0,
+   "max": 58.1,
+   "q1": 23.0,
+   "q3": 42.8,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 42.8,
+   "min": 18.7,
+   "max": 58.1,
+   "q1": 25.8,
+   "q3": 48.1,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 30.55,
+   "min": 7.0,
+   "max": 68.8,
+   "q1": 18.675,
+   "q3": 37.45,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 32.0,
+   "min": 11.0,
+   "max": 82.5,
+   "q1": 22.549999999999997,
+   "q3": 37.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 21.0,
+   "min": 21.0,
+   "max": 21.0,
+   "q1": 21.0,
+   "q3": 21.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.954954954954955,
+  "size:OPF layout samples": -0.7117117117117118,
+  "size:OPF technical+md examples": -0.777027027027027
+ },
+ {
+  "group": "Line length and density",
+  "label": "wrapped line med",
+  "sec": "density",
+  "key": "chars_per_wrapped_line_median",
+  "dataset": {
+   "median": 29.5,
+   "min": 22.0,
+   "max": 76.0,
+   "q1": 24.0,
+   "q3": 34.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 32.0,
+   "min": 10.0,
+   "max": 57.0,
+   "q1": 14.5,
+   "q3": 38.0,
+   "n": 85
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 34.0,
+   "min": 14.0,
+   "max": 57.0,
+   "q1": 15.0,
+   "q3": 42.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 25.0,
+   "min": 4.0,
+   "max": 59.5,
+   "q1": 19.0,
+   "q3": 34.0,
+   "n": 37
+  },
+  "OPF layout samples": {
+   "median": 26.0,
+   "min": 14.0,
+   "max": 91.0,
+   "q1": 20.25,
+   "q3": 42.5,
+   "n": 19
+  },
+  "OPF starter": null,
+  "size:OPF gallery examples": 0.23809523809523808,
+  "size:OPF layout samples": -0.3333333333333333,
+  "size:OPF technical+md examples": -0.42857142857142855
+ },
+ {
+  "group": "Line length and density",
+  "label": "words/slide med",
+  "sec": "density",
+  "key": "words_per_slide_median",
+  "dataset": {
+   "median": 34.5,
+   "min": 22.5,
+   "max": 55.0,
+   "q1": 33.5,
+   "q3": 44.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 36.0,
+   "min": 15.5,
+   "max": 58.0,
+   "q1": 34.5,
+   "q3": 37.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 35.5,
+   "min": 16.0,
+   "max": 58.0,
+   "q1": 34.0,
+   "q3": 36.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 16.0,
+   "min": 7.0,
+   "max": 40.5,
+   "q1": 12.25,
+   "q3": 19.375,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 30.0,
+   "min": 8.0,
+   "max": 72.0,
+   "q1": 16.0,
+   "q3": 49.5,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 2.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.14285714285714285,
+  "size:OPF layout samples": -0.42857142857142855,
+  "size:OPF technical+md examples": -1.7619047619047619
+ },
+ {
+  "group": "Line length and density",
+  "label": "words/slide max",
+  "sec": "density",
+  "key": "words_per_slide_max",
+  "dataset": {
+   "median": 67.0,
+   "min": 42.0,
+   "max": 98.0,
+   "q1": 54.0,
+   "q3": 74.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 54.0,
+   "min": 27.0,
+   "max": 103.0,
+   "q1": 51.0,
+   "q3": 95.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 54.0,
+   "min": 28.0,
+   "max": 102.0,
+   "q1": 51.0,
+   "q3": 95.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 23.5,
+   "min": 7.0,
+   "max": 73.0,
+   "q1": 17.0,
+   "q3": 33.0,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -0.65,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -2.175
+ },
+ {
+  "group": "Line length and density",
+  "label": "blocks/slide",
+  "sec": "density",
+  "key": "text_blocks_per_slide_median",
+  "dataset": {
+   "median": 10.0,
+   "min": 6.0,
+   "max": 14.0,
+   "q1": 9.0,
+   "q3": 11.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 11.5,
+   "min": 2.5,
+   "max": 19.0,
+   "q1": 9.0,
+   "q3": 13.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 11.5,
+   "min": 2.5,
+   "max": 19.0,
+   "q1": 8.0,
+   "q3": 13.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 5.0,
+   "min": 2.0,
+   "max": 21.0,
+   "q1": 3.0,
+   "q3": 9.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 5.5,
+   "min": 2.0,
+   "max": 36.0,
+   "q1": 4.0,
+   "q3": 8.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.75,
+  "size:OPF layout samples": -2.25,
+  "size:OPF technical+md examples": -2.5
+ },
+ {
+  "group": "Line length and density",
+  "label": "objects/slide",
+  "sec": "density",
+  "key": "objects_per_slide_median",
+  "dataset": {
+   "median": 18.0,
+   "min": 14.0,
+   "max": 27.0,
+   "q1": 16.0,
+   "q3": 20.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 17.5,
+   "min": 2.5,
+   "max": 27.0,
+   "q1": 14.5,
+   "q3": 18.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 17.0,
+   "min": 2.5,
+   "max": 26.0,
+   "q1": 14.0,
+   "q3": 20.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 9.5,
+   "min": 2.0,
+   "max": 43.0,
+   "q1": 3.625,
+   "q3": 17.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 10.0,
+   "min": 3.0,
+   "max": 52.0,
+   "q1": 5.0,
+   "q3": 14.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.1111111111111111,
+  "size:OPF layout samples": -1.7777777777777777,
+  "size:OPF technical+md examples": -1.8888888888888888
+ },
+ {
+  "group": "Line length and density",
+  "label": "objects max",
+  "sec": "density",
+  "key": "objects_per_slide_max",
+  "dataset": {
+   "median": 63.0,
+   "min": 34.0,
+   "max": 124.0,
+   "q1": 49.0,
+   "q3": 83.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 59.0,
+   "min": 10.0,
+   "max": 70.0,
+   "q1": 55.0,
+   "q3": 65.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 59.0,
+   "min": 13.0,
+   "max": 69.0,
+   "q1": 56.0,
+   "q3": 66.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 18.0,
+   "min": 2.0,
+   "max": 155.0,
+   "q1": 6.25,
+   "q3": 35.25,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -0.11764705882352941,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -1.3235294117647058
+ },
+ {
+  "group": "Line length and density",
+  "label": "empty (boxes)",
+  "sec": "density",
+  "key": "empty_share_boxes_median",
+  "dataset": {
+   "median": 0.489,
+   "min": 0.38,
+   "max": 0.641,
+   "q1": 0.437,
+   "q3": 0.578,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.645,
+   "min": 0.365,
+   "max": 0.784,
+   "q1": 0.611,
+   "q3": 0.698,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.658,
+   "min": 0.374,
+   "max": 0.776,
+   "q1": 0.608,
+   "q3": 0.732,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.7585,
+   "min": 0.341,
+   "max": 0.921,
+   "q1": 0.68675,
+   "q3": 0.80125,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.6799999999999999,
+   "min": 0.3,
+   "max": 0.915,
+   "q1": 0.5455000000000001,
+   "q3": 0.743,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.931,
+   "min": 0.931,
+   "max": 0.931,
+   "q1": 0.931,
+   "q3": 0.931,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.1063829787234047,
+  "size:OPF layout samples": 1.3546099290780143,
+  "size:OPF technical+md examples": 1.9113475177304968
+ },
+ {
+  "group": "Line length and density",
+  "label": "empty (raster)",
+  "sec": "density",
+  "key": "empty_share_raster_median",
+  "dataset": {
+   "median": 0.514,
+   "min": 0.319,
+   "max": 0.63,
+   "q1": 0.393,
+   "q3": 0.581,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.716,
+   "min": 0.0,
+   "max": 0.873,
+   "q1": 0.639,
+   "q3": 0.758,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.727,
+   "min": 0.0,
+   "max": 0.847,
+   "q1": 0.681,
+   "q3": 0.762,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.8125,
+   "min": 0.251,
+   "max": 0.953,
+   "q1": 0.72975,
+   "q3": 0.864,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.675,
+   "min": 0.299,
+   "max": 0.948,
+   "q1": 0.5712499999999999,
+   "q3": 0.77525,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.961,
+   "min": 0.961,
+   "max": 0.961,
+   "q1": 0.961,
+   "q3": 0.961,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.074468085106383,
+  "size:OPF layout samples": 0.8563829787234046,
+  "size:OPF technical+md examples": 1.5877659574468088
+ },
+ {
+  "group": "Margins and grid",
+  "label": "left",
+  "sec": "margins",
+  "key": "left",
+  "dataset": {
+   "median": 37.5,
+   "min": 37.5,
+   "max": 99.4,
+   "q1": 37.5,
+   "q3": 60.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 43.7,
+   "min": 43.2,
+   "max": 89.7,
+   "q1": 43.2,
+   "q3": 43.9,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 43.7,
+   "min": 43.2,
+   "max": 50.7,
+   "q1": 43.2,
+   "q3": 44.1,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 43.7,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 43.7,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 43.2,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.27555555555555566,
+  "size:OPF layout samples": 0.25333333333333347,
+  "size:OPF technical+md examples": 0.25333333333333347
+ },
+ {
+  "group": "Margins and grid",
+  "label": "right",
+  "sec": "margins",
+  "key": "right",
+  "dataset": {
+   "median": 89.6,
+   "min": 49.4,
+   "max": 129.6,
+   "q1": 74.2,
+   "q3": 95.9,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 44.1,
+   "min": 40.1,
+   "max": 146.3,
+   "q1": 43.2,
+   "q3": 44.2,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 44.2,
+   "min": 44.0,
+   "max": 146.3,
+   "q1": 44.1,
+   "q3": 44.2,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 147.5,
+   "min": 35.4,
+   "max": 624.5,
+   "q1": 84.425,
+   "q3": 218.92499999999998,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 90.5,
+   "min": 45.7,
+   "max": 523.5,
+   "q1": 62.25,
+   "q3": 256.325,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 426.1,
+   "min": 426.1,
+   "max": 426.1,
+   "q1": 426.1,
+   "q3": 426.1,
+   "n": 1
+  },
+  "size:OPF gallery examples": -2.0967741935483866,
+  "size:OPF layout samples": 0.04147465437788044,
+  "size:OPF technical+md examples": 2.6682027649769586
+ },
+ {
+  "group": "Margins and grid",
+  "label": "top",
+  "sec": "margins",
+  "key": "top",
+  "dataset": {
+   "median": 35.7,
+   "min": 33.0,
+   "max": 60.3,
+   "q1": 34.6,
+   "q3": 37.1,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 24.4,
+   "min": 24.4,
+   "max": 53.9,
+   "q1": 24.4,
+   "q3": 51.6,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 24.4,
+   "min": 24.4,
+   "max": 52.6,
+   "q1": 24.4,
+   "q3": 51.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 52.6,
+   "min": 38.5,
+   "max": 227.3,
+   "q1": 52.6,
+   "q3": 52.6,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 52.6,
+   "min": 52.6,
+   "max": 386.3,
+   "q1": 52.6,
+   "q3": 52.6,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 248.7,
+   "min": 248.7,
+   "max": 248.7,
+   "q1": 248.7,
+   "q3": 248.7,
+   "n": 1
+  },
+  "size:OPF gallery examples": -4.520000000000001,
+  "size:OPF layout samples": 6.76,
+  "size:OPF technical+md examples": 6.76
+ },
+ {
+  "group": "Margins and grid",
+  "label": "bottom",
+  "sec": "margins",
+  "key": "bottom",
+  "dataset": {
+   "median": 75.5,
+   "min": 49.6,
+   "max": 126.1,
+   "q1": 64.6,
+   "q3": 81.4,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 22.5,
+   "min": 21.5,
+   "max": 119.8,
+   "q1": 22.5,
+   "q3": 22.5,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 22.5,
+   "min": 21.5,
+   "max": 118.1,
+   "q1": 22.4,
+   "q3": 22.5,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 121.0,
+   "min": 22.4,
+   "max": 256.5,
+   "q1": 76.825,
+   "q3": 168.275,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 22.4,
+   "min": 22.4,
+   "max": 22.4,
+   "q1": 22.4,
+   "q3": 22.4,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 235.1,
+   "min": 235.1,
+   "max": 235.1,
+   "q1": 235.1,
+   "q3": 235.1,
+   "n": 1
+  },
+  "size:OPF gallery examples": -3.1547619047619024,
+  "size:OPF layout samples": -3.160714285714284,
+  "size:OPF technical+md examples": 2.7083333333333317
+ },
+ {
+  "group": "Margins and grid",
+  "label": "main left",
+  "sec": "margins",
+  "key": "main_left",
+  "dataset": {
+   "median": 37.5,
+   "min": 37.5,
+   "max": 110.8,
+   "q1": 37.5,
+   "q3": 60.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 43.7,
+   "min": 43.2,
+   "max": 177.8,
+   "q1": 43.2,
+   "q3": 59.4,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 43.7,
+   "min": 43.2,
+   "max": 110.6,
+   "q1": 43.2,
+   "q3": 64.8,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 43.7,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 62.4,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 43.2,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.27555555555555566,
+  "size:OPF layout samples": 0.25333333333333347,
+  "size:OPF technical+md examples": 0.25333333333333347
+ },
+ {
+  "group": "Margins and grid",
+  "label": "main right",
+  "sec": "margins",
+  "key": "main_right",
+  "dataset": {
+   "median": 93.4,
+   "min": 49.4,
+   "max": 132.3,
+   "q1": 81.8,
+   "q3": 115.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 44.1,
+   "min": 40.1,
+   "max": 246.2,
+   "q1": 43.2,
+   "q3": 93.2,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 100.5,
+   "min": 44.1,
+   "max": 246.2,
+   "q1": 44.2,
+   "q3": 127.6,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 184.95,
+   "min": 50.7,
+   "max": 718.9,
+   "q1": 125.85,
+   "q3": 409.32500000000005,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 90.5,
+   "min": 45.7,
+   "max": 523.5,
+   "q1": 62.25,
+   "q3": 257.95,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 426.1,
+   "min": 426.1,
+   "max": 426.1,
+   "q1": 426.1,
+   "q3": 426.1,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.4629080118694362,
+  "size:OPF layout samples": -0.08605341246290818,
+  "size:OPF technical+md examples": 2.7166172106824917
+ },
+ {
+  "group": "Margins and grid",
+  "label": "main top",
+  "sec": "margins",
+  "key": "main_top",
+  "dataset": {
+   "median": 35.7,
+   "min": 33.0,
+   "max": 67.3,
+   "q1": 34.6,
+   "q3": 37.1,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 46.6,
+   "min": 24.4,
+   "max": 67.0,
+   "q1": 24.4,
+   "q3": 52.6,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 52.1,
+   "min": 24.4,
+   "max": 67.0,
+   "q1": 24.4,
+   "q3": 67.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 52.6,
+   "min": 50.9,
+   "max": 246.9,
+   "q1": 52.6,
+   "q3": 52.6,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 52.6,
+   "min": 52.6,
+   "max": 386.3,
+   "q1": 52.6,
+   "q3": 52.6,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 248.7,
+   "min": 248.7,
+   "max": 248.7,
+   "q1": 248.7,
+   "q3": 248.7,
+   "n": 1
+  },
+  "size:OPF gallery examples": 4.359999999999999,
+  "size:OPF layout samples": 6.76,
+  "size:OPF technical+md examples": 6.76
+ },
+ {
+  "group": "Margins and grid",
+  "label": "main bottom",
+  "sec": "margins",
+  "key": "main_bottom",
+  "dataset": {
+   "median": 80.2,
+   "min": 49.6,
+   "max": 126.1,
+   "q1": 77.8,
+   "q3": 98.2,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 102.0,
+   "min": 21.5,
+   "max": 173.5,
+   "q1": 22.5,
+   "q3": 152.7,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 143.0,
+   "min": 21.5,
+   "max": 158.9,
+   "q1": 22.5,
+   "q3": 152.7,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 163.1,
+   "min": 22.4,
+   "max": 447.6,
+   "q1": 117.725,
+   "q3": 200.05,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 70.05000000000001,
+   "min": 22.4,
+   "max": 204.6,
+   "q1": 22.4,
+   "q3": 151.825,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 235.1,
+   "min": 235.1,
+   "max": 235.1,
+   "q1": 235.1,
+   "q3": 235.1,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.0686274509803917,
+  "size:OPF layout samples": -0.4975490196078426,
+  "size:OPF technical+md examples": 4.063725490196077
+ },
+ {
+  "group": "Margins and grid",
+  "label": "title x",
+  "sec": "margins",
+  "key": "title_x_median",
+  "dataset": {
+   "median": 60.0,
+   "min": 37.5,
+   "max": 349.2,
+   "q1": 37.5,
+   "q3": 158.2,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 229.8,
+   "min": 43.2,
+   "max": 450.1,
+   "q1": 43.2,
+   "q3": 380.4,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 331.8,
+   "min": 43.2,
+   "max": 355.1,
+   "q1": 43.2,
+   "q3": 345.2,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 44.1,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 790.2,
+   "q1": 43.2,
+   "q3": 43.7,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 43.2,
+   "min": 43.2,
+   "max": 43.2,
+   "q1": 43.2,
+   "q3": 43.2,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.4067937033968518,
+  "size:OPF layout samples": -0.1391880695940348,
+  "size:OPF technical+md examples": -0.1391880695940348
+ },
+ {
+  "group": "Margins and grid",
+  "label": "title y",
+  "sec": "margins",
+  "key": "title_y_median",
+  "dataset": {
+   "median": 34.6,
+   "min": 24.4,
+   "max": 88.4,
+   "q1": 31.7,
+   "q3": 43.1,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 60.1,
+   "min": 36.1,
+   "max": 73.6,
+   "q1": 45.7,
+   "q3": 60.1,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 60.1,
+   "min": 44.4,
+   "max": 73.6,
+   "q1": 45.7,
+   "q3": 60.1,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 45.7,
+   "min": 40.4,
+   "max": 217.7,
+   "q1": 45.7,
+   "q3": 45.7,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 45.7,
+   "min": 45.7,
+   "max": 376.8,
+   "q1": 45.7,
+   "q3": 45.7,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 239.1,
+   "min": 239.1,
+   "max": 239.1,
+   "q1": 239.1,
+   "q3": 239.1,
+   "n": 1
+  },
+  "size:OPF gallery examples": 2.2368421052631575,
+  "size:OPF layout samples": 0.9736842105263157,
+  "size:OPF technical+md examples": 0.9736842105263157
+ },
+ {
+  "group": "Margins and grid",
+  "label": "title x sd",
+  "sec": "margins",
+  "key": "title_x_sd",
+  "dataset": {
+   "median": 143.1,
+   "min": 0.0,
+   "max": 269.1,
+   "q1": 116.1,
+   "q3": 180.4,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 23.0,
+   "min": 0.1,
+   "max": 160.2,
+   "q1": 0.4,
+   "q3": 43.7,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 27.2,
+   "min": 0.1,
+   "max": 87.7,
+   "q1": 0.4,
+   "q3": 41.1,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.2,
+   "min": 0.0,
+   "max": 167.1,
+   "q1": 0.0,
+   "q3": 0.4,
+   "n": 52
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -1.867807153965785,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -2.222395023328149
+ },
+ {
+  "group": "Margins and grid",
+  "label": "title y sd",
+  "sec": "margins",
+  "key": "title_y_sd",
+  "dataset": {
+   "median": 68.7,
+   "min": 0.0,
+   "max": 135.8,
+   "q1": 54.0,
+   "q3": 80.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 75.1,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 75.1,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 91.2,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 52
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -2.6423076923076922,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -2.6423076923076922
+ },
+ {
+  "group": "Margins and grid",
+  "label": "left edges/slide",
+  "sec": "margins",
+  "key": "left_edges_per_slide_median",
+  "dataset": {
+   "median": 4.5,
+   "min": 2.0,
+   "max": 7.0,
+   "q1": 4.0,
+   "q3": 6.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 6.0,
+   "min": 2.0,
+   "max": 6.0,
+   "q1": 4.5,
+   "q3": 6.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 6.0,
+   "min": 2.0,
+   "max": 6.0,
+   "q1": 4.5,
+   "q3": 6.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 4.0,
+   "min": 1.0,
+   "max": 13.0,
+   "q1": 2.0,
+   "q3": 6.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 3.0,
+   "min": 1.0,
+   "max": 26.0,
+   "q1": 2.0,
+   "q3": 5.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.75,
+  "size:OPF layout samples": -0.75,
+  "size:OPF technical+md examples": -0.25
+ },
+ {
+  "group": "Margins and grid",
+  "label": "gutter",
+  "sec": "margins",
+  "key": "gutter_median",
+  "dataset": {
+   "median": 38.1,
+   "min": 8.2,
+   "max": 119.8,
+   "q1": 11.2,
+   "q3": 71.4,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 26.4,
+   "min": 19.6,
+   "max": 133.1,
+   "q1": 23.6,
+   "q3": 56.7,
+   "n": 81
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 24.8,
+   "min": 19.6,
+   "max": 84.0,
+   "q1": 21.1,
+   "q3": 56.7,
+   "n": 23
+  },
+  "OPF technical+md examples": {
+   "median": 51.349999999999994,
+   "min": 18.0,
+   "max": 123.4,
+   "q1": 18.95,
+   "q3": 65.975,
+   "n": 22
+  },
+  "OPF layout samples": {
+   "median": 18.0,
+   "min": 15.4,
+   "max": 139.2,
+   "q1": 18.0,
+   "q3": 48.7,
+   "n": 17
+  },
+  "OPF starter": null,
+  "size:OPF gallery examples": -0.1943521594684386,
+  "size:OPF layout samples": -0.3338870431893688,
+  "size:OPF technical+md examples": 0.22009966777408624
+ },
+ {
+  "group": "Color",
+  "label": "text colors",
+  "sec": "color",
+  "key": "text_colors_deck",
+  "dataset": {
+   "median": 4.0,
+   "min": 2.0,
+   "max": 7.0,
+   "q1": 3.0,
+   "q3": 4.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 5.0,
+   "min": 2.0,
+   "max": 8.0,
+   "q1": 4.0,
+   "q3": 6.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 5.0,
+   "min": 2.0,
+   "max": 8.0,
+   "q1": 4.0,
+   "q3": 6.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 9.0,
+   "q1": 1.0,
+   "q3": 3.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 5.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.0,
+  "size:OPF layout samples": -2.0,
+  "size:OPF technical+md examples": -2.0
+ },
+ {
+  "group": "Color",
+  "label": "text col./slide",
+  "sec": "color",
+  "key": "text_colors_per_slide_median",
+  "dataset": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 2.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 3.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 2.5,
+   "min": 1.5,
+   "max": 3.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 4.0,
+   "q1": 1.0,
+   "q3": 2.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 6.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 2.0,
+  "size:OPF layout samples": 0.0,
+  "size:OPF technical+md examples": -2.0
+ },
+ {
+  "group": "Color",
+  "label": "shape colors",
+  "sec": "color",
+  "key": "shape_colors_deck",
+  "dataset": {
+   "median": 12.0,
+   "min": 7.0,
+   "max": 18.0,
+   "q1": 10.0,
+   "q3": 14.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 6.0,
+   "min": 2.0,
+   "max": 11.0,
+   "q1": 5.0,
+   "q3": 7.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 6.0,
+   "min": 2.0,
+   "max": 10.0,
+   "q1": 5.0,
+   "q3": 8.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 5.0,
+   "min": 1.0,
+   "max": 20.0,
+   "q1": 3.0,
+   "q3": 6.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 2.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.5,
+  "size:OPF layout samples": -2.5,
+  "size:OPF technical+md examples": -1.75
+ },
+ {
+  "group": "Color",
+  "label": "raster colors",
+  "sec": "color",
+  "key": "raster_colors_deck",
+  "dataset": {
+   "median": 6.0,
+   "min": 3.0,
+   "max": 10.0,
+   "q1": 4.0,
+   "q3": 7.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 4.0,
+   "min": 0.0,
+   "max": 7.0,
+   "q1": 3.0,
+   "q3": 5.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 4.0,
+   "min": 0.0,
+   "max": 7.0,
+   "q1": 3.0,
+   "q3": 5.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 3.0,
+   "min": 1.0,
+   "max": 7.0,
+   "q1": 2.0,
+   "q3": 4.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 5.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 2.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.6666666666666666,
+  "size:OPF layout samples": -1.3333333333333333,
+  "size:OPF technical+md examples": -1.0
+ },
+ {
+  "group": "Color",
+  "label": "raster col./slide",
+  "sec": "color",
+  "key": "raster_colors_per_slide_median",
+  "dataset": {
+   "median": 3.0,
+   "min": 0.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 2.5,
+   "min": 0.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 2.5,
+   "min": 0.0,
+   "max": 4.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 6.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 2.0,
+   "min": 1.0,
+   "max": 5.0,
+   "q1": 2.0,
+   "q3": 3.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 2.0,
+   "min": 2.0,
+   "max": 2.0,
+   "q1": 2.0,
+   "q3": 2.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.5,
+  "size:OPF layout samples": -1.0,
+  "size:OPF technical+md examples": -1.0
+ },
+ {
+  "group": "Color",
+  "label": "bg share",
+  "sec": "color",
+  "key": "bg_share_median",
+  "dataset": {
+   "median": 0.598,
+   "min": 0.363,
+   "max": 0.794,
+   "q1": 0.461,
+   "q3": 0.683,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.784,
+   "min": 0.243,
+   "max": 0.964,
+   "q1": 0.591,
+   "q3": 0.906,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.653,
+   "min": 0.451,
+   "max": 0.954,
+   "q1": 0.565,
+   "q3": 0.917,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.906,
+   "min": 0.506,
+   "max": 0.981,
+   "q1": 0.8305,
+   "q3": 0.95375,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.788,
+   "min": 0.363,
+   "max": 0.98,
+   "q1": 0.63375,
+   "q3": 0.921,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.983,
+   "min": 0.983,
+   "max": 0.983,
+   "q1": 0.983,
+   "q3": 0.983,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.8378378378378379,
+  "size:OPF layout samples": 0.855855855855856,
+  "size:OPF technical+md examples": 1.3873873873873874
+ },
+ {
+  "group": "Color",
+  "label": "contrast med",
+  "sec": "color",
+  "key": "contrast_median",
+  "dataset": {
+   "median": 10.82,
+   "min": 6.45,
+   "max": 16.07,
+   "q1": 7.76,
+   "q3": 11.51,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 16.87,
+   "min": 10.49,
+   "max": 21.0,
+   "q1": 16.87,
+   "q3": 17.7,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 16.87,
+   "min": 12.2,
+   "max": 20.82,
+   "q1": 16.87,
+   "q3": 17.9,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 17.52,
+   "min": 5.13,
+   "max": 20.82,
+   "q1": 17.52,
+   "q3": 18.4125,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 18.43,
+   "min": 5.13,
+   "max": 20.82,
+   "q1": 17.2,
+   "q3": 20.82,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 17.52,
+   "min": 17.52,
+   "max": 17.52,
+   "q1": 17.52,
+   "q3": 17.52,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.6133333333333335,
+  "size:OPF layout samples": 2.029333333333333,
+  "size:OPF technical+md examples": 1.7866666666666664
+ },
+ {
+  "group": "Color",
+  "label": "body contrast",
+  "sec": "color",
+  "key": "contrast_body_median",
+  "dataset": {
+   "median": 9.21,
+   "min": 5.54,
+   "max": 16.46,
+   "q1": 6.71,
+   "q3": 11.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 16.3,
+   "min": 7.05,
+   "max": 21.0,
+   "q1": 10.19,
+   "q3": 17.11,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 16.87,
+   "min": 7.05,
+   "max": 20.82,
+   "q1": 10.27,
+   "q3": 17.9,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 17.52,
+   "min": 5.13,
+   "max": 20.82,
+   "q1": 17.52,
+   "q3": 18.2025,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 18.43,
+   "min": 5.13,
+   "max": 20.82,
+   "q1": 17.2,
+   "q3": 20.82,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 17.52,
+   "min": 17.52,
+   "max": 17.52,
+   "q1": 17.52,
+   "q3": 17.52,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.6526806526806526,
+  "size:OPF layout samples": 2.149184149184149,
+  "size:OPF technical+md examples": 1.9370629370629366
+ },
+ {
+  "group": "Color",
+  "label": "contrast p10",
+  "sec": "color",
+  "key": "contrast_p10",
+  "dataset": {
+   "median": 5.2,
+   "min": 2.78,
+   "max": 11.81,
+   "q1": 4.25,
+   "q3": 7.67,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 7.39,
+   "min": 3.8,
+   "max": 17.03,
+   "q1": 7.06,
+   "q3": 9.79,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 7.41,
+   "min": 3.8,
+   "max": 10.49,
+   "q1": 7.06,
+   "q3": 8.34,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 8.17,
+   "min": 4.71,
+   "max": 20.82,
+   "q1": 5.13,
+   "q3": 15.9475,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 17.2,
+   "min": 5.13,
+   "max": 20.82,
+   "q1": 5.585,
+   "q3": 17.2,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 17.52,
+   "min": 17.52,
+   "max": 17.52,
+   "q1": 17.52,
+   "q3": 17.52,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.6403508771929823,
+  "size:OPF layout samples": 3.5087719298245617,
+  "size:OPF technical+md examples": 0.8684210526315789
+ },
+ {
+  "group": "Color",
+  "label": "contrast min",
+  "sec": "color",
+  "key": "contrast_min",
+  "dataset": {
+   "median": 2.9,
+   "min": 1.01,
+   "max": 6.44,
+   "q1": 2.44,
+   "q3": 3.8,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 4.74,
+   "min": 1.45,
+   "max": 8.63,
+   "q1": 4.48,
+   "q3": 6.66,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 4.61,
+   "min": 2.28,
+   "max": 7.61,
+   "q1": 4.52,
+   "q3": 6.04,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 5.13,
+   "min": 2.69,
+   "max": 20.82,
+   "q1": 4.71,
+   "q3": 8.17,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 12.620000000000001,
+   "min": 4.45,
+   "max": 17.2,
+   "q1": 5.13,
+   "q3": 17.2,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 17.52,
+   "min": 17.52,
+   "max": 17.52,
+   "q1": 17.52,
+   "q3": 17.52,
+   "n": 1
+  },
+  "size:OPF gallery examples": 1.3529411764705885,
+  "size:OPF layout samples": 7.147058823529413,
+  "size:OPF technical+md examples": 1.6397058823529413
+ },
+ {
+  "group": "Color",
+  "label": "below WCAG",
+  "sec": "color",
+  "key": "below_wcag_char_share",
+  "dataset": {
+   "median": 0.049,
+   "min": 0.0,
+   "max": 0.247,
+   "q1": 0.015,
+   "q3": 0.116,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.067,
+   "q1": 0.0,
+   "q3": 0.001,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.067,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.064,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.48514851485148514,
+  "size:OPF layout samples": -0.48514851485148514,
+  "size:OPF technical+md examples": -0.48514851485148514
+ },
+ {
+  "group": "Color",
+  "label": "dark share",
+  "sec": "color",
+  "key": "dark_share",
+  "dataset": {
+   "median": 0.27,
+   "min": 0.0,
+   "max": 0.83,
+   "q1": 0.13,
+   "q3": 0.5,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.15500000000000003,
+   "q3": 1.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.7297297297297298,
+  "size:OPF layout samples": -0.7297297297297298,
+  "size:OPF technical+md examples": 1.972972972972973
+ },
+ {
+  "group": "Color",
+  "label": "dark/light switches",
+  "sec": "color",
+  "key": "dark_light_switches",
+  "dataset": {
+   "median": 5.0,
+   "min": 0.0,
+   "max": 9.0,
+   "q1": 3.0,
+   "q3": 6.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 6.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 6.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 6.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -1.6666666666666667,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -1.6666666666666667
+ },
+ {
+  "group": "Pictures",
+  "label": "slides w/ picture",
+  "sec": "pictures",
+  "key": "slides_with_picture_share",
+  "dataset": {
+   "median": 0.6,
+   "min": 0.36,
+   "max": 0.79,
+   "q1": 0.5,
+   "q3": 0.7,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.17,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.1,
+   "q3": 0.2,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.17,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.1,
+   "q3": 0.22,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0675,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -2.1500000000000004,
+  "size:OPF layout samples": -3.0000000000000004,
+  "size:OPF technical+md examples": -3.0000000000000004
+ },
+ {
+  "group": "Pictures",
+  "label": "area med",
+  "sec": "pictures",
+  "key": "picture_area_share_median",
+  "dataset": {
+   "median": 0.22,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.124,
+   "q3": 0.281,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.587,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.638,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.4012738853503182,
+  "size:OPF layout samples": -1.4012738853503182,
+  "size:OPF technical+md examples": -1.4012738853503182
+ },
+ {
+  "group": "Pictures",
+  "label": "area mean",
+  "sec": "pictures",
+  "key": "picture_area_share_mean",
+  "dataset": {
+   "median": 0.322,
+   "min": 0.087,
+   "max": 0.612,
+   "q1": 0.191,
+   "q3": 0.382,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.003,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.001,
+   "q3": 0.079,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.002,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.001,
+   "q3": 0.086,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.587,
+   "q1": 0.0,
+   "q3": 0.0225,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.638,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.6701570680628273,
+  "size:OPF layout samples": -1.6858638743455499,
+  "size:OPF technical+md examples": -1.6858638743455499
+ },
+ {
+  "group": "Pictures",
+  "label": "pictures",
+  "sec": "pictures",
+  "key": "pictures",
+  "dataset": {
+   "median": 10.0,
+   "min": 4.0,
+   "max": 29.0,
+   "q1": 9.0,
+   "q3": 14.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 16.0,
+   "q1": 1.0,
+   "q3": 2.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 16.0,
+   "q1": 1.0,
+   "q3": 2.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 20.0,
+   "q1": 0.0,
+   "q3": 0.75,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.8,
+  "size:OPF layout samples": -2.0,
+  "size:OPF technical+md examples": -2.0
+ },
+ {
+  "group": "Pictures",
+  "label": "full-bleed",
+  "sec": "pictures",
+  "key": "full_bleed",
+  "dataset": {
+   "median": 4.0,
+   "min": 0.0,
+   "max": 15.0,
+   "q1": 3.0,
+   "q3": 6.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 16.0,
+   "q1": 0.0,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 16.0,
+   "q1": 0.0,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.3333333333333333,
+  "size:OPF layout samples": -1.3333333333333333,
+  "size:OPF technical+md examples": -1.3333333333333333
+ },
+ {
+  "group": "Pictures",
+  "label": "corners cut by clip",
+  "sec": "pictures",
+  "key": "curved_clip",
+  "dataset": {
+   "median": 2.0,
+   "min": 0.0,
+   "max": 15.0,
+   "q1": 1.0,
+   "q3": 6.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 6.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.4,
+  "size:OPF layout samples": -0.4,
+  "size:OPF technical+md examples": -0.4
+ },
+ {
+  "group": "Pictures",
+  "label": "soft mask",
+  "sec": "pictures",
+  "key": "soft_mask",
+  "dataset": {
+   "median": 3.0,
+   "min": 0.0,
+   "max": 12.0,
+   "q1": 1.0,
+   "q3": 4.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 16.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 16.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 20.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -0.6666666666666666,
+  "size:OPF layout samples": -1.0,
+  "size:OPF technical+md examples": -1.0
+ },
+ {
+  "group": "Pictures",
+  "label": "shaped by alpha",
+  "sec": "pictures",
+  "key": "shaped_by_alpha",
+  "dataset": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 9.0,
+   "q1": 0.0,
+   "q3": 2.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 20.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": 0.0,
+  "size:OPF layout samples": -0.5,
+  "size:OPF technical+md examples": -0.5
+ },
+ {
+  "group": "Pictures",
+  "label": "rounded shapes",
+  "sec": "pictures",
+  "key": "rounded_shapes",
+  "dataset": {
+   "median": 21.0,
+   "min": 0.0,
+   "max": 53.0,
+   "q1": 11.0,
+   "q3": 32.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 13.0,
+   "q1": 0.0,
+   "q3": 5.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 13.0,
+   "q1": 0.0,
+   "q3": 5.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 46.0,
+   "q1": 0.0,
+   "q3": 2.0,
+   "n": 62
+  },
+  "OPF layout samples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "q1": 0.0,
+   "q3": 1.0,
+   "n": 38
+  },
+  "OPF starter": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 1
+  },
+  "size:OPF gallery examples": -1.0,
+  "size:OPF layout samples": -1.0,
+  "size:OPF technical+md examples": -1.0
+ },
+ {
+  "group": "Pictures",
+  "label": "corner radius",
+  "sec": "pictures",
+  "key": "corner_radius_median",
+  "dataset": {
+   "median": 7.5,
+   "min": 2.2,
+   "max": 41.9,
+   "q1": 4.475,
+   "q3": 7.5,
+   "n": 16
+  },
+  "OPF gallery examples": {
+   "median": 6.0,
+   "min": 6.0,
+   "max": 14.0,
+   "q1": 6.0,
+   "q3": 14.0,
+   "n": 50
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 6.0,
+   "min": 6.0,
+   "max": 14.0,
+   "q1": 6.0,
+   "q3": 6.0,
+   "n": 14
+  },
+  "OPF technical+md examples": {
+   "median": 8.5,
+   "min": 6.0,
+   "max": 57.1,
+   "q1": 6.0,
+   "q3": 18.5,
+   "n": 25
+  },
+  "OPF layout samples": {
+   "median": 6.0,
+   "min": 6.0,
+   "max": 36.1,
+   "q1": 6.0,
+   "q3": 7.25,
+   "n": 11
+  },
+  "OPF starter": null,
+  "size:OPF gallery examples": -0.4958677685950413,
+  "size:OPF layout samples": -0.4958677685950413,
+  "size:OPF technical+md examples": 0.33057851239669417
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "bg lum sd",
+  "sec": "rhythm",
+  "key": "bg_lum_sd",
+  "dataset": {
+   "median": 0.334,
+   "min": 0.125,
+   "max": 0.407,
+   "q1": 0.267,
+   "q3": 0.391,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.008,
+   "min": 0.0,
+   "max": 0.377,
+   "q1": 0.0,
+   "q3": 0.049,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.017,
+   "min": 0.0,
+   "max": 0.377,
+   "q1": 0.0,
+   "q3": 0.052,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.473,
+   "q1": 0.0,
+   "q3": 0.068,
+   "n": 52
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -2.6290322580645165,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -2.6935483870967745
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "bg colors",
+  "sec": "rhythm",
+  "key": "distinct_bg_colors",
+  "dataset": {
+   "median": 3.0,
+   "min": 2.0,
+   "max": 6.0,
+   "q1": 3.0,
+   "q3": 4.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 2.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 2.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "q1": 1.0,
+   "q3": 2.0,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": -2.0,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -2.0
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "title box repeat",
+  "sec": "rhythm",
+  "key": "title_box_repeat_share",
+  "dataset": {
+   "median": 0.33,
+   "min": 0.08,
+   "max": 0.9,
+   "q1": 0.12,
+   "q3": 0.44,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.5,
+   "min": 0.25,
+   "max": 1.0,
+   "q1": 0.38,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.5,
+   "min": 0.38,
+   "max": 1.0,
+   "q1": 0.5,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 1.0,
+   "min": 0.33,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": 0.5312499999999999,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": 2.0937499999999996
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "page no. recur.",
+  "sec": "rhythm",
+  "key": "page_number_recurrence",
+  "dataset": {
+   "median": 0.08,
+   "min": 0.0,
+   "max": 0.75,
+   "q1": 0.07,
+   "q3": 0.09,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 1.0,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.27999999999999997,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": 46.00000000000003,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -4.000000000000002
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "eyebrow slides",
+  "sec": "rhythm",
+  "key": "eyebrow_slides",
+  "dataset": {
+   "median": 2.0,
+   "min": 0.0,
+   "max": 7.0,
+   "q1": 1.0,
+   "q3": 3.0,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 6.0,
+   "min": 1.0,
+   "max": 14.0,
+   "q1": 1.0,
+   "q3": 9.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 6.0,
+   "min": 1.0,
+   "max": 14.0,
+   "q1": 1.0,
+   "q3": 10.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": 2.0,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -1.0
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "eyebrow fixed",
+  "sec": "rhythm",
+  "key": "eyebrow_fixed_recurrence",
+  "dataset": {
+   "median": 0.08,
+   "min": 0.0,
+   "max": 0.33,
+   "q1": 0.08,
+   "q3": 0.09,
+   "n": 17
+  },
+  "OPF gallery examples": {
+   "median": 0.83,
+   "min": 0.17,
+   "max": 0.9,
+   "q1": 0.25,
+   "q3": 0.89,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.83,
+   "min": 0.17,
+   "max": 0.9,
+   "q1": 0.25,
+   "q3": 0.89,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.5,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 62
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": 75.00000000000004,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": -8.000000000000004
+ },
+ {
+  "group": "Rhythm and consistency",
+  "label": "eyebrow caps",
+  "sec": "rhythm",
+  "key": "eyebrow_upper_share",
+  "dataset": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.5,
+   "n": 15
+  },
+  "OPF gallery examples": {
+   "median": 0.17,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.11,
+   "q3": 1.0,
+   "n": 101
+  },
+  "OPF gallery ex. 16:9": {
+   "median": 0.17,
+   "min": 0.1,
+   "max": 1.0,
+   "q1": 0.11,
+   "q3": 1.0,
+   "n": 29
+  },
+  "OPF technical+md examples": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "n": 5
+  },
+  "OPF layout samples": null,
+  "OPF starter": null,
+  "size:OPF gallery examples": 0.34,
+  "size:OPF layout samples": null,
+  "size:OPF technical+md examples": 0.0
+ }
+]

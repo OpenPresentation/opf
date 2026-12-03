@@ -1,0 +1,483 @@
+{
+ "$schema": "https://openpresentation.org/schema/opf/v1",
+ "id": "3a7e9b12-0c44-4f1e-8d2b-6e5f1a9c7b21",
+ "name": "Lumen Ridge 2026 (variant A: intended)",
+ "language": "en-US",
+ "design": {
+  "theme": "lumen"
+ },
+ "catalogs": {
+  "custom": {
+   "themes": {
+    "lumen": {
+     "name": "Lumen",
+     "colorScheme": "lumen-night",
+     "fontScheme": "lumen-type",
+     "dimensions": "widescreen",
+     "background": {
+      "type": "theme",
+      "slot": "light1"
+     },
+     "design": {
+      "titleAlignment": "start",
+      "contentAlignment": "start",
+      "imageFit": "cover",
+      "listStyle": "rows"
+     }
+    }
+   },
+   "colorSchemes": {
+    "lumen-night": {
+     "name": "Lumen night",
+     "dark1": "#13222A",
+     "light1": "#F4F1EA",
+     "dark2": "#1D3540",
+     "light2": "#E8E2D5",
+     "accent1": "#B8442C",
+     "accent2": "#6F8F96",
+     "accent3": "#C9A27E",
+     "accent4": "#2C4B57",
+     "accent5": "#A9BAB6",
+     "accent6": "#EBD3B8",
+     "hyperlink": "#B8442C",
+     "followedHyperlink": "#6F8F96"
+    }
+   },
+   "fontSchemes": {
+    "lumen-type": {
+     "name": "Lumen type",
+     "major": "EB Garamond",
+     "minor": "Red Hat Text"
+    }
+   },
+   "layouts": {
+    "cover-split": {
+     "name": "Cover split",
+     "direction": "row",
+     "design": {
+      "titleAlignment": "start"
+     },
+     "regions": [
+      {
+       "name": "title",
+       "anchor": "bottom",
+       "size": 0.52
+      },
+      {
+       "name": "media",
+       "accepts": [
+        "image"
+       ],
+       "role": "media",
+       "max": 1,
+       "bleed": true,
+       "size": 0.48
+      }
+     ]
+    },
+    "number-beside": {
+     "name": "Number beside",
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "direction": "row",
+       "anchor": "middle",
+       "regions": [
+        {
+         "name": "body",
+         "accepts": [
+          "metric"
+         ],
+         "max": 1,
+         "size": 0.55
+        },
+        {
+         "name": "aside",
+         "accepts": [
+          "text"
+         ],
+         "role": "supporting",
+         "size": 0.45,
+         "anchor": "middle"
+        }
+       ]
+      }
+     ]
+    },
+    "table-note": {
+     "name": "Table with a number",
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "direction": "row",
+       "anchor": "middle",
+       "regions": [
+        {
+         "name": "body",
+         "accepts": [
+          "table"
+         ],
+         "max": 1,
+         "size": 0.66,
+         "anchor": "middle"
+        },
+        {
+         "name": "aside",
+         "accepts": [
+          "metric",
+          "text"
+         ],
+         "role": "supporting",
+         "flow": "column",
+         "size": 0.34,
+         "anchor": "middle"
+        }
+       ]
+      }
+     ]
+    },
+    "picture-end": {
+     "name": "Picture end",
+     "direction": "row",
+     "regions": [
+      {
+       "direction": "column",
+       "size": 0.56,
+       "regions": [
+        {
+         "name": "title"
+        },
+        {
+         "name": "body",
+         "accepts": [
+          "text",
+          "list",
+          "metric",
+          "group"
+         ],
+         "flow": "column",
+         "anchor": "middle"
+        }
+       ]
+      },
+      {
+       "name": "media",
+       "accepts": [
+        "image"
+       ],
+       "role": "media",
+       "max": 1,
+       "bleed": true,
+       "size": 0.44
+      }
+     ]
+    }
+   }
+  }
+ },
+ "slides": [
+  {
+   "id": "cover",
+   "layout": "cover-split",
+   "design": {
+    "variant": "dark1"
+   },
+   "tag": "Lumen Ridge Dark Sky Reserve",
+   "title": "Keeping the night dark",
+   "subtitle": "2026 season review",
+   "image": {
+    "src": "assets/ridge-cover.png",
+    "alt": "Abstract artwork: a starry night sky over layered blue ridges with a warm glow on the horizon"
+   }
+  },
+  {
+   "id": "big",
+   "layout": "number-beside",
+   "design": {
+    "variant": "light2"
+   },
+   "tag": "This season",
+   "title": "One valley, 1,284 lights turned downward",
+   "blocks": [
+    {
+     "id": "bignum",
+     "metric": {
+      "value": 1284,
+      "label": "outdoor lights shielded or replaced in 2026"
+     }
+    },
+    {
+     "id": "bigtext",
+     "text": "Every fixture now points at the ground it is meant to light. The glow over the ridge has dropped for a third straight year."
+    }
+   ]
+  },
+  {
+   "id": "wardens",
+   "layout": "picture-end",
+   "tag": "People",
+   "title": "Volunteer night wardens keep the ridge open",
+   "blocks": [
+    {
+     "items": [
+      {
+       "text": "42 wardens on the rota",
+       "description": "Two on duty every clear night from April to October."
+      },
+      {
+       "text": "Red light only",
+       "description": "Headlamps and torches filtered red so eyes stay adapted."
+      },
+      {
+       "text": "1,900 visitors guided",
+       "description": "Parking, safety and a first look through the big refractor."
+      }
+     ],
+     "numbering": {
+      "style": "arabic"
+     }
+    },
+    {
+     "image": {
+      "src": "assets/ridge-warden.png",
+      "alt": "Abstract artwork: star trails circling over dark ridges, one small red lamp on the slope"
+     }
+    }
+   ]
+  },
+  {
+   "id": "programs",
+   "layout": "pillars",
+   "tag": "Programs",
+   "title": "Four programs share one goal",
+   "composition": {
+    "columns": 4
+   },
+   "blocks": [
+    {
+     "icon": "lucide:lamp",
+     "blocks": [
+      {
+       "text": "Lighting retrofits\nFree shields and warm lamps for homes, farms and the main street."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:graduation-cap",
+     "blocks": [
+      {
+       "text": "School nights\nEvery primary class in the valley visits the dome once a year."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:flashlight",
+     "blocks": [
+      {
+       "text": "Night wardens\nVolunteers who host public nights and keep the car park dark."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:gauge",
+     "blocks": [
+      {
+       "text": "Sky monitoring\nSix meters log sky brightness every five minutes, all year."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chart",
+   "layout": "chart-beside",
+   "tag": "Sky quality",
+   "title": "Clear, dark nights reached 104 this season",
+   "blocks": [
+    {
+     "id": "nights",
+     "chart": {
+      "type": "column",
+      "data": {
+       "columns": [
+        "Season",
+        "Clear dark nights"
+       ],
+       "rows": [
+        [
+         "2019",
+         61
+        ],
+        [
+         "2020",
+         64
+        ],
+        [
+         "2021",
+         58
+        ],
+        [
+         "2022",
+         70
+        ],
+        [
+         "2023",
+         76
+        ],
+        [
+         "2024",
+         83
+        ],
+        [
+         "2025",
+         91
+        ],
+        [
+         "2026",
+         104
+        ]
+       ]
+      },
+      "legend": "none",
+      "dataLabels": true,
+      "alt": "Clear, dark nights per season rose from 61 in 2019 to 104 in 2026, with a dip in 2021.",
+      "highlight": {
+       "categories": [
+        "2026"
+       ]
+      },
+      "referenceLines": [
+       {
+        "value": 100,
+        "label": "100 nights"
+       }
+      ]
+     }
+    },
+    {
+     "id": "delta",
+     "metric": {
+      "value": 0.14,
+      "format": "+0%",
+      "label": "more clear, dark nights than in 2025"
+     }
+    },
+    {
+     "text": "The best season since the reserve opened, and the first above one hundred nights."
+    }
+   ]
+  },
+  {
+   "id": "timeline",
+   "layout": "timeline",
+   "design": {
+    "variant": "dark1"
+   },
+   "tag": "History",
+   "title": "From a petition to a reserve in eleven years",
+   "timeline": {
+    "events": [
+     {
+      "when": "2015",
+      "what": "Petition",
+      "description": "312 residents ask the council to dim the main street."
+     },
+     {
+      "when": "2018",
+      "what": "Lighting rules",
+      "description": "New outdoor fixtures must be shielded and warm."
+     },
+     {
+      "when": "2021",
+      "what": "Reserve status",
+      "description": "The ridge is designated a dark sky reserve."
+     },
+     {
+      "when": "2024",
+      "what": "Observatory",
+      "description": "The public dome opens with a 40 cm refractor."
+     },
+     {
+      "when": "2026",
+      "what": "Valley retrofit",
+      "description": "The last unshielded street lights are replaced."
+     }
+    ]
+   }
+  },
+  {
+   "id": "table",
+   "layout": "table-note",
+   "tag": "Retrofit",
+   "title": "A shielded lamp sends no light upward",
+   "blocks": [
+    {
+     "id": "tbl",
+     "table": {
+      "columns": [
+       "Per street light",
+       "Before retrofit",
+       "After retrofit"
+      ],
+      "rows": [
+       [
+        "Light sent above the horizon",
+        "18%",
+        "0%"
+       ],
+       [
+        "Power drawn",
+        "120 W",
+        "18 W"
+       ],
+       [
+        "Color temperature",
+        "4,000 K",
+        "2,200 K"
+       ],
+       [
+        "Running cost per year",
+        "$46",
+        "$9"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "save",
+     "metric": {
+      "value": -0.85,
+      "format": "0%",
+      "label": "power per street light"
+     }
+    },
+    {
+     "text": "Warm, shielded lamps pay for themselves in under four years."
+    }
+   ]
+  },
+  {
+   "id": "closing",
+   "layout": "closing",
+   "design": {
+    "variant": "dark1",
+    "background": {
+     "type": "image",
+     "src": "assets/ridge-wide.png",
+     "alt": "",
+     "fit": "cover",
+     "appearance": "dark",
+     "overlay": false
+    }
+   },
+   "title": "Come up the ridge on a new moon",
+   "text": "Public nights 18 Dec · 16 Jan · 14 Feb\nBook at lumenridge.example, four weeks ahead"
+  }
+ ]
+}

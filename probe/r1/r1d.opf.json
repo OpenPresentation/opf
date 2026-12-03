@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Report 1 probe d",
+  "design": { "theme": "minimal", "variant": "light1" },
+  "slides": [
+    { "id": "wrap72", "title": [ { "text": "A longer display title that needs two lines", "fontSize": 72 } ] },
+    { "id": "four", "title": [ { "text": "Market\nTrends\nAnd\nOutlook", "fontSize": 72 } ] },
+    { "id": "three60", "title": [ { "text": "Market trends\nand outlook\nfor next year", "fontSize": 60 } ] }
+  ]
+}

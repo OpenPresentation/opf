@@ -1,0 +1,285 @@
+[
+ {
+  "deck": "D16",
+  "slide": 1,
+  "kind": "title / full-bleed photo cover",
+  "whyChosen": "Title slide; photo background with big two-line serif title and small caps eyebrow.",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 25,
+  "differences": [
+   {
+    "what": "Title drawn about 75% of the original size; a run fontSize on the title is ignored (heading keeps its fitted size), so the 2-line display title cannot be made as large",
+    "cause": "F",
+    "key": "Slide.title size (no title size / display scale key)",
+    "severity": "visible"
+   },
+   {
+    "what": "Eyebrow: run color and bold:false work (white, regular), but size is fixed at 22 px and tracking added; original about 30 px, no tracking",
+    "cause": "F",
+    "key": "tag size / tracking",
+    "severity": "minor"
+   },
+   {
+    "what": "Text over photo gets the scrim; matched with an explicit overlay, fine",
+    "cause": "-",
+    "key": "design.background.overlay",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background picture written as slide background fill; title and tag native text."
+  },
+  "wouldFix": "A heading scale on the slide: {\"design\": {\"titleScale\": \"display\"}} or honor run fontSize on titles: \"title\": [{\"text\": \"Redwood\\nSeed Deck\", \"fontSize\": 72}]"
+ },
+ {
+  "deck": "D16",
+  "slide": 2,
+  "kind": "picture beside icon card list",
+  "whyChosen": "Tall picture strip beside three horizontal cards, each with a circular icon badge straddling the card's left edge.",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 63,
+  "differences": [
+   {
+    "what": "Icon badges are not drawn: groups with icon report opf/icon-dropped; an items list keeps the icons but then draws no cards",
+    "cause": "R",
+    "key": "group icon (ContentPayload.icon) dropped for lack of room",
+    "severity": "visible"
+   },
+   {
+    "what": "A badge straddling the card edge (half outside the card) cannot be said",
+    "cause": "F",
+    "key": "icon position / overlay shape with icon",
+    "severity": "visible"
+   },
+   {
+    "what": "Card fill set by overriding surface per slide; cards get rounded corners and a border, original has square mint cards with no border",
+    "cause": "F",
+    "key": "card corner radius / border on group cards",
+    "severity": "minor"
+   },
+   {
+    "what": "Card text a step larger, so less air in the cards",
+    "cause": "R",
+    "key": "composition text size",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Cards and text native shapes, picture native p:pic."
+  },
+  "wouldFix": "Let an overlay shape carry an icon and let icon chips hang on a card edge: {\"shapes\":[{\"at\":{\"block\":\"card1\",\"edge\":\"start\",\"offset\":-36,\"widthPx\":72,\"heightPx\":72},\"shape\":\"ellipse\",\"icon\":\"lucide:chart-line\"}]}"
+ },
+ {
+  "deck": "D16",
+  "slide": 5,
+  "kind": "metric card + proportional circles",
+  "whyChosen": "Dark KPI card with icon chip and two market-size circles of different sizes on a soft gradient.",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 87,
+  "differences": [
+   {
+    "what": "Metric value drawn in the primary (bright green) color instead of white; icon chip is small (about 36 px vs 140 px)",
+    "cause": "F",
+    "key": "metric value color / icon chip size",
+    "severity": "visible"
+   },
+   {
+    "what": "Circle sizes follow cell width, not the market value; a ratio of sizes is only reachable by tuning composition weights",
+    "cause": "F",
+    "key": "shape block size (no explicit size in a flowing layout)",
+    "severity": "visible"
+   },
+   {
+    "what": "Circle labels sit lower and left-aligned instead of centered under the circles",
+    "cause": "R",
+    "key": "contentAlignment in nested column group",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Ellipses native prstGeom ellipse; metric native text; gradient background native gradFill."
+  },
+  "wouldFix": "A value-sized bubble or a metric 'valueColor': {\"metric\": {\"value\": \"6%\", \"valueColor\": \"light1\", \"iconSize\": \"large\"}}"
+ },
+ {
+  "deck": "D16",
+  "slide": 6,
+  "kind": "bubble / quadrant chart",
+  "whyChosen": "Hardest data slide: bubble chart with 2x2 quadrant lines and corner quadrant labels, named points, dark gradient.",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 263,
+  "differences": [
+   {
+    "what": "No bubble chart: all markers are the same small size; the leader bubble cannot be large",
+    "cause": "F",
+    "key": "chart.type 'bubble' (size column)",
+    "severity": "essential"
+   },
+   {
+    "what": "Point names cannot be data labels (scatter category label shows the X value); drawn as overlay text anchored at each point with at.point",
+    "cause": "F",
+    "key": "dataLabels content 'name' on scatter",
+    "severity": "visible"
+   },
+   {
+    "what": "Quadrant lines at a value on both axes: referenceLines are rejected on scatter (opf/chart-reference-unsupported-type); drawn as overlay lines at slide fractions, so they only approximately meet the plot",
+    "cause": "F",
+    "key": "chart.referenceLines on scatter / category-axis reference",
+    "severity": "visible"
+   },
+   {
+    "what": "Axis tick numbers and the axes are shown; original hides them and draws a fine grid",
+    "cause": "F",
+    "key": "chart axis visibility / minor gridlines",
+    "severity": "visible"
+   },
+   {
+    "what": "Quadrant corner labels are overlay text, centered in their boxes (no horizontal alignment on shape text)",
+    "cause": "F",
+    "key": "OverlayShape text align",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:scatterChart; labels and lines native shapes (not glued to the chart: they will not follow a chart edit in PowerPoint)."
+  },
+  "wouldFix": "Add a bubble type and value-axis quadrants: {\"chart\":{\"type\":\"bubble\",\"mapping\":{\"x\":\"Reach\",\"series\":[\"Edge\"],\"size\":\"Share\"},\"dataLabels\":{\"content\":[\"category\"]},\"quadrants\":{\"x\":10,\"y\":5,\"labels\":[\"Niche\",\"Leaders\",\"Legacy\",\"New\"]}}}"
+ },
+ {
+  "deck": "D16",
+  "slide": 8,
+  "kind": "dashboard: KPI tiles, bar chart, ring gauge",
+  "whyChosen": "Four differently colored panels: two KPI tiles, a bar chart with one color per bar on a tinted panel, a ring gauge on a dark panel.",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 195,
+  "differences": [
+   {
+    "what": "Tile and chart-panel fills only reachable by back-layer overlay rectangles at fixed slide fractions (only one emphasis card per slide, no per-block fill)",
+    "cause": "F",
+    "key": "fill on a block or group (card color per block)",
+    "severity": "visible"
+   },
+   {
+    "what": "One color per bar in a one-series bar chart is impossible ('colors' are per series); faked with a stacked bar of three series that each hold one value",
+    "cause": "F",
+    "key": "chart.colors by category for bar/column",
+    "severity": "visible"
+   },
+   {
+    "what": "Yellow bar darkened to olive: chart colors are forced to 3:1 against the slide background, ignoring the panel the chart actually sits on",
+    "cause": "R",
+    "key": "chart.colors (contrast adjusted against slide, not panel)",
+    "severity": "visible"
+   },
+   {
+    "what": "Ring gauge: metric.gauge draws a half arc; a doughnut chart was used, drawn small with the label beside it, and its white value text is barely readable",
+    "cause": "F",
+    "key": "metric.gauge full-circle ring style",
+    "severity": "visible"
+   },
+   {
+    "what": "KPI value size smaller than original (about 80 px vs 110 px)",
+    "cause": "R",
+    "key": "metric value fitting",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:barChart and c:doughnutChart; back panels native rects."
+  },
+  "wouldFix": "Per-block card fill and per-category colors: {\"metric\":{...},\"card\":{\"fill\":\"accent3\"}} and {\"chart\":{\"type\":\"bar\",\"colorBy\":\"category\",\"colors\":[\"accent4\",\"accent2\",\"accent5\"]}}"
+ },
+ {
+  "deck": "D16",
+  "slide": 9,
+  "kind": "team with circular portraits",
+  "whyChosen": "Title beside three large circular portraits with thin dark ring, name and role under each.",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 102,
+  "differences": [
+   {
+    "what": "With portrait 'top' (the default for 3 people) the picture is a rounded rectangle and the image 'shape: ellipse' is ignored; with 'avatar' the circle appears but at about 40% of the original diameter",
+    "cause": "R",
+    "key": "ImagePayload shape ellipse with portrait top",
+    "severity": "visible"
+   },
+   {
+    "what": "Names wrap and are set larger and bold; roles larger; original names regular serif, roles in a sans",
+    "cause": "R",
+    "key": "team name size",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Pictures native p:pic with prstGeom ellipse."
+  },
+  "wouldFix": "Honor the frame shape in team cards: {\"image\":{...},\"portrait\":\"top\",\"shape\":\"ellipse\"} draws a circle at card width"
+ },
+ {
+  "deck": "D16",
+  "slide": 10,
+  "kind": "phase cards + bar chart",
+  "whyChosen": "Large stacked title beside three dark phase cards and a funding bar chart on a tinted panel.",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 141,
+  "differences": [
+   {
+    "what": "Title set at about 60% of the original's display size and not stacked word per line",
+    "cause": "F",
+    "key": "title size",
+    "severity": "visible"
+   },
+   {
+    "what": "Per-bar colors via the stacked-bar workaround; bright green and yellow adjusted for contrast",
+    "cause": "F",
+    "key": "chart.colors by category",
+    "severity": "visible"
+   },
+   {
+    "what": "Chart panel is a back-layer overlay at fixed position; cards' text larger and centered",
+    "cause": "F",
+    "key": "block fill",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Lora, Source Sans 3 named in the file"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:barChart; cards native rect shapes with text."
+  },
+  "wouldFix": "Same as slide 8: chart 'colorBy': 'category' and a block 'card.fill'."
+ }
+]

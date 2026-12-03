@@ -1,0 +1,541 @@
+[
+ {
+  "deck": "D11",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Mustard-yellow title slide: left two-line serif title and small sans subtitle, right a hand-drawn black line illustration (hand and open book) over a pale cream vertical rectangle that it overflows.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "mustard"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 4,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "pale rectangle behind illustration"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Line drawing overlapping a pale offset rectangle (illustration that breaks out of the block).",
+  "designNotes": "Warm single-color field, high-contrast black serif, naive line art."
+ },
+ {
+  "deck": "D11",
+  "slide": 2,
+  "kind": "list",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Cream slide with title; left four rows each with a small colored square badge containing a white pictogram, heading and gray description; right a rust-orange square picture with a cream ring and a pencil line drawing.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 42,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "colored icon squares from a 5-color palette"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.14
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "small color squares"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Illustration is a raster square with grainy texture.",
+  "designNotes": "Calm earthy palette; item spacing generous; illustration balances list."
+ },
+ {
+  "deck": "D11",
+  "slide": 3,
+  "kind": "table",
+  "secondaryKinds": [
+   "list",
+   "cards"
+  ],
+  "summary": "Cream slide: three rows each with an olive-green label block on the left, an outlined text box on the right; first row additionally has a small illustrated square (lamp line drawing on green) at the far right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 42,
+   "blocks": 7,
+   "levels": 2,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.04
+   }
+  ],
+  "charts": [],
+  "tables": [
+   {
+    "rows": 3,
+    "cols": 2,
+    "features": [
+     "filled label column",
+     "outlined cells",
+     "no header",
+     "one extra picture cell"
+    ]
+   }
+  ],
+  "diagram": null,
+  "shapes": [
+   "rectangles",
+   "outlined rectangles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "label | text | picture (first row only)"
+  },
+  "hardest": "Row grid of two wide cells with a small picture in only one row (irregular grid with thin outlines).",
+  "designNotes": "Tight uniform gutter; thin olive outlines match the label fill."
+ },
+ {
+  "deck": "D11",
+  "slide": 4,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "agenda",
+   "process"
+  ],
+  "summary": "Cream slide with a thin full-width yellow horizontal line and six numbered circles (each different palette color) on vertical stems alternating above and below the line; heading and duration beside each circle.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 30,
+   "blocks": 13,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "alternating above/below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "horizontal line",
+   "stems",
+   "circles",
+   "small hollow dots"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 6,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "line runs off both side edges"
+  },
+  "hardest": "Alternating labels with stems and tiny hollow dots on a line; line bleeds off both edges.",
+  "designNotes": "Uses the full five-color palette in one row; minimal."
+ },
+ {
+  "deck": "D11",
+  "slide": 5,
+  "kind": "cards",
+  "secondaryKinds": [],
+  "summary": "Terracotta slide with white title and four white cards in a row, each with a white circle number badge straddling the top edge, heading and short description.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "terracotta"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 50,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "badge overlaps card edge"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "white rectangles",
+   "circles with outline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": true,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Badges straddle card edge.",
+  "designNotes": "Strong white cards on colored field; four equal columns."
+ },
+ {
+  "deck": "D11",
+  "slide": 6,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Left cream area with title, subtitle and a 2x2 grid of items with colored square badges; right 37% flat blue panel with a line-art notebook and a tilted cream square behind it.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "cream left, blue right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 36,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "numbered badge (square)"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.15
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "colored squares",
+   "rotated rectangle"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "63/37 split"
+  },
+  "hardest": "Illustration with rotated background rectangle overlapping the outline.",
+  "designNotes": "Panel color from the palette; even 2x2 grid."
+ },
+ {
+  "deck": "D11",
+  "slide": 7,
+  "kind": "picture-text",
+  "secondaryKinds": [],
+  "summary": "Cream slide with title, a large yellow square panel at left with a clock line drawing and a pale offset rectangle, right a question in serif with hairline and two lines of body text.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 28,
+   "blocks": 3,
+   "levels": 2,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.18
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "square panel",
+   "hairline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Illustration overlapping an offset pale rectangle on a colored square.",
+  "designNotes": "Large illustration block and quiet text; hairline."
+ },
+ {
+  "deck": "D11",
+  "slide": 8,
+  "kind": "process",
+  "secondaryKinds": [
+   "timeline"
+  ],
+  "summary": "Cream slide with title and subtitle, five chevron (pentagon-arrow) shapes in five palette colors in a row with white number circles on top and descriptions underneath.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 42,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "numbered badge"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "flow",
+   "notes": "five chevron arrows left to right"
+  },
+  "shapes": [
+   "chevrons",
+   "circles with colored outline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 5,
+   "overlaps": true,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Chevron row with gaps and badges overlapping top edge of chevrons.",
+  "designNotes": "Palette rainbow across steps; consistent."
+ },
+ {
+  "deck": "D11",
+  "slide": 9,
+  "kind": "list",
+  "secondaryKinds": [],
+  "summary": "Cream slide with a left vertically centered title and right four rows with color squares, heading, description separated by hairlines.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 50,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "numbered badge (square)"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "color squares",
+   "hairlines"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "35/65"
+  },
+  "hardest": "None.",
+  "designNotes": "Airy rhythm with hairlines; title column vs list column."
+ },
+ {
+  "deck": "D11",
+  "slide": 10,
+  "kind": "cards",
+  "secondaryKinds": [],
+  "summary": "Mustard slide with title and subtitle and four columns each with a white square holding a colored pictogram, a heading and gray description.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "mustard"
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 42,
+   "blocks": 10,
+   "levels": 3,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "white squares"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "None.",
+  "designNotes": "Small white tiles with colored icons pop on the mustard."
+ },
+ {
+  "deck": "D11",
+  "slide": 11,
+  "kind": "quote",
+  "secondaryKinds": [],
+  "summary": "Blue slide with a small cream title at top and a large white speech-bubble rectangle with tail at bottom left containing a big centered serif question with blue quotation marks.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "blue"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 20,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "oversized quote marks in accent color"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "speech bubble"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Speech bubble shape (rectangle with tail).",
+  "designNotes": "Huge serif text in a clean white bubble; strong simplicity."
+ },
+ {
+  "deck": "D11",
+  "slide": 12,
+  "kind": "closing",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Split: left olive panel with a line-art stack of papers and a big white triangle (play symbol), right mustard panel with title, hairline, two subheads and short body lines.",
+  "background": {
+   "type": "split",
+   "tone": "color",
+   "notes": "olive left, mustard right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 30,
+   "blocks": 7,
+   "levels": 3,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "hairline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "44/56 split"
+  },
+  "hardest": "Illustration with a flat white triangle overlapping line art.",
+  "designNotes": "Two flat colors from palette, hierarchy of subheads."
+ }
+]

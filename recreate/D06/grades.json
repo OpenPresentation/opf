@@ -1,0 +1,225 @@
+[
+  {
+    "deck": "D06",
+    "slide": 1,
+    "kind": "title",
+    "whyChosen": "Title slide: 2 x 3 mosaic of colored geometric tiles (circle, D-shape, square, arch) with two portraits masked into tiles.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 145,
+    "differences": [
+      {
+        "what": "Display title drawn on one line at a smaller size than the two-line original",
+        "cause": "R",
+        "key": "slides[].title[].fontSize",
+        "severity": "visible"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Preset tiles flowChartDelay, round2SameRect, ellipse; picture masked by ellipse preset."
+    },
+    "wouldFix": "design.titleSize: {\"design\": {\"titleSize\": 80}}"
+  },
+  {
+    "deck": "D06",
+    "slide": 3,
+    "kind": "big number",
+    "whyChosen": "Single huge number on a full blue slide.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 16,
+    "differences": [
+      {
+        "what": "Metric value is drawn in the primary color, which equals the accent1 background; a slide-level colorScheme primary override fixed the number but darkened the background",
+        "cause": "R",
+        "key": "metric value color on accent variant",
+        "severity": "visible"
+      },
+      {
+        "what": "Description drawn small (16 px) instead of a large two-line caption",
+        "cause": "R",
+        "key": "metric.description size",
+        "severity": "visible"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "Engine: on an accent variant draw the metric value in the variant's text color"
+  },
+  {
+    "deck": "D06",
+    "slide": 4,
+    "kind": "diagram (hardest)",
+    "whyChosen": "Hardest slide: rising growth curve split into three colored stages with years inside, badges on the curve, headed captions below.",
+    "grade": "close",
+    "authored": "drawn",
+    "opfLines": 233,
+    "differences": [
+      {
+        "what": "Curve stages are custom paths placed by slide fractions; captions needed a layout with an empty spacer region to sit under the art",
+        "cause": "F",
+        "key": "area/growth arrangement",
+        "severity": "visible"
+      },
+      {
+        "what": "Numbers in badges set small; caption heading weights differ",
+        "cause": "R",
+        "key": "overlay text fit",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. 3 native custom-geometry paths."
+    },
+    "wouldFix": "region spacer is fine; a 'stages-on-curve' arrangement: {\"items\": [...], \"arrangement\": \"growth-curve\"}"
+  },
+  {
+    "deck": "D06",
+    "slide": 7,
+    "kind": "process",
+    "whyChosen": "Four chevrons with the last highlighted and descriptions under each.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 173,
+    "differences": [
+      {
+        "what": "Single-line chevron text grows larger than the two-line ones (sizes not shared across groups)",
+        "cause": "R",
+        "key": "shape text growth",
+        "severity": "visible"
+      },
+      {
+        "what": "Spacer region needed to push the row to mid-slide",
+        "cause": "F",
+        "key": "vertical placement",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "Shared text size across sibling groups: {\"composition\": {\"uniformText\": true}}"
+  },
+  {
+    "deck": "D06",
+    "slide": 9,
+    "kind": "bento grid",
+    "whyChosen": "Bento grid: yellow card with stadium-masked photo, dark list card, dark number cards, photo, blue card with a ring percentage.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 341,
+    "differences": [
+      {
+        "what": "Card fills per block are back-layer overlays attached with `at`; text on them had to be colored run by run",
+        "cause": "F",
+        "key": "block card fill / block variant",
+        "severity": "visible"
+      },
+      {
+        "what": "Doughnut colors forced gray by the contrast rule against the slide background (not the card under it)",
+        "cause": "R",
+        "key": "chart.colors",
+        "severity": "visible"
+      },
+      {
+        "what": "Validator reports 11 false contrast warnings because it ignores back-layer panels",
+        "cause": "R",
+        "key": "validator opf/text-contrast",
+        "severity": "minor"
+      },
+      {
+        "what": "Caption of the ring chart falls outside the panel",
+        "cause": "F",
+        "key": "card around chart + caption",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine. Doughnut is a native chart; masked pictures native."
+    },
+    "wouldFix": "block variant: {\"metric\": {...}, \"variant\": \"dark1\", \"card\": true}"
+  },
+  {
+    "deck": "D06",
+    "slide": 11,
+    "kind": "metric cards",
+    "whyChosen": "Title column beside four colored product cards (2 x 2, offset), each with label, big value and change.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 193,
+    "differences": [
+      {
+        "what": "Metric blocks could not be used: values take the primary color and labels the slide text color, so each card is a text block with colored runs on a back-layer overlay",
+        "cause": "F",
+        "key": "block variant / metric text colors",
+        "severity": "visible"
+      },
+      {
+        "what": "Cards span the full region; the original offsets the lower row",
+        "cause": "F",
+        "key": "free card placement in grid",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "block variant: {\"metric\": {...}, \"variant\": \"accent4\"}"
+  },
+  {
+    "deck": "D06",
+    "slide": 14,
+    "kind": "quote + pyramid",
+    "whyChosen": "Dark quote card with an icon chip beside a stepped pyramid of four widening bars.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 117,
+    "differences": [
+      {
+        "what": "Layout pyramid draws a stepped pyramid with labels beside it (or a triangle for short entries); bars with labels inside needed four rect shape blocks",
+        "cause": "F",
+        "key": "pyramid style (stacked bars, labels inside)",
+        "severity": "visible"
+      },
+      {
+        "what": "Quote icon chip and rule under the quote missing; attribution smaller",
+        "cause": "F",
+        "key": "quote.icon / quote rule",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "info: the PPTX names families not on every Windows/macOS machine (typeface-not-office-safe)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Unzipped XML read: every object is a native p:sp, p:pic, chart graphicFrame or a:tbl; no picture fallbacks. Export printed only the info that the chosen families are not on every machine."
+    },
+    "wouldFix": "{\"layout\": \"pyramid\", \"design\": {\"pyramidStyle\": \"stacked-bars\"}}"
+  }
+]

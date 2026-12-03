@@ -1,0 +1,497 @@
+[
+ {
+  "deck": "D15",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Left-aligned large bold maroon title with paragraph on a pink-to-coral horizontal gradient; a cutout portrait of a woman holding a tablet stands at the right and bleeds off the bottom.",
+  "background": {
+   "type": "gradient",
+   "tone": "color",
+   "notes": "coral at far left fading to lilac pink"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 26,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "person cutout (no background) overlaps the gradient and bleeds off bottom"
+  },
+  "hardest": "Background-removed portrait cutout flush to bottom edge; left-to-right color gradient.",
+  "designNotes": "Warm gradient with a cutout figure feels editorial; one dark text color."
+ },
+ {
+  "deck": "D15",
+  "slide": 2,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Dark purple slide with centered title and subtitle; three large ring gauges in a row, each a thin partial arc over a dim track in yellow, orange, or pink, with a percent figure inside and label below.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "deep purple"
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 30,
+   "blocks": 8,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "radial progress",
+    "features": [
+     "value centered",
+     "thin arc over darker track",
+     "each ring a different accent"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circle rings"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Three thin-stroke radial progress rings with different accent colors and a tinted track.",
+  "designNotes": "Three accent colors on deep purple with large rings; each stat gets space."
+ },
+ {
+  "deck": "D15",
+  "slide": 3,
+  "kind": "process",
+  "secondaryKinds": [
+   "picture-text",
+   "list"
+  ],
+  "summary": "Dark purple left 65% with centered title and subtitle and three right-pointing arrows of different lengths in yellow, orange, pink whose tails flare out as a wedge off the left edge; right 35% a photo of a smiling man at a desk.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "purple left, photo right"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 24,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "numbered badge",
+    "arrows with flared tail wedge"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "block arrows (rightArrow)",
+   "flared trapezoid tails"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "arrows bleed off left edge"
+  },
+  "hardest": "Arrow shapes with flared trapezoid tails that bleed off the left edge and have increasing length.",
+  "designNotes": "Bold accent arrows give momentum; stepped lengths add visual rhythm."
+ },
+ {
+  "deck": "D15",
+  "slide": 4,
+  "kind": "device-mockup",
+  "secondaryKinds": [
+   "list",
+   "picture-text"
+  ],
+  "summary": "Dark purple; centered title and two-line subtitle; left a hand-drawn style outlined laptop frame with a product screenshot; right three feature rows each with a rounded yellow square icon, bold heading, and gray description.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 50,
+   "blocks": 8,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "screenshot",
+    "shape": "device frame",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "laptop frame outline",
+   "rounded squares"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "mockup left 50%, features right"
+  },
+  "hardest": "Screenshot inside a laptop drawing that is part of the artwork; icon chips beside heading/description pairs.",
+  "designNotes": "Black-outlined laptop on purple pops; icon chips in yellow give a clear scanning column."
+ },
+ {
+  "deck": "D15",
+  "slide": 5,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Dark purple; centered title; hub circle in yellow labeled with a plan name, with six orange lines ending in dots linking to six pink icon circles with labels placed outward, three left three right.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 16,
+   "blocks": 8,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hub and spoke",
+   "notes": ""
+  },
+  "shapes": [
+   "circles",
+   "connector lines with dot ends"
+  ],
+  "icons": 6,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "radial layout with mirrored label sides"
+  },
+  "hardest": "Angled connectors with end dots from a hub, with labels right- or left-aligned to the side.",
+  "designNotes": "Pink icon discs and orange spokes against yellow hub make a clear focal order."
+ },
+ {
+  "deck": "D15",
+  "slide": 6,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Dark purple; centered title and subtitle; a yellow horizontal line across the full width with four hollow dots; four labels (partly yellow like Q3 in a mixed-color label) with three short lines each alternate above/below on thin gray stems.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 30,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "highlighted word in other color",
+    "mixed weights in one line",
+    "alternating above and below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules",
+   "small hollow circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "line bleeds both edges"
+  },
+  "hardest": "Alternating above/below milestone blocks with a two-color label (accent Q3, white year).",
+  "designNotes": "Single yellow axis line; two-color labels give quick time reading."
+ },
+ {
+  "deck": "D15",
+  "slide": 7,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Coral-to-lilac gradient; centered title and subtitle; a 2x2-style quadrant graph with two arrow axes, faint grid, rotated y label, three white circles labeled Them and one larger orange circle labeled This is us at the top right.",
+  "background": {
+   "type": "gradient",
+   "tone": "color",
+   "notes": "coral bottom left to lilac"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 10,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "rotated text",
+    "one highlighted bubble"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "scatter",
+    "features": [
+     "gridlines",
+     "axis titles",
+     "bubble labels",
+     "highlighted bubble",
+     "arrow axes"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": {
+   "type": "matrix 2x2",
+   "notes": "positioning map with free-placed circles; arrow axes; fine grid"
+  },
+  "shapes": [
+   "circles",
+   "arrows",
+   "grid lines"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Free-positioned bubbles on a grid with arrow axes (a positioning map).",
+  "designNotes": "White bubbles with one orange hero tell the story at a glance."
+ },
+ {
+  "deck": "D15",
+  "slide": 8,
+  "kind": "team",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Dark purple; centered title and subtitle; three equal portrait photos with rounded corners (each in a different bright background color), with name and role centered beneath.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 19,
+   "blocks": 8,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "None; three image cards.",
+  "designNotes": "Vibrant portrait backdrops (yellow, magenta, pink) pop on the dark purple."
+ },
+ {
+  "deck": "D15",
+  "slide": 9,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics"
+  ],
+  "summary": "Dark purple with centered two-line title above a smooth line chart with markers, gridlines, a highlighted circled value on the June point and a legend; right a tall rounded yellow panel with three stacked KPIs (all-caps label, large numeral, thin rule between).",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 10,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "all-caps labels"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "smooth curve",
+     "markers",
+     "gridlines",
+     "legend",
+     "axis title",
+     "circle callout on a point",
+     "y axis labels"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded rect panel",
+   "thin rules",
+   "circle callout"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "chart 70% / panel 25%, panel inset near the right edge"
+  },
+  "hardest": "Smoothed line with a circled callout on a data point; KPI panel with thin dividers.",
+  "designNotes": "Yellow panel against purple makes KPIs a clear counterweight to the chart."
+ },
+ {
+  "deck": "D15",
+  "slide": 10,
+  "kind": "cards",
+  "secondaryKinds": [
+   "picture-text",
+   "comparison"
+  ],
+  "summary": "Dark purple frame with thin gaps: two stacked rounded text cards at left (pink Now and orange Next, each with heading and small paragraph) and a large rounded photo of a woman at a laptop at right.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 30,
+   "blocks": 4,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.48
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "tile layout with narrow uniform gutter around the slide edge"
+  },
+  "hardest": "Full-slide tile layout with very narrow outer margin and uniform gutter.",
+  "designNotes": "Big color blocks and photo set up a dynamic closing slide; text is minimal."
+ }
+]

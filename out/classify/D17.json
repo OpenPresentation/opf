@@ -1,0 +1,614 @@
+[
+ {
+  "deck": "D17",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Centered title slide on cream with a small gray all-caps eyebrow, a large two-line dark bold title and a gray byline; four corner clusters of hand-drawn doodle illustrations (sticky note, lightbulb, star, checklist) over pastel blobs bleeding off the corners.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm cream"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 6,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "eyebrow label above title",
+    "all-caps label",
+    "centered"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.18
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "freeform blob",
+   "doodle sparks"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "four corner decorations bleed off corners"
+  },
+  "hardest": "Freeform pastel blobs with doodle illustrations clipped by the slide corners.",
+  "designNotes": "Generous empty center with playful corner doodles; consistent charcoal line style."
+ },
+ {
+  "deck": "D17",
+  "slide": 2,
+  "kind": "list",
+  "secondaryKinds": [
+   "cards",
+   "picture-text"
+  ],
+  "summary": "Sky-blue slide: left eyebrow and bold two-line title with a cartoon person illustration bottom left on a lilac blob; right four white rounded cards each with a lettered circle badge overlapping the left edge, heading and gray description.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "sky blue"
+  },
+  "text": {
+   "titleWords": 7,
+   "bodyWords": 60,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "numbered badge (letters A to D)",
+    "icon circle overlapping card edge",
+    "all-caps label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.12
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards",
+   "circles with outline",
+   "freeform blob"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": "illustration bleeds off left and bottom; badges overlap cards"
+  },
+  "hardest": "Badges straddling card edges; illustration cutout over a blob bleeding off two edges.",
+  "designNotes": "White cards on saturated blue are crisp; illustration adds warmth."
+ },
+ {
+  "deck": "D17",
+  "slide": 3,
+  "kind": "process",
+  "secondaryKinds": [
+   "diagram"
+  ],
+  "summary": "Cream; eyebrow and large title at top left; five thick-stroke open ring arcs in pastel colors zigzag across the slide, alternating high and low and chained by dashed light circles, each with a numeral in the center, and a bold heading plus description placed above or below.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 40,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "numbered badge",
+    "alternating above and below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "interlocking rings",
+   "notes": "open arc rings (blockArc-like) with rounded ends, alternating up/down, dashed circle connectors"
+  },
+  "shapes": [
+   "thick arcs with rounded caps",
+   "dashed circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "rings overlap neighbors with a white gap stroke"
+  },
+  "hardest": "Interlocking open arcs with rounded caps and white cut-out where they cross; dashed connector ellipses.",
+  "designNotes": "Five pastel rings in a rhythmic stagger; labels alternate above/below."
+ },
+ {
+  "deck": "D17",
+  "slide": 4,
+  "kind": "cards",
+  "secondaryKinds": [
+   "picture-text",
+   "quote"
+  ],
+  "summary": "Cream; eyebrow and large title; at left five pastel rounded cards in 3+2 grid each with a circle-outline icon straddling the top edge, heading and description; right a tall orange rounded card with a prompt and an illustration of a thinking person with a question-mark bubble.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 70,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "icon circle overlapping card edge",
+    "colored icon rings match card tint"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.08
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards",
+   "circles"
+  ],
+  "icons": 5,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "3 + 2 cards at left with differing card widths (second row wider), 1 tall card at right"
+  },
+  "hardest": "Second row of the card grid has different widths; icons straddle the card tops; illustration inside the tall card clipped at the bottom.",
+  "designNotes": "Each card gets one pastel and a matching outline ring; strong consistency."
+ },
+ {
+  "deck": "D17",
+  "slide": 5,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Left 40% lilac field with a cartoon illustration of three people at a laptop bleeding off the left and bottom; right cream half with eyebrow, large title and four numbered rules (small pale yellow rounded numeral tile, bold heading, gray line).",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "left lilac, right cream"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 40,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "numbered badge",
+    "all-caps label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.4
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded square badges",
+   "freeform blob"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Illustration bleeding off two edges over a colored half with a blob behind.",
+  "designNotes": "Calm text half contrasts with colorful illustration half."
+ },
+ {
+  "deck": "D17",
+  "slide": 6,
+  "kind": "process",
+  "secondaryKinds": [
+   "diagram",
+   "list"
+  ],
+  "summary": "Cream; eyebrow and title; five horizontal bars of decreasing length stacked tightly (funnel-like, left-aligned) in fading yellow with big numerals inside; heading and description to the right of each bar, the text start moving left as bars shorten; small star doodle bottom right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 7,
+   "bodyWords": 50,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "very large numeral in bar",
+    "numbered badge",
+    "bar lengths shrink with the text following"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "funnel",
+   "notes": "left-aligned bars of decreasing length; description tracks the bar end"
+  },
+  "shapes": [
+   "rectangles",
+   "color ramp"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Text start positions follow each bar's end (staggered); color ramp from saturated to pale.",
+  "designNotes": "Descending bars with fading yellow express attrition without a chart."
+ },
+ {
+  "deck": "D17",
+  "slide": 7,
+  "kind": "quote",
+  "secondaryKinds": [
+   "statement"
+  ],
+  "summary": "Lilac slide with a bold title at top and one large white rounded panel like a speech bubble with a small tail at bottom left; inside, a huge three-line statement with lilac quotation marks.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "lilac"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "large lilac quotation glyphs",
+    "very large statement"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded panel with speech tail"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "panel nearly full slide"
+  },
+  "hardest": "Speech-bubble panel with a tail; oversized hanging quote marks placed outside the text block at top left and bottom right.",
+  "designNotes": "One question, huge; the white bubble makes it the focus."
+ },
+ {
+  "deck": "D17",
+  "slide": 8,
+  "kind": "list",
+  "secondaryKinds": [
+   "metrics",
+   "cards"
+  ],
+  "summary": "Cream; title at top left; at left three stacked pastel rounded cards (yellow, green, lilac) each with a heading and description; right a large pink ring (timer) with 05:00 in the center.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 5,
+   "levels": 2,
+   "special": [
+    "very large numeral",
+    "timer"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "radial progress",
+    "features": [
+     "value centered (time)",
+     "thick single-color ring",
+     "nearly full ring"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards",
+   "circle ring"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Timer ring with a time-format label in the center; stacked cards with tight gaps.",
+  "designNotes": "Soft pastels and big timer set clear priorities."
+ },
+ {
+  "deck": "D17",
+  "slide": 9,
+  "kind": "process",
+  "secondaryKinds": [
+   "timeline",
+   "diagram"
+  ],
+  "summary": "Cream; title and star doodle top right; a thick light gray winding road (S-curves with dashed center line) runs across the slide from left to right, with four colored icon circles on it and heading plus description beside each; illustration of a person at a desk at bottom left on the road start.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "text placed alternately left/right of nodes",
+    "icon inside colored disc"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.04
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "freeform curved path (thick stroke, dashed center)",
+   "circles"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "path bleeds off left and right edges"
+  },
+  "hardest": "Winding road path with nodes at positions along a curve and text blocks placed freely around it.",
+  "designNotes": "A visual journey metaphor; light road keeps text readable."
+ },
+ {
+  "deck": "D17",
+  "slide": 10,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Cream; title and subtitle; a quadrant prioritization matrix with arrow axes, a faint dotted grid, corner labels, an axis divider cross, four pastel numbered circles with large labels beneath, and a yellow burst doodle above the first.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cream"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 22,
+   "blocks": 11,
+   "levels": 2,
+   "special": [
+    "rotated text",
+    "numbered badge",
+    "very large labels"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "scatter",
+    "features": [
+     "gridlines",
+     "axis titles",
+     "quadrant labels",
+     "numbered points"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": {
+   "type": "matrix 2x2",
+   "notes": "prioritization matrix with corner labels, free-placed numbered points"
+  },
+  "shapes": [
+   "circles",
+   "arrow axes",
+   "burst doodle"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Free-placed numbered circles on a quadrant grid with corner labels and a decorative burst.",
+  "designNotes": "Pastel numbered dots with large labels; grid is very subtle."
+ },
+ {
+  "deck": "D17",
+  "slide": 11,
+  "kind": "table",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Charcoal background; eyebrow and title top left with a small illustration of a person arranging notes sitting on the table's top edge; table with sky-blue header, off-white body, thin vertical and horizontal hairlines.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "charcoal"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 45,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "eyebrow label above title",
+    "all-caps label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.03
+   }
+  ],
+  "charts": [],
+  "tables": [
+   {
+    "rows": 5,
+    "cols": 4,
+    "features": [
+     "header fill",
+     "hairline grid",
+     "left-aligned cells",
+     "tall rows",
+     "off-white body"
+    ]
+   }
+  ],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "illustration overlaps the table top edge"
+  },
+  "hardest": "Illustration cut off by the table's top edge (sits behind or touches).",
+  "designNotes": "Light table on dark charcoal with blue header; large type for the title keeps hierarchy."
+ },
+ {
+  "deck": "D17",
+  "slide": 12,
+  "kind": "closing",
+  "secondaryKinds": [
+   "list",
+   "cards"
+  ],
+  "summary": "Golden yellow slide with pastel blobs and doodles at the top-left and bottom-left corners; left eyebrow and large bold title; right three cream rounded cards with a large bold heading and gray line each.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "golden yellow"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 30,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "eyebrow label above title",
+    "very large card headings"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "illustration",
+    "shape": "custom mask",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.08
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards",
+   "freeform blob",
+   "doodles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "blobs clipped by left corners"
+  },
+  "hardest": "Blobs clipped at slide corners; cards flush to the right edge (bleed).",
+  "designNotes": "Saturated yellow with cream cards reads as a warm closing note."
+ }
+]

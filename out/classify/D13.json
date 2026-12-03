@@ -1,0 +1,564 @@
+[
+ {
+  "deck": "D13",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Split title: photo of a person at a laptop fills the left 39%, huge two-line bold title in muted sage on warm off-white gradient at right with a darker subtitle.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "soft cream gradient on right half"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large title",
+    "tone-on-tone title color"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.39
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture half bleeds off left, top and bottom edges"
+  },
+  "hardest": "Photo crop flush to three slide edges; title set very large with tight leading.",
+  "designNotes": "Oversized title with soft sage on cream is calm and confident; one photo, no clutter."
+ },
+ {
+  "deck": "D13",
+  "slide": 2,
+  "kind": "agenda",
+  "secondaryKinds": [],
+  "summary": "Dark olive left half with a 7-item numbered list (small sage numeral, thin vertical rule, white bold label); right half a full-height photo of two people at a laptop.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "left half solid dark olive, right half picture"
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 14,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "numbered badge",
+    "thin vertical rule between number and label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.5
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "50/50 split; list block vertically centered in left half"
+  },
+  "hardest": "Numbered items with a rule separator as a repeated tight unit; photo bleeding on three edges.",
+  "designNotes": "High contrast white on dark olive, generous line spacing, consistent small numerals."
+ },
+ {
+  "deck": "D13",
+  "slide": 3,
+  "kind": "process",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Centered title and two-line subtitle above seven chevron arrows in two staggered rows (4 above, 3 centered below); outline chevrons with fading outline color, the last one filled dark.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm off-white"
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 22,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "centered title and subtitle"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "chevron (homePlate/chevron) arrows",
+   "outline only",
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [
+   "outline only",
+   "color ramp on outlines"
+  ],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "rows staggered; second row offset to center"
+  },
+  "hardest": "Chevrons overlap-nest in a wrapped, centered staggered second row; outline color gradient across items.",
+  "designNotes": "Restrained palette and outline-only shapes with one filled final step creates a clear destination."
+ },
+ {
+  "deck": "D13",
+  "slide": 4,
+  "kind": "team",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Left-aligned title and short paragraph at left vertical middle; 2x2 grid of square portrait photos with centered names beneath at right.",
+  "background": {
+   "type": "gradient",
+   "tone": "light",
+   "notes": "cream to tan diagonal gradient"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 6,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "1/3 text + 2/3 grid, grid has wide gutter"
+  },
+  "hardest": "2x2 grid inside a right column with the title block vertically centered separately.",
+  "designNotes": "Equal-size portraits and identical caption treatment; big empty gutters give breathing room."
+ },
+ {
+  "deck": "D13",
+  "slide": 5,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Centered title and subtitle; hub circle labeled Overall Goal with five arrows radiating to five outline circles with check marks and labels, in a fan layout.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 16,
+   "blocks": 8,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hub and spoke",
+   "notes": ""
+  },
+  "shapes": [
+   "circles",
+   "connector lines with arrowheads"
+  ],
+  "icons": 5,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "radial layout, arrows at different angles"
+  },
+  "hardest": "Straight arrows at free angles from a hub to satellites; labels placed left or right of the targets.",
+  "designNotes": "Thin lines and a single filled hub; labels hug their icons."
+ },
+ {
+  "deck": "D13",
+  "slide": 6,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics"
+  ],
+  "summary": "Lime-green slide with title and subtitle above two white panels: a line chart with a dotted bracket callout (+41%) and a big circled value, and a horizontal bar chart with a circled value badge on one bar.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "pale lime"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 8,
+   "levels": 1,
+   "special": [
+    "circular value badge on data point"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "gridlines",
+     "callout/annotation on a point",
+     "dotted leader line",
+     "circle badge value",
+     "y axis labels"
+    ]
+   },
+   {
+    "type": "bar",
+    "features": [
+     "gridlines",
+     "circle badge value on one bar",
+     "rotated axis labels",
+     "no legend"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "white panels",
+   "circles",
+   "pills/tags"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "badge overlaps the end of bar and the line end"
+  },
+  "hardest": "Callout annotations (circle badge, dotted bracket, tag) anchored to chart data points.",
+  "designNotes": "Two white cards on a saturated pale-lime field give charts focus; one highlighted number each."
+ },
+ {
+  "deck": "D13",
+  "slide": 7,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Left strip of three stacked landscape photos with small gaps and bleeding left/top/bottom; right side centered title and subtitle then three numbered entries (sage numeral, thin rule, bold name, description).",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 1,
+   "bodyWords": 30,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "thin vertical rule between number and label"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "photos about 35% width; title centered over right 65%"
+  },
+  "hardest": "Stack of three photos as a gap-separated column flush to edges.",
+  "designNotes": "Pictures give context for the three competitors; list is airy with a clear two-level hierarchy."
+ },
+ {
+  "deck": "D13",
+  "slide": 8,
+  "kind": "cards",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Sage background with centered title and three columns of rounded-corner photos with centered bold caption and short description below.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "muted sage"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 24,
+   "blocks": 7,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.5
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.5
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.5
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "three equal columns, pictures about 380x410 px"
+  },
+  "hardest": "None in particular; equal-width picture cards.",
+  "designNotes": "Equal pictures and consistent caption pairing; slight rounded corners soften."
+ },
+ {
+  "deck": "D13",
+  "slide": 9,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Centered title; a horizontal hairline timeline running off left edge with four hollow dots; Q1 to Q4 labels alternate above and below via vertical tick lines; end tick with year label at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 12,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "sage quarter labels in large bold",
+    "alternating above and below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules",
+   "small hollow circles",
+   "tick lines"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "line bleeds off left edge"
+  },
+  "hardest": "Alternating above/below milestone labels with vertical stems at irregular x positions.",
+  "designNotes": "Light sage on cream with dark text; large Q labels build rhythm."
+ },
+ {
+  "deck": "D13",
+  "slide": 10,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "statement"
+  ],
+  "summary": "Full lime slide with a single enormous dark bold figure with a small raised dollar sign and a thin rule and small label beneath.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "pale lime"
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 3,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "superscript currency sign",
+    "thin rule over label"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "numeral spans about 90% of width"
+  },
+  "hardest": "Numeral that fills the slide width with superscript currency symbol.",
+  "designNotes": "One number, huge scale and nothing else; maximum impact."
+ },
+ {
+  "deck": "D13",
+  "slide": 11,
+  "kind": "list",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Left side title and subtitle centered, three pill-ended horizontal bars of increasing length, each with a numeral and label (two outlined, last filled sage); right strip is a tall photo with a soft washed edge bleeding off top, right and bottom.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "numbered badge",
+    "bars grow in length"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "gradient",
+    "bleedsOffEdge": true,
+    "areaShare": 0.33
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "pill-ended bars (half-rounded right end)",
+   "outline only"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "left 2/3 content, right 1/3 picture"
+  },
+  "hardest": "Bars with only the right end rounded and stepped lengths; photo with faded blur edge.",
+  "designNotes": "Stepped bars imply progression; final bar filled for emphasis."
+ }
+]

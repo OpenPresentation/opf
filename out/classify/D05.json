@@ -1,0 +1,512 @@
+[
+ {
+  "deck": "D05",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Dark navy gradient title with a cut-out portrait of a smiling person on the left bleeding off the bottom and left, huge pale-blue two-line title and light subtitle at right.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": "navy to royal blue diagonal gradient"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "mixed weights (bold + light)",
+    "very large title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "cutout",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.35
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "cutout person left 40%, text right 50%"
+  },
+  "hardest": "Background-removed person photo (cutout with alpha) bleeding off two edges.",
+  "designNotes": "Warm face against cool navy; pale blue type has high contrast."
+ },
+ {
+  "deck": "D05",
+  "slide": 2,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Pale-blue slide with monospace eyebrow, long five-line title, hairline, four bold-lead bullets at left; two stacked rounded photos at right bleeding top, bottom and right near the edge.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 24,
+   "bodyWords": 45,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "monospace eyebrow",
+    "bold lead-in words in bullets",
+    "very long bold title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.22
+   },
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.22
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rule",
+   "dots as bullets"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "text left 60%, two stacked pictures right 38% with 10 px gaps and 10 px margins"
+  },
+  "hardest": "Monospace secondary type for eyebrow; two stacked pictures with equal gaps.",
+  "designNotes": "Tight title leading with heavy weight and a quiet bullet list below."
+ },
+ {
+  "deck": "D05",
+  "slide": 3,
+  "kind": "list",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Navy gradient slide with bold title anchored left-middle and four bullet sections with large light-weight headings and smaller body lines, some with several sub-lines.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 75,
+   "blocks": 14,
+   "levels": 2,
+   "special": [
+    "bold title vs light headings",
+    "blue dot bullets"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [
+   "gradient fill"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "title left 25% vertically centered, list right 65%"
+  },
+  "hardest": "Nothing difficult; left title with right list.",
+  "designNotes": "Weight contrast between bold title and light heading text provides hierarchy."
+ },
+ {
+  "deck": "D05",
+  "slide": 4,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart",
+   "cards"
+  ],
+  "summary": "Dark navy dashboard slide with centered title and four dark-blue cards: one tall card with a giant enrollment numeral, one wide card with a two-bar horizontal bar chart, a small median-age stat, and a text card with a cyan label.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 35,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "very large numeral (about 230 px)",
+    "cyan uppercase label",
+    "labels top-left and bottom-left in card"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "bar",
+    "features": [
+     "two bars",
+     "gridlines vertical",
+     "value axis",
+     "different color per bar"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento: tall card left 40%, right column with wide card above and two small cards below"
+  },
+  "hardest": "Giant numeral fit-to-card with caption anchored bottom; bento arrangement with unequal spans.",
+  "designNotes": "Tone-on-tone cards with big numeral give a dashboard feel."
+ },
+ {
+  "deck": "D05",
+  "slide": 5,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics",
+   "list"
+  ],
+  "summary": "Light slide with dark navy header band and centered title; line chart with two series and a ring callout on the last point at left, a blue card with bullets and a dark card with huge significance value at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 45,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "header band",
+    "title in band"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "legend top",
+     "axis titles",
+     "gridlines",
+     "callout circle on last point",
+     "two series",
+     "negative value axis"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "header band",
+   "rounded cards"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chart left 55%, stacked cards right 35%"
+  },
+  "hardest": "Header band with centered title over a light body; ring callout on final data point.",
+  "designNotes": "Dark band and dark card bracket the light content; blue card carries the findings."
+ },
+ {
+  "deck": "D05",
+  "slide": 6,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Navy gradient slide with tall portrait photo left (rounded, near full height), centered title at right and three bullets with large light headings and smaller body lines, one with sub-bullets.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 75,
+   "blocks": 11,
+   "levels": 3,
+   "special": [
+    "three levels of bullets",
+    "light-weight headings"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.37
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "dots as bullets"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "picture left 38%, text right 55%"
+  },
+  "hardest": "Three-level bullet hierarchy with distinct sizes and bullet sizes.",
+  "designNotes": "Portrait lends human warmth against cold palette."
+ },
+ {
+  "deck": "D05",
+  "slide": 7,
+  "kind": "cards",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Very dark navy slide with title and paragraph at left and three tall outlined cards stacked at right, each with numbered white circle badge straddling the left border, heading and body text; border tint varies from card to card.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 60,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered badge on card border",
+    "card border lightens row to row"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outlined rounded cards",
+   "circle badges"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "text left 25%, cards right 60%; badges overlap left border"
+  },
+  "hardest": "Badges straddling card borders; border color varies per card.",
+  "designNotes": "Outline cards stay light on dark and the badges give a clear sequence."
+ },
+ {
+  "deck": "D05",
+  "slide": 8,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics"
+  ],
+  "summary": "Dark gradient slide with title and four-line key list at left, a line chart at top right and two clustered column charts below, all with titles, legends and gridlines.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "monospace subheading",
+    "bold numbers inside regular lines",
+    "small chart titles"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "legend right",
+     "gridlines",
+     "two series"
+    ]
+   },
+   {
+    "type": "column",
+    "features": [
+     "two series per category",
+     "legend bottom",
+     "gridlines"
+    ]
+   },
+   {
+    "type": "column",
+    "features": [
+     "two bars one per category",
+     "different colors",
+     "gridlines"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left 30% text; right 65% with one wide chart over two narrower charts"
+  },
+  "hardest": "Three charts of different types in one dashboard grid with consistent styling on dark.",
+  "designNotes": "Consistent two-color series across charts keeps the slide readable."
+ },
+ {
+  "deck": "D05",
+  "slide": 9,
+  "kind": "text",
+  "secondaryKinds": [
+   "picture-text",
+   "cards"
+  ],
+  "summary": "Pale-blue slide with a huge bold title at left and a small bordered photo below, and a tall dark navy card at right with three headed paragraphs separated by hairlines.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 75,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "very large bold title",
+    "picture with colored border"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.06
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "dark rounded card",
+   "thin rules",
+   "outlined picture frame"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "left 50% title+small picture, right 45% card"
+  },
+  "hardest": "Picture with colored outline stroke; card with internal hairline dividers.",
+  "designNotes": "Scale contrast between giant title and small body; dark card anchors."
+ },
+ {
+  "deck": "D05",
+  "slide": 10,
+  "kind": "process",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Navy gradient slide with centered title and subtitle; four chevron arrows in a row (first filled blue, the rest outlined with fading brightness) with white numbered circles straddling their top edges, labels inside and descriptions below.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "outline brightness fades along the sequence"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "flow",
+   "notes": "4 chevrons (first is pentagon-like) touching with thin gap"
+  },
+  "shapes": [
+   "chevrons/pentagons",
+   "circles"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "4 equal chevrons across the full width, text under each"
+  },
+  "hardest": "Chevron chain with first filled and rest outlined with fading stroke; badges straddling top edge.",
+  "designNotes": "Fading outlines suggest progress without extra decoration."
+ }
+]

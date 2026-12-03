@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Report 1 probe b",
+  "design": { "theme": "minimal", "variant": "light1" },
+  "slides": [
+    { "id": "a", "title": [ { "text": "Quarterly Results Review", "fontSize": 110 } ] },
+    { "id": "b", "title": [ { "text": "Quarterly Results", "fontSize": 72 } ], "subtitle": "Board review template" },
+    { "id": "c", "title": [ { "text": "Quarterly Results", "fontSize": 72 } ], "image": { "src": "../photo.png", "alt": "test" } },
+    { "id": "d", "title": [ { "text": "Quarterly Results", "fontSize": 72 } ], "blocks": [ { "text": "A body paragraph that sits under the title." } ] },
+    { "id": "e", "layout": "cover", "title": [ { "text": "Quarterly Results", "fontSize": 72 } ], "subtitle": "Board review template", "image": { "src": "../photo.png", "alt": "test" } },
+    { "id": "f", "title": [ { "text": "Big title on two lines\nsecond line", "fontSize": 90 } ] }
+  ]
+}

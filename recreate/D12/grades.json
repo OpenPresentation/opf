@@ -1,0 +1,261 @@
+[
+  {
+    "deck": "D12",
+    "slide": 1,
+    "kind": "title over photo with diagonal panels",
+    "whyChosen": "Full-bleed photo with two translucent diagonal tinted panels; large white title at the start.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 52,
+    "differences": [
+      {
+        "what": "Title set smaller and on one line where the original breaks it over three lines at about 80 pt; no key forces the display size.",
+        "cause": "R",
+        "key": "title size on cover",
+        "severity": "visible"
+      },
+      {
+        "what": "Diagonal panels are back-layer custom paths with opacity: they work, but the left panel in the original is a blurred, frosted tint of the photo (no backdrop blur key).",
+        "cause": "F",
+        "key": "shape backdrop blur",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "background picture native, panels native custGeom with alpha"
+      ],
+      "nativeObjects": "all",
+      "notes": ""
+    },
+    "wouldFix": "{\"shapes\":[{\"path\":\"...\",\"fill\":\"#2E5A50\",\"opacity\":0.6,\"backdropBlur\":12}]}"
+  },
+  {
+    "deck": "D12",
+    "slide": 4,
+    "kind": "bento: statement + donut + bar + metric",
+    "whyChosen": "Mixed dashboard: dark statement card, donut KPI, bar chart, big metric with caption.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 148,
+    "differences": [
+      {
+        "what": "Statement card is teal: the emphasis card uses dark2, which this deck had to set to teal for the dark slides' cards; no per-block card fill.",
+        "cause": "F",
+        "key": "block card fill",
+        "severity": "visible"
+      },
+      {
+        "what": "Donut has no value in its hole; an overlay text was added and the hole is smaller than the original ring.",
+        "cause": "F",
+        "key": "chart doughnut center label / hole size",
+        "severity": "visible"
+      },
+      {
+        "what": "Statement text starts at the card top; original centers it vertically and sets it larger.",
+        "cause": "F",
+        "key": "text anchor in card",
+        "severity": "minor"
+      },
+      {
+        "what": "Metric value in accent color, original in near-black; label order differs.",
+        "cause": "F",
+        "key": "metric value color",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "doughnut and bar written as native charts"
+      ],
+      "nativeObjects": "all",
+      "notes": ""
+    },
+    "wouldFix": "{\"chart\":{\"type\":\"doughnut\",\"hole\":0.75,\"centerLabel\":\"value\"}} and {\"text\":\"...\",\"card\":{\"fill\":\"dark1\"}}"
+  },
+  {
+    "deck": "D12",
+    "slide": 6,
+    "kind": "hub and spoke",
+    "whyChosen": "Center circle with four text groups in the corners joined by dashed connectors with dot ends.",
+    "grade": "close",
+    "authored": "mixed",
+    "opfLines": 139,
+    "differences": [
+      {
+        "what": "Hub circle small: a shape block takes the size of its grid cell (1/3 x 1/3); original hub about 35% of slide height.",
+        "cause": "F",
+        "key": "shape block size in cell grid",
+        "severity": "visible"
+      },
+      {
+        "what": "Original has no slide title (the hub is the title); OPF warns without one, so a title was added.",
+        "cause": "F",
+        "key": "title optional on diagram slide",
+        "severity": "visible"
+      },
+      {
+        "what": "Dot ends of the connectors (oval arrowheads, small) are hard to see; connectors run to the block edges, not to a point beside the text.",
+        "cause": "R",
+        "key": "stroke.start oval",
+        "severity": "minor"
+      },
+      {
+        "what": "Corner text drawn larger and bold-heading/regular-body; close in structure.",
+        "cause": "R",
+        "key": "text size",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "four native p:cxnSp straightConnector1, glued to shapes"
+      ],
+      "nativeObjects": "all",
+      "notes": ""
+    },
+    "wouldFix": "{\"layout\":\"hub\",\"items\":[\"center\",\"a\",\"b\",\"c\",\"d\"]} or a shape block 'size' fraction of the slide"
+  },
+  {
+    "deck": "D12",
+    "slide": 7,
+    "kind": "floating step chart + photo",
+    "whyChosen": "Chart of floating bars rising step by step with cumulative labels, photo with rounded corners at the end edge.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 64,
+    "differences": [
+      {
+        "what": "Waterfall labels show signed changes (+4, +14) instead of the running level (28, 42); first bar starts at zero instead of floating.",
+        "cause": "F",
+        "key": "waterfall label content cumulative",
+        "severity": "visible"
+      },
+      {
+        "what": "Photo bleeds to the edge with no rounded corners or inset; original is inset with rounded corners (placement + shape roundRect did not round the bled frame).",
+        "cause": "R",
+        "key": "image placement with shape roundRect",
+        "severity": "visible"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "waterfall written as native chartex (cx:chart) with an SVG fallback picture"
+      ],
+      "nativeObjects": "all",
+      "notes": "chartex requires PowerPoint 2016+"
+    },
+    "wouldFix": "{\"chart\":{\"type\":\"waterfall\",\"dataLabels\":{\"content\":[\"total\"]}}}"
+  },
+  {
+    "deck": "D12",
+    "slide": 9,
+    "kind": "icon tiles",
+    "whyChosen": "Four large icon tiles (white icon on teal square) with heading and centered description.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 67,
+    "differences": [
+      {
+        "what": "Icons sit on a small round chip; original uses a large rounded square tile (about 160 px) with a big white icon. No icon size/shape key.",
+        "cause": "F",
+        "key": "group icon chip size/shape",
+        "severity": "visible"
+      },
+      {
+        "what": "Text start-aligned; original centered under the tile.",
+        "cause": "F",
+        "key": "group content alignment",
+        "severity": "visible"
+      },
+      {
+        "what": "First attempt (items with icon + description) drew 2x2 cards whose descriptions were nearly invisible (dark text on teal card, no contrast warning).",
+        "cause": "R",
+        "key": "items with icon, dark variant",
+        "severity": "visible"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "icons as native custGeom shapes"
+      ],
+      "nativeObjects": "all",
+      "notes": ""
+    },
+    "wouldFix": "{\"icon\":\"tabler:mood-smile\",\"iconStyle\":{\"size\":\"large\",\"shape\":\"roundRect\"},\"design\":{\"contentAlignment\":\"center\"}}"
+  },
+  {
+    "deck": "D12",
+    "slide": 10,
+    "kind": "staggered tall cards with pattern",
+    "whyChosen": "Three tall cards, the middle one offset down, each with a radiating-line decoration and text at different positions.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 24,
+    "differences": [
+      {
+        "what": "Cards cannot be offset (staggered) vertically; all three align top and bottom.",
+        "cause": "F",
+        "key": "block offset in row",
+        "severity": "visible"
+      },
+      {
+        "what": "Radiating-line decoration missing (would need a picture or many path overlays).",
+        "cause": "F",
+        "key": "card decoration",
+        "severity": "visible"
+      },
+      {
+        "what": "Middle card text at top, original at bottom of the card.",
+        "cause": "F",
+        "key": "text anchor in card",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "roundRect cards and text"
+      ],
+      "nativeObjects": "all",
+      "notes": ""
+    },
+    "wouldFix": "{\"composition\":{\"mode\":\"row\",\"stagger\":0.2}} and {\"text\":\"...\",\"anchor\":\"bottom\"}"
+  },
+  {
+    "deck": "D12",
+    "slide": 11,
+    "kind": "comparison table",
+    "whyChosen": "Table filling the right of the slide: teal header row, cream body, centered cells with thin gridlines, title beside.",
+    "grade": "close",
+    "authored": "intended",
+    "opfLines": 204,
+    "differences": [
+      {
+        "what": "Rows are content height; the original rows are tall and the table fills the slide height. No row height key.",
+        "cause": "F",
+        "key": "table row height / fill",
+        "severity": "visible"
+      },
+      {
+        "what": "Every cell needed its own style object (fill, color, align, anchor) since there is no table-level style; 204 lines for 20 cells.",
+        "cause": "F",
+        "key": "table.style (header/body defaults)",
+        "severity": "minor"
+      },
+      {
+        "what": "Header text drawn bold; original regular weight.",
+        "cause": "R",
+        "key": "columns style bold default",
+        "severity": "minor"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "native a:tbl"
+      ],
+      "nativeObjects": "all",
+      "notes": ""
+    },
+    "wouldFix": "{\"table\":{\"style\":{\"header\":{\"fill\":\"accent1\",\"bold\":false},\"body\":{\"fill\":\"light1\",\"align\":\"center\"},\"rowHeight\":\"fill\"}}}"
+  }
+]

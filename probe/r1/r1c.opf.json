@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Report 1 probe c",
+  "design": { "theme": "minimal", "variant": "light1" },
+  "slides": [
+    { "id": "dark-var", "title": "Dark variant", "design": { "variant": "dark1" },
+      "chart": { "type": "column", "data": { "columns": ["Year", "A"], "rows": [["2024", 4], ["2025", 5]] }, "colors": ["#D9EF00"] } },
+    { "id": "dark-grad", "title": "Dark gradient", "design": { "background": { "type": "gradient", "gradient": { "angle": 90, "stops": [ { "color": "#1E1D1A", "position": 0 }, { "color": "#34322E", "position": 1 } ] }, "appearance": "dark" } },
+      "chart": { "type": "column", "data": { "columns": ["Year", "A"], "rows": [["2024", 4], ["2025", 5]] }, "colors": ["#D9EF00"] } },
+    { "id": "dark-solid", "title": "Dark solid", "design": { "background": { "type": "solid", "color": "#1E1D1A" } },
+      "chart": { "type": "column", "data": { "columns": ["Year", "A"], "rows": [["2024", 4], ["2025", 5]] }, "colors": ["#D9EF00"] } }
+  ]
+}

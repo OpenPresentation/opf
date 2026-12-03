@@ -1,0 +1,529 @@
+[
+ {
+  "deck": "D09",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Split title: left half full-height photo of volunteers, right half flat yellow panel with huge dark serif title in three lines and smaller subtitle.",
+  "background": {
+   "type": "split",
+   "tone": "color",
+   "notes": "yellow panel + photo"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 2,
+   "blocks": 2,
+   "levels": 1,
+   "special": [
+    "very large serif title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.49
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "49/51 split"
+  },
+  "hardest": "Nothing special: photo-left, color-block right.",
+  "designNotes": "Huge heavy serif on saturated yellow, high contrast, photo is warm and matches."
+ },
+ {
+  "deck": "D09",
+  "slide": 2,
+  "kind": "chart",
+  "secondaryKinds": [
+   "text"
+  ],
+  "summary": "Dark slate slide: left eyebrow in yellow, two-line serif title, hairline and paragraph; right a donut chart with chart title above and outside category labels with large percentages.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "slate"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 18,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "eyebrow label above title",
+    "two sizes in data label"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "donut",
+    "features": [
+     "outside labels with two sizes",
+     "chart title",
+     "no legend",
+     "3 segments",
+     "thin gap borders"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "hairline"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Donut labels outside each segment: small bold category above a big numeral.",
+  "designNotes": "Saturated chart colors on slate, left column hierarchy eyebrow/title/rule/body."
+ },
+ {
+  "deck": "D09",
+  "slide": 3,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "picture-text",
+   "chart"
+  ],
+  "summary": "Light slide with a bento-style grid of five KPI tiles of different sizes and colors (yellow wide, gray, slate, yellow) two with radial progress rings, plus a framed photo of a volunteer with clipboard at the right (about one third) inset with small margin.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm light gray"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 25,
+   "blocks": 10,
+   "levels": 2,
+   "special": [
+    "very large numeral",
+    "mixed tile sizes"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [
+   {
+    "type": "radial progress",
+    "features": [
+     "percent in center",
+     "pale remainder track"
+    ]
+   },
+   {
+    "type": "radial progress",
+    "features": [
+     "percent in center"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect tiles",
+   "ring"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bento: 4-5 rectangles of different spans; photo right"
+  },
+  "hardest": "Non-uniform tile grid (different widths/heights, aligned with shared gutter) and ring progress charts inside tiles.",
+  "designNotes": "Color blocking with only yellow/slate/gray; huge numerals; strict gutters."
+ },
+ {
+  "deck": "D09",
+  "slide": 4,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Light slide: slate circle with title at left, four colored ribbons (yellow, blue, teal, orange) leave it and fan out through a kink to four horizontal bars with numbered white circles and labels; slate footer band with a centered two-line sentence.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm light gray with slate bottom band"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 26,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "numbered badge"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "hub and spoke",
+   "notes": "central circle with four bent ribbon arms"
+  },
+  "shapes": [
+   "circle",
+   "bent band polygons",
+   "number circles",
+   "footer band"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "ribbons overlap circle"
+  },
+  "hardest": "Ribbons from circle to bars bend (custom polygon with kink) so they look like a branching hub.",
+  "designNotes": "Colorful clear mapping from central idea to four points, footer band anchors the page."
+ },
+ {
+  "deck": "D09",
+  "slide": 5,
+  "kind": "quote",
+  "secondaryKinds": [
+   "picture-text"
+  ],
+  "summary": "Yellow slide with thin yellow frame around tall photo of a volunteer serving food on left (about 46%), right huge heavy serif quote in dark with straight quote marks, hairline and attribution.",
+  "background": {
+   "type": "color",
+   "tone": "color",
+   "notes": "yellow"
+  },
+  "text": {
+   "titleWords": 0,
+   "bodyWords": 22,
+   "blocks": 2,
+   "levels": 2,
+   "special": [
+    "very large quote text"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.46
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "hairline",
+   "yellow border around the photo"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "photo inset with margin 10px"
+  },
+  "hardest": "Nothing hard; quote text very large and wrapping to 6 lines.",
+  "designNotes": "Photo + very big quote, tight palette, hairline separates attribution."
+ },
+ {
+  "deck": "D09",
+  "slide": 6,
+  "kind": "chart",
+  "secondaryKinds": [],
+  "summary": "Light slide: left yellow circle with line icon, two-line title and paragraph; right large donut with five segments (yellow, blue, teal, orange) with outside labels with large percents.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm light gray"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 22,
+   "blocks": 4,
+   "levels": 1,
+   "special": [
+    "two sizes in data label"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "donut",
+    "features": [
+     "outside labels with two sizes",
+     "no legend",
+     "4 segments",
+     "white separators"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circle icon badge"
+  ],
+  "icons": 1,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Donut with outside labels of varied text size and manually placed positions.",
+  "designNotes": "Same chart language as slide 2 but on light background; clear left text column."
+ },
+ {
+  "deck": "D09",
+  "slide": 7,
+  "kind": "comparison",
+  "secondaryKinds": [
+   "picture-text",
+   "list"
+  ],
+  "summary": "Yellow header band with title, then a three-row status board: row labels at left (Exceeded, In Progress, Opportunity) and colored rounded tiles (yellow x2, blue, orange) in rows; photo of smiling volunteer right.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "yellow top band on light gray"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 20,
+   "blocks": 8,
+   "levels": 1,
+   "special": [
+    "row labels right-aligned"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.2
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded tiles",
+   "header band"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "header band full width; label/tiles/photo columns"
+  },
+  "hardest": "Tiles placed on a grid with different counts per row (status matrix) and color coding by row.",
+  "designNotes": "Color codes carry meaning; neat alignment of labels to the row."
+ },
+ {
+  "deck": "D09",
+  "slide": 8,
+  "kind": "list",
+  "secondaryKinds": [
+   "comparison",
+   "picture-text"
+  ],
+  "summary": "Left tall photo (33%) with margin, right title and subtitle plus two columns each with a heading, hairline and numbered list of 3-4 items with yellow numbered circles.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm light gray"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 30,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "numbered badge"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.33
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "yellow numbered circles",
+   "hairlines"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Two columns of badge lists with hairlines is standard.",
+  "designNotes": "Strong text hierarchy; consistent spacing; photo balances."
+ },
+ {
+  "deck": "D09",
+  "slide": 9,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Light slide with winding road-like path in pale gray with a dashed center, four colored circular icon markers (yellow, blue, teal, orange) with bold heading and small description beside each, positioned alternately along the curve.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm light gray"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 38,
+   "blocks": 9,
+   "levels": 2,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "curved path stroke",
+   "dashed line",
+   "circle markers"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "path runs off both side edges"
+  },
+  "hardest": "Curved freeform path with labels placed along it (same device as D07 s-12).",
+  "designNotes": "Subtle path, bright markers, text kept small."
+ },
+ {
+  "deck": "D09",
+  "slide": 10,
+  "kind": "closing",
+  "secondaryKinds": [
+   "list",
+   "text"
+  ],
+  "summary": "Split: dark slate left panel (inset from slide edge with margin) with four centered yellow serif words separated by hairlines; right large heading, hairline, long large paragraph.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": "slate panel left"
+  },
+  "text": {
+   "titleWords": 7,
+   "bodyWords": 45,
+   "blocks": 7,
+   "levels": 1,
+   "special": [
+    "very large body text"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "slate panel",
+   "hairlines"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "No special difficulty.",
+  "designNotes": "Strong contrast panel acts as a list; type big and readable."
+ },
+ {
+  "deck": "D09",
+  "slide": 11,
+  "kind": "closing",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Dark slate slide: yellow small caps eyebrow, giant centered two-line serif headline, three columns each with a yellow circle with line icon, bold heading and a two-line centered description.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "slate"
+  },
+  "text": {
+   "titleWords": 8,
+   "bodyWords": 30,
+   "blocks": 8,
+   "levels": 3,
+   "special": [
+    "eyebrow label above title",
+    "very large headline"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "No special difficulty.",
+  "designNotes": "Maximum headline size gives impact; icons in matching circles."
+ }
+]

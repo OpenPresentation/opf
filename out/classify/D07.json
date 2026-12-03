@@ -1,0 +1,615 @@
+[
+ {
+  "deck": "D07",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Title slide: architectural photo masked on the left by a swooping ribbon of blue and navy stripes, right-aligned big serif title with last word in blue, small eyebrow and subtitle.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "off-white with photo+ribbon on left half"
+  },
+  "text": {
+   "titleWords": 5,
+   "bodyWords": 5,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "highlighted word in other color",
+    "eyebrow label above title",
+    "serif/sans mix",
+    "short accent rule under title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "custom mask",
+    "overlay": "tint",
+    "bleedsOffEdge": true,
+    "areaShare": 0.4
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "curved striped ribbon freeform",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": "asymmetric: curved photo area left, right-aligned text"
+  },
+  "hardest": "The photo is cut by a curved striped ribbon that sweeps across it and off the bottom/top edges (custom mask with curved stripes).",
+  "designNotes": "Huge serif title against calm off-white, one accent color, asymmetric balance of photo mass vs. right-aligned text."
+ },
+ {
+  "deck": "D07",
+  "slide": 2,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "list",
+   "statement"
+  ],
+  "summary": "Split slide: left light panel with giant blue serif percentage and caption over faint stripe ribbon; right navy panel with title, subtitle and three numbered-badge points separated by hairlines.",
+  "background": {
+   "type": "split",
+   "tone": "dark",
+   "notes": "light warm gray left, navy right"
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 35,
+   "blocks": 6,
+   "levels": 2,
+   "special": [
+    "very large numeral",
+    "numbered badge",
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "curved stripe ribbon",
+   "numbered square badges",
+   "hairline dividers",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "split ~46/54 into two colored panels"
+  },
+  "hardest": "Decorative curved stripes bleeding off top/bottom edges on the light panel, partly pale ghost stripes under the numeral.",
+  "designNotes": "Strong contrast of two halves; the numeral is the hero; list is airy with hairline dividers."
+ },
+ {
+  "deck": "D07",
+  "slide": 3,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "cards"
+  ],
+  "summary": "Light left column with serif title, lead paragraph and three equal gray tiles each with a blue circle icon and label; right 37% is a tall grayscale architecture photo bleeding off top, right and bottom.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 30,
+   "blocks": 6,
+   "levels": 1,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "grayscale",
+    "bleedsOffEdge": true,
+    "areaShare": 0.37
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "gray tiles",
+   "circles",
+   "thin rule"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "left 63% content, right 37% photo"
+  },
+  "hardest": "Photo is grayscale and full-height; tiles with circular icon badges are simple.",
+  "designNotes": "Clean grid of three tiles, photo gives texture, generous whitespace around the paragraph."
+ },
+ {
+  "deck": "D07",
+  "slide": 4,
+  "kind": "cards",
+  "secondaryKinds": [],
+  "summary": "Three equal tall tiles (middle one inverted navy) with numbered white circles half-overlapping the top edge, bold sans heading and gray description; faint striped ribbon enters from top right and passes behind the third badge.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm off-white"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 40,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered badge",
+    "serif/sans mix",
+    "eyebrow subtitle"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rectangular tiles",
+   "outlined circles with numbers",
+   "curved stripe ribbon",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 3,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "badges overlap card edge; ribbon overlaps"
+  },
+  "hardest": "Badges straddling card edges, and a ribbon decoration partly ghosted behind cards.",
+  "designNotes": "The inverted middle card creates emphasis without extra decoration; clear type hierarchy serif / bold sans / gray."
+ },
+ {
+  "deck": "D07",
+  "slide": 5,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics"
+  ],
+  "summary": "Dark navy slide: left line chart with three series and markers, gridlines, legend; right stack of three KPI tiles (blue, light, light) with big serif percentages.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": "navy"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 10,
+   "blocks": 5,
+   "levels": 1,
+   "special": [
+    "very large numeral",
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "line",
+    "features": [
+     "markers",
+     "legend",
+     "gridlines",
+     "chart title",
+     "3 series"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect KPI tiles",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "~65% chart / 30% tiles"
+  },
+  "hardest": "Chart on dark theme with colored line series (blue, white, gray-blue) matched to tiles; tiles stacked with no gap.",
+  "designNotes": "Dark background with sparing accent; line colors tied to KPI tiles."
+ },
+ {
+  "deck": "D07",
+  "slide": 6,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "chart"
+  ],
+  "summary": "Light slide: row of four light-gray KPI tiles with serif numeral and caption, below them a column chart with last bar highlighted in blue and a donut chart with legend and outside percent labels.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 25,
+   "blocks": 10,
+   "levels": 1,
+   "special": [
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "data labels",
+     "one highlighted bar",
+     "gridlines"
+    ]
+   },
+   {
+    "type": "donut",
+    "features": [
+     "outside percent labels",
+     "legend",
+     "5 segments"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rect tiles",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "KPI row then 2 charts"
+  },
+  "hardest": "Combination of 4 KPI tiles plus two different charts on one slide with consistent palette; donut with outside labels.",
+  "designNotes": "Even three-band structure (title, KPIs, charts); one highlighted bar draws the eye."
+ },
+ {
+  "deck": "D07",
+  "slide": 7,
+  "kind": "process",
+  "secondaryKinds": [],
+  "summary": "Bright blue slide with four large ring/arc segments interlocking along a zig-zag (1 above, 2 below...), thin dashed circles connecting them, last ring in solid white; labels above or below each.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": "saturated blue"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 16,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered badge (digit inside ring)"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "interlocking rings",
+   "notes": "4 open-arc rings alternating up/down with dashed circles"
+  },
+  "shapes": [
+   "arc strokes with round caps",
+   "dashed circles",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [
+   "transparency"
+  ],
+  "layout": {
+   "columns": 4,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "zig-zag positions"
+  },
+  "hardest": "Open arc rings (partial circles with round caps) interlocking and alternating up/down with dashed connecting circles.",
+  "designNotes": "Monochrome blue with translucent white tones; last step emphasized in solid white."
+ },
+ {
+  "deck": "D07",
+  "slide": 8,
+  "kind": "chart",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Bubble/scatter-style chart on faint grid with axis arrows and axis titles (rotated y title), four circles of different size/color with labels; right column of three numbered statements (01-03) with hairlines.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "warm off-white"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 30,
+   "blocks": 9,
+   "levels": 1,
+   "special": [
+    "rotated text",
+    "serif numerals 01 02 03",
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "scatter",
+    "features": [
+     "bubble sizes",
+     "axis titles",
+     "axis arrows",
+     "fine gridlines",
+     "labels on points"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles",
+   "axis arrows",
+   "grid lines",
+   "hairline dividers"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "60% chart / 30% list"
+  },
+  "hardest": "Bubble chart with labels inside/next to bubbles and arrowed axes with fine grid; custom positioning, no data scale.",
+  "designNotes": "Plenty of whitespace, bubble size encodes importance, clear right-hand takeaways."
+ },
+ {
+  "deck": "D07",
+  "slide": 9,
+  "kind": "team",
+  "secondaryKinds": [],
+  "summary": "Four equal square portraits with thin blue outline in a row, name and role beneath; white curved stripe ribbons decoratively cross behind bottom of slide on a light blue-gray background.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": "cool light gray with white ribbon stripes"
+  },
+  "text": {
+   "titleWords": 10,
+   "bodyWords": 12,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   },
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.17
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outlined photo frames",
+   "white curved stripes",
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 4,
+   "overlaps": true,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "Ribbon stripes behind and between photos (decorative freeform).",
+  "designNotes": "Equal-size grid, same crop for all portraits, centered captions."
+ },
+ {
+  "deck": "D07",
+  "slide": 10,
+  "kind": "chart",
+  "secondaryKinds": [],
+  "summary": "Dark navy waterfall chart with floating gray bars, in-bar and above-bar labels, gridlines, category labels, last total bar in blue; chart caption centered above.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 15,
+   "blocks": 3,
+   "levels": 1,
+   "special": []
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "waterfall",
+    "features": [
+     "data labels",
+     "one highlighted bar",
+     "gridlines",
+     "floating bars",
+     "no value axis labels"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin rule"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": ""
+  },
+  "hardest": "Waterfall with floating bars (stacked invisible base) and highlight on total.",
+  "designNotes": "Few elements, one accent, labels large enough to read."
+ },
+ {
+  "deck": "D07",
+  "slide": 11,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Light left column with title and three rows each with a round icon (first filled blue, others gray tints) plus heading and gray body; right ~45% a grayscale photo of silhouetted people, over which a striped ribbon sweeps in an S-curve and runs off the top edge.",
+  "background": {
+   "type": "split",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 36,
+   "blocks": 7,
+   "levels": 2,
+   "special": [
+    "serif/sans mix"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rect",
+    "overlay": "grayscale",
+    "bleedsOffEdge": true,
+    "areaShare": 0.45
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles",
+   "striped ribbon",
+   "thin rule"
+  ],
+  "icons": 3,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": true,
+   "notes": ""
+  },
+  "hardest": "S-shaped striped ribbon crossing the photo and edge of the slide (blue/white/navy/pale stripes with twist).",
+  "designNotes": "Ribbon gives movement; photo grayscale keeps palette controlled."
+ },
+ {
+  "deck": "D07",
+  "slide": 12,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Blue-to-navy diagonal gradient with a winding road-like thick translucent path with dashed center line running off both edges; four white map-pin markers with date headings and short descriptions placed alternately around the curves.",
+  "background": {
+   "type": "gradient",
+   "tone": "color",
+   "notes": "diagonal blue to navy"
+  },
+  "text": {
+   "titleWords": 6,
+   "bodyWords": 24,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "mixed weights"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "curved path stroke",
+   "dashed line",
+   "map pin icons",
+   "thin rule"
+  ],
+  "icons": 4,
+  "effects": [
+   "gradient fill",
+   "transparency"
+  ],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "labels follow S curve"
+  },
+  "hardest": "Curved road path (freeform stroke with dashed center) with labels placed by hand along the curve.",
+  "designNotes": "Gradient and path add a story feeling while text remains minimal."
+ }
+]

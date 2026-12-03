@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Capability probe",
+  "design": { "theme": "minimal", "variant": "light1" },
+  "slides": [
+    {
+      "id": "s1",
+      "tag": "Eyebrow label",
+      "title": "Overlay glow, bleed and free text",
+      "design": { "background": { "type": "gradient", "gradient": { "angle": 45, "stops": [ { "color": "#0B1E3F", "position": 0 }, { "color": "#3A1C71", "position": 1 } ] }, "appearance": "dark" } },
+      "blocks": [ { "id": "body", "text": "Body text on a gradient background." } ],
+      "shapes": [
+        { "shape": "ellipse", "layer": "back", "x": 0.7, "y": -0.3, "width": 0.6, "height": 1.0667, "fill": { "gradient": { "type": "radial", "stops": [ { "color": "#FF6AD5CC", "position": 0 }, { "color": "#FF6AD500", "position": 1 } ] } }, "stroke": "none", "decorative": true },
+        { "shape": "ellipse", "layer": "back", "x": -0.1, "y": 0.6, "width": 0.3, "height": 0.5333, "fill": "none", "stroke": { "color": "#FFFFFF66", "width": 1 }, "decorative": true },
+        { "shape": "rect", "x": 0.06, "y": 0.62, "width": 0.4, "height": 0.25, "fill": "none", "stroke": "none", "style": "none", "anchor": "top", "text": [ { "text": "87%", "fontSize": 72, "bold": true, "color": "#FFFFFF" } ] },
+        { "shape": "ellipse", "x": 0.55, "y": 0.55, "width": 0.05, "height": 0.0889, "fill": "accent2", "stroke": "none", "glow": { "color": "accent2", "opacity": 0.6, "radius": 12 } }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Masked photo with overlapping card",
+      "blocks": [
+        { "id": "pic", "image": { "src": "./photo.png", "alt": "Gradient test picture" }, "shape": "ellipse", "stroke": { "color": "accent1", "width": 6 }, "opacity": 0.9 },
+        { "id": "card", "shape": "roundRect", "fill": "light2", "text": "Card that should overlap the photo", "shadow": "soft" }
+      ],
+      "shapes": [
+        { "shape": "roundRect", "at": { "block": "pic", "edge": "end", "offset": -60, "width": 0.7, "height": 0.4 }, "fill": "#FFFFFF", "stroke": "none", "shadow": { "blur": 16, "distance": 4, "opacity": 0.25 }, "text": "Overlapping card via at" }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Doughnut with one highlighted slice",
+      "blocks": [
+        { "chart": { "type": "doughnut", "data": { "columns": ["Part", "Share"], "rows": [["Done", 72], ["Left", 28]] }, "highlight": { "categories": ["Done"] } } },
+        { "chart": { "type": "column", "data": { "columns": ["Year", "Revenue"], "rows": [["2022", 4], ["2023", 7], ["2024", 12]] }, "highlight": { "categories": ["2024"] }, "dataLabels": true } }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Image split background via placement",
+      "blocks": [
+        { "image": { "src": "./photo.png", "alt": "Gradient test picture" }, "placement": { "edge": "start", "size": 0.5 } },
+        { "metric": { "value": 42, "unit": "%", "label": "Growth", "gauge": { "min": 0, "max": 100 } } }
+      ]
+    }
+  ]
+}

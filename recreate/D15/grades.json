@@ -1,0 +1,256 @@
+[
+ {
+  "deck": "D15",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Title over orange-to-pink gradient, cut-out person on the right",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 21,
+  "differences": [
+   {
+    "what": "Display title draws at most about 75 px tall; the original is about 125 px. A run fontSize on the title is ignored by the heading fit",
+    "cause": "F",
+    "key": "title size (TextRun.fontSize on title, or a heading 'size'/'scale' key)",
+    "severity": "visible"
+   },
+   {
+    "what": "Placeholder silhouette (expected); a transparent cut-out bleeds fine",
+    "cause": "-",
+    "key": "-",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native picture with alpha, gradient background."
+  },
+  "wouldFix": "Title display size key (see D13 s01)."
+ },
+ {
+  "deck": "D15",
+  "slide": 2,
+  "kind": "metrics rings",
+  "whyChosen": "Three progress rings with the figure inside and a label below, each ring its own color",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 10,
+  "differences": [
+   {
+    "what": "metric.gauge draws a half arc with min/max ticks, not a full ring",
+    "cause": "F",
+    "key": "full-circle gauge (ring)",
+    "severity": "visible"
+   },
+   {
+    "what": "All gauges use the primary color; no per-metric color",
+    "cause": "F",
+    "key": "metric color",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Gauges written as native blockArc shapes."
+  },
+  "wouldFix": "metric.gauge: {max: 1, shape: ring, color: accent2}."
+ },
+ {
+  "deck": "D15",
+  "slide": 3,
+  "kind": "diagram with picture",
+  "whyChosen": "Three colored arrows with perspective ribbon tails from the left edge, photo right",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 17,
+  "differences": [
+   {
+    "what": "Only by drawing: no list arrangement of arrows; tails are custom paths",
+    "cause": "F",
+    "key": "arrangement 'arrows'",
+    "severity": "essential"
+   },
+   {
+    "what": "Shape text left alignment faked with right padding",
+    "cause": "F",
+    "key": "shape text align",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "rightArrow presets and custGeom tails native."
+  },
+  "wouldFix": "A list arrangement 'arrows' (growing right arrows, one per entry) on a region."
+ },
+ {
+  "deck": "D15",
+  "slide": 5,
+  "kind": "diagram",
+  "whyChosen": "Hub with six icon satellites, lines ending in dots, labels outside",
+  "grade": "close",
+  "authored": "drawn",
+  "opfLines": 31,
+  "differences": [
+   {
+    "what": "No radial arrangement; drawn with overlays, connectors with oval ends",
+    "cause": "F",
+    "key": "arrangement 'radial'",
+    "severity": "essential"
+   },
+   {
+    "what": "Overlay shapes take no icon; icons pasted in as Lucide path data with a 24-unit viewBox",
+    "cause": "F",
+    "key": "icon on overlay shapes",
+    "severity": "visible"
+   },
+   {
+    "what": "Two-line labels in overlay text draw smaller than one-line labels",
+    "cause": "R",
+    "key": "overlay text fit with line breaks",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "6 native connectors with oval tailEnd, icons as custGeom."
+  },
+  "wouldFix": "Radial arrangement with icons on items (see D13 s05)."
+ },
+ {
+  "deck": "D15",
+  "slide": 6,
+  "kind": "timeline",
+  "whyChosen": "Four periods alternating above and below a thin line with leader stems and three small lines each",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 11,
+  "differences": [
+   {
+    "what": "With descriptions the timeline draws all labels on one side at large size; no alternation, no stems, period part not two-colored",
+    "cause": "F",
+    "key": "timeline style (alternate, stems, compact)",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native shapes."
+  },
+  "wouldFix": "timeline: {style: stems, alternate: true}."
+ },
+ {
+  "deck": "D15",
+  "slide": 7,
+  "kind": "positioning map",
+  "whyChosen": "Gradient slide, gridded plot with axis arrows, four big labeled bubbles, one highlighted",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 31,
+  "differences": [
+   {
+    "what": "No bubble chart; bubbles are overlays anchored to scatter points",
+    "cause": "F",
+    "key": "chart type bubble",
+    "severity": "visible"
+   },
+   {
+    "what": "Axis arrows and hidden tick labels not settable; grid is coarser",
+    "cause": "F",
+    "key": "chart axis style (arrows, ticks off, grid spacing)",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native scatter chart plus native ellipses."
+  },
+  "wouldFix": "chart: {type: bubble, axes: {ticks: false, arrows: true}}."
+ },
+ {
+  "deck": "D15",
+  "slide": 9,
+  "kind": "chart with metric panel",
+  "whyChosen": "Smoothed line with markers and circled peak; yellow rounded panel of three figures with dividers",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 26,
+  "differences": [
+   {
+    "what": "No smoothed line",
+    "cause": "F",
+    "key": "chart line smooth",
+    "severity": "visible"
+   },
+   {
+    "what": "Value axis from 0, not 10k",
+    "cause": "F",
+    "key": "chart value axis min",
+    "severity": "minor"
+   },
+   {
+    "what": "Metric label under value (original: label above, short rule between figures)",
+    "cause": "F",
+    "key": "metric label position / divider",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native line chart; emphasis panel native roundRect."
+  },
+  "wouldFix": "chart: {type: line-with-markers, smooth: true, valueAxis: {min: 10}}."
+ },
+ {
+  "deck": "D15",
+  "slide": 10,
+  "kind": "cards with picture",
+  "whyChosen": "Two colored rounded cards (now, next) stacked beside a rounded photo, all inset on dark",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 21,
+  "differences": [
+   {
+    "what": "No per-block card fill; colored cards are back-layer overlays at fixed positions, so text has no inner padding",
+    "cause": "F",
+    "key": "block fill / card color per block",
+    "severity": "visible"
+   },
+   {
+    "what": "Contrast warnings because text is checked against the slide, not the overlay behind it",
+    "cause": "R",
+    "key": "text-contrast with back-layer shapes",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): Figtree, Red Hat Display named in the PPTX"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native roundRects, text and picture (rounded crop as prstGeom roundRect)."
+  },
+  "wouldFix": "Block key card: {fill: accent3, radius: 0.03} on a text block."
+ }
+]

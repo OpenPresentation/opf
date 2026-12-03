@@ -1,0 +1,320 @@
+[
+ {
+  "rec": "F1 surface on blocks, groups and regions",
+  "gaps": [
+   "G01",
+   "G02",
+   "G03",
+   "G04"
+  ],
+  "slides": 73,
+  "decks": 17,
+  "value": 49.8,
+  "slidesFullyCovered": 4
+ },
+ {
+  "rec": "F2 text alignment on blocks, shapes and overlays",
+  "gaps": [
+   "G10"
+  ],
+  "slides": 30,
+  "decks": 13,
+  "value": 24.8,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F3 display heading size",
+  "gaps": [
+   "G06"
+  ],
+  "slides": 25,
+  "decks": 17,
+  "value": 17.4,
+  "slidesFullyCovered": 3
+ },
+ {
+  "rec": "F4 marker and icon-chip style; icons on shapes",
+  "gaps": [
+   "G12",
+   "G13",
+   "G15"
+  ],
+  "slides": 49,
+  "decks": 15,
+  "value": 46.1,
+  "slidesFullyCovered": 10
+ },
+ {
+  "rec": "F5 typography keys (weight, tracking, caps, line spacing, tag style)",
+  "gaps": [
+   "G08"
+  ],
+  "slides": 22,
+  "decks": 11,
+  "value": 12.5,
+  "slidesFullyCovered": 2
+ },
+ {
+  "rec": "F6 rules under headings and between blocks",
+  "gaps": [
+   "G11"
+  ],
+  "slides": 25,
+  "decks": 11,
+  "value": 12.3,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F7 metric value color, label position; progress ring",
+  "gaps": [
+   "G05",
+   "G31"
+  ],
+  "slides": 27,
+  "decks": 15,
+  "value": 18.3,
+  "slidesFullyCovered": 2
+ },
+ {
+  "rec": "F8 chart color control (per point, highlight color, contrast opt-out)",
+  "gaps": [
+   "G23",
+   "G24"
+  ],
+  "slides": 20,
+  "decks": 12,
+  "value": 12.3,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F9 chart labels, title, axes and series options",
+  "gaps": [
+   "G26",
+   "G27",
+   "G28"
+  ],
+  "slides": 26,
+  "decks": 14,
+  "value": 18.9,
+  "slidesFullyCovered": 4
+ },
+ {
+  "rec": "F10 overlay pictures and per-side placement inset",
+  "gaps": [
+   "G17",
+   "G18"
+  ],
+  "slides": 27,
+  "decks": 13,
+  "value": 16.6,
+  "slidesFullyCovered": 1
+ },
+ {
+  "rec": "F11 composition: cross-axis align, spans, stagger, shape size",
+  "gaps": [
+   "G43",
+   "G44"
+  ],
+  "slides": 21,
+  "decks": 12,
+  "value": 9.4,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F12 bubble chart, scatter labels and reference lines",
+  "gaps": [
+   "G29",
+   "G30"
+  ],
+  "slides": 4,
+  "decks": 4,
+  "value": 2.3,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F13 table layout and table style",
+  "gaps": [
+   "G41"
+  ],
+  "slides": 8,
+  "decks": 7,
+  "value": 7.7,
+  "slidesFullyCovered": 2
+ },
+ {
+  "rec": "F14 corner anchors and padding for overlays",
+  "gaps": [
+   "G14"
+  ],
+  "slides": 13,
+  "decks": 8,
+  "value": 6.7,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F15 radial background gradient (one fill vocabulary)",
+  "gaps": [
+   "G22"
+  ],
+  "slides": 5,
+  "decks": 2,
+  "value": 3.2,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F16 quote frame and marks",
+  "gaps": [
+   "G51"
+  ],
+  "slides": 5,
+  "decks": 5,
+  "value": 5.0,
+  "slidesFullyCovered": 1
+ },
+ {
+  "rec": "F17 title-less slides",
+  "gaps": [
+   "G49"
+  ],
+  "slides": 4,
+  "decks": 4,
+  "value": 2.5,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "F18 pattern scale",
+  "gaps": [
+   "G52"
+  ],
+  "slides": 1,
+  "decks": 1,
+  "value": 1.5,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "L1 diagram arrangements: radial, linked rings, converging bands, hexagon cluster, stairs, path, gantt",
+  "gaps": [
+   "G32",
+   "G33",
+   "G34",
+   "G35",
+   "G36",
+   "G37",
+   "G38"
+  ],
+  "slides": 23,
+  "decks": 12,
+  "value": 29.6,
+  "slidesFullyCovered": 2
+ },
+ {
+  "rec": "L2 richer arrangements and timeline styles",
+  "gaps": [
+   "G39",
+   "G40"
+  ],
+  "slides": 14,
+  "decks": 8,
+  "value": 17.7,
+  "slidesFullyCovered": 5
+ },
+ {
+  "rec": "L3 heading placement and cover records",
+  "gaps": [
+   "G42",
+   "G50"
+  ],
+  "slides": 20,
+  "decks": 12,
+  "value": 10.6,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "E1 chart color policy and export color fix",
+  "gaps": [
+   "G24",
+   "G25"
+  ],
+  "slides": 15,
+  "decks": 8,
+  "value": 6.7,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "E2 big numerals grow to display size",
+  "gaps": [
+   "G07"
+  ],
+  "slides": 9,
+  "decks": 7,
+  "value": 3.8,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "E3 shape and overlay text sizing",
+  "gaps": [
+   "G45"
+  ],
+  "slides": 10,
+  "decks": 7,
+  "value": 8.6,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "E4 keep icons in icon cards",
+  "gaps": [
+   "G16"
+  ],
+  "slides": 3,
+  "decks": 3,
+  "value": 2.2,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "E5 picture, chart and option defects",
+  "gaps": [
+   "G46",
+   "G47",
+   "G48",
+   "G09"
+  ],
+  "slides": 26,
+  "decks": 15,
+  "value": 18.7,
+  "slidesFullyCovered": 3
+ },
+ {
+  "rec": "E6 contrast checks see author surfaces",
+  "gaps": [
+   "G04"
+  ],
+  "slides": 5,
+  "decks": 4,
+  "value": 2.3,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "X1 native numbering, chart-bound callouts, native body text",
+  "gaps": [
+   "G53",
+   "G54",
+   "G55"
+  ],
+  "slides": 10,
+  "decks": 8,
+  "value": 3.2,
+  "slidesFullyCovered": 0
+ },
+ {
+  "rec": "D excluded by decision: custom-path masks, picture effects, device frames",
+  "gaps": [
+   "G19",
+   "G20",
+   "G21"
+  ],
+  "slides": 16,
+  "decks": 11,
+  "value": 11.9,
+  "slidesFullyCovered": 1
+ }
+]

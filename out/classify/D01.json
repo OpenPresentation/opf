@@ -1,0 +1,577 @@
+[
+ {
+  "deck": "D01",
+  "slide": 1,
+  "kind": "title",
+  "secondaryKinds": [],
+  "summary": "Dark title slide: framed photo bleeding off left edge with orange outline, big white two-line title right, concentric thin orbit circles and orange glow bottom right.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": "near-black to orange radial glow in lower right; thin concentric ring lines with small dots"
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 3,
+   "blocks": 3,
+   "levels": 1,
+   "special": [
+    "logo lockup with star glyph",
+    "accent-colored date line",
+    "very large bold title"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "orange outline on picture",
+   "thin concentric circles",
+   "small dots"
+  ],
+  "icons": 0,
+  "effects": [
+   "gradient fill",
+   "outline only"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "picture left 37%, text right; picture clipped at left edge with rounded right corners"
+  },
+  "hardest": "Radial glow gradient background with orbit-line decoration; picture bleeding off one edge with outline on three sides only.",
+  "designNotes": "Strong contrast, one accent color, generous empty space around huge title."
+ },
+ {
+  "deck": "D01",
+  "slide": 2,
+  "kind": "metrics",
+  "secondaryKinds": [
+   "picture-text",
+   "cards"
+  ],
+  "summary": "Cream slide: left 2/3 holds two outlined stat cards over a solid orange card with title and text; right third is a full-height grayscale photo.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 14,
+   "blocks": 7,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "very large numeral"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "photo",
+    "shape": "full-bleed",
+    "overlay": "grayscale",
+    "bleedsOffEdge": true,
+    "areaShare": 0.34
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "outlined rounded cards",
+   "solid orange rounded card"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "2/3 content + 1/3 full-height picture bleeding top, right, bottom"
+  },
+  "hardest": "Mixed card styles (outline vs filled) in one grid with spanning card; grayscale-treated picture panel.",
+  "designNotes": "Huge orange numerals against cream; one filled card gives anchor; photo desaturated so accent color dominates."
+ },
+ {
+  "deck": "D01",
+  "slide": 3,
+  "kind": "cards",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Three stacked colored banners stepping right (orange, brown, light blue), bleeding off the right edge; left column has eyebrow, title, paragraph and faint orbit lines.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 5,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "staircase of full-bleed rectangles",
+   "thin concentric circles",
+   "dots"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "Banners offset 138 px each in x and touch edge to edge vertically; asymmetric 1/3 + 2/3"
+  },
+  "hardest": "Stair-stepped rectangles that are flush to the right slide edge and to each other with different x starts.",
+  "designNotes": "Bold flat color blocks with large headings; stagger creates rhythm without any decoration."
+ },
+ {
+  "deck": "D01",
+  "slide": 4,
+  "kind": "device-mockup",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Dark slide with laptop frame holding a dashboard screenshot at left and three stacked text items separated by thin rules at right.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": "dark with orange glow bottom right"
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 36,
+   "blocks": 6,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "screenshot",
+    "shape": "device frame",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.25
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "thin divider rules"
+  ],
+  "icons": 0,
+  "effects": [
+   "gradient fill",
+   "shadow"
+  ],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "laptop 50% left, text list 1/3 right, vertically centered"
+  },
+  "hardest": "Laptop device frame with screen picture and reflection shadow.",
+  "designNotes": "Device mockup gives credibility; headings plus short lines with hairline rules stay airy."
+ },
+ {
+  "deck": "D01",
+  "slide": 5,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Four interlocking open rings (orange, pale blue, pale green, yellow) in a zigzag chain with labels above or below and tiny icons inside, dashed arcs completing the loops.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 4,
+   "bodyWords": 22,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "labels alternate above/below"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "interlocking rings",
+   "notes": "4 partial donut arcs with gaps, joined by dashed circle outlines; rounded arc caps; white ring edges where they cross"
+  },
+  "shapes": [
+   "thick arcs (block arc)",
+   "dashed circles"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chain centered, alternating up/down offset"
+  },
+  "hardest": "Interlocking ring chain made of partial thick arcs with dashed completion arcs.",
+  "designNotes": "Playful pastel palette on cream; alternating labels give movement."
+ },
+ {
+  "deck": "D01",
+  "slide": 6,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Full orange slide with a four-tier pyramid in descending tints of white, big dark numerals in tiers, text rows to the right aligned to each tier edge with hairline dividers.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 9,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "pyramid",
+   "notes": "4 stacked trapezoids with gaps, tints getting lighter downward; text staggered to follow slope"
+  },
+  "shapes": [
+   "trapezoids",
+   "thin rules"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "pyramid left 60%, text lines indented progressively to follow the slope"
+  },
+  "hardest": "Pyramid with text rows whose left indent follows each tier's edge.",
+  "designNotes": "Monochrome tints on saturated orange; dark numerals give clear hierarchy."
+ },
+ {
+  "deck": "D01",
+  "slide": 7,
+  "kind": "diagram",
+  "secondaryKinds": [
+   "cards",
+   "list"
+  ],
+  "summary": "Dark slide with a 2x2 SWOT grid of off-white rounded cards, S/W/O/T letter tiles overlapping at the grid center, faint orbit lines and glow behind.",
+  "background": {
+   "type": "gradient",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 32,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "light-weight large letters in tiles"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": {
+   "type": "swot",
+   "notes": "letter tiles sit at the cross of the grid overlapping all four cards"
+  },
+  "shapes": [
+   "rounded cards",
+   "rounded square tiles",
+   "thin circles",
+   "dot"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": true,
+   "bleed": false,
+   "notes": "2x2 grid with tight gutters; center tiles overlap card corners"
+  },
+  "hardest": "Letter tiles overlapping the grid intersection; subtle orbit line behind cards.",
+  "designNotes": "Light cards on dark give strong contrast; center letters create a clever focal point."
+ },
+ {
+  "deck": "D01",
+  "slide": 8,
+  "kind": "pricing",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Light-blue slide with three off-white price cards of increasing height (center and right taller), large price numerals, and title plus checklist at right.",
+  "background": {
+   "type": "solid",
+   "tone": "color",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 40,
+   "blocks": 12,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "very large numeral",
+    "check-mark bullets"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "white cards of staggered heights",
+   "thin rule"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "cards left 2/3, title + checklist right 1/3; card heights stair-step"
+  },
+  "hardest": "Cards of increasing height with centered stacked content; check-mark bullet glyphs.",
+  "designNotes": "Single flat color field with white cards; staggered heights hint at tier progression."
+ },
+ {
+  "deck": "D01",
+  "slide": 9,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "process"
+  ],
+  "summary": "Cream slide with a horizontal black line across the full width, four nodes with colored dots, vertical stems and labels alternating above and below, faint ellipses at top right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 30,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "alternating above/below labels"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "full-width line",
+   "stems",
+   "hollow and filled dots",
+   "thin ellipses"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": true,
+   "notes": "line bleeds off both edges; 4 evenly spaced stops"
+  },
+  "hardest": "Alternating up/down labels on a timeline with connector stems and colored dots.",
+  "designNotes": "Minimal line-and-dot timeline with color-coded nodes; lots of white space."
+ },
+ {
+  "deck": "D01",
+  "slide": 10,
+  "kind": "picture-text",
+  "secondaryKinds": [
+   "list"
+  ],
+  "summary": "Cream slide with a rounded dark UI illustration at left and four icon-in-circle items stacked at right.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 24,
+   "blocks": 8,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color"
+   ]
+  },
+  "pictures": [
+   {
+    "role": "screenshot",
+    "shape": "rounded",
+    "overlay": "none",
+    "bleedsOffEdge": false,
+    "areaShare": 0.3
+   }
+  ],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "circles",
+   "orbit lines faint"
+  ],
+  "icons": 4,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "picture 55% left, 4-row icon list right"
+  },
+  "hardest": "Rounded-corner picture with decorative orbit lines passing behind and over it.",
+  "designNotes": "Orange icon discs repeat the accent; dark picture adds depth on cream."
+ },
+ {
+  "deck": "D01",
+  "slide": 11,
+  "kind": "chart",
+  "secondaryKinds": [
+   "metrics"
+  ],
+  "summary": "Dark slide: clustered column chart (two series orange and pale blue) with legend at left, four metric tiles in 2x2 right including a donut gauge and one filled orange tile, caption below chart.",
+  "background": {
+   "type": "solid",
+   "tone": "dark",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 2,
+   "bodyWords": 36,
+   "blocks": 11,
+   "levels": 2,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "very large numeral"
+   ]
+  },
+  "pictures": [],
+  "charts": [
+   {
+    "type": "column",
+    "features": [
+     "legend",
+     "gridlines",
+     "no value axis labels",
+     "two series",
+     "category labels"
+    ]
+   },
+   {
+    "type": "radial progress",
+    "features": [
+     "center label",
+     "thick ring"
+    ]
+   }
+  ],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "rounded cream cards",
+   "orange card"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 2,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "chart left 55%, 2x2 tiles right 45%"
+  },
+  "hardest": "Chart with no axis numbers and gridlines on dark; donut gauge with center text inside a tile.",
+  "designNotes": "Dark field makes cream tiles pop; consistent two-color series matching accent."
+ },
+ {
+  "deck": "D01",
+  "slide": 12,
+  "kind": "timeline",
+  "secondaryKinds": [
+   "chart",
+   "process"
+  ],
+  "summary": "Cream slide with a Gantt-style roadmap: four dark-to-light gray bars stepping down and right across quarter gridlines, each with label and day count separated by a thin rule.",
+  "background": {
+   "type": "solid",
+   "tone": "light",
+   "notes": ""
+  },
+  "text": {
+   "titleWords": 3,
+   "bodyWords": 14,
+   "blocks": 8,
+   "levels": 1,
+   "special": [
+    "numbered section eyebrow (01..11) in accent color",
+    "bar gradient from dark to light gray"
+   ]
+  },
+  "pictures": [],
+  "charts": [],
+  "tables": [],
+  "diagram": null,
+  "shapes": [
+   "vertical gridlines",
+   "rounded bars",
+   "orbit lines faint"
+  ],
+  "icons": 0,
+  "effects": [],
+  "layout": {
+   "columns": 1,
+   "overlaps": false,
+   "bleed": false,
+   "notes": "bars positioned by date over 5 quarter gridlines"
+  },
+  "hardest": "Gantt bars positioned by actual dates with inline label and duration columns.",
+  "designNotes": "Gray scale sequence communicates time; gridlines subtle."
+ }
+]

@@ -1,0 +1,289 @@
+[
+ {
+  "deck": "D08",
+  "slide": 1,
+  "kind": "cover",
+  "whyChosen": "Title slide: full-slide illustration picture, three-line white title at left, presenter name at bottom",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 11,
+  "differences": [
+   {
+    "what": "Cover layout draws an automatic dark scrim over the picture unless an overlay is given; needed overlay opacity 0 to turn it off",
+    "cause": "R",
+    "key": "ImageBackground.overlay (auto scrim)",
+    "severity": "visible"
+   },
+   {
+    "what": "Title drawn smaller and lower, with an accent rule above it; original title larger, vertically centered, no rule",
+    "cause": "F",
+    "key": "cover title size / rule off",
+    "severity": "visible"
+   },
+   {
+    "what": "Footer 'speaker name' drawn faint (muted color, 1.9:1 per validator); footer text color cannot be set (footer text is a string)",
+    "cause": "F",
+    "key": "HeaderFooterItem.text runs / color",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background picture as native slide background."
+  },
+  "wouldFix": "design: {footer: {start: {text: [{text: 'Speaker name', color: light1}]}}}"
+ },
+ {
+  "deck": "D08",
+  "slide": 2,
+  "kind": "agenda beside picture",
+  "whyChosen": "Agenda kind: illustration left, title with a rule under it, six numbered entries with filled badges",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 13,
+  "differences": [
+   {
+    "what": "Badges are filled circles; original uses small rounded squares",
+    "cause": "F",
+    "key": "numbered arrangement badge shape",
+    "severity": "minor"
+   },
+   {
+    "what": "Thin rule under the heading drawn as an overlay line",
+    "cause": "F",
+    "key": "HeadingRegion.rule below title",
+    "severity": "minor"
+   },
+   {
+    "what": "Title and list larger than the original's small title",
+    "cause": "R",
+    "key": "",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native shapes and picture; numbers as text, not buAutoNum."
+  },
+  "wouldFix": "layout title region: {rule: below, ruleWidth: full}\narrangement: numbered, badge: roundedSquare"
+ },
+ {
+  "deck": "D08",
+  "slide": 4,
+  "kind": "picture + three cards",
+  "whyChosen": "Picture bleed at the start, three orange cards each with a number circle straddling the left edge",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 16,
+  "differences": [
+   {
+    "what": "Card text centered; original left aligned. Shape text has no paragraph alignment",
+    "cause": "F",
+    "key": "ShapeBlock.align (a:pPr algn)",
+    "severity": "visible"
+   },
+   {
+    "what": "Number circles anchored with 'at' straddle the edge correctly, but the digit draws low and the finding text-overflow fires for one digit in a 40 px circle",
+    "cause": "R",
+    "key": "OverlayShape.text in a small ellipse",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)",
+    "pptx/text-overflow x3 (badge digits)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Picture native p:pic; cards roundRect."
+  },
+  "wouldFix": "{shape: roundRect, align: start, text: [...]}"
+ },
+ {
+  "deck": "D08",
+  "slide": 5,
+  "kind": "metric tiles",
+  "whyChosen": "Metrics kind: 2x2 tiles on yellow, one dark tile, eyebrow above centered title, illustration overlapping a tile",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 16,
+  "differences": [
+   {
+    "what": "Metric values drawn in primary blue; original near-black",
+    "cause": "F",
+    "key": "metric value color role",
+    "severity": "visible"
+   },
+   {
+    "what": "White tiles needed a whole slide-level color scheme copy with surface #FFFFFF; a per-slide surface override alone is not possible without restating the scheme",
+    "cause": "F",
+    "key": "design.surface override",
+    "severity": "minor"
+   },
+   {
+    "what": "Illustration overlapping the corner of a tile cannot be placed: an image cannot be an overlay or be placed freely",
+    "cause": "F",
+    "key": "OverlayShape image fill / free picture placement",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native shapes."
+  },
+  "wouldFix": "shapes: [{image: './face.png', x: 0.8, y: 0.74, width: 0.14, height: 0.2}]"
+ },
+ {
+  "deck": "D08",
+  "slide": 7,
+  "kind": "pie chart beside statement",
+  "whyChosen": "Chart kind: statement title at left, large pie with in-slice category and percent labels",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 15,
+  "differences": [
+   {
+    "what": "Pie colors (yellow, orange) are darkened automatically for 3:1 contrast against the cream background; the chart looks olive and rust instead of the bright palette (opf/chart-colors-adjusted). Author cannot opt out",
+    "cause": "R",
+    "key": "chart.colors (forced contrast adjustment)",
+    "severity": "essential"
+   },
+   {
+    "what": "Labels small, one line 'category, percent'; original two lines with a large percent",
+    "cause": "F",
+    "key": "dataLabels per-part size / line break separator",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:chart pie."
+  },
+  "wouldFix": "chart: {colors: [accent3, accent2, accent1], colorContrast: keep, dataLabels: {content: [category, percent], separator: '\\n', emphasize: percent}}"
+ },
+ {
+  "deck": "D08",
+  "slide": 8,
+  "kind": "calendar (table)",
+  "whyChosen": "Hardest: a month calendar as a 5x5 grid, day number at top right and event label centered in colored cells",
+  "grade": "close",
+  "authored": "intended",
+  "opfLines": 42,
+  "differences": [
+   {
+    "what": "A cell has one alignment: the day number and the event label cannot be aligned differently (top-right number, centered label)",
+    "cause": "F",
+    "key": "per-paragraph alignment in table cells",
+    "severity": "visible"
+   },
+   {
+    "what": "Rows drawn shorter than in the original; table row height cannot be set",
+    "cause": "F",
+    "key": "Table row height",
+    "severity": "visible"
+   },
+   {
+    "what": "Day numbers at 8 pt trip opf/min-font-size (11 pt floor) 25 times; table overflow warning",
+    "cause": "R",
+    "key": "composition.minFontSizePx vs explicit run sizes",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)",
+    "pptx/text-overflow /slides/5/table"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native a:tbl with cell fills."
+  },
+  "wouldFix": "table: {rowHeight: 0.12, rows: [[{value: [{text: '1', align: end}, {text: 'Kickoff', align: center}]}]]}"
+ },
+ {
+  "deck": "D08",
+  "slide": 9,
+  "kind": "quotes in speech bubbles",
+  "whyChosen": "Quote kind drawn as two colored speech-bubble callouts with large bold quote text and attribution inside",
+  "grade": "close",
+  "authored": "mixed",
+  "opfLines": 13,
+  "differences": [
+   {
+    "what": "Quote text centered and fitted smaller; original left aligned and larger",
+    "cause": "F",
+    "key": "ShapeBlock text alignment",
+    "severity": "visible"
+   },
+   {
+    "what": "Attribution placed by overlay inside the bubble; quote payload has no bubble frame, so the quote is a shape with runs, not a quote",
+    "cause": "F",
+    "key": "quote.frame: wedgeRectCallout",
+    "severity": "visible"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)",
+    "pptx/text-overflow x2 (attribution boxes)"
+   ],
+   "nativeObjects": "all",
+   "notes": "wedgeRectCallout native shapes."
+  },
+  "wouldFix": "quote: {text: '...', attribution: Nora, role: Studio Lead, frame: {shape: wedgeRectCallout, fill: '#56C6F2'}}"
+ },
+ {
+  "deck": "D08",
+  "slide": 10,
+  "kind": "link cards with icons",
+  "whyChosen": "Card grid: three cream cards on purple, each an icon chip in its own color, small label, heading, detail, divider and link",
+  "grade": "not possible",
+  "authored": "intended",
+  "opfLines": 22,
+  "differences": [
+   {
+    "what": "contentBox on a colored slide draws each leaf block as its own translucent box, not one card per group; cards do not fill the height",
+    "cause": "F",
+    "key": "group card (Group.card / per-group surface)",
+    "severity": "essential"
+   },
+   {
+    "what": "Icon chips sit outside the cards and all take the primary color; original chips are blue, green and orange inside the cards",
+    "cause": "F",
+    "key": "icon chip color per group",
+    "severity": "visible"
+   },
+   {
+    "what": "Small label above the heading had to be dropped to keep the icons from being dropped (opf/icon-dropped)",
+    "cause": "R",
+    "key": "icon-dropped",
+    "severity": "visible"
+   },
+   {
+    "what": "Link drawn underlined in hyperlink color; the decorative yellow face peeking behind the first card cannot be placed",
+    "cause": "F",
+    "key": "OverlayShape image",
+    "severity": "minor"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info, deck-wide)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Icons exported as custGeom vector shapes; links as hlinkClick."
+  },
+  "wouldFix": "blocks: [{card: {fill: light1, radius: 12}, icon: {name: 'lucide:play', chip: accent1}, blocks: [...]}]"
+ }
+]
