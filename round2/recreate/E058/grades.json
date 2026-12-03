@@ -1,0 +1,110 @@
+[
+ {
+  "deck": "E058",
+  "slide": 5,
+  "kind": "chart",
+  "whyChosen": "Assigned in the stratified sample; two charts side by side, each under its own centered heading: a three-series stacked column chart and a doughnut with outside two-level labels.",
+  "authored": "mixed",
+  "opfLines": 281,
+  "differences": [
+   {
+    "what": "Doughnut labels outside the ring as a small name over a large value: doughnut labels sit inside; content category+value is reduced to value and a line-break separator is replaced by a space (chart-option-adapted). Drawn as six overlay text boxes at positions measured on the render; they do not follow a chart edit.",
+    "cause": "F",
+    "key": "ChartDataLabels position outside / two-level label on doughnut",
+    "severity": "visible",
+    "gap": "G26"
+   },
+   {
+    "what": "Author series colors changed: #32269D drawn #A182FF in the stacked column and #614AC7 in the doughnut, #003CFF drawn #0C45FF, #77043C drawn #A53A62 (preview and chart XML agree). The same author color gets two different replacements in two sibling charts.",
+    "cause": "R",
+    "key": "Chart.colors (contrast adjustment, no opt-out)",
+    "severity": "visible",
+    "gap": "G24"
+   },
+   {
+    "what": "Doughnut is much larger (outer radius 191 px against 117 px) and the hole ratio is fixed; a chart takes the whole height of its region.",
+    "cause": "F",
+    "key": "chart size in a region; doughnut hole size",
+    "severity": "visible",
+    "gap": "G31"
+   },
+   {
+    "what": "Axis tick labels drawn at 19 px against 12 px; legend markers square, not round; legend order follows the series order (the design lists the top series first).",
+    "cause": "F",
+    "key": "axis label size, legend marker and order",
+    "severity": "minor",
+    "gap": "G28"
+   },
+   {
+    "what": "Chart headings and the doughnut grow to fill their regions: headings about 1.3 times the design size and the ring reaches the slide foot, so the lower outside label sits on the bottom edge.",
+    "cause": "F",
+    "key": "chart size / block max size in a region",
+    "severity": "visible",
+    "gap": "G44"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Carlito, Roboto Mono, not on every Windows and macOS machine",
+    "pptx/text-overflow (warning) x4 on the 9.8 pt \"Data\" overlays and the rotated axis title, drawn at size anyway"
+   ],
+   "nativeObjects": "all",
+   "notes": "Two native c:chart parts (stacked column, doughnut holeSize 50); chart XML colors 0C45FF, A182FF, ED0978 and 614AC7, A53A62, ED0978. The outside labels are free text boxes over the chart."
+  },
+  "wouldFix": "Outside two-level labels on a doughnut and an opt-out of the color adjustment: \"chart\":{\"type\":\"doughnut\",\"colors\":[\"#ED0978\",\"#32269D\",\"#77043C\"],\"keepColors\":true, \"dataLabels\":{\"content\":[\"category\",\"value\"],\"position\":\"outside-end\",\"layout\":\"stacked\"}}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). Missing from the list: the doughnut region pushes the chart to the slide foot so the lower outside label touches the bottom edge, chart headings are drawn about 1.3 times larger, and the legend shows three entries with square markers. The lightened indigo (G24) is the loss a viewer sees first."
+ },
+ {
+  "deck": "E058",
+  "slide": 6,
+  "kind": "chart",
+  "whyChosen": "Assigned in the stratified sample; bubble chart: four filled circles of different sizes with names inside on two arrowed axes without ticks.",
+  "authored": "drawn",
+  "opfLines": 191,
+  "differences": [
+   {
+    "what": "No bubble chart: bubble sizes cannot be data; drawn as four ellipse overlays with their labels (centered text suits the design). A chart drawn as shapes is not a chart.",
+    "cause": "F",
+    "key": "Chart.type bubble",
+    "severity": "essential",
+    "gap": "G29"
+   },
+   {
+    "what": "Arrowed axes with no ticks or gridlines, axis titles at the far end: drawn as two open path overlays with large triangle arrowheads and a vertical270 text box.",
+    "cause": "F",
+    "key": "axis arrows, hidden ticks",
+    "severity": "minor",
+    "gap": "G28"
+   },
+   {
+    "what": "Two-line bubble labels have looser line spacing than the design.",
+    "cause": "F",
+    "key": "line spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "12 pt rotated axis title in a 28 px wide box is reported as text-overflow but drawn at size.",
+    "cause": "R",
+    "key": "OverlayShape text fit (rotated)",
+    "severity": "minor",
+    "gap": "G45"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Carlito, Roboto Mono, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "4 ellipses with their text, 2 custGeom axes with arrowheads, title placeholder; no chart object."
+  },
+  "wouldFix": "A bubble chart type with a size column: \"chart\":{\"type\":\"bubble\",\"data\":{\"columns\":[\"Name\",\"Reach\",\"Ease\",\"Size\"],\"rows\":[[\"Target\",8,8,3]]}, \"dataLabels\":{\"content\":[\"category\"],\"position\":\"center\"},\"axes\":{\"ticks\":false,\"arrows\":true}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). As a picture it is close-minor (positions and sizes within a few pixels; only label leading and axis title position differ); the grade is drawn because no chart object exists."
+ }
+]

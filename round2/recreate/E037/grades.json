@@ -1,0 +1,66 @@
+[
+  {
+    "deck": "E037",
+    "slide": 11,
+    "kind": "metrics",
+    "whyChosen": "Assigned. Tests a thin full-circle progress ring with a center value beside a dark side panel.",
+    "authored": "mixed",
+    "opfLines": 212,
+    "differences": [
+      {
+        "what": "The thin progress ring (pale track, darker 22% arc from 12 o'clock, value inside, label under the ring) has no key; drawn as an overlay ellipse plus an overlay 'arc' preset (adj1 270, adj2 349.2) and an overlay text box. A doughnut chart has a fixed thick hole and the gauge is a half arc.",
+        "cause": "F",
+        "key": "metric.ring / chart doughnut holeSize",
+        "severity": "essential",
+        "gap": "G31"
+      },
+      {
+        "what": "The navy end panel is a back-layer overlay rect at hand-set fractions; the panel column is a custom layout with a spacer region tuned by trial (three renders) so the text lands inside the panel.",
+        "cause": "F",
+        "key": "Region.fill / surface",
+        "severity": "visible",
+        "gap": "G02"
+      },
+      {
+        "what": "Panel text must be colored white run by run; validate reports 2 false text-contrast warnings (white on the slide background, although it sits on the navy overlay).",
+        "cause": "F",
+        "key": "group surface / variant",
+        "severity": "minor",
+        "gap": "G03"
+      },
+      {
+        "what": "The solid medium-blue icon chip with a white glyph is an overlay ellipse plus an overlay path (Lucide chess-bishop path data) anchored at the text block's top edge; an icon chip would be a pale tint of the primary.",
+        "cause": "F",
+        "key": "icon chip fill/size",
+        "severity": "visible",
+        "gap": "G13"
+      },
+      {
+        "what": "The chip is not part of the panel group, so the panel's text, not chip plus text, is centered vertically: the group sits about 25 px higher than the original.",
+        "cause": "F",
+        "key": "overlay inside a group's composition",
+        "severity": "minor",
+        "gap": "G14"
+      },
+      {
+        "what": "No gap between the two panel paragraphs, and the heading sits about 25 px lower than the original (the heading's top inset is fixed).",
+        "cause": "F",
+        "key": "paragraph spacing; heading inset",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "One slide: 13 p:sp, the ring as native prstGeom ellipse + prstGeom arc with a:ln, the glyph as a:custGeom, the panel a native rect. No pictures."
+    },
+    "wouldFix": "A ring on metric, like gauge: { \"metric\": { \"value\": \"22%\", \"label\": \"Projected growth headroom\", \"ring\": { \"value\": 0.22, \"thickness\": 6, \"track\": \"#ACC8E0\" } } }",
+    "grade": "close-drawn",
+    "authorGrade": "close-drawn",
+    "reviewNote": "Agree. The picture is close-minor to the eye (panel text sits about 40 px higher), but ring, panel and chip are all overlays at hand-set positions.",
+    "judgment": "seen"
+  }
+]

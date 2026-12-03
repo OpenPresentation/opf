@@ -1,0 +1,225 @@
+{
+ "$schema": "https://openpresentation.org/schema/opf/v1",
+ "id": "5c1e9a3b-7d42-4b0e-9f61-2a8c4d7e1b01",
+ "name": "Tessel Cove 2026 (OPF 0.37.1 defaults)",
+ "language": "en-US",
+ "slides": [
+  {
+   "id": "cover",
+   "layout": "cover",
+   "title": "Farming cold water",
+   "subtitle": "Tessel Cove Kelp Commons · 2026 harvest review",
+   "image": {
+    "src": "assets/plain/cover.jpg",
+    "alt": "Abstract artwork: kelp strands hanging from a line under a bright water surface"
+   }
+  },
+  {
+   "id": "agenda",
+   "layout": "agenda",
+   "title": "What this review covers",
+   "blocks": [
+    {
+     "items": [
+      {
+       "text": "The harvest"
+      },
+      {
+       "text": "Water in the cove"
+      },
+      {
+       "text": "Our members"
+      },
+      {
+       "text": "Next season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "section",
+   "layout": "section",
+   "title": "The harvest",
+   "subtitle": "Six kilometers of line, one winter of growth"
+  },
+  {
+   "id": "statement",
+   "layout": "statement",
+   "title": "Every line we hang filters the water it grows in."
+  },
+  {
+   "id": "rows",
+   "layout": "list",
+   "title": "Three changes made the season work",
+   "blocks": [
+    {
+     "items": [
+      {
+       "text": "Seeded lines in November",
+       "description": "Two weeks earlier, ahead of the first cold snap."
+      },
+      {
+       "text": "Deeper droppers",
+       "description": "Blades hang at four meters, below the summer warmth."
+      },
+      {
+       "text": "Shared boat rota",
+       "description": "Three boats now cover every line twice a week."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "layout": "pillars",
+   "title": "Three products leave the cove",
+   "blocks": [
+    {
+     "icon": "lucide:leaf",
+     "blocks": [
+      {
+       "text": "Fresh blades\nSold to four kitchens on the coast road."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:sprout",
+     "blocks": [
+      {
+       "text": "Soil feed\nDried, milled and bagged for local growers."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:droplets",
+     "blocks": [
+      {
+       "text": "Seed stock\nSpores raised for two new farms up the coast."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chart",
+   "layout": "chart-beside",
+   "title": "The harvest reached 41 tonnes",
+   "blocks": [
+    {
+     "id": "harvest",
+     "chart": {
+      "type": "column",
+      "data": {
+       "columns": [
+        "Year",
+        "Tonnes"
+       ],
+       "rows": [
+        [
+         "2019",
+         12
+        ],
+        [
+         "2020",
+         15
+        ],
+        [
+         "2021",
+         19
+        ],
+        [
+         "2022",
+         22
+        ],
+        [
+         "2023",
+         27
+        ],
+        [
+         "2024",
+         30
+        ],
+        [
+         "2025",
+         33.5
+        ],
+        [
+         "2026",
+         41
+        ]
+       ]
+      },
+      "legend": "none",
+      "dataLabels": true,
+      "alt": "Harvest in tonnes per year rose from 12 in 2019 to 41 in 2026; 2026 is highlighted.",
+      "highlight": {
+       "categories": [
+        "2026"
+       ]
+      }
+     }
+    },
+    {
+     "id": "delta",
+     "metric": {
+      "value": 0.22,
+      "format": "+0%",
+      "label": "more than in 2025",
+      "description": "Earlier seeding gave the blades a longer cold season."
+     }
+    }
+   ]
+  },
+  {
+   "id": "metrics",
+   "layout": "metrics",
+   "title": "A season in three numbers",
+   "blocks": [
+    {
+     "metric": {
+      "value": 41,
+      "label": "wet weight landed",
+      "unit": "tonnes"
+     }
+    },
+    {
+     "metric": {
+      "value": 118,
+      "label": "member households"
+     }
+    },
+    {
+     "metric": {
+      "value": 6.2,
+      "label": "of seeded line",
+      "unit": "km"
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture",
+   "layout": "hero",
+   "title": "Winter starts in the hatchery",
+   "blocks": [
+    {
+     "text": "Spores settle on twine in cold tanks for six weeks before the lines go out. This year the hatchery ran on the cooperative's own solar roof."
+    },
+    {
+     "image": {
+      "src": "assets/plain/picture.jpg",
+      "alt": "Abstract artwork: a few long kelp blades in deep water"
+     }
+    }
+   ]
+  },
+  {
+   "id": "closing",
+   "layout": "closing",
+   "title": "Come out on a harvest morning",
+   "text": "Open boats every Saturday in April\ntesselcove.example/visit"
+  }
+ ]
+}

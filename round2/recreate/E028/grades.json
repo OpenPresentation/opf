@@ -1,0 +1,67 @@
+[
+ {
+  "deck": "E028",
+  "slide": 10,
+  "kind": "metrics",
+  "whyChosen": "Sampled slide: three progress rings with centered percentages beside a tinted takeaway card with an icon chip.",
+  "authored": "mixed",
+  "opfLines": 303,
+  "differences": [
+   {
+    "what": "Progress rings (track + arc, value centered, label under) have no key; drawn as an ellipse outline plus an 'arc' preset per ring and overlay text",
+    "cause": "F",
+    "key": "metric.gauge (half arc only)",
+    "severity": "essential",
+    "gap": "G31"
+   },
+   {
+    "what": "Eyebrow drawn bold, tracked, in capitals; the design has a mixed-case semibold navy kicker",
+    "cause": "F",
+    "key": "slides[].tag style",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Takeaway card fill, icon chip color and size need back-layer overlays; the glyph is pasted path data",
+    "cause": "F",
+    "key": "card surface / icon chip",
+    "severity": "visible",
+    "gap": "G01"
+   },
+   {
+    "what": "Icon chip: a 100 px teal chip is not the engine's small primary-tinted chip; drawn as an overlay ellipse plus an icon path",
+    "cause": "F",
+    "key": "icon chip size/color",
+    "severity": "minor",
+    "gap": "G13"
+   },
+   {
+    "what": "Raleway SemiBold has no bundled face; titles draw Raleway Bold",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Rings export as native ellipse + 'arc' presets with a:ln; the icon as a:custGeom; all text in native shapes."
+  },
+  "wouldFix": "A ring form for metric (full circle, track color, thickness): {\"metric\": {\"value\": 0.45, \"format\": \"0%\", \"label\": \"Purchases\",\n  \"gauge\": {\"max\": 1, \"shape\": \"ring\", \"thickness\": 8}}}",
+  "selfGrade": "close-drawn",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. The rings are near exact as a picture; the visible leftovers are the capitalized tracked eyebrow and the heading about 15 px low."
+ }
+]

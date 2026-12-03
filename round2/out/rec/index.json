@@ -1,0 +1,2108 @@
+[
+ {
+  "id": "F1",
+  "kind": "format",
+  "title": "A surface on any block, group or layout region (fill, stroke, radius, padding, variant, picture)",
+  "owner": "FR",
+  "programs": "FR + FA",
+  "phase": 1,
+  "reachSlides": 616,
+  "reachDecks": 174,
+  "rank": 3,
+  "recreated": 67,
+  "single": 8,
+  "breaking": "yes: emphasis: true -> surface: emphasis; design.contentBox -> design.surface",
+  "existing": [
+   "LH-131 (done, automatic featured card)",
+   "LH-22, LH-24 (done, card fill and inset)",
+   "opf#1281 (parked)"
+  ],
+  "closes": [
+   "G01",
+   "G02",
+   "G03",
+   "N03"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F2",
+  "kind": "format",
+  "title": "Horizontal text alignment on blocks, shape blocks and overlays",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 1,
+  "reachSlides": 252,
+  "reachDecks": 141,
+  "rank": 7,
+  "recreated": 40,
+  "single": 2,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "G10"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F3",
+  "kind": "format",
+  "title": "Display titles keep their asked size (heading box grows)",
+  "owner": "DD",
+  "programs": "DD + FR",
+  "phase": 1,
+  "reachSlides": 140,
+  "reachDecks": 101,
+  "rank": 13,
+  "recreated": 36,
+  "single": 7,
+  "breaking": "behavior change of Slide.title fitting (no rename)",
+  "existing": [
+   "LH-188, LH-189 (in progress)",
+   "opf#1301",
+   "opf#1422"
+  ],
+  "closes": [
+   "G06"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F4",
+  "kind": "format",
+  "title": "Markers and icon chips: chip shape, size, color, none; marker color and badge; icons on shapes; numbering per level",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 1,
+  "reachSlides": 775,
+  "reachDecks": 191,
+  "rank": 1,
+  "recreated": 48,
+  "single": 11,
+  "breaking": "no",
+  "existing": [
+   "opf#1307",
+   "LH-14 (icons)"
+  ],
+  "closes": [
+   "G12",
+   "G13",
+   "G15",
+   "N31",
+   "N34"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F5",
+  "kind": "format",
+  "title": "Typography keys: weight, tracking, caps, line spacing; eyebrow style",
+  "owner": "FR",
+  "programs": "FR + DD",
+  "phase": 1,
+  "reachSlides": 369,
+  "reachDecks": 125,
+  "rank": 2,
+  "recreated": 73,
+  "single": 4,
+  "breaking": "no",
+  "existing": [
+   "LH-189 (in progress)",
+   "opf#1422",
+   "opf#1283"
+  ],
+  "closes": [
+   "G08",
+   "N30"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F6",
+  "kind": "format",
+  "title": "Rules under the heading and between blocks",
+  "owner": "FR",
+  "programs": "FR + LH",
+  "phase": 1,
+  "reachSlides": 355,
+  "reachDecks": 117,
+  "rank": 9,
+  "recreated": 35,
+  "single": 1,
+  "breaking": "yes: HeadingRegion.rule boolean -> above | below | none",
+  "existing": [],
+  "closes": [
+   "G11"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F7",
+  "kind": "format",
+  "title": "Metric value color and label place; ring and bar gauges",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 2,
+  "reachSlides": 301,
+  "reachDecks": 141,
+  "rank": 10,
+  "recreated": 38,
+  "single": 3,
+  "breaking": "no",
+  "existing": [
+   "FR-07 (done: half gauge)"
+  ],
+  "closes": [
+   "G05",
+   "G31",
+   "N22"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F8",
+  "kind": "format",
+  "title": "Chart colors: author colors kept by default, per-point colors, highlight colors; export equals preview (merges round 1 E1)",
+  "owner": "DD",
+  "programs": "DD + FR",
+  "phase": 1,
+  "reachSlides": 142,
+  "reachDecks": 89,
+  "rank": 15,
+  "recreated": 31,
+  "single": 9,
+  "breaking": "default change: author colors are no longer darkened (a warning remains)",
+  "existing": [],
+  "closes": [
+   "G23",
+   "G24",
+   "G25"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F9",
+  "kind": "format",
+  "title": "Chart axes, gridlines, data labels and heading",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 2,
+  "reachSlides": 241,
+  "reachDecks": 127,
+  "rank": 8,
+  "recreated": 38,
+  "single": 2,
+  "breaking": "no",
+  "existing": [
+   "opf#1277",
+   "opf#1295",
+   "LH-110 (reference lines)"
+  ],
+  "closes": [
+   "G26",
+   "G27",
+   "G28",
+   "N20"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F10",
+  "kind": "format",
+  "title": "Pictures on the overlay layer (illustrations, frames, collages); per-side inset of placed pictures",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 2,
+  "reachSlides": 271,
+  "reachDecks": 135,
+  "rank": 11,
+  "recreated": 27,
+  "single": 2,
+  "breaking": "yes: ImagePlacement.inset boolean -> number | per-side object",
+  "existing": [
+   "LH-34 (image callouts)",
+   "SH-27 (done, signed overlay origins)"
+  ],
+  "closes": [
+   "G17",
+   "G18",
+   "G21"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F11",
+  "kind": "format",
+  "title": "Block anchor, cross-axis alignment and distribution (phase 1); spans and stagger (phase 2)",
+  "owner": "FR",
+  "programs": "FR + LH",
+  "phase": 1,
+  "reachSlides": 207,
+  "reachDecks": 120,
+  "rank": 4,
+  "recreated": 50,
+  "single": 7,
+  "breaking": "no",
+  "existing": [
+   "LH-194 (done, short blocks centered)",
+   "opf#1281 (parked)",
+   "opf#1402",
+   "opf#1412"
+  ],
+  "closes": [
+   "G43"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F12",
+  "kind": "format",
+  "title": "Bubble chart, labeled scatter with quadrant lines, radial bar chart",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 3,
+  "reachSlides": 75,
+  "reachDecks": 61,
+  "rank": 24,
+  "recreated": 8,
+  "single": 4,
+  "breaking": "no",
+  "existing": [
+   "LH-110 (reference lines)"
+  ],
+  "closes": [
+   "G29",
+   "G30",
+   "N07",
+   "N29"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F13",
+  "kind": "format",
+  "title": "Tables: table-level style, column widths, row height, icon cells, featured column, cell corner text",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 2,
+  "reachSlides": 91,
+  "reachDecks": 76,
+  "rank": 20,
+  "recreated": 11,
+  "single": 2,
+  "breaking": "no",
+  "existing": [
+   "opf#1294",
+   "FR-07 (done: colorScale)"
+  ],
+  "closes": [
+   "G41",
+   "N11",
+   "N18"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F14",
+  "kind": "format",
+  "title": "Overlay anchors: corners, outset, clip to a block, table cells, a picture's drawn frame",
+  "owner": "FR",
+  "programs": "FR + SH",
+  "phase": 3,
+  "reachSlides": 73,
+  "reachDecks": 56,
+  "rank": 23,
+  "recreated": 19,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "SH-04, SH-25 (done)"
+  ],
+  "closes": [
+   "G14",
+   "N32"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F15",
+  "kind": "format",
+  "title": "Radial and path gradients on slide backgrounds",
+  "owner": "FA",
+  "programs": "FA",
+  "phase": 2,
+  "reachSlides": 55,
+  "reachDecks": 24,
+  "rank": 29,
+  "recreated": 8,
+  "single": 1,
+  "breaking": "no (part of opf#1275 if the fill vocabulary is unified)",
+  "existing": [
+   "opf#1275 (parked)"
+  ],
+  "closes": [
+   "G22"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F16",
+  "kind": "format",
+  "title": "Quote marks, frame and attribution mark",
+  "owner": "FR",
+  "programs": "FR + LH",
+  "phase": 3,
+  "reachSlides": 70,
+  "reachDecks": 61,
+  "rank": 27,
+  "recreated": 7,
+  "single": 1,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "G51",
+   "N19"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F17",
+  "kind": "format",
+  "title": "Title-less slides and a title below the body",
+  "owner": "FA",
+  "programs": "FA + LH",
+  "phase": 1,
+  "reachSlides": 166,
+  "reachDecks": 96,
+  "rank": 19,
+  "recreated": 14,
+  "single": 0,
+  "breaking": "no (titlePosition gains a value)",
+  "existing": [],
+  "closes": [
+   "G49"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F18",
+  "kind": "format",
+  "title": "Pattern scale: dropped (route: a tiled picture background exists)",
+  "owner": "-",
+  "programs": "-",
+  "phase": 0,
+  "reachSlides": 13,
+  "reachDecks": 10,
+  "rank": null,
+  "recreated": 1,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "G52"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F19",
+  "kind": "format",
+  "title": "Heading block placement: per-side slide margins, heading inset, heading-to-body gap, a mark in the heading group, bleeding tiles",
+  "owner": "DD",
+  "programs": "DD + FR",
+  "phase": 1,
+  "reachSlides": 34,
+  "reachDecks": 21,
+  "rank": 6,
+  "recreated": 25,
+  "single": 2,
+  "breaking": "yes: composition.padding number -> number | per-side object",
+  "existing": [
+   "LH-62, LH-147 (decided: heading keeps the top margin)"
+  ],
+  "closes": [
+   "N05",
+   "N12"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F20",
+  "kind": "format",
+  "title": "Deck-level decoration (shapes on every slide, written on the slide master); footer furniture style",
+  "owner": "FR",
+  "programs": "FR + CE",
+  "phase": 2,
+  "reachSlides": 97,
+  "reachDecks": 13,
+  "rank": 25,
+  "recreated": 6,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "CE-13 (brand-kit composition)"
+  ],
+  "closes": [
+   "N01"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F21",
+  "kind": "format",
+  "title": "Chart annotations between two points (bracket, change label)",
+  "owner": "FR",
+  "programs": "FR + SH",
+  "phase": 3,
+  "reachSlides": 19,
+  "reachDecks": 18,
+  "rank": 39,
+  "recreated": 1,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "SH-25 (done, point anchors)",
+   "opf#1295"
+  ],
+  "closes": [
+   "N08"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F22",
+  "kind": "format",
+  "title": "Series style: dash, outline-only and translucent fills, stacked combo, emphasized doughnut slice",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 2,
+  "reachSlides": 49,
+  "reachDecks": 37,
+  "rank": 37,
+  "recreated": 2,
+  "single": 1,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "N04",
+   "N14",
+   "N17",
+   "N26"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F23",
+  "kind": "format",
+  "title": "Pictogram (unit) chart",
+  "owner": "FR",
+  "programs": "FR",
+  "phase": 2,
+  "reachSlides": 41,
+  "reachDecks": 37,
+  "rank": 34,
+  "recreated": 3,
+  "single": 2,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "N02",
+   "N35"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F24",
+  "kind": "format",
+  "title": "Text on a curve (DrawingML text warp)",
+  "owner": "SH",
+  "programs": "SH",
+  "phase": 3,
+  "reachSlides": 6,
+  "reachDecks": 6,
+  "rank": 38,
+  "recreated": 2,
+  "single": 2,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "N21"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "F25",
+  "kind": "format",
+  "title": "A size on picture and shape blocks in a composed slide",
+  "owner": "FR",
+  "programs": "FR + LH",
+  "phase": 1,
+  "reachSlides": 111,
+  "reachDecks": 80,
+  "rank": 17,
+  "recreated": 20,
+  "single": 7,
+  "breaking": "no",
+  "existing": [
+   "LH-187 (done, side portraits)"
+  ],
+  "closes": [
+   "G44"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "L1",
+  "kind": "layouts",
+  "title": "New arrangements: stairs, hub and spoke, nested circles, linked rings, converging bands, honeycomb, path, funnel bands",
+  "owner": "LH",
+  "programs": "LH + SH",
+  "phase": 2,
+  "reachSlides": 158,
+  "reachDecks": 109,
+  "rank": 16,
+  "recreated": 23,
+  "single": 4,
+  "breaking": "no",
+  "existing": [
+   "opf#1310",
+   "SH-19, SH-24 (done)"
+  ],
+  "closes": [
+   "G32",
+   "G33",
+   "G34",
+   "G35",
+   "G37",
+   "G38",
+   "N09",
+   "N24"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "L2",
+  "kind": "layouts",
+  "title": "Richer arrangement entries: description, icon, picture, color per node, node style, phase labels",
+  "owner": "LH",
+  "programs": "LH + SH",
+  "phase": 2,
+  "reachSlides": 163,
+  "reachDecks": 108,
+  "rank": 18,
+  "recreated": 11,
+  "single": 3,
+  "breaking": "no",
+  "existing": [
+   "LH-198 (done)",
+   "opf#1304"
+  ],
+  "closes": [
+   "G39",
+   "N06",
+   "N16",
+   "N27"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "L3",
+  "kind": "layouts",
+  "title": "Heading placement and cover records; start column share; nesting limit",
+  "owner": "LH",
+  "programs": "LH",
+  "phase": 1,
+  "reachSlides": 273,
+  "reachDecks": 136,
+  "rank": 12,
+  "recreated": 38,
+  "single": 1,
+  "breaking": "titlePosition string -> string | object (additive)",
+  "existing": [
+   "opf#1282"
+  ],
+  "closes": [
+   "G42",
+   "G50"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "L4",
+  "kind": "layouts",
+  "title": "Timeline styles: stems, ring markers, edge-to-edge axis, caps, phase segments, icons, gantt rows",
+  "owner": "LH",
+  "programs": "LH + FR",
+  "phase": 2,
+  "reachSlides": 138,
+  "reachDecks": 107,
+  "rank": 14,
+  "recreated": 11,
+  "single": 6,
+  "breaking": "no",
+  "existing": [
+   "LH-16 (review, durations)",
+   "LH-41",
+   "LH-121"
+  ],
+  "closes": [
+   "G36",
+   "G40",
+   "N10",
+   "N25",
+   "N28"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "L5",
+  "kind": "layouts",
+  "title": "Board and bento records (kanban columns of cards, spans) once F1 and F11 exist",
+  "owner": "LH",
+  "programs": "LH",
+  "phase": 3,
+  "reachSlides": 11,
+  "reachDecks": 6,
+  "rank": 40,
+  "recreated": 1,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "N15"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E2",
+  "kind": "engine",
+  "title": "Big numerals and sized runs in groups reach display size",
+  "owner": "DD",
+  "programs": "DD + LH",
+  "phase": 1,
+  "reachSlides": 75,
+  "reachDecks": 50,
+  "rank": 30,
+  "recreated": 11,
+  "single": 1,
+  "breaking": "no",
+  "existing": [
+   "LH-101 (in progress)",
+   "LH-188 (in progress)"
+  ],
+  "closes": [
+   "G07"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E3",
+  "kind": "engine",
+  "title": "Shape and overlay text fit: honor the run size in a box 1.3x its height, no false overflow, preview and export agree under the floor",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": 16,
+  "reachDecks": 13,
+  "rank": 5,
+  "recreated": 29,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "LH-190, LH-191 (open)",
+   "SH-11 (done)"
+  ],
+  "closes": [
+   "G45"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E4",
+  "kind": "engine",
+  "title": "Group headings: no silent eyebrow inference, no silent icon drop (role key)",
+  "owner": "DD",
+  "programs": "DD + LH",
+  "phase": 1,
+  "reachSlides": 5,
+  "reachDecks": 5,
+  "rank": 36,
+  "recreated": 7,
+  "single": 1,
+  "breaking": "no",
+  "existing": [
+   "opf#1307"
+  ],
+  "closes": [
+   "G09",
+   "G16"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E5",
+  "kind": "engine",
+  "title": "Chart defects: number format literals, sibling axes, funnel colors, point anchors on bar charts, label breaks, transparent series",
+  "owner": "engine bugs",
+  "programs": "engine bugs",
+  "phase": 1,
+  "reachSlides": 11,
+  "reachDecks": 11,
+  "rank": 22,
+  "recreated": 13,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "G47"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E7",
+  "kind": "engine",
+  "title": "Picture and option defects (header bold:false, arrowheads, maxFontSizePx on tables, scrims, seams)",
+  "owner": "engine bugs",
+  "programs": "engine bugs",
+  "phase": 1,
+  "reachSlides": 93,
+  "reachDecks": 72,
+  "rank": 21,
+  "recreated": 24,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "G46",
+   "G48"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E8",
+  "kind": "engine",
+  "title": "Line height follows the run size",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": 31,
+  "recreated": 5,
+  "single": 2,
+  "breaking": "no",
+  "existing": [
+   "LH-189 (display leading)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E9",
+  "kind": "engine",
+  "title": "Custom layout defects (media region before the title; placement with cells)",
+  "owner": "engine bugs",
+  "programs": "engine bugs",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": 26,
+  "recreated": 4,
+  "single": 1,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E10",
+  "kind": "engine",
+  "title": "Wrapping and measure: no mid-word break without a finding; one-line foot and subtitle lines",
+  "owner": "DD",
+  "programs": "DD + LH",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": 32,
+  "recreated": 4,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "LH-10 (reading measure, reopened)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "E11",
+  "kind": "engine",
+  "title": "Eyebrow follows the title alignment; its color is never replaced silently",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": 28,
+  "recreated": 5,
+  "single": 1,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "X1",
+  "kind": "export",
+  "title": "Native numbering, chart-bound callouts, native body text and one title placeholder",
+  "owner": "SH",
+  "programs": "SH + NT",
+  "phase": 2,
+  "reachSlides": 83,
+  "reachDecks": 61,
+  "rank": 33,
+  "recreated": 14,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "opf#1292",
+   "opf#1295",
+   "SH-25"
+  ],
+  "closes": [
+   "G53",
+   "G54",
+   "G55"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "X2",
+  "kind": "export",
+  "title": "Overlay groups written as p:grpSp",
+  "owner": "SH",
+  "programs": "SH",
+  "phase": 3,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": 35,
+  "recreated": 3,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "SH-07 (diagram groups)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "D1",
+  "kind": "exclusions",
+  "title": "Custom-path picture masks (kept excluded)",
+  "owner": "-",
+  "programs": "-",
+  "phase": 0,
+  "reachSlides": 17,
+  "reachDecks": 12,
+  "rank": null,
+  "recreated": 5,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "docs/image-treatments.md"
+  ],
+  "closes": [
+   "G19"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "D2",
+  "kind": "exclusions",
+  "title": "Picture effects: reopen shadow only (native a:outerShdw on p:pic); keep blur, soft edge, reflection excluded",
+  "owner": "SH",
+  "programs": "SH",
+  "phase": 3,
+  "reachSlides": 36,
+  "reachDecks": 31,
+  "rank": null,
+  "recreated": 5,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "SH-03 (effects on shapes, done)"
+  ],
+  "closes": [
+   "G20",
+   "N23"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "D4",
+  "kind": "exclusions",
+  "title": "Word cloud: no construct (overlay text is the route)",
+  "owner": "-",
+  "programs": "-",
+  "phase": 0,
+  "reachSlides": 11,
+  "reachDecks": 11,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "N13"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "D5",
+  "kind": "exclusions",
+  "title": "Live media: countdown timer, full-bleed video playback (out of scope for a still deck format)",
+  "owner": "-",
+  "programs": "-",
+  "phase": 0,
+  "reachSlides": 2,
+  "reachDecks": 2,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "N33",
+   "N36"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I1",
+  "kind": "importer",
+  "title": "Deck and slide variant survive import (light1 lost in 15 of 15 run 2 decks, dark2 in 4 of 4; slide variants 4 of 8)",
+  "owner": "SH",
+  "programs": "SH + NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "SH-05 (done, shape import)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I2",
+  "kind": "importer",
+  "title": "Card groups and slide structure survive import (63 content-card-reflow in run 1; 9 content-structure-changed in 8 decks in run 2)",
+  "owner": "SH",
+  "programs": "SH + FR",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I3",
+  "kind": "importer",
+  "title": "Chart colors, highlight, data labels and legend survive import (run 2: 13 of 13 color lists dropped, highlight moved)",
+  "owner": "NT",
+  "programs": "NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "NT-20 (series order)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I4",
+  "kind": "importer",
+  "title": "Imported pictures resolve beside the imported file (96 relative refs in run 1, 58 in 28 decks in run 2)",
+  "owner": "NT",
+  "programs": "NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I5",
+  "kind": "importer",
+  "title": "Layout choices survive import: cover picture side, table position, body text style (42 unsupported-body-text-style)",
+  "owner": "NT",
+  "programs": "NT",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "opf#1292"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I6",
+  "kind": "importer",
+  "title": "Harmless PowerPoint rewrites do not trip provenance checks (every table; escaped $ in a number format; zero srcRect edges); a chart highlight was lost this way",
+  "owner": "NT",
+  "programs": "NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "I7",
+  "kind": "importer",
+  "title": "Custom geometry imports in command order; no custom-geometry shape dropped (run 2: paths regrouped by type, icons become zigzags; 22 shapes dropped in 6 decks)",
+  "owner": "SH",
+  "programs": "SH + NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "SH-05 (done, shape import)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P1",
+  "kind": "powerpoint",
+  "title": "Embed the bundled open faces a deck uses (opt-in export option)",
+  "owner": "NT",
+  "programs": "NT + FF",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "FF-13 (done: a PowerPoint SaveAs embed attempt, not an export path)",
+   "FF-31"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P2",
+  "kind": "powerpoint",
+  "title": "Text colors on dark and accent surfaces agree (eyebrow, chart text)",
+  "owner": "NT",
+  "programs": "NT + DD",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 1,
+  "single": 1,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P3",
+  "kind": "powerpoint",
+  "title": "Regular weight is written where the placeholder default is bold (b=\"0\" on titles; run 2: 17 runs in 15 decks drawn bold)",
+  "owner": "NT",
+  "programs": "NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "changes/fix-native-body-alignment-weight-color.md (opf#1552, native body runs only)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P4",
+  "kind": "powerpoint",
+  "title": "Table header bold:false honored (the header-flag loss of run 1 was not reproduced in run 2)",
+  "owner": "NT",
+  "programs": "NT",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P5",
+  "kind": "powerpoint",
+  "title": "Font coverage: the open families and weights the dataset uses most (Lato, DM Sans, Inter, light and black weights) in the policy and the packs",
+  "owner": "FF",
+  "programs": "FF",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 13,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "FF-31 (font policy)",
+   "font tracker"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P6",
+  "kind": "powerpoint",
+  "title": "First-line placement matches PowerPoint (text 1 to 6 px higher in PowerPoint on 36 of 99 slides, never lower)",
+  "owner": "NT",
+  "programs": "NT + DD",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "NT-15"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "P7",
+  "kind": "powerpoint",
+  "title": "Shape text size and chart axis scale written as the preview draws them (preview fits shape text, export writes authored size, up to a third different; no axis max or major unit written)",
+  "owner": "NT",
+  "programs": "NT + DD",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "E3",
+   "F9"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "V1",
+  "kind": "validation",
+  "title": "Contrast checks see author surfaces and alpha (was round 1 E6)",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": 11,
+  "reachDecks": 10,
+  "rank": null,
+  "recreated": 10,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [
+   "G04"
+  ],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "V2",
+  "kind": "validation",
+  "title": "Silent substitutions become findings (mid-word break, eyebrow color replaced, chart option ignored)",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 0,
+  "single": 0,
+  "breaking": "no",
+  "existing": [
+   "FR-11 (finding wording)"
+  ],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "V3",
+  "kind": "validation",
+  "title": "An invalid custom layout is a finding, not internal-error",
+  "owner": "engine bugs",
+  "programs": "engine bugs",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 3,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "V4",
+  "kind": "validation",
+  "title": "Hints for unit slips: overlay padding under 1 reads as a fraction",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 1,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "V5",
+  "kind": "validation",
+  "title": "A drawn figure is reported: a slide whose core is many text overlays gets an info finding naming the construct that would hold it",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 3,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "V6",
+  "kind": "validation",
+  "title": "opf convert says why it did not write (existing output) and exits non-zero",
+  "owner": "CLI",
+  "programs": "CLI",
+  "phase": 1,
+  "reachSlides": 0,
+  "reachDecks": 0,
+  "rank": null,
+  "recreated": 4,
+  "single": 0,
+  "breaking": "no",
+  "existing": [],
+  "closes": [],
+  "source": "format-engine.md"
+ },
+ {
+  "id": "DD-01",
+  "kind": "defaults",
+  "title": "Color schemes as tinted neutrals, one accent, tints and a ramp",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 3,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-87",
+   "LH-94",
+   "LH-161",
+   "LH-36",
+   "LH-55"
+  ],
+  "closes": [
+   "E1: chart color adjustment leaves labeled scheme tints alone"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-02",
+  "kind": "defaults",
+  "title": "Font pairings",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 1,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "F5: heading weight on a font scheme or theme"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-03",
+  "kind": "defaults",
+  "title": "Weights and three families for the pack",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "F5: text weights beyond regular and bold"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-04",
+  "kind": "defaults",
+  "title": "The new default theme, studio",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 2,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-05",
+  "kind": "defaults",
+  "title": "Tone follows role, by default",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 4,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-01",
+   "LH-96",
+   "LH-97",
+   "LH-103"
+  ],
+  "closes": [
+   "theme-level map from slide role to variant"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-06",
+  "kind": "defaults",
+  "title": "Furniture off; one mark per theme",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 3,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-38"
+  ],
+  "closes": [
+   "F6: title rule or edge bar as a theme choice"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-07",
+  "kind": "defaults",
+  "title": "Wave 1 themes: duet, night, gazette, plain, tonal",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 13,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "M each",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-08",
+  "kind": "defaults",
+  "title": "The starter deck",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-09",
+  "kind": "defaults",
+  "title": "Second treatments as layout records",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 8,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-130",
+   "LH-134",
+   "LH-136",
+   "LH-80",
+   "LH-116",
+   "LH-155"
+  ],
+  "closes": [
+   "F1 on a region",
+   "L3 heading placement"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-10",
+  "kind": "defaults",
+  "title": "Picture set and manifest",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "L",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-11",
+  "kind": "defaults",
+  "title": "A showcase deck per theme",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "L",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-12",
+  "kind": "defaults",
+  "title": "Layout samples with real content",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-48",
+   "LH-195",
+   "LH-196",
+   "LH-197",
+   "LH-198",
+   "LH-199"
+  ],
+  "closes": [],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-13",
+  "kind": "defaults",
+  "title": "Gallery corpus and slide-kind galleries",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-14",
+  "kind": "defaults",
+  "title": "Design standard for authors and models",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "S-M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-15",
+  "kind": "defaults",
+  "title": "Metric check in the repository",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-16",
+  "kind": "defaults",
+  "title": "Review sheets and the PowerPoint pass",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "S per deck",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-17",
+  "kind": "defaults",
+  "title": "pptx.gallery, openpresentation.org, README",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 1,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-20",
+  "kind": "defaults",
+  "title": "Clean edges when there is no furniture",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 2,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-38",
+   "LH-31"
+  ],
+  "closes": [],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-21",
+  "kind": "defaults",
+  "title": "Eyebrow as a theme voice",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 1,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-32",
+   "LH-50",
+   "LH-152"
+  ],
+  "closes": [
+   "F5 eyebrow style"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-22",
+  "kind": "defaults",
+  "title": "Charts that say one thing, by default",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 6,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-105",
+   "LH-95",
+   "LH-81",
+   "LH-108",
+   "LH-142"
+  ],
+  "closes": [
+   "E1",
+   "F8",
+   "F9"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-23",
+  "kind": "defaults",
+  "title": "Tables: hairlines, tall rows, soft header",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 2,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-44",
+   "LH-113",
+   "LH-117",
+   "LH-196"
+  ],
+  "closes": [
+   "F13",
+   "E5 (header bold:false ignored)"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-24",
+  "kind": "defaults",
+  "title": "Display sizes for covers, statements, lone numbers",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 3,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-130",
+   "LH-69",
+   "LH-112",
+   "LH-127"
+  ],
+  "closes": [
+   "E2",
+   "F3"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-25",
+  "kind": "defaults",
+  "title": "Quiet arrangements",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 4,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-198"
+  ],
+  "closes": [
+   "L2",
+   "node styling"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-26",
+  "kind": "defaults",
+  "title": "Contrast check sees panels",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 1,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-151"
+  ],
+  "closes": [
+   "E6"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-27",
+  "kind": "defaults",
+  "title": "Rhythm findings",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 2,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 0,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-19"
+  ],
+  "closes": [],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-30",
+  "kind": "defaults",
+  "title": "Theme style block (surface, chip, marker, title mark, eyebrow, picture cut, metric style, heading weight)",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 4,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "F1",
+   "F4",
+   "F5",
+   "F6",
+   "F7 at theme level"
+  ],
+  "effort": "L",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-31",
+  "kind": "defaults",
+  "title": "Icon styles",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 3,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-14",
+   "LH-165"
+  ],
+  "closes": [
+   "F4"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-32",
+  "kind": "defaults",
+  "title": "Metric treatments: label-above tile, change pill, ring, pictogram",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 4,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-68",
+   "LH-137",
+   "LH-15"
+  ],
+  "closes": [
+   "F7",
+   "progress ring",
+   "pictogram chart"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-33",
+  "kind": "defaults",
+  "title": "Tile boards",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 4,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "F11 spans",
+   "F1",
+   "F17"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-34",
+  "kind": "defaults",
+  "title": "Takeaway surface",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 4,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "F1 on a layout region"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-35",
+  "kind": "defaults",
+  "title": "Tint ramps across siblings",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 3,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "F1",
+   "engine rule"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-36",
+  "kind": "defaults",
+  "title": "Timeline looks",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 2,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "L2 timeline styles",
+   "gantt rows"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-37",
+  "kind": "defaults",
+  "title": "Wave 2 themes: blocks, pastel, glow",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 6,
+  "single": null,
+  "breaking": null,
+  "existing": [],
+  "closes": [
+   "theme role-to-ground map and ground rotation",
+   "tints as grounds",
+   "F15 at theme level",
+   "DD-30"
+  ],
+  "effort": "M each",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-38",
+  "kind": "defaults",
+  "title": "Picture architecture",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 3,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-158",
+   "LH-74",
+   "LH-84",
+   "LH-104"
+  ],
+  "closes": [
+   "F10",
+   "theme picture treatment"
+  ],
+  "effort": "M",
+  "source": "defaults-plan.md"
+ },
+ {
+  "id": "DD-39",
+  "kind": "defaults",
+  "title": "Quote and logo stages",
+  "owner": "DD",
+  "programs": "DD",
+  "phase": 3,
+  "reachSlides": null,
+  "reachDecks": null,
+  "rank": null,
+  "recreated": 2,
+  "single": null,
+  "breaking": null,
+  "existing": [
+   "LH-78",
+   "LH-114"
+  ],
+  "closes": [
+   "F16"
+  ],
+  "effort": "S",
+  "source": "defaults-plan.md"
+ }
+]

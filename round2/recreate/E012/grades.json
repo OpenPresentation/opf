@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E012",
+  "slide": 15,
+  "kind": "diagram",
+  "whyChosen": "Assigned: a stepped funnel with the value inside each bar and the stage name following each bar end; tests the funnel chart and the inverted-pyramid arrangement against a drawn version.",
+  "authored": "drawn",
+  "opfLines": 13,
+  "differences": [
+   {
+    "what": "Neither intended route reaches the design: a funnel chart sizes bars by value (the original steps down linearly while its numbers fall 500 to 1) and writes category names on a left axis; layout inverted-pyramid draws one-color rounded bars with no value inside and names in a fixed column. Recreated as 5 overlay rectangles and 5 overlay text boxes, so it is not a chart or diagram object in the deck.",
+    "cause": "F",
+    "key": "chart funnel: stepped (non-proportional) bar widths, category label at bar end; arrangement inverted-pyramid: value inside, per-step color",
+    "severity": "visible",
+    "gap": "G37"
+   },
+   {
+    "what": "Funnel chart ignores per-category colors: chart.colors (scheme names and hex tried) drew every bar in accent1, although the schema says entry i colors category i on a funnel (measured in probe scratch/p.opf.yaml).",
+    "cause": "R",
+    "key": "chart.colors on type funnel",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Stage names are start-aligned only because each text box was sized to its measured text width; overlay text is always centered.",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "minor",
+    "gap": "G10"
+   },
+   {
+    "what": "Title sits about 30 px lower than in the original (heading top inset is engine-fixed).",
+    "cause": "F",
+    "key": "slide/heading padding",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "11 native p:sp (rect with text); no chart part, because the slide is drawn. Run sizes written as set (sz 1670/1680)."
+  },
+  "wouldFix": "Let a funnel chart step linearly and label at the bar end:\n  chart: {type: funnel, scale: steps, colors: [accent1, accent2, accent3, accent4, light2],\n         dataLabels: {content: [value]}, categoryLabels: {position: outside-end}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. The picture is nearly the same slide (only the title sits lower), but it is ten free shapes and no chart or arrangement object."
+ }
+]

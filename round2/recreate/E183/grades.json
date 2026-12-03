@@ -1,0 +1,60 @@
+[
+ {
+  "deck": "E183",
+  "slide": 8,
+  "kind": "team",
+  "whyChosen": "Sampled slide: light start-aligned title beside a coral edge bar, two small circular photos with a thin coral outline and light captions, much white space.",
+  "authored": "intended",
+  "opfLines": 93,
+  "differences": [
+   {
+    "what": "Picture size cannot be set: in the middle cell the circles are about 100 px across (design 150 px); without a cell they grow to about 285 px",
+    "cause": "F",
+    "key": "image size",
+    "severity": "visible",
+    "gap": "G44"
+   },
+   {
+    "what": "Light (300) weight of the title and captions not available; drawn regular",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Edge bar beside the title is an overlay rect",
+    "cause": "F",
+    "key": "heading accent bar",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "The two picture groups sit slightly wider apart than the design and the caption sits about 12 px further under the circle",
+    "cause": "F",
+    "key": "cell gap / caption gap",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Two p:pic with ellipse geometry and a:ln outline; bar rect."
+  },
+  "wouldFix": "A picture size in a composed slide: {\"image\": {\"src\": \"a.png\"}, \"shape\": \"ellipse\",\n  \"size\": {\"width\": 150}}  (reference px; composition keeps the rest)",
+  "selfGrade": "close-visible",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Missing difference: the two items sit wider apart than in the design (centers at 27%/73% of the slide width against 28%/71%) and the caption gap under the circle is larger."
+ }
+]

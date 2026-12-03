@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E104",
+  "slide": 9,
+  "kind": "metrics",
+  "whyChosen": "Assigned; a title column beside a bento of four metric tiles (wide, pair, wide) with the label above a large accent value.",
+  "authored": "intended",
+  "opfLines": 69,
+  "differences": [
+   {
+    "what": "Tiles are the theme's card (dark gray with a hairline) instead of black with no outline; a back-layer black overlay cannot replace the card (the card draws over it, and without cards the regions sit only a few px apart so overlays merge)",
+    "cause": "F",
+    "key": "card fill/stroke per layout or group",
+    "severity": "visible",
+    "gap": "G01"
+   },
+   {
+    "what": "Region metrics:tile gives label-above-value and start alignment; the value is a little smaller and the label-to-value gap larger",
+    "cause": "F",
+    "key": "metric value size, gap",
+    "severity": "minor",
+    "gap": "G05"
+   },
+   {
+    "what": "An invalid layout region name ('top' is reserved) made opf validate exit with internal-error instead of a finding",
+    "cause": "R",
+    "key": "layout region name",
+    "severity": "minor",
+    "gap": "G48"
+   },
+   {
+    "what": "Tile inner padding is about a third of the original, so labels sit in the corner",
+    "cause": "F",
+    "key": "card padding",
+    "severity": "minor",
+    "gap": "G01"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Figtree, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "13 native p:sp (4 roundRect cards); no pictures."
+  },
+  "wouldFix": "A card surface on the layout or region: {\"regions\":[{\"name\":\"lead-tile\",\"metrics\":\"tile\",\n \"surface\":{\"fill\":\"#000000\",\"stroke\":\"none\",\"radius\":0.04}}]}",
+  "grade": "close-visible",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Differ from author (close-minor): the tiles are gray with a hairline outline where the original has pure black tiles with no outline; wrong card fills are a visible loss on the scale. Tile padding is also tighter (label hugs the corner) and the value sits lower."
+ }
+]

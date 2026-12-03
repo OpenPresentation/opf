@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E068",
+  "slide": 9,
+  "kind": "text",
+  "whyChosen": "Assigned: a type specimen on a solid violet slide, two named weights with small numerals at the start, two giant letters with a note at the end; tests very large type and free placement.",
+  "authored": "mixed",
+  "opfLines": 22,
+  "differences": [
+   {
+    "what": "The second specimen should sit at about 70% of the slide height; a block pinned to the slide grid cell bottom:start+center is drawn at the top of its cell (no vertical anchor for a text block), so it sits about 40 px higher.",
+    "cause": "F",
+    "key": "anchor on a text block / grid cell",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "The giant letters and their note are overlay text (centered boxes) placed by hand; a 210 pt run in an overlay is honored (drawn within ~5% of the original), but there is no text block that can be placed at the end side and sized freely.",
+    "cause": "F",
+    "key": "free placement of a text block",
+    "severity": "minor",
+    "gap": "G14"
+   },
+   {
+    "what": "The design has no title; the slide warns opf/missing-slide-title.",
+    "cause": "F",
+    "key": "title-less slide",
+    "severity": "minor",
+    "gap": "G49"
+   },
+   {
+    "what": "The note under the letters (21 pt run) is written sz=1800 in the PPTX: the overlay fitted it to its box; the preview looks the same size as the original.",
+    "cause": "R",
+    "key": "OverlayShape.text fitting",
+    "severity": "minor",
+    "gap": "G45"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "6 native p:sp: two text blocks written as one box per line (4), two overlay text shapes; Roboto named (the original family)."
+  },
+  "wouldFix": "Vertical anchor for a pinned text block: {\"region\": \"bottom:start+center\", \"anchor\": \"bottom\",\n \"text\": [{\"text\": \"64\\n\", \"bold\": true, \"fontSize\": 21}, {\"text\": \"Tessa Stencil\", \"bold\": true, \"fontSize\": 52}]}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Agree, at the low edge of minor: the lower specimen sits about 60 px higher (11% of the height) and the upper one about 27 px higher, so the vertical rhythm differs; the giant letters are slightly smaller. The letters are hand-placed overlay text, but the slide is still mostly composed."
+ }
+]

@@ -1,0 +1,123 @@
+[
+ {
+  "deck": "E184",
+  "slide": 3,
+  "kind": "quote",
+  "whyChosen": "Assigned: four quotes in a ruled two-by-two grid and an outlined card with two corner shapes clipped to it.",
+  "authored": "mixed",
+  "opfLines": 266,
+  "differences": [
+   {
+    "what": "The card is a back-layer roundRect overlay at hand-set fractions; its two corner circles are polygons clipped to the rounded card in a script (no clip-to-card key)",
+    "cause": "F",
+    "key": "decoration clipped to a card",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Soft white fades where the circles meet the text are not drawn",
+    "cause": "F",
+    "key": "blurred / faded panel edge",
+    "severity": "minor",
+    "gap": "G20"
+   },
+   {
+    "what": "Quote marks run inline, not hanging, and the quotes sit at the top of their cells instead of the middle",
+    "cause": "F",
+    "key": "quote marks / anchor in a grid cell",
+    "severity": "visible",
+    "gap": "G51"
+   },
+   {
+    "what": "The hairline cross is two overlays; attribution lines are end-aligned only by boxes sized to the text",
+    "cause": "F",
+    "key": "dividers / per-block alignment",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Card text smaller with looser leading than the original",
+    "cause": "F",
+    "key": "line spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "The quote grid had to be a group in one region: a layout with the title plus a 2x2 split beside the card exceeds the three-level nesting limit",
+    "cause": "F",
+    "key": "layout nesting depth",
+    "severity": "minor",
+    "gap": "G50"
+   },
+   {
+    "what": "The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title)",
+    "cause": "F",
+    "key": "heading top inset (no key on the heading region or design)",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Card roundRect, two custGeom blobs, lines and text all native; quote text native runs with colored marks."
+  },
+  "wouldFix": "A surface on a block with clipped decoration: {\"region\":\"card\",\"surface\":{\"fill\":\"#FDFDE9\",\n \"stroke\":\"accent1\",\"radius\":12,\"clip\":true},\n \"shapes\":[...]}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Quotes pinned to the cell tops with small inline marks are the clear loss; the missing soft fades and the lower title are secondary. The card itself is convincing."
+ },
+ {
+  "deck": "E184",
+  "slide": 17,
+  "kind": "process",
+  "whyChosen": "Assigned: seven interlocking puzzle pieces in a zigzag with numbered badges and labels alternating above and below.",
+  "authored": "drawn",
+  "opfLines": 452,
+  "differences": [
+   {
+    "what": "No puzzle-piece process arrangement: seven custom paths (squares rotated 45 degrees with knobs and holes on shared edges) computed by a script in a full-slide viewBox, plus 7 badges and 7 label boxes",
+    "cause": "F",
+    "key": "puzzle arrangement",
+    "severity": "essential",
+    "gap": "new"
+   },
+   {
+    "what": "Two-line labels and badge numerals are drawn smaller than the 16 pt asked, with loose leading",
+    "cause": "R",
+    "key": "shape text fitting",
+    "severity": "visible",
+    "gap": "G45"
+   },
+   {
+    "what": "Title band is a back-layer overlay; the title cannot move up, so the band is 152 px instead of 135 px",
+    "cause": "F",
+    "key": "region surface / heading inset",
+    "severity": "minor",
+    "gap": "G02"
+   },
+   {
+    "what": "White title on the band reports a false contrast warning against the cream slide",
+    "cause": "R",
+    "key": "contrast ignores back-layer surface",
+    "severity": "minor",
+    "gap": "G04"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Pieces are 7 native custGeom shapes, badges native ellipses with text, band a native rect; nothing grouped."
+  },
+  "wouldFix": "A puzzle arrangement: {\"layout\":\"process\",\"arrangement\":\"puzzle\",\n \"items\":[...7 labels],\"style\":{\"zigzag\":true,\n \"badges\":\"numbered\"}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. Drawn piece by piece; beyond that, the labels and badge numerals are clearly smaller with loose two-line leading, the knobs are a different shape, and the band is taller with the title lower."
+ }
+]

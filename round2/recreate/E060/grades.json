@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E060",
+  "slide": 13,
+  "kind": "device-mockup",
+  "whyChosen": "Assigned: a laptop picture beside four large bold bullets with colored dots.",
+  "authored": "intended",
+  "opfLines": 73,
+  "differences": [
+   {
+    "what": "Bullet markers are small dark glyphs; the original has salmon dots",
+    "cause": "F",
+    "key": "bullet color",
+    "severity": "visible",
+    "gap": "G12"
+   },
+   {
+    "what": "The laptop is a generated placeholder picture (device and screen in one picture), so no device-frame construct was needed",
+    "cause": "F",
+    "key": "device frame",
+    "severity": "minor",
+    "gap": "G21"
+   },
+   {
+    "what": "Extra-bold condensed grotesque drawn as Figtree Bold: lighter and wider, so one bullet wraps to two lines instead of three",
+    "cause": "F",
+    "key": "font weight (ExtraBold)",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title)",
+    "cause": "F",
+    "key": "heading top inset (no key on the heading region or design)",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The bullet list starts at the top of the body and runs to the end margin; the original centers it vertically on the laptop and leaves a clear end margin. The laptop picture is about 15% larger",
+    "cause": "F",
+    "key": "block vertical anchor / column share",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "One p:pic for the laptop, bullets as native text, logo mark as two native presets."
+  },
+  "wouldFix": "A list marker color: {\"design\":{\"listBullet\":\"character\",\n \"listBulletColor\":\"accent1\"}}  (or bullets: {\"marker\":{\"color\":\"accent1\"}})",
+  "grade": "close-visible",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Differ (author: close-minor). The salmon bullet dots are the one accent of the slide and are replaced by small dark glyphs, which the author rated visible; the list is also top-anchored and pushed against the end margin instead of centered on the laptop, and the laptop is about 15% larger."
+ }
+]

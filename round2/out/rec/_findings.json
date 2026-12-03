@@ -1,0 +1,191 @@
+{
+ "rf": {
+  "RF01": {
+   "what": "Heading block sits 13-30 px lower or further in than the design; no key sets the heading inset, per-side slide margin or heading-to-body gap",
+   "slides": [
+    "E012 s-15",
+    "E026 s-04",
+    "E028 s-10",
+    "E029 s-09",
+    "E037 s-11",
+    "E043 s-08",
+    "E053 s-06",
+    "E060 s-13",
+    "E080 s-01",
+    "E080 s-05",
+    "E081 s-01",
+    "E086 s-16",
+    "E088 s-06",
+    "E093 s-04",
+    "E094 s-04",
+    "E103 s-01",
+    "E124 s-02",
+    "E146 s-09",
+    "E150 s-11",
+    "E163 s-10",
+    "E166 s-18",
+    "E179 s-09",
+    "E183 s-08",
+    "E184 s-03",
+    "E184 s-17"
+   ]
+  },
+  "RF02": {
+   "what": "Line height does not follow the run size (small runs keep the role pitch; a big run leaks its pitch into the next paragraph; wrapped titles loose)",
+   "slides": [
+    "E016 s-17",
+    "E093 s-04",
+    "E124 s-02",
+    "E169 s-19",
+    "E178 s-05"
+   ]
+  },
+  "RF03": {
+   "what": "Chart defects: funnel ignores colors; at.point refused on bar charts with colors/highlight or stacked; category label line breaks ignored; transparent series drawn gray; reference line drawn short",
+   "slides": [
+    "E012 s-15",
+    "E013 s-08",
+    "E044 s-10",
+    "E089 s-24",
+    "E164 s-17"
+   ]
+  },
+  "RF04": {
+   "what": "Custom layout defects: a media region before the title draws the picture over the slide; placement and grid cells refuse each other",
+   "slides": [
+    "E103 s-01",
+    "E187 s-07",
+    "E086 s-16",
+    "E139 s-01"
+   ]
+  },
+  "RF05": {
+   "what": "Wrapping: a word wider than its box is broken mid-word with no finding; one-line subtitles and foot lines wrap at the reading measure",
+   "slides": [
+    "E027 s-01",
+    "E026 s-18",
+    "E139 s-08",
+    "E149 s-07"
+   ]
+  },
+  "RF06": {
+   "what": "Eyebrow follows contentAlignment, not titleAlignment; its color is silently replaced when the primary is under contrast",
+   "slides": [
+    "E117 s-04",
+    "E081 s-01",
+    "E101 s-10",
+    "E111 s-10",
+    "E132 s-01"
+   ]
+  },
+  "RF07": {
+   "what": "Overlays at a contained picture use the composed box, not the drawn frame",
+   "slides": [
+    "E111 s-10"
+   ]
+  },
+  "RF08": {
+   "what": "Overlays cannot be grouped: drawn figures export as dozens of loose shapes",
+   "slides": [
+    "E040 s-16",
+    "E052 s-11",
+    "E117 s-10"
+   ]
+  },
+  "RF09": {
+   "what": "Overlays cannot anchor to a table cell or column",
+   "slides": [
+    "E074 s-13",
+    "E197 s-06"
+   ]
+  },
+  "RF10": {
+   "what": "opf convert refuses to overwrite an existing file without --force and says little in a script",
+   "slides": [
+    "E028 s-10",
+    "E053 s-06",
+    "E080 s-01",
+    "E086 s-16"
+   ]
+  },
+  "RF11": {
+   "what": "Overlay padding given as fractions silently gives no inset (it is reference px)",
+   "slides": [
+    "E005 s-13"
+   ]
+  },
+  "RF12": {
+   "what": "Font families and weights of the dataset are not in the font policy or not bundled (Lato, DM Sans, Inter, Light/Black weights)",
+   "slides": [
+    "E012 s-15",
+    "E029 s-09",
+    "E041 s-16",
+    "E052 s-11",
+    "E093 s-04",
+    "E122 s-08",
+    "E133 s-07",
+    "E146 s-09",
+    "E169 s-19",
+    "E177 s-14",
+    "E188 s-05",
+    "E195 s-07",
+    "E199 s-09"
+   ]
+  },
+  "RF13": {
+   "what": "Footer furniture: image size fixed, no backing tag, slide number clipped by a frame overlay",
+   "slides": [
+    "E142 s-12",
+    "E194 s-04",
+    "E194 s-15"
+   ]
+  },
+  "RF14": {
+   "what": "Lists: numbering on every level (no numbered first level over bullets); a description cannot hold sub-bullets",
+   "slides": [
+    "E110 s-07",
+    "E005 s-13"
+   ]
+  },
+  "RF15": {
+   "what": "A transparent fill is contrast-checked as black",
+   "slides": [
+    "E129 s-11"
+   ]
+  },
+  "RF16": {
+   "what": "No solid icon style (bundled sets are outline icons)",
+   "slides": [
+    "E078 s-09"
+   ]
+  },
+  "RF17": {
+   "what": "Body text grows past the design size until maxFontSizePx is set",
+   "slides": [
+    "E026 s-04",
+    "E083 s-02",
+    "E195 s-11"
+   ]
+  },
+  "RF18": {
+   "what": "Faint seams between filled cells of one column",
+   "slides": [
+    "E074 s-13"
+   ]
+  },
+  "RF19": {
+   "what": "Chart text keeps the secondary text color on a mid-tone gradient; no chart text color",
+   "slides": [
+    "E179 s-09"
+   ]
+  },
+  "RF20": {
+   "what": "An invalid custom layout (reserved region name, size out of range, a fourth nesting level) makes opf validate exit with internal-error",
+   "slides": [
+    "E037 s-11",
+    "E104 s-09",
+    "E182 s-03"
+   ]
+  }
+ }
+}

@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E039",
+  "slide": 3,
+  "kind": "chart",
+  "whyChosen": "Assigned; a positioning map with value-sized bubbles, one highlighted bubble and quadrant names, a chart type OPF lacks.",
+  "authored": "drawn",
+  "opfLines": 300,
+  "differences": [
+   {
+    "what": "Bubble sizes, positions and the highlighted bubble cannot be a chart: seven overlay ellipses at hand-set coordinates",
+    "cause": "F",
+    "key": "chart.type bubble (size column)",
+    "severity": "essential",
+    "gap": "G29"
+   },
+   {
+    "what": "Point names beside bubbles and quadrant names in the corners are overlay text boxes, not chart labels or quadrant labels",
+    "cause": "F",
+    "key": "chart.dataLabels content category on scatter; quadrant labels",
+    "severity": "visible",
+    "gap": "G30"
+   },
+   {
+    "what": "Start-aligned labels are faked by sizing each centered text box to its text width (measured with the font file)",
+    "cause": "F",
+    "key": "OverlayShape align",
+    "severity": "minor",
+    "gap": "G10"
+   },
+   {
+    "what": "A 12 pt label in a box 1.25 lines tall was reported as overflow at the readable minimum; boxes had to be made 1.6 lines tall with extra width",
+    "cause": "R",
+    "key": "OverlayShape.text with run fontSize",
+    "severity": "minor",
+    "gap": "G45"
+   },
+   {
+    "what": "Title is Raleway Bold; the original's SemiBold (600) is not a bundled weight",
+    "cause": "F",
+    "key": "TextRun weight",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Raleway, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "18 native p:sp (6 ellipse, 2 line, 10 rect text boxes); all text centered (algn ctr); no chart object, so the map cannot be edited as data in PowerPoint."
+  },
+  "wouldFix": "A bubble chart with a size column, category labels beside points and quadrant labels: {\"chart\":{\"type\":\"bubble\",\"data\":{\"columns\":[\"Firm\",\"Reach\",\"Growth\",\"Size\"],\"rows\":[...]},\n \"quadrants\":{\"x\":0,\"y\":0,\"labels\":[\"Contenders\",\"Front-runners\",\"Specialists\",\"Innovators\"]},\n \"dataLabels\":{\"content\":\"category\",\"position\":\"end\"},\"highlight\":{\"categories\":[\"Our offer\"]}}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. Positions and sizes match within a few percent, but the map is 18 free shapes and no chart."
+ }
+]

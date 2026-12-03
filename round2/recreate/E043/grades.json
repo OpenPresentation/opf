@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E043",
+  "slide": 8,
+  "kind": "diagram",
+  "whyChosen": "Assigned: three concentric goal circles with labels set along the ring curves, beside an illustration.",
+  "authored": "mixed",
+  "opfLines": 17,
+  "differences": [
+   {
+    "what": "Ring labels are straight; text along an arc (WordArt arch warp) cannot be said.",
+    "cause": "F",
+    "key": "text warp / text on a path",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "The rings are a composed ellipse shape block plus two overlay ellipses placed at its center by fraction; the outer diameter (466 px vs 478 px) and its center (x 377 vs 405) are decided by composition.",
+    "cause": "F",
+    "key": "shape block size",
+    "severity": "minor",
+    "gap": "G44"
+   },
+   {
+    "what": "Title in bold instead of black weight; title and subtitle sit about 25 px lower.",
+    "cause": "F",
+    "key": "TextRun weight; heading top inset",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "The subtitle is drawn about a quarter larger than the original and spans nearly the full slide width.",
+    "cause": "F",
+    "key": "subtitle size",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Ellipses native (prstGeom ellipse) with white outlines, labels as text boxes, picture as p:pic."
+  },
+  "wouldFix": "Curved shape text through a DrawingML text warp:\n  {at: {block: rings, edge: top, offset: -64, width: 0.5}, text: \"Third Goal\",\n   textWarp: {preset: archUp, adjust: {adj: 180}}}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Straight ring labels instead of arched ones are the clear loss. Missing from the list: the subtitle is drawn about a quarter larger than the original and the rings sit further from the left edge."
+ }
+]

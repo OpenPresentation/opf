@@ -1,0 +1,66 @@
+[
+ {
+  "deck": "E077",
+  "slide": 7,
+  "kind": "chart",
+  "whyChosen": "Assigned; picture banner holding the title, yellow takeaway card, column chart with one dark bar and a growth bracket.",
+  "authored": "mixed",
+  "opfLines": 33,
+  "differences": [
+   {
+    "what": "The title on the leaf banner is an overlay text box at slide fractions (no slide title: opf/missing-slide-title); a picture cannot be the surface of a heading or group.",
+    "cause": "F",
+    "key": "picture as a block or heading surface",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Growth bracket (dotted path between two bar tops, end dots, label on a background chip) is four overlays at hand-set fractions matched to the rendered bars; it does not follow the chart.",
+    "cause": "F",
+    "key": "annotation between two chart points",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Non-highlighted bars are neutral gray (#B7B6B6) instead of a muted green; highlight colors are fixed.",
+    "cause": "F",
+    "key": "chart.highlight colors",
+    "severity": "visible",
+    "gap": "G23"
+   },
+   {
+    "what": "Yellow card is a back-layer overlay `at` a padded group; its text sits at the top instead of vertically centered, and emphasis cannot take the yellow.",
+    "cause": "F",
+    "key": "group surface and content anchor",
+    "severity": "visible",
+    "gap": "G01"
+   },
+   {
+    "what": "Axis labels '$8m': a literal suffix prints its quotes ($8\"m\") or backslash ($8\\m); written as $8.",
+    "cause": "R",
+    "key": "NumberFormat literal",
+    "severity": "minor",
+    "gap": "G47"
+   },
+   {
+    "what": "Bars narrower (gap fixed at 150) and axis labels small and gray.",
+    "cause": "F",
+    "key": "bar gap, axis label size",
+    "severity": "minor",
+    "gap": "G28"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names Red Hat Display as not Office-safe"
+   ],
+   "nativeObjects": "some",
+   "notes": "Native chart (c:dPt for Jan) and native picture with roundRect; bracket, dots, label, title and card are free p:sp shapes, not chart annotations, so they stay put when the chart is edited (G54)."
+  },
+  "wouldFix": "Let a chart carry a bracket annotation: `annotations: [{type: bracket, from: {point: Jan}, to: {point: Mar}, label: \"CAGR 28%\"}]`.",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. The chart itself is a native chart, so it is not drawn although title, bracket and card are overlays. Clear losses: gray bars instead of muted green, card text at the top instead of centered, small gray axis labels without the unit."
+ }
+]

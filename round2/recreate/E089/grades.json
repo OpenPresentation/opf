@@ -1,0 +1,123 @@
+[
+ {
+  "deck": "E089",
+  "slide": 5,
+  "kind": "chart",
+  "whyChosen": "Assigned: doughnut with outside two-level labels beside three stacked metrics, title over the chart column only.",
+  "authored": "mixed",
+  "opfLines": 226,
+  "differences": [
+   {
+    "what": "The eyebrow is drawn in capitals, tracked and bold; the original is sentence case, medium weight, larger",
+    "cause": "F",
+    "key": "tag case / weight / size",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Doughnut labels outside the ring with a small name over a larger value are not chart data labels (a doughnut takes only 'auto' inside labels, one line); drawn as three overlay text boxes anchored at the chart points (at.point, edge end, offset 62)",
+    "cause": "F",
+    "key": "dataLabels position outside / two-level",
+    "severity": "minor",
+    "gap": "G26"
+   },
+   {
+    "what": "Metrics with a small caps label above a white value are text blocks with two runs, not metric blocks (metric puts the label under a primary-colored value); hairlines between them are overlays at hand-measured heights",
+    "cause": "F",
+    "key": "metric label position / rule",
+    "severity": "minor",
+    "gap": "G05"
+   },
+   {
+    "what": "Hairlines between the stacked metrics are overlays at measured y; a divider between blocks has no key",
+    "cause": "F",
+    "key": "divider between blocks",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Metric values are regular weight; the original sets them bold. The metric column also sits about 5% of the slide width further toward the end edge and the three metrics are about 20 px closer together",
+    "cause": "F",
+    "key": "run weight in a sized text run / column position",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Doughnut is a native c:doughnutChart (holeSize 50) with per-slice dPt colors; the outside labels are free text boxes over it, not chart labels (G54)."
+  },
+  "wouldFix": "Doughnut outside labels in two sizes: {\"dataLabels\":{\"content\":[\"category\",\"value\"],\n \"position\":\"outside-end\",\"separator\":\"\\n\",\n \"emphasis\":\"value\"}}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree, narrowly. Structure, slice order, colors and the outside two-level labels read as the same slide; the author did not list that the three values are regular where the original is bold and that the metric column sits about 5% further toward the end edge with a tighter pitch. The capitalized eyebrow is the one change seen without comparing."
+ },
+ {
+  "deck": "E089",
+  "slide": 24,
+  "kind": "chart",
+  "whyChosen": "Assigned: clustered column chart with missing values in one series, data labels, legend below, metrics beside.",
+  "authored": "mixed",
+  "opfLines": 168,
+  "differences": [
+   {
+    "what": "No value axis or gridlines are drawn when data labels are on, and the axis maximum cannot be set; a solid reference line at 100 stands in for the top gridline and forces the range",
+    "cause": "F",
+    "key": "valueAxis {max, gridlines}",
+    "severity": "visible",
+    "gap": "G28"
+   },
+   {
+    "what": "Rounded bar tops are not available",
+    "cause": "F",
+    "key": "bar corner radius",
+    "severity": "minor",
+    "gap": "G28"
+   },
+   {
+    "what": "Data labels in thousands with a 'k' suffix: format 0\"k\" prints the quotes and 0\\k prints the backslash, so labels show plain numbers",
+    "cause": "R",
+    "key": "DatasetColumn.format literal",
+    "severity": "minor",
+    "gap": "G47"
+   },
+   {
+    "what": "The eyebrow is drawn in capitals, tracked and bold; the original is sentence case, medium weight",
+    "cause": "F",
+    "key": "tag case / weight",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Legend markers are squares, the original uses circles; data labels are larger than the original's",
+    "cause": "F",
+    "key": "legend marker shape / label size",
+    "severity": "minor",
+    "gap": "G28"
+   },
+   {
+    "what": "The stand-in reference line is drawn as a short floating rule above the plot, narrower than the category axis and detached from it; it reads as a stray divider, not a top gridline",
+    "cause": "R",
+    "key": "referenceLine extent",
+    "severity": "visible",
+    "gap": "G28"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:barChart; the reference line is written as a c:lineChart series with c:max 100 (a reference series a PowerPoint user will see in the data)."
+  },
+  "wouldFix": "Axis keys: {\"chart\":{\"valueAxis\":{\"max\":100,\"gridlines\":true,\n \"labels\":true},\"barRadius\":0.3}}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. No value axis labels or gridlines, labels without the thousands suffix and about twice as large, and a stray reference line that floats above the plot and is narrower than the category axis; the plot also sits lower and further toward the end than the original."
+ }
+]

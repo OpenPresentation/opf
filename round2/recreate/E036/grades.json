@@ -1,0 +1,66 @@
+[
+ {
+  "deck": "E036",
+  "slide": 3,
+  "kind": "timeline",
+  "whyChosen": "Assigned: a stemmed, alternating timeline with icon badges on a soft lavender slide with a corner glow; tests G40, G15, G22, G10.",
+  "authored": "drawn",
+  "opfLines": 40,
+  "differences": [
+   {
+    "what": "The timeline block (probe tools2/rc/g6/probe/out/tl.png) alternates labels above and below the axis but has no stems from axis to label, no icon badge per event, no ring markers, no edge-to-edge axis, centers its labels and sets the description larger than the date; the whole figure was drawn with 30 overlays (axis, 4 stems, 4 rings, 4 badges, 4 glyphs, 12 one-line text boxes).",
+    "cause": "F",
+    "key": "timeline style (stems, axis extent, marker, event icon, label alignment)",
+    "severity": "essential",
+    "gap": "G40"
+   },
+   {
+    "what": "Glyphs on the purple badges are Lucide path data pasted into overlays (outline strokes); the original glyphs are filled. Overlays take no icon key.",
+    "cause": "F",
+    "key": "OverlayShape.icon",
+    "severity": "visible",
+    "gap": "G15"
+   },
+   {
+    "what": "Start-aligned label and two-line description beside each badge exist only as one overlay per line, each box sized to the measured text width; overlay text is always centered.",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "The bottom-right glow is a back-layer ellipse with a radial alpha gradient; a slide background cannot be radial. Looks right.",
+    "cause": "F",
+    "key": "Background radial gradient",
+    "severity": "minor",
+    "gap": "G22"
+   },
+   {
+    "what": "Overlay text in a box 28 px tall (720 px slide) was drawn at about 11 pt in the preview while the PPTX wrote sz=1500 (15 pt); a 36 px box fixed it.",
+    "cause": "R",
+    "key": "OverlayShape.text fitting vs TextRun.fontSize",
+    "severity": "visible",
+    "gap": "G45"
+   },
+   {
+    "what": "Title sits about 25 px lower and slightly larger (40.5 pt drawn vs 37.5 pt; Red Hat Display for Cal Sans); title size and offset are the engine's.",
+    "cause": "F",
+    "key": "title size/offset",
+    "severity": "minor",
+    "gap": "G06"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "31 native p:sp (9 a:custGeom for glyphs and lines), radial a:gradFill native; no timeline object, every text line its own shape, so editing the timeline in PowerPoint means moving 30 loose shapes."
+  },
+  "wouldFix": "Timeline style plus event icons: \"timeline\": {\"style\": {\"axis\": \"full\", \"stems\": true, \"marker\": \"ring\", \"labels\": \"start\"},\n \"events\": [{\"when\": \"Day 1\", \"what\": \"Opening Session and Group Bonding Activities\", \"icon\": \"lucide:rocket\"}]}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree. The picture is within a few percent of the original (the best-looking drawn slide of this set); the only seen losses are outline glyphs for filled ones and the title about 20 px lower and larger. The grade is drawn only because 30 loose overlays carry it."
+ }
+]

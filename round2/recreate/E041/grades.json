@@ -1,0 +1,59 @@
+[
+  {
+    "deck": "E041",
+    "slide": 16,
+    "kind": "quote",
+    "whyChosen": "Assigned. Three testimonials as speech bubbles in three fills beside a tall photo on a near-black slide, no title.",
+    "authored": "mixed",
+    "opfLines": 149,
+    "differences": [
+      {
+        "what": "Quote text in the bubbles is centered; the original starts each quote at the start edge and sets the attribution at the end edge.",
+        "cause": "F",
+        "key": "shape text alignment (always centered)",
+        "severity": "visible",
+        "gap": "G10"
+      },
+      {
+        "what": "Quote marks are ordinary runs before and after the text; the original hangs a large opening mark outside the text block and sets a low closing mark.",
+        "cause": "F",
+        "key": "Quote payload in a callout frame / hanging marks",
+        "severity": "visible",
+        "gap": "G51"
+      },
+      {
+        "what": "The bubble tail is a custom path (rectangle plus a right-angled tail); the wedgeRectCallout preset puts the tail base in another place.",
+        "cause": "F",
+        "key": "callout tail geometry",
+        "severity": "minor",
+        "gap": "G51"
+      },
+      {
+        "what": "Line spacing of the two-line quotes is looser than the original's tight leading.",
+        "cause": "F",
+        "key": "line spacing",
+        "severity": "minor",
+        "gap": "G08"
+      },
+      {
+        "what": "The slide has no title by design; validation warns (opf/missing-slide-title).",
+        "cause": "F",
+        "key": "untitled slide",
+        "severity": "minor",
+        "gap": "G49"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Photo native p:pic; three bubbles a:custGeom with their text inside; no pictures of text."
+    },
+    "wouldFix": "Per-block text alignment on shapes: { \"path\": \"...\", \"text\": [...], \"align\": \"start\" } plus a quote frame: { \"quote\": {...}, \"frame\": \"callout\" }.",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Centered quote and attribution versus start/end alignment, and inline marks instead of large hanging marks, are clear at a glance; quote type is also lighter in weight and looser. Bubble fills, tails and photo match."
+  }
+]

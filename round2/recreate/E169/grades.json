@@ -1,0 +1,60 @@
+[
+ {
+  "deck": "E169",
+  "slide": 19,
+  "kind": "gallery",
+  "whyChosen": "Assigned; title and paragraph at the start, five-picture collage of mixed sizes.",
+  "authored": "intended",
+  "opfLines": 21,
+  "differences": [
+   {
+    "what": "Start column is fixed at 2/5 of the slide: the collage starts at 0.41 instead of 0.36 of the width and is narrower.",
+    "cause": "F",
+    "key": "titlePosition start column width",
+    "severity": "visible",
+    "gap": "G42"
+   },
+   {
+    "what": "Collage fills the body height (0.10 to 0.92) instead of a centered band (0.14 to 0.86).",
+    "cause": "F",
+    "key": "body vertical extent",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Title light weight drawn regular; two-line title leading is larger than the original.",
+    "cause": "F",
+    "key": "font weight, line spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Collage needed nested groups with weights (no row/column spans); it matches well.",
+    "cause": "F",
+    "key": "grid spans",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "The wrapped title is exported as two text boxes, not the Title placeholder (pptx/native-body-fallback).",
+    "cause": "X",
+    "key": "title placeholder with a hard line break",
+    "severity": "minor",
+    "gap": "G55"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/native-body-fallback (warning): wrapped title exported as separate text boxes, not the Title placeholder",
+    "pptx/typeface-not-office-safe (info): names Bitter, Roboto as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "Five native p:pic; title as two p:sp lines (no placeholder)."
+  },
+  "wouldFix": "Let the start column take a width: `design: {titlePosition: start, titleWidth: 0.33}`.",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree, but for another main reason than the author gives: the two title lines are set almost a full line apart and in regular instead of light, which reads as a defect at a glance; the wider start column and taller collage alone would be minor. The collage structure itself matches well."
+ }
+]

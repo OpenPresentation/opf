@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E132",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Assigned; a dark cover with mono eyebrow, bold two-line title, a short hairline, a mono company line and a framed photo.",
+  "authored": "intended",
+  "opfLines": 117,
+  "differences": [
+   {
+    "what": "The hairline between title and subtitle is an overlay; the subtitle sits right under the title, so the gap the rule needs is missing",
+    "cause": "F",
+    "key": "HeadingRegion rule below title",
+    "severity": "visible",
+    "gap": "G11"
+   },
+   {
+    "what": "Tag styling works through runs (color, fontSize 12.8, bold false honored) but the gray is reported as a 3.9:1 contrast warning; without runs the scheme primary falls back to white",
+    "cause": "F",
+    "key": "tag style",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Title weight is Source Sans 3 Bold; the original's Black (900) is not bundled; the engine breaks the title after the first word where the original breaks after the second",
+    "cause": "F",
+    "key": "weight, line breaking",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Title line spacing is looser and the subtitle about a quarter larger than the original",
+    "cause": "F",
+    "key": "line spacing, subtitle size",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Roboto Mono, Source Sans 3, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native p:pic and text; tag and subtitle runs name Roboto Mono."
+  },
+  "wouldFix": "A rule below the title with its own gap: {\"regions\":[{\"name\":\"title\",\"anchor\":\"middle\",\n \"rule\":{\"position\":\"below\",\"width\":118,\"color\":\"#4B584F\",\"gap\":24}}]}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree, at the lower edge: the hairline touches the title descenders with the subtitle crowded below, title leading is looser and the subtitle is larger. Structure, picture frame and hierarchy hold."
+ }
+]

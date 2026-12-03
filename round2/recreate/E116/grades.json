@@ -1,0 +1,109 @@
+[
+ {
+  "deck": "E116",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Assigned; frosted rounded panel over a pastel photo with a two-line display serif title.",
+  "authored": "mixed",
+  "opfLines": 13,
+  "differences": [
+   {
+    "what": "Frosted panel is a translucent white overlay without blur; the photo behind stays sharp.",
+    "cause": "F",
+    "key": "backdrop blur on an overlay",
+    "severity": "visible",
+    "gap": "G20"
+   },
+   {
+    "what": "Two-line display title asked at 75 pt is drawn at about 57 pt (PPTX sz=5694); the heading box caps it.",
+    "cause": "F",
+    "key": "title display size",
+    "severity": "visible",
+    "gap": "G06"
+   },
+   {
+    "what": "Small top line is the tag: bold, tracked capitals instead of a small regular mixed-case line.",
+    "cause": "F",
+    "key": "tag weight/case",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Hairline rule between title and name is an overlay at a hand-set height.",
+    "cause": "F",
+    "key": "rule between heading parts",
+    "severity": "minor",
+    "gap": "G11"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names EB Garamond, Figtree as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background photo written as a native p:bg blipFill; panels and rule are p:sp with alpha; title placeholder."
+  },
+  "wouldFix": "Allow blur behind an overlay: `{shape: roundRect, layer: back, fill: \"#FFFFFF\", opacity: 0.35, backdropBlur: 24}`.",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. The title is about three quarters of the original size and the top line turned into bold tracked capitals; the missing blur reads less than those two because the placeholder photo is already soft."
+ },
+ {
+  "deck": "E116",
+  "slide": 10,
+  "kind": "chart",
+  "whyChosen": "Assigned; axis-less pale bar chart beside a photo band.",
+  "authored": "intended",
+  "opfLines": 22,
+  "differences": [
+   {
+    "what": "Pale pink bars (#FCC5BA) are darkened to #A8837C for 3:1 against the background, with no opt-out (same color in chart1.xml).",
+    "cause": "R",
+    "key": "chart colors contrast adjustment",
+    "severity": "visible",
+    "gap": "G24"
+   },
+   {
+    "what": "Values appear as data labels; turning labels off brings back the value axis and gridlines. The original has neither.",
+    "cause": "F",
+    "key": "hide value axis / data labels",
+    "severity": "visible",
+    "gap": "G28"
+   },
+   {
+    "what": "Bars thinner (gap 150 fixed) and category labels about 15 px instead of 28 px.",
+    "cause": "F",
+    "key": "bar gap, axis label size",
+    "severity": "visible",
+    "gap": "G28"
+   },
+   {
+    "what": "Serif category labels needed a slide-level font scheme override (chart text follows the body font).",
+    "cause": "F",
+    "key": "chart text font",
+    "severity": "minor",
+    "gap": "G28"
+   },
+   {
+    "what": "A vertical axis line is drawn at the base of the bars; the original has no axis line at all.",
+    "cause": "F",
+    "key": "hide category axis line",
+    "severity": "minor",
+    "gap": "G28"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names EB Garamond, Figtree as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native bar chart (one series, value axis deleted because data labels are on), native picture band, slide number a:fld."
+  },
+  "wouldFix": "Add `axis: {value: {visible: false}}`, `barWidth: 0.7` and `colors: [{color: accent1, keep: true}]` to the chart.",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Missing from the list: a category axis line is drawn at the bar base (the original has none) and the title sits about 20 px lower. The darkened bar color is the largest loss; bars are about half the original thickness."
+ }
+]

@@ -1,0 +1,139 @@
+Assets: 
+Asset: src=string, alt=string, title=string, description=string, mediaType=string
+ImagePayload: src=string, alt=string, title=string, description=string, mediaType=string, callouts=array
+ImageCallout: text=string, x=FiniteNumber, y=FiniteNumber, width=number, height=number
+Audience: id=CatalogReference, name=string, summary=string, description=string, seniority=enum['ic', 'manager', 'director', 'vp', 'c-suite', 'mixed'], technicalFluency=enum['low', 'medium', 'high', 'mixed'], decisionPower=enum['informational', 'advisory', 'decision-maker'], attentionBudgetMinutes=number, recommendedNarratives=array, recommendedTones=array, tags=array
+Purpose: id=CatalogReference, name=string, summary=string, description=string, outcome=string, successCriteria=array, recommendedNarratives=array, recommendedTones=array, tags=array
+Language: name=string, bcp47=LanguageTag, ooxmlLang=string, code=string, direction=enum['ltr', 'rtl'], script=string, fontScheme=CatalogReference, googleFontScheme=CatalogReference, summary=string, description=string, tags=array
+Tone: id=CatalogReference, name=string, summary=string, description=string, voiceCues=array, avoid=array, samplePhrases=array, recommendedNarratives=array, tags=array
+Organization: id=string, name=string, legalName=string, logo=Asset|OrganizationLogo, domain=string, email=string, phone=string, tagline=string, role=enum['primary', 'partner', 'client', 'sponsor', 'host'], socials=Socials
+Speaker: id=string, name=string, title=string, photo=Asset, email=string, phone=string, bio=string, organization=string, socials=Socials
+Socials: 
+Design: theme=CatalogReference, colorScheme=string|ColorScheme, fontScheme=string|FontScheme, dimensions=DimensionPreset|Dimensions, background=BackgroundShortcut|Background, variant=ColorVariantSlot|ColorVariant, logo=string|boolean, watermark=boolean|Asset|Watermark, header=boolean|HeaderFooter, footer=boolean|HeaderFooter, titleAlignment=enum['start', 'center', 'end'], titlePosition=enum['top', 'start'], contentAlignment=enum['start', 'center', 'end'], contentBox=boolean, imageFit=enum['cover', 'contain', 'stretch', 'auto'], listBullet=enum['character', 'image', 'none'], listStyle=enum['stack', 'rows'], mirror=boolean
+ColorScheme: name=string, id=CatalogReference, accent1=HexColor, accent2=HexColor, accent3=HexColor, accent4=HexColor, accent5=HexColor, accent6=HexColor, dark1=HexColor, dark2=HexColor, light1=HexColor, light2=HexColor, hyperlink=HexColor, followedHyperlink=HexColor, primary=HexColor, secondary=HexColor, accent=HexColor, background=HexColor, surface=HexColor, text=HexColor, textSecondary=HexColor
+FontScheme: id=CatalogReference, major=string, minor=string, eastAsian=object, complexScript=object, type=enum['sans-serif', 'serif', 'monospace'], app=enum['powerpoint', 'google-slides'], scriptGroup=enum['latin', 'eastAsian', 'complexScript'], heading=string, body=string, accent=string, code=string
+SlideDesign: 
+DimensionPreset: 
+Dimensions: preset=DimensionPreset, widthInches=number, heightInches=number
+ColorVariantSlot: 
+ThemeBackgroundSlot: 
+HexColor: 
+ColorRef: 
+ColorTransform: color=ColorRef, lighten=number, darken=number
+Variables: 
+Variable: 
+ColorVariable: type=string, value=HexColor, required=boolean, label=string, description=string, example=HexColor
+TextVariable: type=string, value=string|array, required=boolean, label=string, description=string, example=string|array, maxLength=integer, maxLines=integer, translations=object
+NumberVariable: type=string, value=number, required=boolean, label=string, description=string, example=number, format=NumberFormat
+NumberFormat: 
+DateVariable: type=string, value=string, required=boolean, label=string, description=string, example=string, format=string, translations=object
+ImageVariable: type=string, value=Asset, required=boolean, label=string, description=string, example=Asset, translations=object
+UrlVariable: type=string, value=string, required=boolean, label=string, description=string, example=string, translations=object
+ListVariable: type=string, value=array, required=boolean, label=string, description=string, example=array, maxItems=integer, translations=object
+BackgroundShortcut: 
+ImageSource: 
+EmbedUrl: 
+EmbedPayload: src=EmbedUrl, title=string, aspectRatio=number, preview=ImageSource
+ColorVariant: background=ColorVariantSlot, accents=array
+Background: 
+ThemeBackground: type=string, slot=ThemeBackgroundSlot, opacity=number
+SolidBackground: type=string, color=ColorRef, opacity=number
+GradientBackground: appearance=enum['dark', 'light'], type=string, gradient=object, opacity=number
+ImageBackground: appearance=enum['dark', 'light'], type=string, src=string, alt=string, fit=enum['cover', 'contain', 'stretch', 'tile'], focus=ImageFocus, opacity=number, recolor=ImageRecolor, overlay=Overlay|None, textPlacement=enum['top-start', 'top-center', 'middle-start', 'middle-center', 'bottom-start', 'bottom-center', 'panel']
+ImageFocus: x=number, y=number
+Overlay: color=ColorRef, opacity=number, edge=enum['top', 'bottom', 'start', 'end'], size=number
+ImagePlacement: edge=enum['start', 'end', 'top', 'bottom'], size=number, inset=boolean
+Stroke: color=ColorRef, gradient=Gradient, width=number, dash=enum['solid', 'dot', 'dash', 'longDash', 'dashDot', 'longDashDot', 'longDashDotDot', 'sysDot', 'sysDash', 'sysDashDot', 'sysDashDotDot']|array, cap=enum['flat', 'round', 'square'], join=enum['miter', 'round', 'bevel'], miterLimit=number, compound=enum['single', 'double', 'thickThin', 'thinThick', 'triple'], align=enum['center', 'inside'], start=Arrowhead, end=Arrowhead, sketch=enum['curved', 'freehand', 'scribble']
+Arrowhead: type=enum['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'], width=enum['small', 'medium', 'large'], length=enum['small', 'medium', 'large']
+Gradient: type=enum['linear', 'radial', 'rectangle', 'shape'], angle=number, stops=array
+Pattern: preset=string, foregroundColor=ColorRef, backgroundColor=ColorRef
+ShapeFill: gradient=Gradient, pattern=Pattern
+ShapePreset: 
+ShapePath: d=string, viewBox=string
+ShapePadding: 
+Shadow: color=ColorRef, opacity=number, blur=number, distance=number, angle=number, size=number
+InnerShadow: color=ColorRef, opacity=number, blur=number, distance=number, angle=number
+Glow: color=ColorRef, opacity=number, radius=number
+Reflection: opacity=number, size=number, distance=number, blur=number
+ImageRecolor: dark=ColorRef, light=ColorRef
+PatternBackground: type=string, pattern=object, opacity=number
+OrganizationLogo: full=LogoSource, stacked=LogoSource, icon=LogoSource, wordmark=LogoSource
+LogoSource: onLight=Asset, onDark=Asset
+Watermark: src=string, text=string, opacity=number
+HeaderFooter: start=HeaderFooterItem, center=HeaderFooterItem, end=HeaderFooterItem
+HeaderFooterItem: text=string, image=Asset, date=boolean|string, dateFormat=string, socials=boolean
+OverlayShape: id=string, x=FiniteNumber, y=FiniteNumber, width=number, height=number, at=OverlayAnchor, layer=enum['front', 'back'], connector=Connector, shape=ShapePreset, path=ShapePath, adjust=object, fill=ShapeFill, opacity=number, stroke=Stroke, style=enum['none', 'subtle', 'moderate', 'intense'], shadow=Shadow, innerShadow=InnerShadow, glow=Glow, softEdge=number, reflection=Reflection, blur=number, rotate=number, flip=enum['horizontal', 'vertical', 'both'], text=text, anchor=enum['top', 'middle', 'bottom'], padding=ShapePadding, textDirection=enum['horizontal', 'vertical', 'vertical270', 'stacked'], alt=string, decorative=boolean, hidden=boolean, link=string, extensions=object
+OverlayAnchor: block=string, edge=enum['top', 'bottom', 'start', 'end', 'center'], offset=number, width=number, height=number, widthPx=number, heightPx=number, point=string|integer, series=string|integer
+Connector: from=string, to=string, route=enum['straight', 'elbow', 'curved'], fromSite=integer, toSite=integer
+Slide: id=string, language=LanguageTag|Language, type=enum['text', 'list', 'image', 'chart', 'table', 'video', 'embed', 'code', 'metric', 'quote', 'timeline', 'diagram'], beat=string|array, layout=CatalogReference, title=string|array, subtitle=string|array, tag=string|array, text=string|array, items=array, bullets=array, numbering=NumberingSpec, image=ImagePayload, video=Asset, embed=EmbedPayload, chart=Chart, table=Table, code=string|Code, metric=string|number|Metric, quote=string|Quote, timeline=Timeline, diagram=string|Diagram, caption=Caption, blocks=array, shapes=array, design=SlideDesign, notes=string, section=string, hidden=boolean, composition=Composition, extensions=object
+ImageBlockOption: 
+ImageOrShapeBlockOption: 
+ShapeBlockOption: 
+ContentPayload: id=string, extensions=object, region=string, type=enum['text', 'list', 'image', 'chart', 'table', 'video', 'embed', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'group'], text=string|array, items=array, bullets=array, numbering=NumberingSpec, columns=None|integer, image=ImagePayload, fit=enum['cover', 'contain', 'stretch', 'auto'], focus=ImageFocus, aspectRatio=number, shape=ShapePreset, stroke=Stroke, path=ShapePath, fill=ShapeFill, style=enum['none', 'subtle', 'moderate', 'intense'], rotate=number, flip=enum['horizontal', 'vertical', 'both'], anchor=enum['top', 'middle', 'bottom'], padding=ShapePadding, textDirection=enum['horizontal', 'vertical', 'vertical270', 'stacked'], alt=string, decorative=boolean, hidden=boolean, link=string, shadow=Shadow, innerShadow=InnerShadow, glow=Glow, softEdge=number, reflection=Reflection, blur=number, adjust=object, opaci
+Quote: text=string|array, attribution=string, role=string, photo=Asset, portrait=enum['avatar', 'side'], source=string
+Code: source=string, language=string, filename=string, highlight=array
+Metric: value=string|number, label=string, description=string, unit=string, delta=string|number, trend=enum['up', 'down', 'flat'], sentiment=enum['positive', 'negative', 'neutral'], icon=IconReference, format=NumberFormat, data=MetricData, better=enum['up', 'down'], gauge=MetricGauge
+Diagram: source=string, syntax=enum['mermaid', 'dot', 'plantuml'], alt=string
+Timeline: name=string, description=string, events=array
+TimelineEvent: id=string, when=string, duration=number, what=string, description=string, status=enum['done', 'current', 'planned']
+ListItem: id=string, text=string|array, description=string|array, level=integer, assistant=boolean, overlap=boolean, icon=IconReference, start=integer
+BulletItem: id=string, text=string|array, level=integer, start=integer
+NumberingStyle: 
+Numbering: style=NumberingStyle, start=integer, suffix=enum['period', 'paren', 'paren-both']
+NumberingSpec: 
+TextRun: text=string, bold=boolean, italic=boolean, underline=boolean, strikethrough=boolean, color=string|ColorTransform, fontSize=number, fontFamily=string, code=boolean, language=string, link=string, superscript=boolean, subscript=boolean, cite=string|array, footnote=string|array
+Caption: text=string|array, position=enum['below', 'above'], align=enum['start', 'center', 'end']
+Reference: id=string, text=string|array, link=string
+FiniteNumber: 
+Line: color=ColorRef, width=number, dash=enum['solid', 'dash', 'dot']
+ReferenceLineStroke: color=ColorRef, width=number, dash=enum['solid', 'dot', 'dash', 'longDash', 'dashDot', 'longDashDot', 'longDashDotDot', 'sysDot', 'sysDash', 'sysDashDot', 'sysDashDotDot']
+ChartReferenceLine: value=FiniteNumber, axis=enum['value', 'secondary'], label=string, labelPosition=enum['start', 'end'], stroke=ReferenceLineStroke
+ChartBand: to=FiniteNumber, label=string, color=SchemeColorName
+Chart: type=enum['100pct-stacked-area', '100pct-stacked-bar', '100pct-stacked-column', 'area', 'bar', 'box-and-whisker', 'bullet', 'column', 'combo', 'doughnut', 'filled-radar', data=ChartData|DatasetRef, mapping=ChartMapping, lineSeries=array, secondaryAxis=array, referenceLines=array, bands=array, axisTitles=ChartAxisTitles, legend=enum['none', 'top', 'bottom', 'left', 'right'], dataLabels=boolean|ChartDataLabels, alt=string, colors=array, highlight=ChartHighlight
+ChartAxisTitles: category=string, value=string, secondary=string
+ChartHighlight: series=array, categories=array
+ChartDataLabels: content=array, position=enum['auto', 'center', 'inside-end', 'inside-base', 'outside-end', 'above', 'below', 'left', 'right'], separator=string
+Table: columns=array, rows=array, dataset=DatasetId, fields=DatasetFields, alt=string, highlight=object, colorScale=TableColorScale
+TableColorScale: columns=array, colors=array, center=number, min=number, max=number
+SchemeColorName: 
+ChartData: columns=array, rows=array, datasource=DataSourceChoice, query=DataQuery, retrieved=DataRetrieved, version=DataVersion, sha256=DataSha256, generator=DataGenerator
+DataColumn: name=string, format=NumberFormat
+DatasetColumn: name=string, format=NumberFormat, type=enum['text', 'number', 'date', 'boolean'], role=enum['dimension', 'measure'], unit=string
+DataSourceId: 
+DataSource: title=string, description=string, connector=string, src=string, license=string, refreshEvery=string, extensions=object
+DataSources: 
+DataSourceChoice: 
+DataQuery: 
+DataRetrieved: 
+DataVersion: 
+DataSha256: 
+DataGenerator: type=enum['human', 'model'], name=string
+DatasetId: 
+DatasetFields: 
+Datasets: 
+Dataset: title=string, description=string, columns=array, rows=array, datasource=DataSourceChoice, query=DataQuery, retrieved=DataRetrieved, version=DataVersion, sha256=DataSha256, generator=DataGenerator
+DatasetRef: dataset=DatasetId, fields=DatasetFields
+DataCondition: field=string, op=enum['=', '!=', '<', '<=', '>', '>=', 'in'], value=ChartDataCell|array
+DataFilter: 
+DataLink: dataset=DatasetId, field=string, aggregate=enum['sum', 'mean', 'min', 'max', 'count', 'first', 'last'], filter=DataFilter
+MetricGauge: min=FiniteNumber, max=FiniteNumber, bands=array, target=FiniteNumber
+MetricData: dataset=DatasetId, field=string, aggregate=enum['sum', 'mean', 'min', 'max', 'count', 'first', 'last'], filter=DataFilter, delta=MetricDelta
+MetricDelta: compare=None|object|object, field=string, as=enum['difference', 'percent'], format=NumberFormat
+ChartMapping: category=string, x=string, series=array, target=string
+ChartDataCell: 
+TableRow: id=string, cells=array
+TableCell: 
+TableCellValue: 
+StyledTableCell: value=TableCellValue, style=TableCellStyle, colSpan=integer, rowSpan=integer, format=NumberFormat
+TableCellStyle: fill=ColorRef, color=ColorRef, bold=boolean, align=enum['start', 'center', 'end'], anchor=enum['top', 'middle', 'bottom'], padding=TableCellPadding, borders=object
+TableCellPadding: top=number, right=number, bottom=number, left=number
+TableCellBorder: 
+Catalogs: default=None|None, custom=None
+CatalogGroup: source=CatalogSource, layouts=CatalogRecords, themes=CatalogRecords, colorSchemes=CatalogRecords, fontSchemes=CatalogRecords, narratives=CatalogRecords, audiences=CatalogRecords, purposes=CatalogRecords, tones=CatalogRecords, iconSets=CatalogRecords
+IconReference: 
+Icons: 
+CatalogSource: 
+CatalogRecords: 
+CatalogReference: 
+LanguageTag: 
+Composition: mode=enum['auto', 'grid', 'row', 'column'], columns=integer, gap=number, padding=number, weights=array, minFontSizePx=number, maxFontSizePx=number, overflow=enum['warn', 'error']

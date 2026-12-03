@@ -1,0 +1,1252 @@
+[
+ {
+  "deck": "E005",
+  "slide": 13,
+  "kind": "picture-text",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G01",
+   "G11",
+   "G13",
+   "G17"
+  ],
+  "newGaps": [
+   "a card holding text and a logo laid over a picture"
+  ],
+  "reason": "kind picture-text, predicted close-drawn"
+ },
+ {
+  "deck": "E009",
+  "slide": 14,
+  "kind": "team",
+  "predicted": "close-minor",
+  "gaps": [
+   "G46"
+  ],
+  "newGaps": [],
+  "reason": "gap G46 coverage"
+ },
+ {
+  "deck": "E010",
+  "slide": 10,
+  "kind": "section",
+  "predicted": "close-minor",
+  "gaps": [
+   "G02"
+  ],
+  "newGaps": [],
+  "reason": "kind section, predicted close-minor"
+ },
+ {
+  "deck": "E012",
+  "slide": 15,
+  "kind": "chart",
+  "predicted": "close-minor",
+  "gaps": [
+   "G26"
+  ],
+  "newGaps": [
+   "funnel bars with the category label beside each bar's end"
+  ],
+  "reason": "gap G26 coverage"
+ },
+ {
+  "deck": "E013",
+  "slide": 8,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G23",
+   "G24",
+   "G26",
+   "G28"
+  ],
+  "newGaps": [
+   "data label drawn in a badge (circle or pill) at the bar end"
+  ],
+  "reason": "kind chart, predicted close-visible"
+ },
+ {
+  "deck": "E016",
+  "slide": 12,
+  "kind": "picture-text",
+  "predicted": "close-minor",
+  "gaps": [
+   "G13"
+  ],
+  "newGaps": [],
+  "reason": "kind picture-text, predicted close-minor"
+ },
+ {
+  "deck": "E016",
+  "slide": 17,
+  "kind": "chart",
+  "predicted": "close-minor",
+  "gaps": [
+   "G05",
+   "G13",
+   "G24"
+  ],
+  "newGaps": [
+   "a combo chart with stacked columns under a line"
+  ],
+  "reason": "kind chart, predicted close-minor"
+ },
+ {
+  "deck": "E022",
+  "slide": 12,
+  "kind": "process",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G02",
+   "G10",
+   "G13",
+   "G37",
+   "G42"
+  ],
+  "newGaps": [],
+  "reason": "gap G37 coverage"
+ },
+ {
+  "deck": "E026",
+  "slide": 4,
+  "kind": "text",
+  "predicted": "close-minor",
+  "gaps": [
+   "G13"
+  ],
+  "newGaps": [],
+  "reason": "kind text, predicted close-minor"
+ },
+ {
+  "deck": "E026",
+  "slide": 18,
+  "kind": "closing",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G10",
+   "G13",
+   "G17"
+  ],
+  "newGaps": [
+   "large text laid over a picture tile (value at the top, label at the foot) with its own size and alignment"
+  ],
+  "reason": "kind closing, predicted close-visible"
+ },
+ {
+  "deck": "E027",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G06",
+   "G17",
+   "G50"
+  ],
+  "newGaps": [],
+  "reason": "kind title, predicted close-drawn"
+ },
+ {
+  "deck": "E027",
+  "slide": 8,
+  "kind": "timeline",
+  "predicted": "close-minor",
+  "gaps": [
+   "G08",
+   "G13"
+  ],
+  "newGaps": [],
+  "reason": "kind timeline, predicted close-minor"
+ },
+ {
+  "deck": "E028",
+  "slide": 10,
+  "kind": "metrics",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G31"
+  ],
+  "newGaps": [],
+  "reason": "gap G31 coverage"
+ },
+ {
+  "deck": "E029",
+  "slide": 9,
+  "kind": "list",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G10",
+   "G18",
+   "G37",
+   "G44"
+  ],
+  "newGaps": [],
+  "reason": "kind list, predicted close-drawn"
+ },
+ {
+  "deck": "E036",
+  "slide": 3,
+  "kind": "timeline",
+  "predicted": "close-visible",
+  "gaps": [
+   "G15",
+   "G22",
+   "G40"
+  ],
+  "newGaps": [],
+  "reason": "gap G15 coverage"
+ },
+ {
+  "deck": "E037",
+  "slide": 11,
+  "kind": "metrics",
+  "predicted": "close-visible",
+  "gaps": [
+   "G02",
+   "G03",
+   "G31"
+  ],
+  "newGaps": [],
+  "reason": "gap G31 coverage"
+ },
+ {
+  "deck": "E039",
+  "slide": 3,
+  "kind": "chart",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G10",
+   "G23",
+   "G29",
+   "G30"
+  ],
+  "newGaps": [],
+  "reason": "kind chart, predicted close-drawn"
+ },
+ {
+  "deck": "E040",
+  "slide": 16,
+  "kind": "metrics",
+  "predicted": "not-possible",
+  "gaps": [
+   "G11"
+  ],
+  "newGaps": [
+   "pictogram chart (icon array with a share highlighted)"
+  ],
+  "reason": "kind metrics, predicted not-possible"
+ },
+ {
+  "deck": "E041",
+  "slide": 16,
+  "kind": "quote",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G01",
+   "G10",
+   "G51"
+  ],
+  "newGaps": [],
+  "reason": "gap G51 coverage"
+ },
+ {
+  "deck": "E043",
+  "slide": 8,
+  "kind": "diagram",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G44"
+  ],
+  "newGaps": [
+   "text on a curved path",
+   "nested concentric circles (target or onion diagram) as an arrangement"
+  ],
+  "reason": "kind diagram, predicted close-drawn"
+ },
+ {
+  "deck": "E044",
+  "slide": 10,
+  "kind": "timeline",
+  "predicted": "close-visible",
+  "gaps": [
+   "G15",
+   "G36"
+  ],
+  "newGaps": [],
+  "reason": "gap G36 coverage"
+ },
+ {
+  "deck": "E052",
+  "slide": 11,
+  "kind": "cards",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G01",
+   "G03",
+   "G11",
+   "G14",
+   "G43"
+  ],
+  "newGaps": [
+   "a kanban board (columns of cards with per-card color and a status glyph)",
+   "a status glyph in a card corner"
+  ],
+  "reason": "kind cards, predicted close-drawn"
+ },
+ {
+  "deck": "E053",
+  "slide": 6,
+  "kind": "metrics",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G01",
+   "G03",
+   "G05",
+   "G10",
+   "G44"
+  ],
+  "newGaps": [],
+  "reason": "kind metrics, predicted close-drawn"
+ },
+ {
+  "deck": "E058",
+  "slide": 5,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G26",
+   "G27"
+  ],
+  "newGaps": [],
+  "reason": "gap G27 coverage"
+ },
+ {
+  "deck": "E058",
+  "slide": 6,
+  "kind": "chart",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G28",
+   "G29",
+   "G30"
+  ],
+  "newGaps": [],
+  "reason": "gap G29 coverage"
+ },
+ {
+  "deck": "E060",
+  "slide": 13,
+  "kind": "device-mockup",
+  "predicted": "close-minor",
+  "gaps": [
+   "G12",
+   "G21"
+  ],
+  "newGaps": [],
+  "reason": "gap G21 coverage"
+ },
+ {
+  "deck": "E068",
+  "slide": 9,
+  "kind": "text",
+  "predicted": "close-visible",
+  "gaps": [
+   "G07",
+   "G43",
+   "G49"
+  ],
+  "newGaps": [],
+  "reason": "kind text, predicted close-visible"
+ },
+ {
+  "deck": "E070",
+  "slide": 7,
+  "kind": "process",
+  "predicted": "close-visible",
+  "gaps": [
+   "G39"
+  ],
+  "newGaps": [],
+  "reason": "kind process, predicted close-visible"
+ },
+ {
+  "deck": "E074",
+  "slide": 13,
+  "kind": "comparison",
+  "predicted": "close-visible",
+  "gaps": [
+   "G41"
+  ],
+  "newGaps": [
+   "a highlighted table column drawn as a raised panel taller than the table",
+   "check-mark or icon glyphs in table cells"
+  ],
+  "reason": "kind comparison, predicted close-visible"
+ },
+ {
+  "deck": "E077",
+  "slide": 7,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G02",
+   "G17",
+   "G23",
+   "G54"
+  ],
+  "newGaps": [
+   "a growth bracket between two chart points (connector with a label)",
+   "a picture as the surface of a group (content composed on top of a masked picture)"
+  ],
+  "reason": "gap G54 coverage"
+ },
+ {
+  "deck": "E078",
+  "slide": 9,
+  "kind": "list",
+  "predicted": "close-visible",
+  "gaps": [
+   "G13",
+   "G15"
+  ],
+  "newGaps": [],
+  "reason": "kind list, predicted close-visible"
+ },
+ {
+  "deck": "E080",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-visible",
+  "gaps": [
+   "G06",
+   "G19",
+   "G50"
+  ],
+  "newGaps": [],
+  "reason": "kind title, predicted close-visible"
+ },
+ {
+  "deck": "E080",
+  "slide": 5,
+  "kind": "metrics",
+  "predicted": "close-visible",
+  "gaps": [
+   "G05",
+   "G07",
+   "G11",
+   "G31"
+  ],
+  "newGaps": [],
+  "reason": "gap G31 coverage"
+ },
+ {
+  "deck": "E081",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-minor",
+  "gaps": [
+   "G46"
+  ],
+  "newGaps": [],
+  "reason": "gap G46 coverage"
+ },
+ {
+  "deck": "E082",
+  "slide": 6,
+  "kind": "diagram",
+  "predicted": "close-minor",
+  "gaps": [
+   "G44"
+  ],
+  "newGaps": [],
+  "reason": "kind diagram, predicted close-minor"
+ },
+ {
+  "deck": "E083",
+  "slide": 2,
+  "kind": "cards",
+  "predicted": "close-visible",
+  "gaps": [
+   "G13"
+  ],
+  "newGaps": [],
+  "reason": "kind cards, predicted close-visible"
+ },
+ {
+  "deck": "E086",
+  "slide": 16,
+  "kind": "list",
+  "predicted": "close-minor",
+  "gaps": [
+   "G12"
+  ],
+  "newGaps": [],
+  "reason": "kind list, predicted close-minor"
+ },
+ {
+  "deck": "E088",
+  "slide": 6,
+  "kind": "timeline",
+  "predicted": "close-visible",
+  "gaps": [
+   "G40"
+  ],
+  "newGaps": [],
+  "reason": "kind timeline, predicted close-visible"
+ },
+ {
+  "deck": "E089",
+  "slide": 5,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G05",
+   "G08",
+   "G11",
+   "G26",
+   "G42"
+  ],
+  "newGaps": [],
+  "reason": "kind chart, predicted close-visible"
+ },
+ {
+  "deck": "E089",
+  "slide": 24,
+  "kind": "chart",
+  "predicted": "close-minor",
+  "gaps": [
+   "G05",
+   "G11",
+   "G28",
+   "G42"
+  ],
+  "newGaps": [],
+  "reason": "kind chart, predicted close-minor"
+ },
+ {
+  "deck": "E093",
+  "slide": 4,
+  "kind": "comparison",
+  "predicted": "close-minor",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind comparison, predicted close-minor"
+ },
+ {
+  "deck": "E093",
+  "slide": 8,
+  "kind": "chart",
+  "predicted": "not-possible",
+  "gaps": [
+   "G13",
+   "G17",
+   "G28",
+   "G30"
+  ],
+  "newGaps": [
+   "a picture or logo as a chart point marker"
+  ],
+  "reason": "kind chart, predicted not-possible"
+ },
+ {
+  "deck": "E094",
+  "slide": 4,
+  "kind": "logos",
+  "predicted": "close-minor",
+  "gaps": [
+   "G01"
+  ],
+  "newGaps": [],
+  "reason": "kind logos, predicted close-minor"
+ },
+ {
+  "deck": "E101",
+  "slide": 10,
+  "kind": "chart",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G10",
+   "G29",
+   "G44"
+  ],
+  "newGaps": [],
+  "reason": "gap G29 coverage"
+ },
+ {
+  "deck": "E103",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind title, predicted exact"
+ },
+ {
+  "deck": "E103",
+  "slide": 9,
+  "kind": "quote",
+  "predicted": "close-minor",
+  "gaps": [
+   "G51"
+  ],
+  "newGaps": [],
+  "reason": "kind quote, predicted close-minor"
+ },
+ {
+  "deck": "E104",
+  "slide": 9,
+  "kind": "metrics",
+  "predicted": "close-minor",
+  "gaps": [
+   "G01",
+   "G05"
+  ],
+  "newGaps": [],
+  "reason": "kind metrics, predicted close-minor"
+ },
+ {
+  "deck": "E106",
+  "slide": 2,
+  "kind": "picture-text",
+  "predicted": "exact",
+  "gaps": [
+   "G49"
+  ],
+  "newGaps": [],
+  "reason": "kind picture-text, predicted exact"
+ },
+ {
+  "deck": "E106",
+  "slide": 4,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G03",
+   "G17",
+   "G23",
+   "G27",
+   "G43"
+  ],
+  "newGaps": [
+   "a title set on a picture banner that is not the slide background"
+  ],
+  "reason": "gap G27 coverage"
+ },
+ {
+  "deck": "E108",
+  "slide": 41,
+  "kind": "section",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind section, predicted exact"
+ },
+ {
+  "deck": "E110",
+  "slide": 7,
+  "kind": "list",
+  "predicted": "close-minor",
+  "gaps": [
+   "G12"
+  ],
+  "newGaps": [],
+  "reason": "kind list, predicted close-minor"
+ },
+ {
+  "deck": "E111",
+  "slide": 10,
+  "kind": "device-mockup",
+  "predicted": "close-visible",
+  "gaps": [
+   "G21"
+  ],
+  "newGaps": [],
+  "reason": "kind device-mockup, predicted close-visible"
+ },
+ {
+  "deck": "E114",
+  "slide": 2,
+  "kind": "agenda",
+  "predicted": "close-minor",
+  "gaps": [
+   "G12"
+  ],
+  "newGaps": [],
+  "reason": "kind agenda, predicted close-minor"
+ },
+ {
+  "deck": "E116",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-visible",
+  "gaps": [
+   "G06",
+   "G08",
+   "G11",
+   "G20"
+  ],
+  "newGaps": [],
+  "reason": "gap G20 coverage"
+ },
+ {
+  "deck": "E116",
+  "slide": 10,
+  "kind": "chart",
+  "predicted": "close-minor",
+  "gaps": [
+   "G24",
+   "G28"
+  ],
+  "newGaps": [],
+  "reason": "gap G24 coverage"
+ },
+ {
+  "deck": "E117",
+  "slide": 4,
+  "kind": "metrics",
+  "predicted": "close-visible",
+  "gaps": [
+   "G02",
+   "G08",
+   "G11",
+   "G42"
+  ],
+  "newGaps": [],
+  "reason": "kind metrics, predicted close-visible"
+ },
+ {
+  "deck": "E117",
+  "slide": 10,
+  "kind": "diagram",
+  "predicted": "not-possible",
+  "gaps": [
+   "G44",
+   "G49"
+  ],
+  "newGaps": [
+   "text on a curved path",
+   "segmented concentric rings (sectors by rings) with a center node"
+  ],
+  "reason": "kind diagram, predicted not-possible"
+ },
+ {
+  "deck": "E119",
+  "slide": 12,
+  "kind": "timeline",
+  "predicted": "close-visible",
+  "gaps": [
+   "G02",
+   "G40"
+  ],
+  "newGaps": [],
+  "reason": "gap G40 coverage"
+ },
+ {
+  "deck": "E121",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-minor",
+  "gaps": [
+   "G06",
+   "G22"
+  ],
+  "newGaps": [],
+  "reason": "gap G22 coverage"
+ },
+ {
+  "deck": "E122",
+  "slide": 8,
+  "kind": "metrics",
+  "predicted": "close-visible",
+  "gaps": [
+   "G05",
+   "G08",
+   "G49"
+  ],
+  "newGaps": [
+   "pictogram chart (icon array with a share highlighted)"
+  ],
+  "reason": "kind metrics, predicted close-visible"
+ },
+ {
+  "deck": "E124",
+  "slide": 2,
+  "kind": "statement",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind statement, predicted exact"
+ },
+ {
+  "deck": "E124",
+  "slide": 5,
+  "kind": "timeline",
+  "predicted": "close-visible",
+  "gaps": [
+   "G36"
+  ],
+  "newGaps": [],
+  "reason": "gap G36 coverage"
+ },
+ {
+  "deck": "E126",
+  "slide": 25,
+  "kind": "statement",
+  "predicted": "close-minor",
+  "gaps": [
+   "G08",
+   "G18"
+  ],
+  "newGaps": [],
+  "reason": "kind statement, predicted close-minor"
+ },
+ {
+  "deck": "E129",
+  "slide": 11,
+  "kind": "table",
+  "predicted": "close-minor",
+  "gaps": [
+   "G41"
+  ],
+  "newGaps": [],
+  "reason": "kind table, predicted close-minor"
+ },
+ {
+  "deck": "E132",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-minor",
+  "gaps": [
+   "G08",
+   "G11",
+   "G50"
+  ],
+  "newGaps": [],
+  "reason": "kind title, predicted close-minor"
+ },
+ {
+  "deck": "E133",
+  "slide": 7,
+  "kind": "team",
+  "predicted": "close-minor",
+  "gaps": [
+   "G46"
+  ],
+  "newGaps": [],
+  "reason": "gap G46 coverage"
+ },
+ {
+  "deck": "E139",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-visible",
+  "gaps": [
+   "G06",
+   "G08"
+  ],
+  "newGaps": [],
+  "reason": "gap G06 coverage"
+ },
+ {
+  "deck": "E139",
+  "slide": 8,
+  "kind": "chart",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind chart, predicted exact"
+ },
+ {
+  "deck": "E142",
+  "slide": 12,
+  "kind": "chart",
+  "predicted": "close-minor",
+  "gaps": [
+   "G24",
+   "G27",
+   "G47"
+  ],
+  "newGaps": [],
+  "reason": "gap G27 coverage"
+ },
+ {
+  "deck": "E146",
+  "slide": 9,
+  "kind": "cards",
+  "predicted": "close-minor",
+  "gaps": [
+   "G11"
+  ],
+  "newGaps": [],
+  "reason": "kind cards, predicted close-minor"
+ },
+ {
+  "deck": "E147",
+  "slide": 1,
+  "kind": "title",
+  "predicted": "close-visible",
+  "gaps": [
+   "G06",
+   "G11",
+   "G14",
+   "G18"
+  ],
+  "newGaps": [],
+  "reason": "gap G18 coverage"
+ },
+ {
+  "deck": "E149",
+  "slide": 7,
+  "kind": "pricing",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G03",
+   "G43"
+  ],
+  "newGaps": [],
+  "reason": "kind pricing, predicted close-visible"
+ },
+ {
+  "deck": "E150",
+  "slide": 11,
+  "kind": "diagram",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G10",
+   "G15",
+   "G32"
+  ],
+  "newGaps": [],
+  "reason": "gap G32 coverage"
+ },
+ {
+  "deck": "E162",
+  "slide": 2,
+  "kind": "agenda",
+  "predicted": "close-visible",
+  "gaps": [
+   "G12"
+  ],
+  "newGaps": [
+   "decoration repeated on many slides (master-level shapes or line art)"
+  ],
+  "reason": "kind agenda, predicted close-visible"
+ },
+ {
+  "deck": "E163",
+  "slide": 10,
+  "kind": "gallery",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind gallery, predicted exact"
+ },
+ {
+  "deck": "E164",
+  "slide": 17,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G05",
+   "G23",
+   "G26",
+   "G28"
+  ],
+  "newGaps": [
+   "outlined (unfilled) bars in a chart"
+  ],
+  "reason": "gap G23 coverage"
+ },
+ {
+  "deck": "E166",
+  "slide": 18,
+  "kind": "timeline",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G10",
+   "G11",
+   "G38"
+  ],
+  "newGaps": [],
+  "reason": "kind timeline, predicted close-drawn"
+ },
+ {
+  "deck": "E169",
+  "slide": 19,
+  "kind": "gallery",
+  "predicted": "close-minor",
+  "gaps": [
+   "G43"
+  ],
+  "newGaps": [],
+  "reason": "kind gallery, predicted close-minor"
+ },
+ {
+  "deck": "E175",
+  "slide": 3,
+  "kind": "cards",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [
+   "a decoration repeated on every slide (edge bar beside the title)"
+  ],
+  "reason": "kind cards, predicted exact"
+ },
+ {
+  "deck": "E176",
+  "slide": 6,
+  "kind": "device-mockup",
+  "predicted": "close-minor",
+  "gaps": [
+   "G21",
+   "G43"
+  ],
+  "newGaps": [],
+  "reason": "kind device-mockup, predicted close-minor"
+ },
+ {
+  "deck": "E177",
+  "slide": 14,
+  "kind": "diagram",
+  "predicted": "close-visible",
+  "gaps": [
+   "G08",
+   "G37",
+   "G39"
+  ],
+  "newGaps": [],
+  "reason": "kind diagram, predicted close-visible"
+ },
+ {
+  "deck": "E178",
+  "slide": 5,
+  "kind": "picture-text",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G11",
+   "G44",
+   "G49"
+  ],
+  "newGaps": [],
+  "reason": "kind picture-text, predicted close-visible"
+ },
+ {
+  "deck": "E178",
+  "slide": 10,
+  "kind": "timeline",
+  "predicted": "close-visible",
+  "gaps": [
+   "G02",
+   "G05",
+   "G11",
+   "G36",
+   "G42"
+  ],
+  "newGaps": [],
+  "reason": "gap G36 coverage"
+ },
+ {
+  "deck": "E179",
+  "slide": 9,
+  "kind": "chart",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G03",
+   "G11",
+   "G25",
+   "G28",
+   "G54"
+  ],
+  "newGaps": [],
+  "reason": "gap G54 coverage"
+ },
+ {
+  "deck": "E179",
+  "slide": 15,
+  "kind": "quote",
+  "predicted": "close-visible",
+  "gaps": [
+   "G20",
+   "G51"
+  ],
+  "newGaps": [],
+  "reason": "gap G20 coverage"
+ },
+ {
+  "deck": "E182",
+  "slide": 3,
+  "kind": "list",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind list, predicted exact"
+ },
+ {
+  "deck": "E183",
+  "slide": 8,
+  "kind": "team",
+  "predicted": "close-minor",
+  "gaps": [
+   "G11"
+  ],
+  "newGaps": [],
+  "reason": "kind team, predicted close-minor"
+ },
+ {
+  "deck": "E184",
+  "slide": 3,
+  "kind": "quote",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G11",
+   "G14",
+   "G51"
+  ],
+  "newGaps": [
+   "decoration shapes clipped to a card's bounds"
+  ],
+  "reason": "kind quote, predicted close-visible"
+ },
+ {
+  "deck": "E184",
+  "slide": 17,
+  "kind": "process",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G02",
+   "G03",
+   "G39"
+  ],
+  "newGaps": [
+   "interlocking puzzle pieces as a process figure"
+  ],
+  "reason": "kind process, predicted close-drawn"
+ },
+ {
+  "deck": "E185",
+  "slide": 5,
+  "kind": "metrics",
+  "predicted": "close-visible",
+  "gaps": [
+   "G05",
+   "G07",
+   "G22",
+   "G49"
+  ],
+  "newGaps": [],
+  "reason": "gap G07 coverage"
+ },
+ {
+  "deck": "E187",
+  "slide": 7,
+  "kind": "closing",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind closing, predicted exact"
+ },
+ {
+  "deck": "E188",
+  "slide": 5,
+  "kind": "diagram",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G10",
+   "G15",
+   "G32"
+  ],
+  "newGaps": [],
+  "reason": "gap G32 coverage"
+ },
+ {
+  "deck": "E188",
+  "slide": 12,
+  "kind": "closing",
+  "predicted": "close-minor",
+  "gaps": [
+   "G13"
+  ],
+  "newGaps": [],
+  "reason": "kind closing, predicted close-minor"
+ },
+ {
+  "deck": "E194",
+  "slide": 4,
+  "kind": "chart",
+  "predicted": "close-minor",
+  "gaps": [
+   "G54"
+  ],
+  "newGaps": [],
+  "reason": "gap G54 coverage"
+ },
+ {
+  "deck": "E194",
+  "slide": 15,
+  "kind": "team",
+  "predicted": "exact",
+  "gaps": [],
+  "newGaps": [],
+  "reason": "kind team, predicted exact"
+ },
+ {
+  "deck": "E195",
+  "slide": 7,
+  "kind": "logos",
+  "predicted": "close-visible",
+  "gaps": [
+   "G01",
+   "G42",
+   "G43"
+  ],
+  "newGaps": [],
+  "reason": "kind logos, predicted close-visible"
+ },
+ {
+  "deck": "E195",
+  "slide": 11,
+  "kind": "pricing",
+  "predicted": "close-minor",
+  "gaps": [
+   "G12"
+  ],
+  "newGaps": [],
+  "reason": "kind pricing, predicted close-minor"
+ },
+ {
+  "deck": "E197",
+  "slide": 6,
+  "kind": "table",
+  "predicted": "close-visible",
+  "gaps": [
+   "G41"
+  ],
+  "newGaps": [
+   "an icon inside a table cell"
+  ],
+  "reason": "kind table, predicted close-visible"
+ },
+ {
+  "deck": "E199",
+  "slide": 9,
+  "kind": "metrics",
+  "predicted": "close-drawn",
+  "gaps": [
+   "G05",
+   "G15"
+  ],
+  "newGaps": [
+   "a pictograph (a row of repeated glyphs with a share highlighted)",
+   "decoration repeated on many slides (master-level shapes or line art)"
+  ],
+  "reason": "gap G15 coverage"
+ }
+]

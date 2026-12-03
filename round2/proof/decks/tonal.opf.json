@@ -1,0 +1,569 @@
+{
+ "$schema": "https://openpresentation.org/schema/opf/v1",
+ "id": "1b2c3d4e-0006-4a00-8000-00000000a006",
+ "name": "Tessel Cove 2026 (tonal)",
+ "language": "en-US",
+ "design": {
+  "theme": "tonal"
+ },
+ "catalogs": {
+  "custom": {
+   "themes": {
+    "tonal": {
+     "name": "Tonal (indigo)",
+     "colorScheme": "tonal-colors",
+     "fontScheme": "tonal-type",
+     "dimensions": "widescreen",
+     "background": {
+      "type": "theme",
+      "slot": "light1"
+     },
+     "design": {
+      "titleAlignment": "start",
+      "contentAlignment": "start",
+      "imageFit": "cover",
+      "contentBox": true
+     }
+    }
+   },
+   "colorSchemes": {
+    "tonal-colors": {
+     "name": "Tonal (indigo) colors",
+     "light1": "#F7F7FC",
+     "light2": "#E4E6F6",
+     "dark1": "#353B7A",
+     "dark2": "#1D235E",
+     "accent1": "#3F4BC0",
+     "accent2": "#6C76D6",
+     "accent3": "#9CA3E6",
+     "accent4": "#2A3290",
+     "accent5": "#C6CBF2",
+     "accent6": "#141945",
+     "hyperlink": "#3F4BC0",
+     "followedHyperlink": "#2A3290"
+    }
+   },
+   "fontSchemes": {
+    "tonal-type": {
+     "name": "Tonal (indigo) type",
+     "major": "Poppins",
+     "minor": "Open Sans"
+    }
+   },
+   "layouts": {
+    "t-cover": {
+     "name": "Cover",
+     "design": {
+      "titleAlignment": "start",
+      "contentAlignment": "start"
+     },
+     "direction": "row",
+     "regions": [
+      {
+       "name": "title",
+       "anchor": "bottom"
+      },
+      {
+       "name": "media",
+       "accepts": [
+        "image",
+        "video"
+       ],
+       "role": "media",
+       "max": 1,
+       "bleed": true
+      }
+     ]
+    },
+    "t-agenda": {
+     "name": "Agenda",
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "name": "body",
+       "accepts": [
+        "list",
+        "text"
+       ],
+       "flow": "column",
+       "arrangement": "numbered",
+       "anchor": "middle"
+      }
+     ]
+    },
+    "t-section": {
+     "name": "Section",
+     "design": {
+      "titleAlignment": "start",
+      "contentAlignment": "start",
+      "variant": "accent1"
+     },
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title",
+       "size": 1,
+       "anchor": "bottom"
+      }
+     ]
+    },
+    "t-statement": {
+     "name": "Statement",
+     "design": {
+      "titleAlignment": "start",
+      "contentAlignment": "start",
+      "variant": "surface"
+     },
+     "direction": "column",
+     "anchor": "middle",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "name": "body",
+       "size": "auto",
+       "accepts": [
+        "text",
+        "quote",
+        "metric"
+       ],
+       "max": 1
+      }
+     ]
+    },
+    "t-rows": {
+     "name": "Ruled rows",
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "name": "body",
+       "accepts": [
+        "list",
+        "text",
+        "group"
+       ],
+       "flow": "auto"
+      }
+     ],
+     "design": {
+      "listStyle": "rows",
+      "listBullet": "none"
+     },
+     "anchor": "middle"
+    },
+    "t-cards": {
+     "name": "Pillars",
+     "design": {
+      "contentBox": true,
+      "listBullet": "none"
+     },
+     "direction": "column",
+     "anchor": "middle",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "name": "body",
+       "accepts": [
+        "text",
+        "list",
+        "metric",
+        "image",
+        "group"
+       ],
+       "flow": "grid"
+      }
+     ]
+    },
+    "t-chart": {
+     "name": "Chart beside",
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "direction": "row",
+       "regions": [
+        {
+         "name": "body",
+         "size": 3,
+         "accepts": [
+          "chart",
+          "diagram"
+         ],
+         "max": 1
+        },
+        {
+         "name": "aside",
+         "size": 2,
+         "accepts": [
+          "text",
+          "list",
+          "metric",
+          "quote",
+          "chart"
+         ],
+         "role": "supporting",
+         "flow": "column",
+         "anchor": "middle"
+        }
+       ]
+      }
+     ]
+    },
+    "t-metrics": {
+     "name": "Metrics",
+     "design": {
+      "contentAlignment": "center"
+     },
+     "direction": "column",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "name": "body",
+       "accepts": [
+        "metric",
+        "group"
+       ],
+       "flow": "grid",
+       "anchor": "middle"
+      },
+      {
+       "name": "aside",
+       "size": "auto",
+       "accepts": [
+        "text",
+        "list"
+       ],
+       "role": "supporting",
+       "max": 1
+      }
+     ]
+    },
+    "t-picture": {
+     "name": "Hero",
+     "direction": "row",
+     "regions": [
+      {
+       "direction": "column",
+       "size": 3,
+       "regions": [
+        {
+         "name": "title"
+        },
+        {
+         "name": "lead",
+         "size": "auto",
+         "accepts": [
+          "text",
+          "quote",
+          "metric"
+         ],
+         "max": 1
+        },
+        {
+         "name": "body",
+         "accepts": [
+          "text",
+          "list",
+          "metric",
+          "group"
+         ],
+         "role": "supporting",
+         "flow": "auto"
+        }
+       ]
+      },
+      {
+       "name": "media",
+       "size": 2,
+       "accepts": [
+        "image",
+        "video",
+        "diagram"
+       ],
+       "role": "media",
+       "max": 1,
+       "bleed": true
+      }
+     ]
+    },
+    "t-closing": {
+     "name": "Closing",
+     "design": {
+      "titleAlignment": "start",
+      "contentAlignment": "start",
+      "imageFit": "contain",
+      "variant": "brand"
+     },
+     "direction": "column",
+     "anchor": "bottom",
+     "regions": [
+      {
+       "name": "title"
+      },
+      {
+       "name": "body",
+       "size": "auto",
+       "accepts": [
+        "text",
+        "list",
+        "image"
+       ],
+       "role": "supporting",
+       "flow": "auto"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "slides": [
+  {
+   "id": "cover",
+   "layout": "t-cover",
+   "title": "Farming cold water",
+   "subtitle": "Tessel Cove Kelp Commons · 2026 harvest review",
+   "image": {
+    "src": "assets/tonal/cover.jpg",
+    "alt": "Abstract artwork: kelp strands hanging from a line under a bright water surface"
+   },
+   "design": {
+    "variant": "dark2"
+   }
+  },
+  {
+   "id": "agenda",
+   "layout": "t-agenda",
+   "title": "What this review covers",
+   "blocks": [
+    {
+     "items": [
+      {
+       "text": "The harvest"
+      },
+      {
+       "text": "Water in the cove"
+      },
+      {
+       "text": "Our members"
+      },
+      {
+       "text": "Next season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "section",
+   "layout": "t-section",
+   "title": "The harvest",
+   "subtitle": "Six kilometers of line, one winter of growth",
+   "design": {
+    "variant": "accent1"
+   }
+  },
+  {
+   "id": "statement",
+   "layout": "t-statement",
+   "title": "Every line we hang filters the water it grows in.",
+   "design": {
+    "variant": "light2"
+   }
+  },
+  {
+   "id": "rows",
+   "layout": "t-rows",
+   "title": "Three changes made the season work",
+   "blocks": [
+    {
+     "items": [
+      {
+       "text": "Seeded lines in November",
+       "description": "Two weeks earlier, ahead of the first cold snap."
+      },
+      {
+       "text": "Deeper droppers",
+       "description": "Blades hang at four meters, below the summer warmth."
+      },
+      {
+       "text": "Shared boat rota",
+       "description": "Three boats now cover every line twice a week."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "layout": "t-cards",
+   "title": "Three products leave the cove",
+   "blocks": [
+    {
+     "icon": "lucide:leaf",
+     "blocks": [
+      {
+       "text": "Fresh blades\nSold to four kitchens on the coast road."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:sprout",
+     "blocks": [
+      {
+       "text": "Soil feed\nDried, milled and bagged for local growers."
+      }
+     ]
+    },
+    {
+     "icon": "lucide:droplets",
+     "blocks": [
+      {
+       "text": "Seed stock\nSpores raised for two new farms up the coast."
+      }
+     ]
+    }
+   ],
+   "design": {
+    "variant": "light2"
+   }
+  },
+  {
+   "id": "chart",
+   "layout": "t-chart",
+   "title": "The harvest reached 41 tonnes",
+   "blocks": [
+    {
+     "id": "harvest",
+     "chart": {
+      "type": "column",
+      "data": {
+       "columns": [
+        "Year",
+        "Tonnes"
+       ],
+       "rows": [
+        [
+         "2019",
+         12
+        ],
+        [
+         "2020",
+         15
+        ],
+        [
+         "2021",
+         19
+        ],
+        [
+         "2022",
+         22
+        ],
+        [
+         "2023",
+         27
+        ],
+        [
+         "2024",
+         30
+        ],
+        [
+         "2025",
+         33.5
+        ],
+        [
+         "2026",
+         41
+        ]
+       ]
+      },
+      "legend": "none",
+      "dataLabels": true,
+      "alt": "Harvest in tonnes per year rose from 12 in 2019 to 41 in 2026; 2026 is highlighted.",
+      "highlight": {
+       "categories": [
+        "2026"
+       ]
+      }
+     }
+    },
+    {
+     "id": "delta",
+     "metric": {
+      "value": 0.22,
+      "format": "+0%",
+      "label": "more than in 2025",
+      "description": "Earlier seeding gave the blades a longer cold season."
+     }
+    }
+   ]
+  },
+  {
+   "id": "metrics",
+   "layout": "t-metrics",
+   "title": "A season in three numbers",
+   "blocks": [
+    {
+     "metric": {
+      "value": 41,
+      "label": "wet weight landed",
+      "unit": "tonnes"
+     }
+    },
+    {
+     "metric": {
+      "value": 118,
+      "label": "member households"
+     }
+    },
+    {
+     "metric": {
+      "value": 6.2,
+      "label": "of seeded line",
+      "unit": "km"
+     }
+    }
+   ],
+   "design": {
+    "variant": "light2"
+   }
+  },
+  {
+   "id": "picture",
+   "layout": "t-picture",
+   "title": "Winter starts in the hatchery",
+   "blocks": [
+    {
+     "text": "Spores settle on twine in cold tanks for six weeks before the lines go out. This year the hatchery ran on the cooperative's own solar roof."
+    },
+    {
+     "image": {
+      "src": "assets/tonal/picture.jpg",
+      "alt": "Abstract artwork: a few long kelp blades in deep water"
+     }
+    }
+   ]
+  },
+  {
+   "id": "closing",
+   "layout": "t-closing",
+   "title": "Come out on a harvest morning",
+   "text": "Open boats every Saturday in April\ntesselcove.example/visit",
+   "design": {
+    "variant": "dark2"
+   }
+  }
+ ]
+}

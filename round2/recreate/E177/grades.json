@@ -1,0 +1,53 @@
+[
+  {
+    "deck": "E177",
+    "slide": 14,
+    "kind": "diagram",
+    "whyChosen": "Assigned. Stepped pyramid of three pale teal rectangles of growing width with a label inside each and a bold-led note to the right of each step, eyebrow and light title centered, note at the foot.",
+    "authored": "mixed",
+    "opfLines": 247,
+    "differences": [
+      {
+        "what": "Stepped blocks need rows of [hidden spacer, rect shape, hidden spacer, note] with weights, and aspectRatio for each block's size (a shape block takes no width); blocks end up about 15% smaller than the original.",
+        "cause": "F",
+        "key": "shape block size / stepped arrangement",
+        "severity": "visible",
+        "gap": "G37"
+      },
+      {
+        "what": "Notes sit at the top of each row, not centered on their block, and start a fixed weight from the cell, not 36 px from the block edge.",
+        "cause": "F",
+        "key": "block vertical anchor",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "Block labels draw at different sizes (24 px wrapped 'Year-One Market' vs 28 px in the wider blocks) despite the same run fontSize.",
+        "cause": "R",
+        "key": "shape text sizing",
+        "severity": "minor",
+        "gap": "G45"
+      },
+      {
+        "what": "Eyebrow bold caps tracked (original light sentence case); title regular instead of light; foot note start-aligned instead of centered (no per-block alignment).",
+        "cause": "F",
+        "key": "tag style / font weight / block alignment",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/small-cell: a content cell is too small",
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native rects with text; hidden spacer shapes are written as hidden p:sp."
+    },
+    "wouldFix": "A stepped arrangement with side notes: {\"layout\":\"pyramid\",\"arrangement\":\"steps-stacked\",\"items\":[{\"text\":\"Year-One Market\",\"description\":\"1,200 Studios with online booking\"},\n ...],\"design\":{\"notes\":\"beside\"}}",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "basis": "seen",
+    "reviewNote": "Agree. Seen: notes hang at the top of each row instead of centered on their block, the eyebrow is bold tracked caps, the title is larger and regular, the foot note is start-aligned and larger, and the stack sits right of the original. Block labels at two sizes are visible too."
+  }
+]

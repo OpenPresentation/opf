@@ -1,0 +1,66 @@
+[
+ {
+  "deck": "E162",
+  "slide": 2,
+  "kind": "agenda",
+  "whyChosen": "Assigned: six entries each with a small pink numeral and a pink bar, plus line art in two corners.",
+  "authored": "mixed",
+  "opfLines": 191,
+  "differences": [
+   {
+    "what": "The numeral-and-bar marker is typed into each entry as colored runs ('1  |  ') in a list with listBullet none; layout agenda (tried) drew a plain bullet list for six short entries",
+    "cause": "F",
+    "key": "list marker style (numeral + bar)",
+    "severity": "minor",
+    "gap": "G12"
+   },
+   {
+    "what": "Entries are 57 px apart where the original has 75 px; paragraph spacing cannot be set (listStyle rows spreads them but adds rules)",
+    "cause": "F",
+    "key": "paragraph spacing",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Medium weight entries drawn regular",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Corner line art is a custom path overlay on this slide; the same decoration repeats on most slides of the deck and has no master-level home",
+    "cause": "F",
+    "key": "deck-level decoration",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Pink numerals warn opf/text-contrast (1.9:1); true of the original as well",
+    "cause": "R",
+    "key": "contrast",
+    "severity": "minor",
+    "gap": "G04"
+   },
+   {
+    "what": "Numerals are about two thirds of the original size and the lower-start line art is drawn thinner and fainter",
+    "cause": "F",
+    "key": "run size in marker / stroke width",
+    "severity": "minor",
+    "gap": "G12"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "List as native text with buNone; line art one custGeom."
+  },
+  "wouldFix": "Marker keys on a list: {\"items\":[...],\"numbering\":\"arabic\",\n \"marker\":{\"color\":\"accent1\",\"separator\":\"bar\"},\n \"spacing\":1.6}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Tight pitch leaves the lower third empty, entries regular instead of medium, numerals smaller. Not listed: the list block sits further toward the end and the lower-start line art is thinner and fainter than the original."
+ }
+]

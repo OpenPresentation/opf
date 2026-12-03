@@ -1,0 +1,52 @@
+[
+  {
+    "deck": "E110",
+    "slide": 7,
+    "kind": "list",
+    "whyChosen": "Assigned. Two numbered sections with tinted circle badges, bold headings and sage-bulleted sub-items beside a large photo.",
+    "authored": "mixed",
+    "opfLines": 134,
+    "differences": [
+      {
+        "what": "A numbered list numbers every level (1., 1.-5. under it); there is no numbered first level over bulleted sub-items. Used two bullets blocks with bold first-level entries.",
+        "cause": "F",
+        "key": "numbering per level",
+        "severity": "visible",
+        "gap": "new"
+      },
+      {
+        "what": "The tinted circle number badges are overlay ellipses placed by hand over the first-level bullets (the bullet character remains under the badge in the PPTX).",
+        "cause": "F",
+        "key": "badge marker style",
+        "severity": "visible",
+        "gap": "G12"
+      },
+      {
+        "what": "Sub-items get the engine's dash marker in the text color; the original has sage dots.",
+        "cause": "F",
+        "key": "per-level bullet character and color",
+        "severity": "visible",
+        "gap": "G12"
+      },
+      {
+        "what": "Section headings are smaller (about 24 px vs 34 px) and not semibold; sub-items about 15% larger.",
+        "cause": "F",
+        "key": "TextRun weight / list heading size",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Photo native; two native bullet paragraphs lists (buChar); badges native ellipses with text, drawn over the level-0 bullet characters."
+    },
+    "wouldFix": "Numbering per level with a badge marker: \"numbering\": { \"style\": \"arabic\", \"levels\": [0], \"marker\": { \"shape\": \"ellipse\", \"fill\": \"light2\" } }.",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Dash sub-markers instead of sage dots, section headings about 30% smaller with the badge touching the text, and sub-items larger are visible together; the list itself stays native, so not close-drawn although the badges are hand-placed overlays."
+  }
+]

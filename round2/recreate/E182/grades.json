@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E182",
+  "slide": 3,
+  "kind": "list",
+  "whyChosen": "Assigned in the stratified sample; four bullets each with a large label and a small description on the start 60 percent, beside a three-photo mosaic (one wide over two).",
+  "authored": "intended",
+  "opfLines": 183,
+  "differences": [
+   {
+    "what": "Large blue dot bullets; ours small text-colored bullets.",
+    "cause": "F",
+    "key": "bullet color and size",
+    "severity": "visible",
+    "gap": "G12"
+   },
+   {
+    "what": "The four items spread evenly over the body height; ours sit compact in the middle.",
+    "cause": "F",
+    "key": "list distribution / vertical spacing",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "The layout needed four nesting levels (title over a row holding a column holding a row of two pictures); the mosaic went into a group with column and row compositions instead. A first draft with four levels made opf validate exit 2 with internal-error (\"regions nest at most 3 levels deep\") instead of reporting a finding.",
+    "cause": "F",
+    "key": "layout nesting limit",
+    "severity": "minor",
+    "gap": "G50"
+   },
+   {
+    "what": "Mosaic about 20 px left of and above the design: one padding serves the title and the body.",
+    "cause": "F",
+    "key": "region inset",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Description lines sit a full line gap under their labels (the design keeps them tight to the label) and the list starts about 25 px further from the slide edge.",
+    "cause": "F",
+    "key": "item description spacing; list indent",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Red Hat Display, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "3 native pictures (cropped), title, subtitle, list as text boxes."
+  },
+  "wouldFix": "Bullet marker styling on a list: \"items\":[...], \"design\":{\"listBullet\":{\"character\":\"\\u25CF\",\"color\":\"accent1\",\"size\":1.3}}, \"composition\":{\"distribute\":\"space-between\"}",
+  "grade": "close-visible",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Differ (seen): the author says close-minor. The large blue bullet dots are the only accent color of the slide and are lost (small text-colored dots), the list sits compact in the middle and starts about 25 px further in, the mosaic is drawn higher and ends 25 px above the design, and the description lines sit farther from their labels. A viewer sees this without a side-by-side. The route is the intended one (no separate probe)."
+ }
+]

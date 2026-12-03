@@ -1,0 +1,2555 @@
+[
+ {
+  "id": "N01",
+  "title": "Decoration at master level",
+  "cause": "F",
+  "statement": "A shape, bar, rule or line-art set that repeats on every slide (an accent bar at the slide edge beside the title, a hairline above the footer, corner shapes) cannot be said once on the theme or deck; it is copied into every slide's overlay shapes. The picture is the same, so this is a deck-level gap: count it per deck, not per slide.",
+  "belongsTo": null,
+  "related": "capability page section 5, last table row; watermark, logo, header and footer are the only deck-level furniture",
+  "phrases": [
+   "a decoration repeated on every slide (edge bar beside the title)",
+   "a hairline rule above the footer on every slide",
+   "a short accent bar at the slide edge beside the title",
+   "an accent bar at the slide edge beside the title",
+   "decoration repeated on every slide (master level)",
+   "decoration repeated on every slide (master-level)",
+   "decoration repeated on many slides (master-level shapes or line art)",
+   "decoration set repeated across slides (master-level shapes)"
+  ],
+  "mentions": 97,
+  "slides": 97,
+  "decks": 13,
+  "gradesAsClassified": {
+   "close-minor": 54,
+   "close-drawn": 14,
+   "close-visible": 24,
+   "exact": 5
+  },
+  "examples": [
+   "E001 s-02",
+   "E001 s-03",
+   "E001 s-05",
+   "E001 s-06",
+   "E001 s-08",
+   "E001 s-09"
+  ],
+  "slideList": [
+   "E001 s-02",
+   "E001 s-03",
+   "E001 s-05",
+   "E001 s-06",
+   "E001 s-08",
+   "E001 s-09",
+   "E001 s-12",
+   "E001 s-13",
+   "E103 s-02",
+   "E103 s-03",
+   "E103 s-04",
+   "E108 s-03",
+   "E108 s-05",
+   "E108 s-06",
+   "E108 s-07",
+   "E108 s-08",
+   "E108 s-09",
+   "E108 s-10",
+   "E108 s-11",
+   "E108 s-12",
+   "E108 s-13",
+   "E108 s-14",
+   "E108 s-17",
+   "E108 s-18",
+   "E108 s-19",
+   "E108 s-22",
+   "E108 s-23",
+   "E108 s-24",
+   "E108 s-25",
+   "E108 s-26",
+   "E108 s-27",
+   "E108 s-28",
+   "E108 s-29",
+   "E108 s-30",
+   "E108 s-31",
+   "E108 s-32",
+   "E108 s-33",
+   "E108 s-36",
+   "E108 s-39",
+   "E108 s-40",
+   "E108 s-42",
+   "E108 s-45",
+   "E112 s-01",
+   "E112 s-05",
+   "E112 s-07",
+   "E112 s-10",
+   "E115 s-02",
+   "E115 s-03",
+   "E115 s-04",
+   "E115 s-06",
+   "E115 s-11",
+   "E125 s-02",
+   "E125 s-04",
+   "E125 s-08",
+   "E125 s-09",
+   "E125 s-10",
+   "E125 s-12",
+   "E125 s-14",
+   "E125 s-15",
+   "E139 s-02",
+   "E139 s-03",
+   "E139 s-04",
+   "E139 s-05",
+   "E157 s-04",
+   "E157 s-05",
+   "E157 s-06",
+   "E157 s-07",
+   "E162 s-02",
+   "E162 s-04",
+   "E162 s-08",
+   "E175 s-03",
+   "E175 s-10",
+   "E191 s-01",
+   "E191 s-03",
+   "E191 s-04",
+   "E191 s-05",
+   "E191 s-06",
+   "E191 s-07",
+   "E191 s-09",
+   "E191 s-10",
+   "E191 s-11",
+   "E193 s-02",
+   "E193 s-03",
+   "E193 s-04",
+   "E193 s-05",
+   "E193 s-06",
+   "E193 s-08",
+   "E193 s-09",
+   "E193 s-10",
+   "E193 s-11",
+   "E193 s-12",
+   "E193 s-13",
+   "E199 s-01",
+   "E199 s-09",
+   "E199 s-12",
+   "E199 s-14",
+   "E199 s-16"
+  ],
+  "deckList": [
+   "E001",
+   "E103",
+   "E108",
+   "E112",
+   "E115",
+   "E125",
+   "E139",
+   "E157",
+   "E162",
+   "E175",
+   "E191",
+   "E193",
+   "E199"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N02",
+  "title": "Pictogram (unit) chart",
+  "cause": "F",
+  "statement": "A value shown as a row or grid of repeated glyphs or dots with a share of them filled, including one partly filled glyph (icon array, waffle grid). There is no chart type or arrangement for it; it is drawn as overlay glyph paths at hand-set coordinates.",
+  "belongsTo": null,
+  "related": "G15 (icons on overlays) makes the hand-drawn route harder",
+  "phrases": [
+   "a dot-matrix (waffle) chart: a share shown as highlighted cells in a grid of small shapes",
+   "a pictogram (icon array) chart with a partly filled unit",
+   "a pictogram chart: a row of repeated icons filled to a share",
+   "a pictograph (a row of repeated glyphs with a share highlighted)",
+   "a pictograph row (a repeated shape or icon, a share of them highlighted)",
+   "a pictograph: a row of glyphs filled in proportion to a value, with partly filled glyphs",
+   "a unit chart (grid of dots or icons filled to a share)",
+   "pictogram (unit) chart: a grid of marks filled up to a value",
+   "pictogram chart (a row of repeated icons with a share highlighted)",
+   "pictogram chart (icon array with a share highlighted)",
+   "pictogram chart (rows of repeated glyphs, a share filled)",
+   "pictogram grid: repeated glyphs filled to a percentage",
+   "pictogram row: repeated glyphs filled to a percentage",
+   "pictograph (a row of repeated icons with a share highlighted)",
+   "pictograph: a row of repeated icons filled in proportion to a value",
+   "waffle grid (a matrix of dots with a share highlighted)"
+  ],
+  "mentions": 40,
+  "slides": 40,
+  "decks": 36,
+  "gradesAsClassified": {
+   "close-drawn": 37,
+   "not-possible": 1,
+   "close-visible": 2
+  },
+  "examples": [
+   "E015 s-10",
+   "E020 s-07",
+   "E023 s-11",
+   "E029 s-08",
+   "E031 s-13",
+   "E037 s-04"
+  ],
+  "slideList": [
+   "E015 s-10",
+   "E020 s-07",
+   "E023 s-11",
+   "E029 s-08",
+   "E031 s-13",
+   "E037 s-04",
+   "E039 s-06",
+   "E040 s-16",
+   "E047 s-10",
+   "E053 s-12",
+   "E055 s-08",
+   "E066 s-08",
+   "E066 s-09",
+   "E066 s-11",
+   "E066 s-12",
+   "E075 s-08",
+   "E079 s-07",
+   "E085 s-08",
+   "E086 s-04",
+   "E098 s-05",
+   "E114 s-12",
+   "E115 s-08",
+   "E116 s-08",
+   "E122 s-08",
+   "E125 s-09",
+   "E132 s-11",
+   "E140 s-07",
+   "E144 s-17",
+   "E147 s-04",
+   "E155 s-08",
+   "E156 s-04",
+   "E160 s-07",
+   "E166 s-05",
+   "E174 s-09",
+   "E175 s-06",
+   "E177 s-06",
+   "E179 s-10",
+   "E179 s-12",
+   "E198 s-06",
+   "E199 s-09"
+  ],
+  "deckList": [
+   "E015",
+   "E020",
+   "E023",
+   "E029",
+   "E031",
+   "E037",
+   "E039",
+   "E040",
+   "E047",
+   "E053",
+   "E055",
+   "E066",
+   "E075",
+   "E079",
+   "E085",
+   "E086",
+   "E098",
+   "E114",
+   "E115",
+   "E116",
+   "E122",
+   "E125",
+   "E132",
+   "E140",
+   "E144",
+   "E147",
+   "E155",
+   "E156",
+   "E160",
+   "E166",
+   "E174",
+   "E175",
+   "E177",
+   "E179",
+   "E198",
+   "E199"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N03",
+  "title": "A picture as the surface of a group, card or region",
+  "cause": "F",
+  "statement": "Composed content (heading, text, list, metric, icons, a card) cannot sit on top of a picture that is not the slide background: a picture tile with a heading and text on it, the slide title over a picture band, a card laid over a picture. Image callouts carry plain text boxes only, and text colors do not follow the picture.",
+  "belongsTo": null,
+  "related": "the picture case of G01 and G02 (surfaces) and of G03 (text follows the surface); G17 names the missing picture fill",
+  "phrases": [
+   "a caption band on the foot of a rounded picture",
+   "a card holding text and a logo laid over a picture",
+   "a content card (list inside) layered over a picture with a set margin",
+   "a metric card with an icon laid over a picture",
+   "a picture as the background of a card with composed text on it",
+   "a picture as the fill of a card or group, with the card's text on top",
+   "a picture as the surface of a group (content composed on top of a masked picture)",
+   "a rounded picture panel inset from the slide edges behind the slide's text",
+   "a text group composed on top of a picture card",
+   "a text or list block on top of a bled picture band",
+   "a title on a picture banner (picture as the heading region's surface)",
+   "a title set on a picture banner that is not the slide background",
+   "a title set on a picture tile that is not the slide background",
+   "heading and text set over a picture tile, start-aligned at its top or bottom",
+   "heading text placed over a picture tile or band",
+   "large text laid over a picture tile (value at the top, label at the foot) with its own size and alignment",
+   "slide title drawn on a picture banner",
+   "slide title drawn over a picture tile inside the body",
+   "slide title set over a picture band",
+   "the slide title set on a picture band",
+   "the slide title set on a picture band (title over a bled picture region)"
+  ],
+  "mentions": 40,
+  "slides": 40,
+  "decks": 29,
+  "gradesAsClassified": {
+   "close-visible": 30,
+   "close-drawn": 4,
+   "close-minor": 5,
+   "not-possible": 1
+  },
+  "examples": [
+   "E002 s-06",
+   "E005 s-13",
+   "E005 s-14",
+   "E009 s-13",
+   "E013 s-03",
+   "E020 s-05"
+  ],
+  "slideList": [
+   "E002 s-06",
+   "E005 s-13",
+   "E005 s-14",
+   "E009 s-13",
+   "E013 s-03",
+   "E020 s-05",
+   "E026 s-10",
+   "E026 s-12",
+   "E026 s-18",
+   "E041 s-17",
+   "E050 s-05",
+   "E050 s-08",
+   "E061 s-09",
+   "E076 s-05",
+   "E077 s-04",
+   "E077 s-07",
+   "E080 s-13",
+   "E081 s-07",
+   "E081 s-08",
+   "E091 s-07",
+   "E095 s-10",
+   "E099 s-11",
+   "E101 s-03",
+   "E102 s-03",
+   "E105 s-02",
+   "E105 s-04",
+   "E106 s-04",
+   "E116 s-03",
+   "E116 s-11",
+   "E119 s-03",
+   "E119 s-06",
+   "E119 s-09",
+   "E128 s-12",
+   "E134 s-09",
+   "E138 s-03",
+   "E140 s-02",
+   "E152 s-06",
+   "E152 s-10",
+   "E153 s-08",
+   "E160 s-06"
+  ],
+  "deckList": [
+   "E002",
+   "E005",
+   "E009",
+   "E013",
+   "E020",
+   "E026",
+   "E041",
+   "E050",
+   "E061",
+   "E076",
+   "E077",
+   "E080",
+   "E081",
+   "E091",
+   "E095",
+   "E099",
+   "E101",
+   "E102",
+   "E105",
+   "E106",
+   "E116",
+   "E119",
+   "E128",
+   "E134",
+   "E138",
+   "E140",
+   "E152",
+   "E153",
+   "E160"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N04",
+  "title": "Dashed or lighter style for a series or part of one",
+  "cause": "F",
+  "statement": "A line or area series cannot be dashed, and a series cannot change style from a point on (solid actuals, then a dashed line or paler fill for the forecast). Dash exists on shape strokes and reference lines, not on chart series.",
+  "belongsTo": null,
+  "related": "G28 (series options) does not list it",
+  "phrases": [
+   "a dashed (forecast) segment of a line or area series",
+   "a dashed (forecast) segment on a line series",
+   "a dashed (projected) stretch at the end of a chart series",
+   "a dashed line or paler fill for the forecast part of a series",
+   "a dashed line series",
+   "a dashed or lighter projected segment at the end of a line or area series",
+   "a line or area series with a projected segment (dashed line, paler fill)",
+   "dashed (forecast) segment of a line series",
+   "dashed (forecast) segment within a line or area series",
+   "dashed line style for one chart series",
+   "dashed line style for one chart series (forecast or goal)",
+   "dashed segment of a line series (forecast part)"
+  ],
+  "mentions": 27,
+  "slides": 27,
+  "decks": 21,
+  "gradesAsClassified": {
+   "close-visible": 22,
+   "close-minor": 5
+  },
+  "examples": [
+   "E012 s-04",
+   "E015 s-11",
+   "E023 s-14",
+   "E037 s-12",
+   "E074 s-18",
+   "E086 s-12"
+  ],
+  "slideList": [
+   "E012 s-04",
+   "E015 s-11",
+   "E023 s-14",
+   "E037 s-12",
+   "E074 s-18",
+   "E086 s-12",
+   "E086 s-13",
+   "E089 s-11",
+   "E089 s-25",
+   "E093 s-06",
+   "E108 s-23",
+   "E108 s-25",
+   "E132 s-13",
+   "E139 s-07",
+   "E149 s-10",
+   "E151 s-08",
+   "E151 s-13",
+   "E155 s-09",
+   "E166 s-15",
+   "E174 s-11",
+   "E176 s-12",
+   "E177 s-10",
+   "E177 s-13",
+   "E177 s-22",
+   "E181 s-17",
+   "E183 s-04",
+   "E193 s-07"
+  ],
+  "deckList": [
+   "E012",
+   "E015",
+   "E023",
+   "E037",
+   "E074",
+   "E086",
+   "E089",
+   "E093",
+   "E108",
+   "E132",
+   "E139",
+   "E149",
+   "E151",
+   "E155",
+   "E166",
+   "E174",
+   "E176",
+   "E177",
+   "E181",
+   "E183",
+   "E193"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N05",
+  "title": "Icon, logo or picture in the heading group",
+  "cause": "F",
+  "statement": "An icon chip, a plain glyph, a logo mark or a small picture cannot sit above the title inside the heading group of a title, section or statement slide; the heading group takes tag, title and subtitle only, and the deck logo has a fixed place.",
+  "belongsTo": null,
+  "related": "G49 is tagged when the slide is rebuilt from blocks without a heading",
+  "phrases": [
+   "a logo mark centered above the cover title",
+   "a logo placed directly above the title in the heading group",
+   "a picture placed above the title in the heading group",
+   "an icon above a title or statement",
+   "an icon above the title of a statement slide",
+   "an icon in the heading group of a section or title slide"
+  ],
+  "mentions": 22,
+  "slides": 22,
+  "decks": 14,
+  "gradesAsClassified": {
+   "close-minor": 22
+  },
+  "examples": [
+   "E010 s-01",
+   "E019 s-01",
+   "E037 s-03",
+   "E037 s-08",
+   "E037 s-14",
+   "E048 s-05"
+  ],
+  "slideList": [
+   "E010 s-01",
+   "E019 s-01",
+   "E037 s-03",
+   "E037 s-08",
+   "E037 s-14",
+   "E048 s-05",
+   "E049 s-01",
+   "E060 s-12",
+   "E078 s-03",
+   "E078 s-12",
+   "E078 s-16",
+   "E105 s-11",
+   "E117 s-01",
+   "E156 s-03",
+   "E156 s-12",
+   "E164 s-08",
+   "E164 s-13",
+   "E164 s-20",
+   "E171 s-05",
+   "E171 s-10",
+   "E176 s-02",
+   "E197 s-01"
+  ],
+  "deckList": [
+   "E010",
+   "E019",
+   "E037",
+   "E048",
+   "E049",
+   "E060",
+   "E078",
+   "E105",
+   "E117",
+   "E156",
+   "E164",
+   "E171",
+   "E176",
+   "E197"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N06",
+  "title": "Diagram node styling",
+  "cause": "F",
+  "statement": "Nodes of an arrangement or a diagram block take the deck's one look: no pale tint with an outline, no color per node or per level, no shape per node, no label outside the node, no direction for an org chart. Colors written in the diagram source are ignored.",
+  "belongsTo": null,
+  "related": "G39 covers per-step color for pyramid, cycle and chevrons only",
+  "phrases": [
+   "diagram node fill and outline cannot be set (pale tint with outline instead of the primary fill)",
+   "diagram nodes with a label outside the node (numbered circle with caption)",
+   "org chart direction and per-level node color",
+   "per-node color and shape in a tree or flow diagram",
+   "per-node colors in a diagram block (classDef or style honored)",
+   "per-node colors in a flowchart diagram",
+   "per-node fill and outline style in a flow diagram",
+   "per-node fill and shape in a flow diagram",
+   "per-node fill colors in a diagram block",
+   "per-node fill colors in a flow or tree diagram",
+   "per-node fill, outline and shape in a flowchart diagram",
+   "per-node or per-level colors in an org chart",
+   "per-node shape and fill in a flow diagram"
+  ],
+  "mentions": 20,
+  "slides": 20,
+  "decks": 17,
+  "gradesAsClassified": {
+   "close-visible": 18,
+   "close-drawn": 1,
+   "close-minor": 1
+  },
+  "examples": [
+   "E035 s-07",
+   "E035 s-08",
+   "E043 s-05",
+   "E048 s-06",
+   "E058 s-04",
+   "E063 s-06"
+  ],
+  "slideList": [
+   "E035 s-07",
+   "E035 s-08",
+   "E043 s-05",
+   "E048 s-06",
+   "E058 s-04",
+   "E063 s-06",
+   "E067 s-04",
+   "E085 s-09",
+   "E088 s-09",
+   "E088 s-10",
+   "E096 s-09",
+   "E100 s-05",
+   "E108 s-24",
+   "E108 s-42",
+   "E115 s-07",
+   "E125 s-08",
+   "E127 s-08",
+   "E129 s-14",
+   "E155 s-12",
+   "E189 s-07"
+  ],
+  "deckList": [
+   "E035",
+   "E043",
+   "E048",
+   "E058",
+   "E063",
+   "E067",
+   "E085",
+   "E088",
+   "E096",
+   "E100",
+   "E108",
+   "E115",
+   "E125",
+   "E127",
+   "E129",
+   "E155",
+   "E189"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N07",
+  "title": "Radial bar chart",
+  "cause": "F",
+  "statement": "Concentric arc bars, one per category, each on a full-circle track, with labels at the arc ends. No chart type; the gauge is one half arc.",
+  "belongsTo": null,
+  "related": "G31 (progress ring) is the one-ring case",
+  "phrases": [
+   "a radial bar chart (concentric arc bars on tracks with labels at the arc ends)",
+   "a radial bar chart (concentric arcs on tracks)",
+   "a radial bar chart (concentric arcs over tracks, one per category)",
+   "a radial bar chart (concentric arcs, one per category)",
+   "a radial bar chart (concentric partial rings, one per category, on tracks)",
+   "a radial bar chart: concentric arcs on tracks, one per category",
+   "radial bar chart (concentric arc bars on tracks)",
+   "radial bar chart (concentric arcs sized by value)",
+   "radial bar chart (concentric arcs with tracks and end labels)",
+   "radial bar chart (concentric arcs with tracks)",
+   "radial bar chart (concentric arcs, one per category)"
+  ],
+  "mentions": 19,
+  "slides": 19,
+  "decks": 19,
+  "gradesAsClassified": {
+   "close-drawn": 18,
+   "close-visible": 1
+  },
+  "examples": [
+   "E004 s-09",
+   "E007 s-02",
+   "E037 s-10",
+   "E039 s-12",
+   "E040 s-15",
+   "E049 s-06"
+  ],
+  "slideList": [
+   "E004 s-09",
+   "E007 s-02",
+   "E037 s-10",
+   "E039 s-12",
+   "E040 s-15",
+   "E049 s-06",
+   "E055 s-14",
+   "E083 s-04",
+   "E096 s-07",
+   "E100 s-10",
+   "E106 s-05",
+   "E160 s-06",
+   "E163 s-05",
+   "E169 s-06",
+   "E173 s-11",
+   "E179 s-06",
+   "E186 s-10",
+   "E188 s-10",
+   "E195 s-04"
+  ],
+  "deckList": [
+   "E004",
+   "E007",
+   "E037",
+   "E039",
+   "E040",
+   "E049",
+   "E055",
+   "E083",
+   "E096",
+   "E100",
+   "E106",
+   "E160",
+   "E163",
+   "E169",
+   "E173",
+   "E179",
+   "E186",
+   "E188",
+   "E195"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N08",
+  "title": "Bracket between two chart points",
+  "cause": "F",
+  "statement": "A bracket or connector that spans two data points with a change label (growth multiple, difference) cannot be said; an overlay anchors to one point only, so the bracket is hand-set lines that do not follow the data.",
+  "belongsTo": null,
+  "related": "G54 covers the export of one-point callouts",
+  "phrases": [
+   "a bracket between two chart points with a label (growth multiple)",
+   "a bracket callout spanning two chart points with a growth figure",
+   "a change bracket between two chart points",
+   "a change bracket between two chart points with a delta label",
+   "a difference bracket between two chart points",
+   "a difference bracket between two chart points with a delta label",
+   "a growth bracket between two chart points (connector with a label)",
+   "a growth bracket between two chart points with a change label",
+   "a growth bracket between two chart points with a label",
+   "a growth bracket joining two chart points with a label",
+   "difference bracket between two chart points",
+   "growth bracket between two chart points with a change label"
+  ],
+  "mentions": 19,
+  "slides": 19,
+  "decks": 18,
+  "gradesAsClassified": {
+   "close-drawn": 1,
+   "close-minor": 3,
+   "close-visible": 15
+  },
+  "examples": [
+   "E007 s-02",
+   "E011 s-04",
+   "E032 s-06",
+   "E061 s-12",
+   "E077 s-07",
+   "E086 s-11"
+  ],
+  "slideList": [
+   "E007 s-02",
+   "E011 s-04",
+   "E032 s-06",
+   "E061 s-12",
+   "E077 s-07",
+   "E086 s-11",
+   "E104 s-06",
+   "E105 s-04",
+   "E126 s-13",
+   "E126 s-19",
+   "E134 s-04",
+   "E135 s-02",
+   "E142 s-13",
+   "E152 s-04",
+   "E166 s-15",
+   "E167 s-14",
+   "E188 s-04",
+   "E198 s-08",
+   "E199 s-11"
+  ],
+  "deckList": [
+   "E007",
+   "E011",
+   "E032",
+   "E061",
+   "E077",
+   "E086",
+   "E104",
+   "E105",
+   "E126",
+   "E134",
+   "E135",
+   "E142",
+   "E152",
+   "E166",
+   "E167",
+   "E188",
+   "E198",
+   "E199"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N09",
+  "title": "Nested circles (target or onion) arrangement",
+  "cause": "F",
+  "statement": "Circles nested inside each other, concentric or sharing a bottom edge, with a label per ring or leader-line labels (market sizing), also split into sectors. No arrangement; drawn as overlay ellipses at hand-set sizes.",
+  "belongsTo": null,
+  "related": "G44 (sized shapes), G32 to G35 are the neighboring missing arrangements",
+  "phrases": [
+   "a nested-circles (target) arrangement with leader-line labels",
+   "concentric rings (target) arrangement",
+   "concentric rings (target) with leader-line labels",
+   "nested (concentric) circles diagram with leader-line labels",
+   "nested circles (target or onion) diagram",
+   "nested concentric circles (market sizing) arrangement",
+   "nested concentric circles (target or onion diagram) as an arrangement",
+   "nested concentric circles (target or onion diagram) with a label per ring",
+   "nested concentric circles arrangement",
+   "nested concentric circles with leader-line labels (market sizing)",
+   "segmented concentric rings (sectors by rings) with a center node"
+  ],
+  "mentions": 16,
+  "slides": 16,
+  "decks": 16,
+  "gradesAsClassified": {
+   "close-drawn": 15,
+   "not-possible": 1
+  },
+  "examples": [
+   "E002 s-08",
+   "E012 s-03",
+   "E014 s-09",
+   "E021 s-05",
+   "E031 s-07",
+   "E039 s-11"
+  ],
+  "slideList": [
+   "E002 s-08",
+   "E012 s-03",
+   "E014 s-09",
+   "E021 s-05",
+   "E031 s-07",
+   "E039 s-11",
+   "E042 s-05",
+   "E043 s-08",
+   "E048 s-10",
+   "E074 s-17",
+   "E096 s-04",
+   "E114 s-13",
+   "E117 s-10",
+   "E127 s-04",
+   "E155 s-10",
+   "E184 s-06"
+  ],
+  "deckList": [
+   "E002",
+   "E012",
+   "E014",
+   "E021",
+   "E031",
+   "E039",
+   "E042",
+   "E043",
+   "E048",
+   "E074",
+   "E096",
+   "E114",
+   "E117",
+   "E127",
+   "E155",
+   "E184"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N10",
+  "title": "Timeline start and end caps",
+  "cause": "F",
+  "statement": "A labeled box or large circle that closes the timeline axis at the start, the end or both (a start year, a goal). The timeline draws events only.",
+  "belongsTo": null,
+  "related": "G40 (timeline style) does not list it",
+  "phrases": [
+   "a labeled start node on a timeline axis",
+   "a start or end block on a timeline axis",
+   "a timeline end milestone drawn as a larger labeled node",
+   "timeline end caps: large labeled circles closing the axis at both ends",
+   "timeline with labeled start and end boxes on the axis"
+  ],
+  "mentions": 15,
+  "slides": 15,
+  "decks": 13,
+  "gradesAsClassified": {
+   "close-visible": 15
+  },
+  "examples": [
+   "E022 s-10",
+   "E031 s-06",
+   "E035 s-04",
+   "E044 s-13",
+   "E064 s-11",
+   "E065 s-08"
+  ],
+  "slideList": [
+   "E022 s-10",
+   "E031 s-06",
+   "E035 s-04",
+   "E044 s-13",
+   "E064 s-11",
+   "E065 s-08",
+   "E074 s-20",
+   "E079 s-04",
+   "E079 s-20",
+   "E079 s-22",
+   "E082 s-10",
+   "E129 s-12",
+   "E130 s-15",
+   "E163 s-13",
+   "E177 s-12"
+  ],
+  "deckList": [
+   "E022",
+   "E031",
+   "E035",
+   "E044",
+   "E064",
+   "E065",
+   "E074",
+   "E079",
+   "E082",
+   "E129",
+   "E130",
+   "E163",
+   "E177"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N11",
+  "title": "Featured table column",
+  "cause": "F",
+  "statement": "One column of a table or pricing grid cannot be marked as featured with one key and drawn as a raised panel (tinted or outlined, taller than the table at top and bottom, sometimes with a shadow). Per-cell fills give the tint only.",
+  "belongsTo": null,
+  "related": "capability page: no column key; a raised pricing column is not expressible",
+  "phrases": [
+   "a featured table column drawn as a raised panel that extends past the table",
+   "a featured table column raised above the header row",
+   "a featured table column: one key for column emphasis, raised past the table's top and bottom",
+   "a highlighted table column drawn as a raised panel taller than the table",
+   "a highlighted table column raised above and below the table with a shadow",
+   "a highlighted table column with a header cell that rises above the header row",
+   "a raised emphasized table column (taller than the table, outlined)",
+   "a raised featured column in a table or pricing row",
+   "a raised, outlined highlight column in a table",
+   "a table column raised and tinted as the featured column"
+  ],
+  "mentions": 15,
+  "slides": 15,
+  "decks": 12,
+  "gradesAsClassified": {
+   "close-visible": 15
+  },
+  "examples": [
+   "E016 s-08",
+   "E016 s-19",
+   "E018 s-06",
+   "E022 s-07",
+   "E028 s-13",
+   "E060 s-14"
+  ],
+  "slideList": [
+   "E016 s-08",
+   "E016 s-19",
+   "E018 s-06",
+   "E022 s-07",
+   "E028 s-13",
+   "E060 s-14",
+   "E074 s-13",
+   "E074 s-14",
+   "E083 s-06",
+   "E102 s-06",
+   "E149 s-09",
+   "E155 s-05",
+   "E155 s-11",
+   "E156 s-10",
+   "E177 s-19"
+  ],
+  "deckList": [
+   "E016",
+   "E018",
+   "E022",
+   "E028",
+   "E060",
+   "E074",
+   "E083",
+   "E102",
+   "E149",
+   "E155",
+   "E156",
+   "E177"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N12",
+  "title": "Composed blocks that bleed to the slide edge",
+  "cause": "F",
+  "statement": "Only pictures bleed. Tiles, cards, tables or text blocks cannot run to or past the slide edge, and the slide margin cannot be set to zero (tiles that fill the slide with thin gaps only).",
+  "belongsTo": null,
+  "related": "G18 is the picture case",
+  "phrases": [
+   "a table that bleeds to a slide edge",
+   "cards that bleed off the slide edges",
+   "composed non-picture blocks bleeding to the slide edge",
+   "text that bleeds off the slide edges (type as wallpaper)",
+   "tiles that fill the slide edge to edge with only thin gaps (no slide margin)"
+  ],
+  "mentions": 12,
+  "slides": 12,
+  "decks": 7,
+  "gradesAsClassified": {
+   "close-minor": 3,
+   "close-drawn": 2,
+   "close-visible": 7
+  },
+  "examples": [
+   "E009 s-06",
+   "E057 s-09",
+   "E072 s-13",
+   "E080 s-09",
+   "E166 s-07",
+   "E172 s-02"
+  ],
+  "slideList": [
+   "E009 s-06",
+   "E057 s-09",
+   "E072 s-13",
+   "E080 s-09",
+   "E166 s-07",
+   "E172 s-02",
+   "E172 s-03",
+   "E172 s-04",
+   "E172 s-05",
+   "E172 s-06",
+   "E172 s-07",
+   "E185 s-14"
+  ],
+  "deckList": [
+   "E009",
+   "E057",
+   "E072",
+   "E080",
+   "E166",
+   "E172",
+   "E185"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N13",
+  "title": "Word cloud",
+  "cause": "F",
+  "statement": "Words sized by weight, packed, some rotated. No kind and no construct; drawable only as one overlay text shape per word at hand-set position, size and rotation.",
+  "belongsTo": null,
+  "related": "grading rule 3",
+  "phrases": [
+   "a word cloud (words of different sizes packed together)",
+   "a word cloud (words of mixed size and rotation)",
+   "a word cloud (words sized by weight, packed, some rotated)",
+   "a word cloud: words sized by weight, packed and rotated",
+   "word cloud",
+   "word cloud (words packed at free positions and sizes)",
+   "word cloud (words sized by weight, packed)"
+  ],
+  "mentions": 11,
+  "slides": 11,
+  "decks": 11,
+  "gradesAsClassified": {
+   "not-possible": 6,
+   "close-drawn": 4,
+   "close-minor": 1
+  },
+  "examples": [
+   "E007 s-08",
+   "E034 s-04",
+   "E039 s-10",
+   "E040 s-14",
+   "E044 s-08",
+   "E070 s-08"
+  ],
+  "slideList": [
+   "E007 s-08",
+   "E034 s-04",
+   "E039 s-10",
+   "E040 s-14",
+   "E044 s-08",
+   "E070 s-08",
+   "E094 s-08",
+   "E107 s-03",
+   "E125 s-11",
+   "E126 s-26",
+   "E195 s-08"
+  ],
+  "deckList": [
+   "E007",
+   "E034",
+   "E039",
+   "E040",
+   "E044",
+   "E070",
+   "E094",
+   "E107",
+   "E125",
+   "E126",
+   "E195"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N14",
+  "title": "Series fill style: outline only or translucent",
+  "cause": "F",
+  "statement": "Bars cannot be drawn as outlines without fill, and overlapping area series cannot take a translucent fill.",
+  "belongsTo": null,
+  "related": "G23 and G28 do not list it",
+  "phrases": [
+   "chart bars drawn as outlines without fill",
+   "chart bars with an outline and no fill",
+   "outline-only (unfilled) chart bars",
+   "outlined (unfilled) bars in a chart",
+   "translucent chart series fills",
+   "translucent overlapping area series with markers"
+  ],
+  "mentions": 11,
+  "slides": 11,
+  "decks": 7,
+  "gradesAsClassified": {
+   "close-visible": 11
+  },
+  "examples": [
+   "E089 s-06",
+   "E089 s-08",
+   "E119 s-07",
+   "E119 s-13",
+   "E128 s-09",
+   "E146 s-08"
+  ],
+  "slideList": [
+   "E089 s-06",
+   "E089 s-08",
+   "E119 s-07",
+   "E119 s-13",
+   "E128 s-09",
+   "E146 s-08",
+   "E149 s-10",
+   "E164 s-17",
+   "E164 s-18",
+   "E164 s-21",
+   "E174 s-04"
+  ],
+  "deckList": [
+   "E089",
+   "E119",
+   "E128",
+   "E146",
+   "E149",
+   "E164",
+   "E174"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N15",
+  "title": "Board of columns with stacked cards (kanban)",
+  "cause": "F",
+  "statement": "Columns with a heading and a stack of small cards or chips, with a fill per card, a highlight per item and a status glyph in a card corner. The Mermaid kanban family draws a board, but its look is fixed by the deck.",
+  "belongsTo": null,
+  "related": "same situation as G36 (gantt look fixed)",
+  "phrases": [
+   "a board of columns with stacked item chips and per-item highlight",
+   "a kanban board (columns of cards with per-card color and a status glyph)",
+   "a kanban board: columns of small status chips",
+   "a status glyph in a card corner",
+   "board columns holding stacks of small filled item bars (kanban)",
+   "kanban board with a status color per card",
+   "status board columns of small filled chips (kanban) with a chosen look"
+  ],
+  "mentions": 15,
+  "slides": 11,
+  "decks": 6,
+  "gradesAsClassified": {
+   "close-drawn": 4,
+   "close-visible": 7
+  },
+  "examples": [
+   "E052 s-11",
+   "E052 s-12",
+   "E052 s-13",
+   "E052 s-14",
+   "E054 s-05",
+   "E054 s-07"
+  ],
+  "slideList": [
+   "E052 s-11",
+   "E052 s-12",
+   "E052 s-13",
+   "E052 s-14",
+   "E054 s-05",
+   "E054 s-07",
+   "E054 s-09",
+   "E090 s-03",
+   "E118 s-09",
+   "E126 s-09",
+   "E127 s-07"
+  ],
+  "deckList": [
+   "E052",
+   "E054",
+   "E090",
+   "E118",
+   "E126",
+   "E127"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N16",
+  "title": "Picture in a diagram or org-chart node",
+  "cause": "F",
+  "statement": "A portrait, logo or other picture cannot be a node (or part of a node) of an org chart, tree or hub diagram; nodes are text shapes and overlays hold no picture.",
+  "belongsTo": null,
+  "related": "G17 (no overlay picture), G15 (no icon on shapes)",
+  "phrases": [
+   "a picture (avatar) in an org chart or diagram node",
+   "a picture as a diagram node",
+   "a picture in an org-chart or diagram node",
+   "a picture or logo inside a diagram node",
+   "org chart nodes that hold a portrait picture beside name and role",
+   "org chart nodes with portrait, name and role, laid out left to right",
+   "org chart with a portrait in each node",
+   "picture in an org chart node",
+   "portraits as nodes of an org chart or tree"
+  ],
+  "mentions": 11,
+  "slides": 10,
+  "decks": 10,
+  "gradesAsClassified": {
+   "close-visible": 4,
+   "close-drawn": 3,
+   "not-possible": 3
+  },
+  "examples": [
+   "E027 s-10",
+   "E044 s-12",
+   "E053 s-11",
+   "E096 s-09",
+   "E111 s-09",
+   "E122 s-04"
+  ],
+  "slideList": [
+   "E027 s-10",
+   "E044 s-12",
+   "E053 s-11",
+   "E096 s-09",
+   "E111 s-09",
+   "E122 s-04",
+   "E144 s-16",
+   "E157 s-02",
+   "E169 s-22",
+   "E186 s-11"
+  ],
+  "deckList": [
+   "E027",
+   "E044",
+   "E053",
+   "E096",
+   "E111",
+   "E122",
+   "E144",
+   "E157",
+   "E169",
+   "E186"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N17",
+  "title": "Doughnut slice with a larger radius",
+  "cause": "F",
+  "statement": "One slice of a doughnut or pie cannot be drawn with a larger outer radius (a thicker band) for emphasis.",
+  "belongsTo": null,
+  "related": "G28 names the exploded slice, a different device",
+  "phrases": [
+   "a doughnut slice drawn with a larger outer radius than the others",
+   "a doughnut slice with a larger radius (emphasis by band width)",
+   "doughnut or pie slices with different radii for emphasis",
+   "doughnut slice drawn at a larger radius for emphasis",
+   "doughnut slices of different ring thickness (one slice pulled thicker)",
+   "doughnut slices with different outer radii (the main slice thicker)",
+   "doughnut slices with different thickness (one slice larger radius)"
+  ],
+  "mentions": 9,
+  "slides": 9,
+  "decks": 9,
+  "gradesAsClassified": {
+   "close-visible": 9
+  },
+  "examples": [
+   "E020 s-13",
+   "E065 s-11",
+   "E075 s-09",
+   "E099 s-07",
+   "E101 s-06",
+   "E150 s-08"
+  ],
+  "slideList": [
+   "E020 s-13",
+   "E065 s-11",
+   "E075 s-09",
+   "E099 s-07",
+   "E101 s-06",
+   "E150 s-08",
+   "E160 s-13",
+   "E179 s-11",
+   "E188 s-11"
+  ],
+  "deckList": [
+   "E020",
+   "E065",
+   "E075",
+   "E099",
+   "E101",
+   "E150",
+   "E160",
+   "E179",
+   "E188"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N18",
+  "title": "Calendar month grid",
+  "cause": "F",
+  "statement": "A month grid whose cells hold a small day number in the corner and an event label or fill. A table cell has one alignment and one text size, so the corner numeral is not sayable.",
+  "belongsTo": null,
+  "related": "G41 (one alignment per cell)",
+  "phrases": [
+   "a calendar grid (date in the cell corner with event text below)",
+   "a calendar month grid (day number in the cell corner plus an event label)",
+   "a calendar month grid with day numbers and events",
+   "a month calendar grid (day number in the cell corner, entries in cells)",
+   "a month calendar grid (day number in the cell corner, events as filled cells)",
+   "calendar grid: a small corner numeral and a centered label in one cell",
+   "calendar month grid",
+   "calendar month grid (date numeral in the cell corner plus cell text)"
+  ],
+  "mentions": 8,
+  "slides": 8,
+  "decks": 8,
+  "gradesAsClassified": {
+   "close-visible": 8
+  },
+  "examples": [
+   "E014 s-12",
+   "E023 s-04",
+   "E044 s-09",
+   "E054 s-03",
+   "E098 s-10",
+   "E110 s-10"
+  ],
+  "slideList": [
+   "E014 s-12",
+   "E023 s-04",
+   "E044 s-09",
+   "E054 s-03",
+   "E098 s-10",
+   "E110 s-10",
+   "E123 s-08",
+   "E132 s-07"
+  ],
+  "deckList": [
+   "E014",
+   "E023",
+   "E044",
+   "E054",
+   "E098",
+   "E110",
+   "E123",
+   "E132"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N19",
+  "title": "Logo in a quote attribution",
+  "cause": "F",
+  "statement": "A quote's attribution cannot carry a logo picture beside the name (with a divider, or pinned to a slide corner); the quote takes a portrait photo only.",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "a logo beside the attribution of a quote",
+   "attribution with a logo pinned to a slide corner",
+   "logo picture beside a quote attribution",
+   "quote attribution as a logo with a divider, pinned to a slide corner"
+  ],
+  "mentions": 8,
+  "slides": 8,
+  "decks": 5,
+  "gradesAsClassified": {
+   "close-visible": 3,
+   "close-minor": 5
+  },
+  "examples": [
+   "E005 s-08",
+   "E024 s-02",
+   "E024 s-11",
+   "E056 s-10",
+   "E066 s-02",
+   "E066 s-15"
+  ],
+  "slideList": [
+   "E005 s-08",
+   "E024 s-02",
+   "E024 s-11",
+   "E056 s-10",
+   "E066 s-02",
+   "E066 s-15",
+   "E066 s-20",
+   "E145 s-05"
+  ],
+  "deckList": [
+   "E005",
+   "E024",
+   "E056",
+   "E066",
+   "E145"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N20",
+  "title": "Data label in a badge",
+  "cause": "F",
+  "statement": "A data label drawn inside a filled or outlined circle or pill at the bar end or on a line point.",
+  "belongsTo": null,
+  "related": "G26 (data labels) does not list it",
+  "phrases": [
+   "chart data labels in a filled badge (circle or pill)",
+   "data label drawn in a badge (circle or pill) at the bar end",
+   "data label inside a shape badge (circle or pill) on a chart",
+   "data labels in a filled badge on the bar top"
+  ],
+  "mentions": 7,
+  "slides": 7,
+  "decks": 7,
+  "gradesAsClassified": {
+   "close-visible": 7
+  },
+  "examples": [
+   "E013 s-08",
+   "E041 s-07",
+   "E099 s-03",
+   "E101 s-06",
+   "E130 s-11",
+   "E137 s-07"
+  ],
+  "slideList": [
+   "E013 s-08",
+   "E041 s-07",
+   "E099 s-03",
+   "E101 s-06",
+   "E130 s-11",
+   "E137 s-07",
+   "E160 s-08"
+  ],
+  "deckList": [
+   "E013",
+   "E041",
+   "E099",
+   "E101",
+   "E130",
+   "E137",
+   "E160"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N21",
+  "title": "Text on a curved path",
+  "cause": "F",
+  "statement": "Labels that follow an arc (ring labels in nested circles and segmented rings). Text is straight everywhere.",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "text on a curved path"
+  ],
+  "mentions": 6,
+  "slides": 6,
+  "decks": 6,
+  "gradesAsClassified": {
+   "close-drawn": 5,
+   "not-possible": 1
+  },
+  "examples": [
+   "E031 s-07",
+   "E043 s-08",
+   "E048 s-10",
+   "E074 s-17",
+   "E096 s-04",
+   "E117 s-10"
+  ],
+  "slideList": [
+   "E031 s-07",
+   "E043 s-08",
+   "E048 s-10",
+   "E074 s-17",
+   "E096 s-04",
+   "E117 s-10"
+  ],
+  "deckList": [
+   "E031",
+   "E043",
+   "E048",
+   "E074",
+   "E096",
+   "E117"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N22",
+  "title": "Thermometer (vertical bar gauge)",
+  "cause": "F",
+  "statement": "A vertical bar gauge with a scale, a value marker and a target marker. The gauge is a half arc and the bullet chart is the nearest type.",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "a thermometer or vertical bar gauge with a scale, a value bubble and a target marker",
+   "thermometer (vertical bar) gauge with scale and marker labels",
+   "thermometer (vertical progress bar with scale and target marker)",
+   "thermometer or vertical progress bar with a scale and a goal marker"
+  ],
+  "mentions": 6,
+  "slides": 6,
+  "decks": 6,
+  "gradesAsClassified": {
+   "close-drawn": 4,
+   "close-visible": 2
+  },
+  "examples": [
+   "E031 s-11",
+   "E064 s-12",
+   "E139 s-09",
+   "E163 s-12",
+   "E173 s-10",
+   "E193 s-09"
+  ],
+  "slideList": [
+   "E031 s-11",
+   "E064 s-12",
+   "E139 s-09",
+   "E163 s-12",
+   "E173 s-10",
+   "E193 s-09"
+  ],
+  "deckList": [
+   "E031",
+   "E064",
+   "E139",
+   "E163",
+   "E173",
+   "E193"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N23",
+  "title": "Shadow on a picture or on text",
+  "cause": "F",
+  "statement": "Effects are for shape blocks only: a picture cannot take a drop shadow and text cannot take a shadow (a title over a picture).",
+  "belongsTo": null,
+  "related": "capability page: deliberate for pictures; G20 covers blur, soft edges and reflection",
+  "phrases": [
+   "a shadow on text (title over a picture)",
+   "shadow on a picture",
+   "text shadow"
+  ],
+  "mentions": 5,
+  "slides": 5,
+  "decks": 4,
+  "gradesAsClassified": {
+   "close-drawn": 1,
+   "close-minor": 4
+  },
+  "examples": [
+   "E055 s-07",
+   "E055 s-12",
+   "E082 s-14",
+   "E114 s-19",
+   "E155 s-01"
+  ],
+  "slideList": [
+   "E055 s-07",
+   "E055 s-12",
+   "E082 s-14",
+   "E114 s-19",
+   "E155 s-01"
+  ],
+  "deckList": [
+   "E055",
+   "E082",
+   "E114",
+   "E155"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N24",
+  "title": "Funnel arrangement with notes",
+  "cause": "F",
+  "statement": "A funnel drawn as stacked narrowing bands with the label inside each band and a description beside it on ruled rows. There is a funnel chart but no funnel arrangement.",
+  "belongsTo": null,
+  "related": "G39 is the same limit for pyramid, cycle and chevrons",
+  "phrases": [
+   "a funnel arrangement with a label inside each band and a description beside it",
+   "funnel diagram with a description beside each stage",
+   "funnel stages with a side note per stage on ruled rows"
+  ],
+  "mentions": 4,
+  "slides": 4,
+  "decks": 4,
+  "gradesAsClassified": {
+   "close-visible": 4
+  },
+  "examples": [
+   "E014 s-10",
+   "E064 s-05",
+   "E113 s-06",
+   "E138 s-05"
+  ],
+  "slideList": [
+   "E014 s-10",
+   "E064 s-05",
+   "E113 s-06",
+   "E138 s-05"
+  ],
+  "deckList": [
+   "E014",
+   "E064",
+   "E113",
+   "E138"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N25",
+  "title": "Timeline axis as phase segments",
+  "cause": "F",
+  "statement": "The axis itself drawn as a thick band divided into labeled phases (or chevrons labeled by period), with events hung from it.",
+  "belongsTo": null,
+  "related": "G40",
+  "phrases": [
+   "a timeline axis drawn as labeled phase segments",
+   "a timeline whose axis is a band of chevrons labeled by period",
+   "timeline axis as a thick band divided into labeled phases"
+  ],
+  "mentions": 4,
+  "slides": 4,
+  "decks": 4,
+  "gradesAsClassified": {
+   "close-drawn": 4
+  },
+  "examples": [
+   "E009 s-09",
+   "E061 s-13",
+   "E135 s-03",
+   "E160 s-14"
+  ],
+  "slideList": [
+   "E009 s-09",
+   "E061 s-13",
+   "E135 s-03",
+   "E160 s-14"
+  ],
+  "deckList": [
+   "E009",
+   "E061",
+   "E135",
+   "E160"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N26",
+  "title": "Combo chart with stacked columns or areas",
+  "cause": "F",
+  "statement": "A combo chart takes plain columns with line series; stacked columns under a line, or area series with a line, cannot be said.",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "a combo chart of area series with a line series",
+   "a combo chart whose columns are stacked",
+   "a combo chart with stacked columns under a line"
+  ],
+  "mentions": 3,
+  "slides": 3,
+  "decks": 3,
+  "gradesAsClassified": {
+   "close-minor": 3
+  },
+  "examples": [
+   "E011 s-17",
+   "E016 s-17",
+   "E136 s-09"
+  ],
+  "slideList": [
+   "E011 s-17",
+   "E016 s-17",
+   "E136 s-09"
+  ],
+  "deckList": [
+   "E011",
+   "E016",
+   "E136"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N27",
+  "title": "Phase labels along a flow diagram",
+  "cause": "F",
+  "statement": "A row of phase markers under the columns or levels of a flow or tree diagram.",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "phase labels under the levels of a flow diagram",
+   "phase markers under the columns of a flow diagram",
+   "phase markers under the stages of a flow diagram"
+  ],
+  "mentions": 3,
+  "slides": 3,
+  "decks": 3,
+  "gradesAsClassified": {
+   "close-visible": 3
+  },
+  "examples": [
+   "E067 s-04",
+   "E100 s-05",
+   "E155 s-12"
+  ],
+  "slideList": [
+   "E067 s-04",
+   "E100 s-05",
+   "E155 s-12"
+  ],
+  "deckList": [
+   "E067",
+   "E100",
+   "E155"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N28",
+  "title": "Icon or picture per timeline event",
+  "cause": "F",
+  "statement": "A timeline event cannot carry an icon or a picture.",
+  "belongsTo": null,
+  "related": "G40 names badges, not icons",
+  "phrases": [
+   "a picture or icon per timeline event",
+   "an icon per timeline event",
+   "picture on a timeline event"
+  ],
+  "mentions": 3,
+  "slides": 3,
+  "decks": 3,
+  "gradesAsClassified": {
+   "close-visible": 3
+  },
+  "examples": [
+   "E037 s-06",
+   "E066 s-07",
+   "E193 s-04"
+  ],
+  "slideList": [
+   "E037 s-06",
+   "E066 s-07",
+   "E193 s-04"
+  ],
+  "deckList": [
+   "E037",
+   "E066",
+   "E193"
+  ],
+  "statementBasis": "seen",
+  "counts": "measured"
+ },
+ {
+  "id": "N29",
+  "title": "Axis-end labels on a spectrum or matrix",
+  "cause": "F",
+  "statement": "A spectrum axis with a label at each end and items placed between, or matrix axes with a label at each of the four ends.",
+  "belongsTo": null,
+  "related": "G30",
+  "phrases": [
+   "a spectrum axis with a label at each end and items placed between",
+   "matrix axes with a label at each of the four ends (two rotated)"
+  ],
+  "mentions": 2,
+  "slides": 2,
+  "decks": 2,
+  "gradesAsClassified": {
+   "close-visible": 1,
+   "close-drawn": 1
+  },
+  "examples": [
+   "E117 s-09",
+   "E181 s-05"
+  ],
+  "slideList": [
+   "E117 s-09",
+   "E181 s-05"
+  ],
+  "deckList": [
+   "E117",
+   "E181"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N30",
+  "title": "Eyebrow as a filled chip",
+  "cause": "F",
+  "statement": "The eyebrow drawn as a small filled pill or tag chip.",
+  "belongsTo": null,
+  "related": "G08 fixes the eyebrow style",
+  "phrases": [
+   "an eyebrow drawn as a filled pill chip",
+   "an eyebrow drawn as a small filled tag or callout chip"
+  ],
+  "mentions": 2,
+  "slides": 2,
+  "decks": 2,
+  "gradesAsClassified": {
+   "close-visible": 1,
+   "close-minor": 1
+  },
+  "examples": [
+   "E043 s-01",
+   "E072 s-08"
+  ],
+  "slideList": [
+   "E043 s-01",
+   "E072 s-08"
+  ],
+  "deckList": [
+   "E043",
+   "E072"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N31",
+  "title": "Picture per list entry as its marker",
+  "cause": "F",
+  "statement": "Each list entry with its own small picture as the marker (the deck-level picture bullet is one picture for all).",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "a picture as the marker of a list entry, one per entry",
+   "a small picture as a list item marker"
+  ],
+  "mentions": 2,
+  "slides": 2,
+  "decks": 2,
+  "gradesAsClassified": {
+   "close-visible": 1,
+   "close-minor": 1
+  },
+  "examples": [
+   "E044 s-03",
+   "E194 s-06"
+  ],
+  "slideList": [
+   "E044 s-03",
+   "E194 s-06"
+  ],
+  "deckList": [
+   "E044",
+   "E194"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N32",
+  "title": "Decoration clipped to a card",
+  "cause": "F",
+  "statement": "Decoration shapes cut off at a card's bounds.",
+  "belongsTo": null,
+  "related": "G14",
+  "phrases": [
+   "decoration shapes clipped to a card's bounds"
+  ],
+  "mentions": 2,
+  "slides": 2,
+  "decks": 1,
+  "gradesAsClassified": {
+   "close-visible": 2
+  },
+  "examples": [
+   "E184 s-03",
+   "E184 s-12"
+  ],
+  "slideList": [
+   "E184 s-03",
+   "E184 s-12"
+  ],
+  "deckList": [
+   "E184"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N33",
+  "title": "Countdown timer",
+  "cause": "F",
+  "statement": "Days, hours and minutes as a live countdown. As a still picture it is a row of metrics.",
+  "belongsTo": null,
+  "related": "grading rule 3",
+  "phrases": [
+   "countdown timer (days, hours, minutes) as a kind"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "gradesAsClassified": {
+   "close-visible": 1
+  },
+  "examples": [
+   "E133 s-14"
+  ],
+  "slideList": [
+   "E133 s-14"
+  ],
+  "deckList": [
+   "E133"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N34",
+  "title": "Group headings inside one numbered list",
+  "cause": "F",
+  "statement": "Headings between entries of one list whose numbering continues across the groups.",
+  "belongsTo": null,
+  "related": "",
+  "phrases": [
+   "group headings inside one continuously numbered list"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "gradesAsClassified": {
+   "close-visible": 1
+  },
+  "examples": [
+   "E177 s-02"
+  ],
+  "slideList": [
+   "E177 s-02"
+  ],
+  "deckList": [
+   "E177"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N35",
+  "title": "Star rating row",
+  "cause": "F",
+  "statement": "A row of stars filled to a rating.",
+  "belongsTo": null,
+  "related": "a small case of the pictogram chart",
+  "phrases": [
+   "star rating row"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "gradesAsClassified": {
+   "close-drawn": 1
+  },
+  "examples": [
+   "E117 s-14"
+  ],
+  "slideList": [
+   "E117 s-14"
+  ],
+  "deckList": [
+   "E117"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": "N36",
+  "title": "Video playback, full bleed",
+  "cause": "F",
+  "statement": "A video block is a placeholder; playback and a video that fills the slide are not expressible.",
+  "belongsTo": null,
+  "related": "grading rule 3",
+  "phrases": [
+   "full-bleed video block"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "gradesAsClassified": {
+   "close-minor": 1
+  },
+  "examples": [
+   "E188 s-07"
+  ],
+  "slideList": [
+   "E188 s-07"
+  ],
+  "deckList": [
+   "E188"
+  ],
+  "statementBasis": "from the reviewers' rows (fewer than 3 slides, pictures not opened)",
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G41",
+  "statement": "Widen G41: an icon, check mark, shape marker or picture in a table cell (also a header cell), and a rounded outer outline on the table.",
+  "phrases": [
+   "a picture in a table header cell",
+   "a rounded outer outline on a table",
+   "a shape or icon marker in a table cell",
+   "an icon (check, cross, partial) in a table cell",
+   "an icon in a table cell",
+   "an icon inside a table cell",
+   "an icon or shape marker in a table cell",
+   "an icon or status mark in a table cell",
+   "check-mark or icon glyphs in table cells",
+   "shape or icon marks in table cells"
+  ],
+  "mentions": 20,
+  "slides": 19,
+  "decks": 18,
+  "alreadyTaggedWithThatGap": 16,
+  "examples": [
+   "E018 s-06",
+   "E028 s-13",
+   "E039 s-09",
+   "E060 s-14",
+   "E074 s-13",
+   "E083 s-06"
+  ],
+  "slideList": [
+   "E018 s-06",
+   "E028 s-13",
+   "E039 s-09",
+   "E060 s-14",
+   "E074 s-13",
+   "E083 s-06",
+   "E118 s-07",
+   "E132 s-09",
+   "E148 s-11",
+   "E149 s-09",
+   "E155 s-05",
+   "E161 s-06",
+   "E161 s-07",
+   "E162 s-08",
+   "E169 s-14",
+   "E174 s-07",
+   "E177 s-19",
+   "E188 s-02",
+   "E197 s-06"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G17",
+  "statement": "G17 as written (no overlay picture): pictures at chart points or in chart callouts, rotated pictures, free clusters of pictures.",
+  "phrases": [
+   "a free cluster of circle pictures (staggered, touching, unequal positions)",
+   "a leader line from a diagram point to a callout with a picture",
+   "a picture in a chart callout",
+   "a picture in a chart point annotation",
+   "a picture or logo as a chart point marker",
+   "a rotated picture",
+   "pictures (logos) as points on a chart or positioning map",
+   "title text overlapping a picture and running past its edges"
+  ],
+  "mentions": 9,
+  "slides": 9,
+  "decks": 9,
+  "alreadyTaggedWithThatGap": 9,
+  "examples": [
+   "E031 s-01",
+   "E093 s-08",
+   "E096 s-04",
+   "E122 s-12",
+   "E139 s-07",
+   "E141 s-08"
+  ],
+  "slideList": [
+   "E031 s-01",
+   "E093 s-08",
+   "E096 s-04",
+   "E122 s-12",
+   "E139 s-07",
+   "E141 s-08",
+   "E152 s-01",
+   "E170 s-04",
+   "E193 s-07"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G51",
+  "statement": "Widen G51: quote mark color, size and hanging open and closing marks, also without a speech bubble.",
+  "phrases": [
+   "quote mark style (color, size, hanging open mark and closing mark) cannot be set",
+   "quote mark style: opening and closing marks in an accent color, with attribution end-aligned"
+  ],
+  "mentions": 8,
+  "slides": 8,
+  "decks": 7,
+  "alreadyTaggedWithThatGap": 7,
+  "examples": [
+   "E071 s-10",
+   "E090 s-05",
+   "E096 s-14",
+   "E108 s-35",
+   "E108 s-46",
+   "E115 s-10"
+  ],
+  "slideList": [
+   "E071 s-10",
+   "E090 s-05",
+   "E096 s-14",
+   "E108 s-35",
+   "E108 s-46",
+   "E115 s-10",
+   "E145 s-05",
+   "E191 s-10"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G02",
+  "statement": "G02 as written: a panel behind an inset picture, a content frame inset from the slide edges, a band at the foot, a title inside a shape.",
+  "phrases": [
+   "a content frame inset from the slide edges with its own fill (slide background as a border)",
+   "a full-width filled band at the foot of the slide holding one line of text",
+   "a picture matted on a colored panel (panel fill behind and around an inset picture)",
+   "slide title inside a shape"
+  ],
+  "mentions": 7,
+  "slides": 7,
+  "decks": 4,
+  "alreadyTaggedWithThatGap": 6,
+  "examples": [
+   "E030 s-05",
+   "E052 s-03",
+   "E052 s-09",
+   "E052 s-15",
+   "E133 s-03",
+   "E133 s-05"
+  ],
+  "slideList": [
+   "E030 s-05",
+   "E052 s-03",
+   "E052 s-09",
+   "E052 s-15",
+   "E133 s-03",
+   "E133 s-05",
+   "E159 s-06"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G39",
+  "statement": "G39 as written: side notes per pyramid level, several chevron rows, a cycle with a legend.",
+  "phrases": [
+   "a label-and-description row drawn as two interlocking arrow shapes",
+   "cycle drawn as a ring of arrow segments with a numbered legend beside it",
+   "pyramid levels with a side note per level on ruled rows",
+   "several chevron rows stacked on one slide, each with a row label",
+   "several chevron rows with row labels (a matrix of processes)"
+  ],
+  "mentions": 7,
+  "slides": 7,
+  "decks": 6,
+  "alreadyTaggedWithThatGap": 7,
+  "examples": [
+   "E036 s-10",
+   "E098 s-11",
+   "E106 s-08",
+   "E147 s-09",
+   "E149 s-03",
+   "E181 s-09"
+  ],
+  "slideList": [
+   "E036 s-10",
+   "E098 s-11",
+   "E106 s-08",
+   "E147 s-09",
+   "E149 s-03",
+   "E181 s-09",
+   "E181 s-10"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G42",
+  "statement": "G42 as written (heading placement): title below the body or in a band at the foot, subtitle apart from the title.",
+  "phrases": [
+   "a subtitle placed apart from the title (opposite corner, its own alignment)",
+   "heading placed below the body content",
+   "the slide title in a band at the foot of the slide",
+   "the slide title placed in a band at the foot of the slide"
+  ],
+  "mentions": 6,
+  "slides": 6,
+  "decks": 5,
+  "alreadyTaggedWithThatGap": 3,
+  "examples": [
+   "E010 s-11",
+   "E082 s-05",
+   "E097 s-02",
+   "E097 s-16",
+   "E148 s-01",
+   "E186 s-04"
+  ],
+  "slideList": [
+   "E010 s-11",
+   "E082 s-05",
+   "E097 s-02",
+   "E097 s-16",
+   "E148 s-01",
+   "E186 s-04"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G26",
+  "statement": "Widen G26: label font size, labels on one series only, category names inside or beside bars, captions under segments.",
+  "phrases": [
+   "a proportional segment bar with a caption block under each segment",
+   "category name start-aligned inside a bar",
+   "chart data label font and size cannot be set",
+   "data labels on one series only",
+   "funnel bars with the category label beside each bar's end"
+  ],
+  "mentions": 5,
+  "slides": 5,
+  "decks": 5,
+  "alreadyTaggedWithThatGap": 5,
+  "examples": [
+   "E012 s-15",
+   "E099 s-08",
+   "E115 s-06",
+   "E146 s-07",
+   "E184 s-15"
+  ],
+  "slideList": [
+   "E012 s-15",
+   "E099 s-08",
+   "E115 s-06",
+   "E146 s-07",
+   "E184 s-15"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G44",
+  "statement": "Widen G44 from shapes to pictures and arrangement circles: circles of chosen sizes at free positions, a picture at a small fixed size.",
+  "phrases": [
+   "Venn circles of different sizes at free positions",
+   "a free cluster of overlapping circles with per-circle size and color",
+   "a picture block cannot be given a small fixed size inside its cell",
+   "a scatter of labeled bubbles at free positions and sizes"
+  ],
+  "mentions": 5,
+  "slides": 5,
+  "decks": 5,
+  "alreadyTaggedWithThatGap": 4,
+  "examples": [
+   "E040 s-12",
+   "E048 s-03",
+   "E108 s-39",
+   "E111 s-03",
+   "E189 s-05"
+  ],
+  "slideList": [
+   "E040 s-12",
+   "E048 s-03",
+   "E108 s-39",
+   "E111 s-03",
+   "E189 s-05"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G43",
+  "statement": "G43 as written: ragged rows that keep the cell size, mosaics with spans.",
+  "phrases": [
+   "a gapless mosaic of pictures and color tiles of mixed sizes",
+   "a mosaic of shapes and masked pictures with cells spanning columns",
+   "ragged rows of equal-size boxes (a row with fewer boxes keeps the box size)",
+   "rows of equal tiles with a row label and ragged row lengths (status board)"
+  ],
+  "mentions": 4,
+  "slides": 4,
+  "decks": 4,
+  "alreadyTaggedWithThatGap": 4,
+  "examples": [
+   "E006 s-04",
+   "E077 s-01",
+   "E112 s-08",
+   "E186 s-14"
+  ],
+  "slideList": [
+   "E006 s-04",
+   "E077 s-01",
+   "E112 s-08",
+   "E186 s-14"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G28",
+  "statement": "Widen G28: logarithmic value axis, bar gap width.",
+  "phrases": [
+   "chart bar gap width cannot be set",
+   "logarithmic value axis"
+  ],
+  "mentions": 2,
+  "slides": 2,
+  "decks": 2,
+  "alreadyTaggedWithThatGap": 2,
+  "examples": [
+   "E172 s-08",
+   "E180 s-07"
+  ],
+  "slideList": [
+   "E172 s-08",
+   "E180 s-07"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G15",
+  "statement": "G15 as written (icons on diagram nodes).",
+  "phrases": [
+   "flow nodes that are an icon tile with a label and description under it"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 1,
+  "examples": [
+   "E021 s-03"
+  ],
+  "slideList": [
+   "E021 s-03"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G01",
+  "statement": "G01 as written (more than one emphasis card).",
+  "phrases": [
+   "more than one emphasized card per slide"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 1,
+  "examples": [
+   "E042 s-06"
+  ],
+  "slideList": [
+   "E042 s-06"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G11",
+  "statement": "G11 as written (a labeled divider).",
+  "phrases": [
+   "a labeled divider between two list entries"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 1,
+  "examples": [
+   "E079 s-12"
+  ],
+  "slideList": [
+   "E079 s-12"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G19",
+  "statement": "G19 as written: one picture through several masks is a compound custom mask.",
+  "phrases": [
+   "one picture continued across several mask shapes (a picture cut into tiles)"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 1,
+  "examples": [
+   "E082 s-01"
+  ],
+  "slideList": [
+   "E082 s-01"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G37",
+  "statement": "G37 as written (stepped figure).",
+  "phrases": [
+   "a stepped pyramid of rectangles (blocks widening by level)"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 0,
+  "examples": [
+   "E093 s-14"
+  ],
+  "slideList": [
+   "E093 s-14"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G10",
+  "statement": "G10 as written.",
+  "phrases": [
+   "per-block horizontal alignment for text and headings (end-aligned title in a panel)"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 0,
+  "examples": [
+   "E130 s-08"
+  ],
+  "slideList": [
+   "E130 s-08"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "G08",
+  "statement": "G08 as written (eyebrow style).",
+  "phrases": [
+   "a lead line above the title in sentence case and a chosen color"
+  ],
+  "mentions": 1,
+  "slides": 1,
+  "decks": 1,
+  "alreadyTaggedWithThatGap": 1,
+  "examples": [
+   "E160 s-08"
+  ],
+  "slideList": [
+   "E160 s-08"
+  ],
+  "counts": "measured"
+ },
+ {
+  "id": null,
+  "belongsTo": "drop",
+  "phrase": "a pin marker on a picture or map",
+  "reason": "sayable: an overlay shape anchored to the picture block with an offset",
+  "slideList": [
+   "E035 s-12",
+   "E130 s-16"
+  ]
+ },
+ {
+  "id": null,
+  "belongsTo": "drop",
+  "phrase": "mesh gradient background (several color glows blended)",
+  "reason": "a mesh is placed as a picture background (grading rule 4); a plain corner glow is G22",
+  "slideList": [
+   "E065 s-01"
+  ]
+ },
+ {
+  "id": null,
+  "belongsTo": "drop",
+  "phrase": "interlocking puzzle pieces as a process figure",
+  "reason": "one-off figure; drawable with custom-path shapes, no general capability",
+  "slideList": [
+   "E184 s-17"
+  ]
+ }
+]

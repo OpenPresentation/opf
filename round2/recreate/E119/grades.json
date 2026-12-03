@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E119",
+  "slide": 12,
+  "kind": "timeline",
+  "whyChosen": "Assigned in the stratified sample; alternating timeline: edge-to-edge axis on a gray band, ring markers, stems to colored dots, a bold year and a three-line note per event.",
+  "authored": "drawn",
+  "opfLines": 874,
+  "differences": [
+   {
+    "what": "Events alternate above and below on gray stems of different lengths ending in a dot of the event's own color, with a ring marker on the axis: the timeline block (probe-intended/) draws one color, no stems, no rings, bold centered descriptions and an axis that stops short of the edges. Drawn as 45 overlays.",
+    "cause": "F",
+    "key": "timeline style: stems, per-event color, marker",
+    "severity": "essential",
+    "gap": "G40"
+   },
+   {
+    "what": "Axis runs edge to edge.",
+    "cause": "F",
+    "key": "timeline axis bleed",
+    "severity": "minor",
+    "gap": "G40"
+   },
+   {
+    "what": "Year and note start-aligned beside the dot: one overlay per line sized to the measured text.",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Gray band under the lower two thirds of the slide: back-layer overlay rect.",
+    "cause": "F",
+    "key": "region surface / split background",
+    "severity": "minor",
+    "gap": "G02"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Figtree, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "12 ellipses (dots and rings), 7 custGeom lines (axis and stems), 28 text boxes, title and subtitle; no group per event."
+  },
+  "wouldFix": "Timeline style keys: \"timeline\":{\"style\":{\"stems\":true,\"alternate\":true,\"axis\":\"bleed\",\"marker\":\"ring\",\"textAlign\":\"start\"}, \"events\":[{\"when\":\"2010\",\"description\":\"Steady gains in cell chemistry\",\"color\":\"accent1\"}]}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). As a picture it is close-minor (all six events, stems, rings and dots within a few pixels). The intended timeline block (probe-intended) would be close-visible: one marker color, no stems or rings, centered bold notes at twice the size, short axis, no gray band."
+ }
+]

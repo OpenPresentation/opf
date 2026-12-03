@@ -1,0 +1,60 @@
+[
+ {
+  "deck": "E150",
+  "slide": 11,
+  "kind": "diagram",
+  "whyChosen": "Sampled slide: hub and spoke, a large hub circle with six icon satellites, green spokes and outside labels.",
+  "authored": "drawn",
+  "opfLines": 409,
+  "differences": [
+   {
+    "what": "Hub and spoke has no arrangement; hub, satellites, spokes and labels are overlays at measured coordinates (spokes as path lines, not glued connectors, to keep the gaps)",
+    "cause": "F",
+    "key": "arrangement hub",
+    "severity": "essential",
+    "gap": "G32"
+   },
+   {
+    "what": "Icons inside the satellites are pasted icon path data on overlay boxes",
+    "cause": "F",
+    "key": "icon on overlay",
+    "severity": "visible",
+    "gap": "G15"
+   },
+   {
+    "what": "Labels are end-aligned left of the satellites and start-aligned right of them; overlay text is centered, so each label box is sized to its measured width",
+    "cause": "F",
+    "key": "text alignment in shapes",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Text in the ellipse wraps inside the inscribed text rectangle ('Platform' broke); the hub label is a separate rect overlay",
+    "cause": "R",
+    "key": "ellipse text rect",
+    "severity": "minor",
+    "gap": "G45"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "12 a:custGeom (6 spokes, 6 icons), 7 native ellipses, hub label rect; no connectors."
+  },
+  "wouldFix": "A hub arrangement: {\"layout\": \"hub\", \"items\": [{\"text\": \"Driver 1\", \"icon\": \"lucide:house\"}, ...],\n  \"hub\": \"The Platform\", \"design\": {\"spoke\": {\"color\": \"accent2\", \"width\": 5}}}",
+  "selfGrade": "close-drawn",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. Picture is near exact; title face is heavier and the heading about 18 px low."
+ }
+]

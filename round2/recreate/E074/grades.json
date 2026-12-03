@@ -1,0 +1,73 @@
+[
+ {
+  "deck": "E074",
+  "slide": 13,
+  "kind": "comparison",
+  "whyChosen": "Assigned; a feature table with glyph cells and one raised, outlined highlight column.",
+  "authored": "mixed",
+  "opfLines": 1160,
+  "differences": [
+   {
+    "what": "The highlighted column cannot stand taller than the table, carry its own outline, or be separated by a gap: four overlays (raised header strip, foot strip, outline, a background-colored bar as the gap) placed at coordinates measured from a first render",
+    "cause": "F",
+    "key": "table column emphasis / column spacing",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Thumbs-up/down glyphs cannot go in table cells: 16 overlay paths (one thumb path, flip vertical for down) at measured cell centers; an emoji in the cell drew an outline glyph in the preview and would be a color emoji in PowerPoint",
+    "cause": "F",
+    "key": "TableCellValue icon",
+    "severity": "essential",
+    "gap": "G41"
+   },
+   {
+    "what": "An overlay cannot anchor to a table cell or column, so every overlay breaks if the table reflows",
+    "cause": "F",
+    "key": "OverlayAnchor cell/column",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Header cells draw bold although each header cell sets bold:false (preview and PPTX b=1)",
+    "cause": "R",
+    "key": "TableCellStyle.bold false on columns",
+    "severity": "visible",
+    "gap": "G48"
+   },
+   {
+    "what": "Every cell restates its style (1160 lines for 25 cells); row height reached only through cell padding (top/bottom 21 px)",
+    "cause": "F",
+    "key": "table-level style, row height",
+    "severity": "minor",
+    "gap": "G41"
+   },
+   {
+    "what": "Faint seams between rows in the filled column (adjacent cell fills)",
+    "cause": "R",
+    "key": "TableCellStyle.fill",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Header and row label text drawn clearly larger than the original (header fills the cell width)",
+    "cause": "F",
+    "key": "table font size",
+    "severity": "visible",
+    "gap": "G41"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Source Sans 3, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "One native a:tbl (row heights 595313/690563 EMU) plus 24 p:sp overlays (16 custGeom thumbs, 7 with flipV); overlays are not grouped with the table and will not follow a table edit; header runs b=1."
+  },
+  "wouldFix": "Column emphasis and icon cells on a table: {\"table\":{\"emphasis\":{\"columns\":[1],\"raise\":18,\"outline\":\"accent1\",\"gap\":10},\n \"rows\":[[\"Ability 1\",{\"icon\":\"lucide:thumbs-up\"},{\"icon\":\"lucide:thumbs-down\"}]],\n \"rowHeight\":70}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. The table is native, but its whole content (16 glyphs) and the highlight column are free shapes at measured coordinates. Also visible: header text bold and about a third larger than the original, row labels larger."
+ }
+]

@@ -1,0 +1,67 @@
+[
+ {
+  "deck": "E053",
+  "slide": 6,
+  "kind": "metrics",
+  "whyChosen": "Sampled slide: three bottom-aligned squares of shrinking size (market sizing) with label top, huge value middle, caption at the foot.",
+  "authored": "drawn",
+  "opfLines": 265,
+  "differences": [
+   {
+    "what": "Squares sized by rank and bottom-aligned cannot be composed; drawn as three back-layer overlay rectangles at hand-set sizes",
+    "cause": "F",
+    "key": "block size / vertical anchor",
+    "severity": "essential",
+    "gap": "G44"
+   },
+   {
+    "what": "Each tile has its own fill; no per-card surface",
+    "cause": "F",
+    "key": "card fill",
+    "severity": "visible",
+    "gap": "G01"
+   },
+   {
+    "what": "Label, value and caption are start-aligned at three heights; overlay text is always centered, so each line is a box sized to its measured width",
+    "cause": "F",
+    "key": "text alignment in shapes",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Value and label positions inside a tile (label at top, caption at foot) are not a metric option",
+    "cause": "F",
+    "key": "metric layout",
+    "severity": "visible",
+    "gap": "G05"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Wide display face (expanded grotesque) not bundled; Montserrat Bold draws values narrower",
+    "cause": "F",
+    "key": "font",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "15 native rect shapes; every line is its own text box, so editing a tile does not reflow its text."
+  },
+  "wouldFix": "Tiles with size and surface: {\"composition\": {\"mode\": \"row\", \"align\": \"bottom\"}, \"blocks\": [\n  {\"metric\": {\"value\": \"$40B\", \"label\": \"Total Market\", \"caption\": \"Worldwide\"}, \"surface\": \"accent1\",\n   \"size\": {\"width\": 0.38, \"aspectRatio\": 1}, \"textAlign\": \"start\"}]}",
+  "selfGrade": "close-drawn",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. Picture is close-minor quality (narrower value face, title about 18 px low), but every tile and line is a hand-placed box."
+ }
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E111",
+  "slide": 10,
+  "kind": "device-mockup",
+  "whyChosen": "Assigned: eyebrow and title beside a desktop monitor frame holding a screenshot; logo and page number at the foot.",
+  "authored": "mixed",
+  "opfLines": 15,
+  "differences": [
+   {
+    "what": "The monitor is drawn from five back-layer overlays placed at the screenshot block (bezel round2SameRect, chin with a linear gradient, trapezoid neck, base, camera dot); there is no device-frame construct and a picture cannot sit on another picture, so the original's frame artwork cannot be used.",
+    "cause": "F",
+    "key": "device frame",
+    "severity": "visible",
+    "gap": "G21"
+   },
+   {
+    "what": "Overlays placed at an image block use its composed box, not the visible frame: with fit contain the bezel took the whole region height (overlay wholly outside the slide was dropped with a finding); aspectRatio 1.778 was needed to make box and frame agree.",
+    "cause": "R",
+    "key": "OverlayAnchor on image blocks with fit: contain",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The screen, not the device, is centered in its region, so the monitor sits about 70 px lower than in the original.",
+    "cause": "F",
+    "key": "block vertical offset",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Eyebrow tracked and 22 px; it drew black until written with a run color (coral fails 4.5:1 on white, warning kept).",
+    "cause": "F",
+    "key": "tag style and color",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Screenshot and footer mark as p:pic; frame parts native presets with two gradFill; slide number a native a:fld."
+  },
+  "wouldFix": "A device frame on an image block:\n  image: {src: ./assets/screen.png, alt: ...}\n  frame: {device: desktop, bezel: \"#000\", stand: true}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree: the device, the core of the slide, is five drawn shapes. It is better than most drawn slides because the parts are anchored to the picture block and follow it; the monitor is also larger and sits lower than the original."
+ }
+]

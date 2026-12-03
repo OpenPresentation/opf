@@ -1,0 +1,503 @@
+## E005 s-13 picture-text grade=close-visible author=close-visible lines=19
+  - [F/new/minor] Small round bullets under 'Rivals' and 'Strengths' are not drawn: an entry's description is plain lines. (key: ListItem.description as a bulleted sub-list)
+  pptx: pptx/typeface-not-office-safe (info): names Figtree as not Office-safe
+  fix: Let an icon chip be styled per list: `design: {iconChip: {shape: roundRect, fill: light1, color: dark1}}` with `items: [{text: Sector, icon: lucide:factory}]` and `anchor: middle` on the list block.
+## E009 s-14 team grade=close-minor author=close-minor lines=20
+  - [R/G46/minor] With a one-entry `items` list (the documented person form) the names and lines stay start-aligned despite contentAlignment center; a three-line text block with sized runs had to replace it. (key: design.contentAlignment on team names)
+  pptx: pptx/typeface-not-office-safe (info): names Aptos, Aptos Display as not Office-safe; fonts/font-substituted (info): Aptos drawn with Intos
+  fix: Let a person group pack top: `composition: {mode: column, anchor: top, gap: 0.01}` on each person group.
+## E010 s-10 section grade=close-minor author=close-minor lines=75
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: A surface on the heading group: "design": { "headingSurface": { "fill": "#FFFFFF", "padding": 28 } } with the group centered on the picture.
+## E012 s-15 diagram grade=close-drawn author=close-drawn lines=13
+  - [R/new/visible] Funnel chart ignores per-category colors: chart.colors (scheme names and hex tried) drew every bar in accent1, although the schema says entry i colors category i on a funnel (measured in probe scratch/p.opf.yaml). (key: chart.colors on type funnel)
+  - [F/new/minor] Title sits about 30 px lower than in the original (heading top inset is engine-fixed). (key: slide/heading padding)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: Let a funnel chart step linearly and label at the bar end:
+  chart: {type: funnel, scale: steps, colors: [accent1, accent2, accent3, accent4, light2],
+         dataLabels: {content: [value]}, categoryLabels: {position: outside-end}}
+## E013 s-08 chart grade=close-visible author=close-visible lines=188
+  - [R/G24/essential] Pale bar colors are darkened to 3:1 against the cream background (#DAD3BE drawn #8F8A7C, #BDD4EA drawn #7D8C9A, #AFC59A drawn #4D613B); the soft pastel palette becomes muddy. Same colors in chart1.xml. (key: Chart.colors (contrast adjustment, no opt-out))
+  - [R/new/visible] Value badges cannot be data labels; overlay ellipses at chart points are refused: with Chart.colors or Chart.highlight set, or on stacked-bar, at.point reports 'no finite shared inner plot' (opf/shape-anchor-missing error). Badges were placed at slide fractions measured from the render, so they will not follow a data edit. (key: OverlayAnchor.point on horizontal bar with colors/highlight or stacked type)
+  - [R/G45/minor] Badge text set at 15 pt draws at about the same size as 19 pt (fitted/grown), so values nearly touch the ring; the PPTX writes sz=1500. (key: OverlayShape text fontSize)
+  - [R/G45/minor] Title regular weight reached with bold:false; category labels larger than the original (floor). (key: minFontSizePx floor on chart labels)
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Per-point colors and an opt-out of the contrast adjustment, plus a badge label style: {"chart":{"type":"bar","pointColors":["accent1","accent2","accent3","accent4"],"adjustColors":false,
+ "dataLabels":{"position":"end","frame":{"shape":"ellipse","fill":"light1","stroke":{"color":"accent5","width":4}}}}}
+## E016 s-12 picture-text grade=close-minor author=close-minor lines=90
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: A plain glyph block: { "icon": "lucide:piggy-bank", "iconStyle": { "chip": "none", "size": 0.8, "color": "#E5E0B8" } }.
+## E016 s-17 chart grade=close-visible author=close-visible lines=179
+  - [F/new/visible] The two column series are stacked in the original; a combo chart draws its column series clustered, so the bars stand side by side and the visit bars are much thinner. (key: Chart.type combo (no stacked grouping for the column series))
+  - [R/G24/visible] The pale olive series (#DEDBA8) is darkened to #989673 and the coral line to #D1805D to reach 3:1 on white, with no opt-out; preview and PPTX agree. (key: Chart.colors (opf/chart-colors-adjusted))
+  - [R/new/minor] A text block holding a 110 pt '%' run and an 18 pt statement drew the statement's wrapped lines at the big run's line height (about 40 px apart); split into two text blocks in a group. (key: text block line height across paragraphs)
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: Let a combo stack its columns: "chart": { "type": "combo", "lineSeries": ["Spend"], "columnGrouping": "stacked" }.
+## E022 s-12 process grade=close-drawn author=close-drawn lines=386
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Raleway, not on every Windows and macOS machine
+  fix: Text alignment on shapes and overlays, so one arrow carries its own label: {"shape":"rightArrow","x":0.04,"y":0.27,"width":0.47,"height":0.12, "textAlign":"start","padding":{"left":0.02}, "text":[{"text":"1  ","fontSize":30},{"text":"Plan the rollout"}]}
+## E026 s-04 text grade=close-visible author=close-visible lines=18
+  - [F/new/minor] Content starts at x 58 px instead of 80 px and the title at the default top inset. (key: slide padding)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: A chipless, sized icon and a weight key:
+  {icon: lucide:star, iconStyle: {chip: none, size: 44}, blocks: [...]}
+  text: [{text: "...", fontSize: 31.5, weight: 500}]
+## E026 s-18 closing grade=close-visible author=close-visible lines=26
+  - [R/G04/minor] Validation warns that the title sits on the background picture, but the title sits on the navy card and frame overlays (back-layer panels ignored by the contrast check). (key: opf contrast check vs back-layer overlays)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: A region that takes a picture surface and a card surface:
+  regions: [{name: lead, surface: {image: ./assets/aerial.png, shape: roundRect, overlay: {color: "#000", opacity: 0.35}}},
+            {name: title, surface: {fill: accent2, radius: 8, padding: 30}}]
+## E027 s-01 title grade=close-minor author=close-visible lines=213
+  - [R/new/visible] A display word wider than its box is broken inside the word with no hyphen ('INVEST / OR', 'VENTUR / E') instead of being reported or fitted; I had to drop the size to 92 pt. (key: text wrapping of a single long word)
+  - [R/new/minor] Heavy grotesque title face: Arial Black rendered as Montserrat Black; wider letters than the original, so the title is smaller to fit. (key: font)
+  pptx: fonts/font-substituted: Arial Black drawn with Montserrat; pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Let a title run keep its size (grow the heading box) and choose fit behavior: {"title":[{"text":"VENTURE\nBRIEF","fontSize":109}],
+ "design":{"titleFit":"keep-size"}}   // and overlay pictures: {"shapes":[{"image":{"src":"a.png"},"shape":"round2SameRect","x":0.03,"y":0.09,"width":0.21,"height":0.33}]}
+## E027 s-08 timeline grade=close-visible author=close-visible lines=49
+  - [R/G09/visible] Groups of icon + date + text: the date (first short text) becomes a small tracked caps eyebrow instead of a large bold date; giving the date and text as one run-sized block made all three icons drop (opf/icon-dropped) though the slide had room. An items list keeps the icons but draws gray cards with the icon beside the date. (key: group eyebrow inference / icon drop)
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Let a group mark its label instead of the engine inferring an eyebrow: {"icon":"lucide:shrink","blocks":[{"text":"Q2 2025","role":"label","fontSize":27},
+ {"text":"Pilot opened to more than 400 early users."}]}
+## E028 s-10 metrics grade=close-drawn author=close-drawn lines=303
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: A ring form for metric (full circle, track color, thickness): {"metric": {"value": 0.45, "format": "0%", "label": "Purchases",
+  "gauge": {"max": 1, "shape": "ring", "thickness": 8}}}
+## E029 s-09 list grade=close-drawn author=close-drawn lines=138
+  - [F/new/minor] The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title) (key: heading top inset (no key on the heading region or design))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: Let a shape block take a width share and start-aligned text: {"shape":"rightArrow","widthShare":0.6,
+ "textAlign":"start","text":"3  Aim #3"}
+ inside a column group with contentAlignment start
+## E036 s-03 timeline grade=close-drawn author=close-drawn lines=40
+  - [R/G45/visible] Overlay text in a box 28 px tall (720 px slide) was drawn at about 11 pt in the preview while the PPTX wrote sz=1500 (15 pt); a 36 px box fixed it. (key: OverlayShape.text fitting vs TextRun.fontSize)
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: Timeline style plus event icons: "timeline": {"style": {"axis": "full", "stems": true, "marker": "ring", "labels": "start"},
+ "events": [{"when": "Day 1", "what": "Opening Session and Group Bonding Activities", "icon": "lucide:rocket"}]}
+## E037 s-11 metrics grade=close-drawn author=close-drawn lines=212
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: A ring on metric, like gauge: { "metric": { "value": "22%", "label": "Projected growth headroom", "ring": { "value": 0.22, "thickness": 6, "track": "#ACC8E0" } } }
+## E039 s-03 chart grade=close-drawn author=close-drawn lines=300
+  - [R/G45/minor] A 12 pt label in a box 1.25 lines tall was reported as overflow at the readable minimum; boxes had to be made 1.6 lines tall with extra width (key: OverlayShape.text with run fontSize)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Raleway, not on every Windows and macOS machine
+  fix: A bubble chart with a size column, category labels beside points and quadrant labels: {"chart":{"type":"bubble","data":{"columns":["Firm","Reach","Growth","Size"],"rows":[...]},
+ "quadrants":{"x":0,"y":0,"labels":["Contenders","Front-runners","Specialists","Innovators"]},
+ "dataLabels":{"content":"category","position":"end"},"highlight":{"categories":["Our offer"]}}}
+## E040 s-16 metrics (pictogram) grade=close-drawn author=close-drawn lines=140
+  - [F/new/essential] The pictogram (icon array, share filled) has no construct: 120 overlay paths (lucide dollar-sign and mouse-pointer, viewBox 0 0 24 24) placed at slide fractions measured from a probe render over two empty spacer blocks; editing a value means recoloring icons by hand. (key: pictogram / icon-array chart)
+  pptx: pptx/typeface-not-office-safe (info): names Carlito, Playfair Display as not Office-safe
+  fix: Add a pictogram option to metric: `metric: {value: 0.38, format: "0%", pictogram: {icon: "lucide:dollar-sign", columns: 10, count: 60}}`.
+## E041 s-16 quote grade=close-visible author=close-visible lines=149
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: Per-block text alignment on shapes: { "path": "...", "text": [...], "align": "start" } plus a quote frame: { "quote": {...}, "frame": "callout" }.
+## E043 s-08 diagram grade=close-visible author=close-visible lines=17
+  - [F/new/visible] Ring labels are straight; text along an arc (WordArt arch warp) cannot be said. (key: text warp / text on a path)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: Curved shape text through a DrawingML text warp:
+  {at: {block: rings, edge: top, offset: -64, width: 0.5}, text: "Third Goal",
+   textWarp: {preset: archUp, adjust: {adj: 180}}}
+## E044 s-10 timeline grade=close-drawn author=close-drawn lines=655
+  - [R/G45/minor] Duration labels sit slightly low in their boxes and report opf/text-overflow (7) at 12 pt although they fit. (key: OverlayShape text fitting)
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes; pptx/text-overflow x7 (duration labels and caption)
+  fix: A gantt chart type with per-task color and in-bar labels: {"chart":{"type":"gantt","data":{"columns":["Task","Start","Days"],"rows":[["Mail","2026-03-01",31]]},
+ "barLabels":{"start":"icon","end":"duration"},"pointColors":["accent1","accent1","accent2","accent3","accent1"]}}
+## E052 s-11 cards grade=close-drawn author=close-drawn lines=1304
+  - [R/G45/minor] An overlay text box about 1.6 times the font size tall reports opf/text-overflow (38 findings) and draws a 12.8 pt run smaller; boxes 2.2 times the font size tall draw it at size with no finding. (key: OverlayShape text fit)
+  - [R/G45/minor] Card headings, notes and column heads are drawn about 15 percent smaller than the design and the status glyphs smaller and fainter. (key: OverlayShape text fit (boxes sized to avoid false overflow))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Carlito, Roboto, not on every Windows and macOS machine
+  fix: A per-group surface with start-aligned text and a row span: {"composition":{"mode":"column","weights":[1,2,1]}, "blocks":[{"surface":{"fill":"#ECB975","radius":5,"tone":"light"},"textAlign":"start","blocks":[{"text":"Task"},{"text":"Short note"}]}]}
+## E053 s-06 metrics grade=close-drawn author=close-drawn lines=265
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: Tiles with size and surface: {"composition": {"mode": "row", "align": "bottom"}, "blocks": [
+  {"metric": {"value": "$40B", "label": "Total Market", "caption": "Worldwide"}, "surface": "accent1",
+   "size": {"width": 0.38, "aspectRatio": 1}, "textAlign": "start"}]}
+## E058 s-05 chart grade=close-visible author=close-visible lines=281
+  - [R/G24/visible] Author series colors changed: #32269D drawn #A182FF in the stacked column and #614AC7 in the doughnut, #003CFF drawn #0C45FF, #77043C drawn #A53A62 (preview and chart XML agree). The same author color gets two different replacements in two sibling charts. (key: Chart.colors (contrast adjustment, no opt-out))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Carlito, Roboto Mono, not on every Windows and macOS machine; pptx/text-overflow (warning) x4 on the 9.8 pt "Data" overlays and the rotated axis title, drawn at size anyway
+  fix: Outside two-level labels on a doughnut and an opt-out of the color adjustment: "chart":{"type":"doughnut","colors":["#ED0978","#32269D","#77043C"],"keepColors":true, "dataLabels":{"content":["category","value"],"position":"outside-end","layout":"stacked"}}
+## E058 s-06 chart grade=close-drawn author=close-drawn lines=191
+  - [R/G45/minor] 12 pt rotated axis title in a 28 px wide box is reported as text-overflow but drawn at size. (key: OverlayShape text fit (rotated))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Carlito, Roboto Mono, not on every Windows and macOS machine
+  fix: A bubble chart type with a size column: "chart":{"type":"bubble","data":{"columns":["Name","Reach","Ease","Size"],"rows":[["Target",8,8,3]]}, "dataLabels":{"content":["category"],"position":"center"},"axes":{"ticks":false,"arrows":true}}
+## E060 s-13 device-mockup grade=close-visible author=close-minor lines=73
+  - [F/new/minor] The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title) (key: heading top inset (no key on the heading region or design))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: A list marker color: {"design":{"listBullet":"character",
+ "listBulletColor":"accent1"}}  (or bullets: {"marker":{"color":"accent1"}})
+## E068 s-09 text grade=close-minor author=close-minor lines=22
+  - [R/G45/minor] The note under the letters (21 pt run) is written sz=1800 in the PPTX: the overlay fitted it to its box; the preview looks the same size as the original. (key: OverlayShape.text fitting)
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: Vertical anchor for a pinned text block: {"region": "bottom:start+center", "anchor": "bottom",
+ "text": [{"text": "64\n", "bold": true, "fontSize": 21}, {"text": "Tessa Stencil", "bold": true, "fontSize": 52}]}
+## E070 s-07 process grade=close-drawn author=close-drawn lines=153
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: Let chevrons wrap with an offset and take step fills: layout region { "arrangement": "chevrons", "wrap": "offset", "fills": "ramp" } with items ["Find the Market", ...]
+## E074 s-13 comparison grade=close-drawn author=close-drawn lines=1160
+  - [F/new/visible] The highlighted column cannot stand taller than the table, carry its own outline, or be separated by a gap: four overlays (raised header strip, foot strip, outline, a background-colored bar as the gap) placed at coordinates measured from a first render (key: table column emphasis / column spacing)
+  - [F/new/visible] An overlay cannot anchor to a table cell or column, so every overlay breaks if the table reflows (key: OverlayAnchor cell/column)
+  - [R/G48/visible] Header cells draw bold although each header cell sets bold:false (preview and PPTX b=1) (key: TableCellStyle.bold false on columns)
+  - [R/new/minor] Faint seams between rows in the filled column (adjacent cell fills) (key: TableCellStyle.fill)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Source Sans 3, not on every Windows and macOS machine
+  fix: Column emphasis and icon cells on a table: {"table":{"emphasis":{"columns":[1],"raise":18,"outline":"accent1","gap":10},
+ "rows":[["Ability 1",{"icon":"lucide:thumbs-up"},{"icon":"lucide:thumbs-down"}]],
+ "rowHeight":70}}
+## E077 s-07 chart grade=close-visible author=close-visible lines=33
+  - [F/new/visible] The title on the leaf banner is an overlay text box at slide fractions (no slide title: opf/missing-slide-title); a picture cannot be the surface of a heading or group. (key: picture as a block or heading surface)
+  - [F/new/visible] Growth bracket (dotted path between two bar tops, end dots, label on a background chip) is four overlays at hand-set fractions matched to the rendered bars; it does not follow the chart. (key: annotation between two chart points)
+  - [R/G47/minor] Axis labels '$8m': a literal suffix prints its quotes ($8"m") or backslash ($8\m); written as $8. (key: NumberFormat literal)
+  pptx: pptx/typeface-not-office-safe (info): names Red Hat Display as not Office-safe
+  fix: Let a chart carry a bracket annotation: `annotations: [{type: bracket, from: {point: Jan}, to: {point: Mar}, label: "CAGR 28%"}]`.
+## E078 s-09 list grade=close-visible author=close-visible lines=121
+  - [R/G09/visible] The plain heading over the bullets became the group's eyebrow: tracked capitals, small; bold:false and a run size did not stop it. (key: group eyebrow inference)
+  - [F/new/minor] The original glyph is a solid (filled) icon with a cut-out slot; the bundled sets are outline icons, so the outline path was filled, losing the slot. (key: icon style (solid))
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine); pptx/small-cell
+  fix: Vertical anchoring of a block in its cell: { "blocks": [...], "anchor": "middle" } and an opt-out of eyebrow inference: { "text": "401(k)", "role": "heading" }.
+## E080 s-01 title grade=close-minor author=close-minor lines=124
+  - [F/new/visible] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: A heading offset on the slide design: {"design": {"heading": {"top": 0.06, "start": 0.04}}}
+(top and start insets of the heading block as fractions of the slide)
+## E080 s-05 metrics grade=close-drawn author=close-drawn lines=265
+  - [R/G07/minor] The 130 px numeral needs a run fontSize in an overlay; a metric does not grow to it (key: metric size)
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: Per-block surface plus a metric ring: {"metric": {"value": 0.31, "format": "0%", "label": "Margin",
+  "gauge": {"max": 1, "shape": "ring"}}, "surface": {"fill": "dark2", "outline": "none"},
+  "valueColor": "accent1"}
+## E081 s-01 title grade=close-minor author=close-minor lines=7
+  - [F/new/minor] The heading group starts about 20 px lower than in the original (top inset fixed). (key: slide padding)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: A plain eyebrow style and a top-anchored cover variant:
+  tag: {text: "[YOUR BRAND]", style: {tracking: 0, case: as-written, size: 28}}
+  layout: cover  # with design: {titleAnchor: top, rule: false}
+## E082 s-06 diagram grade=close-visible author=close-minor lines=19
+  pptx: pptx/smartart-unavailable: venn exported as native shapes, not live SmartArt; pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Optional relative set sizes on venn entries: {"layout":"venn","items":[{"text":"Brand Reach","size":1.2},{"text":"Engagement","size":1},
+ {"text":"Visits","size":0.95}],"design":{"arrangementStroke":"accent2"}}
+## E083 s-02 cards grade=close-drawn author=close-minor lines=155
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Playfair Display, Roboto, not on every Windows and macOS machine
+  fix: Icon styling per entry: "items":[{"text":"Main Idea 1","icon":"lucide:sparkles","iconStyle":{"chip":"none","size":0.14,"color":"#D8B3DA"}}] with "design":{"contentBox":false}
+## E086 s-16 list grade=close-visible author=close-visible lines=144
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  - [F/new/minor] Image placement and grid cells cannot be combined on one slide (key: placement with region)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: Bullet styling and item spacing: {"design": {"listBullet": {"character": "\u25CF", "color": "accent1", "scale": 1.4},
+  "listSpacing": 1.6}, "blocks": [{"items": [...], "anchor": "middle"}]}
+## E088 s-06 timeline grade=close-drawn author=close-drawn lines=491
+  - [R/G45/minor] Small label lines (13 pt) in a 30 px box are reported as overflow and drawn smaller; boxes had to be 40 px tall (key: shape text fitting)
+  - [F/new/minor] The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title) (key: heading top inset (no key on the heading region or design))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: Timeline style keys: {"timeline":{"style":{"stems":true,"alternate":true,
+ "marker":"ring","ends":["Start","End"]},
+ "events":[...]}}
+## E089 s-05 chart grade=close-minor author=close-minor lines=226
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: Doughnut outside labels in two sizes: {"dataLabels":{"content":["category","value"],
+ "position":"outside-end","separator":"\n",
+ "emphasis":"value"}}
+## E089 s-24 chart grade=close-visible author=close-visible lines=168
+  - [R/G47/minor] Data labels in thousands with a 'k' suffix: format 0"k" prints the quotes and 0\k prints the backslash, so labels show plain numbers (key: DatasetColumn.format literal)
+  - [R/G28/visible] The stand-in reference line is drawn as a short floating rule above the plot, narrower than the category axis and detached from it; it reads as a stray divider, not a top gridline (key: referenceLine extent)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: Axis keys: {"chart":{"valueAxis":{"max":100,"gridlines":true,
+ "labels":true},"barRadius":0.3}}
+## E093 s-04 comparison grade=close-visible author=close-visible lines=30
+  - [F/new/minor] Title and subtitle sit lower and farther apart (subtitle about 60 px under the title vs 40 px at 960 wide); heading spacing is the engine's. (key: heading spacing)
+  - [R/G45/minor] Runs were written smaller than asked (12.6 pt to 12, 17.3 pt to 16.47) by composition fitting; preview and PPTX agree. (key: TextRun.fontSize honored only while it fits)
+  pptx: pptx/small-cell x1; pptx/text-overflow x2 (note cells); pptx/typeface-not-office-safe (bundled family named)
+  fix: A picture size in a composed group: {"image": "asset:photo", "shape": "roundRect", "aspectRatio": 1,
+ "size": {"widthPx": 150}, "fit": "cover"}
+## E093 s-08 chart grade=close-drawn author=close-drawn lines=45
+  - [R/G45/minor] Overlay labels at 12 pt in 32 px boxes are drawn whole but reported opf/text-overflow (12 findings). (key: overlay text overflow check)
+  - [R/G04/minor] Metric value in the light blue warns opf/text-contrast 2.97:1 (the original's color). (key: contrast threshold)
+  pptx: pptx/text-overflow x12 (overlay labels); pptx/typeface-not-office-safe (bundled family named)
+  fix: Scatter with named points and quadrant axes: {"chart": {"type": "scatter", "dataLabels": {"content": ["name"]},
+ "quadrants": {"x": 0, "y": 0, "labels": ["Web service", "Business software", "Personal", "Professional"]},
+ "marker": {"shape": "ring", "image": "field:logo"}}}
+## E094 s-04 logos grade=close-visible author=close-minor lines=25
+  - [F/new/visible] The tile grid starts right under the title (no gap) where the original leaves about 55 px at 960 wide; the space between heading and body cannot be set. The gutters between tiles are also about half the original width. (key: heading-to-body spacing)
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: A surface on a group: {"id": "t1", "surface": {"fill": "#FFFFFF", "radius": 0, "padding": 0.2},
+ "blocks": [{"image": "asset:m1", "fit": "contain"}]}
+## E101 s-10 chart grade=close-drawn author=close-drawn lines=296
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: A bubble or packed-circles chart: { "chart": { "type": "bubble", "layout": "packed", "data": { "columns": ["Group", "Share"], "rows": [["Account Team Leads", 31]] } } }
+## E103 s-01 title grade=close-minor author=exact lines=40
+  - [F/new/minor] Title starts about 19 px further in than the original (content inset fixed) and the subtitle sits slightly closer to the title. (key: content inset)
+  - [R/new/minor] A custom layout with a bled media region (column: media 62, title 38) drew the picture over the whole slide and no title; the image block placement {edge: top, size: 0.633} works and was used. (key: Region.bleed in a column layout)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: None needed for the look; for the inset: { "design": { "margins": { "start": 0.03 } } }
+## E103 s-09 quote grade=close-visible author=close-visible lines=78
+  - [R/G43/visible] The quote sits in the upper part of its region (about 85 px higher than the original) although the region anchor is middle. (key: Region.anchor with a quote block)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: Quote styling keys: { "quote": { "text": "...", "marks": { "color": "#40372E", "size": 1.5, "hang": true }, "attributionPlacement": "bottom-end" } }
+## E104 s-09 metrics grade=close-visible author=close-minor lines=69
+  - [R/G48/minor] An invalid layout region name ('top' is reserved) made opf validate exit with internal-error instead of a finding (key: layout region name)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Figtree, not on every Windows and macOS machine
+  fix: A card surface on the layout or region: {"regions":[{"name":"lead-tile","metrics":"tile",
+ "surface":{"fill":"#000000","stroke":"none","radius":0.04}}]}
+## E106 s-02 picture-text grade=exact author=exact lines=35
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Work Sans, not on every Windows and macOS machine
+  fix: A fixed picture size: {"image":{"src":"assets/glyph.png"},"size":{"widthPx":110},
+ "region":"center","decorative":true}
+## E106 s-04 chart grade=close-visible author=close-visible lines=200
+  - [R/G24/visible] The three forecast bars are drawn darker than the actuals: the authored light pink is darkened to 3:1 against the light background, inverting the emphasis (key: chart.colors)
+  - [F/new/visible] A title on a picture banner inside a margin: the picture is the slide background, a plum frame path with a hole and two white panel overlays sit in the back layer at hand-set fractions (key: picture panel behind the heading)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Work Sans, not on every Windows and macOS machine
+  fix: Region surfaces and an opt-out of the chart contrast rule: {"regions":[{"name":"title","surface":{"image":"assets/texture.png"}},
+ {"name":"chart-panel","surface":{"fill":"light1"}}],
+ "chart":{"colors":["#D690C3","#E9C4DE"],"keepColors":true}}
+## E108 s-41 section grade=exact author=exact lines=19
+  pptx: pptx/typeface-not-office-safe (info): names Roboto as not Office-safe
+  fix: None needed for the look; a catalog `section-centered` variant would remove the custom layout.
+## E110 s-07 list grade=close-visible author=close-visible lines=134
+  - [F/new/visible] A numbered list numbers every level (1., 1.-5. under it); there is no numbered first level over bulleted sub-items. Used two bullets blocks with bold first-level entries. (key: numbering per level)
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: Numbering per level with a badge marker: "numbering": { "style": "arabic", "levels": [0], "marker": { "shape": "ellipse", "fill": "light2" } }.
+## E111 s-10 device-mockup grade=close-drawn author=close-drawn lines=15
+  - [R/new/minor] Overlays placed at an image block use its composed box, not the visible frame: with fit contain the bezel took the whole region height (overlay wholly outside the slide was dropped with a finding); aspectRatio 1.778 was needed to make box and frame agree. (key: OverlayAnchor on image blocks with fit: contain)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: A device frame on an image block:
+  image: {src: ./assets/screen.png, alt: ...}
+  frame: {device: desktop, bezel: "#000", stand: true}
+## E114 s-02 agenda grade=close-visible author=close-visible lines=22
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Marker style on numbering: {"numbering":{"style":"arabic","suffix":"none","color":"accent1","separator":"bar"},
+ "columns":2,"anchor":"middle"}
+## E116 s-01 title grade=close-visible author=close-visible lines=13
+  pptx: pptx/typeface-not-office-safe (info): names EB Garamond, Figtree as not Office-safe
+  fix: Allow blur behind an overlay: `{shape: roundRect, layer: back, fill: "#FFFFFF", opacity: 0.35, backdropBlur: 24}`.
+## E116 s-10 chart grade=close-visible author=close-visible lines=22
+  - [R/G24/visible] Pale pink bars (#FCC5BA) are darkened to #A8837C for 3:1 against the background, with no opt-out (same color in chart1.xml). (key: chart colors contrast adjustment)
+  pptx: pptx/typeface-not-office-safe (info): names EB Garamond, Figtree as not Office-safe
+  fix: Add `axis: {value: {visible: false}}`, `barWidth: 0.7` and `colors: [{color: accent1, keep: true}]` to the chart.
+## E117 s-04 metrics grade=close-visible author=close-visible lines=177
+  - [R/new/visible] The eyebrow follows design.contentAlignment, not titleAlignment: with content centered (needed for the labels and metrics) the tag is centered over a start-aligned title. (key: slides[].tag alignment)
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: A tag that follows the title and a region surface: "design": { "tagAlignment": "title" }, region { "name": "aside", "fill": "light2", "bleed": true }.
+## E117 s-10 diagram grade=close-drawn author=close-drawn lines=2992
+  - [F/new/essential] Text along the arcs has no key: each glyph is its own rotated overlay text box (144 boxes, generated by script from measured advances). The look is close, but the text cannot be edited as text. (key: text on a path)
+  - [F/new/minor] The segmented rings are drawn as four stacked ellipses and three white bars; there is no ring/sector arrangement with a center node. (key: segmented concentric rings)
+  - [R/G45/minor] Ring text is drawn at the 12 pt overlay floor, larger than the original's about 11 pt, so it spans a longer arc. (key: overlay text floor)
+  - [R/G45/minor] Every single-glyph box (34 x 30 px, 12 pt) reports opf/text-overflow and pptx/text-overflow (145 findings), and an overlay-only slide reports opf/empty-slide. (key: overflow check on small overlay text)
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine); pptx/text-overflow x145
+  fix: Text on an arc: { "shape": "blockArc", "text": "Always ready, live stats", "textPath": { "follow": "arc", "radius": 0.5 } } (PowerPoint's prstTxWarp textArchUp).
+## E119 s-12 timeline grade=close-drawn author=close-drawn lines=874
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Figtree, not on every Windows and macOS machine
+  fix: Timeline style keys: "timeline":{"style":{"stems":true,"alternate":true,"axis":"bleed","marker":"ring","textAlign":"start"}, "events":[{"when":"2010","description":"Steady gains in cell chemistry","color":"accent1"}]}
+## E121 s-01 title grade=close-drawn author=close-drawn lines=211
+  - [F/new/minor] Fine grain/noise texture of the original background cannot be said (key: noise texture)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: Let a display title keep its size: {"title": [{"text": "Thesis\nAssessment", "fontSize": 116}],
+  "design": {"titleFit": "keep", "titlePosition": "middle"}}
+## E122 s-08 metrics grade=close-visible author=close-visible lines=158
+  - [F/new/minor] No pictogram construct: six shape blocks carry a smiley path (viewBox 24) with a stroke; the half-faded fifth face is a stroke gradient with a hard stop at 50%. Works and stays native, but the share is not data (key: pictogram / icon array)
+  - [R/G07/visible] The value is drawn at about 85 px where the run asks for 112 pt (149 px): the row height of the group caps it (key: TextRun.fontSize in a composed group)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: A pictogram chart: {"chart":{"type":"pictogram","icon":"lucide:face-grinning",
+ "count":6,"value":0.68,"colors":["accent2","light2"]}}
+## E124 s-02 statement grade=close-minor author=close-minor lines=10
+  - [R/new/minor] With the subtitle run set to the original 14.4 pt, its two lines keep the subtitle role's line spacing (about 29 px apart against 20 px). (key: line height for run fontSize)
+  - [F/new/minor] Text starts 58 px from the picture edge instead of 115 px (inset fixed). (key: slide padding beside a placed image)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: Line height that follows the run, and a weight:
+  subtitle: [{text: "...", fontSize: 14.4}]   # engine: line height from the run size
+  title: [{text: "A Bold Launch", weight: 600}]
+## E124 s-05 timeline grade=close-drawn author=close-drawn lines=26
+  - [R/G45/visible] The 9.6 pt durations are drawn at the 12 pt floor in the preview (measured: a duration 58 px wide and 14 px tall against 47 x 11 px in the original) but written at sz 960 in the PPTX; the 10.5 pt quarter labels report text-overflow. (key: overlay text under the floor)
+  - [R/G10/visible] The wrapped two-line name is centered and drawn with about 1.8x line spacing, overflowing the bar. (key: wrapped overlay text line spacing and alignment)
+  pptx: warning opf/text-overflow x3 (/slides/1/shapes/12, 22, 23); info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: A gantt payload:
+  gantt: {unit: day, start: 2025-07-01, end: 2025-10-01, axis: [Q3 2025, Q4 2025],
+    tasks: [{label: PREPARATION STEP, start: 0, duration: 45, color: accent2, value: "45 days"}, ...]}
+## E126 s-25 statement grade=close-minor author=close-minor lines=20
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: A margin on a placed picture: {"image": "asset:band", "fit": "cover",
+ "placement": {"edge": "top", "size": 0.475, "margin": 0.008}}
+## E129 s-11 table grade=close-minor author=close-minor lines=575
+  - [R/G48/visible] Table text was drawn at the body role size (about 24 px) and ignored composition.maxFontSizePx on the slide or a wrapping group; the 13.5 pt size needed a fontSize run in every cell. (key: composition.maxFontSizePx on tables)
+  - [R/G04/minor] A transparent header fill (#00000000) was checked as black: three false text-contrast warnings (switched to the slide color). (key: text-contrast with alpha fills)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: Table-level style: { "table": { "style": { "rowHeight": 80, "body": { "fill": "#FFFFFF", "align": "center" }, "header": { "fill": "none", "bold": true } } } }
+## E132 s-01 title grade=close-minor author=close-minor lines=117
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Roboto Mono, Source Sans 3, not on every Windows and macOS machine
+  fix: A rule below the title with its own gap: {"regions":[{"name":"title","anchor":"middle",
+ "rule":{"position":"below","width":118,"color":"#4B584F","gap":24}}]}
+## E133 s-07 team grade=close-minor author=close-minor lines=20
+  pptx: pptx/typeface-not-office-safe (info): names Montserrat, Roboto Mono as not Office-safe
+  fix: Weights as a run key: `{text: "Buyer Profiles", weight: 900}`.
+## E139 s-01 title grade=exact author=close-minor lines=62
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Same as E027 s-01: {"title":[{"text":"Half-Year\nProgram\nReview","fontSize":67.5}],"design":{"titleFit":"keep-size","titleAnchor":"middle"}}
+## E139 s-08 chart grade=close-visible author=close-minor lines=114
+  - [R/G24/visible] The pale line (#D5DCD9) is darkened to near black (#3A403E) to reach 3:1 on the light gray slide; in the original the light line is deliberately quiet. (key: Chart.colors contrast adjustment)
+  - [F/new/minor] Subtitle wraps to two lines at about half the content width; original one line. (key: subtitle measure)
+  - [R/G45/minor] Title drawn larger (about 34 px vs 28 px) and heading block taller, so the plot starts lower and is about 15% shorter; axis labels larger than the original. (key: title size / chart label floor)
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Opt out of chart color adjustment and gridlines: {"chart":{"type":"combo","colors":["accent1","accent2"],"adjustColors":false,"gridlines":"none"}}
+## E142 s-12 chart grade=close-visible author=close-visible lines=134
+  - [R/G24/visible] Pale bar colors (#E3AFA7, #EDD5C5) are darkened to about #B58B85 and #A29186 to reach 3:1 on white, with no opt-out; the pastel look is lost. (key: Chart.colors (opf/chart-colors-adjusted))
+  - [R/new/minor] The slide number at the bottom end corner is clipped by the slide edge in the render. (key: footer slide number position with a frame overlay)
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: Keep author chart colors: "chart": { "colors": ["#E3AFA7"], "colorContrast": "keep" } (and "gapWidth": 60).
+## E146 s-09 cards grade=close-minor author=close-minor lines=37
+  - [F/new/minor] Title slightly lower than the original (top inset fixed). (key: slide padding)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: A title rule below and a fixed picture size:
+  layout regions: [{name: title, rule: {position: below, width: 40, color: accent1}}]
+  image: {...}, size: {heightPx: 150}
+## E147 s-01 title grade=close-minor author=close-visible lines=164
+  pptx: pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: Title keep-size plus a rule role: {"title":[{"text":"Brand\nOutreach\nRoadmap","fontSize":51.6}],"design":{"titleFit":"keep-size","titleRule":{"position":"below","color":"accent1","width":100}}}
+## E149 s-07 pricing grade=close-drawn author=close-drawn lines=516
+  - [F/new/minor] The foot line, as a composed text block in a full-width bottom region, wrapped to two lines at about 80 characters; drawn as one overlay instead. (key: text measure (line length) of a composed block)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Red Hat Display, Red Hat Text, not on every Windows and macOS machine
+  fix: A per-group surface plus a raise: "blocks":[{"surface":{"fill":"#E745A7","stroke":{"color":"#FF6160","width":2},"tone":"dark"},"raise":0.05, "blocks":[{"text":"Plus"},{"metric":{"value":"$59"}},{"text":"Advanced flows\nUnlimited projects"}]}]
+## E150 s-11 diagram grade=close-drawn author=close-drawn lines=409
+  - [R/G45/minor] Text in the ellipse wraps inside the inscribed text rectangle ('Platform' broke); the hub label is a separate rect overlay (key: ellipse text rect)
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: A hub arrangement: {"layout": "hub", "items": [{"text": "Driver 1", "icon": "lucide:house"}, ...],
+  "hub": "The Platform", "design": {"spoke": {"color": "accent2", "width": 5}}}
+## E162 s-02 agenda grade=close-visible author=close-visible lines=191
+  - [F/new/minor] Corner line art is a custom path overlay on this slide; the same decoration repeats on most slides of the deck and has no master-level home (key: deck-level decoration)
+  - [R/G04/minor] Pink numerals warn opf/text-contrast (1.9:1); true of the original as well (key: contrast)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: Marker keys on a list: {"items":[...],"numbering":"arabic",
+ "marker":{"color":"accent1","separator":"bar"},
+ "spacing":1.6}
+## E163 s-10 gallery grade=close-minor author=close-minor lines=20
+  - [F/new/minor] Title and subtitle sit about 30 px lower and farther apart than the original. (key: heading spacing)
+  pptx: pptx/small-cell x3; pptx/typeface-not-office-safe (bundled family named)
+  fix: A picture size in a group: {"image": "asset:c1", "shape": "ellipse", "aspectRatio": 1,
+ "size": {"widthPx": 150}, "fit": "cover"}
+## E164 s-17 chart grade=close-visible author=close-visible lines=99
+  - [F/new/visible] The baseline bar is an empty outline in the original; a chart bar has no outline-only style, so highlight drew it gray. (key: per-point fill/outline)
+  - [R/new/minor] Line breaks in category labels are ignored: labels wrap where the engine wants. (key: category label newline)
+  - [R/G24/minor] Orange #F5733C is written #ED6F3A in the chart part (contrast adjustment); the eyebrow is tracked and smaller. (key: chart color contrast adjustment)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: Per-point styles on a series: { "chart": { "points": [{ "category": "FRONT PAGE QUERIES", "fill": "none", "stroke": "#F5733C" }], "gapWidth": 10 } }
+## E166 s-18 timeline grade=close-drawn author=close-drawn lines=205
+  - [R/G45/minor] Overlay run fontSize 14.2 was drawn at 16 px until the box was enlarged; overflow warning on the three-line label (key: OverlayShape text fitting)
+  - [F/new/minor] Heading sits about 15 px lower than the original because slide padding is one value for all sides (key: composition.padding per side)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Work Sans, not on every Windows and macOS machine
+  fix: A timeline along a path: {"timeline":{"path":{"d":"M0 603 H190 A150 150 0 0 0 340 453 ...","viewBox":"0 0 1280 720"},
+ "stroke":{"color":"#858585","width":26},"marker":"ring","labelSide":"end",
+ "events":[{"what":"Public Release","at":0.33}]}}
+## E169 s-19 gallery grade=close-visible author=close-visible lines=21
+  - [X/G55/minor] The wrapped title is exported as two text boxes, not the Title placeholder (pptx/native-body-fallback). (key: title placeholder with a hard line break)
+  pptx: pptx/native-body-fallback (warning): wrapped title exported as separate text boxes, not the Title placeholder; pptx/typeface-not-office-safe (info): names Bitter, Roboto as not Office-safe
+  fix: Let the start column take a width: `design: {titlePosition: start, titleWidth: 0.33}`.
+## E175 s-03 cards grade=close-visible author=close-visible lines=207
+  - [F/new/minor] The short teal edge bar is an overlay copied per slide (no deck-level decoration). (key: master decoration)
+  pptx: pptx/typeface-not-office-safe (the named family is not on every Office machine)
+  fix: A picture size and top-anchored stacking: { "image": "asset:v1", "size": { "width": 0.12 } } in a group with "composition": { "mode": "column", "align": "top" }.
+## E176 s-06 device-mockup grade=close-minor author=close-minor lines=24
+  - [F/new/minor] Pictures take no effects, so each soft shadow is a back-layer roundRect twin with a shadow placed at the picture. (key: shadow on image blocks)
+  pptx: info: the PPTX names fonts that are not on every machine (font-availability note only)
+  fix: Effects on pictures and a block offset:
+  image: {...}, shape: roundRect, shadow: soft
+  offset: {y: 0.17}  # or region anchor honored for pictures
+## E177 s-14 diagram grade=close-visible author=close-visible lines=247
+  - [R/G45/minor] Block labels draw at different sizes (24 px wrapped 'Year-One Market' vs 28 px in the wider blocks) despite the same run fontSize. (key: shape text sizing)
+  pptx: pptx/small-cell: a content cell is too small; pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes
+  fix: A stepped arrangement with side notes: {"layout":"pyramid","arrangement":"steps-stacked","items":[{"text":"Year-One Market","description":"1,200 Studios with online booking"},
+ ...],"design":{"notes":"beside"}}
+## E178 s-05 picture-text grade=close-visible author=close-visible lines=255
+  - [R/new/minor] Condensed mono (Superior Mono, Type3) replaced by Roboto Mono, which is wider. (key: font availability)
+  pptx: pptx/native-body-fallback (warning): the wrapped title cannot be one title box (line pitch); its lines were exported as separate text boxes; pptx/typeface-not-office-safe (info): the PPTX names Roboto Mono, not on every Windows and macOS machine
+  fix: Honor a title run size with line spacing in a narrow heading region: "title":{"runs":[{"text":"Desired Emotional Tone & Overall Look","fontSize":37.5}],"lineSpacing":0.85,"fit":"keep-size"}
+## E178 s-10 timeline grade=close-drawn author=close-drawn lines=509
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Roboto Mono, not on every Windows and macOS machine
+  fix: A Gantt arrangement of a timeline: "timeline":{"style":"gantt","labelInside":true,"events":[{"what":"Script & board sign-off","start":0,"duration":9,"unit":"days"}, {"what":"Festival entry deadline","start":20,"duration":8,"color":"accent2"}]}
+## E179 s-09 chart grade=close-visible author=close-visible lines=335
+  - [F/new/visible] Axis and legend text is muted gray #ACACAC (dark variant secondary) on a mid-tone gradient, hard to read; the design uses white; no chart text color key (key: chart text color)
+  - [R/G47/minor] Axis numbers cannot carry a 'k' suffix: a quoted literal prints its quotes and a backslash escape prints '\k'; values written in thousands without a suffix (key: DatasetColumn.format)
+  - [X/G25/visible] PPTX chart colors differ from the preview: #F9A66C written #C88557 and #7EC8E8 written #4B98B6 on the gradient slide (key: chart colors)
+  - [X/G54/minor] Callout tied to an anchored dot by a glued native connector; exports as free shapes over the chart (key: chart callout)
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: Chart options: {"chart": {"type": "line-with-markers", "smooth": true, "valueAxis": {"max": 120, "gridlines": false},
+  "textColor": "light1", "keepColors": true}}
+## E179 s-15 quote grade=close-drawn author=close-visible lines=96
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: A blurred backdrop on an overlay: {"shapes": [{"x": 0.05, "y": 0.25, "width": 0.87, "height": 0.51,
+  "fill": "#FFFFFF33", "backdrop": {"blur": 24}}]}
+## E182 s-03 list grade=close-visible author=close-minor lines=183
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names Red Hat Display, not on every Windows and macOS machine
+  fix: Bullet marker styling on a list: "items":[...], "design":{"listBullet":{"character":"\u25CF","color":"accent1","size":1.3}}, "composition":{"distribute":"space-between"}
+## E183 s-08 team grade=close-visible author=close-visible lines=93
+  - [F/new/minor] Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title) (key: heading position)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported
+  fix: A picture size in a composed slide: {"image": {"src": "a.png"}, "shape": "ellipse",
+  "size": {"width": 150}}  (reference px; composition keeps the rest)
+## E184 s-03 quote grade=close-visible author=close-visible lines=266
+  - [F/new/minor] The card is a back-layer roundRect overlay at hand-set fractions; its two corner circles are polygons clipped to the rounded card in a script (no clip-to-card key) (key: decoration clipped to a card)
+  - [F/new/minor] The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title) (key: heading top inset (no key on the heading region or design))
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: A surface on a block with clipped decoration: {"region":"card","surface":{"fill":"#FDFDE9",
+ "stroke":"accent1","radius":12,"clip":true},
+ "shapes":[...]}
+## E184 s-17 process grade=close-drawn author=close-drawn lines=452
+  - [F/new/essential] No puzzle-piece process arrangement: seven custom paths (squares rotated 45 degrees with knobs and holes on shared edges) computed by a script in a full-slide viewBox, plus 7 badges and 7 label boxes (key: puzzle arrangement)
+  - [R/G45/visible] Two-line labels and badge numerals are drawn smaller than the 16 pt asked, with loose leading (key: shape text fitting)
+  - [R/G04/minor] White title on the band reports a false contrast warning against the cream slide (key: contrast ignores back-layer surface)
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: A puzzle arrangement: {"layout":"process","arrangement":"puzzle",
+ "items":[...7 labels],"style":{"zigzag":true,
+ "badges":"numbered"}}
+## E185 s-05 metrics grade=close-minor author=exact lines=83
+  pptx: pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine
+  fix: A radial background: {"background":{"type":"gradient","gradient":{"type":"radial",
+ "center":{"x":1,"y":0},"stops":[...]}}}
+## E187 s-07 closing grade=close-minor author=close-minor lines=20
+  - [R/new/visible] The statement cannot be the title under a picture: titlePosition is top or start only, and a custom layout with a media region (size 0.42) above the title region drew the picture over the whole slide with the title across it (probe tools2/rc/g6/probe/out/layout187.png). Used a text block; the slide warns opf/missing-slide-title. (key: layout Region.size with a media region before the title region)
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: A title position under the body: "design": {"titlePosition": "bottom"},
+ "title": "Alone is a sad way to spend a night.",
+ "blocks": [{"image": "asset:glyph"}]
+## E188 s-05 diagram grade=close-drawn author=close-drawn lines=38
+  - [R/G48/visible] Connectors glue to the circle outlines, so the arrows touch both circles where the original leaves a gap; the arrowheads are drawn about 10 px long in the preview though the PPTX writes w=lg len=lg. (key: Connector gap; Arrowhead size in the renderer)
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: A hub arrangement for a list: {"items": [{"text": "Option 1", "description": "Add a short explanation", "icon": "lucide:apple"}],
+ "arrangement": "hub", "hub": {"text": "WE"}}
+## E188 s-12 closing grade=close-visible author=close-visible lines=14
+  pptx: pptx/typeface-not-office-safe (bundled family named)
+  fix: Icon-only list entries without chips: {"items": [{"icon": "lucide:globe", "text": ""}],
+ "iconStyle": {"chip": "none", "color": "accent2"}}
+## E194 s-04 chart grade=close-visible author=close-minor lines=124
+  - [R/G47/visible] A currency-with-suffix axis ($150m) cannot be formatted: a quoted literal prints its quotes ("$"16"m" on every label) and a backslash escape prints the backslash ($100\m); the final uses $#,##0 without the m. (key: number format literals)
+  - [R/G24/visible] The pale second series color #95D3DF is darkened to #6E9CA5 in preview and PPTX (3:1 contrast rule). (key: chart color contrast adjustment)
+  - [X/G54/minor] The ringed callouts are overlays anchored at the chart points (at.point, at.series) and draw right; they export as free shapes over the chart. (key: chart-anchored overlays)
+  - [F/new/minor] Wordmark in the footer is drawn at the fixed furniture size, about a third of the original's width. (key: footer image size)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: Let number formats carry literals and axes take a range: { "chart": { "axes": { "value": { "min": 0, "max": 150, "step": 25, "format": "$#,##0\"m\"" } } } }
+## E194 s-15 team grade=close-visible author=close-visible lines=272
+  - [F/new/minor] Side portraits default to 40% of the card (180 px); a row composition with weights [1, 1.9] on each person brought them to about 125 px, the original size. (key: portrait size)
+  - [F/new/minor] The wordmark sits on a white tag at the bottom end corner in the original; footer furniture has no backing shape and is drawn at the fixed small size. (key: footer item style)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: A vertical anchor on a group: { "blocks": [ ...portrait, ...name ], "composition": { "mode": "row", "anchor": "middle" } }
+## E195 s-07 logos grade=close-minor author=close-minor lines=190
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Roboto, not on every Windows and macOS machine
+  fix: A surface for picture cells: {"layout":"logos","design":{"imageSurface":{"fill":"#FFFFFF","padding":0.25}}}
+## E195 s-11 pricing grade=close-visible author=close-minor lines=270
+  - [F/new/minor] Body text needed composition.maxFontSizePx 20 (it grew to 30 px) (key: composition.maxFontSizePx)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Roboto, not on every Windows and macOS machine
+  fix: Bullet color and aligned group tracks: {"design":{"listBullet":{"character":"\u2022","color":"accent1"}},
+ "composition":{"mode":"row","align":"tracks"},
+ "blocks":[{"blocks":[{"image":{...}},{"text":"Basic\n..."},{"bullets":[...]}]}]}
+## E197 s-06 table grade=close-visible author=close-visible lines=1361
+  - [F/new/essential] Glyphs cannot sit in table cells; the six face marks are overlay paths (Lucide face path data) placed at cell centers measured from a first render (tools2/rc/g7/e197geo.py). They do not follow the table if anything changes. (key: icon in a table cell)
+  - [R/G45/visible] Table text is drawn smaller than the 15 pt runs (seen about 11 pt), header labels too. (key: table run fontSize)
+  pptx: pptx/typeface-not-office-safe (info)
+  fix: Icons as table cell values: { "rows": [["Integrity", null, { "value": { "icon": "lucide:face-neutral" } }, null, null]] }
+## E199 s-09 metrics grade=close-drawn author=close-drawn lines=938
+  - [F/new/essential] No pictograph: 30 person-glyph overlay paths at computed positions; the partial glyph uses a hard-stop gradient stroke, which works in preview and PPTX (key: pictograph (isotype) chart)
+  - [F/new/minor] Corner decoration (flower, squiggles, tilted square outline, dot) drawn as overlay paths; would repeat by copy on every slide (key: master decoration)
+  - [R/G45/minor] Lato drawn as Carlito (Lato-derived, smaller look); a value box too short shrank the 60.6 pt run to 69 px until enlarged (key: OverlayShape text fitting)
+  pptx: info pptx/typeface-not-office-safe: the PPTX names Carlito, Roboto, not on every Windows and macOS machine
+  fix: A pictograph chart: {"chart":{"type":"pictograph","icon":"lucide:user","units":10,
+ "data":{"columns":["Segment","Share"],"rows":[["Audience A",0.86]]},
+ "valueLabel":"start","colors":["accent1","accent5"]}}

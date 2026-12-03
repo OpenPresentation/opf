@@ -1,0 +1,274 @@
+57	decoration repeated on every slide (master level)	E108 s-03 E108 s-05 E108 s-06 E108 s-07 E108 s-08 E108 s-09 E108 s-10 E108 s-11
+11	an accent bar at the slide edge beside the title	E193 s-02 E193 s-03 E193 s-04 E193 s-05 E193 s-06 E193 s-08 E193 s-09 E193 s-10
+8	decoration repeated on every slide (master-level)	E001 s-02 E001 s-03 E001 s-05 E001 s-06 E001 s-08 E001 s-09 E001 s-12 E001 s-13
+8	decoration repeated on many slides (master-level shapes or line art)	E162 s-02 E162 s-04 E162 s-08 E199 s-01 E199 s-09 E199 s-12 E199 s-14 E199 s-16
+7	pictogram chart (rows of repeated glyphs, a share filled)	E066 s-08 E066 s-09 E066 s-11 E066 s-12 E075 s-08 E144 s-17 E198 s-06
+7	quote mark style (color, size, hanging open mark and closing mark) cannot be set	E090 s-05 E096 s-14 E108 s-35 E108 s-46 E115 s-10 E145 s-05 E191 s-10
+6	text on a curved path	E031 s-07 E043 s-08 E048 s-10 E074 s-17 E096 s-04 E117 s-10
+6	an icon in the heading group of a section or title slide	E037 s-03 E037 s-08 E037 s-14 E171 s-05 E171 s-10 E176 s-02
+6	an icon above a title or statement	E048 s-05 E078 s-03 E078 s-12 E078 s-16 E156 s-03 E156 s-12
+6	heading text placed over a picture tile or band	E050 s-05 E050 s-08 E128 s-12 E134 s-09 E152 s-06 E152 s-10
+6	tiles that fill the slide edge to edge with only thin gaps (no slide margin)	E172 s-02 E172 s-03 E172 s-04 E172 s-05 E172 s-06 E172 s-07
+5	diagram node fill and outline cannot be set (pale tint with outline instead of the primary fill)	E035 s-07 E035 s-08 E108 s-24 E108 s-42 E115 s-07
+5	dashed (forecast) segment within a line or area series	E086 s-12 E086 s-13 E177 s-10 E177 s-13 E177 s-22
+5	dashed line style for one chart series (forecast or goal)	E089 s-11 E089 s-25 E093 s-06 E149 s-10 E181 s-17
+5	a growth bracket between two chart points with a change label	E104 s-06 E126 s-13 E126 s-19 E134 s-04 E152 s-04
+4	data label drawn in a badge (circle or pill) at the bar end	E013 s-08 E099 s-03 E137 s-07 E160 s-08
+4	timeline with labeled start and end boxes on the axis	E031 s-06 E129 s-12 E163 s-13 E177 s-12
+4	pictograph: a row of repeated icons filled in proportion to a value	E031 s-13 E086 s-04 E098 s-05 E177 s-06
+4	a pictogram (icon array) chart with a partly filled unit	E037 s-04 E039 s-06 E079 s-07 E166 s-05
+4	a unit chart (grid of dots or icons filled to a share)	E047 s-10 E055 s-08 E085 s-08 E156 s-04
+4	a kanban board (columns of cards with per-card color and a status glyph)	E052 s-11 E052 s-12 E052 s-13 E052 s-14
+4	a status glyph in a card corner	E052 s-11 E052 s-12 E052 s-13 E052 s-14
+4	logo picture beside a quote attribution	E056 s-10 E066 s-02 E066 s-15 E066 s-20
+4	a picture as the background of a card with composed text on it	E091 s-07 E119 s-03 E119 s-06 E119 s-09
+4	decoration set repeated across slides (master-level shapes)	E112 s-01 E112 s-05 E112 s-07 E112 s-10
+4	a short accent bar at the slide edge beside the title	E139 s-02 E139 s-03 E139 s-04 E139 s-05
+3	a picture as the fill of a card or group, with the card's text on top	E002 s-06 E081 s-07 E081 s-08
+3	a radial bar chart (concentric arc bars on tracks with labels at the arc ends)	E004 s-09 E100 s-10 E169 s-06
+3	a word cloud (words sized by weight, packed, some rotated)	E007 s-08 E039 s-10 E044 s-08
+3	a logo mark centered above the cover title	E010 s-01 E049 s-01 E197 s-01
+3	heading placed below the body content	E010 s-11 E097 s-02 E097 s-16
+3	concentric rings (target) with leader-line labels	E012 s-03 E042 s-05 E184 s-06
+3	timeline end caps: large labeled circles closing the axis at both ends	E022 s-10 E064 s-11 E082 s-10
+3	a highlighted table column drawn as a raised panel taller than the table	E028 s-13 E074 s-13 E074 s-14
+3	check-mark or icon glyphs in table cells	E028 s-13 E074 s-13 E162 s-08
+3	pictogram row: repeated glyphs filled to a percentage	E029 s-08 E155 s-08 E179 s-10
+3	a labeled start node on a timeline axis	E035 s-04 E065 s-08 E130 s-15
+3	a radial bar chart (concentric arcs, one per category)	E037 s-10 E039 s-12 E106 s-05
+3	a dashed (forecast) segment of a line or area series	E037 s-12 E166 s-15 E176 s-12
+3	a picture matted on a colored panel (panel fill behind and around an inset picture)	E052 s-03 E052 s-09 E052 s-15
+3	a kanban board: columns of small status chips	E054 s-05 E054 s-07 E054 s-09
+3	shadow on a picture	E055 s-07 E055 s-12 E082 s-14
+3	a growth bracket joining two chart points with a label	E061 s-12 E135 s-02 E167 s-14
+3	a start or end block on a timeline axis	E079 s-04 E079 s-20 E079 s-22
+3	a shape or icon marker in a table cell	E083 s-06 E161 s-06 E161 s-07
+3	word cloud	E094 s-08 E125 s-11 E195 s-08
+3	slide title set over a picture band	E099 s-11 E102 s-03 E105 s-04
+3	a hairline rule above the footer on every slide	E103 s-02 E103 s-03 E103 s-04
+3	an icon or shape marker in a table cell	E118 s-07 E155 s-05 E188 s-02
+3	chart bars drawn as outlines without fill	E119 s-07 E119 s-13 E128 s-09
+3	an icon or status mark in a table cell	E132 s-09 E169 s-14 E174 s-07
+3	pyramid levels with a side note per level on ruled rows	E149 s-03 E181 s-09 E181 s-10
+3	a picture placed above the title in the heading group	E164 s-08 E164 s-13 E164 s-20
+3	outlined (unfilled) bars in a chart	E164 s-17 E164 s-18 E164 s-21
+2	nested concentric circles (target or onion diagram) with a label per ring	E002 s-08 E074 s-17
+2	a card holding text and a logo laid over a picture	E005 s-13 E005 s-14
+2	a radial bar chart (concentric partial rings, one per category, on tracks)	E007 s-02 E186 s-10
+2	a bracket callout spanning two chart points with a growth figure	E007 s-02 E199 s-11
+2	slide title drawn on a picture banner	E009 s-13 E095 s-10
+2	heading and text set over a picture tile, start-aligned at its top or bottom	E013 s-03 E105 s-02
+2	nested (concentric) circles diagram with leader-line labels	E014 s-09 E127 s-04
+2	funnel diagram with a description beside each stage	E014 s-10 E113 s-06
+2	a raised emphasized table column (taller than the table, outlined)	E016 s-08 E016 s-19
+2	shape or icon marks in table cells	E018 s-06 E039 s-09
+2	a logo placed directly above the title in the heading group	E019 s-01 E117 s-01
+2	pictograph (a row of repeated icons with a share highlighted)	E020 s-07 E114 s-12
+2	nested concentric circles with leader-line labels (market sizing)	E021 s-05 E155 s-10
+2	a featured table column: one key for column emphasis, raised past the table's top and bottom	E022 s-07 E149 s-09
+2	a line or area series with a projected segment (dashed line, paler fill)	E023 s-14 E183 s-04
+2	quote attribution as a logo with a divider, pinned to a slide corner	E024 s-02 E024 s-11
+2	large text laid over a picture tile (value at the top, label at the foot) with its own size and alignment	E026 s-10 E026 s-18
+2	thermometer (vertical bar) gauge with scale and marker labels	E031 s-11 E163 s-12
+2	a pin marker on a picture or map	E035 s-12 E130 s-16
+2	venn circles of different sizes at free positions	E040 s-12 E189 s-05
+2	radial bar chart (concentric arcs sized by value)	E040 s-15 E173 s-11
+2	pictogram chart (icon array with a share highlighted)	E040 s-16 E122 s-08
+2	a picture in an org-chart or diagram node	E044 s-12 E186 s-11
+2	a timeline end milestone drawn as a larger labeled node	E044 s-13 E074 s-20
+2	per-node shape and fill in a flow diagram	E048 s-06 E085 s-09
+2	a pictograph: a row of glyphs filled in proportion to a value, with partly filled glyphs	E053 s-12 E147 s-04
+2	composed non-picture blocks bleeding to the slide edge	E057 s-09 E080 s-09
+2	an icon above the title of a statement slide	E060 s-12 E105 s-11
+2	a text group composed on top of a picture card	E061 s-09 E080 s-13
+2	a timeline axis drawn as labeled phase segments	E061 s-13 E135 s-03
+2	a text or list block on top of a bled picture band	E076 s-05 E116 s-03
+2	a picture as the surface of a group (content composed on top of a masked picture)	E077 s-04 E077 s-07
+2	outline-only (unfilled) chart bars	E089 s-06 E089 s-08
+2	per-node fill and shape in a flow diagram	E096 s-09 E125 s-08
+2	a picture as a diagram node	E096 s-09 E157 s-02
+2	doughnut slices with different outer radii (the main slice thicker)	E099 s-07 E160 s-13
+2	dashed line style for one chart series	E108 s-23 E108 s-25
+2	pictogram (unit) chart: a grid of marks filled up to a value	E115 s-08 E125 s-09
+2	a picture in a chart point annotation	E122 s-12 E193 s-07
+2	per-node color and shape in a tree or flow diagram	E127 s-08 E189 s-07
+2	a pictograph row (a repeated shape or icon, a share of them highlighted)	E132 s-11 E174 s-09
+2	a dashed line series	E132 s-13 E174 s-11
+2	a content frame inset from the slide edges with its own fill (slide background as a border)	E133 s-03 E133 s-05
+2	a dashed (forecast) segment on a line series	E139 s-07 E155 s-09
+2	pictogram grid: repeated glyphs filled to a percentage	E140 s-07 E179 s-12
+2	an icon in a table cell	E149 s-09 E177 s-19
+2	dashed segment of a line series (forecast part)	E151 s-08 E151 s-13
+2	a raised, outlined highlight column in a table	E155 s-05 E155 s-11
+2	pictogram chart (a row of repeated icons with a share highlighted)	E160 s-07 E175 s-06
+2	radial bar chart (concentric arcs, one per category)	E163 s-05 E195 s-04
+2	cards that bleed off the slide edges	E166 s-07 E185 s-14
+2	thermometer (vertical progress bar with scale and target marker)	E173 s-10 E193 s-09
+2	a decoration repeated on every slide (edge bar beside the title)	E175 s-03 E175 s-10
+2	radial bar chart (concentric arcs with tracks)	E179 s-06 E188 s-10
+2	a doughnut slice with a larger radius (emphasis by band width)	E179 s-11 E188 s-11
+2	decoration shapes clipped to a card's bounds	E184 s-03 E184 s-12
+1	attribution with a logo pinned to a slide corner	E005 s-08
+1	rows of equal tiles with a row label and ragged row lengths (status board)	E006 s-04
+1	a table that bleeds to a slide edge	E009 s-06
+1	timeline axis as a thick band divided into labeled phases	E009 s-09
+1	a bracket between two chart points with a label (growth multiple)	E011 s-04
+1	a combo chart whose columns are stacked	E011 s-17
+1	a dashed (projected) stretch at the end of a chart series	E012 s-04
+1	funnel bars with the category label beside each bar's end	E012 s-15
+1	calendar grid: a small corner numeral and a centered label in one cell	E014 s-12
+1	a pictogram chart: a row of repeated icons filled to a share	E015 s-10
+1	a dashed or lighter projected segment at the end of a line or area series	E015 s-11
+1	a combo chart with stacked columns under a line	E016 s-17
+1	a featured table column raised above the header row	E018 s-06
+1	a content card (list inside) layered over a picture with a set margin	E020 s-05
+1	doughnut slices with different thickness (one slice larger radius)	E020 s-13
+1	flow nodes that are an icon tile with a label and description under it	E021 s-03
+1	a calendar month grid (day number in the cell corner plus an event label)	E023 s-04
+1	waffle grid (a matrix of dots with a share highlighted)	E023 s-11
+1	a title on a picture banner (picture as the heading region's surface)	E026 s-12
+1	org chart nodes that hold a portrait picture beside name and role	E027 s-10
+1	slide title inside a shape	E030 s-05
+1	title text overlapping a picture and running past its edges	E031 s-01
+1	nested concentric circles arrangement	E031 s-07
+1	a change bracket between two chart points with a delta label	E032 s-06
+1	a word cloud (words of different sizes packed together)	E034 s-04
+1	cycle drawn as a ring of arrow segments with a numbered legend beside it	E036 s-10
+1	an icon per timeline event	E037 s-06
+1	a nested-circles (target) arrangement with leader-line labels	E039 s-11
+1	word cloud (words sized by weight, packed)	E040 s-14
+1	data label inside a shape badge (circle or pill) on a chart	E041 s-07
+1	slide title drawn over a picture tile inside the body	E041 s-17
+1	more than one emphasized card per slide	E042 s-06
+1	an eyebrow drawn as a filled pill chip	E043 s-01
+1	per-node or per-level colors in an org chart	E043 s-05
+1	nested concentric circles (target or onion diagram) as an arrangement	E043 s-08
+1	a small picture as a list item marker	E044 s-03
+1	a month calendar grid (day number in the cell corner, entries in cells)	E044 s-09
+1	a free cluster of overlapping circles with per-circle size and color	E048 s-03
+1	nested concentric circles (market sizing) arrangement	E048 s-10
+1	a radial bar chart: concentric arcs on tracks, one per category	E049 s-06
+1	portraits as nodes of an org chart or tree	E053 s-11
+1	a calendar month grid with day numbers and events	E054 s-03
+1	a radial bar chart (concentric arcs on tracks)	E055 s-14
+1	per-node fill, outline and shape in a flowchart diagram	E058 s-04
+1	an icon (check, cross, partial) in a table cell	E060 s-14
+1	a highlighted table column with a header cell that rises above the header row	E060 s-14
+1	a picture in a table header cell	E060 s-14
+1	org chart direction and per-level node color	E063 s-06
+1	funnel stages with a side note per stage on ruled rows	E064 s-05
+1	a thermometer or vertical bar gauge with a scale, a value bubble and a target marker	E064 s-12
+1	mesh gradient background (several color glows blended)	E065 s-01
+1	a doughnut slice drawn with a larger outer radius than the others	E065 s-11
+1	picture on a timeline event	E066 s-07
+1	per-node fill colors in a flow or tree diagram	E067 s-04
+1	phase labels under the levels of a flow diagram	E067 s-04
+1	a word cloud: words sized by weight, packed and rotated	E070 s-08
+1	quote mark style: opening and closing marks in an accent color, with attribution end-aligned	E071 s-10
+1	an eyebrow drawn as a small filled tag or callout chip	E072 s-08
+1	text that bleeds off the slide edges (type as wallpaper)	E072 s-13
+1	a dashed line or paler fill for the forecast part of a series	E074 s-18
+1	doughnut slice drawn at a larger radius for emphasis	E075 s-09
+1	a mosaic of shapes and masked pictures with cells spanning columns	E077 s-01
+1	a growth bracket between two chart points (connector with a label)	E077 s-07
+1	a labeled divider between two list entries	E079 s-12
+1	one picture continued across several mask shapes (a picture cut into tiles)	E082 s-01
+1	the slide title in a band at the foot of the slide	E082 s-05
+1	a radial bar chart (concentric arcs over tracks, one per category)	E083 s-04
+1	a table column raised and tinted as the featured column	E083 s-06
+1	growth bracket between two chart points with a change label	E086 s-11
+1	per-node colors in a diagram block (classdef or style honored)	E088 s-09
+1	diagram nodes with a label outside the node (numbered circle with caption)	E088 s-10
+1	status board columns of small filled chips (kanban) with a chosen look	E090 s-03
+1	a picture or logo as a chart point marker	E093 s-08
+1	a stepped pyramid of rectangles (blocks widening by level)	E093 s-14
+1	concentric rings (target) arrangement	E096 s-04
+1	a leader line from a diagram point to a callout with a picture	E096 s-04
+1	radial bar chart (concentric arc bars on tracks)	E096 s-07
+1	calendar month grid (date numeral in the cell corner plus cell text)	E098 s-10
+1	several chevron rows with row labels (a matrix of processes)	E098 s-11
+1	category name start-aligned inside a bar	E099 s-08
+1	per-node colors in a flowchart diagram	E100 s-05
+1	phase markers under the columns of a flow diagram	E100 s-05
+1	a rounded picture panel inset from the slide edges behind the slide's text	E101 s-03
+1	doughnut or pie slices with different radii for emphasis	E101 s-06
+1	data labels in a filled badge on the bar top	E101 s-06
+1	a highlighted table column raised above and below the table with a shadow	E102 s-06
+1	a growth bracket between two chart points with a label	E105 s-04
+1	a title set on a picture banner that is not the slide background	E106 s-04
+1	a label-and-description row drawn as two interlocking arrow shapes	E106 s-08
+1	word cloud (words packed at free positions and sizes)	E107 s-03
+1	a picture block cannot be given a small fixed size inside its cell	E108 s-39
+1	a calendar grid (date in the cell corner with event text below)	E110 s-10
+1	a scatter of labeled bubbles at free positions and sizes	E111 s-03
+1	a picture or logo inside a diagram node	E111 s-09
+1	ragged rows of equal-size boxes (a row with fewer boxes keeps the box size)	E112 s-08
+1	nested circles (target or onion) diagram	E114 s-13
+1	a shadow on text (title over a picture)	E114 s-19
+1	chart data label font and size cannot be set	E115 s-06
+1	a dot-matrix (waffle) chart: a share shown as highlighted cells in a grid of small shapes	E116 s-08
+1	a caption band on the foot of a rounded picture	E116 s-11
+1	a spectrum axis with a label at each end and items placed between	E117 s-09
+1	segmented concentric rings (sectors by rings) with a center node	E117 s-10
+1	star rating row	E117 s-14
+1	board columns holding stacks of small filled item bars (kanban)	E118 s-09
+1	org chart with a portrait in each node	E122 s-04
+1	calendar month grid	E123 s-08
+1	a board of columns with stacked item chips and per-item highlight	E126 s-09
+1	a word cloud (words of mixed size and rotation)	E126 s-26
+1	kanban board with a status color per card	E127 s-07
+1	per-node fill and outline style in a flow diagram	E129 s-14
+1	per-block horizontal alignment for text and headings (end-aligned title in a panel)	E130 s-08
+1	chart data labels in a filled badge (circle or pill)	E130 s-11
+1	a month calendar grid (day number in the cell corner, events as filled cells)	E132 s-07
+1	countdown timer (days, hours, minutes) as a kind	E133 s-14
+1	a combo chart of area series with a line series	E136 s-09
+1	a title set on a picture tile that is not the slide background	E138 s-03
+1	a funnel arrangement with a label inside each band and a description beside it	E138 s-05
+1	a picture in a chart callout	E139 s-07
+1	thermometer or vertical progress bar with a scale and a goal marker	E139 s-09
+1	the slide title set on a picture band	E140 s-02
+1	pictures (logos) as points on a chart or positioning map	E141 s-08
+1	a difference bracket between two chart points with a delta label	E142 s-13
+1	picture in an org chart node	E144 s-16
+1	a logo beside the attribution of a quote	E145 s-05
+1	data labels on one series only	E146 s-07
+1	translucent overlapping area series with markers	E146 s-08
+1	several chevron rows stacked on one slide, each with a row label	E147 s-09
+1	a subtitle placed apart from the title (opposite corner, its own alignment)	E148 s-01
+1	a rounded outer outline on a table	E148 s-11
+1	translucent chart series fills	E149 s-10
+1	doughnut slices of different ring thickness (one slice pulled thicker)	E150 s-08
+1	a rotated picture	E152 s-01
+1	the slide title set on a picture band (title over a bled picture region)	E153 s-08
+1	text shadow	E155 s-01
+1	per-node fill colors in a diagram block	E155 s-12
+1	phase markers under the stages of a flow diagram	E155 s-12
+1	a raised featured column in a table or pricing row	E156 s-10
+1	org chart nodes with portrait, name and role, laid out left to right	E157 s-02
+1	a full-width filled band at the foot of the slide holding one line of text	E159 s-06
+1	radial bar chart (concentric arcs with tracks and end labels)	E160 s-06
+1	a metric card with an icon laid over a picture	E160 s-06
+1	a lead line above the title in sentence case and a chosen color	E160 s-08
+1	a timeline whose axis is a band of chevrons labeled by period	E160 s-14
+1	a change bracket between two chart points	E166 s-15
+1	a picture (avatar) in an org chart or diagram node	E169 s-22
+1	a free cluster of circle pictures (staggered, touching, unequal positions)	E170 s-04
+1	logarithmic value axis	E172 s-08
+1	chart bars with an outline and no fill	E174 s-04
+1	group headings inside one continuously numbered list	E177 s-02
+1	a featured table column drawn as a raised panel that extends past the table	E177 s-19
+1	chart bar gap width cannot be set	E180 s-07
+1	matrix axes with a label at each of the four ends (two rotated)	E181 s-05
+1	a proportional segment bar with a caption block under each segment	E184 s-15
+1	interlocking puzzle pieces as a process figure	E184 s-17
+1	the slide title placed in a band at the foot of the slide	E186 s-04
+1	a gapless mosaic of pictures and color tiles of mixed sizes	E186 s-14
+1	a difference bracket between two chart points	E188 s-04
+1	full-bleed video block	E188 s-07
+1	a picture or icon per timeline event	E193 s-04
+1	dashed (forecast) segment of a line series	E193 s-07
+1	a picture as the marker of a list entry, one per entry	E194 s-06
+1	an icon inside a table cell	E197 s-06
+1	difference bracket between two chart points	E198 s-08
+1	a pictograph (a row of repeated glyphs with a share highlighted)	E199 s-09

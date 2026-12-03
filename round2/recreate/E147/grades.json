@@ -1,0 +1,59 @@
+[
+  {
+    "deck": "E147",
+    "slide": 1,
+    "kind": "title",
+    "whyChosen": "Assigned. Dark green cover with a bracketed caps line, heavy three-line serif title, short salmon rule and subtitle; a tall photo with rounded top corners running off the bottom edge with a flower sticker straddling its corner.",
+    "authored": "mixed",
+    "opfLines": 164,
+    "differences": [
+      {
+        "what": "Three-line heavy title at 69 px only as a text block with run sizes; as a slide title with fontSize 51.6 pt it drew at about 44 px and not heavy. Slide has no title.",
+        "cause": "F",
+        "key": "Slide.title display size",
+        "severity": "essential",
+        "gap": "G06"
+      },
+      {
+        "what": "The rule under the title is an overlay at a measured position plus a blank 12 pt spacer line in the text; it will not follow the text.",
+        "cause": "F",
+        "key": "rule between paragraphs",
+        "severity": "minor",
+        "gap": "G11"
+      },
+      {
+        "what": "Bottom-only bleed reached with a custom layout: the photo region bleeds only on its outer bottom edge because spacer regions sit above and beside it (works well).",
+        "cause": "F",
+        "key": "placement bleed per side",
+        "severity": "minor",
+        "gap": "G18"
+      },
+      {
+        "what": "Flower sticker drawn as a custom path at slide fractions, not attached to the picture corner.",
+        "cause": "F",
+        "key": "overlay anchored to a block corner",
+        "severity": "minor",
+        "gap": "G14"
+      },
+      {
+        "what": "Display serif face: Bitter Bold for a soft heavy retro serif; bracket line Figtree for a geometric sans (no letter spacing).",
+        "cause": "F",
+        "key": "font",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native p:pic with prstGeom round2SameRect cropped by the slide edge; flower custGeom; rule rect."
+    },
+    "wouldFix": "Title keep-size plus a rule role: {\"title\":[{\"text\":\"Brand\\nOutreach\\nRoadmap\",\"fontSize\":51.6}],\"design\":{\"titleFit\":\"keep-size\",\"titleRule\":{\"position\":\"below\",\"color\":\"accent1\",\"width\":100}}}",
+    "grade": "close-minor",
+    "authorGrade": "close-visible",
+    "basis": "seen",
+    "reviewNote": "Author: close-visible. Seen: bracket line, three-line title, rule, subtitle, rounded-top photo off the bottom edge and the sticker are all in place within a few percent; the title is lighter (face, not counted) and the text column starts about 13 px further right. Reached with the title as a text block; the intended slide title (about 44 px, not heavy) would be close-visible."
+  }
+]

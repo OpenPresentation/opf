@@ -1,0 +1,102 @@
+[
+ {
+  "deck": "E106",
+  "slide": 2,
+  "kind": "picture-text",
+  "whyChosen": "Assigned; a nearly empty slide with one small centered line glyph.",
+  "authored": "intended",
+  "opfLines": 35,
+  "differences": [
+   {
+    "what": "A small centered picture needs a custom layout of empty spacer regions (3 x 3 with empty:keep) because an image block cannot be given a size",
+    "cause": "F",
+    "key": "image block size",
+    "severity": "minor",
+    "gap": "G44"
+   },
+   {
+    "what": "No title: opf/missing-slide-title warning",
+    "cause": "F",
+    "key": "slide without title",
+    "severity": "minor",
+    "gap": "G49"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Work Sans, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "One native p:pic."
+  },
+  "wouldFix": "A fixed picture size: {\"image\":{\"src\":\"assets/glyph.png\"},\"size\":{\"widthPx\":110},\n \"region\":\"center\",\"decorative\":true}",
+  "grade": "exact",
+  "authorGrade": "exact",
+  "basis": "seen",
+  "reviewNote": "Agree. Same position and scale of the one glyph; reached through a 3 x 3 spacer layout, which is a structure the format understands, so not drawn."
+ },
+ {
+  "deck": "E106",
+  "slide": 4,
+  "kind": "chart",
+  "whyChosen": "Assigned; a dashboard frame: picture banner carrying the title, white chart and note panels on a plum slide, forecast bars lighter.",
+  "authored": "mixed",
+  "opfLines": 200,
+  "differences": [
+   {
+    "what": "The three forecast bars are drawn darker than the actuals: the authored light pink is darkened to 3:1 against the light background, inverting the emphasis",
+    "cause": "R",
+    "key": "chart.colors",
+    "severity": "visible",
+    "gap": "G24"
+   },
+   {
+    "what": "Lighter bars for the last three months of one series need a two-series stacked column with nulls",
+    "cause": "F",
+    "key": "per-point color",
+    "severity": "minor",
+    "gap": "G23"
+   },
+   {
+    "what": "A title on a picture banner inside a margin: the picture is the slide background, a plum frame path with a hole and two white panel overlays sit in the back layer at hand-set fractions",
+    "cause": "F",
+    "key": "picture panel behind the heading",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Panels are absolute overlays, not surfaces of the layout regions; a spacer region keeps the note text off the panel edge",
+    "cause": "F",
+    "key": "region surface",
+    "severity": "minor",
+    "gap": "G02"
+   },
+   {
+    "what": "Chart heading is a caption above (small, regular) instead of a bold chart title; value axis line and ticks differ, light gridlines added",
+    "cause": "F",
+    "key": "chart title, axis styling",
+    "severity": "minor",
+    "gap": "G27"
+   },
+   {
+    "what": "Value axis has 4 labels in the accent color with gridlines; the original has 7 dark labels, an axis line and no gridlines",
+    "cause": "F",
+    "key": "axis label color, gridlines off, tick step",
+    "severity": "minor",
+    "gap": "G28"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Work Sans, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background picture native (p:bg blipFill); native c:chart with the adjusted colors BC7EAB/8C6B83 (same as the preview); frame as custGeom; caption as a text box."
+  },
+  "wouldFix": "Region surfaces and an opt-out of the chart contrast rule: {\"regions\":[{\"name\":\"title\",\"surface\":{\"image\":\"assets/texture.png\"}},\n {\"name\":\"chart-panel\",\"surface\":{\"fill\":\"light1\"}}],\n \"chart\":{\"colors\":[\"#D690C3\",\"#E9C4DE\"],\"keepColors\":true}}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. The inverted forecast emphasis (G24) is the clear loss; chart heading small and regular, added gridlines and a recolored axis add to it. The frame is hand-set overlays, but the core element is a real chart, so not close-drawn."
+ }
+]

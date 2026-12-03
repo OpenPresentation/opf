@@ -1,0 +1,38 @@
+[
+ {
+  "deck": "E108",
+  "slide": 41,
+  "kind": "section",
+  "whyChosen": "Assigned; centered section divider with eyebrow on solid red.",
+  "authored": "intended",
+  "opfLines": 19,
+  "differences": [
+   {
+    "what": "Needed a custom layout record (title region anchored middle, no rule) because the catalog section layout is start-aligned, bottom-anchored and draws a rule.",
+    "cause": "F",
+    "key": "section layout variant",
+    "severity": "minor",
+    "gap": "G50"
+   },
+   {
+    "what": "Eyebrow tracking slightly wider and its gap to the title about 8 px larger.",
+    "cause": "F",
+    "key": "tag letter spacing",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names Roboto as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "Tag and title in native text; title placeholder; background schemeClr accent1."
+  },
+  "wouldFix": "None needed for the look; a catalog `section-centered` variant would remove the custom layout.",
+  "grade": "exact",
+  "authorGrade": "exact",
+  "basis": "seen",
+  "reviewNote": "Agree on the picture alone: same centered stack, fills and hierarchy, title position within 1 percent; eyebrow tracking a little wider and 6 px higher, seen only side by side. The custom layout record (G50) is an authoring cost, not a visible difference."
+ }
+]

@@ -1,0 +1,53 @@
+[
+ {
+  "deck": "E121",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Sampled cover: soft multi-color glow background (orange center, yellow, coral, pale blue and lilac edges) with a very large two-line white title start-aligned.",
+  "authored": "drawn",
+  "opfLines": 211,
+  "differences": [
+   {
+    "what": "Native title with fontSize 116 is drawn at about 66 pt (two lines); reached the size only as two overlay text lines, so the slide has no title (missing-title and empty-slide warnings)",
+    "cause": "F",
+    "key": "title fontSize",
+    "severity": "essential",
+    "gap": "G06"
+   },
+   {
+    "what": "Glow background: linear gradient background plus four back-layer ellipses with radial alpha gradients; radial background has no key. Stops had to stop at 0.7 of the radius or the ellipse edge shows",
+    "cause": "F",
+    "key": "radial background",
+    "severity": "visible",
+    "gap": "G22"
+   },
+   {
+    "what": "Fine grain/noise texture of the original background cannot be said",
+    "cause": "F",
+    "key": "noise texture",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "No title on a slide whose title is drawn: missing-slide-title warning",
+    "cause": "F",
+    "key": "-",
+    "severity": "minor",
+    "gap": "G49"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background a:gradFill lin; glows as ellipses with a:gradFill path circle and alpha; title lines as text boxes, not a title placeholder."
+  },
+  "wouldFix": "Let a display title keep its size: {\"title\": [{\"text\": \"Thesis\\nAssessment\", \"fontSize\": 116}],\n  \"design\": {\"titleFit\": \"keep\", \"titlePosition\": \"middle\"}}",
+  "selfGrade": "close-drawn",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree: the title is two overlay text lines, so the slide has no title. As a picture it is close-minor (glow shape a little rounder and more centered, no grain)."
+ }
+]

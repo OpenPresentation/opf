@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E029",
+  "slide": 9,
+  "kind": "list",
+  "whyChosen": "Assigned (stratified sample): arrow banners of growing length beside a photo with a thin margin.",
+  "authored": "drawn",
+  "opfLines": 138,
+  "differences": [
+   {
+    "what": "Three right-arrow banners of growing length are overlays at hand-set fractions; as shape blocks in a column (tried first) the arrows center in the column, their heights follow aspectRatio and differ, and the text centers",
+    "cause": "F",
+    "key": "shape block size / start alignment in a group",
+    "severity": "visible",
+    "gap": "G37"
+   },
+   {
+    "what": "The number and label inside each arrow are start-aligned only by a separate text box sized to the text, laid over the arrow (shape text always centers)",
+    "cause": "F",
+    "key": "text alignment in shapes",
+    "severity": "minor",
+    "gap": "G10"
+   },
+   {
+    "what": "The photo bleeds to the top, end and bottom edges; the original keeps a 10 px margin on three sides (inset gives the full slide padding instead)",
+    "cause": "F",
+    "key": "ImagePlacement inset amount",
+    "severity": "minor",
+    "gap": "G18"
+   },
+   {
+    "what": "The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title)",
+    "cause": "F",
+    "key": "heading top inset (no key on the heading region or design)",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Number in medium weight in the original, regular here",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Arrows are native rightArrow presets, labels native text boxes, photo one p:pic; nothing rasterized."
+  },
+  "wouldFix": "Let a shape block take a width share and start-aligned text: {\"shape\":\"rightArrow\",\"widthShare\":0.6,\n \"textAlign\":\"start\",\"text\":\"3  Aim #3\"}\n inside a column group with contentAlignment start",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree on the grade because the banners are overlays at hand-set fractions. By eye this is close-minor: only the missing photo margin and the regular-weight numerals show."
+ }
+]

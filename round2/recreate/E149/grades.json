@@ -1,0 +1,73 @@
+[
+ {
+  "deck": "E149",
+  "slide": 7,
+  "kind": "pricing",
+  "whyChosen": "Assigned in the stratified sample; three square-cornered pricing cards on a dark slide, the middle one magenta, outlined, taller and raised; a centered foot line.",
+  "authored": "drawn",
+  "opfLines": 516,
+  "differences": [
+   {
+    "what": "Near-white side cards and a magenta middle card with a red outline on a plum slide: no per-card fill or outline; the intended probe (three groups, a \"(recommended)\" tier) drew no card surfaces at all and did not feature the middle tier. Drawn as rect overlays with text overlays.",
+    "cause": "F",
+    "key": "group surface",
+    "severity": "essential",
+    "gap": "G01"
+   },
+   {
+    "what": "Text color per card (black on near-white, white on magenta) set run by run.",
+    "cause": "F",
+    "key": "surface tone for a group",
+    "severity": "minor",
+    "gap": "G03"
+   },
+   {
+    "what": "Middle card taller and raised above the row.",
+    "cause": "F",
+    "key": "card offset/height",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "Feature lines with tight leading: a multi-line shape text gets paragraph spacing, so each line is its own box.",
+    "cause": "F",
+    "key": "line spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Prices and title in a medium (500) weight in the design; only regular or bold.",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "The foot line, as a composed text block in a full-width bottom region, wrapped to two lines at about 80 characters; drawn as one overlay instead.",
+    "cause": "F",
+    "key": "text measure (line length) of a composed block",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Tier names are drawn bold where the design is regular, and prices regular where the design is medium to bold: the hierarchy inside the card is swapped.",
+    "cause": "F",
+    "key": "font weight (medium) on overlay text",
+    "severity": "visible",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Red Hat Display, Red Hat Text, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "23 rect (3 cards, 20 text boxes) and the title placeholder; nothing grouped per card."
+  },
+  "wouldFix": "A per-group surface plus a raise: \"blocks\":[{\"surface\":{\"fill\":\"#E745A7\",\"stroke\":{\"color\":\"#FF6160\",\"width\":2},\"tone\":\"dark\"},\"raise\":0.05, \"blocks\":[{\"text\":\"Plus\"},{\"metric\":{\"value\":\"$59\"}},{\"text\":\"Advanced flows\\nUnlimited projects\"}]}]",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). Wrong emphasis in the list: the design has medium-weight prices and regular tier names, the recreation has regular (light-looking) prices and bold tier names, a visible weight swap, not minor. The intended route (probe-intended) would be close-visible at best, bordering on not-possible: no card surfaces, no featured tier, features as large bullets, the foot line as a fourth column."
+ }
+]

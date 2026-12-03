@@ -1,0 +1,59 @@
+[
+  {
+    "deck": "E142",
+    "slide": 12,
+    "kind": "chart",
+    "whyChosen": "Assigned. Two column charts side by side, each its own pale tint and value axis, a heading with a bold lead above each plot, slide frame and number.",
+    "authored": "intended",
+    "opfLines": 134,
+    "differences": [
+      {
+        "what": "Pale bar colors (#E3AFA7, #EDD5C5) are darkened to about #B58B85 and #A29186 to reach 3:1 on white, with no opt-out; the pastel look is lost.",
+        "cause": "R",
+        "key": "Chart.colors (opf/chart-colors-adjusted)",
+        "severity": "visible",
+        "gap": "G24"
+      },
+      {
+        "what": "Bar gap is the engine's 150% (bars narrower than the original's about 60%), and tops are square where the original rounds them slightly.",
+        "cause": "F",
+        "key": "bar gap width, rounded bars",
+        "severity": "minor",
+        "gap": "G28"
+      },
+      {
+        "what": "Axis and category labels are about 30% larger than the original's small labels.",
+        "cause": "F",
+        "key": "axis label size",
+        "severity": "minor",
+        "gap": "G28"
+      },
+      {
+        "what": "Headings above the plots work with caption { position: above } and runs; independent value axes needed different number formats per chart ($#,##0 vs #,##0), otherwise sibling charts share one axis.",
+        "cause": "F",
+        "key": "sibling chart axis sharing opt-out",
+        "severity": "minor",
+        "gap": "G47"
+      },
+      {
+        "what": "The slide number at the bottom end corner is clipped by the slide edge in the render.",
+        "cause": "R",
+        "key": "footer slide number position with a frame overlay",
+        "severity": "minor",
+        "gap": "new"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Two native c:chart parts with their own formats ($#,##0, #,##0); adjusted colors written; slide number in the footer; frame a native rect."
+    },
+    "wouldFix": "Keep author chart colors: \"chart\": { \"colors\": [\"#E3AFA7\"], \"colorContrast\": \"keep\" } (and \"gapWidth\": 60).",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Structure is exact (two charts, headings above, own axes); the darkened pastel bars change the look of the slide, and narrow bars plus 30% larger axis labels add to it. Missing: the slide number is clipped at the bottom edge of the frame."
+  }
+]

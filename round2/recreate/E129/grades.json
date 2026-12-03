@@ -1,0 +1,66 @@
+[
+  {
+    "deck": "E129",
+    "slide": 11,
+    "kind": "table",
+    "whyChosen": "Assigned. Tests a table beside a photo: header without fill, tall white rows with hairlines, text colored by status.",
+    "authored": "intended",
+    "opfLines": 575,
+    "differences": [
+      {
+        "what": "The photo band has a thin 10 px margin on three sides in the original; placement bleeds edge to edge, and inset:true uses the full slide padding.",
+        "cause": "F",
+        "key": "ImagePlacement inset amount",
+        "severity": "minor",
+        "gap": "G18"
+      },
+      {
+        "what": "Row height came only from per-cell padding (26 px top and bottom) and every cell restates fill, border, alignment, color and size: 575 lines for 18 cells.",
+        "cause": "F",
+        "key": "table row height / table-level style",
+        "severity": "visible",
+        "gap": "G41"
+      },
+      {
+        "what": "Table text was drawn at the body role size (about 24 px) and ignored composition.maxFontSizePx on the slide or a wrapping group; the 13.5 pt size needed a fontSize run in every cell.",
+        "cause": "R",
+        "key": "composition.maxFontSizePx on tables",
+        "severity": "visible",
+        "gap": "G48"
+      },
+      {
+        "what": "The table starts right under the title; the original leaves a gap and sets the header row apart from the rows.",
+        "cause": "F",
+        "key": "vertical placement",
+        "severity": "minor",
+        "gap": "G43"
+      },
+      {
+        "what": "A transparent header fill (#00000000) was checked as black: three false text-contrast warnings (switched to the slide color).",
+        "cause": "R",
+        "key": "text-contrast with alpha fills",
+        "severity": "minor",
+        "gap": "G04"
+      },
+      {
+        "what": "Table is wider than the original (runs closer to the photo and the slide edge) and the header row is not set apart from the white rows.",
+        "cause": "F",
+        "key": "table width / header gap",
+        "severity": "minor",
+        "gap": "G41"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native a:tbl with per-cell fills, borders and colors; photo a native p:pic."
+    },
+    "wouldFix": "Table-level style: { \"table\": { \"style\": { \"rowHeight\": 80, \"body\": { \"fill\": \"#FFFFFF\", \"align\": \"center\" }, \"header\": { \"fill\": \"none\", \"bold\": true } } } }",
+    "grade": "close-minor",
+    "authorGrade": "close-minor",
+    "reviewNote": "Agree, at the lower edge of the grade: the photo loses its thin frame margin and bleeds, and the table starts about 30 px higher with no gap between header and rows; a viewer notices these only beside the original.",
+    "judgment": "seen"
+  }
+]

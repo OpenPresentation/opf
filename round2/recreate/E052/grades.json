@@ -1,0 +1,80 @@
+[
+ {
+  "deck": "E052",
+  "slide": 11,
+  "kind": "cards",
+  "whyChosen": "Assigned in the stratified sample; kanban board: six columns of rounded cards of unequal heights in three fills, with start-aligned text and status glyphs.",
+  "authored": "drawn",
+  "opfLines": 1304,
+  "differences": [
+   {
+    "what": "Seventeen cards with a chosen fill each (amber, green, terracotta) and unequal heights per column: no per-card fill and no row heights or spans, so every card is a roundRect overlay at hand-set fractions (65 overlays). Look reached, no structure (a column is not a group).",
+    "cause": "F",
+    "key": "group surface; row span/height",
+    "severity": "essential",
+    "gap": "G01"
+   },
+   {
+    "what": "Card heights vary within a column (one card spans the whole column, others a half or a quarter).",
+    "cause": "F",
+    "key": "block height/span",
+    "severity": "essential",
+    "gap": "G43"
+   },
+   {
+    "what": "Card heading and description start-aligned at the card top: one borderless overlay per text run sized to the measured width.",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Text color follows the card (dark on amber, white on green and terracotta): set run by run.",
+    "cause": "F",
+    "key": "surface tone for a group",
+    "severity": "minor",
+    "gap": "G03"
+   },
+   {
+    "what": "Status glyph (warning triangle, check) in a card corner: icons cannot sit on overlays; drawn as overlay paths with Lucide path data and viewBox.",
+    "cause": "F",
+    "key": "icon on overlay",
+    "severity": "minor",
+    "gap": "G15"
+   },
+   {
+    "what": "Hairline dividers between columns: overlay lines.",
+    "cause": "F",
+    "key": "rule/divider",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "An overlay text box about 1.6 times the font size tall reports opf/text-overflow (38 findings) and draws a 12.8 pt run smaller; boxes 2.2 times the font size tall draw it at size with no finding.",
+    "cause": "R",
+    "key": "OverlayShape text fit",
+    "severity": "minor",
+    "gap": "G45"
+   },
+   {
+    "what": "Card headings, notes and column heads are drawn about 15 percent smaller than the design and the status glyphs smaller and fainter.",
+    "cause": "R",
+    "key": "OverlayShape text fit (boxes sized to avoid false overflow)",
+    "severity": "minor",
+    "gap": "G45"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Carlito, Roboto, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "16 roundRect, 39 rect text boxes, 5 line, 6 custGeom glyphs, title placeholder; no group per column or card."
+  },
+  "wouldFix": "A per-group surface with start-aligned text and a row span: {\"composition\":{\"mode\":\"column\",\"weights\":[1,2,1]}, \"blocks\":[{\"surface\":{\"fill\":\"#ECB975\",\"radius\":5,\"tone\":\"light\"},\"textAlign\":\"start\",\"blocks\":[{\"text\":\"Task\"},{\"text\":\"Short note\"}]}]}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). Missing from the list: card text is drawn visibly smaller than the design (headings and notes about 15 percent smaller) and the status glyphs are thinner and smaller; as a picture this is close-minor to close-visible."
+ }
+]

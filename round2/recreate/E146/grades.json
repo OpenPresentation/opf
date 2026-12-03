@@ -1,0 +1,45 @@
+[
+ {
+  "deck": "E146",
+  "slide": 9,
+  "kind": "cards",
+  "whyChosen": "Assigned: three small square photos with rounded corners and blue outlines, a heading and a gray line under each, a note at the foot, a short accent rule under the title.",
+  "authored": "mixed",
+  "opfLines": 37,
+  "differences": [
+   {
+    "what": "The accent rule under the title is an overlay at hand-set fractions; the heading rule key draws above a title only.",
+    "cause": "F",
+    "key": "heading rule below the title",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Picture size and vertical centering are steered only indirectly (an empty spacer region and group weights): pictures 122 px against 150 px, with a larger gap to the caption.",
+    "cause": "F",
+    "key": "block size / content anchor in a group",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Title slightly lower than the original (top inset fixed).",
+    "cause": "F",
+    "key": "slide padding",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Three p:pic with roundRect geometry and a:ln outlines; text boxes; rule a native rect."
+  },
+  "wouldFix": "A title rule below and a fixed picture size:\n  layout regions: [{name: title, rule: {position: below, width: 40, color: accent1}}]\n  image: {...}, size: {heightPx: 150}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree. Pictures about a fifth smaller, title lower and foot note higher; noticed only side by side."
+ }
+]

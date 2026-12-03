@@ -1,0 +1,123 @@
+[
+  {
+    "deck": "E194",
+    "slide": 4,
+    "kind": "chart",
+    "whyChosen": "Assigned. Tests a two-series line chart with currency axis and ringed value callouts at the last points, under a top accent bar.",
+    "authored": "intended",
+    "opfLines": 124,
+    "differences": [
+      {
+        "what": "A currency-with-suffix axis ($150m) cannot be formatted: a quoted literal prints its quotes (\"$\"16\"m\" on every label) and a backslash escape prints the backslash ($100\\m); the final uses $#,##0 without the m.",
+        "cause": "R",
+        "key": "number format literals",
+        "severity": "visible",
+        "gap": "G47"
+      },
+      {
+        "what": "Value axis runs 0-100+ in steps of 50 with fewer gridlines; the original 0-150 in steps of 25. Category labels are regular and larger, not small bold.",
+        "cause": "F",
+        "key": "axis range, tick step, label style",
+        "severity": "visible",
+        "gap": "G28"
+      },
+      {
+        "what": "The pale second series color #95D3DF is darkened to #6E9CA5 in preview and PPTX (3:1 contrast rule).",
+        "cause": "R",
+        "key": "chart color contrast adjustment",
+        "severity": "visible",
+        "gap": "G24"
+      },
+      {
+        "what": "The ringed callouts are overlays anchored at the chart points (at.point, at.series) and draw right; they export as free shapes over the chart.",
+        "cause": "X",
+        "key": "chart-anchored overlays",
+        "severity": "minor",
+        "gap": "G54"
+      },
+      {
+        "what": "Line charts draw direct data labels by default; dataLabels:false was needed to get the original's clean lines.",
+        "cause": "F",
+        "key": "",
+        "severity": "minor",
+        "gap": "G28"
+      },
+      {
+        "what": "Wordmark in the footer is drawn at the fixed furniture size, about a third of the original's width.",
+        "cause": "F",
+        "key": "footer image size",
+        "severity": "minor",
+        "gap": "new"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "some",
+      "notes": "Native c:chart (formatCode $#,##0; colors 0186B0, 6E9CA5); callouts are two native prstGeom ellipses over the chart, not chart labels; top bar native rect; footer wordmark a native p:pic on the master."
+    },
+    "wouldFix": "Let number formats carry literals and axes take a range: { \"chart\": { \"axes\": { \"value\": { \"min\": 0, \"max\": 150, \"step\": 25, \"format\": \"$#,##0\\\"m\\\"\" } } } }",
+    "grade": "close-visible",
+    "authorGrade": "close-minor",
+    "reviewNote": "Differs from author (close-minor): the second series changes color (pale aqua to gray-teal), the axis loses its unit suffix and half its gridlines, axis labels are light and large instead of small bold, and the wordmark is reduced to a dash. Colors changed and axis rebuilt are visible without comparing.",
+    "judgment": "seen"
+  },
+  {
+    "deck": "E194",
+    "slide": 15,
+    "kind": "team",
+    "whyChosen": "Assigned. Tests a dark team slide: six round portraits with a yellow ring, condensed caps name and gray role beside each.",
+    "authored": "intended",
+    "opfLines": 272,
+    "differences": [
+      {
+        "what": "The name and role start at the top of the card while the portrait is vertically centered; in the original the text block is centered against the portrait.",
+        "cause": "F",
+        "key": "vertical anchor in a group",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "The two rows spread over the whole body height (row gap about 190 px vs 175 px, first row higher); the original packs the grid in the middle.",
+        "cause": "F",
+        "key": "vertical placement / spans",
+        "severity": "minor",
+        "gap": "G43"
+      },
+      {
+        "what": "Side portraits default to 40% of the card (180 px); a row composition with weights [1, 1.9] on each person brought them to about 125 px, the original size.",
+        "cause": "F",
+        "key": "portrait size",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "The wordmark sits on a white tag at the bottom end corner in the original; footer furniture has no backing shape and is drawn at the fixed small size.",
+        "cause": "F",
+        "key": "footer item style",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "Role color and weight set per run; name in Bebas Neue by run fontFamily.",
+        "cause": "F",
+        "key": "text roles in a group",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Six native p:pic with prstGeom ellipse and a:ln yellow; names and roles native text."
+    },
+    "wouldFix": "A vertical anchor on a group: { \"blocks\": [ ...portrait, ...name ], \"composition\": { \"mode\": \"row\", \"anchor\": \"middle\" } }",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "reviewNote": "Agree. Missing from the list: the portraits sit below the name line, so each card reads as text-over-picture offset, not a centered pair; the white wordmark tag is absent, not just small.",
+    "judgment": "seen"
+  }
+]

@@ -1,0 +1,66 @@
+[
+ {
+  "deck": "E122",
+  "slide": 8,
+  "kind": "metrics",
+  "whyChosen": "Assigned: a large thin percent beside a pictogram row whose last faces fade out to show the share.",
+  "authored": "mixed",
+  "opfLines": 158,
+  "differences": [
+   {
+    "what": "No pictogram construct: six shape blocks carry a smiley path (viewBox 24) with a stroke; the half-faded fifth face is a stroke gradient with a hard stop at 50%. Works and stays native, but the share is not data",
+    "cause": "F",
+    "key": "pictogram / icon array",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The value is drawn at about 85 px where the run asks for 112 pt (149 px): the row height of the group caps it",
+    "cause": "R",
+    "key": "TextRun.fontSize in a composed group",
+    "severity": "visible",
+    "gap": "G07"
+   },
+   {
+    "what": "Thin (light) value weight not available; Roboto Regular used",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "The faces sit at the top of the row, not centered on the value",
+    "cause": "F",
+    "key": "vertical alignment of blocks in a row group",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "Letter-spaced gray line under the row drawn without tracking",
+    "cause": "F",
+    "key": "letter spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "No title (opf/missing-slide-title)",
+    "cause": "F",
+    "key": "slide without title",
+    "severity": "minor",
+    "gap": "G49"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Six custGeom faces with a:ln (one with a gradFill line); value and line native text."
+  },
+  "wouldFix": "A pictogram chart: {\"chart\":{\"type\":\"pictogram\",\"icon\":\"lucide:face-grinning\",\n \"count\":6,\"value\":0.68,\"colors\":[\"accent2\",\"light2\"]}}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Value at about 60% of the original size and regular instead of thin, faces about 20% smaller and riding at the top of the value, caption untracked with a larger gap. The half-faded face is reached well."
+ }
+]

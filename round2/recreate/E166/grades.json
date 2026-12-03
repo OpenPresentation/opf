@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E166",
+  "slide": 18,
+  "kind": "timeline",
+  "whyChosen": "Assigned; a winding road with a dashed center line bleeding off both edges, three ringed stops with labels beside them.",
+  "authored": "drawn",
+  "opfLines": 205,
+  "differences": [
+   {
+    "what": "The road, its dashed center line, the stops and labels are overlays at hand-set coordinates (one SVG path with arcs drawn twice); no stops-along-a-path construct",
+    "cause": "F",
+    "key": "timeline on a path",
+    "severity": "essential",
+    "gap": "G38"
+   },
+   {
+    "what": "The three-line label is centered with loose leading; the original is start-aligned and tight",
+    "cause": "F",
+    "key": "OverlayShape align, line spacing",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Short accent rule under the title is an overlay at measured coordinates",
+    "cause": "F",
+    "key": "title rule below",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Overlay run fontSize 14.2 was drawn at 16 px until the box was enlarged; overflow warning on the three-line label",
+    "cause": "R",
+    "key": "OverlayShape text fitting",
+    "severity": "minor",
+    "gap": "G45"
+   },
+   {
+    "what": "Heading sits about 15 px lower than the original because slide padding is one value for all sides",
+    "cause": "F",
+    "key": "composition.padding per side",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Work Sans, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Road and center line as custGeom (SVG arcs written as 12 cubic Bezier segments), custom dash a:custDash, 3 ellipses, labels as rect text boxes (algn ctr)."
+  },
+  "wouldFix": "A timeline along a path: {\"timeline\":{\"path\":{\"d\":\"M0 603 H190 A150 150 0 0 0 340 453 ...\",\"viewBox\":\"0 0 1280 720\"},\n \"stroke\":{\"color\":\"#858585\",\"width\":26},\"marker\":\"ring\",\"labelSide\":\"end\",\n \"events\":[{\"what\":\"Public Release\",\"at\":0.33}]}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. The road matches closely, but it is one hand-written path with overlay stops and labels; the centered, loosely spaced three-line label is the one visible loss."
+ }
+]

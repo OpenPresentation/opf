@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E088",
+  "slide": 6,
+  "kind": "timeline",
+  "whyChosen": "Assigned: a horizontal timeline with end caps and end labels, ring markers and stems alternating above and below.",
+  "authored": "drawn",
+  "opfLines": 491,
+  "differences": [
+   {
+    "what": "The timeline block (tried first) draws filled dots on a short line with centered labels in one row: no stems, no alternation above/below, no end caps or Start/End labels, no ring markers; the slide is 31 overlays at hand-set coordinates",
+    "cause": "F",
+    "key": "timeline style (stems, alternate, end labels, marker style)",
+    "severity": "essential",
+    "gap": "G40"
+   },
+   {
+    "what": "Labels at each stem are start-aligned only by text boxes sized to their text (shape text centers)",
+    "cause": "F",
+    "key": "text alignment in shapes",
+    "severity": "minor",
+    "gap": "G10"
+   },
+   {
+    "what": "Small label lines (13 pt) in a 30 px box are reported as overflow and drawn smaller; boxes had to be 40 px tall",
+    "cause": "R",
+    "key": "shape text fitting",
+    "severity": "minor",
+    "gap": "G45"
+   },
+   {
+    "what": "The heading group starts about 60 px below the slide top and cannot be moved up: titles sit 15 to 25 px lower than in a design with a tight top margin (and a title band had to grow from 135 to 152 px to hold its title)",
+    "cause": "F",
+    "key": "heading top inset (no key on the heading region or design)",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The two small lines under each date start at different x positions from the date and from each other (text boxes sized to the text, text centered); the original start-aligns all three lines at the stem",
+    "cause": "F",
+    "key": "text alignment in shapes",
+    "severity": "visible",
+    "gap": "G10"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "All lines, ellipses and text boxes native p:sp; none grouped (overlays cannot be grouped)."
+  },
+  "wouldFix": "Timeline style keys: {\"timeline\":{\"style\":{\"stems\":true,\"alternate\":true,\n \"marker\":\"ring\",\"ends\":[\"Start\",\"End\"]},\n \"events\":[...]}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. 31 overlays. Missing from the list: the two small lines under each date are not start-aligned with the date (each box is sized to its text and centers), so the label blocks have a ragged start edge that the original does not; a visible defect of the workaround."
+ }
+]

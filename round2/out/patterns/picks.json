@@ -1,0 +1,559 @@
+{
+ "about": "Slides that best teach a principle (P1..P10 of standard.md section 2), a family (A..J) or a slide kind. basis \"seen\": I looked at the slide image; \"notes\": chosen from the reviewers' notes without looking at the image. Structure only; nothing on these slides is to be copied.",
+ "picks": [
+  {
+   "deck": "E103",
+   "slide": "s-04",
+   "teaches": "Three bare numerals under a title and one rule, small labels below, no tiles: one structure, few words, most of the slide empty.",
+   "for": [
+    "P1",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "I"
+  },
+  {
+   "deck": "E110",
+   "slide": "s-06",
+   "teaches": "A photo mosaic with thin gaps that reaches the slide edges; each row splits at a different point and the heading is one cell.",
+   "for": [
+    "P7",
+    "kind gallery"
+   ],
+   "basis": "seen",
+   "family": "I"
+  },
+  {
+   "deck": "E071",
+   "slide": "s-04",
+   "teaches": "A row of large solid icon chips with a label and one line under each, no card surface; a short rule under the title is the only recurring mark.",
+   "for": [
+    "P2",
+    "P8",
+    "kind cards"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E139",
+   "slide": "s-05",
+   "teaches": "A gantt with the name inside each bar and the duration at its end, on a slide with no footer or page number.",
+   "for": [
+    "P2",
+    "kind timeline"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E028",
+   "slide": "s-02",
+   "teaches": "Agenda entries as a small numeral, a hairline bar and a bold label, vertically centered with wide margins.",
+   "for": [
+    "P2",
+    "kind agenda"
+   ],
+   "basis": "seen",
+   "family": "A"
+  },
+  {
+   "deck": "E123",
+   "slide": "s-05",
+   "teaches": "Serif numerals as the data on square cream tiles with thin gaps; the size jump from label to value carries the hierarchy.",
+   "for": [
+    "P3",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E102",
+   "slide": "s-08",
+   "teaches": "One numeral nearly as wide as the slide, a hairline and a small label: the single big step in the type scale.",
+   "for": [
+    "P3",
+    "P10",
+    "kind statement"
+   ],
+   "basis": "seen",
+   "family": "G"
+  },
+  {
+   "deck": "E169",
+   "slide": "s-04",
+   "teaches": "A section divider of one design repeated through the deck, a half picture in a thin dark margin, the side alternating.",
+   "for": [
+    "P4",
+    "P10",
+    "kind section"
+   ],
+   "basis": "seen",
+   "family": "C"
+  },
+  {
+   "deck": "E137",
+   "slide": "s-03",
+   "teaches": "A section slide on the deep shade of the deck's one hue between pale content slides: tone marks the role.",
+   "for": [
+    "P4",
+    "kind section"
+   ],
+   "basis": "seen",
+   "family": "G"
+  },
+  {
+   "deck": "E126",
+   "slide": "s-02",
+   "teaches": "A half picture inside a thin margin with a middle-anchored statement on the other half; the deck alternates dark and light by role.",
+   "for": [
+    "P4",
+    "P7",
+    "kind picture-text"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E074",
+   "slide": "s-19",
+   "teaches": "A chart with every mark muted and exactly one in the accent, labeled directly.",
+   "for": [
+    "P5",
+    "P9",
+    "kind chart"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E115",
+   "slide": "s-06",
+   "teaches": "Three thick bars with the value set at display size inside each, no axis or gridlines, one bar in the accent.",
+   "for": [
+    "P5",
+    "P9",
+    "kind chart"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E186",
+   "slide": "s-03",
+   "teaches": "Sibling shapes all in one quiet tone with a single one in the accent: emphasis by one exception.",
+   "for": [
+    "P5"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E148",
+   "slide": "s-02",
+   "teaches": "Cards in stepped tints of one hue from light to dark, the last one saturated.",
+   "for": [
+    "P5",
+    "P8",
+    "kind cards"
+   ],
+   "basis": "seen",
+   "family": "C"
+  },
+  {
+   "deck": "E099",
+   "slide": "s-04",
+   "teaches": "Heading and paragraph middle-anchored in a narrow start column beside a board of label-above metric tiles.",
+   "for": [
+    "P6",
+    "P9",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "J"
+  },
+  {
+   "deck": "E065",
+   "slide": "s-07",
+   "teaches": "Title in a side column, metric tiles on the rest; the section accent is carried by panel, chip and title together.",
+   "for": [
+    "P6",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "F"
+  },
+  {
+   "deck": "E017",
+   "slide": "s-07",
+   "teaches": "A timeline on a thin axis from slide edge to slide edge, events on stems alternately above and below.",
+   "for": [
+    "P6",
+    "kind timeline"
+   ],
+   "basis": "seen",
+   "family": "H"
+  },
+  {
+   "deck": "E042",
+   "slide": "s-01",
+   "teaches": "A cover split into a picture half and a solid half with a large serif title middle-anchored on the color, no decoration.",
+   "for": [
+    "P7",
+    "P10",
+    "kind title"
+   ],
+   "basis": "seen",
+   "family": "C"
+  },
+  {
+   "deck": "E079",
+   "slide": "s-01",
+   "teaches": "A cover with a solid band across a full photo carrying the title: an opaque plate instead of a scrim.",
+   "for": [
+    "P7",
+    "P10",
+    "kind title"
+   ],
+   "basis": "seen",
+   "family": "A"
+  },
+  {
+   "deck": "E107",
+   "slide": "s-05",
+   "teaches": "A section slide that is an empty color field with one word at the bottom start.",
+   "for": [
+    "P10",
+    "kind section"
+   ],
+   "basis": "seen",
+   "family": "I"
+  },
+  {
+   "deck": "E084",
+   "slide": "s-04",
+   "teaches": "Cards in the tone opposite to the slide with colored bars and badges that straddle the card edge.",
+   "for": [
+    "P8",
+    "kind cards"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E036",
+   "slide": "s-08",
+   "teaches": "A tile board with one fill per tile from an ordered palette, label above a start-aligned value, unequal spans.",
+   "for": [
+    "P8",
+    "P9",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "H"
+  },
+  {
+   "deck": "E053",
+   "slide": "s-03",
+   "teaches": "Dark tiles a step lighter than the ground with very large thin values and one bright emphasis tile.",
+   "for": [
+    "P8",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "D"
+  },
+  {
+   "deck": "E151",
+   "slide": "s-08",
+   "teaches": "A chart on two thirds and a full-height tinted panel at the end edge holding one large number and one line.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "seen",
+   "family": "A"
+  },
+  {
+   "deck": "E022",
+   "slide": "s-03",
+   "teaches": "A chart beside a tall takeaway card; a gray one-line note centered at the foot.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "seen",
+   "family": "A"
+  },
+  {
+   "deck": "E164",
+   "slide": "s-10",
+   "teaches": "A chart with a side takeaway, a small eyebrow above a centered serif title.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E094",
+   "slide": "s-06",
+   "teaches": "Chart as metrics: a few thick columns with the value inside, no axis.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "seen",
+   "family": "F"
+  },
+  {
+   "deck": "E116",
+   "slide": "s-08",
+   "teaches": "A share shown as a dot matrix beside the percentage on a pastel ground with a frosted panel.",
+   "for": [
+    "P9",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "J"
+  },
+  {
+   "deck": "E053",
+   "slide": "s-12",
+   "teaches": "Thin progress rings with the value in the center and a dark track.",
+   "for": [
+    "P9",
+    "kind metrics"
+   ],
+   "basis": "seen",
+   "family": "D"
+  },
+  {
+   "deck": "E091",
+   "slide": "s-04",
+   "teaches": "A dark heading panel beside ruled rows: bold heading and one small line per entry, hairlines, no bullets or cards.",
+   "for": [
+    "kind list",
+    "P6"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E061",
+   "slide": "s-05",
+   "teaches": "A table with tall rows and hairlines only, with one raised, tinted column for the subject.",
+   "for": [
+    "kind table"
+   ],
+   "basis": "seen",
+   "family": "J"
+  },
+  {
+   "deck": "E155",
+   "slide": "s-11",
+   "teaches": "A comparison table on a color ground whose featured column is raised and filled in a second color.",
+   "for": [
+    "kind table"
+   ],
+   "basis": "seen",
+   "family": "F"
+  },
+  {
+   "deck": "E097",
+   "slide": "s-10",
+   "teaches": "Two accents with separate jobs on a cream ground; a short rule under the slab title.",
+   "for": [
+    "P5"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E133",
+   "slide": "s-13",
+   "teaches": "A cycle as a thin ring with small icon nodes and labels outside, mono descriptions, on a dark ground.",
+   "for": [
+    "kind diagram"
+   ],
+   "basis": "seen",
+   "family": "D"
+  },
+  {
+   "deck": "E073",
+   "slide": "s-09",
+   "teaches": "A pricing row whose featured card is raised and takes a second pastel.",
+   "for": [
+    "kind pricing"
+   ],
+   "basis": "seen",
+   "family": "J"
+  },
+  {
+   "deck": "E073",
+   "slide": "s-03",
+   "teaches": "An icon list where each chip takes a different pastel and is as tall as label plus description.",
+   "for": [
+    "P8",
+    "kind list"
+   ],
+   "basis": "seen",
+   "family": "J"
+  },
+  {
+   "deck": "E118",
+   "slide": "s-05",
+   "teaches": "A row of joined chevrons, all muted, the last in the accent, a note start-aligned under each.",
+   "for": [
+    "kind process",
+    "P5"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E118",
+   "slide": "s-02",
+   "teaches": "An agenda on a plain half beside a picture half.",
+   "for": [
+    "kind agenda"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E118",
+   "slide": "s-07",
+   "teaches": "A dark statement slide between light data slides in a two-ground deck.",
+   "for": [
+    "P4",
+    "kind statement"
+   ],
+   "basis": "seen",
+   "family": "B"
+  },
+  {
+   "deck": "E053",
+   "slide": "s-05",
+   "teaches": "A board of dark tiles with a change pill beside each value and a small chart as one tile.",
+   "for": [],
+   "basis": "seen",
+   "family": "D"
+  },
+  {
+   "deck": "E053",
+   "slide": "s-06",
+   "teaches": "A soft glow in one corner of a dark slide as the only decoration.",
+   "for": [],
+   "basis": "seen",
+   "family": "D"
+  },
+  {
+   "deck": "E123",
+   "slide": "s-01",
+   "teaches": "A serif cover on a cream ground with a warm photo band.",
+   "for": [
+    "kind title"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E123",
+   "slide": "s-09",
+   "teaches": "Quotes as two solid speech-bubble cards.",
+   "for": [
+    "kind quote"
+   ],
+   "basis": "seen",
+   "family": "E"
+  },
+  {
+   "deck": "E011",
+   "slide": "s-16",
+   "teaches": "A plain line chart with no legend, end labels and one ringed value.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "notes",
+   "family": "A"
+  },
+  {
+   "deck": "E032",
+   "slide": "s-06",
+   "teaches": "A chart with one badged point and a dashed, paler forecast.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "notes",
+   "family": "I"
+  },
+  {
+   "deck": "E089",
+   "slide": "s-06",
+   "teaches": "One accent per section carried by panel, chip and title on a dark ground.",
+   "for": [
+    "P5"
+   ],
+   "basis": "notes",
+   "family": "C"
+  },
+  {
+   "deck": "E037",
+   "slide": "s-11",
+   "teaches": "A title in a foot band under a full-width figure.",
+   "for": [
+    "P6"
+   ],
+   "basis": "notes",
+   "family": "B"
+  },
+  {
+   "deck": "E109",
+   "slide": "s-09",
+   "teaches": "A picture with a one-corner mask used for every picture of the deck.",
+   "for": [
+    "P7"
+   ],
+   "basis": "notes",
+   "family": "E"
+  },
+  {
+   "deck": "E013",
+   "slide": "s-06",
+   "teaches": "Numbered badges that straddle the top edge of outline cards, mono labels.",
+   "for": [
+    "P8",
+    "kind cards"
+   ],
+   "basis": "notes",
+   "family": "I"
+  },
+  {
+   "deck": "E009",
+   "slide": "s-08",
+   "teaches": "A bento board of text tiles and picture tiles in mixed spans whose fills invert on the next slide.",
+   "for": [
+    "kind cards",
+    "P8"
+   ],
+   "basis": "notes",
+   "family": "B"
+  },
+  {
+   "deck": "E126",
+   "slide": "s-13",
+   "teaches": "A column chart with a bracket showing the change between two bars.",
+   "for": [
+    "P9",
+    "kind chart"
+   ],
+   "basis": "notes",
+   "family": "B"
+  }
+ ]
+}

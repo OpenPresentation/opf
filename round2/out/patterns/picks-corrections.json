@@ -1,0 +1,181 @@
+{
+ "about": "Check of picks.json against the pictures. All 8 picks with basis 'notes' were opened at half size (px/half); of the 43 with basis 'seen', 32 were opened at half size and the other 11 were read on the contact sheet. Basis of every entry here: seen. verdict: 'wrong' = the slide does not show what 'teaches' says; 'partly' = the main structure is there but a named device is not; 'minor' = right, one detail to fix. Picks not listed here are confirmed as written. Structure only; nothing on these slides is to be copied.",
+ "summary": {
+  "picks": 51,
+  "confirmed_as_written": 24,
+  "minor": 7,
+  "partly": 10,
+  "wrong": 10,
+  "notes_basis": {"total": 8, "confirmed": 0, "partly": 4, "wrong": 4},
+  "seen_basis": {"total": 43, "confirmed": 24, "minor": 7, "partly": 6, "wrong": 6}
+ },
+ "corrections": {
+  "E011 s-16": {
+   "basis_was": "notes",
+   "verdict": "partly",
+   "teaches": "A two-series line chart with both end values ringed, a labeled vertical marker at the key point and a full-height tinted takeaway panel at the end edge. The legend is still there, small, under the chart.",
+   "for": ["P9", "kind chart"]
+  },
+  "E032 s-06": {
+   "basis_was": "notes",
+   "verdict": "partly",
+   "teaches": "Two charts side by side on a dark ground: a line with a ringed end value and a dotted bracket carrying the change, and three thick bars with one value ringed. There is no dashed or paler forecast.",
+   "for": ["P9", "kind chart"]
+  },
+  "E089 s-06": {
+   "basis_was": "notes",
+   "verdict": "wrong",
+   "teaches": "Five columns drawn as outlines with the value inside each and exactly one filled in the accent, no axis: fill against outline as the emphasis. It does not show an accent carried by panel, chip and title; only the small eyebrow is in the section accent.",
+   "for": ["P5", "P9", "kind chart"]
+  },
+  "E037 s-11": {
+   "basis_was": "notes",
+   "verdict": "wrong",
+   "teaches": "One thin progress ring with a tinted track on a light two thirds and a full-height dark panel at the end edge holding the takeaway. No foot band. The title in a foot band under a full-width figure is E037 s-06 (a timeline with alternating stems above a solid band that carries the title); use s-06 for P6.",
+   "for": ["P9", "kind metrics"],
+   "replace_with": "E037 s-06 for P6"
+  },
+  "E109 s-09": {
+   "basis_was": "notes",
+   "verdict": "wrong",
+   "teaches": "A pricing row of three square-cornered cards whose featured card is raised and takes the dark tone. There is no picture on the slide, so it shows nothing about masks.",
+   "for": ["kind pricing"],
+   "note": "P7 needs another slide for 'one mask for every picture'; E183 (circles throughout) or E126 (rectangles in a thin margin) show it on their sheets."
+  },
+  "E013 s-06": {
+   "basis_was": "notes",
+   "verdict": "partly",
+   "teaches": "Icon rings that straddle the top edge of four filled dark cards (two by two) on a light ground, beside a full-height tinted panel with one large number. The cards are filled, not outlined, and the badges hold icons, not numbers.",
+   "for": ["P8", "kind cards"]
+  },
+  "E009 s-08": {
+   "basis_was": "notes",
+   "verdict": "wrong",
+   "teaches": "A board of pale metric tiles on a light ground: a chart as one tile, a ring as one tile, a change pill, label above the value. It has no picture tiles. The bento of text tiles and picture tiles in mixed spans is E009 s-04; the inverted pair is s-10 and s-11.",
+   "for": ["P9", "kind metrics"],
+   "replace_with": "E009 s-04 for kind cards (bento)"
+  },
+  "E126 s-13": {
+   "basis_was": "notes",
+   "verdict": "partly",
+   "teaches": "An area chart (not columns) with a dotted bracket from the first to the last point carrying the change, and threshold lines labeled at the end edge instead of a legend.",
+   "for": ["P9", "kind chart"]
+  },
+  "E118 s-07": {
+   "basis_was": "seen",
+   "verdict": "wrong",
+   "teaches": "A light table slide: dark header band, hairline grid, one outline ring per row as the mark. It is not a dark statement slide; the deck has no statement slide. For 'a dark slide between light ones' use E118 s-05 or s-06 (dark process slides) or drop the pick.",
+   "for": ["kind table"]
+  },
+  "E137 s-03": {
+   "basis_was": "seen",
+   "verdict": "wrong",
+   "teaches": "A section slide that is one large word in the accent on the deck's pale content ground beside a half picture bled to three edges. The ground is not the deep shade, so it does not show tone marking the role; it shows a section made by a picture half and one display word.",
+   "for": ["P10", "kind section"]
+  },
+  "E186 s-03": {
+   "basis_was": "seen",
+   "verdict": "wrong",
+   "teaches": "A stacked column chart on black beside a bled picture band: two series in gray and a pale tint, the main series in the accent, a small legend under the chart. Not a row of quiet siblings with one exception.",
+   "for": ["P5", "P7", "kind chart"]
+  },
+  "E097 s-10": {
+   "basis_was": "seen",
+   "verdict": "wrong",
+   "teaches": "A donut in four tints of one hue with name-over-value labels at the segments, no legend and no title, beside one large glyph and a caption. White ground; no rule, no slab title, and one hue, not two accents.",
+   "for": ["P5", "P9", "kind chart"]
+  },
+  "E053 s-06": {
+   "basis_was": "seen",
+   "verdict": "wrong",
+   "teaches": "Three squares sized by value, stepping from a warm accent to two darker plum tones, label at the top and a very large value inside each. No glow on this slide; the corner glow is on E053 s-03 and s-04.",
+   "for": ["P9", "kind metrics"]
+  },
+  "E053 s-12": {
+   "basis_was": "seen",
+   "verdict": "wrong",
+   "teaches": "Two shares each shown as a large percentage beside a row of ten figures filled to the share, with a target marker pill across both rows and a bled picture band at the start edge. No rings.",
+   "for": ["P9", "kind metrics"],
+   "note": "For thin rings with a dark-shade track use E101 s-07 (confirmed at half size)."
+  },
+  "E148 s-02": {
+   "basis_was": "seen",
+   "verdict": "partly",
+   "teaches": "A board on a dark ground: a wide pale quote tile over three cards that step from a dark sage to a pale tint, and a tall cream card for the conclusion. The step runs dark to light and the last tile is the lightest, not a saturated one. For a light-to-dark ramp ending in the darkest card use E015 s-02.",
+   "for": ["P8", "kind cards"]
+  },
+  "E084 s-04": {
+   "basis_was": "seen",
+   "verdict": "partly",
+   "teaches": "Title and one line in a narrow start column with a short rule; three wide cards in three different accent colors on a cream ground, each with a number ring straddling its start edge. The cards are colored, not the tone opposite to the slide.",
+   "for": ["P6", "P8", "kind cards"]
+  },
+  "E091 s-04": {
+   "basis_was": "seen",
+   "verdict": "partly",
+   "teaches": "Three ruled rows on a light ground under a top-start serif title: a serif heading and one small line per entry, hairlines, no bullets or cards. There is no dark heading panel on this slide; that is E091 s-11.",
+   "for": ["kind list"]
+  },
+  "E061 s-05": {
+   "basis_was": "seen",
+   "verdict": "partly",
+   "teaches": "A table with tall rows, hairlines only and a soft tinted header band. No column is raised or tinted. For the raised column use E155 s-11 or E073 s-09.",
+   "for": ["kind table"]
+  },
+  "E065 s-07": {
+   "basis_was": "seen",
+   "verdict": "partly",
+   "teaches": "Title and one line in a narrow start column; four metric tiles of unequal width, one fill per tile, label above a start-aligned value. The slide shows four unrelated fills on white, not a section accent carried by panel, chip and title.",
+   "for": ["P6", "kind metrics"]
+  },
+  "E053 s-03": {
+   "basis_was": "seen",
+   "verdict": "partly",
+   "teaches": "Three dark tiles a step lighter than the ground, one of them double height, with very large values and a soft glow in one corner. The label sits under the value, and there is no bright emphasis tile on this slide.",
+   "for": ["P8", "kind metrics"],
+   "note": "standard.md cites this slide for 'label above the value' in family H; it shows the opposite."
+  },
+  "E071 s-04": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "Two rows of three large chipless glyphs in the accent tint with a label and one line under each, no card surface; a short rule under the title is the only recurring mark. The icons have no chips.",
+   "for": ["P2", "P8", "kind cards"]
+  },
+  "E115 s-06": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "Four horizontal bars (not three) with the value in the serif at display size inside or beside each, no axis or gridlines, one bar in the accent; a short bar on the slide edge at title height.",
+   "for": ["P5", "P9", "kind chart"]
+  },
+  "E116 s-08": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "Three shares, each a dot grid filled to the share with the percentage in the serif under it. No frosted panel on this slide.",
+   "for": ["P9", "kind metrics"]
+  },
+  "E155 s-11": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "A comparison table whose featured column is raised, outlined and tinted in the accent. The ground is white, not a color.",
+   "for": ["kind table"]
+  },
+  "E123 s-09": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "Quotes as three (not two) solid speech-bubble cards in three tints.",
+   "for": ["kind quote"]
+  },
+  "E022 s-03": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "A chart with end labels instead of a legend beside a full-height tinted panel (not a card) with one number; a gray one-line note centered at the foot.",
+   "for": ["P9", "kind chart"]
+  },
+  "E118 s-02": {
+   "basis_was": "seen",
+   "verdict": "minor",
+   "teaches": "An agenda (numeral, hairline bar, label) on a plain two thirds beside a picture third bled to the edge.",
+   "for": ["kind agenda"]
+  }
+ }
+}

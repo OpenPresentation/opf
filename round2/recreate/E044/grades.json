@@ -1,0 +1,53 @@
+[
+  {
+    "deck": "E044",
+    "slide": 10,
+    "kind": "timeline",
+    "whyChosen": "Assigned. Gantt chart: five rounded bars on rows with an icon in a white circle at the start and the duration after a divider at the end, two bars in accent colors.",
+    "authored": "drawn",
+    "opfLines": 655,
+    "differences": [
+      {
+        "what": "No Gantt construct. Mermaid gantt (probe) draws a section column, irregular date ticks and labels inside bars in a fixed look; a stacked-bar chart with an invisible offset series fails because a series cannot be transparent (#FFFFFF00 drawn gray, forced to 3:1). Every bar, chip, icon, divider, duration, gridline and tick is an overlay at hand-computed coordinates (41 shapes).",
+        "cause": "F",
+        "key": "gantt / chart series fill none",
+        "severity": "essential",
+        "gap": "G36"
+      },
+      {
+        "what": "Icons on overlays need the Lucide path data pasted as path {d, viewBox}.",
+        "cause": "F",
+        "key": "OverlayShape.icon",
+        "severity": "minor",
+        "gap": "G15"
+      },
+      {
+        "what": "Duration labels sit slightly low in their boxes and report opf/text-overflow (7) at 12 pt although they fit.",
+        "cause": "R",
+        "key": "OverlayShape text fitting",
+        "severity": "minor",
+        "gap": "G45"
+      },
+      {
+        "what": "Title regular weight instead of light (Montserrat Light not bundled).",
+        "cause": "F",
+        "key": "font weight",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes",
+        "pptx/text-overflow x7 (duration labels and caption)"
+      ],
+      "nativeObjects": "all",
+      "notes": "41 native p:sp (roundRect bars, ellipses, custGeom icons, lines); not a chart, so the schedule cannot be edited as data in PowerPoint."
+    },
+    "wouldFix": "A gantt chart type with per-task color and in-bar labels: {\"chart\":{\"type\":\"gantt\",\"data\":{\"columns\":[\"Task\",\"Start\",\"Days\"],\"rows\":[[\"Mail\",\"2026-03-01\",31]]},\n \"barLabels\":{\"start\":\"icon\",\"end\":\"duration\"},\"pointColors\":[\"accent1\",\"accent1\",\"accent2\",\"accent3\",\"accent1\"]}}",
+    "grade": "close-drawn",
+    "authorGrade": "close-drawn",
+    "basis": "seen",
+    "reviewNote": "Agree. Seen: the picture alone would be close-minor (bars, chips, dividers, ticks all in place; duration text sits slightly low), but all 41 marks are overlays at computed coordinates and the schedule is not data."
+  }
+]

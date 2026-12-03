@@ -1,0 +1,4028 @@
+{
+ "method": "opf 0.37.1 convert run-2/files/<id>/resaved.pptx -> roundtrip2/<deck>/<deck>.opf.json, then -> PNG (png/); decks whose images keep relative paths rendered again with recreate2/<id>/assets copied beside them (png-assets/). Control: OPF's own export imported (roundtrip2-control/, rendered to png-assets/). Scores as in scores2.json, original preview against the round-trip render; class: same (mad <= 1), changed, changed (background or layout) (mad > 60). split.rtVsCtl: the PowerPoint copy's import against the control import, rendered.",
+ "imports": {
+  "powerpointCopy": {
+   "ok": 80,
+   "files": 80
+  },
+  "opfExportControl": {
+   "ok": 80,
+   "files": 80
+  }
+ },
+ "importRules": {
+  "powerpointCopy": {
+   "import/shape-property-dropped": 22,
+   "import/unsupported-body-text-style": 15,
+   "import/content-structure-changed": 9,
+   "import/chart-option-adapted": 6,
+   "import/table-data-provenance-changed": 3,
+   "import/chart-data-provenance-changed": 2,
+   "import/design-reference-changed": 2,
+   "import/color-reference-changed": 2,
+   "import/list-line-role-changed": 1,
+   "import/content-card-reflow": 1
+  },
+  "opfExportControl": {
+   "import/shape-property-dropped": 22,
+   "import/unsupported-body-text-style": 15,
+   "import/content-structure-changed": 9,
+   "import/chart-option-adapted": 6,
+   "import/color-reference-changed": 2,
+   "import/list-line-role-changed": 1,
+   "import/content-card-reflow": 1
+  },
+  "filesPerRule": {
+   "import/list-line-role-changed": [
+    "rec2-E005"
+   ],
+   "import/content-structure-changed": [
+    "rec2-E005",
+    "rec2-E027",
+    "rec2-E089",
+    "rec2-E093",
+    "rec2-E139",
+    "rec2-E147",
+    "rec2-E175",
+    "rec2-E184"
+   ],
+   "import/unsupported-body-text-style": [
+    "rec2-E010",
+    "rec2-E027",
+    "rec2-E028",
+    "rec2-E078",
+    "rec2-E081",
+    "rec2-E089",
+    "rec2-E101",
+    "rec2-E108",
+    "rec2-E111",
+    "rec2-E116",
+    "rec2-E117",
+    "rec2-E132",
+    "rec2-E164",
+    "rec2-E177"
+   ],
+   "import/chart-data-provenance-changed": [
+    "rec2-E013",
+    "rec2-E164"
+   ],
+   "import/chart-option-adapted": [
+    "rec2-E016",
+    "rec2-E139",
+    "rec2-E179",
+    "rec2-E194"
+   ],
+   "import/design-reference-changed": [
+    "rec2-E026",
+    "rec2-E081"
+   ],
+   "import/color-reference-changed": [
+    "rec2-E026",
+    "rec2-E185"
+   ],
+   "import/shape-property-dropped": [
+    "rec2-E058",
+    "rec2-E080",
+    "rec2-E119",
+    "rec2-E150",
+    "rec2-E178",
+    "rec2-E179"
+   ],
+   "import/table-data-provenance-changed": [
+    "rec2-E074",
+    "rec2-E129",
+    "rec2-E197"
+   ],
+   "import/content-card-reflow": [
+    "rec2-E104"
+   ]
+  }
+ },
+ "findingsOnlyOnOneSide": {
+  "E013": {
+   "onlyPowerPointCopy": {
+    "import/chart-data-provenance-changed": 1
+   },
+   "onlyOpfExport": {}
+  },
+  "E026": {
+   "onlyPowerPointCopy": {
+    "import/design-reference-changed": 1
+   },
+   "onlyOpfExport": {}
+  },
+  "E074": {
+   "onlyPowerPointCopy": {
+    "import/table-data-provenance-changed": 1
+   },
+   "onlyOpfExport": {}
+  },
+  "E081": {
+   "onlyPowerPointCopy": {
+    "import/design-reference-changed": 1
+   },
+   "onlyOpfExport": {}
+  },
+  "E129": {
+   "onlyPowerPointCopy": {
+    "import/table-data-provenance-changed": 1
+   },
+   "onlyOpfExport": {}
+  },
+  "E164": {
+   "onlyPowerPointCopy": {
+    "import/chart-data-provenance-changed": 1
+   },
+   "onlyOpfExport": {}
+  },
+  "E197": {
+   "onlyPowerPointCopy": {
+    "import/table-data-provenance-changed": 1
+   },
+   "onlyOpfExport": {}
+  }
+ },
+ "renderRules": {
+  "asImported": {
+   "render/unresolved-asset": 58,
+   "render/small-cell": 38,
+   "render/text-overflow": 12,
+   "fonts/font-substituted": 3
+  },
+  "perDeck": {
+   "E005": {
+    "asImported": {
+     "render/small-cell": 6,
+     "render/text-overflow": 6
+    },
+    "withAssets": null
+   },
+   "E009": {
+    "asImported": {
+     "fonts/font-substituted": 2
+    },
+    "withAssets": null
+   },
+   "E010": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E012": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E013": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E016": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E022": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E026": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E027": {
+    "asImported": {
+     "render/unresolved-asset": 2,
+     "fonts/font-substituted": 1
+    },
+    "withAssets": {
+     "fonts/font-substituted": 1
+    }
+   },
+   "E028": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E029": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E036": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E037": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E039": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E040": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E041": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E043": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E044": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E052": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E053": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E058": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E060": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E068": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E070": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E074": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E077": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E078": {
+    "asImported": {
+     "render/small-cell": 1
+    },
+    "withAssets": null
+   },
+   "E080": {
+    "asImported": {
+     "render/unresolved-asset": 2
+    },
+    "withAssets": {}
+   },
+   "E081": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E082": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E083": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E086": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E088": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E089": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E093": {
+    "asImported": {
+     "render/small-cell": 9,
+     "render/text-overflow": 1
+    },
+    "withAssets": null
+   },
+   "E094": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E101": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E103": {
+    "asImported": {
+     "render/unresolved-asset": 2,
+     "render/small-cell": 1
+    },
+    "withAssets": {
+     "render/small-cell": 1
+    }
+   },
+   "E104": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E106": {
+    "asImported": {
+     "render/unresolved-asset": 2
+    },
+    "withAssets": {}
+   },
+   "E108": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E110": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E111": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E114": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E116": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E117": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E119": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E121": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E122": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E124": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E126": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E129": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E132": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E133": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E139": {
+    "asImported": {
+     "render/unresolved-asset": 2
+    },
+    "withAssets": {}
+   },
+   "E142": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E146": {
+    "asImported": {
+     "render/unresolved-asset": 3
+    },
+    "withAssets": {}
+   },
+   "E147": {
+    "asImported": {
+     "render/small-cell": 5,
+     "render/text-overflow": 5,
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {
+     "render/small-cell": 5,
+     "render/text-overflow": 5
+    }
+   },
+   "E149": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E150": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E162": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E163": {
+    "asImported": {
+     "render/small-cell": 3
+    },
+    "withAssets": null
+   },
+   "E164": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E166": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E169": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E175": {
+    "asImported": {
+     "render/small-cell": 12
+    },
+    "withAssets": null
+   },
+   "E176": {
+    "asImported": {
+     "render/unresolved-asset": 2
+    },
+    "withAssets": {}
+   },
+   "E177": {
+    "asImported": {
+     "render/small-cell": 1
+    },
+    "withAssets": null
+   },
+   "E178": {
+    "asImported": {
+     "render/unresolved-asset": 2
+    },
+    "withAssets": {}
+   },
+   "E179": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E182": {
+    "asImported": {
+     "render/unresolved-asset": 3
+    },
+    "withAssets": {}
+   },
+   "E183": {
+    "asImported": {
+     "render/unresolved-asset": 2
+    },
+    "withAssets": {}
+   },
+   "E184": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E185": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E187": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E188": {
+    "asImported": {},
+    "withAssets": null
+   },
+   "E194": {
+    "asImported": {
+     "render/unresolved-asset": 7
+    },
+    "withAssets": {}
+   },
+   "E195": {
+    "asImported": {
+     "render/unresolved-asset": 13
+    },
+    "withAssets": {}
+   },
+   "E197": {
+    "asImported": {
+     "render/unresolved-asset": 1
+    },
+    "withAssets": {}
+   },
+   "E199": {
+    "asImported": {},
+    "withAssets": null
+   }
+  }
+ },
+ "scores": {
+  "slides": 99,
+  "medianMad": 1.57,
+  "classes": {
+   "changed": 45,
+   "same": 41,
+   "changed (background or layout)": 13
+  },
+  "splitClasses": {
+   "same": 41,
+   "importer": 58,
+   "powerpoint": 0,
+   "both": 0
+  },
+  "differBetweenCopies": [
+   "E013 s-08",
+   "E164 s-17"
+  ]
+ },
+ "variants": {
+  "tally": {
+   "deckLost": [
+    "E013",
+    "E022",
+    "E028",
+    "E029",
+    "E039",
+    "E041",
+    "E044",
+    "E060",
+    "E082",
+    "E083",
+    "E086",
+    "E104",
+    "E106",
+    "E119",
+    "E122",
+    "E132",
+    "E146",
+    "E182",
+    "E183",
+    "E185"
+   ],
+   "slideLost": [
+    "E005 slide 1",
+    "E103 slide 2",
+    "E108 slide 1",
+    "E179 slide 1"
+   ],
+   "deckChanged": [],
+   "slideChanged": []
+  },
+  "decks": {
+   "E005": {
+    "source": {
+     "deck": null,
+     "slides": [
+      "dark2"
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E009": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E010": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E012": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E013": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E016": {
+    "source": {
+     "deck": null,
+     "slides": [
+      "dark2",
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      "dark2",
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      "dark2",
+      null
+     ]
+    }
+   },
+   "E022": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E026": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E027": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E028": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E029": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E036": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E037": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E039": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E040": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E041": {
+    "source": {
+     "deck": "dark2",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E043": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E044": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E052": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E053": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E058": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E060": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E068": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E070": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E074": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E077": {
+    "source": {
+     "deck": "light2",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "light2",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "light2",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E078": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E080": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E081": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E082": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E083": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E086": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E088": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E089": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E093": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E094": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E101": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E103": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null,
+      "light1"
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E104": {
+    "source": {
+     "deck": "dark2",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E106": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E108": {
+    "source": {
+     "deck": null,
+     "slides": [
+      "accent1"
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E110": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E111": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E114": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E116": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E117": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E119": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E121": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E122": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E124": {
+    "source": {
+     "deck": null,
+     "slides": [
+      "dark2",
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      "dark2",
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      "dark2",
+      null
+     ]
+    }
+   },
+   "E126": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E129": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E132": {
+    "source": {
+     "deck": "dark2",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E133": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E139": {
+    "source": {
+     "deck": null,
+     "slides": [
+      "dark1",
+      "light2"
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      "dark1",
+      "light2"
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      "dark1",
+      "light2"
+     ]
+    }
+   },
+   "E142": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E146": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E147": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E149": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E150": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E162": {
+    "source": {
+     "deck": "light2",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "light2",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "light2",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E163": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E164": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E166": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E169": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E175": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E176": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E177": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E178": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E179": {
+    "source": {
+     "deck": null,
+     "slides": [
+      "dark1",
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E182": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E183": {
+    "source": {
+     "deck": "light1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E184": {
+    "source": {
+     "deck": "light2",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "light2",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "light2",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E185": {
+    "source": {
+     "deck": "dark2",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E187": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E188": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E194": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E195": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null,
+      null
+     ]
+    }
+   },
+   "E197": {
+    "source": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": null,
+     "slides": [
+      null
+     ]
+    }
+   },
+   "E199": {
+    "source": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "powerpoint": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    },
+    "control": {
+     "deck": "dark1",
+     "slides": [
+      null
+     ]
+    }
+   }
+  }
+ },
+ "charts": {
+  "totals": {
+   "charts": 15,
+   "colors": 13,
+   "dataLabels": 3,
+   "legend": 3,
+   "highlight": 1
+  },
+  "decks": {
+   "E013": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "accent1",
+        "accent2",
+        "accent3",
+        "accent4"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "accent1",
+        "accent2",
+        "accent3",
+        "accent4"
+       ],
+       null
+      ]
+     }
+    }
+   ],
+   "E016": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#DEDBA8",
+        "#2E3192",
+        "#F0936B"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#DEDBA8",
+        "#2E3192",
+        "#F0936B"
+       ],
+       null
+      ]
+     }
+    }
+   ],
+   "E058": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#003CFF",
+        "#32269D",
+        "#ED0978"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "powerpoint",
+     "chart": 1,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#ED0978",
+        "#32269D",
+        "#77043C"
+       ],
+       null
+      ],
+      "dataLabels": [
+       false,
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#003CFF",
+        "#32269D",
+        "#ED0978"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 1,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#ED0978",
+        "#32269D",
+        "#77043C"
+       ],
+       null
+      ],
+      "dataLabels": [
+       false,
+       null
+      ]
+     }
+    }
+   ],
+   "E077": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "legend": [
+       "none",
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "legend": [
+       "none",
+       null
+      ]
+     }
+    }
+   ],
+   "E089": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "accent1",
+        "accent2",
+        "accent3"
+       ],
+       null
+      ],
+      "dataLabels": [
+       false,
+       null
+      ]
+     }
+    },
+    {
+     "copy": "powerpoint",
+     "chart": 1,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "accent3",
+        "accent4"
+       ],
+       null
+      ],
+      "dataLabels": [
+       true,
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "accent1",
+        "accent2",
+        "accent3"
+       ],
+       null
+      ],
+      "dataLabels": [
+       false,
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 1,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "accent3",
+        "accent4"
+       ],
+       null
+      ],
+      "dataLabels": [
+       true,
+       null
+      ]
+     }
+    }
+   ],
+   "E106": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#D690C3",
+        "#E9C4DE"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#D690C3",
+        "#E9C4DE"
+       ],
+       null
+      ]
+     }
+    }
+   ],
+   "E116": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "accent1"
+       ],
+       null
+      ],
+      "legend": [
+       "none",
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "accent1"
+       ],
+       null
+      ],
+      "legend": [
+       "none",
+       null
+      ]
+     }
+    }
+   ],
+   "E139": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "accent1",
+        "accent2"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "accent1",
+        "accent2"
+       ],
+       null
+      ]
+     }
+    }
+   ],
+   "E142": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#E3AFA7"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "powerpoint",
+     "chart": 1,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#EDD5C5"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#E3AFA7"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 1,
+     "importedCharts": 2,
+     "diff": {
+      "colors": [
+       [
+        "#EDD5C5"
+       ],
+       null
+      ]
+     }
+    }
+   ],
+   "E164": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "highlight": [
+       {
+        "categories": [
+         "FEATURE AND PRODUCT\nPAGE QUERIES"
+        ]
+       },
+       null
+      ],
+      "legend": [
+       "none",
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "legend": [
+       "none",
+       null
+      ]
+     }
+    }
+   ],
+   "E179": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#F9A66C",
+        "#7EC8E8"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#F9A66C",
+        "#7EC8E8"
+       ],
+       null
+      ]
+     }
+    }
+   ],
+   "E194": [
+    {
+     "copy": "powerpoint",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#0186B0",
+        "#95D3DF"
+       ],
+       null
+      ]
+     }
+    },
+    {
+     "copy": "control",
+     "chart": 0,
+     "importedCharts": 1,
+     "diff": {
+      "colors": [
+       [
+        "#0186B0",
+        "#95D3DF"
+       ],
+       null
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "seen": {
+  "E122 s-08": [
+   "light deck comes back dark (design.variant light1 lost); the metric stays black, so it is nearly invisible",
+   "outlined face icons (overlay paths) scrambled: path commands regrouped"
+  ],
+  "E083 s-02": [
+   "light deck comes back on the dark accent background; title and subtitle stay dark and almost vanish",
+   "the three outline icons (overlay paths) scrambled into zigzags"
+  ],
+  "E183 s-08": [
+   "light deck comes back dark gray; text turns light, readable"
+  ],
+  "E039 s-03": [
+   "light deck comes back dark; subtitle and the four quadrant labels vanish (dark on dark)"
+  ],
+  "E028 s-10": [
+   "light deck comes back dark blue; ring gauges lose their tracks and filled arcs; card heading white on a pale card (invisible); hand icon scrambled"
+  ],
+  "E060 s-13": [
+   "light deck comes back on the dark blue accent; page mark loses its circle"
+  ],
+  "E086 s-16": [
+   "light deck comes back dark; the bullet list with sub-lines becomes a two-column list with rules, summaries faint"
+  ],
+  "E013 s-08": [
+   "light deck comes back dark; subtitle vanishes; chart loses its four bar colors (theme grays and a pale blue) and, only from PowerPoint's copy, its $k axis format"
+  ],
+  "E082 s-06": [
+   "light deck comes back dark; body text under the heading vanishes; Venn circles darker"
+  ],
+  "E182 s-03": [
+   "light deck comes back olive; text turns light, readable"
+  ],
+  "E044 s-10": [
+   "light deck comes back gray; axis labels larger and faint; small icons in the bars scrambled"
+  ],
+  "E022 s-12": [
+   "light deck comes back dark; side-panel note text vanishes (light on a pale panel); hand icon scrambled"
+  ],
+  "E029 s-09": [
+   "light deck comes back dark; arrow labels change weight; layout kept"
+  ],
+  "E147 s-01": [
+   "cover reflows: the picture grows to most of the slide and the title block is squeezed into a narrow column at the right edge, one or two letters per line (content structure not restored)"
+  ],
+  "E119 s-12": [
+   "light deck comes back with a dark header band; subtitle and the year labels vanish"
+  ],
+  "E027 s-01": [
+   "cover reflows: title split across two places and squeezed, portrait shapes stretched (content structure not restored)"
+  ],
+  "E026 s-18": [
+   "the photo behind the takeaway panel is lost; the panel shows plain dark blue"
+  ],
+  "E185 s-05": [
+   "dark2 variant lost; the 228 pt accent metric comes back small, white and at the top"
+  ],
+  "E106 s-04": [
+   "a decorative band shape comes back skewed across the header (custom geometry); chart highlight moves from the last three bars to the first eight (colors lost)"
+  ],
+  "E116 s-10": [
+   "chart gains a title above the plot and shifts down"
+  ],
+  "E184 s-03": [
+   "four quote cards and the side panel collapse into one flat row of narrow columns; text runs across the panel (content structure not restored)"
+  ],
+  "E093 s-04": [
+   "two picture cards collapse into one row of narrow text columns with tiny pictures (content structure not restored)"
+  ],
+  "E175 s-03": [
+   "three picture cards collapse into one row of narrow columns, text one word per line (content structure not restored)"
+  ],
+  "E089 s-24": [
+   "chart loses its accent colors: actual and target bars come back blue and dark gray; metric column spacing changes"
+  ],
+  "E164 s-17": [
+   "only from PowerPoint's copy: chart highlight lost, both bars drawn in the accent (OPF's own export keeps gray plus highlight)"
+  ]
+ },
+ "slides": {
+  "E005 s-13": {
+   "mad": 7.759,
+   "share24": 0.0924,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E005/s-13.png",
+   "split": {
+    "rt": 7.759,
+    "ctl": 7.759,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E009 s-14": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E009/s-14.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E010 s-10": {
+   "mad": 0.121,
+   "share24": 0.0021,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E010/s-10.png",
+   "split": {
+    "rt": 0.121,
+    "ctl": 0.121,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E012 s-15": {
+   "mad": 1.223,
+   "share24": 0.0166,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E012/s-15.png",
+   "split": {
+    "rt": 1.223,
+    "ctl": 1.223,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E013 s-08": {
+   "mad": 147.302,
+   "share24": 0.9776,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E013/s-08.png",
+   "split": {
+    "rt": 147.302,
+    "ctl": 147.302,
+    "rtVsCtl": 0.338,
+    "class": "importer"
+   }
+  },
+  "E016 s-12": {
+   "mad": 1.57,
+   "share24": 0.015,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E016/s-12.png",
+   "split": {
+    "rt": 1.57,
+    "ctl": 1.57,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E016 s-17": {
+   "mad": 6.849,
+   "share24": 0.0753,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E016/s-17.png",
+   "split": {
+    "rt": 6.849,
+    "ctl": 6.849,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E022 s-12": {
+   "mad": 114.824,
+   "share24": 0.6266,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E022/s-12.png",
+   "split": {
+    "rt": 114.824,
+    "ctl": 114.824,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E026 s-04": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E026/s-04.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E026 s-18": {
+   "mad": 32.192,
+   "share24": 0.5431,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E026/s-18.png",
+   "split": {
+    "rt": 32.192,
+    "ctl": 32.192,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E027 s-01": {
+   "mad": 43.926,
+   "share24": 0.328,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E027/s-01.png",
+   "split": {
+    "rt": 43.926,
+    "ctl": 43.926,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E027 s-08": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E027/s-08.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E028 s-10": {
+   "mad": 179.971,
+   "share24": 0.8656,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E028/s-10.png",
+   "split": {
+    "rt": 179.971,
+    "ctl": 179.971,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E029 s-09": {
+   "mad": 105.844,
+   "share24": 0.547,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E029/s-09.png",
+   "split": {
+    "rt": 105.844,
+    "ctl": 105.844,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E036 s-03": {
+   "mad": 1.39,
+   "share24": 0.0208,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E036/s-03.png",
+   "split": {
+    "rt": 1.39,
+    "ctl": 1.39,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E037 s-11": {
+   "mad": 0.843,
+   "share24": 0.0084,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E037/s-11.png",
+   "split": {
+    "rt": 0.843,
+    "ctl": 0.843,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E039 s-03": {
+   "mad": 180.103,
+   "share24": 0.8935,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E039/s-03.png",
+   "split": {
+    "rt": 180.103,
+    "ctl": 180.103,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E040 s-16": {
+   "mad": 0.982,
+   "share24": 0.0114,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E040/s-16.png",
+   "split": {
+    "rt": 0.982,
+    "ctl": 0.982,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E041 s-16": {
+   "mad": 7.253,
+   "share24": 0.0855,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E041/s-16.png",
+   "split": {
+    "rt": 7.253,
+    "ctl": 7.253,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E043 s-08": {
+   "mad": 0.656,
+   "share24": 0.0069,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E043/s-08.png",
+   "split": {
+    "rt": 0.656,
+    "ctl": 0.656,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E044 s-10": {
+   "mad": 124.397,
+   "share24": 0.8297,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E044/s-10.png",
+   "split": {
+    "rt": 124.397,
+    "ctl": 124.397,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E052 s-11": {
+   "mad": 1.4,
+   "share24": 0.0221,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E052/s-11.png",
+   "split": {
+    "rt": 1.4,
+    "ctl": 1.4,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E053 s-06": {
+   "mad": 5.741,
+   "share24": 0.0621,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E053/s-06.png",
+   "split": {
+    "rt": 5.741,
+    "ctl": 5.741,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E058 s-05": {
+   "mad": 4.564,
+   "share24": 0.062,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E058/s-05.png",
+   "split": {
+    "rt": 4.564,
+    "ctl": 4.564,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E058 s-06": {
+   "mad": 0.551,
+   "share24": 0.0073,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E058/s-06.png",
+   "split": {
+    "rt": 0.551,
+    "ctl": 0.551,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E060 s-13": {
+   "mad": 158.536,
+   "share24": 0.7609,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E060/s-13.png",
+   "split": {
+    "rt": 158.536,
+    "ctl": 158.536,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E068 s-09": {
+   "mad": 7.74,
+   "share24": 0.0713,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E068/s-09.png",
+   "split": {
+    "rt": 7.74,
+    "ctl": 7.74,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E070 s-07": {
+   "mad": 0.837,
+   "share24": 0.0117,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E070/s-07.png",
+   "split": {
+    "rt": 0.837,
+    "ctl": 0.837,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E074 s-13": {
+   "mad": 0.317,
+   "share24": 0.0032,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E074/s-13.png",
+   "split": {
+    "rt": 0.317,
+    "ctl": 0.317,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E077 s-07": {
+   "mad": 3.032,
+   "share24": 0.0279,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E077/s-07.png",
+   "split": {
+    "rt": 3.032,
+    "ctl": 3.032,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E078 s-09": {
+   "mad": 0.222,
+   "share24": 0.0036,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E078/s-09.png",
+   "split": {
+    "rt": 0.222,
+    "ctl": 0.222,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E080 s-01": {
+   "mad": 0.124,
+   "share24": 0.0017,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E080/s-01.png",
+   "split": {
+    "rt": 0.124,
+    "ctl": 0.124,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E080 s-05": {
+   "mad": 4.692,
+   "share24": 0.0478,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E080/s-05.png",
+   "split": {
+    "rt": 4.692,
+    "ctl": 4.692,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E081 s-01": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E081/s-01.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E082 s-06": {
+   "mad": 144.868,
+   "share24": 0.9944,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E082/s-06.png",
+   "split": {
+    "rt": 144.868,
+    "ctl": 144.868,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E083 s-02": {
+   "mad": 196.69,
+   "share24": 0.9966,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E083/s-02.png",
+   "split": {
+    "rt": 196.69,
+    "ctl": 196.69,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E086 s-16": {
+   "mad": 149.17,
+   "share24": 0.7169,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E086/s-16.png",
+   "split": {
+    "rt": 149.17,
+    "ctl": 149.17,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E088 s-06": {
+   "mad": 2.191,
+   "share24": 0.0267,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E088/s-06.png",
+   "split": {
+    "rt": 2.191,
+    "ctl": 2.191,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E089 s-05": {
+   "mad": 4.941,
+   "share24": 0.0767,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E089/s-05.png",
+   "split": {
+    "rt": 4.941,
+    "ctl": 4.941,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E089 s-24": {
+   "mad": 9.164,
+   "share24": 0.0654,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E089/s-24.png",
+   "split": {
+    "rt": 9.164,
+    "ctl": 9.164,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E093 s-04": {
+   "mad": 10.089,
+   "share24": 0.1142,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E093/s-04.png",
+   "split": {
+    "rt": 10.089,
+    "ctl": 10.089,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E093 s-08": {
+   "mad": 2.33,
+   "share24": 0.0248,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E093/s-08.png",
+   "split": {
+    "rt": 2.33,
+    "ctl": 2.33,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E094 s-04": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E094/s-04.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E101 s-10": {
+   "mad": 1.948,
+   "share24": 0.0248,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E101/s-10.png",
+   "split": {
+    "rt": 1.948,
+    "ctl": 1.948,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E103 s-01": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E103/s-01.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E103 s-09": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E103/s-09.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E104 s-09": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E104/s-09.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E106 s-02": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E106/s-02.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E106 s-04": {
+   "mad": 11.221,
+   "share24": 0.0838,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E106/s-04.png",
+   "split": {
+    "rt": 11.221,
+    "ctl": 11.221,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E108 s-41": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E108/s-41.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E110 s-07": {
+   "mad": 3.263,
+   "share24": 0.04,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E110/s-07.png",
+   "split": {
+    "rt": 3.263,
+    "ctl": 3.263,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E111 s-10": {
+   "mad": 0.022,
+   "share24": 0.0003,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E111/s-10.png",
+   "split": {
+    "rt": 0.022,
+    "ctl": 0.022,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E114 s-02": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E114/s-02.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E116 s-01": {
+   "mad": 1.562,
+   "share24": 0.0205,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E116/s-01.png",
+   "split": {
+    "rt": 1.562,
+    "ctl": 1.562,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E116 s-10": {
+   "mad": 10.764,
+   "share24": 0.1144,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E116/s-10.png",
+   "split": {
+    "rt": 10.764,
+    "ctl": 10.764,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E117 s-04": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E117/s-04.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E117 s-10": {
+   "mad": 2.647,
+   "share24": 0.0281,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E117/s-10.png",
+   "split": {
+    "rt": 2.647,
+    "ctl": 2.647,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E119 s-12": {
+   "mad": 49.057,
+   "share24": 0.2831,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E119/s-12.png",
+   "split": {
+    "rt": 49.057,
+    "ctl": 49.057,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E121 s-01": {
+   "mad": 6.099,
+   "share24": 0.0825,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E121/s-01.png",
+   "split": {
+    "rt": 6.099,
+    "ctl": 6.099,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E122 s-08": {
+   "mad": 219.429,
+   "share24": 0.9917,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E122/s-08.png",
+   "split": {
+    "rt": 219.429,
+    "ctl": 219.429,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E124 s-02": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E124/s-02.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E124 s-05": {
+   "mad": 1.378,
+   "share24": 0.0209,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E124/s-05.png",
+   "split": {
+    "rt": 1.378,
+    "ctl": 1.378,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E126 s-25": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E126/s-25.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E129 s-11": {
+   "mad": 0.022,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E129/s-11.png",
+   "split": {
+    "rt": 0.022,
+    "ctl": 0.0,
+    "rtVsCtl": 0.022,
+    "class": "same"
+   }
+  },
+  "E132 s-01": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E132/s-01.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E133 s-07": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E133/s-07.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E139 s-01": {
+   "mad": 8.599,
+   "share24": 0.0531,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E139/s-01.png",
+   "split": {
+    "rt": 8.599,
+    "ctl": 8.599,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E139 s-08": {
+   "mad": 0.035,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E139/s-08.png",
+   "split": {
+    "rt": 0.035,
+    "ctl": 0.035,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E142 s-12": {
+   "mad": 2.454,
+   "share24": 0.0495,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E142/s-12.png",
+   "split": {
+    "rt": 2.454,
+    "ctl": 2.454,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E146 s-09": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E146/s-09.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E147 s-01": {
+   "mad": 58.015,
+   "share24": 0.4555,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E147/s-01.png",
+   "split": {
+    "rt": 58.015,
+    "ctl": 58.015,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E149 s-07": {
+   "mad": 3.607,
+   "share24": 0.0421,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E149/s-07.png",
+   "split": {
+    "rt": 3.607,
+    "ctl": 3.607,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E150 s-11": {
+   "mad": 1.123,
+   "share24": 0.0121,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E150/s-11.png",
+   "split": {
+    "rt": 1.123,
+    "ctl": 1.123,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E162 s-02": {
+   "mad": 0.526,
+   "share24": 0.0091,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E162/s-02.png",
+   "split": {
+    "rt": 0.526,
+    "ctl": 0.526,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E163 s-10": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E163/s-10.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E164 s-17": {
+   "mad": 1.827,
+   "share24": 0.0202,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E164/s-17.png",
+   "split": {
+    "rt": 1.827,
+    "ctl": 1.144,
+    "rtVsCtl": 0.747,
+    "class": "importer"
+   }
+  },
+  "E166 s-18": {
+   "mad": 6.736,
+   "share24": 0.0525,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E166/s-18.png",
+   "split": {
+    "rt": 6.736,
+    "ctl": 6.736,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E169 s-19": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E169/s-19.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E175 s-03": {
+   "mad": 9.884,
+   "share24": 0.0979,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E175/s-03.png",
+   "split": {
+    "rt": 9.884,
+    "ctl": 9.884,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E176 s-06": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E176/s-06.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E177 s-14": {
+   "mad": 1.443,
+   "share24": 0.0154,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E177/s-14.png",
+   "split": {
+    "rt": 1.443,
+    "ctl": 1.443,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E178 s-05": {
+   "mad": 2.12,
+   "share24": 0.0195,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E178/s-05.png",
+   "split": {
+    "rt": 2.12,
+    "ctl": 2.12,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E178 s-10": {
+   "mad": 0.753,
+   "share24": 0.012,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E178/s-10.png",
+   "split": {
+    "rt": 0.753,
+    "ctl": 0.753,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E179 s-09": {
+   "mad": 1.999,
+   "share24": 0.0207,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E179/s-09.png",
+   "split": {
+    "rt": 1.999,
+    "ctl": 1.999,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E179 s-15": {
+   "mad": 1.34,
+   "share24": 0.0307,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E179/s-15.png",
+   "split": {
+    "rt": 1.34,
+    "ctl": 1.34,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E182 s-03": {
+   "mad": 127.977,
+   "share24": 0.7888,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E182/s-03.png",
+   "split": {
+    "rt": 127.977,
+    "ctl": 127.977,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E183 s-08": {
+   "mad": 191.527,
+   "share24": 0.9814,
+   "class": "changed (background or layout)",
+   "sheet": "native/roundtrip2-sheets/E183/s-08.png",
+   "split": {
+    "rt": 191.527,
+    "ctl": 191.527,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E184 s-03": {
+   "mad": 10.576,
+   "share24": 0.1056,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E184/s-03.png",
+   "split": {
+    "rt": 10.576,
+    "ctl": 10.576,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E184 s-17": {
+   "mad": 1.911,
+   "share24": 0.0217,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E184/s-17.png",
+   "split": {
+    "rt": 1.911,
+    "ctl": 1.911,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E185 s-05": {
+   "mad": 20.415,
+   "share24": 0.1428,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E185/s-05.png",
+   "split": {
+    "rt": 20.415,
+    "ctl": 20.415,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E187 s-07": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E187/s-07.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E188 s-05": {
+   "mad": 2.277,
+   "share24": 0.0268,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E188/s-05.png",
+   "split": {
+    "rt": 2.277,
+    "ctl": 2.277,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  },
+  "E188 s-12": {
+   "mad": 0.03,
+   "share24": 0.0004,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E188/s-12.png",
+   "split": {
+    "rt": 0.03,
+    "ctl": 0.03,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E194 s-04": {
+   "mad": 0.397,
+   "share24": 0.0045,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E194/s-04.png",
+   "split": {
+    "rt": 0.397,
+    "ctl": 0.397,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E194 s-15": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E194/s-15.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E195 s-07": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E195/s-07.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E195 s-11": {
+   "mad": 0.0,
+   "share24": 0.0,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E195/s-11.png",
+   "split": {
+    "rt": 0.0,
+    "ctl": 0.0,
+    "rtVsCtl": 0.0,
+    "class": "same"
+   }
+  },
+  "E197 s-06": {
+   "mad": 0.165,
+   "share24": 0.0018,
+   "class": "same",
+   "sheet": "native/roundtrip2-sheets/E197/s-06.png",
+   "split": {
+    "rt": 0.165,
+    "ctl": 0.12,
+    "rtVsCtl": 0.045,
+    "class": "same"
+   }
+  },
+  "E199 s-09": {
+   "mad": 4.788,
+   "share24": 0.0443,
+   "class": "changed",
+   "sheet": "native/roundtrip2-sheets/E199/s-09.png",
+   "split": {
+    "rt": 4.788,
+    "ctl": 4.788,
+    "rtVsCtl": 0.0,
+    "class": "importer"
+   }
+  }
+ }
+}

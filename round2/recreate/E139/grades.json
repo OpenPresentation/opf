@@ -1,0 +1,95 @@
+[
+  {
+    "deck": "E139",
+    "slide": 1,
+    "kind": "title",
+    "whyChosen": "Assigned. Photo bled over the start half; near-black end half with a small caps line, a three-line monospace display title and a bracketed line, vertically centered.",
+    "authored": "mixed",
+    "opfLines": 62,
+    "differences": [
+      {
+        "what": "Three-line title at 90 px only as a text block with run sizes in a one-region custom layout (anchor middle); the slide has no title. As a slide title with fontSize 67.5 pt it drew at about 45 px.",
+        "cause": "F",
+        "key": "Slide.title display size",
+        "severity": "essential",
+        "gap": "G06"
+      },
+      {
+        "what": "Small caps line has no letter spacing; as a tag it was bold, tracked and in the primary color.",
+        "cause": "F",
+        "key": "letterSpacing / tag style",
+        "severity": "minor",
+        "gap": "G08"
+      },
+      {
+        "what": "Vertical centering needed a custom layout: on a slide with a placed picture, a cell region is refused (opf/image-placement-invalid) and a free block is top-anchored.",
+        "cause": "F",
+        "key": "block anchor on a slide without layout",
+        "severity": "minor",
+        "gap": "G43"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native picture band; title runs written at sz=6750 in a text box (not a title placeholder)."
+    },
+    "wouldFix": "Same as E027 s-01: {\"title\":[{\"text\":\"Half-Year\\nProgram\\nReview\",\"fontSize\":67.5}],\"design\":{\"titleFit\":\"keep-size\",\"titleAnchor\":\"middle\"}}",
+    "grade": "exact",
+    "authorGrade": "close-minor",
+    "basis": "seen",
+    "reviewNote": "Author: close-minor. Seen: same split, same fills, title size, line count and vertical centering; text column about 14 px (1.5%) further right and the small caps line untracked, neither visible without overlay. Only true for the text-block route; the intended slide title drew at about 45 px, which would be close-visible."
+  },
+  {
+    "deck": "E139",
+    "slide": 8,
+    "kind": "chart",
+    "whyChosen": "Assigned. Combo chart of columns and a pale line with markers, bottom legend, photo bled over the end quarter and a thin accent tab at the top start edge.",
+    "authored": "intended",
+    "opfLines": 114,
+    "differences": [
+      {
+        "what": "The pale line (#D5DCD9) is darkened to near black (#3A403E) to reach 3:1 on the light gray slide; in the original the light line is deliberately quiet.",
+        "cause": "R",
+        "key": "Chart.colors contrast adjustment",
+        "severity": "visible",
+        "gap": "G24"
+      },
+      {
+        "what": "Horizontal gridlines added; original has none. Legend markers square/line, original circles.",
+        "cause": "F",
+        "key": "Chart gridlines off / legend marker",
+        "severity": "minor",
+        "gap": "G28"
+      },
+      {
+        "what": "Subtitle wraps to two lines at about half the content width; original one line.",
+        "cause": "F",
+        "key": "subtitle measure",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "Title drawn larger (about 34 px vs 28 px) and heading block taller, so the plot starts lower and is about 15% shorter; axis labels larger than the original.",
+        "cause": "R",
+        "key": "title size / chart label floor",
+        "severity": "minor",
+        "gap": "G45"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native barChart + lineChart (combo) with the darkened line color; picture native; tab native rect."
+    },
+    "wouldFix": "Opt out of chart color adjustment and gridlines: {\"chart\":{\"type\":\"combo\",\"colors\":[\"accent1\",\"accent2\"],\"adjustColors\":false,\"gridlines\":\"none\"}}",
+    "grade": "close-visible",
+    "authorGrade": "close-minor",
+    "basis": "seen",
+    "reviewNote": "Author: close-minor. Seen: the quiet pale line is drawn near black and becomes the loudest mark on the slide (a color change, visible without comparing); added gridlines, a two-line subtitle and a larger title push the chart down and make it smaller."
+  }
+]

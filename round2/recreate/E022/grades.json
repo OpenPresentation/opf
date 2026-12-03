@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E022",
+  "slide": 12,
+  "kind": "process",
+  "whyChosen": "Assigned in the stratified sample; stepped figure: four arrow banners of growing length with a numeral and a label inside, beside a full-height side panel with an icon chip.",
+  "authored": "mixed",
+  "opfLines": 386,
+  "differences": [
+   {
+    "what": "Arrow banners of chosen, unequal lengths with a numeral and a label inside have no arrangement (steps/chevrons take equal entries); drawn as four rightArrow overlays with adj1 0.776, adj2 0.93. Look reached.",
+    "cause": "F",
+    "key": "Region.arrangement (no per-entry length)",
+    "severity": "essential",
+    "gap": "G37"
+   },
+   {
+    "what": "Numeral and label start-aligned inside each arrow: shape text is always centered, so each run is its own borderless overlay sized to the measured text width (8 extra boxes). In PowerPoint the labels are separate text boxes, not the arrows' text.",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "minor",
+    "gap": "G10"
+   },
+   {
+    "what": "Full-height pale panel on the end side: back-layer overlay rect at hand-set fractions.",
+    "cause": "F",
+    "key": "Region surface",
+    "severity": "minor",
+    "gap": "G02"
+   },
+   {
+    "what": "Icon chip is a solid accent circle with a white glyph; the engine chip is a tint of the primary with a primary glyph, so the chip was drawn as an overlay ellipse plus the Lucide path data with a viewBox.",
+    "cause": "F",
+    "key": "icon chip color/style; icon on overlays",
+    "severity": "minor",
+    "gap": "G13"
+   },
+   {
+    "what": "Tip line sits about 20 px higher: a bottom-anchored region stops at the slide padding; no exact vertical position for a composed block.",
+    "cause": "F",
+    "key": "block vertical placement",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Raleway, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "4 rightArrow presets, 1 ellipse, 1 custGeom glyph, title placeholder; labels and numerals are separate text boxes over the arrows (not the arrows' own text)."
+  },
+  "wouldFix": "Text alignment on shapes and overlays, so one arrow carries its own label: {\"shape\":\"rightArrow\",\"x\":0.04,\"y\":0.27,\"width\":0.47,\"height\":0.12, \"textAlign\":\"start\",\"padding\":{\"left\":0.02}, \"text\":[{\"text\":\"1  \",\"fontSize\":30},{\"text\":\"Plan the rollout\"}]}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). As a picture it is close-minor: arrows, numerals, panel and chip match; only the tip line height and the bolder tip lead-in differ."
+ }
+]

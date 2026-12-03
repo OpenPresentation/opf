@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E185",
+  "slide": 5,
+  "kind": "metrics",
+  "whyChosen": "Assigned: one score nearly as wide as the slide on a dark gradient with a corner glow.",
+  "authored": "intended",
+  "opfLines": 83,
+  "differences": [
+   {
+    "what": "The corner glow is a back-layer ellipse with a radial alpha gradient (a background gradient is linear only); the gradient circle reaches past the ellipse, so the stops must reach zero alpha by 0.62 or the ellipse edge shows",
+    "cause": "F",
+    "key": "radial background gradient",
+    "severity": "minor",
+    "gap": "G22"
+   },
+   {
+    "what": "Score and label are one text block with sized runs in layout statement (a lone metric block drew the value at about 85% and the label small and regular); the pair sits about 25 px lower",
+    "cause": "F",
+    "key": "metric value/label style",
+    "severity": "minor",
+    "gap": "G05"
+   },
+   {
+    "what": "No title (opf/missing-slide-title)",
+    "cause": "F",
+    "key": "slide without title",
+    "severity": "minor",
+    "gap": "G49"
+   },
+   {
+    "what": "The score glyphs are about 15% taller than the original and sit about 50 px lower; the glow is tighter and brighter in the corner than the original wide band",
+    "cause": "F",
+    "key": "statement vertical anchor / radial background gradient",
+    "severity": "minor",
+    "gap": "G22"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names a bundled family that is not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "Linear gradient background, native ellipse with a:path circle gradient, native text."
+  },
+  "wouldFix": "A radial background: {\"background\":{\"type\":\"gradient\",\"gradient\":{\"type\":\"radial\",\n \"center\":{\"x\":1,\"y\":0},\"stops\":[...]}}}",
+  "grade": "close-minor",
+  "authorGrade": "exact",
+  "basis": "seen",
+  "reviewNote": "Differ (author: exact). The glow is a concentrated spot in the end corner where the original is a wide diffuse band across the top; the score is about 15% taller and its baseline about 50 px (9% of the height) lower, the label about 27 px lower. Same idea, but the offsets are beyond a few percent."
+ }
+]

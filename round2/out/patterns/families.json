@@ -1,0 +1,1715 @@
+{
+ "about": "Families of looks over the 200 dataset decks. Each deck is in exactly one family. Assignment: seen (reviewer notes; round 1 summaries for the 17 round 1 decks). Measures: measured, family p25 / median / p75 of the per-deck values in out2/metrics/dataset-metrics.json; lengths in points on a slide 540 pt high.",
+ "families": [
+  {
+   "id": "A",
+   "name": "Light business, one accent",
+   "count": 39,
+   "look": "White or off-white ground, dark gray text, one accent with one pale tint; almost no dark slides; the emptiest slides.",
+   "assignment": "Assigned from reviewer notes; between A and B the measured dark-slide share decides (under 0.2: A).",
+   "opf_0_37": {
+    "theme": "classic",
+    "coverage": "partial",
+    "note": "structure matches; finish differs (black on white text, six accents in order, furniture on every slide)"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.0,
+     "median": 0.08,
+     "p75": 0.17
+    },
+    "bg_lum_sd": {
+     "p25": 0.176,
+     "median": 0.292,
+     "p75": 0.358
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 2.0,
+     "p75": 3.0
+    },
+    "switches": {
+     "p25": 0.0,
+     "median": 2.0,
+     "p75": 4.5
+    },
+    "shape_colors": {
+     "p25": 7.0,
+     "median": 8.0,
+     "p75": 9.0
+    },
+    "text_colors": {
+     "p25": 4.0,
+     "median": 4.0,
+     "p75": 5.0
+    },
+    "raster_colors": {
+     "p25": 2.5,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "body_contrast": {
+     "p25": 5.1,
+     "median": 6.42,
+     "p75": 12.56
+    },
+    "pic_share": {
+     "p25": 0.4,
+     "median": 0.5,
+     "p75": 0.595
+    },
+    "pic_area_mean": {
+     "p25": 0.09,
+     "median": 0.157,
+     "p75": 0.218
+    },
+    "full_bleed": {
+     "p25": 1.0,
+     "median": 2.0,
+     "p75": 3.0
+    },
+    "rounded": {
+     "p25": 5.5,
+     "median": 14.0,
+     "p75": 26.5
+    },
+    "radius": {
+     "p25": 3.8,
+     "median": 4.7,
+     "p75": 7.5
+    },
+    "title": {
+     "p25": 35.25,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.25,
+     "median": 17.5,
+     "p75": 18.0
+    },
+    "ratio": {
+     "p25": 1.955,
+     "median": 2.08,
+     "p75": 2.42
+    },
+    "bignum": {
+     "p25": 30.0,
+     "median": 37.5,
+     "p75": 56.2
+    },
+    "bold": {
+     "p25": 0.014,
+     "median": 0.114,
+     "p75": 0.197
+    },
+    "caps": {
+     "p25": 0.007,
+     "median": 0.017,
+     "p75": 0.032
+    },
+    "words": {
+     "p25": 17.0,
+     "median": 22.0,
+     "p75": 26.0
+    },
+    "empty": {
+     "p25": 0.623,
+     "median": 0.702,
+     "p75": 0.768
+    },
+    "objects": {
+     "p25": 8.0,
+     "median": 13.0,
+     "p75": 17.0
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 74.8,
+     "p75": 100.3
+    },
+    "bottom": {
+     "p25": 84.8,
+     "median": 109.5,
+     "p75": 126.3
+    },
+    "title_x_sd": {
+     "p25": 95.6,
+     "median": 119.1,
+     "p75": 159.2
+    },
+    "gutter": {
+     "p25": 12.225,
+     "median": 56.0,
+     "p75": 110.35
+    },
+    "title_repeat": {
+     "p25": 0.17,
+     "median": 0.25,
+     "p75": 0.46
+    }
+   },
+   "decks": [
+    "E004",
+    "E006",
+    "E010",
+    "E011",
+    "E022",
+    "E023",
+    "E024",
+    "E028",
+    "E029",
+    "E030",
+    "E034",
+    "E048",
+    "E054",
+    "E057",
+    "E062",
+    "E075",
+    "E079",
+    "E082",
+    "E088",
+    "E093",
+    "E100",
+    "E108",
+    "E111",
+    "E112",
+    "E117",
+    "E136",
+    "E142",
+    "E144",
+    "E145",
+    "E151",
+    "E156",
+    "E161",
+    "E162",
+    "E163",
+    "E183",
+    "E187",
+    "E191",
+    "E194",
+    "E198"
+   ]
+  },
+  {
+   "id": "B",
+   "name": "Two-ground rhythm",
+   "count": 35,
+   "look": "Two grounds (light against dark or accent) that alternate by slide role; one accent; fills invert with the ground.",
+   "assignment": "Assigned from reviewer notes; between A and B the measured dark-slide share decides (0.2 or more: B).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "none",
+    "note": "theme variants and design.variant exist; no default theme or example uses them as a rhythm"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.25,
+     "median": 0.38,
+     "p75": 0.405
+    },
+    "bg_lum_sd": {
+     "p25": 0.405,
+     "median": 0.422,
+     "p75": 0.453
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "switches": {
+     "p25": 5.0,
+     "median": 7.0,
+     "p75": 8.0
+    },
+    "shape_colors": {
+     "p25": 7.0,
+     "median": 8.0,
+     "p75": 9.5
+    },
+    "text_colors": {
+     "p25": 3.0,
+     "median": 4.0,
+     "p75": 5.0
+    },
+    "raster_colors": {
+     "p25": 3.0,
+     "median": 4.0,
+     "p75": 5.0
+    },
+    "body_contrast": {
+     "p25": 5.73,
+     "median": 7.75,
+     "p75": 11.87
+    },
+    "pic_share": {
+     "p25": 0.38,
+     "median": 0.44,
+     "p75": 0.615
+    },
+    "pic_area_mean": {
+     "p25": 0.122,
+     "median": 0.171,
+     "p75": 0.247
+    },
+    "full_bleed": {
+     "p25": 1.0,
+     "median": 2.0,
+     "p75": 4.0
+    },
+    "rounded": {
+     "p25": 10.5,
+     "median": 21.0,
+     "p75": 32.0
+    },
+    "radius": {
+     "p25": 3.0,
+     "median": 4.5,
+     "p75": 7.5
+    },
+    "title": {
+     "p25": 33.0,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 14.5,
+     "median": 17.0,
+     "p75": 18.0
+    },
+    "ratio": {
+     "p25": 1.925,
+     "median": 2.08,
+     "p75": 2.5
+    },
+    "bignum": {
+     "p25": 30.0,
+     "median": 37.5,
+     "p75": 48.85
+    },
+    "bold": {
+     "p25": 0.022,
+     "median": 0.079,
+     "p75": 0.209
+    },
+    "caps": {
+     "p25": 0.004,
+     "median": 0.011,
+     "p75": 0.022
+    },
+    "words": {
+     "p25": 20.5,
+     "median": 24.0,
+     "p75": 30.0
+    },
+    "empty": {
+     "p25": 0.569,
+     "median": 0.653,
+     "p75": 0.724
+    },
+    "objects": {
+     "p25": 11.75,
+     "median": 14.0,
+     "p75": 15.25
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 56.6,
+     "p75": 94.5
+    },
+    "bottom": {
+     "p25": 72.65,
+     "median": 88.7,
+     "p75": 115.3
+    },
+    "title_x_sd": {
+     "p25": 102.25,
+     "median": 134.1,
+     "p75": 162.6
+    },
+    "gutter": {
+     "p25": 9.625,
+     "median": 26.85,
+     "p75": 87.275
+    },
+    "title_repeat": {
+     "p25": 0.135,
+     "median": 0.29,
+     "p75": 0.545
+    }
+   },
+   "decks": [
+    "E008",
+    "E009",
+    "E014",
+    "E016",
+    "E021",
+    "E026",
+    "E031",
+    "E037",
+    "E044",
+    "E055",
+    "E066",
+    "E070",
+    "E072",
+    "E074",
+    "E084",
+    "E086",
+    "E114",
+    "E118",
+    "E120",
+    "E121",
+    "E125",
+    "E126",
+    "E127",
+    "E129",
+    "E130",
+    "E132",
+    "E139",
+    "E159",
+    "E171",
+    "E175",
+    "E177",
+    "E180",
+    "E181",
+    "E186",
+    "E200"
+   ]
+  },
+  {
+   "id": "C",
+   "name": "Dark, flat and quiet",
+   "count": 19,
+   "look": "Near-black or charcoal ground on almost every slide, white text, one accent used mostly as a line; flat surfaces one step off the ground.",
+   "assignment": "Assigned from reviewer notes (dark throughout, no glow or gradient, few accents).",
+   "opf_0_37": {
+    "theme": "minimal",
+    "coverage": "partial",
+    "note": "navy only, one tone, no second surface step or accent-as-line option"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.815,
+     "median": 0.89,
+     "p75": 0.975
+    },
+    "bg_lum_sd": {
+     "p25": 0.08,
+     "median": 0.257,
+     "p75": 0.341
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 3.0
+    },
+    "switches": {
+     "p25": 0.5,
+     "median": 3.0,
+     "p75": 5.0
+    },
+    "shape_colors": {
+     "p25": 6.0,
+     "median": 8.0,
+     "p75": 9.5
+    },
+    "text_colors": {
+     "p25": 3.0,
+     "median": 4.0,
+     "p75": 4.5
+    },
+    "raster_colors": {
+     "p25": 3.0,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "body_contrast": {
+     "p25": 11.875,
+     "median": 13.48,
+     "p75": 15.26
+    },
+    "pic_share": {
+     "p25": 0.38,
+     "median": 0.5,
+     "p75": 0.56
+    },
+    "pic_area_mean": {
+     "p25": 0.139,
+     "median": 0.209,
+     "p75": 0.24
+    },
+    "full_bleed": {
+     "p25": 1.5,
+     "median": 2.0,
+     "p75": 3.0
+    },
+    "rounded": {
+     "p25": 7.0,
+     "median": 15.0,
+     "p75": 24.5
+    },
+    "radius": {
+     "p25": 3.1,
+     "median": 4.5,
+     "p75": 7.5
+    },
+    "title": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.0,
+     "median": 18.0,
+     "p75": 18.0
+    },
+    "ratio": {
+     "p25": 2.025,
+     "median": 2.08,
+     "p75": 2.545
+    },
+    "bignum": {
+     "p25": 37.5,
+     "median": 45.0,
+     "p75": 48.8
+    },
+    "bold": {
+     "p25": 0.004,
+     "median": 0.077,
+     "p75": 0.317
+    },
+    "caps": {
+     "p25": 0.003,
+     "median": 0.013,
+     "p75": 0.023
+    },
+    "words": {
+     "p25": 17.0,
+     "median": 21.0,
+     "p75": 27.5
+    },
+    "empty": {
+     "p25": 0.56,
+     "median": 0.666,
+     "p75": 0.768
+    },
+    "objects": {
+     "p25": 12.5,
+     "median": 14.0,
+     "p75": 16.75
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 85.7,
+     "p75": 97.25
+    },
+    "bottom": {
+     "p25": 81.0,
+     "median": 109.7,
+     "p75": 117.6
+    },
+    "title_x_sd": {
+     "p25": 90.0,
+     "median": 133.0,
+     "p75": 155.15
+    },
+    "gutter": {
+     "p25": 14.5,
+     "median": 15.0,
+     "p75": 43.1
+    },
+    "title_repeat": {
+     "p25": 0.195,
+     "median": 0.25,
+     "p75": 0.53
+    }
+   },
+   "decks": [
+    "E040",
+    "E041",
+    "E042",
+    "E047",
+    "E056",
+    "E058",
+    "E081",
+    "E089",
+    "E090",
+    "E101",
+    "E104",
+    "E148",
+    "E150",
+    "E158",
+    "E160",
+    "E166",
+    "E169",
+    "E192",
+    "E195"
+   ]
+  },
+  {
+   "id": "D",
+   "name": "Dark with glow and tiles",
+   "count": 17,
+   "look": "Dark ground with glows or gradients, several bright accents, boards of dark tiles with very large values, large pictures.",
+   "assignment": "Assigned from reviewer notes (dark throughout with glow, gradient or neon accents).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "none",
+    "note": "a theme record cannot carry a gradient, glow or picture background"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.7,
+     "median": 0.83,
+     "p75": 0.92
+    },
+    "bg_lum_sd": {
+     "p25": 0.073,
+     "median": 0.193,
+     "p75": 0.335
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "switches": {
+     "p25": 2.0,
+     "median": 4.0,
+     "p75": 6.0
+    },
+    "shape_colors": {
+     "p25": 8.0,
+     "median": 10.0,
+     "p75": 14.0
+    },
+    "text_colors": {
+     "p25": 3.0,
+     "median": 4.0,
+     "p75": 4.0
+    },
+    "raster_colors": {
+     "p25": 5.0,
+     "median": 6.0,
+     "p75": 9.0
+    },
+    "body_contrast": {
+     "p25": 10.77,
+     "median": 11.55,
+     "p75": 12.64
+    },
+    "pic_share": {
+     "p25": 0.55,
+     "median": 0.6,
+     "p75": 0.7
+    },
+    "pic_area_mean": {
+     "p25": 0.276,
+     "median": 0.326,
+     "p75": 0.505
+    },
+    "full_bleed": {
+     "p25": 4.0,
+     "median": 5.0,
+     "p75": 9.0
+    },
+    "rounded": {
+     "p25": 11.0,
+     "median": 18.0,
+     "p75": 22.0
+    },
+    "radius": {
+     "p25": 4.5,
+     "median": 7.5,
+     "p75": 15.0
+    },
+    "title": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.0,
+     "median": 15.5,
+     "p75": 19.0
+    },
+    "ratio": {
+     "p25": 1.97,
+     "median": 2.27,
+     "p75": 2.5
+    },
+    "bignum": {
+     "p25": 37.5,
+     "median": 37.8,
+     "p75": 59.0
+    },
+    "bold": {
+     "p25": 0.019,
+     "median": 0.134,
+     "p75": 0.554
+    },
+    "caps": {
+     "p25": 0.007,
+     "median": 0.011,
+     "p75": 0.019
+    },
+    "words": {
+     "p25": 23.5,
+     "median": 27.5,
+     "p75": 34.0
+    },
+    "empty": {
+     "p25": 0.469,
+     "median": 0.504,
+     "p75": 0.573
+    },
+    "objects": {
+     "p25": 14.5,
+     "median": 16.5,
+     "p75": 18.5
+    },
+    "left": {
+     "p25": 48.8,
+     "median": 60.0,
+     "p75": 65.5
+    },
+    "bottom": {
+     "p25": 69.1,
+     "median": 76.1,
+     "p75": 95.6
+    },
+    "title_x_sd": {
+     "p25": 112.1,
+     "median": 135.0,
+     "p75": 158.1
+    },
+    "gutter": {
+     "p25": 11.1,
+     "median": 15.0,
+     "p75": 71.4
+    },
+    "title_repeat": {
+     "p25": 0.12,
+     "median": 0.18,
+     "p75": 0.25
+    }
+   },
+   "decks": [
+    "E002",
+    "E007",
+    "E025",
+    "E033",
+    "E050",
+    "E052",
+    "E053",
+    "E063",
+    "E069",
+    "E080",
+    "E133",
+    "E134",
+    "E135",
+    "E149",
+    "E152",
+    "E154",
+    "E199"
+   ]
+  },
+  {
+   "id": "E",
+   "name": "Editorial serif",
+   "count": 22,
+   "look": "Serif or slab display face over a sans body, cream or muted grounds, hairlines, regular weights, titles at the top start.",
+   "assignment": "Assigned from reviewer notes (serif or slab display face plus muted, warm palette).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "none",
+    "note": "no font scheme pairs a serif heading with a sans body; no scheme has cream or earth neutrals"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.02,
+     "median": 0.19,
+     "p75": 0.315
+    },
+    "bg_lum_sd": {
+     "p25": 0.261,
+     "median": 0.328,
+     "p75": 0.396
+    },
+    "bg_colors": {
+     "p25": 2.25,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "switches": {
+     "p25": 0.25,
+     "median": 4.0,
+     "p75": 6.0
+    },
+    "shape_colors": {
+     "p25": 7.0,
+     "median": 8.5,
+     "p75": 9.75
+    },
+    "text_colors": {
+     "p25": 3.25,
+     "median": 4.0,
+     "p75": 5.75
+    },
+    "raster_colors": {
+     "p25": 3.25,
+     "median": 4.5,
+     "p75": 5.0
+    },
+    "body_contrast": {
+     "p25": 5.843,
+     "median": 8.24,
+     "p75": 10.572
+    },
+    "pic_share": {
+     "p25": 0.445,
+     "median": 0.5,
+     "p75": 0.663
+    },
+    "pic_area_mean": {
+     "p25": 0.102,
+     "median": 0.199,
+     "p75": 0.256
+    },
+    "full_bleed": {
+     "p25": 1.0,
+     "median": 2.0,
+     "p75": 3.75
+    },
+    "rounded": {
+     "p25": 4.75,
+     "median": 13.0,
+     "p75": 22.5
+    },
+    "radius": {
+     "p25": 3.8,
+     "median": 7.5,
+     "p75": 11.2
+    },
+    "title": {
+     "p25": 34.25,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.0,
+     "median": 16.0,
+     "p75": 17.875
+    },
+    "ratio": {
+     "p25": 2.005,
+     "median": 2.285,
+     "p75": 2.5
+    },
+    "bignum": {
+     "p25": 29.775,
+     "median": 38.35,
+     "p75": 50.475
+    },
+    "bold": {
+     "p25": 0.01,
+     "median": 0.09,
+     "p75": 0.19
+    },
+    "caps": {
+     "p25": 0.013,
+     "median": 0.028,
+     "p75": 0.069
+    },
+    "words": {
+     "p25": 21.25,
+     "median": 24.25,
+     "p75": 32.25
+    },
+    "empty": {
+     "p25": 0.454,
+     "median": 0.553,
+     "p75": 0.68
+    },
+    "objects": {
+     "p25": 12.0,
+     "median": 14.0,
+     "p75": 17.125
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 41.2
+    },
+    "bottom": {
+     "p25": 71.075,
+     "median": 102.25,
+     "p75": 119.65
+    },
+    "title_x_sd": {
+     "p25": 75.95,
+     "median": 141.1,
+     "p75": 173.325
+    },
+    "gutter": {
+     "p25": 10.6,
+     "median": 45.1,
+     "p75": 72.925
+    },
+    "title_repeat": {
+     "p25": 0.255,
+     "median": 0.5,
+     "p75": 0.715
+    }
+   },
+   "decks": [
+    "E019",
+    "E035",
+    "E045",
+    "E046",
+    "E049",
+    "E059",
+    "E071",
+    "E083",
+    "E085",
+    "E091",
+    "E092",
+    "E096",
+    "E097",
+    "E109",
+    "E115",
+    "E122",
+    "E123",
+    "E153",
+    "E164",
+    "E165",
+    "E188",
+    "E193"
+   ]
+  },
+  {
+   "id": "F",
+   "name": "Color blocks, many accents",
+   "count": 30,
+   "look": "The ground changes through flat color fields; four to six accents used as equals, one color per item; heavy sans.",
+   "assignment": "Assigned from reviewer notes (several flat color grounds and several equal accents).",
+   "opf_0_37": {
+    "theme": "bold",
+    "coverage": "partial",
+    "note": "heading voice and multi-accent schemes (vibes, boost, bold-red, golden-yellow) exist; every default slide stays on one white ground"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.105,
+     "median": 0.175,
+     "p75": 0.312
+    },
+    "bg_lum_sd": {
+     "p25": 0.316,
+     "median": 0.343,
+     "p75": 0.391
+    },
+    "bg_colors": {
+     "p25": 4.0,
+     "median": 4.0,
+     "p75": 5.0
+    },
+    "switches": {
+     "p25": 2.0,
+     "median": 3.5,
+     "p75": 6.0
+    },
+    "shape_colors": {
+     "p25": 9.0,
+     "median": 10.0,
+     "p75": 11.0
+    },
+    "text_colors": {
+     "p25": 4.0,
+     "median": 5.0,
+     "p75": 5.0
+    },
+    "raster_colors": {
+     "p25": 4.0,
+     "median": 6.0,
+     "p75": 7.75
+    },
+    "body_contrast": {
+     "p25": 5.662,
+     "median": 9.945,
+     "p75": 12.553
+    },
+    "pic_share": {
+     "p25": 0.432,
+     "median": 0.515,
+     "p75": 0.685
+    },
+    "pic_area_mean": {
+     "p25": 0.137,
+     "median": 0.199,
+     "p75": 0.289
+    },
+    "full_bleed": {
+     "p25": 1.0,
+     "median": 2.0,
+     "p75": 3.75
+    },
+    "rounded": {
+     "p25": 6.0,
+     "median": 12.5,
+     "p75": 19.0
+    },
+    "radius": {
+     "p25": 4.7,
+     "median": 7.5,
+     "p75": 16.9
+    },
+    "title": {
+     "p25": 34.725,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.0,
+     "median": 16.75,
+     "p75": 18.75
+    },
+    "ratio": {
+     "p25": 1.895,
+     "median": 2.08,
+     "p75": 2.482
+    },
+    "bignum": {
+     "p25": 37.5,
+     "median": 54.8,
+     "p75": 75.0
+    },
+    "bold": {
+     "p25": 0.04,
+     "median": 0.215,
+     "p75": 0.433
+    },
+    "caps": {
+     "p25": 0.004,
+     "median": 0.011,
+     "p75": 0.031
+    },
+    "words": {
+     "p25": 17.75,
+     "median": 23.5,
+     "p75": 28.875
+    },
+    "empty": {
+     "p25": 0.496,
+     "median": 0.567,
+     "p75": 0.703
+    },
+    "objects": {
+     "p25": 12.625,
+     "median": 14.0,
+     "p75": 16.75
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 68.35,
+     "p75": 103.0
+    },
+    "bottom": {
+     "p25": 69.575,
+     "median": 93.2,
+     "p75": 110.375
+    },
+    "title_x_sd": {
+     "p25": 115.05,
+     "median": 139.65,
+     "p75": 177.325
+    },
+    "gutter": {
+     "p25": 11.2,
+     "median": 55.7,
+     "p75": 87.3
+    },
+    "title_repeat": {
+     "p25": 0.155,
+     "median": 0.225,
+     "p75": 0.44
+    }
+   },
+   "decks": [
+    "E001",
+    "E003",
+    "E012",
+    "E018",
+    "E027",
+    "E038",
+    "E039",
+    "E043",
+    "E051",
+    "E060",
+    "E064",
+    "E065",
+    "E068",
+    "E077",
+    "E078",
+    "E094",
+    "E098",
+    "E119",
+    "E128",
+    "E141",
+    "E147",
+    "E155",
+    "E157",
+    "E168",
+    "E170",
+    "E173",
+    "E179",
+    "E182",
+    "E185",
+    "E189"
+   ]
+  },
+  {
+   "id": "G",
+   "name": "One hue, tonal",
+   "count": 12,
+   "look": "One hue from pale tint to near-black shade, white or cream as the only other neutral, no second accent; ramps across siblings.",
+   "assignment": "Assigned from reviewer notes (single hue in tints and shades for grounds, surfaces and data).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "scheme only",
+    "note": "deep-purple, forest-green and steel-blue schemes; no theme, no ramp across siblings"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.268,
+     "median": 0.295,
+     "p75": 0.385
+    },
+    "bg_lum_sd": {
+     "p25": 0.382,
+     "median": 0.401,
+     "p75": 0.432
+    },
+    "bg_colors": {
+     "p25": 2.75,
+     "median": 4.0,
+     "p75": 4.25
+    },
+    "switches": {
+     "p25": 3.0,
+     "median": 4.5,
+     "p75": 7.25
+    },
+    "shape_colors": {
+     "p25": 7.0,
+     "median": 8.5,
+     "p75": 11.25
+    },
+    "text_colors": {
+     "p25": 4.0,
+     "median": 4.5,
+     "p75": 5.0
+    },
+    "raster_colors": {
+     "p25": 4.0,
+     "median": 4.5,
+     "p75": 6.25
+    },
+    "body_contrast": {
+     "p25": 5.393,
+     "median": 6.735,
+     "p75": 9.07
+    },
+    "pic_share": {
+     "p25": 0.467,
+     "median": 0.5,
+     "p75": 0.562
+    },
+    "pic_area_mean": {
+     "p25": 0.175,
+     "median": 0.199,
+     "p75": 0.279
+    },
+    "full_bleed": {
+     "p25": 1.0,
+     "median": 3.0,
+     "p75": 3.25
+    },
+    "rounded": {
+     "p25": 5.75,
+     "median": 12.0,
+     "p75": 38.0
+    },
+    "radius": {
+     "p25": 4.15,
+     "median": 4.7,
+     "p75": 6.1
+    },
+    "title": {
+     "p25": 36.1,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 13.5,
+     "median": 15.25,
+     "p75": 18.0
+    },
+    "ratio": {
+     "p25": 2.053,
+     "median": 2.355,
+     "p75": 2.78
+    },
+    "bignum": {
+     "p25": 33.3,
+     "median": 37.5,
+     "p75": 38.025
+    },
+    "bold": {
+     "p25": 0.007,
+     "median": 0.062,
+     "p75": 0.24
+    },
+    "caps": {
+     "p25": 0.003,
+     "median": 0.011,
+     "p75": 0.026
+    },
+    "words": {
+     "p25": 23.0,
+     "median": 28.5,
+     "p75": 35.0
+    },
+    "empty": {
+     "p25": 0.483,
+     "median": 0.556,
+     "p75": 0.616
+    },
+    "objects": {
+     "p25": 11.875,
+     "median": 14.75,
+     "p75": 16.875
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 58.2,
+     "p75": 86.0
+    },
+    "bottom": {
+     "p25": 70.95,
+     "median": 96.4,
+     "p75": 109.75
+    },
+    "title_x_sd": {
+     "p25": 98.375,
+     "median": 129.65,
+     "p75": 138.0
+    },
+    "gutter": {
+     "p25": 14.05,
+     "median": 46.25,
+     "p75": 80.6
+    },
+    "title_repeat": {
+     "p25": 0.142,
+     "median": 0.185,
+     "p75": 0.603
+    }
+   },
+   "decks": [
+    "E015",
+    "E067",
+    "E076",
+    "E095",
+    "E102",
+    "E106",
+    "E113",
+    "E124",
+    "E137",
+    "E146",
+    "E167",
+    "E176"
+   ]
+  },
+  {
+   "id": "H",
+   "name": "Tile boards",
+   "count": 9,
+   "look": "Data slides built as boards of tiles with thin gaps and unequal spans, label above a large value; the fullest slides.",
+   "assignment": "Assigned from reviewer notes (tile boards on most content slides).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "layouts only",
+    "note": "dashboard, metrics and scorecard layouts hold the content; no tile style, spans or per-tile fill"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.25,
+     "median": 0.33,
+     "p75": 0.5
+    },
+    "bg_lum_sd": {
+     "p25": 0.303,
+     "median": 0.382,
+     "p75": 0.385
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "switches": {
+     "p25": 3.0,
+     "median": 5.0,
+     "p75": 6.0
+    },
+    "shape_colors": {
+     "p25": 10.0,
+     "median": 10.0,
+     "p75": 11.0
+    },
+    "text_colors": {
+     "p25": 3.0,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "raster_colors": {
+     "p25": 4.0,
+     "median": 6.0,
+     "p75": 7.0
+    },
+    "body_contrast": {
+     "p25": 5.5,
+     "median": 10.83,
+     "p75": 11.33
+    },
+    "pic_share": {
+     "p25": 0.54,
+     "median": 0.69,
+     "p75": 0.78
+    },
+    "pic_area_mean": {
+     "p25": 0.247,
+     "median": 0.289,
+     "p75": 0.331
+    },
+    "full_bleed": {
+     "p25": 2.0,
+     "median": 4.0,
+     "p75": 6.0
+    },
+    "rounded": {
+     "p25": 11.0,
+     "median": 17.0,
+     "p75": 27.0
+    },
+    "radius": {
+     "p25": 2.2,
+     "median": 2.2,
+     "p75": 7.5
+    },
+    "title": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 17.0,
+     "median": 18.0,
+     "p75": 19.0
+    },
+    "ratio": {
+     "p25": 1.97,
+     "median": 2.08,
+     "p75": 2.21
+    },
+    "bignum": {
+     "p25": 37.5,
+     "median": 45.0,
+     "p75": 93.8
+    },
+    "bold": {
+     "p25": 0.0,
+     "median": 0.0,
+     "p75": 0.049
+    },
+    "caps": {
+     "p25": 0.011,
+     "median": 0.016,
+     "p75": 0.028
+    },
+    "words": {
+     "p25": 27.0,
+     "median": 33.0,
+     "p75": 40.0
+    },
+    "empty": {
+     "p25": 0.366,
+     "median": 0.38,
+     "p75": 0.396
+    },
+    "objects": {
+     "p25": 16.0,
+     "median": 16.0,
+     "p75": 17.0
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 60.0,
+     "p75": 62.9
+    },
+    "bottom": {
+     "p25": 55.9,
+     "median": 69.3,
+     "p75": 77.4
+    },
+    "title_x_sd": {
+     "p25": 74.9,
+     "median": 111.6,
+     "p75": 138.4
+    },
+    "gutter": {
+     "p25": 9.3,
+     "median": 11.2,
+     "p75": 14.8
+    },
+    "title_repeat": {
+     "p25": 0.14,
+     "median": 0.29,
+     "p75": 0.5
+    }
+   },
+   "decks": [
+    "E017",
+    "E020",
+    "E036",
+    "E087",
+    "E105",
+    "E138",
+    "E143",
+    "E172",
+    "E178"
+   ]
+  },
+  {
+   "id": "I",
+   "name": "Neutral, picture-carried",
+   "count": 8,
+   "look": "Black, white and grays with at most one muted tint; photographs bring the color; plain rectangular cuts and mosaics.",
+   "assignment": "Assigned from reviewer notes (neutral palette, pictures on most slides).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "scheme only",
+    "note": "black-and-white and slate-gray schemes; no theme and no example with a photograph"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.068,
+     "median": 0.205,
+     "p75": 0.307
+    },
+    "bg_lum_sd": {
+     "p25": 0.317,
+     "median": 0.35,
+     "p75": 0.41
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 3.5,
+     "p75": 4.0
+    },
+    "switches": {
+     "p25": 1.5,
+     "median": 4.0,
+     "p75": 5.25
+    },
+    "shape_colors": {
+     "p25": 6.0,
+     "median": 7.0,
+     "p75": 8.25
+    },
+    "text_colors": {
+     "p25": 3.75,
+     "median": 4.0,
+     "p75": 4.0
+    },
+    "raster_colors": {
+     "p25": 2.75,
+     "median": 3.5,
+     "p75": 4.25
+    },
+    "body_contrast": {
+     "p25": 6.27,
+     "median": 6.495,
+     "p75": 8.637
+    },
+    "pic_share": {
+     "p25": 0.548,
+     "median": 0.705,
+     "p75": 0.735
+    },
+    "pic_area_mean": {
+     "p25": 0.212,
+     "median": 0.276,
+     "p75": 0.368
+    },
+    "full_bleed": {
+     "p25": 1.0,
+     "median": 1.5,
+     "p75": 3.25
+    },
+    "rounded": {
+     "p25": 6.0,
+     "median": 9.0,
+     "p75": 9.5
+    },
+    "radius": {
+     "p25": 3.2,
+     "median": 5.2,
+     "p75": 7.275
+    },
+    "title": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.0,
+     "median": 18.0,
+     "p75": 18.25
+    },
+    "ratio": {
+     "p25": 2.053,
+     "median": 2.29,
+     "p75": 2.5
+    },
+    "bignum": {
+     "p25": 30.0,
+     "median": 30.0,
+     "p75": 44.15
+    },
+    "bold": {
+     "p25": 0.0,
+     "median": 0.067,
+     "p75": 0.376
+    },
+    "caps": {
+     "p25": 0.001,
+     "median": 0.002,
+     "p75": 0.041
+    },
+    "words": {
+     "p25": 22.625,
+     "median": 26.0,
+     "p75": 28.125
+    },
+    "empty": {
+     "p25": 0.493,
+     "median": 0.643,
+     "p75": 0.669
+    },
+    "objects": {
+     "p25": 11.125,
+     "median": 15.5,
+     "p75": 17.0
+    },
+    "left": {
+     "p25": 43.95,
+     "median": 71.0,
+     "p75": 87.975
+    },
+    "bottom": {
+     "p25": 62.275,
+     "median": 81.15,
+     "p75": 98.175
+    },
+    "title_x_sd": {
+     "p25": 121.3,
+     "median": 147.45,
+     "p75": 189.325
+    },
+    "gutter": {
+     "p25": 13.475,
+     "median": 38.75,
+     "p75": 117.425
+    },
+    "title_repeat": {
+     "p25": 0.315,
+     "median": 0.33,
+     "p75": 0.385
+    }
+   },
+   "decks": [
+    "E013",
+    "E032",
+    "E103",
+    "E107",
+    "E110",
+    "E131",
+    "E174",
+    "E190"
+   ]
+  },
+  {
+   "id": "J",
+   "name": "Soft pastel",
+   "count": 9,
+   "look": "Tinted pale grounds that change per slide, several soft accents, rounded tiles, no dark slides.",
+   "assignment": "Assigned from reviewer notes (pastel grounds, rounded shapes, soft accents).",
+   "opf_0_37": {
+    "theme": null,
+    "coverage": "none",
+    "note": "pastel-red scheme has muted accents; no tinted ground"
+   },
+   "measures": {
+    "dark_share": {
+     "p25": 0.0,
+     "median": 0.0,
+     "p75": 0.15
+    },
+    "bg_lum_sd": {
+     "p25": 0.125,
+     "median": 0.195,
+     "p75": 0.296
+    },
+    "bg_colors": {
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 4.0
+    },
+    "switches": {
+     "p25": 0.0,
+     "median": 0.0,
+     "p75": 4.0
+    },
+    "shape_colors": {
+     "p25": 8.0,
+     "median": 10.0,
+     "p75": 12.0
+    },
+    "text_colors": {
+     "p25": 3.0,
+     "median": 4.0,
+     "p75": 5.0
+    },
+    "raster_colors": {
+     "p25": 4.0,
+     "median": 5.0,
+     "p75": 7.0
+    },
+    "body_contrast": {
+     "p25": 5.45,
+     "median": 7.99,
+     "p75": 9.73
+    },
+    "pic_share": {
+     "p25": 0.45,
+     "median": 0.64,
+     "p75": 0.82
+    },
+    "pic_area_mean": {
+     "p25": 0.174,
+     "median": 0.229,
+     "p75": 0.382
+    },
+    "full_bleed": {
+     "p25": 2.0,
+     "median": 2.0,
+     "p75": 6.0
+    },
+    "rounded": {
+     "p25": 13.0,
+     "median": 19.0,
+     "p75": 24.0
+    },
+    "radius": {
+     "p25": 7.5,
+     "median": 7.5,
+     "p75": 15.65
+    },
+    "title": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 37.5
+    },
+    "body": {
+     "p25": 15.0,
+     "median": 16.0,
+     "p75": 18.0
+    },
+    "ratio": {
+     "p25": 2.08,
+     "median": 2.27,
+     "p75": 2.5
+    },
+    "bignum": {
+     "p25": 37.5,
+     "median": 39.4,
+     "p75": 48.3
+    },
+    "bold": {
+     "p25": 0.09,
+     "median": 0.324,
+     "p75": 0.343
+    },
+    "caps": {
+     "p25": 0.005,
+     "median": 0.018,
+     "p75": 0.062
+    },
+    "words": {
+     "p25": 24.0,
+     "median": 30.0,
+     "p75": 40.0
+    },
+    "empty": {
+     "p25": 0.454,
+     "median": 0.489,
+     "p75": 0.524
+    },
+    "objects": {
+     "p25": 13.5,
+     "median": 16.0,
+     "p75": 19.0
+    },
+    "left": {
+     "p25": 37.5,
+     "median": 37.5,
+     "p75": 60.0
+    },
+    "bottom": {
+     "p25": 65.8,
+     "median": 81.4,
+     "p75": 87.7
+    },
+    "title_x_sd": {
+     "p25": 116.7,
+     "median": 158.2,
+     "p75": 173.6
+    },
+    "gutter": {
+     "p25": 11.2,
+     "median": 15.0,
+     "p75": 54.8
+    },
+    "title_repeat": {
+     "p25": 0.18,
+     "median": 0.4,
+     "p75": 0.77
+    }
+   },
+   "decks": [
+    "E005",
+    "E061",
+    "E073",
+    "E099",
+    "E116",
+    "E140",
+    "E184",
+    "E196",
+    "E197"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "deck": "E016",
+    "slide": 12,
+    "kind": "picture-text",
+    "whyChosen": "Assigned. Dark slide: one very large cream outline icon at the start, three short lines at the end, a centered tip line at the foot.",
+    "authored": "mixed",
+    "opfLines": 90,
+    "differences": [
+      {
+        "what": "The large chipless glyph is an overlay path (Lucide path data with a viewBox) anchored to an empty decorative shape block that only reserves the cell; icons exist only as small tinted chips.",
+        "cause": "F",
+        "key": "items[].icon / metric.icon (chip size, chipless glyph)",
+        "severity": "minor",
+        "gap": "G13"
+      },
+      {
+        "what": "The centered tip line at the foot is an overlay text box placed by hand, because content alignment is one value per slide (the body text is start-aligned) and the footer takes no runs (bold 'Tip:').",
+        "cause": "F",
+        "key": "per-block alignment; HeaderFooterItem.text runs",
+        "severity": "minor",
+        "gap": "G10"
+      },
+      {
+        "what": "Title is bold (Source Sans 3 has no semibold face selectable) and sits about 15 px lower; body lines about 15% smaller.",
+        "cause": "F",
+        "key": "TextRun weight",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Glyph a:custGeom stroked in the cream color; text native; the empty anchor block is written as an empty rect."
+    },
+    "wouldFix": "A plain glyph block: { \"icon\": \"lucide:piggy-bank\", \"iconStyle\": { \"chip\": \"none\", \"size\": 0.8, \"color\": \"#E5E0B8\" } }.",
+    "grade": "close-minor",
+    "authorGrade": "close-minor",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Layout, fills and hierarchy match; title bold and about 25 px lower, body and tip lines about 15% smaller, glyph slightly smaller. The glyph is an overlay path but anchored to a block, not hand-set, so not close-drawn."
+  },
+  {
+    "deck": "E016",
+    "slide": 17,
+    "kind": "chart",
+    "whyChosen": "Assigned. Chart beside a takeaway: small icon, huge '%' and a two-line bold statement at the start; stacked columns of two series under a line series with markers at the end; source note bottom right.",
+    "authored": "mixed",
+    "opfLines": 179,
+    "differences": [
+      {
+        "what": "The two column series are stacked in the original; a combo chart draws its column series clustered, so the bars stand side by side and the visit bars are much thinner.",
+        "cause": "F",
+        "key": "Chart.type combo (no stacked grouping for the column series)",
+        "severity": "visible",
+        "gap": "new"
+      },
+      {
+        "what": "The pale olive series (#DEDBA8) is darkened to #989673 and the coral line to #D1805D to reach 3:1 on white, with no opt-out; preview and PPTX agree.",
+        "cause": "R",
+        "key": "Chart.colors (opf/chart-colors-adjusted)",
+        "severity": "visible",
+        "gap": "G24"
+      },
+      {
+        "what": "A text block holding a 110 pt '%' run and an 18 pt statement drew the statement's wrapped lines at the big run's line height (about 40 px apart); split into two text blocks in a group.",
+        "cause": "R",
+        "key": "text block line height across paragraphs",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "The small outline icon above the numeral is an overlay path anchored to the numeral's block (no chipless icon).",
+        "cause": "F",
+        "key": "metric.icon / chip style",
+        "severity": "minor",
+        "gap": "G13"
+      },
+      {
+        "what": "Legend markers are squares (original circles); value axis ends at 200,000 instead of 250,000.",
+        "cause": "F",
+        "key": "Chart legend marker / axis max",
+        "severity": "minor",
+        "gap": "G28"
+      },
+      {
+        "what": "Axis and category labels are about 40% larger than the original, and the plot draws a value-axis line the original does not have; the title sits about 25 px lower.",
+        "cause": "F",
+        "key": "axis label size / axis line",
+        "severity": "minor",
+        "gap": "G28"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "One native c:chart with c:barChart (clustered) and c:lineChart, legend bottom, adjusted colors written (989673, D1805D). Source note in the footer as native text."
+    },
+    "wouldFix": "Let a combo stack its columns: \"chart\": { \"type\": \"combo\", \"lineSeries\": [\"Spend\"], \"columnGrouping\": \"stacked\" }.",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Clustered instead of stacked columns is the decisive loss; darkened olive series second. Missing from the list: title sits about 25 px lower, axis labels about 40% larger, plot has an axis line and frame the original lacks, takeaway group sits higher than the original."
+  }
+]

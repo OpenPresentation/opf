@@ -1,0 +1,485 @@
+[
+ {
+  "deck": "E007",
+  "slide": 8,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E010",
+  "slide": 11,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E010",
+  "slide": 17,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E010",
+  "slide": 18,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E010",
+  "slide": 19,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E010",
+  "slide": 20,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E010",
+  "slide": 21,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E019",
+  "slide": 2,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R8 marker look alone is close-minor"
+ },
+ {
+  "deck": "E022",
+  "slide": 6,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E024",
+  "slide": 12,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R10 a row of large chipless glyphs is close-visible"
+ },
+ {
+  "deck": "E028",
+  "slide": 2,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R8 marker look alone is close-minor"
+ },
+ {
+  "deck": "E028",
+  "slide": 3,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E028",
+  "slide": 4,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E028",
+  "slide": 5,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R10 one large glyph is a picture"
+ },
+ {
+  "deck": "E028",
+  "slide": 8,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E039",
+  "slide": 10,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E040",
+  "slide": 14,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E040",
+  "slide": 16,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R6 not-possible only when no key or overlay draws it (drawable by overlays)"
+ },
+ {
+  "deck": "E044",
+  "slide": 8,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E047",
+  "slide": 11,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E048",
+  "slide": 12,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E054",
+  "slide": 1,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R9 display title under two thirds of its size is close-visible"
+ },
+ {
+  "deck": "E057",
+  "slide": 12,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E065",
+  "slide": 1,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R4 mesh background is a picture background"
+ },
+ {
+  "deck": "E066",
+  "slide": 21,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E074",
+  "slide": 3,
+  "from": "exact",
+  "to": "close-minor",
+  "rule": "R1a exact lists a visible gap"
+ },
+ {
+  "deck": "E074",
+  "slide": 4,
+  "from": "exact",
+  "to": "close-minor",
+  "rule": "R1a exact lists a visible gap"
+ },
+ {
+  "deck": "E075",
+  "slide": 11,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R3 video slide graded as its still picture"
+ },
+ {
+  "deck": "E077",
+  "slide": 4,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R6 not-possible only when no key or overlay draws it (drawable by overlays)"
+ },
+ {
+  "deck": "E080",
+  "slide": 9,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "S sample review: table rows stretched over the slide height and bled off the top"
+ },
+ {
+  "deck": "E093",
+  "slide": 15,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R9 display title under two thirds of its size is close-visible"
+ },
+ {
+  "deck": "E094",
+  "slide": 8,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E104",
+  "slide": 1,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E111",
+  "slide": 9,
+  "from": "not-possible",
+  "to": "close-visible",
+  "rule": "R6 not-possible only when no key or overlay draws it (picture nodes composed as groups with connectors)"
+ },
+ {
+  "deck": "E111",
+  "slide": 10,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E111",
+  "slide": 11,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E112",
+  "slide": 2,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R8 marker look alone is close-minor"
+ },
+ {
+  "deck": "E117",
+  "slide": 2,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R8 marker look alone is close-minor"
+ },
+ {
+  "deck": "E122",
+  "slide": 4,
+  "from": "not-possible",
+  "to": "close-visible",
+  "rule": "R6 not-possible only when no key or overlay draws it (picture nodes composed as groups with connectors)"
+ },
+ {
+  "deck": "E122",
+  "slide": 5,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R10 a row of large chipless glyphs is close-visible"
+ },
+ {
+  "deck": "E125",
+  "slide": 11,
+  "from": "close-minor",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E133",
+  "slide": 8,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E133",
+  "slide": 9,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E144",
+  "slide": 15,
+  "from": "exact",
+  "to": "close-minor",
+  "rule": "R1a exact lists a visible gap"
+ },
+ {
+  "deck": "E149",
+  "slide": 11,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G22 glow as a back-layer overlay)"
+ },
+ {
+  "deck": "E150",
+  "slide": 10,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E151",
+  "slide": 5,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E153",
+  "slide": 3,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R6 not-possible only when no key or overlay draws it (drawable by overlays)"
+ },
+ {
+  "deck": "E155",
+  "slide": 15,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R4 mesh background is a picture background"
+ },
+ {
+  "deck": "E157",
+  "slide": 2,
+  "from": "not-possible",
+  "to": "close-visible",
+  "rule": "R6 not-possible only when no key or overlay draws it (picture nodes composed as groups with connectors)"
+ },
+ {
+  "deck": "E160",
+  "slide": 3,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R10 a row of large chipless glyphs is close-visible"
+ },
+ {
+  "deck": "E162",
+  "slide": 4,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R2 master decoration is a deck-level gap"
+ },
+ {
+  "deck": "E167",
+  "slide": 5,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E168",
+  "slide": 2,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E171",
+  "slide": 11,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E172",
+  "slide": 1,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R4 mesh background is a picture background"
+ },
+ {
+  "deck": "E177",
+  "slide": 8,
+  "from": "close-visible",
+  "to": "close-minor",
+  "rule": "R7 device frame is part of the picture"
+ },
+ {
+  "deck": "E180",
+  "slide": 2,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G46 scrim switched off)"
+ },
+ {
+  "deck": "E183",
+  "slide": 3,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E183",
+  "slide": 9,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E183",
+  "slide": 12,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E183",
+  "slide": 15,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E190",
+  "slide": 16,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R10 a row of large chipless glyphs is close-visible"
+ },
+ {
+  "deck": "E190",
+  "slide": 23,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E190",
+  "slide": 24,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R1b only non-visual gaps (G49 title warning)"
+ },
+ {
+  "deck": "E192",
+  "slide": 1,
+  "from": "close-minor",
+  "to": "close-visible",
+  "rule": "R9 display title under two thirds of its size is close-visible"
+ },
+ {
+  "deck": "E192",
+  "slide": 11,
+  "from": "close-minor",
+  "to": "exact",
+  "rule": "R3 video slide graded as its still picture"
+ },
+ {
+  "deck": "E195",
+  "slide": 8,
+  "from": "not-possible",
+  "to": "close-drawn",
+  "rule": "R3 word cloud is close-drawn"
+ },
+ {
+  "deck": "E199",
+  "slide": 8,
+  "from": "exact",
+  "to": "close-minor",
+  "rule": "R1a exact lists a visible gap"
+ }
+]

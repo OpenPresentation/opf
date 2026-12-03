@@ -1,0 +1,45 @@
+[
+ {
+  "deck": "E094",
+  "slide": 4,
+  "kind": "logos",
+  "whyChosen": "Assigned: six color marks on white tiles in a 3 x 2 grid on a dark slide under a two-line centered title; tests per-tile fills (G01).",
+  "authored": "mixed",
+  "opfLines": 25,
+  "differences": [
+   {
+    "what": "White tiles are six back-layer rects placed at each group (at: center, width 1, height 1); a group has no fill of its own. Looks exact.",
+    "cause": "F",
+    "key": "group surface fill",
+    "severity": "minor",
+    "gap": "G01"
+   },
+   {
+    "what": "The tile grid starts right under the title (no gap) where the original leaves about 55 px at 960 wide; the space between heading and body cannot be set. The gutters between tiles are also about half the original width.",
+    "cause": "F",
+    "key": "heading-to-body spacing",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Title in Intos Bold, wider and looser than the original's tightly tracked semibold; no weight or tracking key.",
+    "cause": "F",
+    "key": "font weight, letter spacing",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "6 native p:pic plus 6 native rect overlays behind them; tiles are not grouped with their pictures."
+  },
+  "wouldFix": "A surface on a group: {\"id\": \"t1\", \"surface\": {\"fill\": \"#FFFFFF\", \"radius\": 0, \"padding\": 0.2},\n \"blocks\": [{\"image\": \"asset:m1\", \"fit\": \"contain\"}]}",
+  "grade": "close-visible",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Differ from the author (close-minor): the title sits directly on the tile grid with no gap (original leaves about 55 px), which a viewer sees without comparing; the gutters between tiles are about half as wide and the title is set wider and lower. The author rated this difference visible too."
+ }
+]

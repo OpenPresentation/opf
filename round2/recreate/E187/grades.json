@@ -1,0 +1,45 @@
+[
+ {
+  "deck": "E187",
+  "slide": 7,
+  "kind": "closing",
+  "whyChosen": "Assigned: horizontal pink-to-coral gradient, a white brand glyph centered above a two-line bold white statement; predicted exact.",
+  "authored": "intended",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "The statement cannot be the title under a picture: titlePosition is top or start only, and a custom layout with a media region (size 0.42) above the title region drew the picture over the whole slide with the title across it (probe tools2/rc/g6/probe/out/layout187.png). Used a text block; the slide warns opf/missing-slide-title.",
+    "cause": "R",
+    "key": "layout Region.size with a media region before the title region",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Lines of the statement are farther apart than the original's tight leading; no line-spacing key.",
+    "cause": "F",
+    "key": "line spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Mark and statement sit about 30 px higher as a group; placed with column weights and padding, not anchored.",
+    "cause": "F",
+    "key": "vertical anchor of the body",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background a:gradFill native, glyph p:pic, statement as 2 line boxes."
+  },
+  "wouldFix": "A title position under the body: \"design\": {\"titlePosition\": \"bottom\"},\n \"title\": \"Alone is a sad way to spend a night.\",\n \"blocks\": [{\"image\": \"asset:glyph\"}]",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Agree. Seen: group about 30 px higher, statement lines about 10 px farther apart, mark drawn smaller relative to the type. The statement is a text block, not the title."
+ }
+]

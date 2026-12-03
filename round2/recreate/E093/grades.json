@@ -1,0 +1,119 @@
+[
+ {
+  "deck": "E093",
+  "slide": 4,
+  "kind": "comparison",
+  "whyChosen": "Assigned: two centered columns, each a small rounded-square picture, a small label, a larger line and a two-line gray note with one bold word; tests picture size in composed groups and mixed type sizes.",
+  "authored": "intended",
+  "opfLines": 30,
+  "differences": [
+   {
+    "what": "Pictures are drawn about 1.6 times the original size (185 vs 112 px at 960 wide): a picture in a composed group takes its cell, and neither weights [0.4,0.1,0.13,0.24] nor group padding 0.12 brought it down.",
+    "cause": "F",
+    "key": "image block size in a group (widthPx/heightPx or maxSize)",
+    "severity": "visible",
+    "gap": "G44"
+   },
+   {
+    "what": "The note's lines are spaced for the body role size (about 24 px apart at 960 wide vs 17 px): a paragraph of 12.6 pt runs keeps the role line height; mixed sizes in one paragraph also took the larger line height, so label, line and note had to be three blocks.",
+    "cause": "F",
+    "key": "line spacing",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Title and subtitle sit lower and farther apart (subtitle about 60 px under the title vs 40 px at 960 wide); heading spacing is the engine's.",
+    "cause": "F",
+    "key": "heading spacing",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Runs were written smaller than asked (12.6 pt to 12, 17.3 pt to 16.47) by composition fitting; preview and PPTX agree.",
+    "cause": "R",
+    "key": "TextRun.fontSize honored only while it fits",
+    "severity": "minor",
+    "gap": "G45"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/small-cell x1",
+    "pptx/text-overflow x2 (note cells)",
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "3 native p:pic (two roundRect masks, the corner mark as footer image), each text line its own p:sp."
+  },
+  "wouldFix": "A picture size in a composed group: {\"image\": \"asset:photo\", \"shape\": \"roundRect\", \"aspectRatio\": 1,\n \"size\": {\"widthPx\": 150}, \"fit\": \"cover\"}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "judgment": "seen",
+  "reviewNote": "Agree. Missing from the list: the two columns sit about 25 px lower and the note text is larger than the original, so the row reads heavier; picture size (1.6x) is the loss a viewer sees first."
+ },
+ {
+  "deck": "E093",
+  "slide": 8,
+  "kind": "chart",
+  "whyChosen": "Assigned: a positioning map with arrowed axes labeled at all four ends, eight rings holding small marks with a count under each, one large solid circle, and a tall pale card with an icon tile and a big blue value; tests scatter/quadrant maps (G30), pictures as overlays (G17), card surfaces (G01).",
+  "authored": "drawn",
+  "opfLines": 45,
+  "differences": [
+   {
+    "what": "The positioning map is 31 overlays at hand-measured coordinates (2 double-arrow lines, 4 axis labels, 8 rings, 8 marks, 8 count labels, 1 large circle); a scatter chart cannot name its points or draw quadrant axes, and Mermaid quadrantChart has no rings or counts.",
+    "cause": "F",
+    "key": "scatter point labels and quadrant axes",
+    "severity": "essential",
+    "gap": "G30"
+   },
+   {
+    "what": "The small marks inside the rings must be pictures; overlays take no picture fill, so they are colored placeholder bars.",
+    "cause": "F",
+    "key": "picture fill / picture overlay",
+    "severity": "visible",
+    "gap": "G17"
+   },
+   {
+    "what": "The metric card is a back-layer roundRect at the group; its content is set at the top of the card, not centered (no anchor for group content).",
+    "cause": "F",
+    "key": "group surface; vertical anchor",
+    "severity": "visible",
+    "gap": "G01"
+   },
+   {
+    "what": "The metric icon is a small tinted circle chip; the original is a large solid blue rounded-square tile with a white glyph.",
+    "cause": "F",
+    "key": "icon chip style/size/color",
+    "severity": "visible",
+    "gap": "G13"
+   },
+   {
+    "what": "Overlay labels at 12 pt in 32 px boxes are drawn whole but reported opf/text-overflow (12 findings).",
+    "cause": "R",
+    "key": "overlay text overflow check",
+    "severity": "minor",
+    "gap": "G45"
+   },
+   {
+    "what": "Metric value in the light blue warns opf/text-contrast 2.97:1 (the original's color).",
+    "cause": "R",
+    "key": "contrast threshold",
+    "severity": "minor",
+    "gap": "G04"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/text-overflow x12 (overlay labels)",
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "38 native p:sp incl. 3 a:custGeom (axes, icon glyph); metric written as text shapes plus icon chip ellipse and glyph; no chart object, the map is loose shapes."
+  },
+  "wouldFix": "Scatter with named points and quadrant axes: {\"chart\": {\"type\": \"scatter\", \"dataLabels\": {\"content\": [\"name\"]},\n \"quadrants\": {\"x\": 0, \"y\": 0, \"labels\": [\"Web service\", \"Business software\", \"Personal\", \"Professional\"]},\n \"marker\": {\"shape\": \"ring\", \"image\": \"field:logo\"}}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree. Missing from the list: the card is taller, narrower and pushed to the end edge (original card is inset and shorter), and the title sits about 20 px lower; the map itself matches within a few percent."
+ }
+]

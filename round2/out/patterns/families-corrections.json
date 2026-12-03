@@ -1,0 +1,75 @@
+{
+ "_about": "Corrections to families.json after looking at 96 contact sheets (px/sheets). Basis for every entry: seen. confidence 'clear' = the deck lacks the defining look of the family it was put in; 'borderline' = it sits between two families and the pictures lean to the other one. The author's files are unchanged. Top-level keys that start with E are decks: {from, to, confidence, why}.",
+ "_checked": 96,
+ "E052": {
+  "from": "D",
+  "to": "C",
+  "confidence": "clear",
+  "why": "Black ground, flat, no glow, gradient or neon anywhere; three earthy accents (terracotta, sand, olive) used one per section; two cream break slides. That is the C description (two or three accents used one at a time, a light slide as a break), not D."
+ },
+ "E059": {
+  "from": "E",
+  "to": "F",
+  "confidence": "clear",
+  "why": "Bold slab face, but the palette is saturated yellow, dark slate and beige fields with blue, orange and teal as equal accents, one color per item. Nothing muted, no hairlines, no regular weights. Only the face matches E."
+ },
+ "E061": {
+  "from": "J",
+  "to": "B",
+  "confidence": "clear",
+  "why": "Six of 15 slides are near-black (cover, summary, chart, timeline, list, closing) alternating with cream; fills invert with the ground. J is defined by no dark slides. The pastel chips are the accent set of a two-ground deck."
+ },
+ "E013": {
+  "from": "I",
+  "to": "B",
+  "confidence": "clear",
+  "why": "Dark navy ground on 7 of 11 slides against cream on 4, with navy, sand, sage and pale blue fills that invert with the ground (navy cards on cream, light cards on navy). Not a black, white and gray palette. Pictures are many, but the look is two grounds."
+ },
+ "E071": {
+  "from": "E",
+  "to": "A",
+  "confidence": "clear",
+  "why": "White ground, one pink accent with one tint, chipless accent glyphs, short rule under each title, empty slides: family A with a slab display face. No cream, no muted palette, no hairline rows."
+ },
+ "E097": {
+  "from": "E",
+  "to": "A",
+  "confidence": "clear",
+  "why": "White ground, light slab titles, one blue accent with a second (orange) for markers, two full-accent slides. The standard itself cites this deck under A's color rule. Only the face matches E."
+ },
+ "E089": {
+  "from": "C",
+  "to": "D",
+  "confidence": "borderline",
+  "why": "Charcoal and flat with no glow, but three neon accents, boards of dark tiles with large values, ring callouts on chart points and change marks in tables: three of D's five devices. By the author's own rule (neon accents: D) it belongs in D."
+ },
+ "E085": {
+  "from": "E",
+  "to": "B",
+  "confidence": "borderline",
+  "why": "White and deep teal grounds alternate (three full dark slides of 12, dark tiles on others), teal, mint and yellow accents, chevrons with the last one lit. Light slab titles are the only editorial trait; no warm or muted palette."
+ },
+ "E057": {
+  "from": "A",
+  "to": "B",
+  "confidence": "borderline",
+  "why": "Eight of 16 slides carry a full or half accent-color or near-black ground against white; the rhythm of two grounds is the look. The measured dark share is low only because the accent ground is not counted as dark."
+ },
+ "E140": {
+  "from": "J",
+  "to": "F",
+  "confidence": "borderline",
+  "why": "Blush grounds on about half the slides, but also maroon, black and dark photo grounds and maroon, orange and teal accents as equals; nothing rounded or soft. Reads as earthy color blocks rather than pastel."
+ },
+ "_noted_not_moved": {
+  "E008": "B is acceptable; it also has corner glows on its dark slides (a D device) and flat orange and blue fields (F).",
+  "E091": "E by its serif face, but about half the slides are near-black and the palette is cool gray and slate blue, not warm.",
+  "E045": "E by its serif face and sentence titles; palette is cool (navy, bright blue).",
+  "E148": "C is acceptable; the deck is one green hue in tints on charcoal, so it is also a dark member of G.",
+  "E067": "G is acceptable (one blue hue); five of eight slides are navy, so it is close to C.",
+  "E181": "B is acceptable; teal from mint to near-black with almost no other color makes it close to G.",
+  "E001": "F is acceptable; most slides are one light gray ground, close to A with three accents.",
+  "E173": "F is acceptable; most slides are one cream ground with thin capital titles, close to A.",
+  "E032_E131": "Both in I and both correct, but they are the same deck in two colorways, so I has seven independent decks, not eight."
+ }
+}

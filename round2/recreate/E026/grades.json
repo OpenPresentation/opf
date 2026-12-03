@@ -1,0 +1,109 @@
+[
+ {
+  "deck": "E026",
+  "slide": 4,
+  "kind": "text",
+  "whyChosen": "Assigned: a large lead paragraph under the title, then three columns each with a small outline icon and a paragraph opening with a bold run-in heading.",
+  "authored": "intended",
+  "opfLines": 18,
+  "differences": [
+   {
+    "what": "Icons are drawn on filled accent chips (white glyph in a red circle) instead of a larger chipless red outline glyph.",
+    "cause": "F",
+    "key": "icon chip style (none) and size",
+    "severity": "visible",
+    "gap": "G13"
+   },
+   {
+    "what": "The lead paragraph is the original's medium weight; only regular or bold exist, so it reads lighter. As a subtitle its 31.5 pt run size was not honored (drawn ~26 px), so it had to become a text block.",
+    "cause": "F",
+    "key": "TextRun weight; subtitle display size",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "Column text runs wider (about 360 px against 290 px) at the same column pitch; the measure of a column cannot be narrowed inside its track.",
+    "cause": "F",
+    "key": "block max width / column inner padding",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Content starts at x 58 px instead of 80 px and the title at the default top inset.",
+    "cause": "F",
+    "key": "slide padding",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Text boxes, ellipse chips and custGeom icon glyphs, all native p:sp."
+  },
+  "wouldFix": "A chipless, sized icon and a weight key:\n  {icon: lucide:star, iconStyle: {chip: none, size: 44}, blocks: [...]}\n  text: [{text: \"...\", fontSize: 31.5, weight: 500}]",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. The filled red chips in place of larger chipless outline glyphs and the lighter, more widely spaced lead paragraph are clear at a glance; wider column measure and insets are minor."
+ },
+ {
+  "deck": "E026",
+  "slide": 18,
+  "kind": "closing",
+  "whyChosen": "Assigned: a rounded photo panel holding a label and a six-line bold statement, beside a colored card and a contact list with square icon tiles.",
+  "authored": "mixed",
+  "opfLines": 26,
+  "differences": [
+   {
+    "what": "Text cannot be composed on an image block, so the photo became the slide background and a full-slide back-layer navy path with a rounded hole (custGeom with two subpaths) frames it to the left two thirds; callouts would have centered the text on theme panels.",
+    "cause": "F",
+    "key": "picture surface behind a region / image block holding composed text",
+    "severity": "minor",
+    "gap": "G02"
+   },
+   {
+    "what": "Contact icons sit on red circles instead of red rounded-square tiles.",
+    "cause": "F",
+    "key": "icon chip shape",
+    "severity": "visible",
+    "gap": "G13"
+   },
+   {
+    "what": "The Q&A card is a back-layer overlay at hand-set fractions; the right column needed an empty gutter region to inset the text from the card edge.",
+    "cause": "F",
+    "key": "card surface and padding on a region or group",
+    "severity": "minor",
+    "gap": "G01"
+   },
+   {
+    "what": "Validation warns that the title sits on the background picture, but the title sits on the navy card and frame overlays (back-layer panels ignored by the contrast check).",
+    "cause": "R",
+    "key": "opf contrast check vs back-layer overlays",
+    "severity": "minor",
+    "gap": "G04"
+   },
+   {
+    "what": "The card subtitle runs to the bottom edge of the colored card: the card is an overlay at hand-set fractions and does not size to the text it carries; headings in the right column are larger than the original.",
+    "cause": "F",
+    "key": "card surface that sizes to its group",
+    "severity": "visible",
+    "gap": "G01"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "The background picture has alt text, so it is written as a full-slide p:pic, not a slide background; the frame is one custGeom path with two subpaths (hole), the card a roundRect, the icons custGeom glyphs on ellipses."
+  },
+  "wouldFix": "A region that takes a picture surface and a card surface:\n  regions: [{name: lead, surface: {image: ./assets/aerial.png, shape: roundRect, overlay: {color: \"#000\", opacity: 0.35}}},\n            {name: title, surface: {fill: accent2, radius: 8, padding: 30}}]",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree on the grade. Missing from the list: the second line of the card subtitle touches the bottom edge of the colored card (the hand-set overlay does not grow with its text), and both right-column headings are drawn larger than the original."
+ }
+]

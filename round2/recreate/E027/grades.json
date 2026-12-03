@@ -1,0 +1,117 @@
+[
+  {
+    "deck": "E027",
+    "slide": 1,
+    "kind": "title",
+    "whyChosen": "Assigned. Collage cover: two portraits masked in arch shapes among flat half-round, quarter-round and circle shapes, beside a heavy two-line display title.",
+    "authored": "mixed",
+    "opfLines": 213,
+    "differences": [
+      {
+        "what": "Title at display size (about 140 px) is only reachable as a text block with run fontSize in a custom region; the slide then has no title (opf/missing-slide-title). As a slide title with fontSize 109 pt it drew at about 60 px.",
+        "cause": "F",
+        "key": "Slide.title display size",
+        "severity": "essential",
+        "gap": "G06"
+      },
+      {
+        "what": "A display word wider than its box is broken inside the word with no hyphen ('INVEST / OR', 'VENTUR / E') instead of being reported or fitted; I had to drop the size to 92 pt.",
+        "cause": "R",
+        "key": "text wrapping of a single long word",
+        "severity": "visible",
+        "gap": "new"
+      },
+      {
+        "what": "Pictures cannot be placed freely among the overlay shapes; a custom layout of keep-empty spacer regions in three nested splits positions them (about 15 px right of the original because the art cannot start left of the content box).",
+        "cause": "F",
+        "key": "picture overlay / free position",
+        "severity": "visible",
+        "gap": "G17"
+      },
+      {
+        "what": "Quarter-round, half-round and bottom-rounded shapes needed custom paths (round1Rect adj caps the radius at half the short side).",
+        "cause": "F",
+        "key": "preset corner radius above 0.5",
+        "severity": "minor",
+        "gap": "G48"
+      },
+      {
+        "what": "Heavy grotesque title face: Arial Black rendered as Montserrat Black; wider letters than the original, so the title is smaller to fit.",
+        "cause": "R",
+        "key": "font",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "Decorative collage shapes (half-round, quarter-round, circle) are overlays at hand-set fractions around the picture regions; they will not follow a layout change.",
+        "cause": "F",
+        "key": "decoration attached to a picture block",
+        "severity": "minor",
+        "gap": "G14"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "fonts/font-substituted: Arial Black drawn with Montserrat",
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Two native p:pic with prstGeom round2SameRect and round1Rect; flat shapes as custGeom/ellipse with native gradFill; title text written as runs (sz=9200) in a text box, not a title placeholder."
+    },
+    "wouldFix": "Let a title run keep its size (grow the heading box) and choose fit behavior: {\"title\":[{\"text\":\"VENTURE\\nBRIEF\",\"fontSize\":109}],\n \"design\":{\"titleFit\":\"keep-size\"}}   // and overlay pictures: {\"shapes\":[{\"image\":{\"src\":\"a.png\"},\"shape\":\"round2SameRect\",\"x\":0.03,\"y\":0.09,\"width\":0.21,\"height\":0.33}]}",
+    "grade": "close-minor",
+    "authorGrade": "close-visible",
+    "basis": "seen",
+    "reviewNote": "Author: close-visible. Seen: collage, fills, gradients and title hierarchy match; art sits about 15 px right and the title is about 10% smaller. Reached with the title as a text block (slide has no title) and collage shapes as overlays; with the intended slide title (about 60 px) it would be close-visible."
+  },
+  {
+    "deck": "E027",
+    "slide": 8,
+    "kind": "timeline",
+    "whyChosen": "Assigned. Eyebrow, five-line caps statement over two thirds of the width, and three milestones each with a solid icon chip, a large date and two lines of text.",
+    "authored": "intended",
+    "opfLines": 49,
+    "differences": [
+      {
+        "what": "The eyebrow is drawn bold, capitals, tracked; original is sentence case semibold in the accent.",
+        "cause": "F",
+        "key": "tag case/weight",
+        "severity": "visible",
+        "gap": "G08"
+      },
+      {
+        "what": "Statement title drawn at about 34 px over the full width (five lines only with hand line breaks); original about 40 px over two thirds. A title run fontSize 30 pt made it smaller (about 26 px), not larger.",
+        "cause": "F",
+        "key": "title size / measure",
+        "severity": "visible",
+        "gap": "G06"
+      },
+      {
+        "what": "Groups of icon + date + text: the date (first short text) becomes a small tracked caps eyebrow instead of a large bold date; giving the date and text as one run-sized block made all three icons drop (opf/icon-dropped) though the slide had room. An items list keeps the icons but draws gray cards with the icon beside the date.",
+        "cause": "R",
+        "key": "group eyebrow inference / icon drop",
+        "severity": "visible",
+        "gap": "G09"
+      },
+      {
+        "what": "Icon chips are smaller (about 55 px vs 88 px); sibling descriptions draw at different sizes (first column larger).",
+        "cause": "F",
+        "key": "icon chip size",
+        "severity": "minor",
+        "gap": "G13"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Chips as native ellipses and glyphs as custGeom; text as measured text boxes."
+    },
+    "wouldFix": "Let a group mark its label instead of the engine inferring an eyebrow: {\"icon\":\"lucide:shrink\",\"blocks\":[{\"text\":\"Q2 2025\",\"role\":\"label\",\"fontSize\":27},\n {\"text\":\"Pilot opened to more than 400 early users.\"}]}",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "basis": "seen",
+    "reviewNote": "Agree. Missing from the list: the date reads as a small accent caps line instead of the large white bold date, which inverts the hierarchy of each milestone; the statement face is wide where the original is condensed (font, not counted)."
+  }
+]

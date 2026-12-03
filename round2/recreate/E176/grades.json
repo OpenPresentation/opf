@@ -1,0 +1,45 @@
+[
+ {
+  "deck": "E176",
+  "slide": 6,
+  "kind": "device-mockup",
+  "whyChosen": "Assigned: a light heading column beside two phone screens with soft shadows, the second set lower than the first.",
+  "authored": "mixed",
+  "opfLines": 24,
+  "differences": [
+   {
+    "what": "Pictures take no effects, so each soft shadow is a back-layer roundRect twin with a shadow placed at the picture.",
+    "cause": "F",
+    "key": "shadow on image blocks",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The stagger needed nested column splits with empty spacer regions (a block offset cannot be said).",
+    "cause": "F",
+    "key": "block offset / stagger",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Title in regular weight instead of light.",
+    "cause": "F",
+    "key": "TextRun weight",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Two p:pic with roundRect geometry and black a:ln; two back roundRects with native a:outerShdw."
+  },
+  "wouldFix": "Effects on pictures and a block offset:\n  image: {...}, shape: roundRect, shadow: soft\n  offset: {y: 0.17}  # or region anchor honored for pictures",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree. Stagger, outlines and soft shadows are all there; the title is heavier and larger than the light original and the phones sit slightly further right."
+ }
+]

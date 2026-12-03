@@ -1,0 +1,52 @@
+[
+  {
+    "deck": "E070",
+    "slide": 7,
+    "kind": "process",
+    "whyChosen": "Assigned. Tests chevrons wrapped into two offset rows with a tint per step beside a bled photo.",
+    "authored": "drawn",
+    "opfLines": 153,
+    "differences": [
+      {
+        "what": "Intended route tried first (layout chevrons + photo placement, compare/s-07-intended.png): 0.37.1 wraps five chevrons into two rows (3 + 2), but both rows start at the same edge (no half-step offset), every chevron has one color, text is regular weight and white, and the first step is a chevron, not a flat-start pentagon. Final slide draws the five chevrons as overlay shapes (homePlate + 4 chevron) at hand-set coordinates.",
+        "cause": "F",
+        "key": "Region.arrangement chevrons: wrap offset, per-step fill",
+        "severity": "essential",
+        "gap": "G39"
+      },
+      {
+        "what": "Per-step tints (orange stepping to pale) only by drawing; the arrangement takes one fill.",
+        "cause": "F",
+        "key": "per-entry fill in an arrangement",
+        "severity": "visible",
+        "gap": "G39"
+      },
+      {
+        "what": "The first step's label is start-aligned in the original; overlay text is always centered.",
+        "cause": "F",
+        "key": "shape text align",
+        "severity": "minor",
+        "gap": "G10"
+      },
+      {
+        "what": "Title sits about 25 px lower and with looser leading than the original.",
+        "cause": "F",
+        "key": "heading inset / line spacing",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Drawn version: 1 p:pic (photo band) and native prstGeom homePlate x1, chevron x4 with text. The intended version exported native shapes, not live SmartArt (pptx/smartart-unavailable: entries do not fit Basic Chevron Process)."
+    },
+    "wouldFix": "Let chevrons wrap with an offset and take step fills: layout region { \"arrangement\": \"chevrons\", \"wrap\": \"offset\", \"fills\": \"ramp\" } with items [\"Find the Market\", ...]",
+    "grade": "close-drawn",
+    "authorGrade": "close-drawn",
+    "reviewNote": "Agree for the delivered slide: to the eye it is close-minor (title leading looser, labels wrap differently), but all five steps are free shapes. The intended layout-based version (compare/s-07-intended.png) would be graded close-visible: one fill for all steps, no flat-start first step, no half-step offset of the second row, regular white text.",
+    "judgment": "seen"
+  }
+]

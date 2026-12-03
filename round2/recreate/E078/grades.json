@@ -1,0 +1,74 @@
+[
+  {
+    "deck": "E078",
+    "slide": 9,
+    "kind": "list",
+    "whyChosen": "Assigned. A very large gold circle carrying a solid orange icon at the start, a heading and three bullets beside it, a tip line at the foot.",
+    "authored": "mixed",
+    "opfLines": 121,
+    "differences": [
+      {
+        "what": "The plain heading over the bullets became the group's eyebrow: tracked capitals, small; bold:false and a run size did not stop it.",
+        "cause": "R",
+        "key": "group eyebrow inference",
+        "severity": "visible",
+        "gap": "G09"
+      },
+      {
+        "what": "The heading and bullets sit at the top of their column; the original centers them vertically beside the circle.",
+        "cause": "F",
+        "key": "block vertical anchor",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "The circle's size comes from its cell (an ellipse shape block with aspectRatio 1); it cannot be given a size.",
+        "cause": "F",
+        "key": "shape block size",
+        "severity": "minor",
+        "gap": "G44"
+      },
+      {
+        "what": "The icon on the circle is an overlay path anchored to the circle, plus a donut for the coin; icons cannot sit on shapes.",
+        "cause": "F",
+        "key": "icon on a shape",
+        "severity": "minor",
+        "gap": "G15"
+      },
+      {
+        "what": "The original glyph is a solid (filled) icon with a cut-out slot; the bundled sets are outline icons, so the outline path was filled, losing the slot.",
+        "cause": "F",
+        "key": "icon style (solid)",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "Bullets are small thin dots and the entries regular weight; the original has larger dark dots and semibold entries.",
+        "cause": "F",
+        "key": "bullet marker size/color, weight",
+        "severity": "minor",
+        "gap": "G12"
+      },
+      {
+        "what": "The title sits about 25 px lower and the circle starts right under it; the tip line at the foot sits higher and further in than the original.",
+        "cause": "F",
+        "key": "heading box position / foot note placement",
+        "severity": "minor",
+        "gap": "G42"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)",
+        "pptx/small-cell"
+      ],
+      "nativeObjects": "all",
+      "notes": "Ellipse, donut and glyph native shapes; bullets as native buChar paragraphs."
+    },
+    "wouldFix": "Vertical anchoring of a block in its cell: { \"blocks\": [...], \"anchor\": \"middle\" } and an opt-out of eyebrow inference: { \"text\": \"401(k)\", \"role\": \"heading\" }.",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Heading turned into a small caps eyebrow and the list anchored at the top instead of the middle are both clear. Missing from the list: title about 25 px lower so the circle crowds it, tip line raised and no longer aligned to the circle edge."
+  }
+]

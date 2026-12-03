@@ -1,0 +1,5161 @@
+{
+ "summary": {
+  "decks": 200,
+  "families_all_named": 92,
+  "families_type0_only": 67,
+  "icon_fonts": {
+   "Material Symbols Outlined": 15
+  },
+  "top40_bundled": 8,
+  "top40_decks_covering_bundled_union": 106,
+  "pairs_total": 104,
+  "decks_in_pairs_with_exact_scheme": 27,
+  "decks_one_family_only": 107,
+  "decks_pair_from_embedded_names_fallback": 17,
+  "decks_pair_from_embedded_names_fallback_ids": [
+   "E017",
+   "E033",
+   "E066",
+   "E086",
+   "E088",
+   "E093",
+   "E094",
+   "E102",
+   "E111",
+   "E119",
+   "E138",
+   "E143",
+   "E160",
+   "E161",
+   "E190",
+   "E194",
+   "E197"
+  ],
+  "chars_keys_not_in_family_list": []
+ },
+ "families": [
+  {
+   "rank": 1,
+   "family": "Roboto",
+   "key": "roboto",
+   "decks_all_named": 50,
+   "decks_type0_only": 50,
+   "decks_by_weight": {
+    "300": 7,
+    "400": 39,
+    "700": 39,
+    "900": 13
+   },
+   "decks_with_italic": 4,
+   "weights_used": [
+    300,
+    400,
+    700,
+    900
+   ],
+   "raw_names": [
+    "Roboto-Black",
+    "Roboto-Bold",
+    "Roboto-BoldItalic",
+    "Roboto-Italic",
+    "Roboto-Light",
+    "Roboto-Regular"
+   ],
+   "bundled": true,
+   "schemes": [
+    "roboto:major",
+    "roboto:minor"
+   ],
+   "pack": "peer @expo-google-fonts/roboto 0.4.3",
+   "bundled_weights": "100-900 (+italics)",
+   "license": "MIT AND OFL-1.1 (package.json of installed peer)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 2,
+   "family": "Source Sans Pro",
+   "key": "sourcesanspro",
+   "decks_all_named": 42,
+   "decks_type0_only": 42,
+   "decks_by_weight": {
+    "300": 2,
+    "400": 41,
+    "600": 18,
+    "700": 3,
+    "900": 11
+   },
+   "decks_with_italic": 4,
+   "weights_used": [
+    300,
+    400,
+    600,
+    700,
+    900
+   ],
+   "raw_names": [
+    "SourceSansPro-Black",
+    "SourceSansPro-Bold",
+    "SourceSansPro-Italic",
+    "SourceSansPro-Light",
+    "SourceSansPro-Regular",
+    "SourceSansPro-SemiBold",
+    "SourceSansPro-SemiBoldItalic"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/source-sans-3",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json; reserved name \"Source\")",
+   "license_status": "verified in OPF records",
+   "alternative": "Source Sans 3 (renamed successor of Source Sans Pro)"
+  },
+  {
+   "rank": 3,
+   "family": "Lato",
+   "key": "lato",
+   "decks_all_named": 21,
+   "decks_type0_only": 21,
+   "decks_by_weight": {
+    "400": 21,
+    "700": 16,
+    "900": 4
+   },
+   "decks_with_italic": 2,
+   "weights_used": [
+    400,
+    700,
+    900
+   ],
+   "raw_names": [
+    "Lato-Black",
+    "Lato-Bold",
+    "Lato-Italic",
+    "Lato-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Carlito (Lato-derived design, OFL-1.1, 400/700); Open Sans",
+   "note": "Carlito is drawn from Lato; font-compatibility.js lists Lato only as an optional look-alike"
+  },
+  {
+   "rank": 4,
+   "family": "DM Sans",
+   "key": "dmsans",
+   "decks_all_named": 16,
+   "decks_type0_only": 16,
+   "decks_by_weight": {
+    "300": 1,
+    "400": 14,
+    "500": 3,
+    "600": 5,
+    "700": 8,
+    "800": 1,
+    "900": 3
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "raw_names": [
+    "DMSans-Black",
+    "DMSans-Bold",
+    "DMSans-ExtraBold",
+    "DMSans-Medium",
+    "DMSans-Regular",
+    "DMSans-SemiBold",
+    "DMSans18pt-Bold",
+    "DMSans18pt-Light",
+    "DMSans18pt-Medium",
+    "DMSans18pt-Regular",
+    "DMSans18pt-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree (400/700); Red Hat Text",
+   "note": ""
+  },
+  {
+   "rank": 5,
+   "family": "Montserrat",
+   "key": "montserrat",
+   "decks_all_named": 16,
+   "decks_type0_only": 16,
+   "decks_by_weight": {
+    "300": 5,
+    "400": 14,
+    "500": 7,
+    "600": 8,
+    "700": 8,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    300,
+    400,
+    500,
+    600,
+    700,
+    900
+   ],
+   "raw_names": [
+    "Montserrat-Black",
+    "Montserrat-Bold",
+    "Montserrat-Light",
+    "Montserrat-Medium",
+    "Montserrat-Regular",
+    "Montserrat-SemiBold"
+   ],
+   "bundled": true,
+   "schemes": [
+    "montserrat:major",
+    "montserrat:minor"
+   ],
+   "pack": "render/fonts/montserrat",
+   "bundled_weights": "400,700,900",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 6,
+   "family": "Inter",
+   "key": "inter",
+   "decks_all_named": 14,
+   "decks_type0_only": 14,
+   "decks_by_weight": {
+    "400": 10,
+    "500": 7,
+    "600": 6,
+    "700": 7,
+    "800": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "raw_names": [
+    "Inter28pt-Bold",
+    "Inter28pt-ExtraBold",
+    "Inter28pt-Medium",
+    "Inter28pt-Regular",
+    "Inter28pt-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Intos (Inter-derived outlines, OFL-1.1, 400/700, bundled); Roboto",
+   "note": "font-policy.json: Intos is metric-compatible with Aptos using Inter outlines"
+  },
+  {
+   "rank": 7,
+   "family": "Playfair Display",
+   "key": "playfairdisplay",
+   "decks_all_named": 10,
+   "decks_type0_only": 10,
+   "decks_by_weight": {
+    "400": 7,
+    "600": 1,
+    "800": 1,
+    "900": 8
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    800,
+    900
+   ],
+   "raw_names": [
+    "PlayfairDisplay-Black",
+    "PlayfairDisplay-ExtraBold",
+    "PlayfairDisplay-Regular",
+    "PlayfairDisplay-SemiBold"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/playfair-display",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 8,
+   "family": "Raleway",
+   "key": "raleway",
+   "decks_all_named": 9,
+   "decks_type0_only": 9,
+   "decks_by_weight": {
+    "400": 7,
+    "500": 3,
+    "600": 6,
+    "700": 3,
+    "800": 4,
+    "900": 2
+   },
+   "decks_with_italic": 3,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "raw_names": [
+    "Raleway-Black",
+    "Raleway-Bold",
+    "Raleway-ExtraBold",
+    "Raleway-Italic",
+    "Raleway-Medium",
+    "Raleway-Regular",
+    "Raleway-SemiBold"
+   ],
+   "bundled": true,
+   "schemes": [
+    "raleway:major",
+    "raleway:minor"
+   ],
+   "pack": "render/fonts/raleway",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 9,
+   "family": "Satoshi",
+   "key": "satoshi",
+   "decks_all_named": 7,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 6,
+    "500": 4,
+    "700": 7,
+    "900": 2
+   },
+   "decks_with_italic": 1,
+   "weights_used": [
+    400,
+    500,
+    700,
+    900
+   ],
+   "raw_names": [
+    "Satoshi-Black",
+    "Satoshi-Bold",
+    "Satoshi-Italic",
+    "Satoshi-Medium",
+    "Satoshi-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "Fontshare ITF Free Font License (not one of OFL/Apache/MIT/UFL)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Red Hat Display; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 10,
+   "family": "Epilogue",
+   "key": "epilogue",
+   "decks_all_named": 6,
+   "decks_type0_only": 5,
+   "decks_by_weight": {
+    "400": 4,
+    "600": 4,
+    "700": 4,
+    "800": 4,
+    "900": 1
+   },
+   "decks_with_italic": 1,
+   "weights_used": [
+    400,
+    600,
+    700,
+    800,
+    900
+   ],
+   "raw_names": [
+    "Epilogue-Black",
+    "Epilogue-Bold",
+    "Epilogue-ExtraBold",
+    "Epilogue-Regular",
+    "Epilogue-SemiBold",
+    "Epilogue-SemiBoldItalic"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Work Sans; Red Hat Display (300/400/600/700)",
+   "note": ""
+  },
+  {
+   "rank": 11,
+   "family": "Poppins",
+   "key": "poppins",
+   "decks_all_named": 6,
+   "decks_type0_only": 6,
+   "decks_by_weight": {
+    "400": 2,
+    "700": 6,
+    "900": 3
+   },
+   "decks_with_italic": 1,
+   "weights_used": [
+    400,
+    700,
+    900
+   ],
+   "raw_names": [
+    "Poppins-Black",
+    "Poppins-Bold",
+    "Poppins-BoldItalic",
+    "Poppins-Regular"
+   ],
+   "bundled": true,
+   "schemes": [
+    "poppins:major",
+    "poppins:minor"
+   ],
+   "pack": "render/fonts/poppins",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 12,
+   "family": "Space Mono",
+   "key": "spacemono",
+   "decks_all_named": 6,
+   "decks_type0_only": 6,
+   "decks_by_weight": {
+    "400": 4,
+    "700": 4
+   },
+   "decks_with_italic": 1,
+   "weights_used": [
+    400,
+    700
+   ],
+   "raw_names": [
+    "SpaceMono-Bold",
+    "SpaceMono-Italic",
+    "SpaceMono-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Roboto Mono (peer, 100-700)",
+   "note": ""
+  },
+  {
+   "rank": 13,
+   "family": "Bebas Neue",
+   "key": "bebasneue",
+   "decks_all_named": 5,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "700": 5
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700
+   ],
+   "raw_names": [
+    "BebasNeueBold"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/bebas-neue",
+   "bundled_weights": "400 (single cut; dataset \"Bold\" is the same face)",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 14,
+   "family": "Geist",
+   "key": "geist",
+   "decks_all_named": 5,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 4,
+    "600": 3,
+    "700": 3,
+    "800": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    700,
+    800
+   ],
+   "raw_names": [
+    "Geist-Bold",
+    "Geist-ExtraBold",
+    "Geist-Regular",
+    "Geist-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Roboto",
+   "note": ""
+  },
+  {
+   "rank": 15,
+   "family": "Roboto Slab",
+   "key": "robotoslab",
+   "decks_all_named": 5,
+   "decks_type0_only": 5,
+   "decks_by_weight": {
+    "300": 4,
+    "400": 3,
+    "700": 4
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    300,
+    400,
+    700
+   ],
+   "raw_names": [
+    "RobotoSlab-Bold",
+    "RobotoSlab-Light",
+    "RobotoSlab-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "Apache-2.0",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Bitter (OFL-1.1, 400/700)",
+   "note": "font-compatibility.js uses Roboto Slab as optional look-alike for Rockwell"
+  },
+  {
+   "rank": 16,
+   "family": "Space Grotesk",
+   "key": "spacegrotesk",
+   "decks_all_named": 5,
+   "decks_type0_only": 4,
+   "decks_by_weight": {
+    "300": 1,
+    "400": 4,
+    "500": 1,
+    "600": 4,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    300,
+    400,
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "SpaceGrotesk-Bold",
+    "SpaceGrotesk-Light",
+    "SpaceGrotesk-Medium",
+    "SpaceGrotesk-Regular",
+    "SpaceGrotesk-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Red Hat Display; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 17,
+   "family": "Host Grotesk",
+   "key": "hostgrotesk",
+   "decks_all_named": 4,
+   "decks_type0_only": 4,
+   "decks_by_weight": {
+    "400": 3,
+    "500": 1,
+    "600": 1,
+    "700": 2,
+    "800": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "raw_names": [
+    "HostGrotesk-Bold",
+    "HostGrotesk-ExtraBold",
+    "HostGrotesk-Medium",
+    "HostGrotesk-Regular",
+    "HostGrotesk-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Red Hat Display",
+   "note": ""
+  },
+  {
+   "rank": 18,
+   "family": "Manrope",
+   "key": "manrope",
+   "decks_all_named": 4,
+   "decks_type0_only": 4,
+   "decks_by_weight": {
+    "400": 3,
+    "500": 2,
+    "600": 3,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "Manrope-Bold",
+    "Manrope-Medium",
+    "Manrope-Regular",
+    "Manrope-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Red Hat Display",
+   "note": ""
+  },
+  {
+   "rank": 19,
+   "family": "Sora",
+   "key": "sora",
+   "decks_all_named": 4,
+   "decks_type0_only": 4,
+   "decks_by_weight": {
+    "400": 2,
+    "600": 3,
+    "700": 4,
+    "800": 4
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    700,
+    800
+   ],
+   "raw_names": [
+    "Sora-Bold",
+    "Sora-ExtraBold",
+    "Sora-Regular",
+    "Sora-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Red Hat Display; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 20,
+   "family": "Cabinet Grotesk",
+   "key": "cabinetgrotesk",
+   "decks_all_named": 3,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 2,
+    "700": 1,
+    "800": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    700,
+    800,
+    900
+   ],
+   "raw_names": [
+    "CabinetGrotesk-Black",
+    "CabinetGrotesk-Bold",
+    "CabinetGrotesk-Extrabold",
+    "CabinetGrotesk-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "Fontshare ITF Free Font License (inferred)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Red Hat Display; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 21,
+   "family": "Euclid Circular A",
+   "key": "euclidcirculara",
+   "decks_all_named": 3,
+   "decks_type0_only": 3,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 2,
+    "600": 2,
+    "700": 3
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "EuclidCircularA-Bold",
+    "EuclidCircularA-Medium",
+    "EuclidCircularA-Regular",
+    "EuclidCircularA-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Swiss Typefaces), not open",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Red Hat Text",
+   "note": ""
+  },
+  {
+   "rank": 22,
+   "family": "Funnel Display",
+   "key": "funneldisplay",
+   "decks_all_named": 3,
+   "decks_type0_only": 3,
+   "decks_by_weight": {
+    "500": 3
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500
+   ],
+   "raw_names": [
+    "FunnelDisplay-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Work Sans",
+   "note": ""
+  },
+  {
+   "rank": 23,
+   "family": "Futura BT",
+   "key": "futurabt",
+   "decks_all_named": 3,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "300": 1,
+    "400": 1,
+    "500": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    300,
+    400,
+    500,
+    900
+   ],
+   "raw_names": [
+    "FuturaBT-Book",
+    "FuturaBT-Heavy",
+    "FuturaBT-Light",
+    "FuturaBT-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Bitstream/Monotype)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Montserrat; Poppins",
+   "note": ""
+  },
+  {
+   "rank": 24,
+   "family": "Jost",
+   "key": "jost",
+   "decks_all_named": 3,
+   "decks_type0_only": 3,
+   "decks_by_weight": {
+    "300": 1,
+    "400": 1,
+    "500": 2,
+    "600": 1,
+    "900": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    300,
+    400,
+    500,
+    600,
+    900
+   ],
+   "raw_names": [
+    "Jost-Black",
+    "Jost-Book",
+    "Jost-Light",
+    "Jost-Medium",
+    "Jost-Semi"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Work Sans; Montserrat",
+   "note": ""
+  },
+  {
+   "rank": 25,
+   "family": "Myriad Pro",
+   "key": "myriadpro",
+   "decks_all_named": 3,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 3,
+    "700": 3
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    700
+   ],
+   "raw_names": [
+    "MyriadPro-Bold",
+    "MyriadPro-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Adobe)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Source Sans 3 (400/700, same designer lineage); Open Sans",
+   "note": ""
+  },
+  {
+   "rank": 26,
+   "family": "Proxima Nova",
+   "key": "proximanova",
+   "decks_all_named": 3,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 2,
+    "600": 1,
+    "700": 3
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    700
+   ],
+   "raw_names": [
+    "ProximaNova-Bold",
+    "ProximaNova-Regular",
+    "ProximaNova-Semibold",
+    "ProximaNovaA-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Mark Simonson Studio)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Montserrat; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 27,
+   "family": "Schibsted Grotesk",
+   "key": "schibstedgrotesk",
+   "decks_all_named": 3,
+   "decks_type0_only": 3,
+   "decks_by_weight": {
+    "400": 3,
+    "700": 3,
+    "800": 3
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    700,
+    800
+   ],
+   "raw_names": [
+    "SchibstedGrotesk-Bold",
+    "SchibstedGrotesk-ExtraBold",
+    "SchibstedGrotesk-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Work Sans",
+   "note": ""
+  },
+  {
+   "rank": 28,
+   "family": "Apercu Pro",
+   "key": "apercupro",
+   "decks_all_named": 2,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "500": 2,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    700
+   ],
+   "raw_names": [
+    "ApercuPro-Bold",
+    "ApercuPro-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Colophon)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Work Sans",
+   "note": ""
+  },
+  {
+   "rank": 29,
+   "family": "Bricolage Grotesque",
+   "key": "bricolagegrotesque",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 1,
+    "600": 1,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    700
+   ],
+   "raw_names": [
+    "BricolageGrotesque-Bold",
+    "BricolageGrotesque-Regular",
+    "BricolageGrotesque-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Red Hat Display; Work Sans",
+   "note": ""
+  },
+  {
+   "rank": 30,
+   "family": "Carlito",
+   "key": "carlito",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Carlito"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/carlito",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (OFL.txt; font-policy.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 31,
+   "family": "Cormorant",
+   "key": "cormorant",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2,
+    "500": 1,
+    "600": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "Cormorant-Bold",
+    "Cormorant-Medium",
+    "Cormorant-Regular",
+    "Cormorant-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "EB Garamond (400/700)",
+   "note": ""
+  },
+  {
+   "rank": 32,
+   "family": "DM Mono",
+   "key": "dmmono",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "DMMono-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Roboto Mono (peer)",
+   "note": ""
+  },
+  {
+   "rank": 33,
+   "family": "Frick",
+   "key": "frick",
+   "decks_all_named": 2,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Frick0.3-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unknown (a foundry face; not verified)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree",
+   "note": ""
+  },
+  {
+   "rank": 34,
+   "family": "Google Sans Flex",
+   "key": "googlesansflex",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2,
+    "500": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500
+   ],
+   "raw_names": [
+    "GoogleSansFlex120pt-Medium",
+    "GoogleSansFlex120pt-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Roboto",
+   "note": ""
+  },
+  {
+   "rank": 35,
+   "family": "Gotham",
+   "key": "gotham",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 2,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    700
+   ],
+   "raw_names": [
+    "GothamBold",
+    "GothamBook",
+    "GothamMedium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Hoefler&Co.)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Montserrat; Red Hat Display",
+   "note": ""
+  },
+  {
+   "rank": 36,
+   "family": "Lekton",
+   "key": "lekton",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    700
+   ],
+   "raw_names": [
+    "Lekton-Bold",
+    "Lekton-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Roboto Mono (peer)",
+   "note": ""
+  },
+  {
+   "rank": 37,
+   "family": "LT Superior Mono",
+   "key": "ltsuperiormono",
+   "decks_all_named": 2,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "500": 1,
+    "600": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "LTSuperiorMono-Bold",
+    "LTSuperiorMono-Medium",
+    "LTSuperiorMono-Semibold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Lineto)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Roboto Mono (peer)",
+   "note": ""
+  },
+  {
+   "rank": 38,
+   "family": "Mona Sans",
+   "key": "monasans",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "600": 1,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    600,
+    700
+   ],
+   "raw_names": [
+    "MonaSans-Bold",
+    "MonaSans-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Red Hat Display; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 39,
+   "family": "Nunito Sans",
+   "key": "nunitosans",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "500": 1,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    700
+   ],
+   "raw_names": [
+    "NunitoSans10pt-Bold",
+    "NunitoSans10pt-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Work Sans",
+   "note": ""
+  },
+  {
+   "rank": 40,
+   "family": "Orelega One",
+   "key": "orelegaone",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "OrelegaOne-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Anton (display); Bitter",
+   "note": ""
+  },
+  {
+   "rank": 41,
+   "family": "Quicksand",
+   "key": "quicksand",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700
+   ],
+   "raw_names": [
+    "Quicksand-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Poppins; Figtree",
+   "note": ""
+  },
+  {
+   "rank": 42,
+   "family": "Radio Canada Big",
+   "key": "radiocanadabig",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2,
+    "600": 2,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    700
+   ],
+   "raw_names": [
+    "RadioCanadaBig-Bold",
+    "RadioCanadaBig-Regular",
+    "RadioCanadaBig-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Figtree; Work Sans",
+   "note": ""
+  },
+  {
+   "rank": 43,
+   "family": "Recoleta",
+   "key": "recoleta",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "700": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700,
+    900
+   ],
+   "raw_names": [
+    "Recoleta-Black",
+    "Recoleta-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "proprietary (Latinotype), commercial",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Lora; Playfair Display",
+   "note": ""
+  },
+  {
+   "rank": 44,
+   "family": "Sentient",
+   "key": "sentient",
+   "decks_all_named": 2,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 2,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    700
+   ],
+   "raw_names": [
+    "Sentient-Bold",
+    "Sentient-Medium",
+    "Sentient-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 45,
+   "family": "Work Sans",
+   "key": "worksans",
+   "decks_all_named": 2,
+   "decks_type0_only": 2,
+   "decks_by_weight": {
+    "400": 2,
+    "500": 2,
+    "700": 2
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    700
+   ],
+   "raw_names": [
+    "WorkSans-Bold",
+    "WorkSans-Medium",
+    "WorkSans-Regular"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/work-sans",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 46,
+   "family": "Aboreto",
+   "key": "aboreto",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Aboreto-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 47,
+   "family": "Airbnb Cereal App",
+   "key": "airbnbcerealapp",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    700
+   ],
+   "raw_names": [
+    "AirbnbCerealApp-Bold",
+    "AirbnbCerealApp-Book",
+    "AirbnbCerealApp-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 48,
+   "family": "Anton",
+   "key": "anton",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Anton-Regular"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/anton",
+   "bundled_weights": "400",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 49,
+   "family": "Apfel Grotezk",
+   "key": "apfelgrotezk",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "500": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    700
+   ],
+   "raw_names": [
+    "ApfelGrotezk-Fett",
+    "ApfelGrotezk-Mittel"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 50,
+   "family": "Arbutus Slab",
+   "key": "arbutusslab",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "ArbutusSlab-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 51,
+   "family": "Arimo",
+   "key": "arimo",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700
+   ],
+   "raw_names": [
+    "Arimo-Bold"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "peer @expo-google-fonts/arimo 0.4.3",
+   "bundled_weights": "400,500,600,700",
+   "license": "MIT AND OFL-1.1 (installed peer package.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 52,
+   "family": "Avenir Next",
+   "key": "avenirnext",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600
+   ],
+   "raw_names": [
+    "AvenirNext-DemiBold",
+    "AvenirNext-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 53,
+   "family": "Big Shoulders",
+   "key": "bigshoulders",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "500": 1,
+    "700": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    700,
+    900
+   ],
+   "raw_names": [
+    "BigShoulders-Black",
+    "BigShoulders-Bold",
+    "BigShoulders-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 54,
+   "family": "Cal Sans",
+   "key": "calsans",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "CalSans-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 55,
+   "family": "Chivo",
+   "key": "chivo",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "500": 1,
+    "600": 1,
+    "700": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    600,
+    700,
+    900
+   ],
+   "raw_names": [
+    "Chivo-Black",
+    "Chivo-Bold",
+    "Chivo-Medium",
+    "Chivo-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 56,
+   "family": "Circus Of Innocents",
+   "key": "circusofinnocents",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 1,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "CircusOfInnocents-Italic"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 57,
+   "family": "Clash Grotesk",
+   "key": "clashgrotesk",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    600
+   ],
+   "raw_names": [
+    "ClashGrotesk-Semibold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 58,
+   "family": "Darker Grotesque",
+   "key": "darkergrotesque",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "800": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    800
+   ],
+   "raw_names": [
+    "DarkerGrotesque-ExtraBold",
+    "DarkerGrotesque-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 59,
+   "family": "DM Serif Display",
+   "key": "dmserifdisplay",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "DMSerifDisplay-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 60,
+   "family": "EB Garamond",
+   "key": "ebgaramond",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    600
+   ],
+   "raw_names": [
+    "EBGaramond-SemiBold"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/eb-garamond",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 61,
+   "family": "Erode",
+   "key": "erode",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1,
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600
+   ],
+   "raw_names": [
+    "Erode-Regular",
+    "Erode-Semibold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 62,
+   "family": "Faculty Glyphic",
+   "key": "facultyglyphic",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "FacultyGlyphic-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 63,
+   "family": "Forum",
+   "key": "forum",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Forum"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 64,
+   "family": "Fraunces",
+   "key": "fraunces",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    600
+   ],
+   "raw_names": [
+    "Fraunces72pt-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 65,
+   "family": "Gayathri",
+   "key": "gayathri",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Gayathri-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 66,
+   "family": "Helvetica Neue",
+   "key": "helveticaneue",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "500": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    700
+   ],
+   "raw_names": [
+    "HelveticaNeueBold",
+    "HelveticaNeueMedium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 67,
+   "family": "IBM Plex Sans",
+   "key": "ibmplexsans",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 1,
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600
+   ],
+   "raw_names": [
+    "IBMPlexSans-Medium",
+    "IBMPlexSans-Regular",
+    "IBMPlexSans-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 68,
+   "family": "Jet Brains Mono",
+   "key": "jetbrainsmono",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700
+   ],
+   "raw_names": [
+    "JetBrainsMono-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 69,
+   "family": "Knockout",
+   "key": "knockout",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "None": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    null
+   ],
+   "raw_names": [
+    "Knockout-HTF48-Featherweight"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 70,
+   "family": "Lexend",
+   "key": "lexend",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "700": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700,
+    900
+   ],
+   "raw_names": [
+    "Lexend-Black",
+    "Lexend-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 71,
+   "family": "Liberation Sans",
+   "key": "liberationsans",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "LiberationSans"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "OFL-1.1 (font-policy.json lists Liberation Sans as open, OFL-1.1)",
+   "license_status": "unverified (inferred); no license file in opf-src or installed packages",
+   "alternative": "Arimo (peer, metric-compatible; policy replacement)",
+   "note": "not bundled itself; policy replacement is Arimo"
+  },
+  {
+   "rank": 72,
+   "family": "Literata",
+   "key": "literata",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "500": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500
+   ],
+   "raw_names": [
+    "Literata-Medium"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 73,
+   "family": "Lora",
+   "key": "lora",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    600
+   ],
+   "raw_names": [
+    "Lora-SemiBold"
+   ],
+   "bundled": true,
+   "schemes": [],
+   "pack": "render/fonts/lora",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 74,
+   "family": "LT Superior",
+   "key": "ltsuperior",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 1,
+    "600": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "LTSuperior-Bold",
+    "LTSuperior-Medium",
+    "LTSuperior-Regular",
+    "LTSuperior-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 75,
+   "family": "Lucida Grande",
+   "key": "lucidagrande",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "LucidaGrande"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 76,
+   "family": "Noto Color Emoji",
+   "key": "notocoloremoji",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "NotoColorEmoji"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 77,
+   "family": "Noto Sans CJ Kjp",
+   "key": "notosanscjkjp",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "NotoSansCJKjp-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 78,
+   "family": "Noto Serif",
+   "key": "notoserif",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "500": 1,
+    "600": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "NotoSerif-Bold",
+    "NotoSerif-Medium",
+    "NotoSerif-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 79,
+   "family": "Open Sans",
+   "key": "opensans",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "OpenSans-Regular"
+   ],
+   "bundled": true,
+   "schemes": [
+    "open-sans:major",
+    "open-sans:minor"
+   ],
+   "pack": "render/fonts/open-sans",
+   "bundled_weights": "400,700",
+   "license": "OFL-1.1 (PROVENANCE.json)",
+   "license_status": "verified in OPF records",
+   "alternative": "itself"
+  },
+  {
+   "rank": 80,
+   "family": "Prata",
+   "key": "prata",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Prata-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 81,
+   "family": "Rubik",
+   "key": "rubik",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    700
+   ],
+   "raw_names": [
+    "Rubik-Bold",
+    "Rubik-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 82,
+   "family": "Server Mono",
+   "key": "servermono",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "ServerMono-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 83,
+   "family": "SF Pro Display",
+   "key": "sfprodisplay",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700
+   ],
+   "raw_names": [
+    "SFProDisplay-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 84,
+   "family": "SF Pro Text",
+   "key": "sfprotext",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1,
+    "600": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600
+   ],
+   "raw_names": [
+    "SFProText-Regular",
+    "SFProText-Semibold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 85,
+   "family": "Soulway Demo",
+   "key": "soulwaydemo",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "SoulwayDemoRegular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 86,
+   "family": "Source Serif 4",
+   "key": "sourceserif4",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500
+   ],
+   "raw_names": [
+    "SourceSerif4-Medium",
+    "SourceSerif4-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 87,
+   "family": "Spline Sans Mono",
+   "key": "splinesansmono",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "500": 1,
+    "600": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "SplineSansMono-Bold",
+    "SplineSansMono-Medium",
+    "SplineSansMono-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 88,
+   "family": "Switzer",
+   "key": "switzer",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "400": 1,
+    "500": 1,
+    "600": 1,
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "raw_names": [
+    "Switzer-Bold",
+    "Switzer-Medium",
+    "Switzer-Regular",
+    "Switzer-Semibold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 89,
+   "family": "Trocchi",
+   "key": "trocchi",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "Trocchi-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 90,
+   "family": "Untitled Sans",
+   "key": "untitledsans",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400
+   ],
+   "raw_names": [
+    "UntitledSans-Regular"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 91,
+   "family": "Woodford Bourne",
+   "key": "woodfordbourne",
+   "decks_all_named": 1,
+   "decks_type0_only": 0,
+   "decks_by_weight": {
+    "700": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    700
+   ],
+   "raw_names": [
+    "WoodfordBourne-Bold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  },
+  {
+   "rank": 92,
+   "family": "Zalando Sans Expanded",
+   "key": "zalandosansexpanded",
+   "decks_all_named": 1,
+   "decks_type0_only": 1,
+   "decks_by_weight": {
+    "400": 1,
+    "600": 1,
+    "700": 1,
+    "900": 1
+   },
+   "decks_with_italic": 0,
+   "weights_used": [
+    400,
+    600,
+    700,
+    900
+   ],
+   "raw_names": [
+    "ZalandoSansExpanded-Black",
+    "ZalandoSansExpanded-Bold",
+    "ZalandoSansExpanded-Regular",
+    "ZalandoSansExpanded-SemiBold"
+   ],
+   "bundled": false,
+   "schemes": [],
+   "pack": null,
+   "license": "unverified",
+   "license_status": "unverified; license not inferred",
+   "alternative": null
+  }
+ ],
+ "pairings": [
+  {
+   "pair": [
+    "Source Sans Pro"
+   ],
+   "decks": 14,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E004",
+    "E011",
+    "E016",
+    "E072",
+    "E074",
+    "E079",
+    "E082",
+    "E114",
+    "E125",
+    "E156",
+    "E157",
+    "E163",
+    "E174",
+    "E189"
+   ]
+  },
+  {
+   "pair": [
+    "Roboto"
+   ],
+   "decks": 14,
+   "exact_scheme": [
+    "roboto"
+   ],
+   "members": [
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E034",
+    "E037",
+    "E043",
+    "E055",
+    "E084",
+    "E105",
+    "E117",
+    "E118",
+    "E141",
+    "E167",
+    "E173",
+    "E176",
+    "E180",
+    "E200"
+   ]
+  },
+  {
+   "pair": [
+    "Lato",
+    "Roboto"
+   ],
+   "decks": 9,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E012",
+    "E052",
+    "E057",
+    "E068",
+    "E136",
+    "E155",
+    "E159",
+    "E172",
+    "E199"
+   ]
+  },
+  {
+   "pair": [
+    "Raleway"
+   ],
+   "decks": 6,
+   "exact_scheme": [
+    "raleway"
+   ],
+   "members": [
+    {
+     "family": "Raleway",
+     "any_scheme": [
+      "raleway",
+      "raleway"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E001",
+    "E022",
+    "E039",
+    "E078",
+    "E126",
+    "E175"
+   ]
+  },
+  {
+   "pair": [
+    "Inter"
+   ],
+   "decks": 6,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E009",
+    "E013",
+    "E027",
+    "E069",
+    "E165",
+    "E178"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans"
+   ],
+   "decks": 6,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E020",
+    "E029",
+    "E041",
+    "E070",
+    "E113",
+    "E168"
+   ]
+  },
+  {
+   "pair": [
+    "Montserrat"
+   ],
+   "decks": 6,
+   "exact_scheme": [
+    "montserrat"
+   ],
+   "members": [
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E021",
+    "E112",
+    "E121",
+    "E124",
+    "E144",
+    "E183"
+   ]
+  },
+  {
+   "pair": [
+    "Montserrat",
+    "Source Sans Pro"
+   ],
+   "decks": 5,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E014",
+    "E023",
+    "E044",
+    "E062",
+    "E075"
+   ]
+  },
+  {
+   "pair": [
+    "Lato"
+   ],
+   "decks": 5,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E048",
+    "E056",
+    "E091",
+    "E146",
+    "E151"
+   ]
+  },
+  {
+   "pair": [
+    "Epilogue"
+   ],
+   "decks": 4,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Epilogue",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E007",
+    "E025",
+    "E106",
+    "E135"
+   ]
+  },
+  {
+   "pair": [
+    "Roboto",
+    "Source Sans Pro"
+   ],
+   "decks": 4,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E031",
+    "E108",
+    "E129",
+    "E177"
+   ]
+  },
+  {
+   "pair": [
+    "Playfair Display",
+    "Roboto"
+   ],
+   "decks": 4,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Playfair Display",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E049",
+    "E083",
+    "E115",
+    "E193"
+   ]
+  },
+  {
+   "pair": [
+    "Space Grotesk"
+   ],
+   "decks": 4,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Space Grotesk",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E050",
+    "E150",
+    "E160",
+    "E182"
+   ]
+  },
+  {
+   "pair": [
+    "Roboto",
+    "Roboto Slab"
+   ],
+   "decks": 4,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Roboto Slab",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E085",
+    "E097",
+    "E122",
+    "E169"
+   ]
+  },
+  {
+   "pair": [
+    "Poppins",
+    "Roboto"
+   ],
+   "decks": 3,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Poppins",
+     "any_scheme": [
+      "poppins",
+      "poppins"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E024",
+    "E098",
+    "E130"
+   ]
+  },
+  {
+   "pair": [
+    "Playfair Display",
+    "Source Sans Pro"
+   ],
+   "decks": 3,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Playfair Display",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E035",
+    "E064",
+    "E164"
+   ]
+  },
+  {
+   "pair": [
+    "Myriad Pro"
+   ],
+   "decks": 3,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Myriad Pro",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E086",
+    "E093",
+    "E161"
+   ]
+  },
+  {
+   "pair": [
+    "Geist"
+   ],
+   "decks": 3,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Geist",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E094",
+    "E119",
+    "E138"
+   ]
+  },
+  {
+   "pair": [
+    "Schibsted Grotesk"
+   ],
+   "decks": 3,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Schibsted Grotesk",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E101",
+    "E137",
+    "E166"
+   ]
+  },
+  {
+   "pair": [
+    "Recoleta",
+    "Roboto"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Recoleta",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E019",
+    "E188"
+   ]
+  },
+  {
+   "pair": [
+    "Radio Canada Big"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Radio Canada Big",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E032",
+    "E131"
+   ]
+  },
+  {
+   "pair": [
+    "Work Sans"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Work Sans",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E065",
+    "E181"
+   ]
+  },
+  {
+   "pair": [
+    "Euclid Circular A"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Euclid Circular A",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E089",
+    "E162"
+   ]
+  },
+  {
+   "pair": [
+    "Google Sans Flex"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Google Sans Flex",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E092",
+    "E103"
+   ]
+  },
+  {
+   "pair": [
+    "Cormorant",
+    "Manrope"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Cormorant",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Manrope",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E109",
+    "E116"
+   ]
+  },
+  {
+   "pair": [
+    "Source Sans Pro",
+    "Space Mono"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "Space Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E132",
+    "E191"
+   ]
+  },
+  {
+   "pair": [
+    "Sora"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Sora",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E152",
+    "E185"
+   ]
+  },
+  {
+   "pair": [
+    "Futura BT"
+   ],
+   "decks": 2,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Futura BT",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E190",
+    "E197"
+   ]
+  },
+  {
+   "pair": [
+    "Lekton",
+    "Roboto"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lekton",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E002"
+   ]
+  },
+  {
+   "pair": [
+    "Inter",
+    "Lekton"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Lekton",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E003"
+   ]
+  },
+  {
+   "pair": [
+    "Proxima Nova",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Proxima Nova",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E005"
+   ]
+  },
+  {
+   "pair": [
+    "Rubik"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Rubik",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E006"
+   ]
+  },
+  {
+   "pair": [
+    "Mona Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Mona Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E008"
+   ]
+  },
+  {
+   "pair": [
+    "Airbnb Cereal App",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Airbnb Cereal App",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E010"
+   ]
+  },
+  {
+   "pair": [
+    "Funnel Display",
+    "Space Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Funnel Display",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Space Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E015"
+   ]
+  },
+  {
+   "pair": [
+    "Noto Color Emoji",
+    "Satoshi"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Noto Color Emoji",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Satoshi",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E017"
+   ]
+  },
+  {
+   "pair": [
+    "Anton"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Anton",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E018"
+   ]
+  },
+  {
+   "pair": [
+    "Chivo",
+    "Lato"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Chivo",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E026"
+   ]
+  },
+  {
+   "pair": [
+    "Raleway",
+    "Roboto"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Raleway",
+     "any_scheme": [
+      "raleway",
+      "raleway"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E028"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Raleway"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Raleway",
+     "any_scheme": [
+      "raleway",
+      "raleway"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E030"
+   ]
+  },
+  {
+   "pair": [
+    "LT Superior",
+    "LT Superior Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "LT Superior",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "LT Superior Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E033"
+   ]
+  },
+  {
+   "pair": [
+    "Cal Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Cal Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E036"
+   ]
+  },
+  {
+   "pair": [
+    "Gotham",
+    "Lato"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Gotham",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E038"
+   ]
+  },
+  {
+   "pair": [
+    "Carlito",
+    "DM Serif Display"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Carlito",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "DM Serif Display",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E040"
+   ]
+  },
+  {
+   "pair": [
+    "Arbutus Slab"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Arbutus Slab",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E042"
+   ]
+  },
+  {
+   "pair": [
+    "EB Garamond",
+    "Inter"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "EB Garamond",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E045"
+   ]
+  },
+  {
+   "pair": [
+    "Fraunces",
+    "IBM Plex Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Fraunces",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "IBM Plex Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E046"
+   ]
+  },
+  {
+   "pair": [
+    "Montserrat",
+    "Roboto Slab"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Roboto Slab",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E047"
+   ]
+  },
+  {
+   "pair": [
+    "Poppins",
+    "Quicksand"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Poppins",
+     "any_scheme": [
+      "poppins",
+      "poppins"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Quicksand",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E051"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Inter"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E053"
+   ]
+  },
+  {
+   "pair": [
+    "Euclid Circular A",
+    "Roboto"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Euclid Circular A",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E054"
+   ]
+  },
+  {
+   "pair": [
+    "Lato",
+    "Space Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Space Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E058"
+   ]
+  },
+  {
+   "pair": [
+    "Noto Serif"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Noto Serif",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E059"
+   ]
+  },
+  {
+   "pair": [
+    "Darker Grotesque"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Darker Grotesque",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E060"
+   ]
+  },
+  {
+   "pair": [
+    "Inter",
+    "Lexend"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Lexend",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E061"
+   ]
+  },
+  {
+   "pair": [
+    "Open Sans",
+    "Spline Sans Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Open Sans",
+     "any_scheme": [
+      "open-sans",
+      "open-sans"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Spline Sans Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E063"
+   ]
+  },
+  {
+   "pair": [
+    "Lucida Grande"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lucida Grande",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E066"
+   ]
+  },
+  {
+   "pair": [
+    "Orelega One",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Orelega One",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E067"
+   ]
+  },
+  {
+   "pair": [
+    "Roboto",
+    "Trocchi"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Trocchi",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E071"
+   ]
+  },
+  {
+   "pair": [
+    "Host Grotesk",
+    "Manrope"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Host Grotesk",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Manrope",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E073"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Prata"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Prata",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E076"
+   ]
+  },
+  {
+   "pair": [
+    "Host Grotesk"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Host Grotesk",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E077"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Mona Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Mona Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E080"
+   ]
+  },
+  {
+   "pair": [
+    "DM Mono",
+    "DM Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Mono",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E081"
+   ]
+  },
+  {
+   "pair": [
+    "Roboto",
+    "Sora"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Sora",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E087"
+   ]
+  },
+  {
+   "pair": [
+    "Apercu Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Apercu Pro",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E088"
+   ]
+  },
+  {
+   "pair": [
+    "Montserrat",
+    "Orelega One"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Orelega One",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E090"
+   ]
+  },
+  {
+   "pair": [
+    "Bricolage Grotesque",
+    "Lato"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Bricolage Grotesque",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E095"
+   ]
+  },
+  {
+   "pair": [
+    "Montserrat",
+    "Playfair Display"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Playfair Display",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E096"
+   ]
+  },
+  {
+   "pair": [
+    "Bricolage Grotesque",
+    "DM Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Bricolage Grotesque",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E099"
+   ]
+  },
+  {
+   "pair": [
+    "Jost"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Jost",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E100"
+   ]
+  },
+  {
+   "pair": [
+    "Satoshi"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Satoshi",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E102"
+   ]
+  },
+  {
+   "pair": [
+    "Untitled Sans"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Untitled Sans",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E104"
+   ]
+  },
+  {
+   "pair": [
+    "Circus Of Innocents",
+    "Raleway"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Circus Of Innocents",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Raleway",
+     "any_scheme": [
+      "raleway",
+      "raleway"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E107"
+   ]
+  },
+  {
+   "pair": [
+    "Source Sans Pro",
+    "Space Grotesk"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "Space Grotesk",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E110"
+   ]
+  },
+  {
+   "pair": [
+    "SF Pro Display",
+    "SF Pro Text"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "SF Pro Display",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "SF Pro Text",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E111"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Lato"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E120"
+   ]
+  },
+  {
+   "pair": [
+    "Carlito",
+    "Playfair Display"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Carlito",
+     "any_scheme": [],
+     "bundled": true
+    },
+    {
+     "family": "Playfair Display",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E123"
+   ]
+  },
+  {
+   "pair": [
+    "Jost",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Jost",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E127"
+   ]
+  },
+  {
+   "pair": [
+    "Aboreto",
+    "Roboto"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Aboreto",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E128"
+   ]
+  },
+  {
+   "pair": [
+    "DM Mono",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Mono",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E133"
+   ]
+  },
+  {
+   "pair": [
+    "Inter",
+    "Sora"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Sora",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E134"
+   ]
+  },
+  {
+   "pair": [
+    "Roboto",
+    "Space Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Space Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E139"
+   ]
+  },
+  {
+   "pair": [
+    "Faculty Glyphic",
+    "Inter"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Faculty Glyphic",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E140"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E142"
+   ]
+  },
+  {
+   "pair": [
+    "Switzer"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Switzer",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E143"
+   ]
+  },
+  {
+   "pair": [
+    "Helvetica Neue"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Helvetica Neue",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E145"
+   ]
+  },
+  {
+   "pair": [
+    "Manrope",
+    "Source Serif 4"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Manrope",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Serif 4",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E147"
+   ]
+  },
+  {
+   "pair": [
+    "Big Shoulders",
+    "Roboto"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Big Shoulders",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Roboto",
+     "any_scheme": [
+      "roboto",
+      "roboto"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E148"
+   ]
+  },
+  {
+   "pair": [
+    "Funnel Display",
+    "Host Grotesk"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Funnel Display",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Host Grotesk",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E149"
+   ]
+  },
+  {
+   "pair": [
+    "Lato",
+    "Playfair Display"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Playfair Display",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E153"
+   ]
+  },
+  {
+   "pair": [
+    "Funnel Display"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Funnel Display",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E154"
+   ]
+  },
+  {
+   "pair": [
+    "Jost",
+    "Montserrat"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Jost",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E158"
+   ]
+  },
+  {
+   "pair": [
+    "Lora"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lora",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E170"
+   ]
+  },
+  {
+   "pair": [
+    "Avenir Next"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Avenir Next",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E171"
+   ]
+  },
+  {
+   "pair": [
+    "DM Sans",
+    "Jet Brains Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "DM Sans",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Jet Brains Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E179"
+   ]
+  },
+  {
+   "pair": [
+    "Poppins"
+   ],
+   "decks": 1,
+   "exact_scheme": [
+    "poppins"
+   ],
+   "members": [
+    {
+     "family": "Poppins",
+     "any_scheme": [
+      "poppins",
+      "poppins"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E184"
+   ]
+  },
+  {
+   "pair": [
+    "Gotham"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Gotham",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E186"
+   ]
+  },
+  {
+   "pair": [
+    "Arimo"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Arimo",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E187"
+   ]
+  },
+  {
+   "pair": [
+    "Poppins",
+    "Space Mono"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Poppins",
+     "any_scheme": [
+      "poppins",
+      "poppins"
+     ],
+     "bundled": true
+    },
+    {
+     "family": "Space Mono",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E192"
+   ]
+  },
+  {
+   "pair": [
+    "Knockout",
+    "Proxima Nova"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Knockout",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Proxima Nova",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E194"
+   ]
+  },
+  {
+   "pair": [
+    "Inter",
+    "Source Sans Pro"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Source Sans Pro",
+     "any_scheme": [],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E195"
+   ]
+  },
+  {
+   "pair": [
+    "Inter",
+    "Quicksand"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Inter",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Quicksand",
+     "any_scheme": [],
+     "bundled": false
+    }
+   ],
+   "deck_ids": [
+    "E196"
+   ]
+  },
+  {
+   "pair": [
+    "Lato",
+    "Montserrat"
+   ],
+   "decks": 1,
+   "exact_scheme": [],
+   "members": [
+    {
+     "family": "Lato",
+     "any_scheme": [],
+     "bundled": false
+    },
+    {
+     "family": "Montserrat",
+     "any_scheme": [
+      "montserrat",
+      "montserrat"
+     ],
+     "bundled": true
+    }
+   ],
+   "deck_ids": [
+    "E198"
+   ]
+  }
+ ],
+ "schemes_latin": [
+  {
+   "id": "aptos",
+   "major": "Aptos Display",
+   "minor": "Aptos",
+   "type": "sans-serif"
+  },
+  {
+   "id": "arial",
+   "major": "Arial Black",
+   "minor": "Arial",
+   "type": "sans-serif"
+  },
+  {
+   "id": "bookman",
+   "major": "Bookman Old Style",
+   "minor": "Bookman Old Style",
+   "type": "serif"
+  },
+  {
+   "id": "calibri",
+   "major": "Calibri",
+   "minor": "Calibri",
+   "type": "sans-serif"
+  },
+  {
+   "id": "century-schoolbook",
+   "major": "Century Schoolbook",
+   "minor": "Century Schoolbook",
+   "type": "serif"
+  },
+  {
+   "id": "consolas",
+   "major": "Consolas",
+   "minor": "Consolas",
+   "type": "monospace"
+  },
+  {
+   "id": "constantia",
+   "major": "Constantia",
+   "minor": "Constantia",
+   "type": "serif"
+  },
+  {
+   "id": "courier-new",
+   "major": "Courier New",
+   "minor": "Courier New",
+   "type": "monospace"
+  },
+  {
+   "id": "garamond",
+   "major": "Garamond",
+   "minor": "Garamond",
+   "type": "serif"
+  },
+  {
+   "id": "georgia",
+   "major": "Georgia",
+   "minor": "Georgia",
+   "type": "serif"
+  },
+  {
+   "id": "grandview",
+   "major": "Grandview Display",
+   "minor": "Grandview",
+   "type": "sans-serif"
+  },
+  {
+   "id": "impact",
+   "major": "Impact",
+   "minor": "Grandview",
+   "type": "sans-serif"
+  },
+  {
+   "id": "lucida-sans",
+   "major": "Lucida Sans",
+   "minor": "Lucida Sans",
+   "type": "sans-serif"
+  },
+  {
+   "id": "montserrat",
+   "major": "Montserrat",
+   "minor": "Montserrat",
+   "type": "sans-serif"
+  },
+  {
+   "id": "open-sans",
+   "major": "Open Sans",
+   "minor": "Open Sans",
+   "type": "sans-serif"
+  },
+  {
+   "id": "poppins",
+   "major": "Poppins",
+   "minor": "Poppins",
+   "type": "sans-serif"
+  },
+  {
+   "id": "pt-serif",
+   "major": "PT Serif",
+   "minor": "PT Serif",
+   "type": "sans-serif"
+  },
+  {
+   "id": "raleway",
+   "major": "Raleway",
+   "minor": "Raleway",
+   "type": "sans-serif"
+  },
+  {
+   "id": "roboto",
+   "major": "Roboto",
+   "minor": "Roboto",
+   "type": "sans-serif"
+  },
+  {
+   "id": "rockwell",
+   "major": "Rockwell",
+   "minor": "Rockwell",
+   "type": "serif"
+  },
+  {
+   "id": "seaford",
+   "major": "Seaford Display",
+   "minor": "Seaford",
+   "type": "sans-serif"
+  },
+  {
+   "id": "segoe-ui-light",
+   "major": "Segoe UI Semilight",
+   "minor": "Segoe UI Light",
+   "type": "sans-serif"
+  },
+  {
+   "id": "segoe-ui",
+   "major": "Segoe UI Semibold",
+   "minor": "Segoe UI",
+   "type": "sans-serif"
+  },
+  {
+   "id": "skeena",
+   "major": "Skeena Display",
+   "minor": "Skeena",
+   "type": "sans-serif"
+  },
+  {
+   "id": "tahoma",
+   "major": "Tahoma",
+   "minor": "Tahoma",
+   "type": "sans-serif"
+  },
+  {
+   "id": "tenorite",
+   "major": "Tenorite Display",
+   "minor": "Tenorite",
+   "type": "sans-serif"
+  },
+  {
+   "id": "times-new-roman",
+   "major": "Times New Roman",
+   "minor": "Times New Roman",
+   "type": "serif"
+  },
+  {
+   "id": "trebuchet-ms",
+   "major": "Trebuchet MS",
+   "minor": "Trebuchet MS",
+   "type": "sans-serif"
+  },
+  {
+   "id": "verdana",
+   "major": "Verdana",
+   "minor": "Verdana",
+   "type": "sans-serif"
+  }
+ ],
+ "schemes_all_count": 93
+}

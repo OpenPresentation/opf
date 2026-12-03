@@ -88,3 +88,7 @@ The `opf` command is then `node_modules/.bin/opf` (`validate`, `convert` to png,
 ## How this copy was made
 
 The study folder was lost from the Mac after the study, and on 2026-12-03 it was rebuilt by replaying the session's recorded commands and file writes in their original order (760 commands). The rebuild reproduces the reports' numbers exactly: 198 slides graded 1 / 53 / 113 / 28 / 3, 125 recreated, 55 gaps (42 / 9 / 4), report lengths, and the 45-page examples PDF. One input was not repeated: the list of open GitHub issues behind `out/open-items.md` (the page itself is the original text).
+
+## Round 2
+
+Round 2 (200 decks, PowerPoint on Windows, OPF 0.37.1, 2026-12-03) is in `round2/`; start with `round2/README.md`. All recommendations of both rounds, organized by program and phase: `round2/out/rec/index.md`.

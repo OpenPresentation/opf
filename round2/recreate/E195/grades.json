@@ -1,0 +1,102 @@
+[
+ {
+  "deck": "E195",
+  "slide": 7,
+  "kind": "logos",
+  "whyChosen": "Assigned; a statement in the start column beside a 3 x 3 wall of white logo tiles with hairline gaps.",
+  "authored": "mixed",
+  "opfLines": 190,
+  "differences": [
+   {
+    "what": "White tiles are back-layer overlays anchored at each image block (at.edge center, width 1, height 1); they follow the blocks but are not a tile style",
+    "cause": "F",
+    "key": "tile/card fill per block",
+    "severity": "minor",
+    "gap": "G01"
+   },
+   {
+    "what": "Tile gaps a little narrower (composition gap 0.011) and statement in Roboto Bold instead of a semibold",
+    "cause": "F",
+    "key": "weight",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Roboto, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "9 native p:pic over 9 native rect shapes."
+  },
+  "wouldFix": "A surface for picture cells: {\"layout\":\"logos\",\"design\":{\"imageSurface\":{\"fill\":\"#FFFFFF\",\"padding\":0.25}}}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree. Tile wall starts a little further toward the start and tiles are slightly larger; gaps and weight differ only side by side."
+ },
+ {
+  "deck": "E195",
+  "slide": 11,
+  "kind": "pricing",
+  "whyChosen": "Assigned; four tiers, each a grayscale picture, a bold name, a short description and three accent-dot bullets, no card surfaces.",
+  "authored": "mixed",
+  "opfLines": 270,
+  "differences": [
+   {
+    "what": "Four groups of picture + text + list in a row stagger: each group sizes its picture from what its text leaves and places its column differently, so pictures differ in size and tops do not align; fixed by splitting into a picture row and a text row (the tier is no longer one group)",
+    "cause": "F",
+    "key": "group anchor / shared tracks",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "Bullets are white dots; the original's are accent blue",
+    "cause": "F",
+    "key": "bullet color",
+    "severity": "visible",
+    "gap": "G12"
+   },
+   {
+    "what": "Tier name is the run-in heading at body size, not larger; description-to-list gap larger",
+    "cause": "F",
+    "key": "run-in heading size, spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Body text needed composition.maxFontSizePx 20 (it grew to 30 px)",
+    "cause": "F",
+    "key": "composition.maxFontSizePx",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Pictures are narrower than their columns and inset from the text start edge, with wide gaps; the original pictures fill the column width with a hairline gap and align with the text",
+    "cause": "F",
+    "key": "image fill of grid cell / row gap",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "Title drawn clearly larger and bolder than the original",
+    "cause": "F",
+    "key": "title size",
+    "severity": "minor",
+    "gap": "G06"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Roboto, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "4 native p:pic with a:grayscl; native bullets (a:buChar)."
+  },
+  "wouldFix": "Bullet color and aligned group tracks: {\"design\":{\"listBullet\":{\"character\":\"\\u2022\",\"color\":\"accent1\"}},\n \"composition\":{\"mode\":\"row\",\"align\":\"tracks\"},\n \"blocks\":[{\"blocks\":[{\"image\":{...}},{\"text\":\"Basic\\n...\"},{\"bullets\":[...]}]}]}",
+  "grade": "close-visible",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Differ from author (close-minor): white, smaller bullets instead of accent dots, a larger title, pictures narrower than their text columns with wide gaps (original pictures nearly touch and share the text start edge), and tier names at body size are seen without comparing closely. The author lists two of these as visible."
+ }
+]

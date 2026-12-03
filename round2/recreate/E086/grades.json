@@ -1,0 +1,74 @@
+[
+ {
+  "deck": "E086",
+  "slide": 16,
+  "kind": "list",
+  "whyChosen": "Sampled slide: inset abstract picture band at the left, centered title over the text area, four entries with accent dot bullets, label and small gray description.",
+  "authored": "intended",
+  "opfLines": 144,
+  "differences": [
+   {
+    "what": "Bullets are small dark dots; the design's are larger accent-violet dots",
+    "cause": "F",
+    "key": "list bullet color/size",
+    "severity": "visible",
+    "gap": "G12"
+   },
+   {
+    "what": "Entries sit closer together (about 79 px apart vs 106 px); no paragraph or item spacing key",
+    "cause": "F",
+    "key": "item spacing",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "A list with descriptions defaults to ruled rows; listStyle stack fixes it. To place the list mid-area it was wrapped in a group with composition padding 0.2 (a hack); cells cannot be used because image placement and cells are exclusive (opf/image-placement-invalid)",
+    "cause": "F",
+    "key": "block anchor / placement + region",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "The picture band keeps a 10 px white margin on three sides in the design; placement bleeds edge to edge (inset uses the full slide padding), so three white overlay strips cut the margin",
+    "cause": "F",
+    "key": "placement margin",
+    "severity": "minor",
+    "gap": "G18"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Image placement and grid cells cannot be combined on one slide",
+    "cause": "F",
+    "key": "placement with region",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "List block starts about 25 px further toward the start edge than the design (the group padding stands in for a block position)",
+    "cause": "F",
+    "key": "block anchor",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Picture p:pic, list as native text; white strips as rects."
+  },
+  "wouldFix": "Bullet styling and item spacing: {\"design\": {\"listBullet\": {\"character\": \"\\u25CF\", \"color\": \"accent1\", \"scale\": 1.4},\n  \"listSpacing\": 1.6}, \"blocks\": [{\"items\": [...], \"anchor\": \"middle\"}]}",
+  "selfGrade": "close-visible",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Missing difference: the list starts about 25 px further toward the start than the design and its block sits about 20 px low; both follow from the padding hack."
+ }
+]

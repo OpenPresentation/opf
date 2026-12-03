@@ -1,0 +1,104 @@
+[
+ {
+  "deck": "E080",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Sampled cover: large two-line title over charcoal, thin construction lines (straight, dashed, diagonal, dashed quarter arc), sunset photo band at the right.",
+  "authored": "mixed",
+  "opfLines": 124,
+  "differences": [
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Mona Sans not bundled; Work Sans Bold is heavier and wider",
+    "cause": "F",
+    "key": "font",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Lines as a:custGeom (dashes as a:prstDash/custDash), quarter arc as the 'arc' preset, photo as p:pic; native title placeholder text."
+  },
+  "wouldFix": "A heading offset on the slide design: {\"design\": {\"heading\": {\"top\": 0.06, \"start\": 0.04}}}\n(top and start insets of the heading block as fractions of the slide)",
+  "selfGrade": "close-minor",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree. The G19 entry is not a difference (the photo edge is straight and placement gives it exactly); removed. Missing: none; the heading sits about 20 px low and 7 px in, the only thing a side-by-side shows besides the heavier face."
+ },
+ {
+  "deck": "E080",
+  "slide": 5,
+  "kind": "metrics",
+  "whyChosen": "Sampled slide: bento of a ring KPI tile, a big orange value tile, a tall photo and a tall tile with a huge percent, a short rule and a bold statement.",
+  "authored": "mixed",
+  "opfLines": 265,
+  "differences": [
+   {
+    "what": "Ring KPI: a donut + blockArc pair drawn by hand; the intended metric gauge draws a half arc with min/max ticks (probe)",
+    "cause": "F",
+    "key": "metric.gauge",
+    "severity": "essential",
+    "gap": "G31"
+   },
+   {
+    "what": "Intended form (row of groups, contentBox cards, metric blocks) reached close-visible in a probe: cards get an outline, metric values draw white instead of the orange primary, the right tile centers its text at the top; so the tiles were drawn as overlays",
+    "cause": "F",
+    "key": "card style / metric color / anchor",
+    "severity": "visible",
+    "gap": "G05"
+   },
+   {
+    "what": "Short rule between the big value and the statement is an overlay line",
+    "cause": "F",
+    "key": "rule",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "The 130 px numeral needs a run fontSize in an overlay; a metric does not grow to it",
+    "cause": "R",
+    "key": "metric size",
+    "severity": "minor",
+    "gap": "G07"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The center photo is about 8 px narrower and shorter than the design's box (cell-pinned picture keeps a gap the design does not have)",
+    "cause": "F",
+    "key": "image size in cell",
+    "severity": "minor",
+    "gap": "G44"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Ring as native donut + blockArc presets; photo p:pic; cards rect; rule a:custGeom."
+  },
+  "wouldFix": "Per-block surface plus a metric ring: {\"metric\": {\"value\": 0.31, \"format\": \"0%\", \"label\": \"Margin\",\n  \"gauge\": {\"max\": 1, \"shape\": \"ring\"}}, \"surface\": {\"fill\": \"dark2\", \"outline\": \"none\"},\n  \"valueColor\": \"accent1\"}",
+  "selfGrade": "close-drawn",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree: the picture is near exact, but the ring and all four tiles are overlays. The intended probe (contentBox cards, metric blocks, half gauge) I would grade close-visible from the author's description (inferred; no probe picture in the folder): half arc for the ring, card outlines, white values, top-centered right tile. Missing difference: the photo is drawn a few px smaller than the design's box."
+ }
+]

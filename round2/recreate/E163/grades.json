@@ -1,0 +1,46 @@
+[
+ {
+  "deck": "E163",
+  "slide": 10,
+  "kind": "gallery",
+  "whyChosen": "Assigned: three small circular photos widely spaced in a row with a label under each, under a condensed caps title and subtitle on mint; predicted exact.",
+  "authored": "intended",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "Circles come out at 135 px (960 wide) vs 112 px only after group padding 0.2 (the maximum) and column weights [1, 0.3]; the padding hack raises render/small-cell three times. A picture size cannot be said.",
+    "cause": "F",
+    "key": "image block size in a group",
+    "severity": "minor",
+    "gap": "G44"
+   },
+   {
+    "what": "Title and subtitle sit about 30 px lower and farther apart than the original.",
+    "cause": "F",
+    "key": "heading spacing",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Subtitle color is fixed near black; the original's is a softer dark gray.",
+    "cause": "F",
+    "key": "subtitle color",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/small-cell x3",
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "3 native p:pic with prstGeom ellipse, heading and labels as text shapes."
+  },
+  "wouldFix": "A picture size in a group: {\"image\": \"asset:c1\", \"shape\": \"ellipse\", \"aspectRatio\": 1,\n \"size\": {\"widthPx\": 150}, \"fit\": \"cover\"}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Agree, but more differs than listed: the subtitle is drawn about 1.25x larger and the labels larger, the heading block sits about 30 px lower with a wider title-to-subtitle gap, and the row of circles sits about 35 px lower; circles are 1.2x."
+ }
+]

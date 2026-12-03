@@ -1,0 +1,73 @@
+[
+  {
+    "deck": "E164",
+    "slide": 17,
+    "kind": "chart",
+    "whyChosen": "Assigned. Tests two value-sized bars (one outlined, one filled) with values inside, beside a big ratio metric.",
+    "authored": "intended",
+    "opfLines": 99,
+    "differences": [
+      {
+        "what": "The baseline bar is an empty outline in the original; a chart bar has no outline-only style, so highlight drew it gray.",
+        "cause": "F",
+        "key": "per-point fill/outline",
+        "severity": "visible",
+        "gap": "new"
+      },
+      {
+        "what": "One bar orange and one different by highlight only (primary vs gray); the per-point colors of the original are not sayable outside pie/doughnut.",
+        "cause": "F",
+        "key": "Chart.colors per point",
+        "severity": "visible",
+        "gap": "G23"
+      },
+      {
+        "what": "Bars are narrow with a wide gap; the original's bars nearly touch and fill the plot. Value axis line drawn; original has none.",
+        "cause": "F",
+        "key": "bar gap width; hide axis",
+        "severity": "visible",
+        "gap": "G28"
+      },
+      {
+        "what": "Value labels inside are small dark body text; the original's are large white serif numerals.",
+        "cause": "F",
+        "key": "data label font/color/size",
+        "severity": "visible",
+        "gap": "G26"
+      },
+      {
+        "what": "Line breaks in category labels are ignored: labels wrap where the engine wants.",
+        "cause": "R",
+        "key": "category label newline",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "The 6X metric drew at 76 px and top-anchored; slide cells (chart start+center, metric end) center it, maxFontSizePx 60 brings it near the original 56 px. The metric's label is the text color, not the original gray.",
+        "cause": "F",
+        "key": "metric value size/label color",
+        "severity": "minor",
+        "gap": "G05"
+      },
+      {
+        "what": "Orange #F5733C is written #ED6F3A in the chart part (contrast adjustment); the eyebrow is tracked and smaller.",
+        "cause": "R",
+        "key": "chart color contrast adjustment",
+        "severity": "minor",
+        "gap": "G24"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native c:chart (column, formatCode #,##0, points BEBEBE and ED6F3A); metric and headings native text."
+    },
+    "wouldFix": "Per-point styles on a series: { \"chart\": { \"points\": [{ \"category\": \"FRONT PAGE QUERIES\", \"fill\": \"none\", \"stroke\": \"#F5733C\" }], \"gapWidth\": 10 } }",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "reviewNote": "Agree. The outlined bar becoming a gray filled bar and the small dark data labels change the character of the slide; the axis baseline is an added element.",
+    "judgment": "seen"
+  }
+]

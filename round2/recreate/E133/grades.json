@@ -1,0 +1,45 @@
+[
+ {
+  "deck": "E133",
+  "slide": 7,
+  "kind": "team",
+  "whyChosen": "Assigned; three circular duotone portraits with black outlines on a blue-to-pink gradient.",
+  "authored": "intended",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "Title weight: the original black weight is not reachable ('Montserrat Black' is not in the font policy: render/font-unavailable), so bold is used.",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Gap between portrait and name about 60 px (original about 20 px).",
+    "cause": "F",
+    "key": "group content packing",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Title about 30 px lower.",
+    "cause": "F",
+    "key": "heading placement in team layout",
+    "severity": "minor",
+    "gap": "G42"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names Montserrat, Roboto Mono as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "Three p:pic with ellipse geometry, a:ln and a:duotone; gradient background a:gradFill a:lin (stop positions rewritten to 0.068/0.457/0.932 for the angle)."
+  },
+  "wouldFix": "Weights as a run key: `{text: \"Buyer Profiles\", weight: 900}`.",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree, same edge case as E009 s-14: gap between portrait and name about three times the original, title lower and bold instead of black; outlines, duotone and gradient match."
+ }
+]

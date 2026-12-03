@@ -1,0 +1,132 @@
+[
+ {
+  "deck": "E179",
+  "slide": 9,
+  "kind": "chart",
+  "whyChosen": "Sampled slide: smoothed two-series line chart with markers on a diagonal gradient, a label box tied to one point by a dotted line, and a pale result card.",
+  "authored": "mixed",
+  "opfLines": 335,
+  "differences": [
+   {
+    "what": "Lines are straight segments; no smoothed-line key (c:smooth 0)",
+    "cause": "F",
+    "key": "chart line smoothing",
+    "severity": "visible",
+    "gap": "G28"
+   },
+   {
+    "what": "Value axis stops at 100 with gridlines; the design has 0-120 with no gridlines and an axis line",
+    "cause": "F",
+    "key": "value axis range / gridlines",
+    "severity": "visible",
+    "gap": "G28"
+   },
+   {
+    "what": "Axis and legend text is muted gray #ACACAC (dark variant secondary) on a mid-tone gradient, hard to read; the design uses white; no chart text color key",
+    "cause": "F",
+    "key": "chart text color",
+    "severity": "visible",
+    "gap": "new"
+   },
+   {
+    "what": "Axis numbers cannot carry a 'k' suffix: a quoted literal prints its quotes and a backslash escape prints '\\k'; values written in thousands without a suffix",
+    "cause": "R",
+    "key": "DatasetColumn.format",
+    "severity": "minor",
+    "gap": "G47"
+   },
+   {
+    "what": "Card in a pale fill with dark text on a dark-toned slide: back overlay plus colored runs; rule in the card is an overlay line",
+    "cause": "F",
+    "key": "card surface / text colors",
+    "severity": "visible",
+    "gap": "G03"
+   },
+   {
+    "what": "PPTX chart colors differ from the preview: #F9A66C written #C88557 and #7EC8E8 written #4B98B6 on the gradient slide",
+    "cause": "X",
+    "key": "chart colors",
+    "severity": "visible",
+    "gap": "G25"
+   },
+   {
+    "what": "Callout tied to an anchored dot by a glued native connector; exports as free shapes over the chart",
+    "cause": "X",
+    "key": "chart callout",
+    "severity": "minor",
+    "gap": "G54"
+   },
+   {
+    "what": "Heading block position: the title (and subtitle) land 13-25 px lower and about 7 px further in than the design's heading, and no key sets the heading's top inset or offset (seen on every slide with a native title)",
+    "cause": "F",
+    "key": "heading position",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Series lines draw about 2 px where the design has about 4 px, markers are smaller, and the legend key is a line with a dot instead of a dot; no line width or marker size key",
+    "cause": "F",
+    "key": "chart line width / marker size",
+    "severity": "visible",
+    "gap": "G28"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "Native c:chart (line, smooth 0, max 100), connector p:cxnSp glued; chart series colors darkened in chart1.xml."
+  },
+  "wouldFix": "Chart options: {\"chart\": {\"type\": \"line-with-markers\", \"smooth\": true, \"valueAxis\": {\"max\": 120, \"gridlines\": false},\n  \"textColor\": \"light1\", \"keepColors\": true}}",
+  "selfGrade": "close-visible",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. Missing difference: the series lines are about half the design's stroke width and the markers smaller; also the legend markers are line+dot where the design has dots only."
+ },
+ {
+  "deck": "E179",
+  "slide": 15,
+  "kind": "quote",
+  "whyChosen": "Sampled slide: full photo inside a thin sage frame with a wide frosted band across the middle carrying a large mono quote and attribution.",
+  "authored": "mixed",
+  "opfLines": 96,
+  "differences": [
+   {
+    "what": "Frosted (blurred) band over the photo cannot be said; a flat 55% light band stands in",
+    "cause": "F",
+    "key": "backdrop blur",
+    "severity": "essential",
+    "gap": "G20"
+   },
+   {
+    "what": "Quote in large mono over a picture: overlay text lines (quote payload cannot sit on the picture or take this styling)",
+    "cause": "F",
+    "key": "quote styling",
+    "severity": "essential",
+    "gap": "G51"
+   },
+   {
+    "what": "No title on the slide: missing-slide-title warning",
+    "cause": "F",
+    "key": "-",
+    "severity": "minor",
+    "gap": "G49"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names non-Office families; nothing else reported"
+   ],
+   "nativeObjects": "all",
+   "notes": "p:pic inside the frame, band rect with alpha, text boxes."
+  },
+  "wouldFix": "A blurred backdrop on an overlay: {\"shapes\": [{\"x\": 0.05, \"y\": 0.25, \"width\": 0.87, \"height\": 0.51,\n  \"fill\": \"#FFFFFF33\", \"backdrop\": {\"blur\": 24}}]}",
+  "selfGrade": "close-visible",
+  "grade": "close-drawn",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Differ from the author (close-visible): the quote and attribution, the core of the slide, are overlay text lines over an overlay band at hand-set fractions; the format sees a picture and free shapes, not a quote. The flat band for the frosted one is a visible loss on top (hard to judge on a placeholder that is already soft). G51 severity raised to essential for the grade."
+ }
+]

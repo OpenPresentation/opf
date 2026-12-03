@@ -1,0 +1,45 @@
+[
+  {
+    "deck": "E114",
+    "slide": 2,
+    "kind": "agenda",
+    "whyChosen": "Assigned. Condensed caps title and a two-column list of nine entries, each with a tiny dim numeral, a thin vertical bar and a label.",
+    "authored": "intended",
+    "opfLines": 22,
+    "differences": [
+      {
+        "what": "Markers are '1.' in the text color; original a small dim numeral without period followed by a thin vertical bar (no suffix 'none', no marker color, no bar separator).",
+        "cause": "F",
+        "key": "Numbering.suffix none / marker color / separator",
+        "severity": "visible",
+        "gap": "G12"
+      },
+      {
+        "what": "List starts under the title and is top-anchored; original block is vertically centered lower on the slide with looser line pitch (55 px vs 48 px). Pinning the list to the middle cell centered it but shrank it to 21 px.",
+        "cause": "F",
+        "key": "block vertical anchor / line spacing",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "Columns start further left/right than the original's inset columns.",
+        "cause": "F",
+        "key": "list column inset",
+        "severity": "minor",
+        "gap": "G41"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native buAutoNum arabicPeriod, one text box per item with startAt (measured mode)."
+    },
+    "wouldFix": "Marker style on numbering: {\"numbering\":{\"style\":\"arabic\",\"suffix\":\"none\",\"color\":\"accent1\",\"separator\":\"bar\"},\n \"columns\":2,\"anchor\":\"middle\"}",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "basis": "seen",
+    "reviewNote": "Agree. Seen: markers are full-size numerals with periods instead of tiny dim numerals with a bar; the list is larger, top-anchored under the title and tighter, where the original floats in the middle with wide inset columns."
+  }
+]

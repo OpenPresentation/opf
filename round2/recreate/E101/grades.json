@@ -1,0 +1,59 @@
+[
+  {
+    "deck": "E101",
+    "slide": 10,
+    "kind": "chart",
+    "whyChosen": "Assigned. Tests packed bubbles of very different sizes, labeled inside (large) or beside (small).",
+    "authored": "drawn",
+    "opfLines": 296,
+    "differences": [
+      {
+        "what": "No bubble chart or packed-circle construct: ten overlay ellipses sized and placed by hand from measured centers and radii; sizes are not data.",
+        "cause": "F",
+        "key": "chart type bubble / packed circles",
+        "severity": "essential",
+        "gap": "G29"
+      },
+      {
+        "what": "Labels beside the small circles are overlay text boxes whose width was measured with the font file so centered text looks start-aligned; any edit breaks the alignment.",
+        "cause": "F",
+        "key": "shape text align start",
+        "severity": "visible",
+        "gap": "G10"
+      },
+      {
+        "what": "The eyebrow drew white (engine override of the purple primary on navy, contrast 2.97:1); a colored run restores it and then raises a contrast warning. Eyebrow keeps tracking the original does not have.",
+        "cause": "F",
+        "key": "tag color/tracking",
+        "severity": "minor",
+        "gap": "G08"
+      },
+      {
+        "what": "The end-aligned source note at the foot is an overlay text box sized to its text (no end-aligned free text).",
+        "cause": "F",
+        "key": "per-block alignment",
+        "severity": "minor",
+        "gap": "G10"
+      },
+      {
+        "what": "Two-line labels inside the bubbles have looser leading than the original.",
+        "cause": "F",
+        "key": "line spacing",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "19 native p:sp: 10 prstGeom ellipse (4 with text), 7 label text boxes, note, headings. Nothing is a chart, so the sizes are not data in PowerPoint either."
+    },
+    "wouldFix": "A bubble or packed-circles chart: { \"chart\": { \"type\": \"bubble\", \"layout\": \"packed\", \"data\": { \"columns\": [\"Group\", \"Share\"], \"rows\": [[\"Account Team Leads\", 31]] } } }",
+    "grade": "close-drawn",
+    "authorGrade": "close-drawn",
+    "reviewNote": "Agree. To the eye nearly exact (eyebrow tracked, leading looser); nothing is data.",
+    "judgment": "seen"
+  }
+]

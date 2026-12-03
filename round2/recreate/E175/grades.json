@@ -1,0 +1,52 @@
+[
+  {
+    "deck": "E175",
+    "slide": 3,
+    "kind": "cards",
+    "whyChosen": "Assigned. Three columns of small square photos with a thin teal outline, a label and two to four centered lines; a short teal bar on the start edge beside a light title.",
+    "authored": "mixed",
+    "opfLines": 207,
+    "differences": [
+      {
+        "what": "Pictures fill their column width; a small picture needed a row of empty spacer shape blocks around it (weights 1:1:1), which also triggers an opf/reading-order warning and exports two empty shapes per column.",
+        "cause": "F",
+        "key": "image block size",
+        "severity": "visible",
+        "gap": "G44"
+      },
+      {
+        "what": "Picture, label and description sit in rows of fixed weights (needed to align the three columns) and float in them, so the gaps are about twice the original's; without weights the groups center vertically and the pictures do not line up.",
+        "cause": "F",
+        "key": "block vertical anchor / stacking rhythm",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "Descriptions grow to about 24 px (original about 20 px).",
+        "cause": "F",
+        "key": "text size",
+        "severity": "minor",
+        "gap": "G08"
+      },
+      {
+        "what": "The short teal edge bar is an overlay copied per slide (no deck-level decoration).",
+        "cause": "F",
+        "key": "master decoration",
+        "severity": "minor",
+        "gap": "new"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Three native pictures with native outlines (a:ln), native text; six empty spacer rects."
+    },
+    "wouldFix": "A picture size and top-anchored stacking: { \"image\": \"asset:v1\", \"size\": { \"width\": 0.12 } } in a group with \"composition\": { \"mode\": \"column\", \"align\": \"top\" }.",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Pictures about 80% of the original size and higher, gaps between picture, label and text about twice the original, descriptions about 20% larger: the tight card rhythm is lost though every element is present."
+  }
+]

@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E199",
+  "slide": 9,
+  "kind": "metrics",
+  "whyChosen": "Assigned; three pictograph rows (ten person glyphs, share lit), each led by a large percent, with corner decoration.",
+  "authored": "drawn",
+  "opfLines": 938,
+  "differences": [
+   {
+    "what": "No pictograph: 30 person-glyph overlay paths at computed positions; the partial glyph uses a hard-stop gradient stroke, which works in preview and PPTX",
+    "cause": "F",
+    "key": "pictograph (isotype) chart",
+    "severity": "essential",
+    "gap": "new"
+   },
+   {
+    "what": "Percent values and labels are overlay text boxes; the value is centered in a box placed so its end meets the glyph row; a metric block cannot sit beside a glyph row",
+    "cause": "F",
+    "key": "metric layout, OverlayShape align",
+    "severity": "visible",
+    "gap": "G05"
+   },
+   {
+    "what": "Corner decoration (flower, squiggles, tilted square outline, dot) drawn as overlay paths; would repeat by copy on every slide",
+    "cause": "F",
+    "key": "master decoration",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Footnote as furniture footer is drawn tiny at the slide foot (size not settable); replaced by an overlay text box",
+    "cause": "F",
+    "key": "footer text size",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Lato drawn as Carlito (Lato-derived, smaller look); a value box too short shrank the 60.6 pt run to 69 px until enlarged",
+    "cause": "R",
+    "key": "OverlayShape text fitting",
+    "severity": "minor",
+    "gap": "G45"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info pptx/typeface-not-office-safe: the PPTX names Carlito, Roboto, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "44 native p:sp, 34 custGeom; the partial glyph's line is a:gradFill with hard stops; texts centered."
+  },
+  "wouldFix": "A pictograph chart: {\"chart\":{\"type\":\"pictograph\",\"icon\":\"lucide:user\",\"units\":10,\n \"data\":{\"columns\":[\"Segment\",\"Share\"],\"rows\":[[\"Audience A\",0.86]]},\n \"valueLabel\":\"start\",\"colors\":[\"accent1\",\"accent5\"]}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. A very good likeness (partial glyphs included), but 30 glyph paths and all values are free shapes. Values sit a little further toward the start and the row is wider than the original."
+ }
+]

@@ -1,0 +1,96 @@
+[
+ {
+  "deck": "E124",
+  "slide": 2,
+  "kind": "statement",
+  "whyChosen": "Assigned: product photo bled on the left half, title and two small lines vertically centered on a deep indigo right half.",
+  "authored": "intended",
+  "opfLines": 10,
+  "differences": [
+   {
+    "what": "With the subtitle run set to the original 14.4 pt, its two lines keep the subtitle role's line spacing (about 29 px apart against 20 px).",
+    "cause": "R",
+    "key": "line height for run fontSize",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Title in bold instead of semibold.",
+    "cause": "F",
+    "key": "TextRun weight",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Text starts 58 px from the picture edge instead of 115 px (inset fixed).",
+    "cause": "F",
+    "key": "slide padding beside a placed image",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Picture p:pic, solid background, title and subtitle text boxes."
+  },
+  "wouldFix": "Line height that follows the run, and a weight:\n  subtitle: [{text: \"...\", fontSize: 14.4}]   # engine: line height from the run size\n  title: [{text: \"A Bold Launch\", weight: 600}]",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree. Same split and anchoring; the looser subtitle line pitch and the halved text inset show only side by side."
+ },
+ {
+  "deck": "E124",
+  "slide": 5,
+  "kind": "timeline",
+  "whyChosen": "Assigned: a Gantt chart of five rounded bars in three colors with a caps name inside each bar start and a duration after a thin divider at its end, two quarter guides.",
+  "authored": "drawn",
+  "opfLines": 26,
+  "differences": [
+   {
+    "what": "Drawn as 22 overlay shapes. A Mermaid gantt (scratch/gantt.opf.yaml) draws native bars but in one color with centered names, a section column and a month axis and no duration chip; a timeline with duration draws labels only. No Gantt construct with per-bar color, label inside at the start and value at the end.",
+    "cause": "F",
+    "key": "gantt bars",
+    "severity": "visible",
+    "gap": "G36"
+   },
+   {
+    "what": "The 9.6 pt durations are drawn at the 12 pt floor in the preview (measured: a duration 58 px wide and 14 px tall against 47 x 11 px in the original) but written at sz 960 in the PPTX; the 10.5 pt quarter labels report text-overflow.",
+    "cause": "R",
+    "key": "overlay text under the floor",
+    "severity": "visible",
+    "gap": "G45"
+   },
+   {
+    "what": "The wrapped two-line name is centered and drawn with about 1.8x line spacing, overflowing the bar.",
+    "cause": "R",
+    "key": "wrapped overlay text line spacing and alignment",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Names are start-aligned only by sizing each text box to its text.",
+    "cause": "F",
+    "key": "OverlayShape text alignment",
+    "severity": "minor",
+    "gap": "G10"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "warning opf/text-overflow x3 (/slides/1/shapes/12, 22, 23)",
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "25 native p:sp (roundRect bars, rect dividers and text boxes); preview and PPTX differ in the small text sizes."
+  },
+  "wouldFix": "A gantt payload:\n  gantt: {unit: day, start: 2025-07-01, end: 2025-10-01, axis: [Q3 2025, Q4 2025],\n    tasks: [{label: PREPARATION STEP, start: 0, duration: 45, color: accent2, value: \"45 days\"}, ...]}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. Bars, dividers and labels are 22 free overlays. Visible on top of that: durations drawn larger and crowding the bar end, and the wrapped name overflowing the short bar."
+ }
+]

@@ -1,0 +1,59 @@
+[
+  {
+    "deck": "E197",
+    "slide": 6,
+    "kind": "table",
+    "whyChosen": "Assigned. Tests a rating grid: navy header over the scale columns only, row labels outside the grid, one face glyph per row in a cell, tall photo beside.",
+    "authored": "mixed",
+    "opfLines": 1361,
+    "differences": [
+      {
+        "what": "Glyphs cannot sit in table cells; the six face marks are overlay paths (Lucide face path data) placed at cell centers measured from a first render (tools2/rc/g7/e197geo.py). They do not follow the table if anything changes.",
+        "cause": "F",
+        "key": "icon in a table cell",
+        "severity": "essential",
+        "gap": "new"
+      },
+      {
+        "what": "Column widths are content-sized (Excellent wider, label column narrower); the original has four equal scale columns.",
+        "cause": "F",
+        "key": "table column widths",
+        "severity": "visible",
+        "gap": "G41"
+      },
+      {
+        "what": "Every cell restates fill, borders, padding and alignment: 1361 lines for 40 cells; row height only through padding.",
+        "cause": "F",
+        "key": "table-level style, row height",
+        "severity": "visible",
+        "gap": "G41"
+      },
+      {
+        "what": "Table text is drawn smaller than the 15 pt runs (seen about 11 pt), header labels too.",
+        "cause": "R",
+        "key": "table run fontSize",
+        "severity": "visible",
+        "gap": "G45"
+      },
+      {
+        "what": "Header band and grid sit about 10 px higher than the original; title lower.",
+        "cause": "F",
+        "key": "vertical placement",
+        "severity": "minor",
+        "gap": "G43"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native a:tbl (the blank label-column header and borders native); six glyphs as a:custGeom free shapes over the table, not in it; photo a native p:pic."
+    },
+    "wouldFix": "Icons as table cell values: { \"rows\": [[\"Integrity\", null, { \"value\": { \"icon\": \"lucide:face-neutral\" } }, null, null]] }",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "reviewNote": "Agree, with a caveat: the six glyphs are free paths at measured coordinates, so the rating content itself is drawn; the table is native and carries the design, which keeps it out of close-drawn. Visible losses are the unequal columns, the narrower grid and the small text.",
+    "judgment": "seen"
+  }
+]

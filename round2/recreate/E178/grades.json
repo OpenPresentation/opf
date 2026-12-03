@@ -1,0 +1,124 @@
+[
+ {
+  "deck": "E178",
+  "slide": 5,
+  "kind": "picture-text",
+  "whyChosen": "Assigned in the stratified sample; bento of three full-height columns: a dark text card with a five-line display title, a rule and two bullets; two stacked rounded photos; a dark card with three numbered color squares.",
+  "authored": "mixed",
+  "opfLines": 255,
+  "differences": [
+   {
+    "what": "Five-line display title at 37.5 pt with very tight leading: the title run fontSize is not honored; the title is fitted to three lines at about 28 pt.",
+    "cause": "F",
+    "key": "title size / line spacing in a narrow heading column",
+    "severity": "visible",
+    "gap": "G06"
+   },
+   {
+    "what": "Bullets with an accent dot marker and tight leading; ours small text-colored bullets with normal leading.",
+    "cause": "F",
+    "key": "bullet color, line spacing",
+    "severity": "visible",
+    "gap": "G12"
+   },
+   {
+    "what": "Two dark card surfaces behind the text column and the palette column: back-layer roundRect overlays; the inner padding of the text card needed spacer regions on both sides (three nesting levels used).",
+    "cause": "F",
+    "key": "region surface and inset",
+    "severity": "minor",
+    "gap": "G02"
+   },
+   {
+    "what": "Accent hairline between title and bullets: overlay line.",
+    "cause": "F",
+    "key": "rule",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Three color squares with numerals: overlays, since a shape block cannot be given a size in its region.",
+    "cause": "F",
+    "key": "shape block size",
+    "severity": "minor",
+    "gap": "G44"
+   },
+   {
+    "what": "Condensed mono (Superior Mono, Type3) replaced by Roboto Mono, which is wider.",
+    "cause": "R",
+    "key": "font availability",
+    "severity": "minor",
+    "gap": "new"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/native-body-fallback (warning): the wrapped title cannot be one title box (line pitch); its lines were exported as separate text boxes",
+    "pptx/typeface-not-office-safe (info): the PPTX names Roboto Mono, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "2 pictures with roundRect geometry, 2 card roundRects, 3 palette roundRects with text, 1 custGeom rule; the title is not the Title placeholder."
+  },
+  "wouldFix": "Honor a title run size with line spacing in a narrow heading region: \"title\":{\"runs\":[{\"text\":\"Desired Emotional Tone & Overall Look\",\"fontSize\":37.5}],\"lineSpacing\":0.85,\"fit\":\"keep-size\"}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). The title loss is larger than listed: three lines at about 28 pt with open leading and vertically centered against five tight lines at 37.5 pt top-anchored; the bullet text is also set larger with wider leading. Cards and squares are overlays but the slide stays a composed layout, so not drawn."
+ },
+ {
+  "deck": "E178",
+  "slide": 10,
+  "kind": "timeline",
+  "whyChosen": "Assigned in the stratified sample; a dark side card with a big figure, a caps label, a rule, a caps eyebrow and three bullets; title and a four-bar staggered Gantt with name, tick and duration inside each bar.",
+  "authored": "mixed",
+  "opfLines": 509,
+  "differences": [
+   {
+    "what": "Staggered Gantt bars with the task name, a thin divider and the duration inside, the last bar a stronger red: no construct (Mermaid gantt has a fixed look); drawn as 4 roundRect overlays, 4 tick lines and 10 text overlays.",
+    "cause": "F",
+    "key": "gantt bars on rows",
+    "severity": "essential",
+    "gap": "G36"
+   },
+   {
+    "what": "Big figure in a regular-weight mono with a small gray caps label under it: the metric value is always bold and the label style fixed (caps typed in the text).",
+    "cause": "F",
+    "key": "metric value weight, label style",
+    "severity": "visible",
+    "gap": "G05"
+   },
+   {
+    "what": "Bullets with accent dots; ours plain text-colored bullets.",
+    "cause": "F",
+    "key": "bullet color",
+    "severity": "minor",
+    "gap": "G12"
+   },
+   {
+    "what": "Rule between the figure and the eyebrow and the side card surface: overlays.",
+    "cause": "F",
+    "key": "rule; region surface",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Eyebrow and bullets in the side card sit about 50 px lower than the design; the group is spread over the card height.",
+    "cause": "F",
+    "key": "block vertical placement",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Roboto Mono, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "5 roundRect (card, bars), 5 custGeom lines, text boxes for bar labels; metric and bullets as measured text boxes."
+  },
+  "wouldFix": "A Gantt arrangement of a timeline: \"timeline\":{\"style\":\"gantt\",\"labelInside\":true,\"events\":[{\"what\":\"Script & board sign-off\",\"start\":0,\"duration\":9,\"unit\":\"days\"}, {\"what\":\"Festival entry deadline\",\"start\":20,\"duration\":8,\"color\":\"accent2\"}]}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree (seen). Missing from the list: the side-card bullets start about 55 px lower and the eyebrow sits lower than the design (vertical placement, G43); the metric is bold where the design is regular (listed). The Gantt itself matches within a few pixels."
+ }
+]

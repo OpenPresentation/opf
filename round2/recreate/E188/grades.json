@@ -1,0 +1,102 @@
+[
+ {
+  "deck": "E188",
+  "slide": 5,
+  "kind": "diagram",
+  "whyChosen": "Assigned: hub and spoke, a solid lime center circle with five arrows to lime-outlined icon circles, labels and two-line descriptions on each satellite's outer side; tests G32, G15, G10.",
+  "authored": "drawn",
+  "opfLines": 38,
+  "differences": [
+   {
+    "what": "Hub and spoke has no arrangement: 6 ellipses, 5 glyph paths, 15 one-line text boxes and 5 connectors placed by hand.",
+    "cause": "F",
+    "key": "hub-and-spoke arrangement",
+    "severity": "essential",
+    "gap": "G32"
+   },
+   {
+    "what": "Satellite glyphs are Lucide paths filled lime pasted into overlays (G15); the originals are solid pictograms.",
+    "cause": "F",
+    "key": "OverlayShape.icon",
+    "severity": "minor",
+    "gap": "G15"
+   },
+   {
+    "what": "Labels end-aligned on the left satellites and start-aligned on the right ones exist only as one measured box per line.",
+    "cause": "F",
+    "key": "overlay text alignment",
+    "severity": "visible",
+    "gap": "G10"
+   },
+   {
+    "what": "Connectors glue to the circle outlines, so the arrows touch both circles where the original leaves a gap; the arrowheads are drawn about 10 px long in the preview though the PPTX writes w=lg len=lg.",
+    "cause": "R",
+    "key": "Connector gap; Arrowhead size in the renderer",
+    "severity": "visible",
+    "gap": "G48"
+   },
+   {
+    "what": "Title sits lower; Lora Bold for the original's soft display serif.",
+    "cause": "F",
+    "key": "title offset",
+    "severity": "minor",
+    "gap": "G06"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "27 native p:sp (5 a:custGeom glyphs), 5 native p:cxnSp straightConnector1 glued with stCxn/endCxn to the ellipses."
+  },
+  "wouldFix": "A hub arrangement for a list: {\"items\": [{\"text\": \"Option 1\", \"description\": \"Add a short explanation\", \"icon\": \"lucide:apple\"}],\n \"arrangement\": \"hub\", \"hub\": {\"text\": \"WE\"}}",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "judgment": "seen",
+  "reviewNote": "Agree. Arrow lines are visibly thinner with small heads and touch both circles (original: heavy lines, large heads, a gap at each end); glyphs differ only as placeholders."
+ },
+ {
+  "deck": "E188",
+  "slide": 12,
+  "kind": "closing",
+  "whyChosen": "Assigned: gray street map bled over the start half, a large heavy serif heading, an address line and four small green glyphs for contact lines at the end, vertically centered.",
+  "authored": "mixed",
+  "opfLines": 14,
+  "differences": [
+   {
+    "what": "The four glyphs are bare (no chip) and have no text beside them: overlays with path data at fixed coordinates; list icons always sit on a tinted chip and need text.",
+    "cause": "F",
+    "key": "plain icon glyph / icon without text",
+    "severity": "visible",
+    "gap": "G13"
+   },
+   {
+    "what": "Heading and address center alone in the free half (cover rule) and the overlay glyphs do not join that group, so the heading sits about 90 px lower than the original's centered group.",
+    "cause": "F",
+    "key": "overlays as part of the composed group",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "Glyphs are outline strokes where the original's are filled.",
+    "cause": "F",
+    "key": "icon style",
+    "severity": "minor",
+    "gap": "G13"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Map as native p:pic on the start half, heading 52.5 pt honored (sz=5250), 4 a:custGeom glyph shapes."
+  },
+  "wouldFix": "Icon-only list entries without chips: {\"items\": [{\"icon\": \"lucide:globe\", \"text\": \"\"}],\n \"iconStyle\": {\"chip\": \"none\", \"color\": \"accent2\"}}",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "judgment": "seen",
+  "reviewNote": "Agree. Heading group sits about 95 px lower (18% of the height) because the hand-placed glyph column is not part of the centered group; the heading is also slightly larger."
+ }
+]

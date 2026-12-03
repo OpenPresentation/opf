@@ -1,0 +1,23 @@
+{
+ "changes": [
+  {"deck": "E016", "slide": 12, "from": "close-minor", "to": "close-drawn", "why": "Core element drawn: the one very large icon, the picture of this picture-text slide, is a pasted overlay path on an empty anchor block; same case as E083 s-02. Anchoring to a block does not make it a construct the format understands. Picture alone: close-minor."},
+  {"deck": "E027", "slide": 1, "from": "close-minor", "to": "close-drawn", "why": "Cover whose title is a text block in a custom region (the slide has no title) and whose collage shapes are overlays at hand-set fractions. Picture alone: close-minor."},
+  {"deck": "E043", "slide": 8, "from": "close-visible", "to": "close-drawn", "why": "Core diagram drawn: the concentric figure is one shape block plus two overlay ellipses and three overlay labels placed by fraction and offset; the format sees one ellipse and free shapes, not a diagram. Picture alone: close-visible (straight ring labels)."},
+  {"deck": "E074", "slide": 13, "from": "close-drawn", "to": "close-visible", "why": "The comparison table is a native table and carries the design; the 16 cell glyphs and the four highlight-column overlays are secondary drawn parts (same case as E197 s-06), so the picture is graded: bold header text about a third larger, larger row labels, lower heading."},
+  {"deck": "E126", "slide": 25, "from": "close-minor", "to": "close-drawn", "why": "Statement slide whose statement is a body text block, not the slide title (the slide has no title). Picture alone: close-minor."},
+  {"deck": "E139", "slide": 1, "from": "exact", "to": "close-drawn", "why": "Cover whose three-line title is a text block with run sizes in a one-region custom layout (the slide has no title). Picture alone: exact."},
+  {"deck": "E147", "slide": 1, "from": "close-minor", "to": "close-drawn", "why": "Cover whose title is a text block with run sizes (the slide has no title); rule and sticker are overlays at measured positions. Picture alone: close-minor."},
+  {"deck": "E185", "slide": 5, "from": "close-minor", "to": "close-drawn", "why": "One-metric slide in the statement layout whose score and label are one text block with sized runs, neither a metric block nor the slide title (the slide has no title): the core element gives up the format construct, as in rule 3. Picture alone: close-minor. Least certain change: the text block is composed, not hand-set."},
+  {"deck": "E187", "slide": 7, "from": "close-minor", "to": "close-drawn", "why": "Closing slide built as a statement: the two-line statement is a text block, not the slide title (the slide has no title). Picture alone: close-minor."}
+ ],
+ "routeGrades": [
+  {"deck": "E027", "slide": 1, "routeGrade": "close-visible"},
+  {"deck": "E070", "slide": 7, "routeGrade": "close-visible"},
+  {"deck": "E080", "slide": 5, "routeGrade": "close-visible"},
+  {"deck": "E083", "slide": 2, "routeGrade": "close-visible"},
+  {"deck": "E119", "slide": 12, "routeGrade": "close-visible"},
+  {"deck": "E139", "slide": 1, "routeGrade": "close-visible"},
+  {"deck": "E147", "slide": 1, "routeGrade": "close-visible"},
+  {"deck": "E149", "slide": 7, "routeGrade": "close-visible"}
+ ]
+}

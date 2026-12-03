@@ -1,0 +1,52 @@
+[
+  {
+    "deck": "E010",
+    "slide": 10,
+    "kind": "section",
+    "whyChosen": "Assigned. Section divider: full-bleed photo with a white matte, a centered white title plate holding a small step label and a bold title, a mark in the corner.",
+    "authored": "mixed",
+    "opfLines": 75,
+    "differences": [
+      {
+        "what": "The white title plate is a back-layer overlay rectangle placed by hand at slide fractions; the heading group itself has no surface, so the plate does not follow the heading's measured size.",
+        "cause": "F",
+        "key": "slides[].design (no heading surface/padding)",
+        "severity": "minor",
+        "gap": "G02"
+      },
+      {
+        "what": "The step label is drawn as the engine's eyebrow: bold, tracked capitals, slightly smaller; the original is a medium-weight, untracked label.",
+        "cause": "F",
+        "key": "slides[].tag (weight, tracking)",
+        "severity": "minor",
+        "gap": "G08"
+      },
+      {
+        "what": "Centering the heading group in the middle of a picture section needed a custom layout record (title region, anchor middle) plus ImageBackground.textPlacement middle-center; the section layout anchors it at the bottom with a rule.",
+        "cause": "F",
+        "key": "layout record / ImageBackground.textPlacement",
+        "severity": "minor",
+        "gap": "G50"
+      },
+      {
+        "what": "The thin white matte around the photo is a full-slide overlay rectangle with an inside stroke; a background picture has no inset or matte key.",
+        "cause": "F",
+        "key": "ImageBackground (inset/matte)",
+        "severity": "minor",
+        "gap": "G18"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (the named family is not on every Office machine)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Background picture written as the native slide background (p:bg blipFill); plate and matte native rects; the corner glyph a:custGeom; tag and title native text."
+    },
+    "wouldFix": "A surface on the heading group: \"design\": { \"headingSurface\": { \"fill\": \"#FFFFFF\", \"padding\": 28 } } with the group centered on the picture.",
+    "grade": "close-minor",
+    "authorGrade": "close-minor",
+    "judgment": "seen",
+    "reviewNote": "Agree (seen). Plate, matte, photo and corner mark sit where the original has them; only the tag (bold tracked caps, larger gap to the title) and a slightly smaller title differ."
+  }
+]

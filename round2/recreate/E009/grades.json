@@ -1,0 +1,53 @@
+[
+ {
+  "deck": "E009",
+  "slide": 14,
+  "kind": "team",
+  "whyChosen": "Assigned; three portraits with accent outlines, names and two lines centered.",
+  "authored": "intended",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "Gap between each portrait and the name is about 60 px (original about 20 px): the text block keeps its own cell and cannot pack against the picture.",
+    "cause": "F",
+    "key": "group content anchor / packing",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "With a one-entry `items` list (the documented person form) the names and lines stay start-aligned despite contentAlignment center; a three-line text block with sized runs had to replace it.",
+    "cause": "R",
+    "key": "design.contentAlignment on team names",
+    "severity": "minor",
+    "gap": "G46"
+   },
+   {
+    "what": "Title sits about 30 px lower (team layout anchors the whole stack to the middle).",
+    "cause": "F",
+    "key": "heading placement in team layout",
+    "severity": "minor",
+    "gap": "G42"
+   },
+   {
+    "what": "Name and lines need explicit run fontSize (18/15 pt) to reach the original hierarchy; default draws them at one size.",
+    "cause": "F",
+    "key": "type scale per role",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names Aptos, Aptos Display as not Office-safe",
+    "fonts/font-substituted (info): Aptos drawn with Intos"
+   ],
+   "nativeObjects": "all",
+   "notes": "Three p:pic with roundRect geometry and a:ln outlines; title placeholder; text one box per line."
+  },
+  "wouldFix": "Let a person group pack top: `composition: {mode: column, anchor: top, gap: 0.01}` on each person group.",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree on the grade, but it is at the edge: the portrait-to-name gap is three times the original (the author lists it as visible) and the title is lower; nothing is missing and the outlines, fills and hierarchy match, so it stays spacing only."
+ }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "deck": "E013",
+    "slide": 8,
+    "kind": "chart",
+    "whyChosen": "Assigned. Horizontal bar chart where each bar has its own muted color and the value sits in an outlined circle badge at the bar end: tests per-point color, pale chart colors and data-label styling.",
+    "authored": "mixed",
+    "opfLines": 188,
+    "differences": [
+      {
+        "what": "Each bar its own color needs four series in a stacked-bar chart with one non-null value per row (a workaround, not one series with point colors).",
+        "cause": "F",
+        "key": "Chart.colors per point (one series)",
+        "severity": "visible",
+        "gap": "G23"
+      },
+      {
+        "what": "Pale bar colors are darkened to 3:1 against the cream background (#DAD3BE drawn #8F8A7C, #BDD4EA drawn #7D8C9A, #AFC59A drawn #4D613B); the soft pastel palette becomes muddy. Same colors in chart1.xml.",
+        "cause": "R",
+        "key": "Chart.colors (contrast adjustment, no opt-out)",
+        "severity": "essential",
+        "gap": "G24"
+      },
+      {
+        "what": "Value badges cannot be data labels; overlay ellipses at chart points are refused: with Chart.colors or Chart.highlight set, or on stacked-bar, at.point reports 'no finite shared inner plot' (opf/shape-anchor-missing error). Badges were placed at slide fractions measured from the render, so they will not follow a data edit.",
+        "cause": "R",
+        "key": "OverlayAnchor.point on horizontal bar with colors/highlight or stacked type",
+        "severity": "visible",
+        "gap": "new"
+      },
+      {
+        "what": "Gridlines run vertically at each value tick and the axis line is light blue (#74CEFC) not from the deck scheme; the original has one light horizontal line per category through the bar center and a dark axis at the foot.",
+        "cause": "F",
+        "key": "Chart gridline orientation/color",
+        "severity": "visible",
+        "gap": "G28"
+      },
+      {
+        "what": "Value axis runs 0-600k in 100k steps; original 0-550k in 50k steps (no axis min/max/major unit).",
+        "cause": "F",
+        "key": "Chart.axis.max, majorUnit",
+        "severity": "minor",
+        "gap": "G28"
+      },
+      {
+        "what": "Badge text set at 15 pt draws at about the same size as 19 pt (fitted/grown), so values nearly touch the ring; the PPTX writes sz=1500.",
+        "cause": "R",
+        "key": "OverlayShape text fontSize",
+        "severity": "minor",
+        "gap": "G45"
+      },
+      {
+        "what": "Title regular weight reached with bold:false; category labels larger than the original (floor).",
+        "cause": "R",
+        "key": "minFontSizePx floor on chart labels",
+        "severity": "minor",
+        "gap": "G45"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Native stacked barChart (chart1.xml) with the darkened colors; badges are native ellipses with text, not chart labels (not linked to the chart)."
+    },
+    "wouldFix": "Per-point colors and an opt-out of the contrast adjustment, plus a badge label style: {\"chart\":{\"type\":\"bar\",\"pointColors\":[\"accent1\",\"accent2\",\"accent3\",\"accent4\"],\"adjustColors\":false,\n \"dataLabels\":{\"position\":\"end\",\"frame\":{\"shape\":\"ellipse\",\"fill\":\"light1\",\"stroke\":{\"color\":\"accent5\",\"width\":4}}}}}",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "basis": "seen",
+    "reviewNote": "Agree on the grade. The darkened pastels are the main loss (the palette is the design); the light blue vertical gridlines and plot frame are a second color not in the deck, more visible than the author rates it. Badges at slide fractions make the value labels drawn, not chart labels."
+  }
+]

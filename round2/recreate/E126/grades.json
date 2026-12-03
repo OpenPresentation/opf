@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E126",
+  "slide": 25,
+  "kind": "statement",
+  "whyChosen": "Assigned: a wide photo band across the top inside a thin white margin, then a small line and a two-line heavy orange statement, centered; tests G18 and display type (G06).",
+  "authored": "mixed",
+  "opfLines": 20,
+  "differences": [
+   {
+    "what": "The statement is a body text block, not the title: a 56 pt run on the title was drawn at about 30 pt (title box cap), so the slide has no title (opf/missing-slide-title).",
+    "cause": "F",
+    "key": "display title size",
+    "severity": "visible",
+    "gap": "G06"
+   },
+   {
+    "what": "The band's thin white margin (10 px) is three white front overlays over an edge-to-edge band; placement bleeds fully or (inset) keeps the whole slide padding.",
+    "cause": "F",
+    "key": "ImagePlacement margin",
+    "severity": "minor",
+    "gap": "G18"
+   },
+   {
+    "what": "Raleway Black is not bundled; Raleway Bold is visibly lighter than the original's black weight.",
+    "cause": "F",
+    "key": "font weight (black)",
+    "severity": "visible",
+    "gap": "G08"
+   },
+   {
+    "what": "The small line above the statement had to be a run in the same block: the tag would be capitals, bold and primary.",
+    "cause": "F",
+    "key": "plain kicker above the title",
+    "severity": "minor",
+    "gap": "G08"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (bundled family named)"
+   ],
+   "nativeObjects": "all",
+   "notes": "1 native p:pic, statement as 3 line boxes, 3 rect overlays for the margin."
+  },
+  "wouldFix": "A margin on a placed picture: {\"image\": \"asset:band\", \"fit\": \"cover\",\n \"placement\": {\"edge\": \"top\", \"size\": 0.475, \"margin\": 0.008}}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Agree. The lighter statement weight is the one thing seen (black weight not bundled, partly a font matter); the band is about 4 px shorter and the small line sits tighter to the statement. Structure caveat: the statement is body text, not the title."
+ }
+]

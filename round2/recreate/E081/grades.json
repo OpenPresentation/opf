@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E081",
+  "slide": 1,
+  "kind": "title",
+  "whyChosen": "Assigned: full-bleed grayscale photo cover with a bracketed orange eyebrow, a two-line display title and a monospace date line at the top left.",
+  "authored": "intended",
+  "opfLines": 7,
+  "differences": [
+   {
+    "what": "The eyebrow is drawn as the tag: capitals, +0.08 em tracking, 22 px, against untracked 28 px in the original; without a run color the tag drew black instead of the primary orange (contrast fallback on the light photo).",
+    "cause": "F",
+    "key": "tag style (size, tracking) and color",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Headings at the top start needed a custom layout (the catalog cover anchors the title at the bottom and adds a rule).",
+    "cause": "F",
+    "key": "cover title anchor",
+    "severity": "minor",
+    "gap": "G50"
+   },
+   {
+    "what": "The heading group starts about 20 px lower than in the original (top inset fixed).",
+    "cause": "F",
+    "key": "slide padding",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "The title is drawn roughly 15% smaller than the original and the heading group starts further from the left edge.",
+    "cause": "F",
+    "key": "cover title size; slide padding",
+    "severity": "minor",
+    "gap": "G06"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "info: the PPTX names fonts that are not on every machine (font-availability note only)"
+   ],
+   "nativeObjects": "all",
+   "notes": "Background picture with alt written as a full-slide p:pic; tag, title and subtitle as text boxes; subtitle names Roboto Mono."
+  },
+  "wouldFix": "A plain eyebrow style and a top-anchored cover variant:\n  tag: {text: \"[YOUR BRAND]\", style: {tracking: 0, case: as-written, size: 28}}\n  layout: cover  # with design: {titleAnchor: top, rule: false}",
+  "grade": "close-minor",
+  "authorGrade": "close-minor",
+  "basis": "seen",
+  "reviewNote": "Agree, at the low end of the grade. Missing from the list: the title is drawn roughly 15% smaller than the original and the left inset is wider (about 44 px against 30 px at 960 wide); together with the small tracked eyebrow the heading group reads lighter."
+ }
+]

@@ -1,0 +1,1098 @@
+{
+ "Venn circles of different sizes at free positions": {
+  "to": "G44",
+  "reason": "a block sized by the author (widen G44 from shapes to pictures and arrangement circles)"
+ },
+ "a board of columns with stacked item chips and per-item highlight": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "a bracket between two chart points with a label (growth multiple)": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a bracket callout spanning two chart points with a growth figure": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a calendar grid (date in the cell corner with event text below)": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "a calendar month grid (day number in the cell corner plus an event label)": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "a calendar month grid with day numbers and events": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "a caption band on the foot of a rounded picture": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a card holding text and a logo laid over a picture": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a change bracket between two chart points": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a change bracket between two chart points with a delta label": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a combo chart of area series with a line series": {
+  "to": "N26",
+  "reason": "Combo chart with stacked columns or areas"
+ },
+ "a combo chart whose columns are stacked": {
+  "to": "N26",
+  "reason": "Combo chart with stacked columns or areas"
+ },
+ "a combo chart with stacked columns under a line": {
+  "to": "N26",
+  "reason": "Combo chart with stacked columns or areas"
+ },
+ "a content card (list inside) layered over a picture with a set margin": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a content frame inset from the slide edges with its own fill (slide background as a border)": {
+  "to": "G02",
+  "reason": "a surface on a region or the heading"
+ },
+ "a dashed (forecast) segment of a line or area series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a dashed (forecast) segment on a line series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a dashed (projected) stretch at the end of a chart series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a dashed line or paler fill for the forecast part of a series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a dashed line series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a dashed or lighter projected segment at the end of a line or area series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a decoration repeated on every slide (edge bar beside the title)": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "a difference bracket between two chart points": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a difference bracket between two chart points with a delta label": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a dot-matrix (waffle) chart: a share shown as highlighted cells in a grid of small shapes": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a doughnut slice drawn with a larger outer radius than the others": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "a doughnut slice with a larger radius (emphasis by band width)": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "a featured table column drawn as a raised panel that extends past the table": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a featured table column raised above the header row": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a featured table column: one key for column emphasis, raised past the table's top and bottom": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a free cluster of circle pictures (staggered, touching, unequal positions)": {
+  "to": "G17",
+  "reason": "free placement of pictures"
+ },
+ "a free cluster of overlapping circles with per-circle size and color": {
+  "to": "G44",
+  "reason": "a block sized by the author (widen G44 from shapes to pictures and arrangement circles)"
+ },
+ "a full-width filled band at the foot of the slide holding one line of text": {
+  "to": "G02",
+  "reason": "a surface on a region or the heading"
+ },
+ "a funnel arrangement with a label inside each band and a description beside it": {
+  "to": "N24",
+  "reason": "Funnel arrangement with notes"
+ },
+ "a gapless mosaic of pictures and color tiles of mixed sizes": {
+  "to": "G43",
+  "reason": "cells spanning rows or columns"
+ },
+ "a growth bracket between two chart points (connector with a label)": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a growth bracket between two chart points with a change label": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a growth bracket between two chart points with a label": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a growth bracket joining two chart points with a label": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "a hairline rule above the footer on every slide": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "a highlighted table column drawn as a raised panel taller than the table": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a highlighted table column raised above and below the table with a shadow": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a highlighted table column with a header cell that rises above the header row": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a kanban board (columns of cards with per-card color and a status glyph)": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "a kanban board: columns of small status chips": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "a label-and-description row drawn as two interlocking arrow shapes": {
+  "to": "G39",
+  "reason": "arrangements too narrow (descriptions, rows, legend)"
+ },
+ "a labeled divider between two list entries": {
+  "to": "G11",
+  "reason": "rules and dividers"
+ },
+ "a labeled start node on a timeline axis": {
+  "to": "N10",
+  "reason": "Timeline start and end caps"
+ },
+ "a lead line above the title in sentence case and a chosen color": {
+  "to": "G08",
+  "reason": "eyebrow style is fixed"
+ },
+ "a leader line from a diagram point to a callout with a picture": {
+  "to": "G17",
+  "reason": "needs an overlay picture, which G17 already names"
+ },
+ "a line or area series with a projected segment (dashed line, paler fill)": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "a logo beside the attribution of a quote": {
+  "to": "N19",
+  "reason": "Logo in a quote attribution"
+ },
+ "a logo mark centered above the cover title": {
+  "to": "N05",
+  "reason": "Icon, logo or picture in the heading group"
+ },
+ "a logo placed directly above the title in the heading group": {
+  "to": "N05",
+  "reason": "Icon, logo or picture in the heading group"
+ },
+ "a metric card with an icon laid over a picture": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a month calendar grid (day number in the cell corner, entries in cells)": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "a month calendar grid (day number in the cell corner, events as filled cells)": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "a mosaic of shapes and masked pictures with cells spanning columns": {
+  "to": "G43",
+  "reason": "cells spanning rows or columns"
+ },
+ "a nested-circles (target) arrangement with leader-line labels": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "a pictogram (icon array) chart with a partly filled unit": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a pictogram chart: a row of repeated icons filled to a share": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a pictograph (a row of repeated glyphs with a share highlighted)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a pictograph row (a repeated shape or icon, a share of them highlighted)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a pictograph: a row of glyphs filled in proportion to a value, with partly filled glyphs": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a picture (avatar) in an org chart or diagram node": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "a picture as a diagram node": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "a picture as the background of a card with composed text on it": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a picture as the fill of a card or group, with the card's text on top": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a picture as the marker of a list entry, one per entry": {
+  "to": "N31",
+  "reason": "Picture per list entry as its marker"
+ },
+ "a picture as the surface of a group (content composed on top of a masked picture)": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a picture block cannot be given a small fixed size inside its cell": {
+  "to": "G44",
+  "reason": "a block sized by the author (widen G44 from shapes to pictures and arrangement circles)"
+ },
+ "a picture in a chart callout": {
+  "to": "G17",
+  "reason": "needs an overlay picture, which G17 already names"
+ },
+ "a picture in a chart point annotation": {
+  "to": "G17",
+  "reason": "needs an overlay picture, which G17 already names"
+ },
+ "a picture in a table header cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "a picture in an org-chart or diagram node": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "a picture matted on a colored panel (panel fill behind and around an inset picture)": {
+  "to": "G02",
+  "reason": "a surface on a region or the heading"
+ },
+ "a picture or icon per timeline event": {
+  "to": "N28",
+  "reason": "Icon or picture per timeline event"
+ },
+ "a picture or logo as a chart point marker": {
+  "to": "G17",
+  "reason": "needs an overlay picture, which G17 already names"
+ },
+ "a picture or logo inside a diagram node": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "a picture placed above the title in the heading group": {
+  "to": "N05",
+  "reason": "Icon, logo or picture in the heading group"
+ },
+ "a pin marker on a picture or map": {
+  "to": "drop",
+  "reason": "sayable: an overlay shape anchored to the picture block with an offset"
+ },
+ "a proportional segment bar with a caption block under each segment": {
+  "to": "G26",
+  "reason": "data label options"
+ },
+ "a radial bar chart (concentric arc bars on tracks with labels at the arc ends)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "a radial bar chart (concentric arcs on tracks)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "a radial bar chart (concentric arcs over tracks, one per category)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "a radial bar chart (concentric arcs, one per category)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "a radial bar chart (concentric partial rings, one per category, on tracks)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "a radial bar chart: concentric arcs on tracks, one per category": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "a raised emphasized table column (taller than the table, outlined)": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a raised featured column in a table or pricing row": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a raised, outlined highlight column in a table": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a rotated picture": {
+  "to": "G17",
+  "reason": "free placement of pictures"
+ },
+ "a rounded outer outline on a table": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "a rounded picture panel inset from the slide edges behind the slide's text": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a scatter of labeled bubbles at free positions and sizes": {
+  "to": "G44",
+  "reason": "a block sized by the author (widen G44 from shapes to pictures and arrangement circles)"
+ },
+ "a shadow on text (title over a picture)": {
+  "to": "N23",
+  "reason": "Shadow on a picture or on text"
+ },
+ "a shape or icon marker in a table cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "a short accent bar at the slide edge beside the title": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "a small picture as a list item marker": {
+  "to": "N31",
+  "reason": "Picture per list entry as its marker"
+ },
+ "a spectrum axis with a label at each end and items placed between": {
+  "to": "N29",
+  "reason": "Axis-end labels on a spectrum or matrix"
+ },
+ "a start or end block on a timeline axis": {
+  "to": "N10",
+  "reason": "Timeline start and end caps"
+ },
+ "a status glyph in a card corner": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "a stepped pyramid of rectangles (blocks widening by level)": {
+  "to": "G37",
+  "reason": "stepped figure"
+ },
+ "a subtitle placed apart from the title (opposite corner, its own alignment)": {
+  "to": "G42",
+  "reason": "heading placement"
+ },
+ "a table column raised and tinted as the featured column": {
+  "to": "N11",
+  "reason": "Featured table column"
+ },
+ "a table that bleeds to a slide edge": {
+  "to": "N12",
+  "reason": "Composed blocks that bleed to the slide edge"
+ },
+ "a text group composed on top of a picture card": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a text or list block on top of a bled picture band": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a thermometer or vertical bar gauge with a scale, a value bubble and a target marker": {
+  "to": "N22",
+  "reason": "Thermometer (vertical bar gauge)"
+ },
+ "a timeline axis drawn as labeled phase segments": {
+  "to": "N25",
+  "reason": "Timeline axis as phase segments"
+ },
+ "a timeline end milestone drawn as a larger labeled node": {
+  "to": "N10",
+  "reason": "Timeline start and end caps"
+ },
+ "a timeline whose axis is a band of chevrons labeled by period": {
+  "to": "N25",
+  "reason": "Timeline axis as phase segments"
+ },
+ "a title on a picture banner (picture as the heading region's surface)": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a title set on a picture banner that is not the slide background": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a title set on a picture tile that is not the slide background": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "a unit chart (grid of dots or icons filled to a share)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "a word cloud (words of different sizes packed together)": {
+  "to": "N13",
+  "reason": "Word cloud"
+ },
+ "a word cloud (words of mixed size and rotation)": {
+  "to": "N13",
+  "reason": "Word cloud"
+ },
+ "a word cloud (words sized by weight, packed, some rotated)": {
+  "to": "N13",
+  "reason": "Word cloud"
+ },
+ "a word cloud: words sized by weight, packed and rotated": {
+  "to": "N13",
+  "reason": "Word cloud"
+ },
+ "an accent bar at the slide edge beside the title": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "an eyebrow drawn as a filled pill chip": {
+  "to": "N30",
+  "reason": "Eyebrow as a filled chip"
+ },
+ "an eyebrow drawn as a small filled tag or callout chip": {
+  "to": "N30",
+  "reason": "Eyebrow as a filled chip"
+ },
+ "an icon (check, cross, partial) in a table cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "an icon above a title or statement": {
+  "to": "N05",
+  "reason": "Icon, logo or picture in the heading group"
+ },
+ "an icon above the title of a statement slide": {
+  "to": "N05",
+  "reason": "Icon, logo or picture in the heading group"
+ },
+ "an icon in a table cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "an icon in the heading group of a section or title slide": {
+  "to": "N05",
+  "reason": "Icon, logo or picture in the heading group"
+ },
+ "an icon inside a table cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "an icon or shape marker in a table cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "an icon or status mark in a table cell": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "an icon per timeline event": {
+  "to": "N28",
+  "reason": "Icon or picture per timeline event"
+ },
+ "attribution with a logo pinned to a slide corner": {
+  "to": "N19",
+  "reason": "Logo in a quote attribution"
+ },
+ "board columns holding stacks of small filled item bars (kanban)": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "calendar grid: a small corner numeral and a centered label in one cell": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "calendar month grid": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "calendar month grid (date numeral in the cell corner plus cell text)": {
+  "to": "N18",
+  "reason": "Calendar month grid"
+ },
+ "cards that bleed off the slide edges": {
+  "to": "N12",
+  "reason": "Composed blocks that bleed to the slide edge"
+ },
+ "category name start-aligned inside a bar": {
+  "to": "G26",
+  "reason": "data label options"
+ },
+ "chart bar gap width cannot be set": {
+  "to": "G28",
+  "reason": "axis and series options"
+ },
+ "chart bars drawn as outlines without fill": {
+  "to": "N14",
+  "reason": "Series fill style: outline only or translucent"
+ },
+ "chart bars with an outline and no fill": {
+  "to": "N14",
+  "reason": "Series fill style: outline only or translucent"
+ },
+ "chart data label font and size cannot be set": {
+  "to": "G26",
+  "reason": "data label options"
+ },
+ "chart data labels in a filled badge (circle or pill)": {
+  "to": "N20",
+  "reason": "Data label in a badge"
+ },
+ "check-mark or icon glyphs in table cells": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "composed non-picture blocks bleeding to the slide edge": {
+  "to": "N12",
+  "reason": "Composed blocks that bleed to the slide edge"
+ },
+ "concentric rings (target) arrangement": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "concentric rings (target) with leader-line labels": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "countdown timer (days, hours, minutes) as a kind": {
+  "to": "N33",
+  "reason": "Countdown timer"
+ },
+ "cycle drawn as a ring of arrow segments with a numbered legend beside it": {
+  "to": "G39",
+  "reason": "arrangements too narrow (descriptions, rows, legend)"
+ },
+ "dashed (forecast) segment of a line series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "dashed (forecast) segment within a line or area series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "dashed line style for one chart series": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "dashed line style for one chart series (forecast or goal)": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "dashed segment of a line series (forecast part)": {
+  "to": "N04",
+  "reason": "Dashed or lighter style for a series or part of one"
+ },
+ "data label drawn in a badge (circle or pill) at the bar end": {
+  "to": "N20",
+  "reason": "Data label in a badge"
+ },
+ "data label inside a shape badge (circle or pill) on a chart": {
+  "to": "N20",
+  "reason": "Data label in a badge"
+ },
+ "data labels in a filled badge on the bar top": {
+  "to": "N20",
+  "reason": "Data label in a badge"
+ },
+ "data labels on one series only": {
+  "to": "G26",
+  "reason": "data label options"
+ },
+ "decoration repeated on every slide (master level)": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "decoration repeated on every slide (master-level)": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "decoration repeated on many slides (master-level shapes or line art)": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "decoration set repeated across slides (master-level shapes)": {
+  "to": "N01",
+  "reason": "Decoration at master level"
+ },
+ "decoration shapes clipped to a card's bounds": {
+  "to": "N32",
+  "reason": "Decoration clipped to a card"
+ },
+ "diagram node fill and outline cannot be set (pale tint with outline instead of the primary fill)": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "diagram nodes with a label outside the node (numbered circle with caption)": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "difference bracket between two chart points": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "doughnut or pie slices with different radii for emphasis": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "doughnut slice drawn at a larger radius for emphasis": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "doughnut slices of different ring thickness (one slice pulled thicker)": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "doughnut slices with different outer radii (the main slice thicker)": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "doughnut slices with different thickness (one slice larger radius)": {
+  "to": "N17",
+  "reason": "Doughnut slice with a larger radius"
+ },
+ "flow nodes that are an icon tile with a label and description under it": {
+  "to": "G15",
+  "reason": "icons on diagram nodes"
+ },
+ "full-bleed video block": {
+  "to": "N36",
+  "reason": "Video playback, full bleed"
+ },
+ "funnel bars with the category label beside each bar's end": {
+  "to": "G26",
+  "reason": "data label options"
+ },
+ "funnel diagram with a description beside each stage": {
+  "to": "N24",
+  "reason": "Funnel arrangement with notes"
+ },
+ "funnel stages with a side note per stage on ruled rows": {
+  "to": "N24",
+  "reason": "Funnel arrangement with notes"
+ },
+ "group headings inside one continuously numbered list": {
+  "to": "N34",
+  "reason": "Group headings inside one numbered list"
+ },
+ "growth bracket between two chart points with a change label": {
+  "to": "N08",
+  "reason": "Bracket between two chart points"
+ },
+ "heading and text set over a picture tile, start-aligned at its top or bottom": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "heading placed below the body content": {
+  "to": "G42",
+  "reason": "heading placement"
+ },
+ "heading text placed over a picture tile or band": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "interlocking puzzle pieces as a process figure": {
+  "to": "drop",
+  "reason": "one-off figure; drawable with custom-path shapes, no general capability"
+ },
+ "kanban board with a status color per card": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "large text laid over a picture tile (value at the top, label at the foot) with its own size and alignment": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "logarithmic value axis": {
+  "to": "G28",
+  "reason": "axis and series options"
+ },
+ "logo picture beside a quote attribution": {
+  "to": "N19",
+  "reason": "Logo in a quote attribution"
+ },
+ "matrix axes with a label at each of the four ends (two rotated)": {
+  "to": "N29",
+  "reason": "Axis-end labels on a spectrum or matrix"
+ },
+ "mesh gradient background (several color glows blended)": {
+  "to": "drop",
+  "reason": "a mesh is placed as a picture background (grading rule 4); a plain corner glow is G22"
+ },
+ "more than one emphasized card per slide": {
+  "to": "G01",
+  "reason": "per-card surface"
+ },
+ "nested (concentric) circles diagram with leader-line labels": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "nested circles (target or onion) diagram": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "nested concentric circles (market sizing) arrangement": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "nested concentric circles (target or onion diagram) as an arrangement": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "nested concentric circles (target or onion diagram) with a label per ring": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "nested concentric circles arrangement": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "nested concentric circles with leader-line labels (market sizing)": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "one picture continued across several mask shapes (a picture cut into tiles)": {
+  "to": "G19",
+  "reason": "one picture through a compound custom mask"
+ },
+ "org chart direction and per-level node color": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "org chart nodes that hold a portrait picture beside name and role": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "org chart nodes with portrait, name and role, laid out left to right": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "org chart with a portrait in each node": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "outline-only (unfilled) chart bars": {
+  "to": "N14",
+  "reason": "Series fill style: outline only or translucent"
+ },
+ "outlined (unfilled) bars in a chart": {
+  "to": "N14",
+  "reason": "Series fill style: outline only or translucent"
+ },
+ "per-block horizontal alignment for text and headings (end-aligned title in a panel)": {
+  "to": "G10",
+  "reason": "alignment per block"
+ },
+ "per-node color and shape in a tree or flow diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node colors in a diagram block (classDef or style honored)": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node colors in a flowchart diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node fill and outline style in a flow diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node fill and shape in a flow diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node fill colors in a diagram block": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node fill colors in a flow or tree diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node fill, outline and shape in a flowchart diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node or per-level colors in an org chart": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "per-node shape and fill in a flow diagram": {
+  "to": "N06",
+  "reason": "Diagram node styling"
+ },
+ "phase labels under the levels of a flow diagram": {
+  "to": "N27",
+  "reason": "Phase labels along a flow diagram"
+ },
+ "phase markers under the columns of a flow diagram": {
+  "to": "N27",
+  "reason": "Phase labels along a flow diagram"
+ },
+ "phase markers under the stages of a flow diagram": {
+  "to": "N27",
+  "reason": "Phase labels along a flow diagram"
+ },
+ "pictogram (unit) chart: a grid of marks filled up to a value": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictogram chart (a row of repeated icons with a share highlighted)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictogram chart (icon array with a share highlighted)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictogram chart (rows of repeated glyphs, a share filled)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictogram grid: repeated glyphs filled to a percentage": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictogram row: repeated glyphs filled to a percentage": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictograph (a row of repeated icons with a share highlighted)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "pictograph: a row of repeated icons filled in proportion to a value": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "picture in an org chart node": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "picture on a timeline event": {
+  "to": "N28",
+  "reason": "Icon or picture per timeline event"
+ },
+ "pictures (logos) as points on a chart or positioning map": {
+  "to": "G17",
+  "reason": "needs an overlay picture, which G17 already names"
+ },
+ "portraits as nodes of an org chart or tree": {
+  "to": "N16",
+  "reason": "Picture in a diagram or org-chart node"
+ },
+ "pyramid levels with a side note per level on ruled rows": {
+  "to": "G39",
+  "reason": "arrangements too narrow (descriptions, rows, legend)"
+ },
+ "quote attribution as a logo with a divider, pinned to a slide corner": {
+  "to": "N19",
+  "reason": "Logo in a quote attribution"
+ },
+ "quote mark style (color, size, hanging open mark and closing mark) cannot be set": {
+  "to": "G51",
+  "reason": "G51 names the quote marks; widen it to mark color, size and hanging without a bubble"
+ },
+ "quote mark style: opening and closing marks in an accent color, with attribution end-aligned": {
+  "to": "G51",
+  "reason": "G51 names the quote marks; widen it to mark color, size and hanging without a bubble"
+ },
+ "radial bar chart (concentric arc bars on tracks)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "radial bar chart (concentric arcs sized by value)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "radial bar chart (concentric arcs with tracks and end labels)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "radial bar chart (concentric arcs with tracks)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "radial bar chart (concentric arcs, one per category)": {
+  "to": "N07",
+  "reason": "Radial bar chart"
+ },
+ "ragged rows of equal-size boxes (a row with fewer boxes keeps the box size)": {
+  "to": "G43",
+  "reason": "grid placement: a short row keeps the cell size"
+ },
+ "rows of equal tiles with a row label and ragged row lengths (status board)": {
+  "to": "G43",
+  "reason": "grid placement: a short row keeps the cell size"
+ },
+ "segmented concentric rings (sectors by rings) with a center node": {
+  "to": "N09",
+  "reason": "Nested circles (target or onion) arrangement"
+ },
+ "several chevron rows stacked on one slide, each with a row label": {
+  "to": "G39",
+  "reason": "arrangements too narrow (descriptions, rows, legend)"
+ },
+ "several chevron rows with row labels (a matrix of processes)": {
+  "to": "G39",
+  "reason": "arrangements too narrow (descriptions, rows, legend)"
+ },
+ "shadow on a picture": {
+  "to": "N23",
+  "reason": "Shadow on a picture or on text"
+ },
+ "shape or icon marks in table cells": {
+  "to": "G41",
+  "reason": "table cell content and table frame; G41 names pictures in cells"
+ },
+ "slide title drawn on a picture banner": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "slide title drawn over a picture tile inside the body": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "slide title inside a shape": {
+  "to": "G02",
+  "reason": "a surface on a region or the heading"
+ },
+ "slide title set over a picture band": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "star rating row": {
+  "to": "N35",
+  "reason": "Star rating row"
+ },
+ "status board columns of small filled chips (kanban) with a chosen look": {
+  "to": "N15",
+  "reason": "Board of columns with stacked cards (kanban)"
+ },
+ "text on a curved path": {
+  "to": "N21",
+  "reason": "Text on a curved path"
+ },
+ "text shadow": {
+  "to": "N23",
+  "reason": "Shadow on a picture or on text"
+ },
+ "text that bleeds off the slide edges (type as wallpaper)": {
+  "to": "N12",
+  "reason": "Composed blocks that bleed to the slide edge"
+ },
+ "the slide title in a band at the foot of the slide": {
+  "to": "G42",
+  "reason": "heading placement"
+ },
+ "the slide title placed in a band at the foot of the slide": {
+  "to": "G42",
+  "reason": "heading placement"
+ },
+ "the slide title set on a picture band": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "the slide title set on a picture band (title over a bled picture region)": {
+  "to": "N03",
+  "reason": "A picture as the surface of a group, card or region"
+ },
+ "thermometer (vertical bar) gauge with scale and marker labels": {
+  "to": "N22",
+  "reason": "Thermometer (vertical bar gauge)"
+ },
+ "thermometer (vertical progress bar with scale and target marker)": {
+  "to": "N22",
+  "reason": "Thermometer (vertical bar gauge)"
+ },
+ "thermometer or vertical progress bar with a scale and a goal marker": {
+  "to": "N22",
+  "reason": "Thermometer (vertical bar gauge)"
+ },
+ "tiles that fill the slide edge to edge with only thin gaps (no slide margin)": {
+  "to": "N12",
+  "reason": "Composed blocks that bleed to the slide edge"
+ },
+ "timeline axis as a thick band divided into labeled phases": {
+  "to": "N25",
+  "reason": "Timeline axis as phase segments"
+ },
+ "timeline end caps: large labeled circles closing the axis at both ends": {
+  "to": "N10",
+  "reason": "Timeline start and end caps"
+ },
+ "timeline with labeled start and end boxes on the axis": {
+  "to": "N10",
+  "reason": "Timeline start and end caps"
+ },
+ "title text overlapping a picture and running past its edges": {
+  "to": "G17",
+  "reason": "free placement of pictures"
+ },
+ "translucent chart series fills": {
+  "to": "N14",
+  "reason": "Series fill style: outline only or translucent"
+ },
+ "translucent overlapping area series with markers": {
+  "to": "N14",
+  "reason": "Series fill style: outline only or translucent"
+ },
+ "waffle grid (a matrix of dots with a share highlighted)": {
+  "to": "N02",
+  "reason": "Pictogram (unit) chart"
+ },
+ "word cloud": {
+  "to": "N13",
+  "reason": "Word cloud"
+ },
+ "word cloud (words packed at free positions and sizes)": {
+  "to": "N13",
+  "reason": "Word cloud"
+ },
+ "word cloud (words sized by weight, packed)": {
+  "to": "N13",
+  "reason": "Word cloud"
+ }
+}

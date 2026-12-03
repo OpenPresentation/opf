@@ -1,0 +1,53 @@
+[
+  {
+    "deck": "E082",
+    "slide": 6,
+    "kind": "diagram",
+    "whyChosen": "Assigned. Title and note at the start, three large pale translucent circles of different sizes with darker outlines and centered bold labels.",
+    "authored": "intended",
+    "opfLines": 19,
+    "differences": [
+      {
+        "what": "Venn arrangement draws three equal circles in a symmetric triangle; the original has three different sizes with small overlaps, offset to the right.",
+        "cause": "F",
+        "key": "venn set size / position",
+        "severity": "visible",
+        "gap": "G44"
+      },
+      {
+        "what": "Circles have a thin light outline; original a slightly darker coral outline. Labels regular instead of semibold, larger.",
+        "cause": "F",
+        "key": "arrangement node stroke / label weight",
+        "severity": "minor",
+        "gap": "G39"
+      },
+      {
+        "what": "Heading column is wider (fixed 2/5) and the note is smaller (subtitle role size); original title column about a quarter of the width with a 25 px note.",
+        "cause": "F",
+        "key": "heading column width / subtitle size",
+        "severity": "minor",
+        "gap": "G42"
+      },
+      {
+        "what": "Circle fills are more opaque and the outline is thin white instead of a darker coral stroke; the outlined-ring character of the original is lost.",
+        "cause": "F",
+        "key": "arrangement node fill opacity / stroke",
+        "severity": "visible",
+        "gap": "G39"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/smartart-unavailable: venn exported as native shapes, not live SmartArt",
+        "pptx/typeface-not-office-safe: the PPTX names non-Office families; a viewer without them substitutes"
+      ],
+      "nativeObjects": "all",
+      "notes": "Three native ellipses with alpha fills and text."
+    },
+    "wouldFix": "Optional relative set sizes on venn entries: {\"layout\":\"venn\",\"items\":[{\"text\":\"Brand Reach\",\"size\":1.2},{\"text\":\"Engagement\",\"size\":1},\n {\"text\":\"Visits\",\"size\":0.95}],\"design\":{\"arrangementStroke\":\"accent2\"}}",
+    "grade": "close-visible",
+    "authorGrade": "close-minor",
+    "basis": "seen",
+    "reviewNote": "Author: close-minor. Seen: three equal circles in a symmetric triangle with heavy overlaps replace three sizes with small overlaps; the coral outlines are gone (thin white), fills are stronger, labels are regular and about 25% larger instead of semibold, and the heading column is twice as wide with a one-line title. Noticeable without comparing."
+  }
+]

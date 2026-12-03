@@ -1,0 +1,73 @@
+[
+ {
+  "deck": "E005",
+  "slide": 13,
+  "kind": "picture-text",
+  "whyChosen": "Assigned; picture with a centered white statement card, facts with icon tiles at the end.",
+  "authored": "mixed",
+  "opfLines": 19,
+  "differences": [
+   {
+    "what": "Icon tiles: white rounded-square tiles with a dark glyph became bare white glyphs (no chip at all on the dark2 variant; on an accent variant the chip is a pale circle with an orange glyph). Chip shape, fill and glyph color cannot be set.",
+    "cause": "F",
+    "key": "items[].icon chip style",
+    "severity": "visible",
+    "gap": "G13"
+   },
+   {
+    "what": "The four facts sit at the top of their column with a tight pitch; the original spreads them over the picture's height, vertically centered.",
+    "cause": "F",
+    "key": "block vertical anchor / distribute",
+    "severity": "visible",
+    "gap": "G43"
+   },
+   {
+    "what": "The white statement card over the picture is an overlay `at` the picture; the hairline rule and the client mark inside it are two more overlays at hand-set slide fractions that do not follow the card.",
+    "cause": "F",
+    "key": "group surface holding text, rule and picture over a picture",
+    "severity": "minor",
+    "gap": "G14"
+   },
+   {
+    "what": "Statement line pitch is larger than the original (about 46 vs 40 px at 960 wide); no line-spacing key.",
+    "cause": "F",
+    "key": "TextRun / paragraph line spacing",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Small round bullets under 'Rivals' and 'Strengths' are not drawn: an entry's description is plain lines.",
+    "cause": "F",
+    "key": "ListItem.description as a bulleted sub-list",
+    "severity": "minor",
+    "gap": "new"
+   },
+   {
+    "what": "Fact labels drawn regular, original semibold; no medium/semibold weight.",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "The slide has no title (the card statement is the headline): opf/missing-slide-title warning.",
+    "cause": "F",
+    "key": "untitled slide",
+    "severity": "minor",
+    "gap": "G49"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names Figtree as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "Picture p:pic with roundRect; statement card, rule and mark are p:sp overlays; the four icon glyphs are a:custGeom; the list is written as one text box per line (22 shapes)."
+  },
+  "wouldFix": "Let an icon chip be styled per list: `design: {iconChip: {shape: roundRect, fill: light1, color: dark1}}` with `items: [{text: Sector, icon: lucide:factory}]` and `anchor: middle` on the list block.",
+  "grade": "close-visible",
+  "authorGrade": "close-visible",
+  "basis": "seen",
+  "reviewNote": "Agree. The missing white icon tiles and the facts packed at the top of the column are both clear at a glance; fact labels are also about a third larger than the original."
+ }
+]

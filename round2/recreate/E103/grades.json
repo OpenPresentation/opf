@@ -1,0 +1,109 @@
+[
+  {
+    "deck": "E103",
+    "slide": 1,
+    "kind": "title",
+    "whyChosen": "Assigned. Tests a photo band across the top 63% with a regular-weight display title and subtitle below.",
+    "authored": "intended",
+    "opfLines": 40,
+    "differences": [
+      {
+        "what": "Title starts about 19 px further in than the original (content inset fixed) and the subtitle sits slightly closer to the title.",
+        "cause": "F",
+        "key": "content inset",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "A custom layout with a bled media region (column: media 62, title 38) drew the picture over the whole slide and no title; the image block placement {edge: top, size: 0.633} works and was used.",
+        "cause": "R",
+        "key": "Region.bleed in a column layout",
+        "severity": "minor",
+        "gap": "new"
+      },
+      {
+        "what": "Title weight is regular/light where the original is medium; no medium weight key.",
+        "cause": "F",
+        "key": "font weight",
+        "severity": "minor",
+        "gap": "G08"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "One p:pic band and native title/subtitle text."
+    },
+    "wouldFix": "None needed for the look; for the inset: { \"design\": { \"margins\": { \"start\": 0.03 } } }",
+    "grade": "close-minor",
+    "authorGrade": "exact",
+    "reviewNote": "Differs from author (exact): the title is drawn in a visibly lighter weight and about 10 px higher, and starts 2% further in; a side-by-side look shows it. Structure, band height and hierarchy match.",
+    "judgment": "seen"
+  },
+  {
+    "deck": "E103",
+    "slide": 9,
+    "kind": "quote",
+    "whyChosen": "Assigned. Tests a centered quote with large colored hanging quote marks and a small square portrait with name and role pinned at the bottom end, above a footer hairline and slide number.",
+    "authored": "mixed",
+    "opfLines": 78,
+    "differences": [
+      {
+        "what": "Quote marks are the engine's plain marks in the text color at text size; the original has large brown marks hanging outside the first and last line.",
+        "cause": "F",
+        "key": "quote marks style",
+        "severity": "visible",
+        "gap": "G51"
+      },
+      {
+        "what": "The quote layout with a photo draws a tall side portrait or a circle avatar under the quote; to pin a square portrait with name and role at the bottom end a custom layout (body + row split with a spacer) and a group were needed. In that group the text is centered (slide contentAlignment is center for the quote) and the picture sits lower than the text instead of beside its middle.",
+        "cause": "F",
+        "key": "per-block alignment and vertical anchor",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "The quote sits in the upper part of its region (about 85 px higher than the original) although the region anchor is middle.",
+        "cause": "R",
+        "key": "Region.anchor with a quote block",
+        "severity": "visible",
+        "gap": "G43"
+      },
+      {
+        "what": "Footer hairline across the slide is an overlay line; the slide number field reads 2 (position in this two-slide deck) instead of 9.",
+        "cause": "F",
+        "key": "footer rule",
+        "severity": "minor",
+        "gap": "G11"
+      },
+      {
+        "what": "Quote weight is regular; the original's medium weight is not available.",
+        "cause": "F",
+        "key": "font weight",
+        "severity": "minor",
+        "gap": "G08"
+      },
+      {
+        "what": "Quote text is drawn clearly larger and wider than the original, and name/role stack above the portrait instead of beside it.",
+        "cause": "F",
+        "key": "quote size; row group anchor",
+        "severity": "visible",
+        "gap": "G43"
+      }
+    ],
+    "pptx": {
+      "findings": [
+        "pptx/typeface-not-office-safe (info)"
+      ],
+      "nativeObjects": "all",
+      "notes": "Slide number written as a native a:fld; portrait a native p:pic; hairline a native line shape."
+    },
+    "wouldFix": "Quote styling keys: { \"quote\": { \"text\": \"...\", \"marks\": { \"color\": \"#40372E\", \"size\": 1.5, \"hang\": true }, \"attributionPlacement\": \"bottom-end\" } }",
+    "grade": "close-visible",
+    "authorGrade": "close-visible",
+    "reviewNote": "Agree. The attribution is the larger loss than the author ranks it: name and role sit above the portrait and centered, not beside it, and the block floats 100 px above the footer; the quote is also set larger than the original.",
+    "judgment": "seen"
+  }
+]

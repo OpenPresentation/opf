@@ -1,0 +1,52 @@
+[
+ {
+  "deck": "E083",
+  "slide": 2,
+  "kind": "cards",
+  "whyChosen": "Assigned in the stratified sample; three widely spaced columns, each a large bare outline icon in its own color over a short centered label.",
+  "authored": "mixed",
+  "opfLines": 155,
+  "differences": [
+   {
+    "what": "Large chipless outline icons, each in its own color: the intended items-with-icons route (probe-intended/) draws three boxed icon cards with small navy chips and large bold labels. Drawn instead as three overlay paths with Lucide path data, stroke colors set per icon; labels are composed text blocks in a custom layout.",
+    "cause": "F",
+    "key": "icon size, chip none, per-icon color",
+    "severity": "visible",
+    "gap": "G13"
+   },
+   {
+    "what": "The engine puts each icon entry on a card (contentBox) the design does not have; there is no way to say \"no card\" for icon cards.",
+    "cause": "F",
+    "key": "card surface none",
+    "severity": "minor",
+    "gap": "G01"
+   },
+   {
+    "what": "Title in Playfair Display Black in the design; only Bold is bundled and no weight key exists.",
+    "cause": "F",
+    "key": "font weight",
+    "severity": "minor",
+    "gap": "G08"
+   },
+   {
+    "what": "Labels sit about 10 px lower than the design; the band height is set by an empty spacer region.",
+    "cause": "F",
+    "key": "block vertical placement",
+    "severity": "minor",
+    "gap": "G43"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): the PPTX names Playfair Display, Roboto, not on every Windows and macOS machine"
+   ],
+   "nativeObjects": "all",
+   "notes": "3 custGeom icon outlines with round caps, title and subtitle, 3 label text boxes."
+  },
+  "wouldFix": "Icon styling per entry: \"items\":[{\"text\":\"Main Idea 1\",\"icon\":\"lucide:sparkles\",\"iconStyle\":{\"chip\":\"none\",\"size\":0.14,\"color\":\"#D8B3DA\"}}] with \"design\":{\"contentBox\":false}",
+  "grade": "close-drawn",
+  "authorGrade": "close-minor",
+  "judgment": "seen",
+  "reviewNote": "Differ (seen): the author says close-minor, and as a picture it is. But the three large colored icons are the core element of this slide and they are overlay paths at hand-set coordinates with pasted path data, so by the round 1 rule (core element drawn) it is close-drawn. The intended route (probe-intended) would be close-visible: boxed tinted cards, small navy chips, very large bold start-aligned labels, subtitle on two lines."
+ }
+]

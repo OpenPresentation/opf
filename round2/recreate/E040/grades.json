@@ -1,0 +1,59 @@
+[
+ {
+  "deck": "E040",
+  "slide": 16,
+  "kind": "metrics (pictogram)",
+  "whyChosen": "Assigned; two icon arrays of 10 x 6 with a share highlighted, the hardest kind in this batch.",
+  "authored": "drawn",
+  "opfLines": 140,
+  "differences": [
+   {
+    "what": "The pictogram (icon array, share filled) has no construct: 120 overlay paths (lucide dollar-sign and mouse-pointer, viewBox 0 0 24 24) placed at slide fractions measured from a probe render over two empty spacer blocks; editing a value means recoloring icons by hand.",
+    "cause": "F",
+    "key": "pictogram / icon-array chart",
+    "severity": "essential",
+    "gap": "new"
+   },
+   {
+    "what": "Grids are narrower (0.35 vs 0.41 of the slide width) and the icons a little smaller: the spacer block's size cannot be set, only its aspect ratio.",
+    "cause": "F",
+    "key": "block size in a composed slide",
+    "severity": "minor",
+    "gap": "G44"
+   },
+   {
+    "what": "Short accent rule under the title is an overlay at a hand-set position.",
+    "cause": "F",
+    "key": "heading rule under title",
+    "severity": "minor",
+    "gap": "G11"
+   },
+   {
+    "what": "Title and grids start about 20 px lower than the original.",
+    "cause": "F",
+    "key": "heading placement",
+    "severity": "minor",
+    "gap": "G43"
+   },
+   {
+    "what": "Percent values above the grids are a lighter weight and smaller than the bold original values.",
+    "cause": "F",
+    "key": "metric value weight/size",
+    "severity": "visible",
+    "gap": "G05"
+   }
+  ],
+  "pptx": {
+   "findings": [
+    "pptx/typeface-not-office-safe (info): names Carlito, Playfair Display as not Office-safe"
+   ],
+   "nativeObjects": "all",
+   "notes": "120 icon overlays are native a:custGeom p:sp (131 shapes, none grouped; overlays cannot be grouped); no chart object, so the share is not data."
+  },
+  "wouldFix": "Add a pictogram option to metric: `metric: {value: 0.38, format: \"0%\", pictogram: {icon: \"lucide:dollar-sign\", columns: 10, count: 60}}`.",
+  "grade": "close-drawn",
+  "authorGrade": "close-drawn",
+  "basis": "seen",
+  "reviewNote": "Agree. Missing from the list: the percent values are drawn light and smaller where the original is bold serif of about 26 px, and the grids are clearly narrower. The picture alone would be close-visible; 120 hand-placed paths make it drawn."
+ }
+]
