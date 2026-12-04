@@ -35,6 +35,7 @@ import {addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
 import {attachCardTags,importCardFrames} from './card-provenance.js';
+import {attachSurfaceTags,importSurfaceShapes,surfaceName} from './surface-provenance.js';
 import {attachMediaTags,importMediaGroups,mediaCaption,mediaFrameRecord,mediaTextFingerprint} from './media-provenance.js';
 import {embedName, groupEmbedCards, importEmbeds, isEmbedCardGroup, tagEmbeds} from './embed-provenance.js';
 import {embedCardLayout, embedSite, embedTitle, embedValue} from '@openpresentation/opf';
@@ -86,7 +87,7 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface,
+  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceColors,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, chartWaterfallColors
 } from "@openpresentation/opf/composition";
@@ -351,6 +352,7 @@ export async function toPptx(input, options = {}) {
   context.backgroundFills = new Map();
   context.notesWithCarriageReturns = new Map();
   context.cardTags = new Map();
+  context.surfaceTags = new Map();
   context.mediaTags = new Map();
   // FR-08: the OPF_EMBED_V1 records of the embeds' pictures and card panels (full provenance), and each card panel's description (its group's alt text).
   context.embedTags = new Map();
@@ -1144,6 +1146,10 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   if (Object.keys(furniture.design).length) slide.design = {...slide.design, ...furniture.design};
   const callouts = importImageCallouts({shapes: nativeContext.shapes, paragraphs: nativeContext.paragraphs, pictures: nativeContext.pictures, relationships, entries, validPictures: images.blocks, report: diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.image.callouts`})});
   for (const index of callouts.consumed) images.consumedShapes.add(index);
+  // FR-14: a block's, group's or region's surface drawing (OPF_SURFACE_V1) is no content: its surface returns with the stored structure.
+  const surfaces = importSurfaceShapes({shapes: nativeContext.shapes, pictures: nativeContext.pictures}, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}`}));
+  for (const index of surfaces.shapes) images.consumedShapes.add(index);
+  for (const index of surfaces.pictures) images.consumed.add(index);
   nativeContext.imageCallouts = callouts.values;
   nativeContext.imageBlocks = images.blocks;
   nativeContext.imageSources = images.sources;
@@ -3004,6 +3010,17 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back');
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;
   let emphasisDrawn = false, previousFrame;
+  // FR-14: the authored surfaces of blocks, groups and regions (core geometry.blockSurfaces, outer first), each drawn under the first item on
+  // it with every outer surface not drawn yet, as the preview draws them: a preset as a card frame (`card` in the card neutrals, `emphasis`
+  // in the emphasis fill), a SurfaceStyle as its native shape (a shape block's p:sp) and picture (p:pic) with the scrim as a p:sp above it.
+  // Each is tagged OPF_SURFACE_V1 (src/surface-provenance.js), so import reads it as the drawing of its block's surface, not content. Items on
+  // a surface are colored with core blockSurfaceColors (literal, as card text is); one with no fill keeps the slide's colors.
+  const blockSurfaces = geometry.blockSurfaces ?? [];
+  const surfaceContexts = blockSurfaces.map(entry => { const on = blockSurfaceColors(slideContext.colorScheme, slideContext.roles, entry.surface, slideContext.variables); return on ? emphasisExportContext(slideContext, on) : undefined; });
+  const usedSurfaces = new Set(geometry.items.map(item => item.blockSurface).filter(index => index !== undefined));
+  let surfacesDrawn = 0;
+  const drawSurface = index => addBlockSurface(slide, presentation, blockSurfaces[index], surfaceContexts[index], slideIndex, slideContext, context, options, {widthInches, heightInches});
+  for (const [index] of blockSurfaces.entries()) if (!usedSurfaces.has(index)) await drawSurface(index);
   // LH-07: core's step badges, connectors and flows, under the text they number (src/step-badges.js).
   addSteps(slide, geometry.steps, {...slideContext, stepNumeral: tagColor(slideContext)}, context.stepTags, geometry.direction === 'rtl');
   // SH-09: core's pyramids and matrices, under their entries: live SmartArt (the entries are its nodes) or native shapes (src/smart-art.js).
@@ -3067,7 +3084,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     const cardNeutral = slideContext.roles.neutrals?.card;
     // LH-06: an item on the emphasis surface is colored with the surface's roles (literal, as card text is), and the surface, a tagged
     // card frame in core's fill and radius with no line, is drawn under the first of them, as the preview draws it.
-    const itemContext = item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
+    if (item.blockSurface !== undefined && usedSurfaces.has(item.blockSurface)) for (; surfacesDrawn <= item.blockSurface && surfacesDrawn < blockSurfaces.length; surfacesDrawn++) if (usedSurfaces.has(surfacesDrawn)) await drawSurface(surfacesDrawn);
+    const itemContext = item.blockSurface !== undefined ? surfaceContexts[item.blockSurface] ?? slideContext : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
     if (item.emphasis && emphasisContext && !emphasisDrawn) {
       emphasisDrawn = true;
       const {box, radius, path: emphasisPath} = geometry.emphasis;
@@ -3090,7 +3108,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     // named for the paragraph (the next item), whose block it is.
     const sharedCard = sameBox(item.frameBox, previousFrame);
     previousFrame = item.frameBox;
-    if (item.frameBox && !sharedCard) {
+    if (item.frameBox && !sharedCard && item.blockSurface === undefined) {
       const frame=item.frameBox, owner=item.eyebrow&&sameBox(geometry.items[itemIndex+1]?.frameBox,frame)?geometry.items[itemIndex+1]:item;
       context.cardTags.set(`OPF card ${owner.path}`,owner.path);
       const paint=value=>({color:normalizeHex(value),transparency:/^#[0-9a-f]{8}$/i.test(value)?(1-parseInt(value.slice(7),16)/255)*100:0});
@@ -3217,6 +3235,34 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     const notes = String(opfSlide.notes);
     slide.addNotes(notes);
     if (notes.includes('\r')) context.notesWithCarriageReturns.set(`ppt/notesSlides/notesSlide${slideIndex + 1}.xml`, notes);
+  }
+}
+
+// FR-14: one authored surface (core ComposedBlockSurface) as native shapes, each tagged OPF_SURFACE_V1 with its role: a preset as one
+// rounded frame (`card` in the card neutrals with their line, `emphasis` in the emphasis fill), a SurfaceStyle's drawing items as a shape
+// block (frame, scrim) and a picture (core's fit, focus, mask and line; never an image block's tag, so it never imports as one).
+async function addBlockSurface(slide, presentation, entry, surfaceContext, slideIndex, slideContext, context, options, {widthInches, heightInches}) {
+  const {box, path} = entry;
+  if (entry.surface === 'card' || entry.surface === 'emphasis') {
+    const paint = value => ({color: normalizeHex(value), transparency: /^#[0-9a-f]{8}$/i.test(value) ? (1 - parseInt(value.slice(7), 16) / 255) * 100 : 0});
+    const card = entry.surface === 'card', name = surfaceName(path);
+    const fill = card ? slideContext.roles.neutrals?.card?.hex ?? `#${slideContext.colors.surface}` : `#${surfaceContext?.colors.background ?? slideContext.colors.surface}`;
+    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: 8 * Math.min(widthInches, heightInches) / 720,
+      fill: paint(fill), line: card ? {...paint(slideContext.roles.neutrals?.cardBorder?.hex ?? `#${slideContext.colors.border}`), width: .75} : {type: 'none'}, objectName: name});
+    context.surfaceTags.set(name, {v: 1, path, role: entry.surface});
+    return;
+  }
+  for (const item of entry.items) {
+    if (item.field === 'shape') {
+      const name = addShapeItem(slide, item, slideIndex, slideContext, context);
+      context.surfaceTags.set(name, {v: 1, path, role: item.path.endsWith('.scrim') ? 'scrim' : 'frame'});
+      continue;
+    }
+    const image = item.image, effects = imageEffects(image, slideContext);
+    const treated = Boolean(effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect'));
+    const name = await addImagePicture(slide, presentation, item.value, {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96}, item.path,
+      {...slideContext, slidePath: `slides.${slideIndex}`}, options, {fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: false, role: 'surface', objectName: surfaceName(path, 'picture')});
+    if (name) context.surfaceTags.set(name, {v: 1, path, role: 'picture'});
   }
 }
 
@@ -3683,7 +3729,7 @@ function connectorGlue(end, geometry, slideIndex, deck) {
   const item = items.length === 1 ? items[0] : undefined;
   if (!item) return undefined;
   if (item.shape) return {name: `OPF shape ${item.path}`, site: end.site};
-  if (item.frameBox) return {name: `OPF card ${item.path}`, site: end.site};
+  if (item.frameBox && item.blockSurface === undefined) return {name: `OPF card ${item.path}`, site: end.site};
   if (item.image) {
     const name = [...deck.images].find(([, record]) => record.slide === `slides.${slideIndex}` && record.path === item.path)?.[0];
     return name === undefined ? undefined : {name, site: end.site};
@@ -3766,7 +3812,7 @@ function addImageCalloutItems(slide, item, owner, context, options) {
 // dark1 and light1, and the body and code families the slide was composed in.
 function exportDiagramPalette(item, context) {
   const scheme = context.colorScheme ?? {};
-  const card = item.frameBox ? context.roles?.neutrals?.card?.hex : undefined;
+  const card = item.frameBox && item.blockSurface === undefined ? context.roles?.neutrals?.card?.hex : undefined;
   return diagramPalette({
     surface: card ?? context.cardFill ?? `#${normalizeHex(context.colors.background)}`,
     text: `#${normalizeHex(context.colors.text)}`, mutedText: `#${normalizeHex(context.colors.mutedText)}`, colorScheme: scheme,
@@ -6502,6 +6548,7 @@ async function normalizePptxZip(raw, context) {
   attachCodeTags(entries, context.codeTags);
   attachMetricTags(entries,context.metricTags,context.metricDescriptions);
   attachCardTags(entries,context.cardTags);
+  attachSurfaceTags(entries,context.surfaceTags);
   attachMediaTags(entries,context.mediaTags);
   attachHeadingTags(entries,context.headingTags);
   attachPlainTextTags(entries,context.plainTextTags);

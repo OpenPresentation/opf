@@ -13570,9 +13570,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       drawn.push({ path: `${entry.path}.surface`, field: 'shape', type: 'shape', value: undefined, payload: frameHost, box: { ...shape.box }, shape, composition, alignment: 'center' });
     }
     if (picture) {
-      const host: Record<string, unknown> = { type: 'image', image: style.image, fit: style.fit ?? 'cover', shape: preset, ...adjust, ...(style.focus !== undefined ? { focus: style.focus } : {}), ...(style.overlay !== undefined ? { overlay: style.overlay } : {}), ...(style.stroke !== undefined ? { stroke: style.stroke } : {}) };
-      const image = composeImage(host, `${entry.path}.surface`, roundBox(box), roundBox(box), imageContext());
+      // The scrim is its own shape above the picture (the picture's overlay, where core places it: the whole frame in the surface's shape, or
+      // an edge band), so the PPTX export writes it as one p:sp; the surface's stroke goes on the topmost of the two.
+      const whole = style.overlay !== undefined && record(style.overlay).edge === undefined;
+      const host: Record<string, unknown> = { type: 'image', image: style.image, fit: style.fit ?? 'cover', shape: preset, ...adjust, ...(style.focus !== undefined ? { focus: style.focus } : {}), ...(style.stroke !== undefined && !whole ? { stroke: style.stroke } : {}) };
+      const { overlay, ...image } = composeImage({ ...host, ...(style.overlay !== undefined ? { overlay: style.overlay } : {}) }, `${entry.path}.surface`, roundBox(box), roundBox(box), imageContext());
       drawn.push({ path: `${entry.path}.surface.image`, field: 'image', type: 'image', value: style.image, payload: imagePayload(host), box: roundBox(box), image, composition, alignment: 'center' });
+      if (overlay) {
+        const scrimHost: Record<string, unknown> = { shape: whole ? preset : 'rect', ...(whole ? adjust : {}), fill: overlay.color, opacity: overlay.opacity, style: 'none', stroke: whole ? style.stroke ?? 'none' : 'none' };
+        const scrim = composeShape(scrimHost, roundBox(overlay.box), { scale, aspect: 0 });
+        drawn.push({ path: `${entry.path}.surface.scrim`, field: 'shape', type: 'shape', value: undefined, payload: scrimHost, box: { ...scrim.box }, shape: scrim, composition, alignment: 'center' });
+      }
     }
     return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), box, surface: style, items: drawn };
   });
