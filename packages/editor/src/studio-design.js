@@ -16,6 +16,12 @@ import { listSwitchOptions } from "./switches.js";
 import { dottedPath } from "./studio-canvas.js";
 
 const MODES = [["auto", "Auto", "Layers"], ["grid", "Grid", "Table"], ["row", "Row", "Columns2"], ["column", "Column", "Rows2"]];
+// FR-15: a container's block placement, distribution and shared tracks (Composition keys; "auto" writes no key).
+const PLACEMENT_FIELDS = [
+  ["Place", "place", [["auto", "Auto"], ["stretch", "Stretch"], ["start", "Start"], ["center", "Center"], ["end", "End"]]],
+  ["Distribute", "distribute", [["auto", "Auto"], ["start", "Start"], ["center", "Center"], ["end", "End"], ["between", "Between"]]],
+  ["Tracks", "tracks", [["auto", "Own"], ["shared", "Shared"]]],
+];
 // Which existing sections each selection shows (STUDIO-SPEC 8), in order.
 const ARRANGEMENTS = {
   deck: ["look", "variant", "background", "header-footer", "brand", "info"],
@@ -188,6 +194,17 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
       numberField("Gap", current.gap, { min: 0, max: 0.5, step: 0.01, name: "gap", help: "Share of the container's shorter side (0 to 0.5)", onCommit: (value) => write({ ...current, gap: value }, `Gap set to ${value ?? "auto"}`) }),
       numberField("Padding", current.padding, { min: 0, max: 0.4, step: 0.01, name: "padding", help: "Share of the container's shorter side (0 to 0.4)", onCommit: (value) => write({ ...current, padding: value }, `Padding set to ${value ?? "none"}`) }),
     );
+    for (const [label, key, values] of PLACEMENT_FIELDS) {
+      const chosen = current[key] ?? "auto", group = el("div", `${p}-segmented`, { role: "group", "aria-label": label });
+      for (const [value, text] of values) {
+        const button = dom.button(`${p}-segment`, { text, pressed: value === chosen, attributes: { "data-field": `${key}-${value}` } });
+        button.addEventListener("click", () => { if (value !== chosen) write({ ...current, [key]: value === "auto" ? undefined : value }, `${label} set to ${text}`); });
+        group.append(button);
+      }
+      const wrap = el("div", `${p}-field`);
+      wrap.append(el("span", `${p}-field-label`, { text: label }), group);
+      body.append(wrap);
+    }
     // Track weights exist in Row, Column and Grid; Auto has none to set.
     if (mode !== "auto" && container.tracks?.length >= 2) {
       const weights = el("div", `${p}-weights`, { role: "group", "aria-label": "Track weights" });
