@@ -216,12 +216,16 @@ export async function run(args: string[], host: Host): Promise<void> {
 	settings.catalogs = cliCatalogs(settings.catalogs ?? []);
 	if (options["as-of"] !== undefined) settings.asOf = String(options["as-of"]);
 	if (settings.asOf !== undefined && (typeof settings.asOf !== "string" || parseInstant(settings.asOf) === undefined)) throw usage("--as-of (and the asOf configuration key) must be an ISO 8601 date, 2026-11-25, or date-time, 2026-11-25T09:30:00Z.", "invalid-value", { option: "--as-of" });
-	const only = list(repeated.only);
-	const ignore = list(repeated.ignore);
+	for (const key of ["only", "ignore"] as const) {
+		const names = settings[key];
+		if (names !== undefined && (!Array.isArray(names) || names.some((name) => typeof name !== "string"))) throw usage(`The validate configuration's ${key} must be an array of rule names.`, "invalid-config");
+	}
+	const only = repeated.only ? list(repeated.only) : [...(settings.only ?? [])];
+	const ignore = [...(settings.ignore ?? []), ...list(repeated.ignore)];
 	checkNames([...only, ...ignore.filter((name) => !assetRule(name) && !fontRule(name))], "--only or --ignore");
 	if (repeated.only) settings.only = only;
 	const coreIgnore = ignore.filter((name) => !assetRule(name) && !fontRule(name));
-	if (coreIgnore.length) settings.ignore = [...(settings.ignore ?? []), ...coreIgnore];
+	settings.ignore = coreIgnore;
 	const skipAssets = new Set(ignore.flatMap((name) => assetRule(name) ?? []));
 	const explicitAssetDir = options["asset-dir"] === undefined ? undefined : String(options["asset-dir"]);
 	const files = await expand(positional);
