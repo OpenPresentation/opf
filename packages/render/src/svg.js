@@ -167,10 +167,10 @@ function resolveTemplateInput(presentation, options) {
 // document embeds: composition cannot read a layout record with a reserved region name, a size outside 0 to 100 or regions nested
 // four deep (it throws OPFLayoutTemplateError), so such a record is refused here as the invalid document it is. Layout,
 // accessibility and content findings are otherwise `validate`'s job, and drawing a slide reports what it cannot fit.
-const EMBEDDED_LAYOUT_RECORD = /^\/catalogs\/[^/]+\/layouts\//;
+const TEMPLATE_RULES = new Set(["opf/layout-template", "opf/layout-region"]);
 function assertValidBoundary(presentation, options) {
-  const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region", "opf/catalog-record"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
-  const refused = (finding) => finding.category === "format" || EMBEDDED_LAYOUT_RECORD.test(finding.path ?? "");
+  const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
+  const refused = (finding) => finding.category === "format" || TEMPLATE_RULES.has(finding.ruleId);
   const findings = full.findings.filter(refused);
   if (findings.some((finding) => finding.severity === "error")) {
     const counts = { error: 0, warning: 0, info: 0 };
