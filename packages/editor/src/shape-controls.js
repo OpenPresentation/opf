@@ -363,6 +363,8 @@ export function createShapeControls(ctx) {
 
   // --- text ----------------------------------------------------------------------------------------------------------------------------
   const text = textField("shape-text", "Text", { multiline: true, help: "The text inside the shape. Enter applies; Shift+Enter starts a new line.", onCommit: (value) => commit({ text: value }, value === "" ? "Text removed." : "Text changed.") });
+  const align = selectField("shape-align", "Text alignment", { empty: "Center (default)", onChange: (value) => commit({ align: value === "" ? null : value }, "Text alignment changed.") });
+  align.setOptions([{ value: "start", label: "Start" }, { value: "end", label: "End" }]);
   const anchor = selectField("shape-anchor", "Text anchor", { empty: "Middle (default)", onChange: (value) => commit({ anchor: value === "" ? null : value }, "Text anchor changed.") });
   anchor.setOptions([{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }]);
   const padding = textField("shape-padding", "Padding", { placeholder: "9.6 or 4.8 9.6 4.8 9.6", help: "Text insets in reference pixels: one number, or top right bottom left. Clear for the default.", onCommit: (value) => {
@@ -373,7 +375,7 @@ export function createShapeControls(ctx) {
   } });
   const direction = selectField("shape-text-direction", "Text direction", { empty: "Horizontal (default)", onChange: (value) => commit({ textDirection: value === "" ? null : value }, "Text direction changed.") });
   direction.setOptions([{ value: "vertical", label: "Vertical (turned 90 degrees)" }, { value: "vertical270", label: "Vertical (turned 270 degrees)" }, { value: "stacked", label: "Stacked letters" }]);
-  const textGroup = group("Text", "shape-text-group", text.wrap, anchor.wrap, padding.wrap, direction.wrap);
+  const textGroup = group("Text", "shape-text-group", text.wrap, align.wrap, anchor.wrap, padding.wrap, direction.wrap);
 
   // --- accessibility and links -----------------------------------------------------------------------------------------------------------
   const alt = textField("shape-alt", "Alt text", { help: "Read by screen readers. Without it the shape's text is read.", onCommit: (value) => commit({ alt: value }, value.trim() === "" ? "Alt text removed." : "Alt text changed.") });
@@ -649,6 +651,7 @@ export function createShapeControls(ctx) {
       text.input.disabled = true;
       text.input.title = "This text has formatting. Edit it on the slide.";
     }
+    align.set(block.align === "center" ? "" : (block.align ?? ""));
     anchor.set(block.anchor === "middle" ? "" : (block.anchor ?? ""));
     padding.set(isObject(block.padding) ? [block.padding.top ?? 4.8, block.padding.right ?? 9.6, block.padding.bottom ?? 4.8, block.padding.left ?? 9.6].join(" ") : show(block.padding));
     direction.set(block.textDirection === "horizontal" ? "" : (block.textDirection ?? ""));

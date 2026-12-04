@@ -327,11 +327,14 @@ function validateContentPayload(
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
+  // FR-17: `align` aligns the text of a text, metric or shape block; a list, bullets, a picture or a group have no horizontal alignment of their own.
+  const alignIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "align"), `align is only valid on a text, metric or shape block; ${reason}`, { code: "align-unsupported-payload", ...params });
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
   }
   if (hasBlocks || explicitType === "group") {
     if (hasOwn(value, "caption")) issues.push(captionIssue("a group cannot carry one"));
+    if (hasOwn(value, "align")) issues.push(alignIssue("a group cannot carry one; set it on each block"));
     imageOptionIssues("a group cannot carry them");
     shapeOptionIssues("a group cannot carry them");
     if (explicitType !== undefined && explicitType !== "group") issues.push(semanticIssue(path, "a group must use type 'group' or omit type"));
@@ -389,6 +392,7 @@ function validateContentPayload(
     return issues;
   }
   const spec = contentKindSpecs[resolvedKind];
+  if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "shape" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || (resolvedKind === "text") ? "a list and bullets keep their markers at the start edge" : `this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });

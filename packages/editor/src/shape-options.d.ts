@@ -8,7 +8,7 @@ export { loadShapeEngine, shapeEngine } from "./shape-engine.js";
 /** The keys of a shape block this module edits. */
 export declare const SHAPE_PROPERTY_KEYS: readonly [
   "shape", "adjust", "aspectRatio", "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
-  "rotate", "flip", "text", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
+  "rotate", "flip", "text", "align", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
 ];
 /** The keys an overlay connector shares with a shape: its line and accessibility keys. */
 export declare const CONNECTOR_PROPERTY_KEYS: readonly ["stroke", "alt", "decorative", "hidden", "adjust"];

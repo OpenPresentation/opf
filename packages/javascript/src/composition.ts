@@ -85,7 +85,7 @@ export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isR
 export {ARROW_ADJUST,CHEVRON_ADJUST,FLOW_ROUND_ADJUST,LINEAR_ARRANGEMENTS,LINEAR_TEXT_MARGINS,SMART_ART_SCALES,chevronNodes,flowNodes,isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_ARROW_LENGTH,OPF_ARROW_ROOM,OPF_ARROW_THICKNESS,OPF_CHEVRON_DEPTH,OPF_COLUMN_ARROW_LENGTH,OPF_COLUMN_ARROW_THICKNESS,OPF_COLUMN_ROOM,OPF_LINES_MAX,verticalFlowNodes,type LinearArrangement,type LinearGeometry} from './linear-arrangements.js';
 export {emphasisSurface, EMPHASIS_TEXT_MIN_CONTRAST, EMPHASIS_SURFACE_MIN_CONTRAST} from './color.js';
 export type {EmphasisSurface} from './color.js';
-export {BUILT_IN_MASKS, composeShape, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
+export {BUILT_IN_MASKS, composeShape, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextAlignment, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
 export type {ComposedArrowhead, ComposedFill, ComposedGradient, ComposedShape, ComposedShapePath, ComposedStroke, ShapeEnd, ShapeStyleLook, ShapeStyleName} from './shape-block.js';
 export {CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
 export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, ConnectionSite, ConnectorEnd, ConnectorFrame, ConnectorPreset, ConnectorRoute, ConnectorRouteGeometry, OverlayEdge, OverlayIssue, OverlayLayer} from './overlay-shapes.js';
@@ -114,7 +114,7 @@ export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitma
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
 import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
-import {composeShape,composeStroke,isPresetShape,isShapeBlock,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
+import {composeShape,composeStroke,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,documentIcons,iconColors,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
@@ -365,16 +365,22 @@ export interface TextFit {
    * made for a right-to-left deck; every wrapped line shares its paragraph's direction (RR-05).
    */
   directions?: TextDirection[];
+  /**
+   * FR-17: the logical alignment of the paragraph each line belongs to, in line order, where a run of the text set `align` (a paragraph
+   * of its own alignment in one block or shape). Absent when no run did; a line of a paragraph no run aligns holds `undefined` (the block's
+   * alignment applies). `left` is the start edge, as TextPlacement.alignment.
+   */
+  alignments?: ('left' | 'center' | 'right' | undefined)[];
 }
 /** Place complete measured lines, preserving alignment where it leaves room for ink.
  * Move following baselines together when outlines need more vertical separation. */
-export function placeTextLines(lines: readonly TextLineInk[], box: LayoutBox, alignment: TextPlacement['alignment']='left', rasterPadding=0, directions?: readonly TextDirection[]): TextPlacement {
+export function placeTextLines(lines: readonly TextLineInk[], box: LayoutBox, alignment: TextPlacement['alignment']='left', rasterPadding=0, directions?: readonly TextDirection[], alignments?: readonly (TextPlacement['alignment'] | undefined)[]): TextPlacement {
   if (!Array.isArray(lines)||!box||![box.x,box.y,box.width,box.height,rasterPadding].every(Number.isFinite)||box.width<=0||box.height<=0||rasterPadding<0||!['left','center','right'].includes(alignment)) throw new RangeError('Text placement requires lines, finite positive dimensions, nonnegative padding and a valid alignment.');
   const placed:TextPlacementLine[]=[];
   let shift=0,bottom=box.y,height=0,overflow=false;
   for(const [lineIndex,line] of lines.entries()) {
     // Logical alignment: a right-to-left line starts at the right edge (RR-05).
-    const lineAlignment=physicalAlignment(alignment,directions?.[lineIndex]),factor=lineAlignment==='right'?1:lineAlignment==='center'?.5:0;
+    const lineAlignment=physicalAlignment(alignments?.[lineIndex]??alignment,directions?.[lineIndex]),factor=lineAlignment==='right'?1:lineAlignment==='center'?.5:0;
     if(!line||![line.width,line.y,line.baseline,line.height].every(Number.isFinite)||line.width<0||line.height<=0||line.y<0||line.baseline<line.y) throw new RangeError('Text lines require finite coordinates, nonnegative advances and a baseline at or below their top.');
     if(line.outline!==null&&(!line.outline||![line.outline.x,line.outline.y,line.outline.width,line.outline.height].every(Number.isFinite)||line.outline.width<0||line.outline.height<0)) throw new RangeError('Text outlines must be null or finite coordinates with nonnegative dimensions.');
     // Whitespace that hangs at a soft wrap takes no room: the glyphs are aligned and the text, whitespace included, starts at x. It is
@@ -395,7 +401,7 @@ export function placeTextLines(lines: readonly TextLineInk[], box: LayoutBox, al
     if(outline)bottom=outline.y+outline.height+rasterPadding;
     height=Math.max(height,y+line.height-box.y,outline?bottom-box.y:0);
     if(line.width>box.width+.01||height>box.height+.01)overflow=true;
-    placed.push({x,y,baseline,height:line.height,width:advance,outline,...(directions?{alignment:lineAlignment}:{}),...(hung?{hang:line.hang!}:{})});
+    placed.push({x,y,baseline,height:line.height,width:advance,outline,...(directions||alignments?{alignment:lineAlignment}:{}),...(hung?{hang:line.hang!}:{})});
   }
   return {alignment,rasterPadding,lines:placed,height,overflow};
 }
@@ -1215,7 +1221,7 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
 /** SH-02: the payload a composed shape item reports: the block's shape keys and its text. */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', ...SHAPE_BLOCK_KEYS] as const;
+const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -4137,6 +4143,11 @@ export interface RichTextRun {
   text: string; bold?: boolean; italic?: boolean; underline?: boolean; strikethrough?: boolean;
   /** A ColorRef string, or SH-02's lighter or darker form ({ color, lighten } or { color, darken }). */
   color?: string | { color: unknown; lighten?: number; darken?: number }; fontSize?: number; fontFamily?: string; link?: string; superscript?: boolean; subscript?: boolean;
+  /**
+   * FR-17: the logical alignment (`start`, `center`, `end`) of a paragraph of the text: the paragraph takes the `align` of the first run
+   * with text in it that sets one (RichTextOptions.paragraphAlign).
+   */
+  align?: 'start' | 'center' | 'end';
   /** Inline code: the run takes the design's code font (`RichTextOptions.codeFontFamily`) unless it names its own `fontFamily`. */
   code?: boolean;
   /** BCP-47 tag that overrides the deck language for this run; it reaches the fragment style as `style.lang`. */
@@ -4174,6 +4185,8 @@ export interface RichTextOptions {
   uniformLineHeight?: boolean;
   /** Deck direction. In a right-to-left deck every line reports its paragraph's direction in `directions`. */
   direction?: TextDirection;
+  /** FR-17: read the runs' `align` as paragraph alignment: every line then reports its paragraph's in `alignments` (when any run sets one). */
+  paragraphAlign?: boolean;
   /**
    * Marker text (`1`, `1,2`) for a run by its dotted path (`${style.path}.${runIndex}`), or undefined.
    * composeSlide supplies the deck numbering from `slideCitations`; a marker fragment is emitted after the run.
@@ -4212,6 +4225,25 @@ function richMinimum(input:readonly (string|RichTextRun)[],requested:number,mini
   }
   return visible?floor:minimum;
 }
+/**
+ * FR-17: the logical alignment of the paragraph at an offset of a rich text's characters (paragraphs are the segments between hard line
+ * breaks, as paragraphDirectionAt reads them), from the runs' `align`: a paragraph takes the first run with characters in it that sets one
+ * (the break that ends a paragraph belongs to it). A paragraph no run aligns reports the block's own alignment (`undefined`). Undefined
+ * when no run sets one.
+ */
+function paragraphAlignmentAt(whole: string, source: readonly { run: RichTextRun; start: number; end: number }[]): ((offset: number) => 'left' | 'center' | 'right' | undefined) | undefined {
+  const aligned=source.filter(entry=>entry.run.align!==undefined&&entry.end>entry.start);
+  if(!aligned.length)return undefined;
+  const logical={start:'left',center:'center',end:'right'} as const;
+  const breaks=[...whole.matchAll(/\r\n|\r|\n/g)].map(match=>({at:match.index!,end:match.index!+match[0].length}));
+  return offset=>{
+    let from=0,to=whole.length;
+    for(const hard of breaks){if(hard.end<=offset)from=hard.end;else{to=hard.at;break;}}
+    // The paragraph [from, to) (its break excluded); an empty one has no run to align it.
+    const run=aligned.find(entry=>Math.max(entry.start,from)<Math.min(entry.end,to))??aligned.find(entry=>to===from&&entry.start<=from&&from<entry.end);
+    return run?logical[run.run.align!]:undefined;
+  };
+}
 function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutBox, requestedSize: number, options: RichTextOptions, minimum=0): (fontSize:number)=>RichTextFit {
   let offset=0,lastWidth:(start:number,end:number)=>number=()=>0,lastRanges:{start:number;end:number}[]=[];
   const source=input.map((value,runIndex)=>{
@@ -4230,6 +4262,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
   // Every painted size (the base size and each run's, scripts included) is on the 0.01 pt grid; a size at or above the floor never drops below it.
   const paint=(raw:number)=>raw>=minimum-1e-6?gridFontSize(raw,minimum):snapFontSizeDown(raw);
   const directionAt=options.direction==='rtl'?paragraphDirectionAt(whole,'rtl'):undefined;
+  const alignmentAt=options.paragraphAlign?paragraphAlignmentAt(whole,source):undefined;
   // LH-189: at a display size the runs of text that tracks (displayTracks) draw with DISPLAY_TRACKING unless they carry tracking of their own.
   const displayAt=options.displayFrom??Infinity,tracked=Number.isFinite(displayAt)&&displayTracks(whole)?source.map(entry=>entry.style.tracking?entry:{...entry,style:{...entry.style,tracking:DISPLAY_TRACKING}}):source;
   const build=(rawFontSize:number,forced?:ReadonlySet<number>):RichTextFit=>{
@@ -4326,7 +4359,8 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
       }
     }
     const fit:RichTextFit={lines:ranges.map(range=>whole.slice(range.start,range.end)),fontSize,lineHeight:Math.max(fontSize*(tight?DISPLAY_LINE_PITCH:BODY_LINE_PITCH),...richLines.map(line=>line.height)),richLines,height:y,overflow:y>box.height+.01||richLines.some(line=>line.width>box.width+.01),
-      ...(directionAt?{directions:ranges.map(range=>directionAt(range.start))}:{})};
+      ...(directionAt?{directions:ranges.map(range=>directionAt(range.start))}:{}),
+      ...(alignmentAt?{alignments:ranges.map(range=>alignmentAt(range.start))}:{})};
     lastWidth=width;lastRanges=ranges;
     return fit;
   };
@@ -7118,6 +7152,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const alignmentFor = (field: string): 'left' | 'center' | 'right' =>
     headingAlignment && (field === 'title' || field === 'tag' || (subtitleInGroup && field === 'subtitle')) ? headingAlignment : ((field === 'title' || ((field === 'tag' || (subtitleInGroup && field === 'subtitle')) && hints.sources.contentAlignment !== 'slide')
       ? itemAlignment(hints.titleAlignment) : itemAlignment(hints.contentAlignment)) ?? (field === 'metric' ? 'center' : 'left'));
+  // FR-17: a text or metric block's own `align` (start, center, end), as the logical alignment composition uses (left is the start edge). It wins
+  // over the slide's, the deck's, the theme's and the layout's contentAlignment, and over every rule that picks an alignment for the block
+  // (a centered layout's start-aligned column, a metric's start alignment beside other blocks).
+  const authoredAlignment = (node: Pending): 'left' | 'center' | 'right' | undefined => node.field === 'text' || node.field === 'metric' ? itemAlignment(record(node.payload).align) : undefined;
   // LH-50: the paths of the text blocks drawn as the eyebrow of the text after them (eyebrowLabel), each with whether it is set in
   // capitals (eyebrowCaps). Filled when the body's blocks are grouped, before any of them is fitted.
   const eyebrowLabels = new Map<string, boolean>();
@@ -7236,7 +7274,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const style=styleFor(field,path),rich=(field==='text'||headings.has(field))&&Array.isArray(value);
     // WI-4 (P15): a wrapped title or subtitle is balanced (same size, same line count); body text keeps the greedy wrap.
     // LH-189: `from` is the size from which the lines take the display pitch, `trackFrom` the size from which they take the display tracking.
-    const balance=field==='title'||field==='subtitle'||(field==='text'&&displayTexts.has(path)),plainOptions=balance?{...richOptions(style),balance}:richOptions(style),textOptions=Number.isFinite(trackFrom)?{...plainOptions,displayFrom:trackFrom,displayPitch:Number.isFinite(from)}:plainOptions;
+    const balance=field==='title'||field==='subtitle'||(field==='text'&&displayTexts.has(path)),plainOptions={...richOptions(style),...(balance?{balance}:{}),...(field==='text'?{paragraphAlign:true}:{})},textOptions=Number.isFinite(trackFrom)?{...plainOptions,displayFrom:trackFrom,displayPitch:Number.isFinite(from)}:plainOptions;
     if(!options.textMeasurement?.outlineBounds){
       const fit=rich?fitRichText(value,box,size,minimum,textOptions):fitText(text,box,size,minimum,displayMeasure(textWidthMeasurer(style,options.textMeasurement),text,trackFrom),textDirection,balance,from);
       return fit;
@@ -7272,7 +7310,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         }
         return {width:line.width,...hangOf(line),y:index*fit.lineHeight,baseline:fontSize+index*fit.lineHeight,height:fit.lineHeight,outline};
       });
-      const placement=placeTextLines(lines,box,alignment,rasterPadding,fit.directions),result={...fit,placement,overflow:fit.overflow||placement.overflow};
+      const placement=placeTextLines(lines,box,alignment,rasterPadding,fit.directions,fit.alignments),result={...fit,placement,overflow:fit.overflow||placement.overflow};
       if(!result.overflow||last)return result;
     }
     throw new Error('Text placement did not evaluate its bounded floor trial.');
@@ -7456,13 +7494,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // SH-02, SH-04: a shape's text fitted in its text rectangle less the insets by the measured fonts, from the body size down to the
   // readability floor and never below it (a text that does not fit there overflows with a finding in `sink`), and placed at the
   // shape's anchor (`shape.textArea`). Shape blocks (placeShape) and overlay shapes share it.
-  const fitShapeText = (shape: ComposedShape, value: unknown, textPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[], cap = Infinity): TextFit | RichTextFit | undefined => {
+  const fitShapeText = (shape: ComposedShape, value: unknown, textPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[], cap = Infinity, alignment: 'left' | 'center' | 'right' = 'center'): TextFit | RichTextFit | undefined => {
     if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return undefined;
     const drawn = shape.textDirection === 'stacked' ? stackedText(value) : value;
     // SH-11: a style with bold text (intense) is measured bold, as both engines draw it, so PowerPoint wraps it where the preview does.
     if (shape.textBold) boldLabels.add(textPath);
     const floor = snapFontSizeUp((minFontSizePx ?? 16) * scale), start = Math.max(floor, contentNominalSize('text') * scale);
-    let text: TextFit | RichTextFit = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, start, floor, textPath, undefined, 'center');
+    let text: TextFit | RichTextFit = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, start, floor, textPath, undefined, alignment);
     // RR-105: text in a shape never breaks inside a word. A fit that would (a word wider than the text rectangle) is set on one line instead,
     // centered on the text rectangle and free to reach past its insets up to the shape's own edges (`textWrap: 'none'`; PowerPoint draws an
     // unwrapped line the same way), at the largest size from the body size down at which the line fits there. Text that cannot be one line
@@ -7481,7 +7519,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         size = Math.max(floor, gridFontSize(size - 1, floor));
       }
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
-        const kept = fitContent('text', drawn, plainText, shape.textBox, size, size, textPath, undefined, 'center');
+        const kept = fitContent('text', drawn, plainText, shape.textBox, size, size, textPath, undefined, alignment);
         if (!kept.overflow && !splitsWord(kept)) { settled = kept; break; }
         if (size <= floor + FONT_GRID_EPSILON) break;
         size = Math.max(floor, gridFontSize(size - 1, floor));
@@ -7499,7 +7537,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       for (let size = text.fontSize; ;) {
         const next = typeScaleStepsUp(size, 1, display, floorPx, scale);
         if (next <= size + FONT_GRID_EPSILON) break;
-        const grown = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, next, next, textPath, undefined, 'center');
+        const grown = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, next, next, textPath, undefined, alignment);
         if (grown.overflow || grown.fontSize < next - FONT_GRID_EPSILON || splitsWord(grown) || filled(grown) > LONE_TARGET * shape.textBox.height + .5) break;
         text = grown;
         size = next;
@@ -7516,7 +7554,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // SH-10: sibling shapes keep one size, as sibling body blocks do (LH-43): of the shapes with one parent (the blocks of a group, or a
   // slide's overlay shapes) whose text grew past the body size, each is set at the smallest size they all reached. A shape whose text
   // is at or under the body size keeps it.
-  const shapeTexts = new Map<string, { value: unknown; textPath: string }>();
+  const shapeTexts = new Map<string, { value: unknown; textPath: string; alignment: 'left' | 'center' | 'right' }>();
   const evenShapeText = (entries: readonly ComposedItem[]): void => {
     const groups = new Map<string, ComposedItem[]>();
     for (const item of entries) {
@@ -7534,7 +7572,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const shared = Math.min(...holding.map(item => item.text!.fontSize));
       for (const item of grown) {
         if (item.text!.fontSize <= shared + FONT_GRID_EPSILON) continue;
-        const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared);
+        const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared, source.alignment);
         if (text) item.text = text;
       }
     }
@@ -7547,9 +7585,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const language = quoteLanguage(options.presentation, options.slideIndex);
       return chartPointGeometry(item.value, item.chart!, reference, {box: item.box, scale, minFontSizePx: item.composition.minFontSizePx, measure, direction: rtl ? 'rtl' : 'ltr', ...(language !== undefined ? {language} : {})}, options.presentation);
     }, item: (host, shape, itemPath) => {
-      const textPath = `${itemPath}.text`, text = fitShapeText(shape, host.text, textPath, composition.minFontSizePx, overlayOnto.diagnostics);
-      shapeTexts.set(itemPath, { value: host.text, textPath });
-      return { ...(text ? { text } : {}), textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition };
+      const textPath = `${itemPath}.text`, alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, composition.minFontSizePx, overlayOnto.diagnostics, Infinity, alignment);
+      shapeTexts.set(itemPath, { value: host.text, textPath, alignment });
+      return { ...(text ? { text } : {}), alignment: shape.textWrap === 'none' ? 'center' as const : alignment, textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition };
     } });
     evenShapeText(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
     if (overlayShapes.length) overlayOnto.overlayShapes = overlayShapes;
@@ -7903,20 +7941,21 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const text = contentText('text', value)!, pill = autoEmphasis.shape === 'pill';
     const left = area.left + padding, width = area.right - area.left - padding * 2, size = Math.max((pill ? EMPHASIS_PILL_SIZE : PROSE_NOMINAL_SIZE) * scale, Number((options as Record<symbol, unknown>)[EMPHASIS_SIZE] ?? 0));
     const padX = pill ? round(size * .9) : CARD_INSET * scale, padY = round(size * (pill ? .4 : .6));
-    const side = alignmentFor('text'), atEnd = rtl ? side === 'left' : side === 'right';
+    // FR-17: the block's own `align` wins in a band; a pill is one centered line.
+    const ownSide = itemAlignment(record(slide.blocks[autoEmphasis.block]).align), side = ownSide ?? alignmentFor('text'), atEnd = rtl ? side === 'left' : side === 'right';
     const inner = pill ? Math.min(width - 2 * padX, widthFor('text', textPath)(text, size) * 1.04 + 2 * rasterPadding + 2 * scale) : width - 2 * padX;
     const outer = inner + 2 * padX, x = round(pill ? side === 'center' ? left + (width - outer) / 2 : atEnd ? left + width - outer : left : left);
     // Wave 8, LH-63 with LH-170: a band's text that opens with a short "Label:" (n18's "Recommendation: ...") or a short line of its own draws
     // that label bold inside the band, as Claude Design draws it (runInOf, under the guarded `run-in`); a pill's one short line stays as written.
     const bandRuns = pill ? undefined : runInOf(value), drawn = bandRuns ?? value;
-    const measured = fitPlacedText('text', drawn, text, { x: x + padX, y: 0, width: inner, height: Math.max(scale, bodyBottom - y) }, size, minSize, textPath, pill ? 'center' : undefined);
+    const measured = fitPlacedText('text', drawn, text, { x: x + padX, y: 0, width: inner, height: Math.max(scale, bodyBottom - y) }, size, minSize, textPath, pill ? 'center' : ownSide);
     const textHeight = 'richLines' in measured ? (measured as RichTextFit).height : measured.placement?.height ?? measured.lines.length * measured.lineHeight;
     const height = round(textHeight + 2 * padY), top = round(bodyBottom - height);
     const lines = 'richLines' in measured ? (measured as RichTextFit).richLines.length : measured.lines.length;
     if (height <= EMPHASIS_BAND_MAX_SHARE * (bodyBottom - y) && !(autoEmphasis.note && (lines > EMPHASIS_NOTE_LINES || measured.overflow))) {
       if (autoEmphasis.note) { fire('note-band'); noteBand = true; }
       const box = { x: x + padX, y: top + padY, width: inner, height: round(textHeight) };
-      const fit = fitPlacedText('text', drawn, text, box, size, minSize, textPath, pill ? 'center' : undefined);
+      const fit = fitPlacedText('text', drawn, text, box, size, minSize, textPath, pill ? 'center' : ownSide);
       autoSurface = {
         emphasis: { path: blockPath, box: { x, y: top, width: round(outer), height }, radius: pill ? height / 2 : CARD_RADIUS * scale, shape: pill ? 'pill' : 'band', source: pill ? 'pill' : 'foot-band' },
         item: { path: textPath, field: 'text', type: 'text', value, payload: { type: 'text', text: value }, box, text: fit, ...(bandRuns && 'richLines' in fit ? { runs: bandRuns } : {}), textStyle: styleFor('text', textPath), composition, alignment: pill ? 'center' : side, emphasis: true },
@@ -8009,7 +8048,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-06: a metric linked to data (or with a number format or a direction that is good) is composed as the 0.36 form of what it draws.
     const metricResolved = host.metric !== undefined ? resolveMetric(host.metric, options.presentation, {...numberLanguage(options)}) : undefined;
     const fieldValue = (field: string): unknown => field === 'table' ? inlineTableData(host[field], options.presentation) : field === 'chart' ? inlineChartData(host[field], options.presentation) : field === 'metric' && metricResolved ? metricResolved.metric : host[field];
-    return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}) },
+    return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric') ? { align: host.align } : {}) },
       ...(field === 'image' ? { host, hostPath: basePath } : {}), ...(host.emphasis === true || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) ? { cardCell: true } : {}), ...((field === 'text' || field === 'items' || field === 'bullets') && eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
       ...(captioned.length === 1 && captioned[0] === field ? { caption: host.caption, captionPath: `${basePath}.caption` } : {}) }));
   };
@@ -8308,14 +8347,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // layout ask for the same value.
   const measureMetric = (node: Pending, box: LayoutBox, settings: Composition, floorFallback = false, roleSizes?: MetricLayoutOptions['roleSizes'], tile = false, pill?: 'above') => {
     const tier = tile ? undefined : tierMetricPaths.get(node.path);
-    const starts = !tile && metricStarts(node), display = tile ? undefined : tier ?? (ruleOn('metric-display') ? metricDisplay.get(node.path) : undefined);
+    const authored = tile ? undefined : authoredAlignment(node);
+    const starts = !tile && !authored && metricStarts(node), display = tile ? undefined : tier ?? (ruleOn('metric-display') ? metricDisplay.get(node.path) : undefined);
     if (!tier && starts && alignmentFor('metric') !== 'left') fire('metric-start');
     if (display && !tier) fire('metric-display');
     const metricOptions: MetricLayoutOptions = {
       fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:settings.minFontSizePx,path:node.path,floorFallback,
       // LH-188: a figure with an icon keeps LH-101's display size: its chip (LH-14) takes the room the larger figure would.
       textRasterPadding:options.textRasterPadding,...(roleSizes?{roleSizes}:{}),...grownOptions(node),...(messageNode(node)&&!tile&&record(node.value).icon===undefined?{message:true}:{}),
-      align:tile||starts?'left':alignmentFor('metric'),direction:textDirection,...(tile?{tile,...(tileFloors?.get(node.path)?{minimumSizes:tileFloors.get(node.path)}:{}),...(tileFoots.has(node)?{tileFoot:tileFoots.get(node)}:{})}:{}),
+      align:tile?'left':authored??(starts?'left':alignmentFor('metric')),direction:textDirection,...(tile?{tile,...(tileFloors?.get(node.path)?{minimumSizes:tileFloors.get(node.path)}:{}),...(tileFoots.has(node)?{tileFoot:tileFoots.get(node)}:{})}:{}),
       ...(display?{display:{...display,height:contentBox.height}}:{}),...(tier?{eyebrow:true}:{}),
       // LH-135: a tier's price is a figure whatever the guard's other rules do (LH-127): "$1,200/mo" never splits.
       figure:ruleOn('metric-figure')||tier!==undefined,
@@ -9326,9 +9366,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const placeShape = (node: Pending, cell: LayoutBox, settings: Composition, anchor: RegionAnchor): void => {
     const host = node.host ?? {}, hostPath = node.hostPath ?? node.path, textPath = `${hostPath}.text`;
     const shape = composeShape(host, roundBox(cell), { scale, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle' });
-    const text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics);
-    shapeTexts.set(node.path, { value: host.text, textPath });
-    items.push({ path: node.path, field: 'shape', type: 'shape', value: node.value, payload: node.payload, box: { ...shape.box }, shape, ...(text ? { text } : {}), textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition: settings, alignment: 'center' });
+    const alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics, Infinity, alignment);
+    shapeTexts.set(node.path, { value: host.text, textPath, alignment });
+    items.push({ path: node.path, field: 'shape', type: 'shape', value: node.value, payload: node.payload, box: { ...shape.box }, shape, ...(text ? { text } : {}), textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition: settings, alignment: shape.textWrap === 'none' ? 'center' : alignment });
   };
   // C15: pictures (and videos) in one row of a region, some captioned and some not: an uncaptioned one keeps the room of the tallest
   // caption band beside it empty, so the pictures of the row share one height and their top and bottom edges line up.
@@ -9476,16 +9516,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const floorSize = snapFontSizeUp((settings.minFontSizePx??16)*scale);
     const prose = textValue !== undefined && !internal ? proseMeasure(node, box.width) : undefined, wholeBox = box;
     if (prose && prose.width < box.width - .5) {
-      const side = alignmentFor(node.field), atEnd = rtl ? side === 'left' : side === 'right';
+      const side = authoredAlignment(node) ?? alignmentFor(node.field), atEnd = rtl ? side === 'left' : side === 'right';
       box = { ...box, x: side === 'center' ? box.x + (box.width - prose.width) / 2 : atEnd ? box.x + box.width - prose.width : box.x, width: prose.width };
     }
-    let text = internal ? body?.fit : columns ? (columns.length > 1 ? mergeListColumns(columns) : columns[0]!.text) : textValue !== undefined ? fitContent(node.field,node.value,textValue,box,wordmarks.has(node) ? snapFontSizeDown(WORDMARK_SIZE*scale) : prose?.size ?? contentNominalSize(node.field)*scale,floorSize,node.path,node.payload.numbering,wordmarks.has(node) ? 'center' : undefined) : undefined;
+    const authored = authoredAlignment(node), fitAlignment = authored ?? (wordmarks.has(node) ? 'center' as const : undefined);
+    let text = internal ? body?.fit : columns ? (columns.length > 1 ? mergeListColumns(columns) : columns[0]!.text) : textValue !== undefined ? fitContent(node.field,node.value,textValue,box,wordmarks.has(node) ? snapFontSizeDown(WORDMARK_SIZE*scale) : prose?.size ?? contentNominalSize(node.field)*scale,floorSize,node.path,node.payload.numbering,fitAlignment) : undefined;
     if (prose && box !== wholeBox && text && textValue !== undefined && retainedProse?.get(node.path)?.limit === undefined) {
-      const wide = fitContent(node.field,node.value,textValue,wholeBox,prose.size,floorSize,node.path,node.payload.numbering,wordmarks.has(node) ? 'center' : undefined);
+      const wide = fitContent(node.field,node.value,textValue,wholeBox,prose.size,floorSize,node.path,node.payload.numbering,fitAlignment);
       if (wide.fontSize > text.fontSize + 1e-9 || (text.overflow && !wide.overflow)) { text = wide; box = wholeBox; }
     }
-    let alignment = wordmarks.has(node) ? 'center' as const : alignmentFor(node.field);
-    const centered = text && textValue !== undefined && !internal && !columns ? startAlignedCenter(node, text, textValue, box) : undefined;
+    let alignment = authored ?? (wordmarks.has(node) ? 'center' as const : alignmentFor(node.field));
+    const centered = !authored && text && textValue !== undefined && !internal && !columns ? startAlignedCenter(node, text, textValue, box) : undefined;
     if (centered) { alignment = 'left'; text = centered.text; box = centered.box; startAligned.add(items.length); }
     // WI-3 (P23): a video draws in a 16:9 frame, the largest that fits its cell, placed by the region's anchor. In automatic
     // composition (no layout) a chart is at most 4:3, so a tall cell does not stretch it (P32).
@@ -9516,7 +9557,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (caption && diagram && !diagram.issue) settleCaption(caption, diagram.box, anchor);
     items.push({ path: node.path, field: node.field, type: node.type, value: node.value, payload: node.payload, box:codeLayout&&!codeLayout.overflow?{...acceptedBox(box),height:Math.min(acceptedBox(box).height,round(codeLayout.bounds.height))}:internal?acceptedBox(box):box, ...(image ? {image} : {}), ...(chart ? {chart} : {}), ...(diagram ? {diagram} : {}),
       ...(frameBox && !emphasized ? {frameBox} : {}),
-      text, ...(node.field === 'text' && text && 'richLines' in text && runInOf(node.value) ? {runs: runInOf(node.value)!} : {}), textStyle: body?.style ?? styleFor(node.field,node.path), composition: settings, alignment: tile || (metricLayout && metricStarts(node)) ? 'left' : alignment, ...(quoteLayout?{quoteLayout}:{}), ...(codeLayout?{codeLayout}:{}), ...(metricLayout?{metricLayout}:{}), ...(node.metricRecord?{metricRecord:node.metricRecord}:{}), ...(timelineLayout?{timelineLayout}:{}),
+      text, ...(node.field === 'text' && text && 'richLines' in text && runInOf(node.value) ? {runs: runInOf(node.value)!} : {}), textStyle: body?.style ?? styleFor(node.field,node.path), composition: settings, alignment: tile || (metricLayout && !authored && metricStarts(node)) ? 'left' : alignment, ...(quoteLayout?{quoteLayout}:{}), ...(codeLayout?{codeLayout}:{}), ...(metricLayout?{metricLayout}:{}), ...(node.metricRecord?{metricRecord:node.metricRecord}:{}), ...(timelineLayout?{timelineLayout}:{}),
       ...(bulletImage && node.payload.numbering === undefined && (node.field === 'items' || node.field === 'bullets') ? {bulletImage} : {}), ...(caption ? {caption} : {}),
       ...(regionTag !== undefined ? {region: regionTag} : {}), ...(columns && columns.length > 1 ? {listColumns: columns} : {}), ...(onSurface ? {emphasis: true as const} : {}), ...(tile ? {metricTile: true as const} : {}), ...(node.field === 'table' && growthOf.has(node) ? {tableGrowth: growthOf.get(node)!} : {}) });
     // LH-06: an emphasized leaf's card is the surface (a block with several payload fields: around all of them).

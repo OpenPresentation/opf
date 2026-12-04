@@ -47,6 +47,7 @@ export const CASES = [
 	{ name: 'cite-unsupported-location-reference-text', rule: 'opf/cite-unsupported-location', input: deck([{ title: 'T', text: 'x' }], { references: [{ id: 'a', text: [{ text: 'dup', cite: 'a' }] }] }) },
 	{ name: 'caption-unsupported-payload', rule: 'opf/caption-unsupported-payload', input: deck([{ title: 'T', blocks: [{ text: 'x', caption: 'c' }] }]) },
 	{ name: 'image-option-unsupported-payload', rule: 'opf/image-option-unsupported-payload', input: deck([{ title: 'T', chart: { type: 'column', data: chartData }, fit: 'cover' }]) },
+	{ name: 'align-unsupported-payload', rule: 'opf/align-unsupported-payload', input: deck([{ title: 'T', blocks: [{ items: ['x', 'y'], align: 'center' }] }]) },
 	{ name: 'shape-option-unsupported-payload', rule: 'opf/shape-option-unsupported-payload', input: deck([{ title: 'T', blocks: [{ text: 'x', fill: 'accent2' }] }]) },
 	{ name: 'shape-adjust-unknown', rule: 'opf/shape-adjust-unknown', input: deck([{ title: 'T', blocks: [{ shape: 'roundRect', adjust: { adj1: 0.3 } }] }]) },
 	{ name: 'shape-adjust-range', rule: 'opf/shape-adjust-range', input: deck([{ title: 'T', blocks: [{ shape: 'roundRect', adjust: { adj: 0.8 } }] }]) },

@@ -53,6 +53,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: CHART, fit: "cover" },
     { title: "Revenue", image: IMG("team"), fit: "cover" },
   ),
+  "opf/align-unsupported-payload": ex(
+    "Put `align` on a text, metric or shape block, or remove it: a list keeps its markers at the start edge.",
+    { title: "Plan", blocks: [{ items: ["Scope", "Budget"], align: "center" }] },
+    { title: "Plan", blocks: [{ text: "Scope and budget", align: "center" }] },
+  ),
   "opf/shape-option-unsupported-payload": ex(
     "Remove the shape option, or make the block a shape block with `shape` (a preset such as roundRect) or `path`. Options such as `fill`, `style` and `rotate` describe how a shape is drawn.",
     { title: "Plan", blocks: [{ text: "Launch", fill: "accent2" }] },

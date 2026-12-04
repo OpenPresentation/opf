@@ -2881,6 +2881,12 @@
           "$ref": "#/$defs/ContentPayload/properties/text",
           "description": "Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it."
         },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn): 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text), 'end' the opposite edge. A run's 'align' wins over it for its paragraph. Default center.",
+          "examples": ["start", "end"]
+        },
         "anchor": {
           "type": "string",
           "enum": ["top", "middle", "bottom"],
@@ -3282,6 +3288,10 @@
       "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
+    "TextAlignBlockOption": {
+      "description": "An option of text, metric and shape blocks (align): the block must hold 'text', a 'metric', a 'shape' or a 'path'. A list or a block of bullets has no horizontal alignment of its own: its markers sit at the start edge.",
+      "anyOf": [{ "required": ["text"] }, { "required": ["metric"] }, { "required": ["shape"] }, { "required": ["path"] }]
+    },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
@@ -3292,6 +3302,9 @@
       "additionalProperties": false,
       "$comment": "dependentSchemas states in the schema what the format check also reports with a located message: which options belong to which kind of block. packages/javascript/test/payload-option-parity.test.mjs keeps the two in step.",
       "dependentSchemas": {
+        "align": {
+          "$ref": "#/$defs/TextAlignBlockOption"
+        },
         "fit": {
           "$ref": "#/$defs/ImageBlockOption"
         },
@@ -3551,6 +3564,12 @@
           "type": "string",
           "enum": ["horizontal", "vertical", "both"],
           "description": "Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of this block's text (text, metric and shape blocks): 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text), 'end' the opposite edge. It wins over the slide's, the deck's, the theme's and the layout's design.contentAlignment for this block, and a run's 'align' wins over it for its paragraph. Without it the block follows design.contentAlignment, and a shape's text is centered. In a shape block the text is aligned inside its text rectangle less the 'padding'; a metric aligns its value, label and change together.",
+          "examples": ["start", "center", "end"]
         },
         "anchor": {
           "type": "string",
@@ -4549,6 +4568,12 @@
             "subscript": {
               "type": "boolean",
               "description": "Whether the run is rendered as subscript."
+            },
+            "align": {
+              "type": "string",
+              "enum": ["start", "center", "end"],
+              "description": "Horizontal alignment of a paragraph of the text, for mixed alignment in one block or shape (a quote centered over an attribution at the end edge). A paragraph is the text between two line breaks; it takes the 'align' of the first run that has text in it and sets one, else the block's 'align', else the design's. 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text), 'end' the opposite edge. Supported in the text of a text block and of a shape block or overlay shape; a run's 'align' elsewhere (a list, a title, a table cell) is ignored.",
+              "examples": ["center", "end"]
             },
             "cite": {
               "oneOf": [

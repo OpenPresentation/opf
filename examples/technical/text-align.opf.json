@@ -1,0 +1,96 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Text alignment",
+  "language": "en-US",
+  "description": "Horizontal text alignment (align: start, center, end) on shape blocks, metrics and overlay shapes, and on a run for its own paragraph: a label at the start of a right arrow, a start-aligned metric, and a centered quote over an end-aligned attribution in one shape. Fictional content.",
+  "slides": [
+    {
+      "id": "arrow-label",
+      "title": "The rollout runs in three steps",
+      "shapes": [
+        {
+          "shape": "rightArrow",
+          "x": 0.06,
+          "y": 0.42,
+          "width": 0.88,
+          "height": 0.2,
+          "align": "start",
+          "padding": {
+            "left": 32
+          },
+          "text": "Pilot, then regions, then everyone"
+        },
+        {
+          "shape": "roundRect",
+          "x": 0.06,
+          "y": 0.7,
+          "width": 0.4,
+          "height": 0.14,
+          "align": "center",
+          "text": "Centered is still the default"
+        },
+        {
+          "shape": "roundRect",
+          "x": 0.54,
+          "y": 0.7,
+          "width": 0.4,
+          "height": 0.14,
+          "align": "end",
+          "padding": {
+            "right": 24
+          },
+          "text": "Owner: regional leads"
+        }
+      ]
+    },
+    {
+      "id": "start-metric",
+      "title": "Support answers faster",
+      "blocks": [
+        {
+          "metric": {
+            "label": "Median first reply",
+            "value": "14 min",
+            "delta": "-6 min"
+          },
+          "align": "start"
+        },
+        {
+          "text": "Measured over the last full quarter.",
+          "align": "start"
+        },
+        {
+          "metric": {
+            "label": "Escalations",
+            "value": "3%"
+          },
+          "align": "end"
+        }
+      ]
+    },
+    {
+      "id": "quote-attribution",
+      "title": "What the pilot teams said",
+      "blocks": [
+        {
+          "shape": "roundRect",
+          "align": "center",
+          "text": [
+            {
+              "text": "No more hunting for files.\n",
+              "align": "center"
+            },
+            {
+              "text": "Maya Okafor, field operations\n",
+              "align": "end"
+            },
+            {
+              "text": "Pilot survey, spring",
+              "align": "start"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

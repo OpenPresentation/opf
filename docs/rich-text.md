@@ -64,6 +64,10 @@ Verification: `node packages/javascript/test/rich-text.mjs`, composition/paginat
 { "title": ["Revenue grew ", { "text": "28%", "color": "accent1", "cite": "annual-report" }], "quote": { "text": ["Cut review time by ", { "text": "40%", "bold": true }, " in a quarter"], "attribution": "VP Operations" } }
 ```
 
+## Paragraph alignment
+
+A run's `align` (`start`, `center` or `end`) aligns the paragraph it is in: the text between two line breaks. The first run in a paragraph that sets `align` decides for the whole paragraph; paragraphs without one follow the block's `align` or the design. It applies to the text of a text, metric or shape block and of an overlay shape, not to a title or a quote. In a right-to-left deck `start` is the right edge.
+
 ## Headless range editing
 
 Any agent or application can use the same immutable helpers, without a browser or AI service:

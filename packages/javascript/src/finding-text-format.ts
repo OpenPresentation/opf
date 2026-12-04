@@ -129,6 +129,15 @@ const imageOptionUnsupportedPayload: RuleText = (finding) => {
   };
 };
 
+const alignUnsupportedPayload: RuleText = (finding) => {
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  const kind = type ?? (/a group cannot carry one/.test(finding.message) ? "group" : /a list and bullets/.test(finding.message) ? "list" : undefined);
+  return {
+    message: `${code("align")} only applies to the text of a text, metric or shape block; this block is ${kind ? kindPhrase(kind) : "not one of those"}.`,
+    next: `remove ${code("align")}, or put it on a text, metric or shape block.`,
+  };
+};
+
 const shapeOptionUnsupportedPayload: RuleText = (finding) => {
   const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on a shape block/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
@@ -806,6 +815,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/caption-unsupported-payload": captionUnsupportedPayload,
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
+  "opf/align-unsupported-payload": alignUnsupportedPayload,
   "opf/shape-option-unsupported-payload": shapeOptionUnsupportedPayload,
   "opf/shape-adjust-unknown": shapeAdjustUnknown,
   "opf/shape-adjust-range": shapeAdjustRange,
