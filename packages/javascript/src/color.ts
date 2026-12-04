@@ -689,6 +689,55 @@ export function emphasisSurface(colorScheme: Record<string, unknown>, slide: Pic
 }
 
 /**
+ * FR-14: the colors of the content on a block's, group's or layout region's own surface (opf.schema.json Surface), in the shape of the
+ * emphasis surface's: `fill` the color its text is drawn on and `roles` the roles of that content. The preset `emphasis` is
+ * {@link emphasisSurface}; `card` is the slide's roles on the card neutral. A SurfaceStyle with a `variant` takes that variant's roles over its
+ * fill (its own, else the variant's background); one with only an opaque solid `fill`, or a picture under a whole-frame `overlay` scrim
+ * (read as its color), takes the first of the slide's own variant, light1 and dark1 whose text reaches {@link EMPHASIS_TEXT_MIN_CONTRAST} on
+ * it (else the one with the most contrast). As on the emphasis surface, a secondary text, primary, secondary or accent role under 4.5:1 on
+ * the fill is replaced by the text color. The fill is read opaque; a fill with no alpha (00, or opacity 0) is none. Undefined when the
+ * surface changes no color (no fill, variant or scrim, or a gradient or pattern fill without a variant): its content keeps the slide's colors.
+ */
+export function blockSurfaceColors(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, surface: unknown, variables?: Record<string, unknown>): EmphasisSurface | undefined {
+  if (surface === 'emphasis') return emphasisSurface(colorScheme, slide);
+  if (surface === 'card') return { variant: slide.variant, fill: slide.neutrals.card.hex, roles: { ...slide, background: slide.neutrals.card.hex } };
+  if (surface === null || typeof surface !== 'object' || Array.isArray(surface)) return undefined;
+  const style = surface as Record<string, unknown>;
+  const opaque = (reference: unknown, opacity: unknown): string | undefined => {
+    if (reference === undefined || reference === 'none' || (typeof opacity === 'number' && opacity <= 0)) return undefined;
+    if (typeof reference !== 'string' && colorTransform(reference) === undefined) return undefined;
+    const value = resolveColorRef(reference, { colorScheme, roles: slide, variables, fallback: '' });
+    if (/^#[0-9a-f]{8}$/i.test(value) && value.slice(7).toLowerCase() === '00') return undefined;
+    return normalizeHexColor(value);
+  };
+  const overlay = style.overlay !== null && typeof style.overlay === 'object' && !Array.isArray(style.overlay) ? style.overlay as Record<string, unknown> : undefined;
+  const variant = normalizeColorVariant(style.variant);
+  const fill = opaque(style.fill, style.opacity) ?? (style.image !== undefined && overlay && overlay.edge === undefined ? opaque(overlay.color, overlay.opacity) : undefined);
+  const readableOn = (roles: ResolvedColorRoles, on: string): EmphasisSurface => {
+    const readable = (color: string) => (colorContrast(normalizeHexColor(color) ?? color, on) ?? 0) >= EMPHASIS_TEXT_MIN_CONTRAST;
+    return {
+      variant: roles.variant, fill: on,
+      roles: { ...roles, background: on, textSecondary: readable(roles.textSecondary) ? roles.textSecondary : roles.text, primary: readable(roles.primary) ? roles.primary : roles.text, secondary: readable(roles.secondary) ? roles.secondary : roles.text, accent: readable(roles.accent) ? roles.accent : roles.text },
+    };
+  };
+  if (variant) {
+    const roles = resolveColorRoles(colorScheme, { variant, ...(fill ? { background: fill } : {}) });
+    return readableOn(roles, normalizeHexColor(fill ?? roles.background) ?? roles.background);
+  }
+  if (!fill) return undefined;
+  const accents = slide.map.accents;
+  const candidates: ColorVariant[] = [slide.variant, { background: 'light1', accents: [...accents] }, { background: 'dark1', accents: [...accents] }];
+  let best: { roles: ResolvedColorRoles; contrast: number } | undefined;
+  for (const candidate of candidates) {
+    const roles = resolveColorRoles(colorScheme, { variant: candidate, background: fill });
+    const contrast = colorContrast(normalizeHexColor(roles.text) ?? roles.text, fill) ?? 0;
+    if (contrast >= EMPHASIS_TEXT_MIN_CONTRAST) return readableOn(roles, fill);
+    if (!best || contrast > best.contrast) best = { roles, contrast };
+  }
+  return readableOn(best!.roles, fill);
+}
+
+/**
  * The scheme color, bg1 or tx1 of the roles, that reads best on `fill`: for table header text, text on a mark and anything else that
  * sits on a color the scheme does not name. Returned as a {@link SchemeColor} (slot `bg1` or `tx1`) so the export can write a theme color.
  */

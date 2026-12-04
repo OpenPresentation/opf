@@ -875,9 +875,10 @@
           "enum": ["start", "center", "end"],
           "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.contentAlignment, then the engine default. The tag follows titleAlignment (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
         },
-        "contentBox": {
-          "type": "boolean",
-          "description": "Whether body/content regions are rendered inside a visible card or surface. Effective value: the slide's design, then the deck's design, then the theme's design.contentBox, then the layout record's design.contentBox, then the engine default."
+        "surface": {
+          "type": "string",
+          "enum": ["card", "none"],
+          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on the slide. A block's or a layout region's own `surface` replaces it there. Effective value: the slide's design, then the deck's design, then the theme's design.surface, then the layout record's design.surface, then 'none'. OPF 0.38 renamed design.contentBox: true to 'card' and false to 'none' (`opf fix` rewrites it)."
         },
         "imageFit": {
           "type": "string",
@@ -2408,6 +2409,94 @@
         }
       ]
     },
+    "Surface": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["card", "emphasis", "none"],
+          "description": "A preset surface. 'card': a card in the scheme's card neutral with its border and a small corner radius, as design.surface 'card' draws every body block (a block in a design without cards gets one of its own). 'emphasis': the slide's emphasis surface, a contrasting card (a dark card on a light slide, an accent card on a dark one) from the deck's own scheme slots, with every text color on it at 4.5:1 or more against its fill; a slide has one: the first block or group in reading order with surface 'emphasis' takes it, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface, not even the design's card."
+        },
+        {
+          "$ref": "#/$defs/SurfaceStyle"
+        }
+      ],
+      "description": "The surface a block, a group or a layout region is drawn on (OPF 0.38): a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell (a layout region's cell) behind its content and the content is inset by the surface's padding. Text on it takes its colors from the surface (its variant, else the color that reads on its fill), and the contrast check measures text against the surface, not the slide. A block with any surface is out of the automatic emphasis rules: without one, a slide with no surface 'emphasis' draws its short last text block (60 characters or fewer) after longer blocks as a band at the foot of the body, and one of 30 or fewer after a lone long text as a pill right under that text, neither where it would cost another block its fitted size; and the second card of a before-and-after or problem-and-solution pair, or the one tier of a set marked recommended or most popular, takes the emphasis surface while the other cards of the pair or set are drawn on plain cards (read from the blocks' labels and short texts, never from ids). PPTX export writes the surface as a native shape (a picture surface as a native picture with its scrim above it) behind the block's text, which stays editable.",
+      "examples": ["card", "emphasis", "none", { "fill": "#F4EDE2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 }, { "variant": "accent2" }, { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }]
+    },
+    "SurfaceStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "dependentSchemas": {
+        "fit": { "required": ["image"] },
+        "focus": { "required": ["image"] },
+        "overlay": { "required": ["image"] }
+      },
+      "description": "A surface of the author's: the shape block vocabulary for its frame (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block). Without a fill the surface takes its variant's background, else none, so a surface with only a stroke or a shadow draws just that. With neither fill, variant nor image the text keeps the slide's colors.",
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/ShapePreset",
+          "description": "The preset geometry of the surface, as on a shape block. Default roundRect with the card's corner radius when no adjust is given."
+        },
+        "adjust": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+          "additionalProperties": { "type": "number" },
+          "description": "The preset's adjust handles (a:avLst) in OPF units, as on a shape block.",
+          "examples": [{ "adj": 0.06 }]
+        },
+        "fill": {
+          "$ref": "#/$defs/ShapeFill",
+          "description": "'none', a ColorRef, { gradient } or { pattern }. Default: the variant's background color, else none."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "description": "A line along the surface's outline. Default none."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read the fill as opaque."
+        },
+        "shadow": {
+          "$ref": "#/$defs/Shadow",
+          "description": "Outer shadow of the surface."
+        },
+        "padding": {
+          "$ref": "#/$defs/ShapePadding",
+          "description": "The room between the surface's edges and the content, in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges."
+        },
+        "variant": {
+          "oneOf": [
+            { "$ref": "#/$defs/ColorVariantSlot" },
+            { "$ref": "#/$defs/ColorVariant" }
+          ],
+          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark."
+        },
+        "image": {
+          "$ref": "#/$defs/ImagePayload",
+          "description": "A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill. Text on it follows the overlay's color (a light text on a dark scrim); without an overlay the slide's colors."
+        },
+        "fit": {
+          "type": "string",
+          "enum": ["cover", "contain", "stretch"],
+          "description": "How the picture fills the surface, as on an image block. Default 'cover'."
+        },
+        "focus": {
+          "$ref": "#/$defs/ImageFocus",
+          "description": "The point of the picture kept in view when 'cover' crops it."
+        },
+        "overlay": {
+          "$ref": "#/$defs/Overlay",
+          "description": "A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity }, or a band along one edge (edge, size)."
+        }
+      },
+      "examples": [
+        { "fill": "#F4EDE2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 },
+        { "variant": "accent2" },
+        { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }
+      ]
+    },
     "ShapePadding": {
       "anyOf": [
         {
@@ -3772,10 +3861,10 @@
           "$ref": "#/$defs/Composition",
           "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
         },
-        "emphasis": {
-          "type": "boolean",
-          "description": "true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on it at 4.5:1 or more against its fill. A slide has one emphasis surface: the first block or group with emphasis: true in reading order takes it, and any other is drawn without it (composition diagnostic emphasis-ignored). Without any, a slide's short last text block (60 characters or fewer) after longer blocks is drawn as a band at the foot of the body, and one of 30 or fewer after a lone long text as a pill right under that text; neither is drawn where it would cost another block its fitted size. Without any either, the second card of a before-and-after or problem-and-solution pair, or the one tier of a set marked recommended or most popular, takes the surface and the other cards of the pair or set are drawn on plain cards (read from the blocks' labels and short texts, never from ids). false keeps a block out of those automatic rules.",
-          "examples": [true, false]
+        "surface": {
+          "$ref": "#/$defs/Surface",
+          "description": "The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle (a shape, fill, stroke, shadow, padding, color variant or picture of its own). It replaces the design's surface (design.surface) for this block, and any value keeps the block out of the automatic emphasis rules (see Surface). OPF 0.38 renamed emphasis: true to surface: emphasis and emphasis: false to surface: none (`opf fix` rewrites both).",
+          "examples": ["emphasis", "card", "none", { "fill": "accent1", "variant": "accent1", "padding": 24 }]
         },
         "icon": {
           "$ref": "#/$defs/IconReference",

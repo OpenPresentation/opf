@@ -72,6 +72,11 @@ export interface LayoutRegion {
   arrangement?: RegionArrangement;
   anchor: RegionAnchor;
   empty: 'collapse' | 'keep';
+  /**
+   * FR-14: the region's own surface (opf.schema.json Surface), drawn over its whole cell behind its content: a preset (`card`, `emphasis`,
+   * `none`) or a SurfaceStyle object. Absent: the design's cards decide. A bled region has none.
+   */
+  surface?: unknown;
 }
 
 /** One named area of the compiled grid: its top-left cell and its span, in logical (left-to-right) columns. */
@@ -181,6 +186,7 @@ export function layoutRegion(name: string, value: unknown, inherited?: RegionAnc
     ...(isRegionArrangement(entry.arrangement) ? { arrangement: entry.arrangement } : {}),
     anchor: (REGION_ANCHORS as readonly unknown[]).includes(entry.anchor) ? entry.anchor as RegionAnchor : inherited ?? 'top',
     empty: entry.empty === 'keep' ? 'keep' : 'collapse',
+    ...(entry.bleed !== true && (['card', 'emphasis', 'none'].includes(entry.surface as string) || (entry.surface !== null && typeof entry.surface === 'object' && !Array.isArray(entry.surface))) ? { surface: entry.surface } : {}),
   };
 }
 

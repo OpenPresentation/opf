@@ -1,5 +1,6 @@
 /**
- * OPF 0.37: the keys and values of 0.36 that were renamed for consistency, in one table that validation and `fix` both read. Before 1.0 OPF
+ * OPF 0.37 and 0.38: the keys and values that were renamed, in one table that validation and `fix` both read (0.37 renamed eight keys of 0.36
+ * for consistency; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values). Before 1.0 OPF
  * keeps no alias, so a deck that still writes the old name fails its schema; validation says what the name became and offers the safe
  * fix that renames it (`rename-key`, `rename-value`). Nothing else in core accepts an old name. The PowerPoint importer passes the records
  * it restores through the same table (`renameRecordKeys`), so files written before 0.37 still import.
@@ -11,17 +12,41 @@ import { isRecord } from "./finding-text-util.js";
 
 /** One renamed key: where it applies is decided by the segments of its path (several old names are also valid keys elsewhere). */
 export interface KeyRename {
-  /** The 0.36 name. */
+  /** The old name. */
   from: string;
-  /** The 0.37 name. */
+  /** The new name. */
   to: string;
+  /** The release that renamed it. Default "0.37". */
+  since?: string;
+  /**
+   * The new value for an old one, where the rename maps values (0.38: `emphasis: true` is `surface: "emphasis"`); `undefined` when the old
+   * value has no unambiguous new one, so the finding offers no fix. `document` and `segments` (the old key's path) let a value depend on
+   * where it sits. Absent: the value is kept.
+   */
+  value?: (old: unknown, document?: unknown, segments?: readonly string[]) => unknown;
   /** Whether a key of this name at `segments` (the path of the key itself) is the renamed one. Absent: wherever the name appears. */
   at?: (segments: readonly string[]) => boolean;
   /** One line of what else changed with the key, appended to the finding's help. */
   note?: string;
 }
 
-/** The ten renames of OPF 0.37 (eight keys, listed in the migration note). */
+/**
+ * OPF 0.38: `emphasis: false` kept a block out of the automatic emphasis rules and on the design's card. Its new form `surface: "none"` draws
+ * the block on no surface, not even the design's card, so where the deck or the slide asks for cards (`design.contentBox: true` or
+ * `design.surface: "card"`, which the same fix also rewrites) it becomes `surface: "card"`, which keeps the card and the opt-out.
+ */
+function emphasisValue(old: unknown, document?: unknown, segments?: readonly string[]): unknown {
+  if (old === true) return "emphasis";
+  if (old !== false) return undefined;
+  const cards = (design: unknown) => isRecord(design) && (design.contentBox === true || design.surface === "card");
+  const slide = segments?.[0] === "slides" && isRecord(document) && Array.isArray(document.slides) ? document.slides[Number(segments[1])] : undefined;
+  const own = isRecord(slide) && isRecord(slide.design) ? slide.design : undefined;
+  const carded = own && (own.contentBox !== undefined || own.surface !== undefined) ? cards(own) : isRecord(document) && cards(document.design);
+  return carded ? "card" : "none";
+}
+const designSurfaceValue = (old: unknown): unknown => old === true ? "card" : old === false ? "none" : undefined;
+
+/** The ten renames of OPF 0.37 (eight keys, listed in the migration note) and the two of OPF 0.38 (`surface`). */
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
   { from: "verticalAlign", to: "anchor" },
@@ -31,7 +56,12 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "url", to: "link", at: (segments) => segments.at(-3) === "references", note: 'A reference link is an http or https address, a "mailto:" or a "tel:" link.' },
   { from: "tone", to: "appearance", at: (segments) => segments.at(-2) === "background" },
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },
+  { from: "emphasis", to: "surface", since: "0.38", value: emphasisValue, at: (segments) => segments.at(-2) !== "design", note: `true is "emphasis"; false is "none" (no surface, not even the design's card), or "card" in a deck or slide whose design draws cards.` },
+  { from: "contentBox", to: "surface", since: "0.38", value: designSurfaceValue, at: (segments) => segments.at(-2) === "design", note: 'true is "card", false is "none".' },
 ]);
+
+/** The release that renamed `entry`. */
+export const renamedSince = (entry: KeyRename): string => entry.since ?? "0.37";
 
 /** The renamed key a key at `segments` (its own path) is, or `undefined`. */
 export function renamedKeyAt(segments: readonly string[]): KeyRename | undefined {
@@ -51,7 +81,7 @@ export function renamedScriptGroupValue(value: unknown): string | undefined {
 }
 
 /** The finding text of a renamed key (the validator's message in place of the generic unknown-key text). */
-export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF 0.37${bothPresent ? `, and this object has both: remove one` : ""}.`;
+export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF ${renamedSince(entry)}${bothPresent ? `, and this object has both: remove one` : ""}.`;
 
 /** The finding text of an old short value of `scriptGroup`. */
 export const renamedValueMessage = (from: string, to: string): string => `"${from}" is written "${to}" since OPF 0.37.`;
@@ -81,8 +111,9 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = []):
   for (const [key, child] of Object.entries(value)) {
     const path = [...segments, key];
     const rename = renamedKeyAt(path);
-    const name = rename && !Object.hasOwn(value, rename.to) ? rename.to : key;
-    let rewritten = AUTHORED_KEYS.has(key) ? child : renameRecordKeys(child, path);
+    const mapped = rename?.value ? rename.value(child) : child;
+    const name = rename && !Object.hasOwn(value, rename.to) && mapped !== undefined ? rename.to : key;
+    let rewritten = name !== key && rename?.value ? mapped : AUTHORED_KEYS.has(key) ? child : renameRecordKeys(child, path);
     if (name === "scriptGroup") {
       const long = renamedScriptGroupValue(rewritten);
       if (long !== undefined) rewritten = long;
