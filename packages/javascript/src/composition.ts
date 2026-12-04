@@ -7605,8 +7605,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // Sibling shapes keep one size, as sibling body blocks do (LH-43); only text the engine sizes takes part (E3: a written size is kept).
   // SH-10: of the shapes with one parent (the blocks of a group, or a slide's overlay shapes) whose text grew past the body size, each is
-  // set at the smallest size they all reached. E3: then, so a row reads as one, of the shapes with one parent (for overlay shapes, which are
-  // placed one by one, those of one frame size) each is set at the smallest size any of them was fitted at.
+  // set at the smallest size they all reached. E3: then, so a row of like shapes reads as one, of the shapes with one parent, one preset (or
+  // both a `path`) and one frame size (width and height within 1%), each is set at the smallest size any of them was fitted at. Shapes that
+  // differ in any of these keep their own size (a star beside rectangles does not set theirs).
   const shapeTexts = new Map<string, { value: unknown; textPath: string }>();
   const evenShapeText = (entries: readonly ComposedItem[]): void => {
     const sized = entries.filter(item => item.field === 'shape' && item.shape && item.text && shapeTexts.has(item.path)
@@ -7614,10 +7615,26 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
     const parentOf = (item: ComposedItem) => shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
     const body = (item: ComposedItem) => Math.max(snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), contentNominalSize('text') * scale);
-    const even = (key: (item: ComposedItem) => string, grownOnly: boolean) => {
+    const byKey = (key: (item: ComposedItem) => string): ComposedItem[][] => {
       const groups = new Map<string, ComposedItem[]>();
       for (const item of sized) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
-      for (const group of groups.values()) {
+      return [...groups.values()];
+    };
+    // E3: within one parent and preset, the shapes whose frames match the first of a row within 1% of its width and height.
+    const like = (a: ComposedItem, b: ComposedItem) => {
+      const near = (x: number, y: number) => Math.abs(x - y) <= .01 * Math.max(Math.abs(x), Math.abs(y));
+      return near(a.shape!.box.width, b.shape!.box.width) && near(a.shape!.box.height, b.shape!.box.height);
+    };
+    const rows = (): ComposedItem[][] => byKey(item => `${parentOf(item)}|${item.shape!.preset ?? 'path'}`).flatMap(group => {
+      const found: ComposedItem[][] = [];
+      for (const item of group) {
+        const row = found.find(candidate => like(candidate[0]!, item));
+        if (row) row.push(item); else found.push([item]);
+      }
+      return found;
+    });
+    const even = (groups: ComposedItem[][], grownOnly: boolean) => {
+      for (const group of groups) {
         // RR-105: a shape whose one word only fits past its text rectangle (textWrap 'none') does not set its siblings' size (as when that
         // word broke and the text shrank); neither does one whose text overflows at the floor (it is reported, and would set every sibling there).
         const fitted = group.filter(item => !item.text!.overflow), holding = fitted.filter(item => item.shape?.textWrap !== 'none' && (!grownOnly || item.text!.fontSize >= body(item) - FONT_GRID_EPSILON));
@@ -7630,8 +7647,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         }
       }
     };
-    even(parentOf, true);
-    even(item => /\.shapes$/.test(parentOf(item)) ? `${parentOf(item)}@${Math.round(item.shape!.box.width)}x${Math.round(item.shape!.box.height)}` : parentOf(item), false);
+    even(byKey(parentOf), true);
+    even(rows(), false);
   };
   // SH-04: composeSlide's overlay pass: the slide's `shapes` on its final composition, their text fitted as a shape block's.
   const overlayOnto = (options as Record<symbol, unknown>)[OVERLAY_ONTO] as SlideComposition | undefined;

@@ -87,6 +87,23 @@ test('engine-sized overlay siblings share the smallest fitted size', () => {
   assert.deepEqual(overflow(composed), []);
 });
 
+test('only like siblings share a size: another preset or a frame more than 1% apart keeps its own fitted size', () => {
+  const long = 'Test with five customers before the build starts';
+  const at = (index, shape, text, width = 0.22) => ({ shape, x: 0.04 + index * 0.24, y: 0.4, width, height: 0.16, text });
+  const sizes = (shapes) => overlays(composeSlide({ title: 'Steps', shapes }, options)).map((entry) => entry.text.fontSize);
+  // An ellipse with the long label beside three chevrons: the chevrons share their size, the ellipse keeps its own, smaller one.
+  const [idea, prototype, oval, release] = sizes([at(0, 'chevron', 'Idea'), at(1, 'chevron', 'Prototype'), at(2, 'ellipse', long), at(3, 'chevron', 'Release')]);
+  assert.equal(idea, prototype);
+  assert.equal(idea, release);
+  assert.ok(oval < idea, `${oval} < ${idea}`);
+  // Chevrons of two frame sizes (0.22 and 0.24 of the slide wide, 9% apart) do not share; within 1% they do, at the smaller size.
+  const [short, wide] = sizes([at(0, 'chevron', 'Idea'), at(1, 'chevron', long, 0.24)]);
+  assert.ok(wide < short, `${wide} < ${short}`);
+  const [first, second] = sizes([at(0, 'chevron', 'Idea'), at(1, 'chevron', long, 0.2205)]);
+  assert.equal(first, second);
+  assert.ok(first < short, `${first} < ${short}`);
+});
+
 test('shapes with a written size keep it beside engine-sized siblings and are not grown', () => {
   const groups = ['Total market', 'Addressable market', 'Serviceable market'].map((label) => ({ blocks: [{ shape: 'rect', text: [{ text: label, fontSize: 18 }] }, { text: 'A short note on this step.' }] }));
   const composed = composeSlide({ title: 'Markets', blocks: groups }, options);
