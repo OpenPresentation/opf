@@ -22,7 +22,7 @@ F and L ids are the format and engine items of the separate session (Report 1); 
 | DD-12 | Layout samples with real content, a dark sample per layout | All previews inside T9 and T10; regenerated through the workflow | P0.4 (open); DD-04, DD-10 | waiting |
 | DD-13 | Gallery corpus and slide-kind galleries (`examples/kinds/<kind>.opf.json`) | Corpus medians inside the gates; trackers regenerated | DD-04 to DD-10 | todo |
 | DD-14 | The design standard for authors and models: `skills/opf-author/references/design-standard.md`, docs, MCP prompt | Three decks written by a model from short briefs meet at least 9 of T1-T12 | P0.4 (open); DD-04, DD-11 | waiting |
-| DD-15 | The metric check: `pnpm check:defaults-metrics` and `scripts/defaults-targets.json` | Reproduces the study's numbers on the same decks within 5%; fails outside a gate; the targets file is owner-gated | DD-11 | todo |
+| DD-15 | The metric check: `pnpm check:defaults-metrics` and `scripts/defaults-targets.json` | Reproduces the study's numbers on the same decks within 5%; fails outside a gate; the targets file is owner-gated | DD-11 | in-progress |
 | DD-16 | Review sheets and the PowerPoint pass for every DD pull request | Sheet attached, export compared with the preview | none | in-progress |
 | DD-17 | pptx.gallery, openpresentation.org and the README present the new defaults | Layout page, slide-kinds section, first-deck docs show the new defaults | The release that ships DD-04 to DD-13 | todo |
 | DD-20 | Clean edges when there is no furniture | T7 on the showcase with no per-slide settings | DD-06 | todo |
@@ -49,3 +49,4 @@ There is no DD-18, DD-19, DD-28 or DD-29.
 ## Progress log
 
 - 2026-12-04: program opened (DD-00).
+- 2026-12-04: DD-15 in review: the check measures OPF's composed slides and matches the study on its seven proof decks (220 of 224 values within 5%, the four others explained by definition); no showcase deck yet, so the starter and the layout samples are measured report-only.
