@@ -22,10 +22,9 @@ for (const [index, slide] of geometry.entries()) {
   assert.equal(rule['p:nvSpPr']['p:cNvPr'].name, `OPF title rule ${slide.titleRule.path}`);
   assert.equal(rule['p:spPr']['a:prstGeom'].prst, 'rect');
   for (const [actual, expected] of [[position['a:off'].x, box.x], [position['a:off'].y, box.y], [position['a:ext'].cx, box.width], [position['a:ext'].cy, box.height]]) assert.ok(Math.abs(emu(actual) - expected) < .02, `${actual} vs ${expected}`);
-  // The tag's color: the scheme accent on the white cover; on the section's accent1 surface, the slide text color instead.
+  // The tag's color: the slide text color on the cover's brand surface (DD-05) and on the section's accent1 surface, never the accent.
   const fill = rule['p:spPr']['a:solidFill'];
-  if (index === 0) assert.equal(fill['a:schemeClr']?.val, 'accent1');
-  else assert.notEqual(fill['a:schemeClr']?.val, 'accent1');
+  assert.notEqual(fill['a:schemeClr']?.val, 'accent1');
   assert.ok(rule['p:nvSpPr']['p:nvPr']['p:custDataLst'], 'tagged');
 }
 const imported = await fromPptx(bytes);
