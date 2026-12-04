@@ -14,6 +14,14 @@
   "renamedFrom": "Source Sans Pro",
   "faces": [
     {
+      "file": "SourceSans3-Light.ttf",
+      "family": "Source Sans 3",
+      "weight": 300,
+      "italic": false,
+      "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef",
+      "upstreamUrl": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Light.ttf"
+    },
+    {
       "file": "SourceSans3-Regular.ttf",
       "family": "Source Sans 3",
       "weight": 400,
@@ -30,6 +38,22 @@
       "upstreamUrl": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-It.ttf"
     },
     {
+      "file": "SourceSans3-Medium.ttf",
+      "family": "Source Sans 3",
+      "weight": 500,
+      "italic": false,
+      "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc",
+      "upstreamUrl": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Medium.ttf"
+    },
+    {
+      "file": "SourceSans3-Semibold.ttf",
+      "family": "Source Sans 3",
+      "weight": 600,
+      "italic": false,
+      "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d",
+      "upstreamUrl": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Semibold.ttf"
+    },
+    {
       "file": "SourceSans3-Bold.ttf",
       "family": "Source Sans 3",
       "weight": 700,
@@ -44,6 +68,14 @@
       "italic": true,
       "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842",
       "upstreamUrl": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-BoldIt.ttf"
+    },
+    {
+      "file": "SourceSans3-Black.ttf",
+      "family": "Source Sans 3",
+      "weight": 900,
+      "italic": false,
+      "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07",
+      "upstreamUrl": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Black.ttf"
     }
   ]
 }
