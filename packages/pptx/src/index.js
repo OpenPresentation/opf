@@ -62,7 +62,7 @@ import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, na
 import {liftMasterFurniture} from './master-furniture.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
-import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, placeholderRegion, readLayoutTag, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
+import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation} from './image-import.js';
 import {extractSignals, normalizeSignalOptions, themeFactsFor} from './import-signals.js';
 import {currentTags} from './legacy-tags.js';
@@ -7024,6 +7024,8 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
               const neighbor = ownerAt(currentRow+dr,currentColumn+dc);
               if (neighbor?.style?.borders?.[opposite]) style.borders[edge] = neighbor.style.borders[opposite];
             }
+            // A header cell the author set to regular weight says b="0": PowerPoint's first-row flag and any table style bold a header.
+            if (cell?.header && cell.style?.bold === false) cellXml = regularRunsStateWeight(cellXml);
             cellXml = cellXml.replace(/<a:tcPr\b([^>]*)\/>/, '<a:tcPr$1></a:tcPr>');
             return cellXml.replace(/<a:tcPr\b([^>]*)>([\s\S]*?)<\/a:tcPr>/, (properties, attributes, contents) => {
               if (style.padding) {
