@@ -15,6 +15,7 @@
     "check:skill-commands": "node --test scripts/check-skill-commands.test.mjs && node scripts/check-skill-commands.mjs",
     "check:text": "node --test scripts/check-text-integrity.test.mjs && node scripts/check-text-integrity.mjs",
     "check:showcase": "node --test scripts/showcase-contract.test.mjs",
+    "check:defaults-metrics": "node --test scripts/defaults-metrics.test.mjs && node scripts/defaults-metrics.mjs",
     "check:furniture-gallery": "node --test scripts/furniture-gallery.test.mjs",
     "check:registry-layout-v2": "node --test scripts/registry-layout-v2.test.mjs",
     "check:registry-toolchain": "node --test scripts/registry-toolchain.test.mjs",

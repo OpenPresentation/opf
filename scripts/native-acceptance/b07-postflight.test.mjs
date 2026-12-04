@@ -250,7 +250,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const exportFixInputWorker=Buffer.from(exportFixInputState);assert.equal(exportFixInputWorker.length,93931);assert.equal(digest(exportFixInputWorker),'f33af723b875f59dedbfd7fbeffe863f703abc4257a5bf0165df158defd75f08');
   let exportFixInputInverse=exportFixInputState;for(const [prior,next]of [...exportFixInputEdits].reverse()){assert.equal(exportFixInputInverse.split(next).length-1,1);exportFixInputInverse=exportFixInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(exportFixInputInverse),sweepLayoutInputWorker,'Twelfth-stage inverse preserves all eleven immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),exportFixInputWorker);
+  // Stage13 (owner-approved 2026-12-04, "My answer is yes to both": reseal the pinned PowerPoint fixtures for DD-05, the cover on the brand ground)
+  // admits the cover-on-brand reference export, which differs from the stage-12 input only in ppt/slideLayouts/slideLayout2.xml (the Cover layout) and its ppt/tags/opfLayout1.xml part; its helper series names are unchanged. Nothing else in the worker changes.
+  const coverBrandInputEdits=[
+  [
+    "if($SourceBytes -ne 125008 -or $SourceHash -cne '4dcab5dfa893a5223de20ef7c7ec07a363a00f14cf52916e9b2c16c1859003f1'",
+    "if($SourceBytes -ne 125133 -or $SourceHash -cne '78275c1a6bf074c26db20472fe2ff5fcf88a7db24b893e08989a1733302666bc'"
+  ]
+];
+  let coverBrandInputState=exportFixInputState;for(const [prior,next]of coverBrandInputEdits){assert.equal(coverBrandInputState.split(prior).length-1,1);coverBrandInputState=coverBrandInputState.replace(prior,next);}
+  const coverBrandInputWorker=Buffer.from(coverBrandInputState);assert.equal(coverBrandInputWorker.length,93931);assert.equal(digest(coverBrandInputWorker),'e08f62dec627218f1db836a37952df717cc37a4995650a22ee4ffb24b618c2a3');
+  let coverBrandInputInverse=coverBrandInputState;for(const [prior,next]of [...coverBrandInputEdits].reverse()){assert.equal(coverBrandInputInverse.split(next).length-1,1);coverBrandInputInverse=coverBrandInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(coverBrandInputInverse),exportFixInputWorker,'Thirteenth-stage inverse preserves all twelve immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),coverBrandInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));
