@@ -690,8 +690,10 @@ function remapMedia(value, entries) {
 // A data URI whose bytes are an exported media part becomes a reference to
 // that part (no duplication). Any other data: source (an undrawn logo, a
 // speaker photo, an unused asset) stays inline; the per-field size limit then
-// decides whether the field is stored.
-function mediaExternalizer(entries) {
+// decides whether the field is stored. I4 (decks study): a relative source the
+// export resolved (`sources`: source -> data URI) is stored as the picture it
+// resolved to, because a path resolves only beside the source deck.
+function mediaExternalizer(entries, sources) {
   const media = new Map();
   for (const [path, bytes] of Object.entries(entries)) {
     if (!/^ppt\/media\/[^/]+$/.test(path)) continue;
@@ -700,7 +702,8 @@ function mediaExternalizer(entries) {
   }
   const find = bytes => (media.get(`${bytes.byteLength}:${hashBytes(bytes)}`) ?? []).find(path => sameBytes(entries[path], bytes));
   return function externalize(value) {
-    const visit = item => {
+    const visit = value => {
+      const item = typeof value === 'string' && sources?.has(value) ? sources.get(value) : value;
       if (typeof item === 'string' && /^data:/i.test(item)) {
         const match = item.match(/^data:([\w.+-]+\/[\w.+-]+)?((?:;[^;,]*)*?)(;base64)?,([\s\S]*)$/i);
         let bytes = null;
@@ -739,7 +742,7 @@ function storable(entries, provenance) {
   // Omitted paths are recorded so import knows the source stated them and keeps observed values.
   const omitted = [];
   const omit = (path, reason) => { omitted.push(path); report({code: 'document-provenance-omitted', path, message: `${path} is not stored in the PPTX because ${reason}; reimport keeps the values observed in the PPTX instead.`}); };
-  const externalize = mediaExternalizer(entries);
+  const externalize = mediaExternalizer(entries, provenance.sources);
   const prepare = (path, value, limit = MAX_FIELD_BYTES) => {
     const {value: result} = externalize(value);
     if (sizeOf(result) > limit) { omit(path, `it is larger than ${limit / 1024} KiB`); return undefined; }

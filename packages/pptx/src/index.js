@@ -430,6 +430,9 @@ export async function toPptx(input, options = {}) {
   context.smartArtMode = options.smartArt ?? 'live';
   Object.assign(context, exportTheme(presentation, context, options));
   context.reportedReferences = new Set();
+  // I4: the relative image sources this export resolves, by source (filled by resolveImage).
+  context.resolvedImageSources = new Map();
+  resolvedSources.set(presentation, context.resolvedImageSources);
   // Document references and metadata tags (FF-32, docs/document-roundtrip.md).
   context.documentProvenance = options.provenance === false ? null : documentProvenance(presentation, {
     mode: options.provenance ?? "full",
@@ -6205,6 +6208,22 @@ function histogramBins(values) {
 // was already emitted. `outcome.box` (inches, in) sizes an SVG's fallback raster; `outcome.svg` (out) carries the SVG to
 // attach to the picture the caller adds. Local paths are read by PptxGenJS and checked after embedding.
 async function resolveImage(asset, presentation, options, path, outcome = {}) {
+  const result = await resolveImageBytes(asset, presentation, options, path, outcome);
+  // I4 (decks study): the bytes a relative source resolved to, so the document records store the picture, not a path that resolves
+  // only beside the source deck (src/document-provenance.js `storable`).
+  const source = dereferenceAsset(asset, presentation, path);
+  const src = typeof source === 'string' ? source : source?.src;
+  if (typeof src === 'string' && relativeImageSource(src) && typeof result?.data === 'string') {
+    const data = outcome.svg ? `data:image/svg+xml;base64,${bytesToBase64(outcome.svg.bytes)}` : result.data;
+    resolvedSources.get(presentation)?.set(src, data);
+  }
+  return result;
+}
+// I4: per exported document, each relative image source and the data URI its picture was written from.
+const resolvedSources = new WeakMap();
+const relativeImageSource = src => !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(src) && src.length > 0;
+
+async function resolveImageBytes(asset, presentation, options, path, outcome = {}) {
   const resolved = await resolveImageSource(asset, presentation, options, path, outcome);
   // A local SVG file is read here (PptxGenJS cannot size it); a raster path is read by PptxGenJS itself.
   if (resolved?.path && /\.svg$/i.test(resolved.path)) {
@@ -6865,7 +6884,7 @@ async function normalizePptxZip(raw, context) {
   if (context.documentProvenance) {
     const parts = Object.fromEntries(Object.entries(output).map(([path, [bytes]]) => [path, bytes]));
     try {
-      attachDocumentProvenance(parts, context.documentProvenance);
+      attachDocumentProvenance(parts, {...context.documentProvenance, sources: context.resolvedImageSources});
     } catch (error) {
       throw new OPFPptxError("packaging-failed", "Document provenance tags could not be attached.", {cause: errorMessage(error)});
     }
