@@ -79,6 +79,7 @@
           "open": { "enum": ["done", "failed", "timeout", "alert", "not-run"] },
           "slideCount": { "type": ["integer", "null"], "minimum": 0 },
           "scores": { "type": "array", "items": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }, "description": "One picture score per slide, rounded to 5 places; null where the slide was not compared." },
+          "reviewedWarnings": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Warning lines classified as known for this file." },
           "classes": { "type": "string", "pattern": "^[skgn-]*$", "description": "One letter per slide: s same, k known-present, g known-gone, n new, - not-compared." },
           "known": {
             "type": "object",

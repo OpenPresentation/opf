@@ -132,6 +132,9 @@ test('exportChange: unknown without hashes, new file, deck change, changed and a
   assert.deepEqual(exportChange(hashes(['a1', 'a2']), null), { status: 'new', slides: [1, 2] });
   assert.deepEqual(exportChange(hashes(['a1', 'a2'], 'd1'), base), { status: 'deck', slides: [1, 2] });
   assert.deepEqual(exportChange(hashes(['a1', 'b2', 'b3']), base), { status: 'slides', slides: [2, 3] });
+  assert.deepEqual(exportChange(hashes(['a1']), base), { status: 'slides', slides: [], removed: [2] });
+  const selection = selectCandidate({ files: [built('a~default', ['a1'])], baseline: summary([base]) });
+  assert.deepEqual(selection.selected, [{ id: 'a~default', reasons: ['baseline slide position(s) removed: 2'] }]);
   assert.deepEqual(exportChange(hashes(['a1', 'a2']), base), { status: 'same', slides: [] });
 });
 
