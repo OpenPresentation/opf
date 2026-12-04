@@ -562,7 +562,7 @@ export interface ComposedItem {
  * LH-06: the one contrasting surface of a slide. `path` is the block or group drawn on it (every item under that path carries
  * `emphasis`); `box` the surface, drawn under those items with the fill of core `emphasisSurface` and corner `radius`, in canvas pixels.
  * `shape`: `card` for a block or group's cell, `band` for a full-width band at the foot of the body, `pill` for a capsule around one short
- * text. `source`: `authored` for `emphasis: true`, else the automatic rule that made it (`foot-band`, `pill`, and LH-131's `featured` card
+ * text. `source`: `authored` for `surface: "emphasis"`, else the automatic rule that made it (`foot-band`, `pill`, and LH-131's `featured` card
  * of a pair or a set, a `card` like an authored one).
  */
 export interface ComposedEmphasis {
@@ -7816,8 +7816,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // (EMPHASIS_BAND_MAX_CHARACTERS or fewer) after blocks that are all longer (any other kind, or a longer text) becomes a full-width band
   // at the foot of the body; one of EMPHASIS_PILL_MAX_CHARACTERS or fewer after a lone long text becomes a pill there, at the start of the
   // content alignment. The body above composes in what is left, with a layout or without. Never on a slide with an authored
-  // `emphasis: true` (one surface per slide) or an arrangement of its own (a `composition` mode other than auto, weights or columns), nor
-  // for a last block that sets `emphasis: false`, pins a region, has a caption or holds anything but text; composeSlide drops it when the
+  // `surface: "emphasis"` (one surface per slide) or an arrangement of its own (a `composition` mode other than auto, weights or columns), nor
+  // for a last block that sets another `surface` (`none`), pins a region, has a caption or holds anything but text; composeSlide drops it when the
   // body overflows less without it.
   const plainText = (block: unknown): string | undefined => {
     const host = record(block);
@@ -7875,7 +7875,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // length, when it sets in at most EMPHASIS_NOTE_LINES lines across the band: the one text a layout binds to its verdict region
   // (verdictRegion: "Recommendation: ...", n18), or the last block when every block before it is a figure, two or more in all (metrics,
   // LH-169's figure lists or groups of metrics: a row of figures and what they mean, n15, b04 s44), under them or beside them in a layout.
-  // The same exclusions as LH-06's (an authored emphasis or arrangement, `emphasis: false`, a caption, anything but text, an eyebrow).
+  // The same exclusions as LH-06's (an authored emphasis or arrangement, another `surface`, a caption, anything but text, an eyebrow).
   const closingNote = (flowed: { block: unknown; index: number }[], last: { block: unknown; index: number }): boolean => {
     const host = record(last.block);
     // One surface a slide: a featured pair or set (LH-131: n17's "after" card) keeps its card, and the note stays text under it.
@@ -7934,8 +7934,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-131: the featured card of a pair or a set (featured-cards.ts, from the blocks' content only: "after" of a before and after, the
   // solution of a problem and solution, the tier marked recommended or most popular) is drawn on the emphasis surface, a card like an
   // authored one, and the other cells of the pair or set each on one plain card (`cardCells`), so the set reads as cards with one
-  // featured. Never on a slide with an authored `emphasis: true`, LH-06's band or pill, or legacy region keys, nor when the featured
-  // block sets `emphasis: false`.
+  // featured. Never on a slide with an authored `surface: "emphasis"`, LH-06's band or pill, or legacy region keys, nor when the featured
+  // block sets another `surface` (`none`).
   const featured = ((): FeaturedCells | undefined => {
     if (!ruleOn('featured-card') || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || regions.length || !Array.isArray(slide.blocks) || autoEmphasis || authoredEmphasis(slide.blocks)) return undefined;
     const found = featuredCells(slide.blocks, index => placedBlocks.has(index) || eyebrowBlocks.has(index) || emptyHost(record(slide.blocks[index])));
