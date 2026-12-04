@@ -175,8 +175,25 @@ export interface TextStyle { fontFamily: string; fontWeight: number; italic?: bo
    * PowerPoint draws it with `cap="all"`. Set only where capitals keep the text's UTF-16 length (eyebrowCaps), so offsets hold.
    */
   caps?: boolean;
-  /** LH-32: letter spacing in em between characters (SVG `letter-spacing` with none after the last, PowerPoint `spc`). */
+  /**
+   * FR-13: drawn in small capitals (TextRun.caps `small`): every lower-case letter whose capital is one character is drawn as that capital
+   * at SMALL_CAPS_SCALE of the size, synthesized as PowerPoint draws `cap="small"`; capitals, digits and other characters keep the size.
+   * The text stays as authored, so offsets hold.
+   */
+  smallCaps?: boolean;
+  /**
+   * FR-13: the weight the author asked for (a run's or block's `weight`, design.tag.weight), kept when the host's resolution draws another
+   * face (`fontWeight` is then the face's: a 300 with only the 400 face loaded). Exporters write this weight (PowerPoint's named face and
+   * bold flag), and the preview reports the face it replaced. Absent where the engine chose the weight.
+   */
+  requestedWeight?: number;
+  /**
+   * LH-32: letter spacing in em between characters (SVG `letter-spacing` with none after the last, PowerPoint `spc`). FR-13: an explicit 0
+   * (an author's `tracking: 0`) is kept, so the engine adds no tracking of its own (LH-189's display tracking) to that text.
+   */
   tracking?: number }
+/** FR-13: the size of a small capital (TextStyle.smallCaps) as a share of the run's size. */
+export const SMALL_CAPS_SCALE = 0.8;
 /** LH-32: the letter spacing of an eyebrow (the slide tag, LH-50's label), in em; Claude Design tracks its eyebrows by about 0.08 to 0.12 em. */
 export const EYEBROW_TRACKING = 0.08;
 /**
@@ -208,8 +225,32 @@ export const EYEBROW_GAP = 0.5;
 export function eyebrowCaps(text: string): boolean {
   return /\p{L}/u.test(text) && !/[\p{Lo}\p{Lm}]/u.test(text) && text.toUpperCase().length === text.length;
 }
-/** LH-32: what a style draws for `text`: its capitals when the style sets `caps`. */
-export function styledText(text: string, style: Pick<TextStyle, 'caps'>): string { return style.caps ? text.toUpperCase() : text; }
+/**
+ * LH-32: what a style draws for `text`: its capitals when the style sets `caps` (FR-13: or `smallCaps`, whose capitals the engines draw
+ * smaller). A character whose capital is not one UTF-16 unit long (the German sharp s) stays as authored, so offsets always hold.
+ */
+export function styledText(text: string, style: Pick<TextStyle, 'caps' | 'smallCaps'>): string {
+  if (!style.caps && !style.smallCaps) return text;
+  const upper = text.toUpperCase();
+  if (upper.length === text.length) return upper;
+  let out = '';
+  for (const character of text) { const capital = character.toUpperCase(); out += capital.length === character.length ? capital : character; }
+  return out;
+}
+/**
+ * FR-13: `text` in small capitals as stretches drawn at the full size (`small: false`: capitals, digits, spaces and any character with no
+ * one-unit capital) and at SMALL_CAPS_SCALE (`small: true`: the lower-case letters, already set in capitals). Joined, the stretches are
+ * styledText's; their source lengths are the text's.
+ */
+export function smallCapsParts(text: string): { text: string; small: boolean }[] {
+  const parts: { text: string; small: boolean }[] = [];
+  for (const character of text) {
+    const capital = character.toUpperCase(), small = capital !== character && capital.length === character.length;
+    const last = parts.at(-1);
+    if (last && last.small === small) last.text += small ? capital : character; else parts.push({ text: small ? capital : character, small });
+  }
+  return parts;
+}
 /**
  * LH-32: the advance a style's tracking adds to `text` at `fontSize`: the tracking between every two characters. None after the last one, so
  * a centered or right-aligned eyebrow ends on its last letter (the preview draws the last character with no spacing after it).
@@ -271,7 +312,7 @@ export function resolveTextStyle(style: TextStyle, measurement?: TextMeasurement
   if (!measurement?.resolveStyle) return style;
   // LH-32: a host that rebuilds the style keeps its capitals and tracking.
   const resolved = measurement.resolveStyle(style);
-  return style.caps || style.tracking ? { ...resolved, ...(style.caps ? { caps: true } : {}), ...(style.tracking ? { tracking: style.tracking } : {}) } : resolved;
+  return style.caps || style.smallCaps || style.tracking !== undefined || style.requestedWeight !== undefined ? { ...resolved, ...(style.caps ? { caps: true } : {}), ...(style.smallCaps ? { smallCaps: true } : {}), ...(style.tracking !== undefined ? { tracking: style.tracking } : {}), ...(style.requestedWeight !== undefined ? { requestedWeight: style.requestedWeight } : {}) } : resolved;
 }
 export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasurement): MeasureTextWidth {
   // Without a host measurement a monospace family is measured on its 0.6 em cells: the proportional estimate is about
@@ -282,9 +323,11 @@ export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasuremen
     return width;
   };
   // LH-32: an eyebrow is measured as drawn: its capitals, plus its tracking between characters.
-  if (!style.caps && !style.tracking) return base;
+  if (!style.caps && !style.smallCaps && !style.tracking) return base;
+  // FR-13: small capitals are measured as drawn: the lower-case letters' capitals at SMALL_CAPS_SCALE of the size.
+  const drawn: MeasureTextWidth = style.smallCaps ? (text, size) => smallCapsParts(text).reduce((sum, part) => sum + base(part.text, part.small ? size * SMALL_CAPS_SCALE : size), 0) : (text, size) => base(styledText(text, style), size);
   // LH-189: negative tracking never gives a negative advance (a part a missing face measures at nothing).
-  return (text, size) => Math.max(0, base(styledText(text, style), size) + trackingWidth(text, size, style));
+  return (text, size) => Math.max(0, drawn(text, size) + trackingWidth(text, size, style));
 }
 /**
  * One composeSlide call measures the same strings at the same sizes and styles many times: every size a fit tries, every arrangement the
@@ -2310,7 +2353,7 @@ function displayMeasure(measure: MeasureTextWidth, text: string, from: number): 
  */
 function displayStyles(items: readonly ComposedItem[], from: number, display: (field: string, path: string) => boolean, tight: boolean): void {
   for (const item of items) {
-    if (item.type !== 'text' || !item.text || 'listEntries' in item.text || !display(item.field, item.path) || !item.textStyle || item.textStyle.tracking) continue;
+    if (item.type !== 'text' || !item.text || 'listEntries' in item.text || !display(item.field, item.path) || !item.textStyle || item.textStyle.tracking !== undefined) continue;
     const tracks = linePitch(item.text.fontSize, from) === DISPLAY_LINE_PITCH && displayTracks(annotationText(item.value)), lines = fitLines(item.text);
     // opf#1321: a fit that only the tight mode would track makes the tight composition differ.
     if (!tight && tracks && lines > displayLines(false) && lines <= displayLines(true) && tightProbing()) tightDiffers();
@@ -4135,6 +4178,12 @@ export function layoutCode(value:string|CodeContent,box:LayoutBox,options:CodeLa
 
 export interface RichTextRun {
   text: string; bold?: boolean; italic?: boolean; underline?: boolean; strikethrough?: boolean;
+  /** FR-13: a CSS weight (100 to 900); it wins over `bold`. */
+  weight?: number;
+  /** FR-13: letter spacing in em; it wins over the style's. */
+  tracking?: number;
+  /** FR-13: capitals (all, small or none); it wins over the style's. */
+  caps?: 'all' | 'small' | 'none';
   /** A ColorRef string, or SH-02's lighter or darker form ({ color, lighten } or { color, darken }). */
   color?: string | { color: unknown; lighten?: number; darken?: number }; fontSize?: number; fontFamily?: string; link?: string; superscript?: boolean; subscript?: boolean;
   /** Inline code: the run takes the design's code font (`RichTextOptions.codeFontFamily`) unless it names its own `fontFamily`. */
@@ -4193,8 +4242,29 @@ export interface RichTextOptions {
   displayFrom?: number;
   /** LH-189: with `displayFrom`, display lines take DISPLAY_LINE_PITCH; without it they keep BODY_LINE_PITCH and only track. */
   displayPitch?: boolean;
+  /** FR-13 (`lineSpacing`): every line's pitch as a multiple of the size, in place of BODY_LINE_PITCH or the display pitch. */
+  lineSpacing?: number;
+  /** FR-13 (`paragraphSpacing`): extra space before each paragraph after the first (a line after a hard break), as a multiple of the size. */
+  paragraphSpacing?: number;
 }
 
+/** FR-13: a weight the schema allows (FontWeight: 100 to 900 in steps of 100). */
+const validWeight = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0;
+/** FR-13: a tracking the schema allows (TextTracking), else undefined. */
+const validTracking = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5;
+/** FR-13: a run's weight: its `weight` (a CSS weight, 100 to 900), else 700 or 400 for its `bold`, else undefined (the style's applies). */
+export function runWeight(run: Pick<RichTextRun, 'weight' | 'bold'>): number | undefined {
+  const weight = run.weight;
+  if (validWeight(weight)) return weight;
+  return run.bold === undefined ? undefined : run.bold ? 700 : 400;
+}
+/** FR-13: `style` with a run's `caps` applied (all: capitals, small: small capitals, none: as authored); without one, the style's. */
+export function runCaps(style: TextStyle, run: Pick<RichTextRun, 'caps'>): TextStyle {
+  const caps = run.caps;
+  if (caps !== 'all' && caps !== 'small' && caps !== 'none') return style;
+  const { caps: _caps, smallCaps: _small, ...rest } = style;
+  return caps === 'all' ? { ...rest, caps: true } : caps === 'small' ? { ...rest, smallCaps: true } : rest;
+}
 /** Fit mixed styles without flattening font metrics. Run fontSize is in points. */
 export function fitRichText(input: readonly (string | RichTextRun)[], box: LayoutBox, requestedSize = PROSE_NOMINAL_SIZE, minFontSizePx = 16, options: RichTextOptions = {style:{fontFamily:'sans-serif',fontWeight:400}}): RichTextFit {
   if (![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0)) throw new RangeError('Rich text dimensions and font sizes must be finite and positive.');
@@ -4218,7 +4288,9 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     const run:RichTextRun=typeof value==='string'?{text:value}:value;
     if(typeof run?.text!=='string'||(run.fontSize!==undefined&&(!Number.isFinite(run.fontSize)||run.fontSize<=0))) throw new RangeError('Rich text runs need text and a positive finite font size.');
     const start=offset;offset+=run.text.length;
-    const resolvedStyle=resolveTextStyle({...options.style,fontFamily:run.fontFamily??(run.code===true?options.codeFontFamily??'monospace':run.bold!==undefined?options.style.sourceFontFamily??options.style.fontFamily:options.style.fontFamily),fontWeight:run.bold===undefined?options.style.fontWeight:run.bold?700:400,italic:run.italic??options.style.italic,path:options.style.path?`${options.style.path}.${runIndex}`:undefined},options.textMeasurement);
+    // FR-13: a run's weight wins over its bold, and both over the style's; its tracking and caps win over the style's.
+    const weighted=runWeight(run),{requestedWeight:inherited,...cased}=runCaps(options.style,run),asked=validWeight(run.weight)?run.weight:weighted===undefined?inherited:undefined;
+    const resolvedStyle=resolveTextStyle({...cased,...(asked!==undefined?{requestedWeight:asked}:{}),fontFamily:run.fontFamily??(run.code===true?options.codeFontFamily??'monospace':weighted!==undefined?options.style.sourceFontFamily??options.style.fontFamily:options.style.fontFamily),fontWeight:weighted??options.style.fontWeight,italic:run.italic??options.style.italic,path:options.style.path?`${options.style.path}.${runIndex}`:undefined,...(validTracking(run.tracking)?{tracking:run.tracking}:{})},options.textMeasurement);
     // A run language reaches the measurement and the engines as `style.lang`, after the host resolved the family (it may rebuild the style).
     const style:TextStyle=typeof run.language==='string'&&run.language?{...resolvedStyle,lang:run.language}:resolvedStyle;
     // RR-34: a citation/footnote marker belongs to the run end; it needs a path to attach to. RR-105: an empty run keeps its marker,
@@ -4231,10 +4303,13 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
   const paint=(raw:number)=>raw>=minimum-1e-6?gridFontSize(raw,minimum):snapFontSizeDown(raw);
   const directionAt=options.direction==='rtl'?paragraphDirectionAt(whole,'rtl'):undefined;
   // LH-189: at a display size the runs of text that tracks (displayTracks) draw with DISPLAY_TRACKING unless they carry tracking of their own.
-  const displayAt=options.displayFrom??Infinity,tracked=Number.isFinite(displayAt)&&displayTracks(whole)?source.map(entry=>entry.style.tracking?entry:{...entry,style:{...entry.style,tracking:DISPLAY_TRACKING}}):source;
+  const displayAt=options.displayFrom??Infinity,tracked=Number.isFinite(displayAt)&&displayTracks(whole)?source.map(entry=>entry.style.tracking!==undefined?entry:{...entry,style:{...entry.style,tracking:DISPLAY_TRACKING}}):source;
   const build=(rawFontSize:number,forced?:ReadonlySet<number>):RichTextFit=>{
     // The authored size ratios follow the unsnapped request; only the painted result is snapped.
     const fontSize=paint(rawFontSize),ratio=rawFontSize/requestedSize,display=linePitch(fontSize,displayAt)===DISPLAY_LINE_PITCH,tight=display&&options.displayPitch===true;
+    // FR-13: an authored line spacing replaces the body and the display pitch; paragraph spacing adds space before a paragraph's first line.
+    const spacing=options.lineSpacing!==undefined&&Number.isFinite(options.lineSpacing)&&options.lineSpacing>0?options.lineSpacing:undefined;
+    const paragraphGap=options.paragraphSpacing!==undefined&&Number.isFinite(options.paragraphSpacing)&&options.paragraphSpacing>0?options.paragraphSpacing*fontSize:0;
     const fragments=(start:number,end:number):RichTextFragment[]=>{
       let x=0;const result:RichTextFragment[]=[];
       for(const entry of display?tracked:source){
@@ -4308,7 +4383,9 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     let y=0;
     const richLines=ranges.map((range,rangeIndex)=>{
       // LH-189: a display line's leading below the baseline is DISPLAY_LINE_PITCH less one em; a body line's BODY_LINE_PITCH less one em.
-      const lead=tight?DISPLAY_LINE_PITCH-1:.22;
+      // FR-13: an authored line spacing's less one em.
+      const lead=spacing!==undefined?spacing-1:tight?DISPLAY_LINE_PITCH-1:.22;
+      if(paragraphGap&&rangeIndex>0&&/[\r\n]/.test(whole[range.start-1]??''))y+=paragraphGap;
       const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,ascent=Math.max(fontSize,...parts.map(part=>part.fontSize-part.baselineShift)),descent=Math.max(fontSize*lead,...parts.map(part=>part.fontSize*lead+part.baselineShift));
       // The whitespace that ends a soft-wrapped line hangs at the wrap, fit or not: drawing aligns the line by its glyphs (TextLineSource.hang).
       const advance=parts.reduce((sum,p)=>sum+p.width,0),soft=rangeIndex<ranges.length-1&&!/[\r\n]/.test(whole[range.end]??'\n');
@@ -4325,7 +4402,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         y += height;
       }
     }
-    const fit:RichTextFit={lines:ranges.map(range=>whole.slice(range.start,range.end)),fontSize,lineHeight:Math.max(fontSize*(tight?DISPLAY_LINE_PITCH:BODY_LINE_PITCH),...richLines.map(line=>line.height)),richLines,height:y,overflow:y>box.height+.01||richLines.some(line=>line.width>box.width+.01),
+    const fit:RichTextFit={lines:ranges.map(range=>whole.slice(range.start,range.end)),fontSize,lineHeight:Math.max(fontSize*(spacing??(tight?DISPLAY_LINE_PITCH:BODY_LINE_PITCH)),...richLines.map(line=>line.height)),richLines,height:y,overflow:y>box.height+.01||richLines.some(line=>line.width>box.width+.01),
       ...(directionAt?{directions:ranges.map(range=>directionAt(range.start))}:{})};
     lastWidth=width;lastRanges=ranges;
     return fit;
@@ -4620,7 +4697,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   // A native auto-number takes the weight and slant of the paragraph's first run.
   const markerStyleFor=(item:typeof source[number]):TextStyle=>{
     const first=item.runs.map(run=>typeof run==='string'?{text:run} as RichTextRun:run).find(run=>run.text);
-    return {...options.style,path:item.textPath,fontWeight:first?.bold===undefined?options.style.fontWeight:first.bold?700:400,italic:first?.italic??options.style.italic};
+    return {...options.style,path:item.textPath,fontWeight:(first?runWeight(first):undefined)??options.style.fontWeight,italic:first?.italic??options.style.italic};
   };
   // LH-08: ruled rows (ListFitOptions.rows). LH-133: one entry is a row when its label column is shared with sibling blocks (rowLabels).
   const rows=options.rows===true&&!heading&&(source.length>=2||(options.rowLabels!==undefined&&source.length===1)),described=rows&&source.every(item=>item.descriptionRuns!==undefined);
@@ -7062,6 +7139,49 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
   }
   return base;
 }
+/** FR-13: the typography an author set on a block or an overlay shape for its text (weight, tracking, caps, lineSpacing, paragraphSpacing). */
+export interface BlockTypography { weight?: number; tracking?: number; caps?: 'all' | 'small' | 'none'; lineSpacing?: number; paragraphSpacing?: number }
+/**
+ * FR-13: the typography `owner` (a content block or an overlay shape) sets for its `field`: weight, tracking and caps for its text, items or
+ * bullets, and lineSpacing and paragraphSpacing for its text only (a list keeps its own spacing). Values outside the schema's ranges are
+ * ignored, as validation reports them. Undefined when it sets none.
+ */
+export function blockTypography(owner: Record<string, unknown>, field: string): BlockTypography | undefined {
+  const result: BlockTypography = {};
+  const weight = owner.weight, tracking = owner.tracking, caps = owner.caps, line = owner.lineSpacing, paragraph = owner.paragraphSpacing;
+  if (validWeight(weight)) result.weight = weight;
+  if (validTracking(tracking)) result.tracking = tracking;
+  if (caps === 'all' || caps === 'small' || caps === 'none') result.caps = caps;
+  if (field === 'text') {
+    if (typeof line === 'number' && Number.isFinite(line) && line >= 0.7 && line <= 3) result.lineSpacing = line;
+    if (typeof paragraph === 'number' && Number.isFinite(paragraph) && paragraph >= 0 && paragraph <= 4) result.paragraphSpacing = paragraph;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+/**
+ * FR-13: the tag's typography from design.tag (`look`, resolved per field): its weight (700 by default), its capitals ('all' where the
+ * tag's script has case, `cased`, by default; 'small' and 'all' apply only there) and its tracking (EYEBROW_TRACKING while it is drawn in
+ * capitals, else none).
+ */
+function tagTypography(look: ResolvedDesignHints['tag'], cased: boolean): BlockTypography {
+  const caps = look?.caps === 'none' || !cased ? 'none' : look?.caps === 'small' ? 'small' : 'all';
+  const tracking = look?.tracking !== undefined && validTracking(look.tracking) ? look.tracking : caps === 'none' ? undefined : EYEBROW_TRACKING;
+  return { weight: look?.weight ?? 700, caps, ...(tracking !== undefined ? { tracking } : {}) };
+}
+/**
+ * FR-13: `style` with an author's typography: its weight, its caps (runCaps), and its tracking; capitals turned off take off the tracking
+ * the engine set with them (an eyebrow's) unless the typography names its own.
+ */
+function withTypography(style: TextStyle, look: BlockTypography): TextStyle {
+  let result: TextStyle = look.weight !== undefined ? { ...style, fontWeight: look.weight, requestedWeight: look.weight } : style;
+  if (look.caps !== undefined) {
+    const engineTracked = result.caps === true && result.tracking === EYEBROW_TRACKING;
+    result = runCaps(result, { caps: look.caps });
+    if (look.caps === 'none' && engineTracked) { const { tracking: _tracking, ...rest } = result; result = rest; }
+  }
+  if (look.tracking !== undefined) result = { ...result, tracking: look.tracking };
+  return result;
+}
 function composeLayout(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
   const slide = record(input), layout = record(options.layout);
   // LH-83: the recomposition reads the record's design and composition and composes the body as if no layout were given.
@@ -7132,16 +7252,39 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let measuredPicture = false;
   const displayText = (field: string, path: string): boolean => (field === 'title' || field === 'subtitle') && !measuredPicture || field === 'text' && messageTexts.has(path);
   const tagCaps = eyebrowCaps(annotationText(slide.tag));
+  // FR-13: the typography an author set on the block (or overlay shape) that owns a text path: `weight`, `tracking` and `caps` as the
+  // defaults of its text, items or bullets, and `lineSpacing` and `paragraphSpacing` of its text. Found by walking the slide along the path
+  // (`slides.N.blocks.1.text`, `slides.N.shapes.0.text`); a path that names no such owner has none.
+  const slidePrefix = `slides.${options.slideIndex ?? 0}.`;
+  const typographies = new Map<string, BlockTypography | undefined>();
+  const typographyOf = (path: string): BlockTypography | undefined => {
+    if (typographies.has(path)) return typographies.get(path);
+    let found: BlockTypography | undefined;
+    if (path.startsWith(slidePrefix)) {
+      const segments = path.slice(slidePrefix.length).split('.'), field = segments.pop();
+      if (field === 'text' || field === 'items' || field === 'bullets') {
+        let node: unknown = slide;
+        for (const segment of segments) { node = Array.isArray(node) ? node[Number(segment)] : record(node)[segment]; if (node === undefined || node === null) break; }
+        if (node && typeof node === 'object' && !Array.isArray(node) && node !== slide) found = blockTypography(node as Record<string, unknown>, field);
+      }
+    }
+    typographies.set(path, found);
+    return found;
+  };
   // The tag (eyebrow) takes the accent family when the font scheme defines one; the quote body does the same in layoutQuote.
   // LH-32: an eyebrow (the tag, LH-50's label) is bold, and in capitals with EYEBROW_TRACKING where its script has case (eyebrowCaps).
   // LH-165: the labels of groups drawn as icon cards (groupCards): bold in the body face, never an eyebrow.
   const boldLabels = new Set<string>();
   const styleFor = (field: string, path: string): TextStyle => {
     const bold = boldLabels.has(path), eyebrow = field === 'tag' || (eyebrowLabels.has(path) && !bold), caps = field === 'tag' ? tagCaps : eyebrow && eyebrowLabels.get(path) === true, display = field === 'text' && displayFaces.has(path);
-    return resolveTextStyle({
+    const style: TextStyle = {
       fontFamily: (field === "title" || display ? options.fontFamilies?.heading : field === "code" ? options.fontFamilies?.code : eyebrow ? options.fontFamilies?.accent ?? options.fontFamilies?.body : options.fontFamilies?.body) ?? (field === "code" ? "monospace" : "sans-serif"),
       fontWeight: field === "title" || eyebrow || display || bold ? 700 : 400, path, ...(caps ? { caps: true, tracking: EYEBROW_TRACKING } : {}),
-    }, options.textMeasurement);
+    };
+    // FR-13: the tag takes design.tag (hints.tag); a text, list or shape's text takes its block's typography. Capitals the engine set
+    // (an eyebrow's) carry their tracking: an author's caps 'none' drops both unless the author's tracking says otherwise.
+    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps) : typographyOf(path);
+    return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
   const listBullet = hints.listBullet !== undefined ? { value: hints.listBullet, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
@@ -7220,7 +7363,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const ownFaces=Array.isArray(authored)&&authored.some(run=>!!run&&typeof run==='object'&&((run as RichTextRun).fontFamily!==undefined||(run as RichTextRun).code===true));
     const from=displayText(field,path)&&displayTracks(text)&&!ownFaces?displayFrom(scale):Infinity;
     if(!Number.isFinite(from)) return fitPlacedAs(field,authored,text,box,size,minimum,path,explicitAlignment,Infinity,Infinity);
-    const trackFrom=styleFor(field,path).tracking?Infinity:from,under=from-1/FONT_SIZE_GRID_PER_PX-1e-9;
+    const trackFrom=styleFor(field,path).tracking!==undefined?Infinity:from,under=from-1/FONT_SIZE_GRID_PER_PX-1e-9;
     const fit=fitPlacedAs(field,authored,text,box,size,minimum,path,explicitAlignment,tightDisplay?from:Infinity,trackFrom);
     const kept=fit.fontSize<under||fitLines(fit)<=displayLines(tightDisplay),result=kept?fit:fitPlacedAs(field,authored,text,box,size,minimum,path,explicitAlignment,Infinity,Infinity);
     // opf#1321: what the tight mode would fit here; a different fit makes the tight composition differ.
@@ -7232,11 +7375,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     return result;
   };
   const fitPlacedAs = (field:string,authored:unknown,text:string,box:LayoutBox,size:number,minimum:number,path:string,explicitAlignment:'left'|'center'|'right'|undefined,from:number,trackFrom:number):TextFit|RichTextFit => {
-    const value=displayEmphasis(field,authored,path);
+    // FR-13: a text whose block sets lineSpacing or paragraphSpacing is laid out as runs, whose lines take their own positions.
+    const spaced=field==='text'?typographyOf(path):undefined,spacing=spaced&&(spaced.lineSpacing!==undefined||spaced.paragraphSpacing!==undefined)?spaced:undefined;
+    const emphasized=displayEmphasis(field,authored,path),value=spacing&&typeof emphasized==='string'?[emphasized]:emphasized;
     const style=styleFor(field,path),rich=(field==='text'||headings.has(field))&&Array.isArray(value);
     // WI-4 (P15): a wrapped title or subtitle is balanced (same size, same line count); body text keeps the greedy wrap.
     // LH-189: `from` is the size from which the lines take the display pitch, `trackFrom` the size from which they take the display tracking.
-    const balance=field==='title'||field==='subtitle'||(field==='text'&&displayTexts.has(path)),plainOptions=balance?{...richOptions(style),balance}:richOptions(style),textOptions=Number.isFinite(trackFrom)?{...plainOptions,displayFrom:trackFrom,displayPitch:Number.isFinite(from)}:plainOptions;
+    const balance=field==='title'||field==='subtitle'||(field==='text'&&displayTexts.has(path)),spacedOptions={...richOptions(style),...(spacing?.lineSpacing!==undefined?{lineSpacing:spacing.lineSpacing}:{}),...(spacing?.paragraphSpacing!==undefined?{paragraphSpacing:spacing.paragraphSpacing}:{})};
+    const plainOptions=balance?{...spacedOptions,balance}:spacedOptions,textOptions=Number.isFinite(trackFrom)?{...plainOptions,displayFrom:trackFrom,displayPitch:Number.isFinite(from)}:plainOptions;
     if(!options.textMeasurement?.outlineBounds){
       const fit=rich?fitRichText(value,box,size,minimum,textOptions):fitText(text,box,size,minimum,displayMeasure(textWidthMeasurer(style,options.textMeasurement),text,trackFrom),textDirection,balance,from);
       return fit;
@@ -7332,9 +7478,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     for (const field of fields) {
       const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
-      const role = (field === 'title' ? 54 : field === 'tag' ? EYEBROW_TAG_SIZE : PROSE_NOMINAL_SIZE) * scale;
+      // FR-13: the tag's size is design.tag.size (EYEBROW_TAG_SIZE by default), which is its display size too.
+      const tagSize = hints.tag?.size ?? EYEBROW_TAG_SIZE;
+      const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
       // LH-129: headings that are the slide's message (growTemplate) grow by its steps of the type scale, each up to its display size.
-      const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, HEADING_DISPLAY_SIZES[field] * scale, composition.minFontSizePx ?? 16, scale) : role;
+      const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, (field === 'tag' ? tagSize : HEADING_DISPLAY_SIZES[field]) * scale, composition.minFontSizePx ?? 16, scale) : role;
       if (field !== 'title' || !title) {
         const fit = fitPlacedText(field, value, text, box, requested, minSize, fieldPath);
         // A grown heading that fits only below its step is off the type scale: growTemplate does not keep that step.
@@ -13548,7 +13696,7 @@ export type {DataCellValue,DataColumn,DatasetColumn,DataColumnType,DataColumnRol
 export {chartDrawPlan,chartDrawDiagnostics,isPlaceLabel,markLabelColor} from './chart-fallback.js';
 export type {ChartDrawPlan,ChartFallback} from './chart-fallback.js';
 
-export { resolveDesignHints, itemAlignment, DESIGN_HINT_KEYS, TITLE_POSITIONS, type DesignTitlePosition, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
+export { resolveDesignHints, resolveTagStyle, TAG_STYLE_KEYS, type TagStyle, itemAlignment, DESIGN_HINT_KEYS, TITLE_POSITIONS, type DesignTitlePosition, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
 export { layoutContent, layoutStructure, LAYOUT_BODY_KINDS, type LayoutContent, type LayoutBodyKind } from './layout-content.js';
 // OPF 0.19 layout templates: the record's grid and regions, content binding and the pure geometry composeSlide uses.
 export { HEADING_AREAS, MAX_REGION_BLOCKS, MAX_REGION_DEPTH, MAX_REGION_ENTRIES, MAX_TEMPLATE_TRACKS, OPFLayoutTemplateError, IMPLIED_REGION_KINDS, REGION_ANCHORS, REGION_FLOWS, REGION_KINDS, REGION_ROLES, kindAccepted, RESERVED_REGION_NAMES, TITLE_BESIDE_SHARE, isLayoutTemplate, layoutEntries, layoutRegion, layoutTemplate, layoutTemplateIssues, regionDiagram, regionListColumns, regionSequence, titleBesideTemplate, type LayoutArea, type LayoutEntry, type LayoutRegion, type LayoutTemplate, type LayoutTemplateIssue, type RegionAnchor, type RegionFlow, type RegionKind, type RegionRole } from './layout-template.js';

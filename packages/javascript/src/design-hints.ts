@@ -45,6 +45,45 @@ export interface DesignHints {
   listStyle?: 'stack' | 'rows';
   /** A layout template drawn mirrored: each row's cells and the column sizes reversed (OPF 0.19). Logical, so a right-to-left deck mirrors on top. */
   mirror?: boolean;
+  /**
+   * FR-13: the look of the slide tag (design.tag), each field resolved on its own (resolveTagStyle). Absent when no level sets any field, so
+   * the engine default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_TRACKING where the script has case).
+   */
+  tag?: TagStyle;
+}
+
+/** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
+export interface TagStyle {
+  /** Size in reference pixels at a 720-pixel short edge. */
+  size?: number;
+  /** A CSS weight, 100 to 900 in steps of 100. */
+  weight?: number;
+  /** A ColorRef the engines resolve against the slide's scheme. */
+  color?: unknown;
+  /** Letter spacing in em. */
+  tracking?: number;
+  /** Capitals: all, small or none. */
+  caps?: 'all' | 'small' | 'none';
+}
+/** FR-13: the fields of design.tag. */
+export const TAG_STYLE_KEYS = ['size', 'weight', 'color', 'tracking', 'caps'] as const;
+const tagValue = (key: typeof TAG_STYLE_KEYS[number], value: unknown): boolean => key === 'caps' ? value === 'all' || value === 'small' || value === 'none'
+  : key === 'color' ? (typeof value === 'string' && value !== '') || (!!value && typeof value === 'object' && !Array.isArray(value))
+  : key === 'weight' ? Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 900 && (value as number) % 100 === 0
+  : key === 'size' ? typeof value === 'number' && Number.isFinite(value) && value > 0
+  : typeof value === 'number' && Number.isFinite(value);
+/**
+ * FR-13: design.tag resolved per field, the slide winning: the slide's design.tag, then the deck's, then the resolved theme record's
+ * design.tag, then the layout record's design.tag. A field no level sets stays absent (the engine default applies); a value the schema does
+ * not allow is skipped, so the next level answers. Undefined when no level sets any field.
+ */
+export function resolveTagStyle(levels: readonly unknown[]): TagStyle | undefined {
+  const result: Record<string, unknown> = {};
+  for (const key of TAG_STYLE_KEYS) for (const level of levels) {
+    const value = object(level)[key];
+    if (tagValue(key, value)) { result[key] = value; break; }
+  }
+  return Object.keys(result).length ? result as TagStyle : undefined;
 }
 
 /** The effective hints plus which level supplied each key and the document path that names it. */
@@ -103,5 +142,7 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     else if (themeKeys.has(key) && accepts(key, theme[key])) set(key, theme[key], 'theme', slide.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme');
     else if (accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
   }
+  const tag = resolveTagStyle([slide.tag, deck.tag, theme.tag, layout.tag]);
+  if (tag) result.tag = tag;
   return result;
 }

@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor,
@@ -302,6 +302,18 @@ function tagFill(design) {
   const background = design.backgroundColor ?? design.colors.background;
   return contrastRatio(design.colors.primary, background) < TAG_MIN_CONTRAST ? design.colors.text : design.colors.primary;
 }
+// FR-13: the slide tag's color: design.tag.color as the author gave it (core's SlideComposition.design.tag), else tagFill.
+function slideTagFill(bound) {
+  const color = bound.geometry?.design?.tag?.color;
+  return color === undefined ? tagFill(bound.design) : resolveColorRef(color, bound, tagFill(bound.design));
+}
+// FR-13: small capitals as core measures them (TextStyle.smallCaps): each stretch of lower-case letters drawn as its capitals at
+// SMALL_CAPS_SCALE of `size` in a tspan, the rest at the text's size. `content` is the escaped capitals of `text` (styledText); content
+// the script planner positioned (markup of its own) keeps full-size capitals.
+function smallCapsContent(content, text, style, size) {
+  if (!style?.smallCaps || typeof content !== "string" || content.includes("<")) return content;
+  return smallCapsParts(text).map(part => part.small ? tag("tspan", {"font-size": stableNumber(size * SMALL_CAPS_SCALE)}, escapeText(part.text)) : escapeText(part.text)).join("");
+}
 // LH-50: a label core draws as an eyebrow (item.eyebrow) takes the tag's color on its backdrop: its card's fill when it is on one.
 function eyebrowFill(design, item) {
   const backdrop = item.frameBox ? design.roles.neutrals.card.hex : design.backgroundColor ?? design.colors.background;
@@ -419,6 +431,35 @@ function scriptProfile(presentation, index, design, context, language) {
     rtl: resolved?.rtl === true,
     serif: design.fontScheme?.type === "serif"
   };
+}
+
+/**
+ * FR-13: a weight the author asked for (a run's, a block's or an overlay's `weight`, design.tag.weight: core's TextStyle.requestedWeight)
+ * that the loaded faces do not hold is drawn with the nearest face they do; reported once per resolvePresentation call, family and weight.
+ * The PPTX still writes the asked weight. Engine-chosen weights are not reported.
+ */
+function reportWeightSubstitutions(context, geometry, textMeasurement) {
+  if (typeof textMeasurement?.resolveFont !== "function") return;
+  const styles = [];
+  const visit = (style, fit) => {
+    if (style?.requestedWeight !== undefined) styles.push(style);
+    for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (fragment.kind !== "tab" && fragment.style?.requestedWeight !== undefined) styles.push(fragment.style);
+  };
+  for (const item of geometry.items ?? []) visit(item.textStyle, item.text);
+  for (const entry of geometry.overlayShapes ?? []) visit(entry.textStyle, entry.text);
+  context.weightDiagnostics ??= new Set();
+  for (const style of styles) {
+    const family = style.sourceFontFamily ?? style.fontFamily, weight = style.requestedWeight, key = `${family} ${weight}`;
+    if (context.weightDiagnostics.has(key)) continue;
+    let resolution;
+    try { resolution = textMeasurement.resolveFont({ ...style, fontFamily: family, fontWeight: weight }); } catch { continue; }
+    if (!Number.isFinite(resolution?.resolvedWeight) || resolution.resolvedWeight === weight) continue;
+    context.weightDiagnostics.add(key);
+    context.options.onDiagnostic?.({
+      code: "font-weight-substituted", ...(style.path ? { path: style.path } : {}), fontFamily: family, weight, drawnWeight: resolution.resolvedWeight,
+      message: `No loaded face of '${family}' has weight ${weight}; the preview draws its ${resolution.resolvedWeight} face (${resolution.resolvedFamily}). The PPTX keeps weight ${weight}.`
+    });
+  }
 }
 
 /** Report a language diagnostic once per resolvePresentation call. */
@@ -596,6 +637,7 @@ function bindSlide(presentation, index, context) {
   // the two exceptions from the font policy and symbol tables it already holds.
   design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase());
   const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
+  reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
     scriptFonts,
     scriptFontsFor,
@@ -1165,7 +1207,7 @@ function renderTextPayload(item, box, bound, options) {
     // The slide tag is the eyebrow label: it draws in the primary color (scheme accent1), as the
     // PPTX export writes it, or in the text color when the primary is under 4.5:1 against the
     // slide background (FF-61). Every other text payload here uses the text color.
-    fill: item.field === "tag" ? tagFill(bound.design) : item.eyebrow ? eyebrowFill(bound.design, item) : bound.design.colors.text,
+    fill: item.field === "tag" ? slideTagFill(bound) : item.eyebrow ? eyebrowFill(bound.design, item) : bound.design.colors.text,
     fit: item.text,
     textStyle: item.textStyle,
     diagnosticsHandled: Boolean(item.text),
@@ -2495,14 +2537,17 @@ function renderRichLines(value,fit,box,bound,config) {
     // LH-32: a tracked run (an eyebrow) keeps its natural advance: its letter spacing is in core's width, and a textLength would leave the
     // trailing spacing to each rasterizer's own reading.
     const tracked=fragment.kind!=='tab'&&!!fragment.style.tracking;
-    const drawnText=styledText(trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text,fragment.style),drawnWidth=fragment.width-gap-endGap;
+    const sourceText=trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text;
+    const drawnText=styledText(sourceText,fragment.style),drawnWidth=fragment.width-gap-endGap;
     // FA-13: an inline code run falls back to a monospace face, and a run with its own language declares it.
     const runLang=fragment.kind!=='tab'&&fragment.style.lang?(bound.scriptFontsFor?.(fragment.style.lang)?.profile.bcp47??fragment.style.lang):undefined;
     const scripted=fragment.kind==='tab'?{content:escapeText(fragment.text)}:scriptLine(drawnText,fragment.style,bound,run.code===true?'monospace':bound.design.fontScheme.type,{rtl:rtl&&!asFlow,numbers:rtl&&run.code!==true,
       placement:fixedAdvance&&!asFlow?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,
       runPlacement:measuredLine&&!fixedAdvance?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,fontSize:fragment.fontSize});
     if(scripted.positioned)fixedAdvance=false;
-    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${scripted.content}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
+    // FR-13: small capitals drawn as core measured them.
+    const capitals=fragment.kind==='tab'?scripted.content:smallCapsContent(scripted.content,sourceText,fragment.style,adjustedFontSize(fragment.fontSize,scripted.sizeAdjust));
+    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${capitals}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
@@ -2618,6 +2663,8 @@ function renderTextBox(text, box, bound, config) {
       // The whitespace that hangs at the wrap is core's measured hang (the advance its placement leaves for it).
       if(trimmed){const measureEdge=textWidthMeasurer(style,config.options.textMeasurement);trimWidth=measureEdge(trimmed[1],size)+(placed&&hang&&trimmed[3]?hang:measureEdge(trimmed[3],size));}
       ({content,family,positioned=false,sizeAdjust,baselineShift:shift=0}=scriptLine(styledText(trimmed?trimmed[2]:line,style),style,bound,type,{rtl,placement:placed?.width>0?{x:placed.x+trimWidth,width:placed.width-trimWidth,fontSize:size}:undefined,fontSize:size}));
+      // FR-13: small capitals drawn as core measured them.
+      content=smallCapsContent(content,trimmed?trimmed[2]:line,style,adjustedFontSize(size,sizeAdjust));
     }
     // Positioned script runs carry their own x and textLength (FF-19).
     const start=tabs||positioned;
