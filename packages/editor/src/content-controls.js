@@ -294,7 +294,7 @@ export function createContentControls(ctx) {
 
   // The selected block's or group's `surface`, and the surface of the layout region it is drawn in (written in the deck's own copy of the
   // layout record). A SurfaceStyle object is kept and named "Custom"; it is edited in the source.
-  const SURFACE_LABELS = { card: "Card", emphasis: "Emphasis", none: "None (no card)" };
+  const SURFACE_LABELS = { card: "Card", emphasis: "Emphasis", none: "None (no automatic emphasis)" };
   const surfaceField = (name, label, help) => {
     const field = selectField(name, label, {
       empty: "Default",
