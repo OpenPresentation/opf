@@ -1,0 +1,15 @@
+{
+  "design": {
+    "titleSize": "display"
+  },
+  "slides": [
+    {
+      "title": [{ "text": "Annual\nReview", "fontSize": 96 }]
+    },
+    {
+      "title": "Revenue grew in every region",
+      "design": { "titleSize": 40 },
+      "items": ["North", "South"]
+    }
+  ]
+}

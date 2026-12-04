@@ -83,6 +83,19 @@ const textShrunk: ValidationRule = {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			if (!composition) continue;
+			// FR-19: a heading that asked a size (a run's fontSize, or design.titleSize) and is drawn smaller because the slide cannot hold it.
+			for (const item of composition.items) {
+				const asked = item.askedSize;
+				if (!asked || !HEADINGS.has(item.field) || asked.drawn >= asked.size - 0.01) continue;
+				const what = item.field === 'tag' ? 'tag' : item.field;
+				context.report(textShrunkRule, {
+					path: pointerOfDotted(asked.path),
+					slide,
+					message: `The ${what} asks ${round(asked.size, 2)} pt and is drawn at ${round(asked.drawn, 2)} pt, ${Math.round((asked.drawn / asked.size) * 100)}% of it: the slide cannot hold it at its asked size.`,
+					help: 'Shorten the heading, ask a smaller size, or give it more of the slide (a layout without a body region, or fewer blocks).',
+					measured: { askedPt: round(asked.size, 2), drawnPt: round(asked.drawn, 2), ratio: round(asked.drawn / asked.size, 2) },
+				});
+			}
 			const scale = canvasScale(composition);
 			let worst: { item: ComposedItem; size: number; role: number; ratio: number } | undefined;
 			let count = 0;

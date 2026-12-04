@@ -301,6 +301,14 @@
       "basis": "opf.schema.json#/$defs/FontScheme/properties/scriptGroup"
     },
     {
+      "id": "core.valid.key-design-title-size",
+      "file": "core/valid/key-design-title-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A deck asks display-size titles with `design.titleSize`, a slide asks 40 pt and a title run asks 96 pt.",
+      "basis": "opf.schema.json#/$defs/Design/properties/titleSize"
+    },
+    {
       "id": "core.valid.key-table-anchor",
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
@@ -899,6 +907,22 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.key-design-title-size-zero",
+      "file": "core/invalid/key-design-title-size-zero.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/titleSize" },
+      "description": "`design.titleSize` in points is greater than 0 and at most 4000.",
+      "basis": "opf.schema.json#/$defs/Design/properties/titleSize"
+    },
+    {
+      "id": "core.invalid.key-design-title-size-keyword",
+      "file": "core/invalid/key-design-title-size-keyword.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/titleSize" },
+      "description": "The keywords of `design.titleSize` are `auto` and `display`.",
+      "basis": "opf.schema.json#/$defs/Design/properties/titleSize"
     }
   ]
 }

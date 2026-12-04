@@ -1,0 +1,63 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Display titles",
+  "language": "en-US",
+  "description": "Headings drawn at the size they ask for (OPF 0.38): a cover title run at 96 pt on two lines, a statement and a section at display size through design.titleSize, a content slide whose titles ask 40 pt, a title beside its list at 54 pt, a lone big numeral and a row of sized figures. Fictional studio.",
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": [{ "text": "Lantern Works\nYear in Review", "fontSize": 96 }],
+      "subtitle": "What a studio of nine people shipped in one year"
+    },
+    {
+      "id": "statement",
+      "layout": "statement",
+      "title": "Small teams ship the boldest ideas when they can say no",
+      "design": { "titleSize": "display" }
+    },
+    {
+      "id": "section",
+      "layout": "section",
+      "title": [{ "text": "Part two", "fontSize": 110 }],
+      "subtitle": "How the work changed"
+    },
+    {
+      "id": "numeral",
+      "title": "Releases this year",
+      "blocks": [
+        { "text": [{ "text": "38", "fontSize": 200, "bold": true }] },
+        { "text": "Up from eleven the year before, with the same nine people." }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "Three habits made the difference across every project we ran",
+      "design": { "titleSize": 40 },
+      "items": [
+        "A weekly demo, whatever the state of the work",
+        "One owner for every decision, named in the plan",
+        "A written note before any meeting longer than half an hour"
+      ]
+    },
+    {
+      "id": "beside",
+      "title": [{ "text": "What we stopped doing", "fontSize": 54 }],
+      "design": { "titlePosition": "start" },
+      "items": [
+        "Status meetings without a decision to make",
+        "Estimates longer than a page",
+        "Work in progress on more than two projects at once"
+      ]
+    },
+    {
+      "id": "figures",
+      "title": "The year in three figures",
+      "blocks": [
+        { "blocks": [{ "text": [{ "text": "38", "fontSize": 72, "bold": true }] }, { "text": "releases shipped" }] },
+        { "blocks": [{ "text": [{ "text": "9", "fontSize": 72, "bold": true }] }, { "text": "people on the team" }] },
+        { "blocks": [{ "text": [{ "text": "4.6", "fontSize": 72, "bold": true }] }, { "text": "average client rating out of five" }] }
+      ]
+    }
+  ]
+}

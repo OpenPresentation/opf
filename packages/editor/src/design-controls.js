@@ -1138,6 +1138,26 @@ export function createDesignControls(container, options = {}) {
     };
     enumField("titleAlignment", "Title alignment", ["start", "center", "end"], {});
     enumField("titlePosition", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
+    // FR-19: the title size, a keyword or a number of points (one control each; the other shows empty).
+    const titleSize = selectField("opt-titleSize", "Title size", {
+      empty: "Default",
+      help: "Display: the display size on covers, sections and statements",
+      onChange: (value) => run(() => setDesignOption(editor, "titleSize", value === "" ? null : value, scoped()), "Title size changed."),
+    });
+    titleSize.setOptions([{ value: "auto", label: "Auto" }, { value: "display", label: "Display" }]);
+    const titlePoints = numberField("opt-titleSize-points", "Title size in points", {
+      min: 1,
+      max: 4000,
+      step: 1,
+      onCommit: (value) => run(() => setDesignOption(editor, "titleSize", value, scoped()), value === null ? "Title size removed." : "Title size changed."),
+    });
+    body.append(titleSize.wrap, titlePoints.wrap);
+    syncs.push(() => {
+      const option = getDesignOption(editor.presentation, "titleSize", scoped());
+      const keyword = typeof option.value === "string" ? option.value : "";
+      titleSize.set(keyword, sourceNote(option.scope, typeof option.value === "string"));
+      titlePoints.set(typeof option.value === "number" ? String(option.value) : "");
+    });
     enumField("contentAlignment", "Content alignment", ["start", "center", "end"], {});
     enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
     const box = selectField("opt-contentBox", "Content box", {

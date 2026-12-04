@@ -415,6 +415,15 @@ const imageResolution: RuleText = (finding) => {
 };
 
 const textShrunk: RuleText = (finding) => {
+  // FR-19: a heading drawn under the size it asked.
+  const asked = measuredNumber(finding, "askedPt"), drawn = measuredNumber(finding, "drawnPt");
+  if (asked !== undefined && drawn !== undefined) {
+    const what = match(finding.message, /^The (.+?) asks/)?.[1] ?? "heading";
+    return {
+      message: `The ${what}${onSlide(finding)} asks ${num(asked, 2)} pt and is drawn at ${num(drawn, 2)} pt, because the slide cannot hold it at that size.`,
+      next: "shorten the heading, ask a smaller size, or give it more of the slide.",
+    };
+  }
   const size = measuredNumber(finding, "sizePx");
   const role = measuredNumber(finding, "rolePx");
   const ratio = measuredNumber(finding, "ratio");

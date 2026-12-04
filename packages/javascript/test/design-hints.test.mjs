@@ -18,6 +18,7 @@ const KEYS = {
   mirror: [true, false],
   listStyle: ['rows', 'stack'],
   titlePosition: ['start', 'top'],
+  titleSize: ['display', 60],
 };
 
 test('the shared key list; the helper is an engine name on the composition entry, not the root', () => {

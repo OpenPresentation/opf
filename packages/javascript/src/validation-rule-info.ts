@@ -564,7 +564,7 @@ export const textShrunkRule = rule(
 	{
 		cost: 'composition',
 		standard: `The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with ${SHRUNK_RATIO} of the role size.`,
-		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Headings, metrics and timelines have their own scales and are not checked. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. One finding per slide, at the block shrunk the most; `measured.blocks` counts the shrunk blocks.',
+		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that ask no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. One finding per slide, at the block shrunk the most; `measured.blocks` counts the shrunk blocks. FR-19: a title, subtitle or tag that asks a size (a run\'s `fontSize`, or the title\'s `design.titleSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is reported on its own, at the run or the design key that asked, with `measured.askedPt` and `measured.drawnPt`.',
 	},
 );
 export const centeredBodyRule = rule(

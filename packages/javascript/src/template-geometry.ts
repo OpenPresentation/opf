@@ -211,11 +211,13 @@ export interface RowDemand {
   floor?: number;
   /** `heading`: an auto row sized by a heading area; `below`: the implicit row of content no region took; `body`: anything else. */
   kind: 'heading' | 'body' | 'below';
+  /** FR-19: a heading row whose headings stand alone and ask a size of their own takes what they need up to the whole content box. */
+  whole?: true;
 }
 
 /**
  * Row heights of a slide's template grid, so that no row with content is squeezed to nothing (RR-79, RR-81 review):
- * 1. A heading `auto` row takes what its headings need, at most half the content box.
+ * 1. A heading `auto` row takes what its headings need, at most half the content box (all of it for a row marked `whole`, FR-19).
  * 2. The numeric rows keep at least what their content needs, up to half of the space under the headings.
  * 3. The other `auto` rows take what they need from what is left (WI-1: no fixed cap, so dense content in an `auto` row
  *    keeps its starting size while the space is there); when that is not enough they shrink together, each giving up the
@@ -224,7 +226,7 @@ export interface RowDemand {
  * 4. The numeric rows share the rest in proportion to their sizes. An `auto` row with nothing in it has no height and no gap.
  */
 export function allocateRows(rows: readonly RowDemand[], total: number, gap: number): number[] {
-  const auto = rows.map(row => row.size === 'auto' ? Math.max(0, Math.min(row.need, row.kind === 'heading' ? total / 2 : total)) : 0);
+  const auto = rows.map(row => row.size === 'auto' ? Math.max(0, Math.min(row.need, row.kind === 'heading' && row.whole !== true ? total / 2 : total)) : 0);
   const visible = rows.filter((row, index) => row.size !== 'auto' || auto[index]! > 0).length;
   const headings = rows.reduce((sum, row, index) => sum + (row.kind === 'heading' ? auto[index]! : 0), 0);
   const space = Math.max(0, total - headings - Math.max(0, visible - 1) * gap);

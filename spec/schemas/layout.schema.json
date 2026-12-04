@@ -457,6 +457,13 @@
           ],
           "description": "Where the heading group sits, as design.titlePosition of a deck: 'top' above the body, or 'start' beside it in a column of two fifths of the content width on the reading side. A record writes its regions under its title and sets 'start' to draw them beside it (the gallery's cycle, matrix and vertical-process do)."
         },
+        "titleSize": {
+          "oneOf": [
+            { "type": "string", "enum": ["auto", "display"] },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
+          ],
+          "description": "The size the slide title asks for when no run of it sets one, as design.titleSize of a deck: 'auto', 'display' (the display size where the headings are the slide's message) or a number of points."
+        },
         "contentAlignment": {
           "type": "string",
           "enum": [

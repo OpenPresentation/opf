@@ -99,7 +99,7 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for titleAlignment, titlePosition, contentAlignment, contentBox, imageFit, listBullet and listStyle. Per key the slide's design wins, then the deck's design, then this, then the layout record's design, then the engine default.",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for titleAlignment, titlePosition, titleSize, contentAlignment, contentBox, imageFit, listBullet and listStyle. Per key the slide's design wins, then the deck's design, then this, then the layout record's design, then the engine default.",
       "properties": {
         "titleAlignment": {
           "type": "string",
@@ -117,6 +117,13 @@
             "start"
           ],
           "description": "As design.titlePosition of a deck."
+        },
+        "titleSize": {
+          "oneOf": [
+            { "type": "string", "enum": ["auto", "display"] },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
+          ],
+          "description": "As design.titleSize of a deck: 'auto', 'display' (the display size on covers, sections, closings and statement titles) or a number of points for every slide title that sets no run size."
         },
         "contentAlignment": {
           "type": "string",
