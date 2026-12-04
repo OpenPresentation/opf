@@ -3,7 +3,7 @@
   "kind": "font-schemes",
   "version": "1",
   "description": "Catalog of font schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full font-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "06f67ea1b68890297a1b7c2cdae7d2a1e0cc1bc47b082dbbdddfa14417b1b9b4",
+  "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f",
   "records": [
     {
       "id": "consolas",
@@ -516,11 +516,6 @@
       "file": "redhat.json"
     },
     {
-      "id": "redhat-mono",
-      "name": "Red Hat with Roboto Mono",
-      "file": "redhat-mono.json"
-    },
-    {
       "id": "raleway-source",
       "name": "Raleway and Source Sans 3",
       "file": "raleway-source.json"
@@ -529,11 +524,6 @@
       "id": "poppins-opensans",
       "name": "Poppins and Open Sans",
       "file": "poppins-opensans.json"
-    },
-    {
-      "id": "roboto-mono-roboto",
-      "name": "Roboto with Roboto Mono",
-      "file": "roboto-mono-roboto.json"
     },
     {
       "id": "figtree",
