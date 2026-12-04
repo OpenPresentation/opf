@@ -63,6 +63,7 @@ Only values the document states are stored; engine defaults are not. In `'full'`
 | embedded `catalogs` records referenced by the stored values, in their groups, and every group declaration | yes | yes | |
 | native evidence (hashes and theme values, below) | yes | yes | |
 | `absent`: the unstated document-level defaults (RR-59, below) | yes | no | |
+| `variant`: the deck's and each slide's stated `design.variant` (I1, below), a top-level key of the document and slide records | yes | yes | the color maps alone (below) |
 
 Slide `section` labels are additionally written as PowerPoint's native section list whatever the mode (below).
 
@@ -81,6 +82,12 @@ Export bakes engine defaults into the package whatever the document states: the 
 | `design.dimensions` | `p:sldSz` is unchanged |
 
 A value edited in PowerPoint (a theme color, the slide size, the title, the run language) is imported as observed, without a diagnostic, since nothing the document stated was lost. The author and the deck background already return absent whenever the document tag exists (the default creator is dropped, and unchanged slides that inherited the engine background drop it). The export itself does not depend on whether these keys exist: apart from the tags, the package is byte-identical. Unknown paths in `absent` are ignored; a list that is not an array of at most 64 strings rejects the tag (`invalid-document-provenance`). A tag without `absent` (an older exporter) imports as before. `'references-only'` records no absence, because it leaves stated values out, so a missing key there proves nothing.
+
+### Color variants (I1)
+
+A variant is native: the deck's is the first slide master's `p:clrMap`, a slide's its `p:clrMapOvr` (RR-96). Import reads the master's map as `design.variant`, the default map included (`light1`): a light deck on a scheme whose engine default is dark (the default deck background is the `dark2` slot) used to come back dark, and text set dark on it vanished. A slide's override that differs from the master's map is the slide's `design.variant`. A variant the imported design gives anyway (a dark theme, a slide's own dark background, a layout's variant) is then dropped, so a deck that stated no variant gains none.
+
+The records keep what the source stated: `OPF_DOCUMENT_V1.variant` and `OPF_SLIDE_V1.variant` (top-level keys, which every published importer ignores) hold the authored value in either form. A stated variant returns as written while the package's map for that deck or slide (a slide without an override has the master's) is still that variant, or while core resolves the imported deck or slide to it; this keeps a variant the design also implies (`dark2` on a deck that names no theme) and one a slide repeats from the deck (a message-only slide would otherwise take an accent surface, LH-164). A map changed in PowerPoint (Design > Variants) is imported as observed without a diagnostic. A stored value that is not a variant rejects its record (`invalid-document-provenance`). Checked by `test/import-variants.mjs` and `test/color-variants.mjs`.
 
 ### Compatibility with published importers (`supplement`)
 
