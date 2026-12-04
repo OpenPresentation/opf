@@ -21,6 +21,7 @@ author gave one. OPF never invents an icon.
 | `items[].icon` (a `ListItem` object) | On a chip in the marker column, in place of the bullet, centered on the entry's first line. Every entry of the list keeps the column, so the texts start at one edge; an entry without an icon keeps its bullet there, centered in the column (LH-174), unless `design.listBullet` is `none`. First-level entries of an unnumbered list only; in a nested list (RR-105) the first-level entries draw their chips and a nested entry keeps its bullet, under its entry's text, with a nested list's 1.1 em hanging indent. A ruled list (`listStyle: "rows"`) sets the chips at the start of its labels. A short list that is the whole body draws as icon cards (below), numbered or not. |
 | `metric.icon` | On a chip above the metric, at its alignment (centered, or at the start of a start-aligned metric). |
 | `icon` on a group (a block with `blocks`) | On a chip at the top start edge of the group, above its heading (its eyebrow), inside a group drawn on a card. A person drawn as a portrait card (LH-132) draws no chip; the icon is reported `icon-dropped`. |
+| `icon` on a slide (FR-16) | The slide's mark, **without a chip**, at the top of its heading group (above the tag, the title or the subtitle, whichever comes first), at the side the title is aligned to, in a box 48 reference px high (`HEADING_MARK_SIZE`, scaled with the slide) with half a gap below it. A one-color mark is drawn in the primary (the text color where the primary is under 3:1 on the background); a multicolor SVG in its own colors, as wide as its aspect ratio gives (at most 4 times its height). The mark moves with the heading group (a cover's centered headings, a title beside the body) and takes its room from the body; it is not a guarded rule, so it is always drawn. A slide with no tag, title or subtitle draws none and reports `icon-dropped`. A slide split onto continuation slides repeats it, as it repeats the title. |
 
 A list with icons is never drawn with step badges, numerals or check-mark tiles: its chips take the marker column those draw in.
 `bullets` entries and nested entries take no icon.
@@ -120,12 +121,12 @@ more room. An icon on something icons do not mark (a nested or numbered entry) g
 
 ## Engines
 
-- **Preview** (opf-render): the chip a circle, the glyph SVG paths (filled, or stroked with round caps and joins at the set's width
+- **Preview** (opf-render): the chip a circle (a slide's mark has none), the glyph SVG paths (filled, or stroked with round caps and joins at the set's width
   scaled to the chip), a picture an `<image>`.
 - **PowerPoint** (opf-pptx): the chip an ellipse and each glyph part a native custom geometry (`a:custGeom`, editable points), filled
   or stroked with the theme's accent (`a:schemeClr val="accent1"`, with the chip's `lumMod`/`lumOff`), so a theme change recolors
-  them. A picture is an SVG picture with its PNG fallback. Every shape carries an `OPF_ICON_V1` tag; import consumes the tagged shapes
-  and gives each `icon` back to its entry, metric or group. The deck's `icons` map travels in the document provenance.
+  them. A slide's mark has no chip ellipse. A picture is an SVG picture with its PNG fallback. Every shape carries an `OPF_ICON_V1` tag; import consumes the tagged shapes
+  and gives each `icon` back to its entry, metric, group or slide. The deck's `icons` map travels in the document provenance.
 
 ## Loading
 
@@ -202,7 +203,7 @@ it shows.
 
 ## Editing icons
 
-The editor (`@openpresentation/opf-editor`) sets, changes and removes an `icon` on a list entry, a metric and a group, each as one undoable patch: `setIcon`, `removeIcon` and `setSvgIcon` of `@openpresentation/opf-editor/icon-options`, and an icon picker in the Content panel (`@openpresentation/opf-editor/icon-picker`). The picker searches the sets the host registered (the editor bundles none), lists the deck's own icons, and takes a pasted SVG, which it stores in the deck's `icons` under a name and references by that name; an SVG that cannot be an icon is refused with the `opf/icon-invalid` message. Removing the last use of a deck icon also removes it from `icons`. A set icon is read on demand: `setIcon` starts loading it and returns `ready`, which a headless host awaits before `composeSlide` (the canvas waits by itself); `await loadIconSets(editor)` loads every icon the deck draws. When a set cannot be read the picker says why instead of "no matches".
+The editor (`@openpresentation/opf-editor`) sets, changes and removes an `icon` on a list entry, a metric, a group and a slide (its heading mark: select the slide or its tag, title or subtitle), each as one undoable patch: `setIcon`, `removeIcon` and `setSvgIcon` of `@openpresentation/opf-editor/icon-options`, and an icon picker in the Content panel (`@openpresentation/opf-editor/icon-picker`). The picker searches the sets the host registered (the editor bundles none), lists the deck's own icons, and takes a pasted SVG, which it stores in the deck's `icons` under a name and references by that name; an SVG that cannot be an icon is refused with the `opf/icon-invalid` message. Removing the last use of a deck icon also removes it from `icons`. A set icon is read on demand: `setIcon` starts loading it and returns `ready`, which a headless host awaits before `composeSlide` (the canvas waits by itself); `await loadIconSets(editor)` loads every icon the deck draws. When a set cannot be read the picker says why instead of "no matches".
 
 ## Findings
 

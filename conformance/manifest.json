@@ -365,6 +365,22 @@
       "basis": "opf.schema.json#/$defs/Line/anyOf/1/properties/dash"
     },
     {
+      "id": "core.valid.composition-padding-sides",
+      "file": "core/valid/composition-padding-sides.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition padding with one inset per side (a side at 0 lets the body reach that edge; an omitted side keeps the default) and a heading gap.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.valid.slide-heading-mark",
+      "file": "core/valid/slide-heading-mark.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A slide's icon: the mark at the top of its heading group, from the deck's icons or an icon set.",
+      "basis": "opf.schema.json#/$defs/Slide/properties/icon"
+    },
+    {
       "id": "core.invalid.json-trailing-comma",
       "file": "core/invalid/json-trailing-comma.opf.json",
       "levels": ["reader"],
@@ -899,6 +915,22 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.composition-padding-unknown-side",
+      "file": "core/invalid/composition-padding-unknown-side.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/padding" },
+      "description": "Composition padding sides are top, right, bottom and left; a logical side such as `start` is not one.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.invalid.composition-heading-gap-too-large",
+      "file": "core/invalid/composition-heading-gap-too-large.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/headingGap" },
+      "description": "A composition's heading gap is a share of the slide's shorter side from 0 to 0.2.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/headingGap/maximum"
     }
   ]
 }
