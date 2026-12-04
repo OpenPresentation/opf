@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "figtree",
+  "name": "Figtree",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Figtree",
+  "minor": "Figtree",
+  "textSample": "One family, clear hierarchy",
+  "type": "sans-serif",
+  "summary": "Figtree for both headings and body text.",
+  "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+  "tags": [
+    "latin",
+    "one-family",
+    "sans-heading",
+    "sans-body",
+    "geometric"
+  ]
+}

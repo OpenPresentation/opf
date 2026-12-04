@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "lora-figtree",
+  "name": "Lora and Figtree",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Lora",
+  "minor": "Figtree",
+  "textSample": "A story worth telling",
+  "type": "serif",
+  "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+  "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern. Lora draws old-style figures in headings.",
+  "tags": [
+    "latin",
+    "serif-heading",
+    "sans-body",
+    "warm"
+  ]
+}

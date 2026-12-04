@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "redhat",
+  "name": "Red Hat Display and Red Hat Text",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Red Hat Display",
+  "minor": "Red Hat Text",
+  "textSample": "One family, two sizes",
+  "type": "sans-serif",
+  "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+  "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+  "tags": [
+    "latin",
+    "sans-heading",
+    "sans-body",
+    "one-family"
+  ]
+}

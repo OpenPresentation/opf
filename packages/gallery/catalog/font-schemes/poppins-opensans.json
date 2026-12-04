@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "poppins-opensans",
+  "name": "Poppins and Open Sans",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Poppins",
+  "minor": "Open Sans",
+  "textSample": "Round and approachable",
+  "type": "sans-serif",
+  "summary": "A round geometric sans heading over a widely used humanist body.",
+  "description": "Poppins headings are circular and even in weight, and Open Sans gives body text a familiar, open texture.",
+  "tags": [
+    "latin",
+    "sans-heading",
+    "sans-body",
+    "geometric",
+    "friendly"
+  ]
+}

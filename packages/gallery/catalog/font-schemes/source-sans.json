@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "source-sans",
+  "name": "Source Sans 3",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Source Sans 3",
+  "minor": "Source Sans 3",
+  "textSample": "Compact and legible",
+  "type": "sans-serif",
+  "summary": "Source Sans 3 for both headings and body text.",
+  "description": "Source Sans 3 is a compact humanist sans that sets many words per line; one family keeps hierarchy to size and weight.",
+  "tags": [
+    "latin",
+    "one-family",
+    "sans-heading",
+    "sans-body",
+    "humanist"
+  ]
+}

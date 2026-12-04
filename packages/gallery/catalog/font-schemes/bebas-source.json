@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "bebas-source",
+  "name": "Bebas Neue and Source Sans 3",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Bebas Neue",
+  "minor": "Source Sans 3",
+  "textSample": "BOLD HEADLINES",
+  "type": "sans-serif",
+  "summary": "A condensed all-caps display heading over a humanist sans body.",
+  "description": "Bebas Neue draws capitals only, so headings read as posters or banners, with Source Sans 3 supplying the sentence-case body text.",
+  "tags": [
+    "latin",
+    "condensed",
+    "display",
+    "all-caps",
+    "sans-body"
+  ]
+}

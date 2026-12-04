@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "redhat-mono",
+  "name": "Red Hat with Roboto Mono",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Red Hat Display",
+  "minor": "Red Hat Text",
+  "code": "Roboto Mono",
+  "textSample": "Headings, text and code",
+  "type": "sans-serif",
+  "summary": "Red Hat Display and Red Hat Text with Roboto Mono for code.",
+  "description": "The Red Hat pairing for headings and body, with Roboto Mono as the code voice for code blocks, inline code and technical labels.",
+  "tags": [
+    "latin",
+    "sans-heading",
+    "sans-body",
+    "code",
+    "technical"
+  ]
+}
