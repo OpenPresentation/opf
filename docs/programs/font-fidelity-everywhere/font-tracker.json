@@ -27,13 +27,13 @@
     },
     "renderManifest": {
       "file": "docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json",
-      "repository": "OpenPresentation/opf-render",
-      "commit": "8738c6598a45d5d5f3d398bea6e776c58d201e2c",
-      "path": "src/font-manifest.js",
-      "capturedAt": "2026-10-10",
+      "repository": "OpenPresentation/opf",
+      "commit": "d82074cc70f09b345fe90a03a22290ffe0db024d",
+      "path": "packages/render/src/font-manifest.js",
+      "capturedAt": "2026-12-04",
       "manifestVersion": 1,
       "packages": 66,
-      "faces": 197
+      "faces": 212
     },
     "parity": {
       "file": "docs/programs/font-fidelity-everywhere/gallery-support/parity/parity-results-2026-10-02-published-0.12.json",
@@ -549,10 +549,10 @@
           "OFL-1.1": 66
         },
         "manifestFacesByLicense": {
-          "OFL-1.1": 197
+          "OFL-1.1": 212
         },
         "manifestPackages": 66,
-        "manifestFaces": 197
+        "manifestFaces": 212
       }
     },
     "byClass": {
@@ -1364,9 +1364,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -1376,12 +1376,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -4692,6 +4692,16 @@
             "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
           },
           {
+            "style": "500",
+            "file": "Montserrat_500Medium.ttf",
+            "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+          },
+          {
+            "style": "600",
+            "file": "Montserrat_600SemiBold.ttf",
+            "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+          },
+          {
             "style": "700",
             "file": "Montserrat_700Bold.ttf",
             "sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
@@ -4710,6 +4720,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i",
           "900"
@@ -6881,13 +6893,19 @@
             "style": "700i",
             "file": "PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          },
+          {
+            "style": "900",
+            "file": "PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         ],
         "stylesAvailable": [
           "400",
           "400i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -9123,6 +9141,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -9133,6 +9156,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -9141,13 +9174,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -9621,6 +9663,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -9634,6 +9686,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -10732,6 +10786,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -10742,6 +10801,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -10750,13 +10819,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -12213,13 +12291,19 @@
             "style": "700i",
             "file": "PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          },
+          {
+            "style": "900",
+            "file": "PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         ],
         "stylesAvailable": [
           "400",
           "400i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -13580,6 +13664,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -13593,6 +13687,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -15422,6 +15518,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -15432,6 +15533,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -15440,13 +15551,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -21091,6 +21211,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -21104,6 +21234,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -21355,6 +21487,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -21368,6 +21510,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -21951,9 +22095,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -21963,12 +22107,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -24603,6 +24747,16 @@
             "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
           },
           {
+            "style": "500",
+            "file": "Montserrat_500Medium.ttf",
+            "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+          },
+          {
+            "style": "600",
+            "file": "Montserrat_600SemiBold.ttf",
+            "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+          },
+          {
             "style": "700",
             "file": "Montserrat_700Bold.ttf",
             "sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
@@ -24621,6 +24775,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i",
           "900"
@@ -25422,9 +25578,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -25434,12 +25590,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -25761,9 +25917,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-color-emoji",
-            "version": "0.4.7",
+            "version": "0.4.8",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.7",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.8",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -25773,7 +25929,7 @@
           {
             "style": "400",
             "file": "400Regular/NotoColorEmoji_400Regular.ttf",
-            "sha256": "ad4a3478943b88660a194d1434793bc02c8007819f2d1e7da9ede289e78f9ca7"
+            "sha256": "d8c8a5e2eaecf93bf46be895640139d344ace174e2cdb6b0d988f7e83fd97844"
           }
         ],
         "stylesAvailable": [
@@ -27433,9 +27589,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -27445,12 +27601,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -27891,9 +28047,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-georgian",
-            "version": "0.4.3",
+            "version": "0.4.4",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-georgian/v/0.4.3",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-georgian/v/0.4.4",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -27903,12 +28059,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansGeorgian_400Regular.ttf",
-            "sha256": "35b1dc2d78025505b6d4b7977960060fdb0a9a0dfb21c356fe8ca554172e8f00"
+            "sha256": "78783e9fe5330b28952ee2433340b3f0632974ba854fcbcf83efff1d9bad1574"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansGeorgian_700Bold.ttf",
-            "sha256": "4570253cfb7d734286d56ab3ecff6e4ef2cfe9d77c37dc9e739360da89dccc15"
+            "sha256": "13e854391de82fcc9eb994558233d61de1b7d615883fd5bf87aa61b611c74b94"
           }
         ],
         "stylesAvailable": [
@@ -30321,9 +30477,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-mongolian",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-mongolian/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-mongolian/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -30333,7 +30489,7 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansMongolian_400Regular.ttf",
-            "sha256": "7c0edce49dfc23a2f7b5697df7d73b0dad24c8bb751a1ea1a4b9b59fc849f481"
+            "sha256": "009317e64d43aae7daa08657d1dd0259c5f603faba1ee8f4b4d729b8c462864d"
           }
         ],
         "stylesAvailable": [
@@ -34048,13 +34204,19 @@
             "style": "700i",
             "file": "PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          },
+          {
+            "style": "900",
+            "file": "PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         ],
         "stylesAvailable": [
           "400",
           "400i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -35324,6 +35486,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "Raleway-Light.ttf",
+            "sha256": "02fdd3ead5a2927391ec2dfc2dcd3ab5b6fc6d33698e24c43b46cdcb88870c70"
+          },
+          {
             "style": "400",
             "file": "Raleway-Regular.ttf",
             "sha256": "cb70f8815eecd850263d54fa59286377b1d7362bec612e981155a00039d8b513"
@@ -35332,6 +35499,16 @@
             "style": "400i",
             "file": "Raleway-Italic.ttf",
             "sha256": "63f52b6d8e88afa43d94162147ff55846f28af630d834018de5cb7ccc75a8ee8"
+          },
+          {
+            "style": "500",
+            "file": "Raleway-Medium.ttf",
+            "sha256": "e311be140124865a475c190fbae902656be51ca75f93b8441c76d72dbcb5e199"
+          },
+          {
+            "style": "600",
+            "file": "Raleway-SemiBold.ttf",
+            "sha256": "4c18babc02d0e1055675eb617e75fa921a2ed045f260b09e30cfa24be7ff900e"
           },
           {
             "style": "700",
@@ -35345,8 +35522,11 @@
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -35569,6 +35749,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -35579,7 +35764,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37132,6 +37318,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -37142,6 +37333,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -37150,13 +37351,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37386,6 +37596,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -37396,6 +37611,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -37404,13 +37629,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37678,6 +37912,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -37688,7 +37927,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37996,9 +38236,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-color-emoji",
-            "version": "0.4.7",
+            "version": "0.4.8",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.7",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.8",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -38008,7 +38248,7 @@
           {
             "style": "400",
             "file": "400Regular/NotoColorEmoji_400Regular.ttf",
-            "sha256": "ad4a3478943b88660a194d1434793bc02c8007819f2d1e7da9ede289e78f9ca7"
+            "sha256": "d8c8a5e2eaecf93bf46be895640139d344ace174e2cdb6b0d988f7e83fd97844"
           }
         ],
         "stylesAvailable": [
@@ -38348,6 +38588,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -38358,7 +38603,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -38631,6 +38877,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -38641,7 +38892,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -38949,6 +39201,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -38959,7 +39216,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -40987,6 +41245,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -40997,6 +41260,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -41005,13 +41278,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -41211,6 +41493,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -41221,6 +41508,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -41229,13 +41526,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -42741,6 +43047,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -42754,6 +43070,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -42994,6 +43312,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -43007,6 +43335,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -44075,6 +44405,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -44088,6 +44428,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -44701,6 +45043,16 @@
             "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
           },
           {
+            "style": "500",
+            "file": "Montserrat_500Medium.ttf",
+            "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+          },
+          {
+            "style": "600",
+            "file": "Montserrat_600SemiBold.ttf",
+            "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+          },
+          {
             "style": "700",
             "file": "Montserrat_700Bold.ttf",
             "sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
@@ -44719,6 +45071,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i",
           "900"
@@ -46041,6 +46395,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -46054,6 +46418,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
