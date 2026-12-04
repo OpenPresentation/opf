@@ -365,6 +365,14 @@
       "basis": "opf.schema.json#/$defs/Line/anyOf/1/properties/dash"
     },
     {
+      "id": "core.valid.layout-record-three-levels",
+      "file": "core/valid/layout-record-three-levels.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A custom layout record the document embeds, with regions nested three levels deep (the record's own list is level 1).",
+      "basis": "layout.schema.json; docs/layout-templates.md, rule opf/layout-template"
+    },
+    {
       "id": "core.invalid.json-trailing-comma",
       "file": "core/invalid/json-trailing-comma.opf.json",
       "levels": ["reader"],
@@ -899,6 +907,30 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.layout-record-reserved-region-name",
+      "file": "core/invalid/layout-record-reserved-region-name.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/reserved/regions/1/name" },
+      "description": "A custom layout record names a body region `top`, one of the reserved region names (title, subtitle, tag, auto, start, center, end, top, middle, bottom).",
+      "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-region"
+    },
+    {
+      "id": "core.invalid.layout-record-size-out-of-range",
+      "file": "core/invalid/layout-record-size-out-of-range.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/wide/regions/1/size" },
+      "description": "A custom layout record gives a region the size 150; a size is a number above 0 and up to 100, or `auto`.",
+      "basis": "layout.schema.json#/$defs/RegionSize; docs/validate.md, rule opf/layout-template"
+    },
+    {
+      "id": "core.invalid.layout-record-nesting-too-deep",
+      "file": "core/invalid/layout-record-nesting-too-deep.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/deep/regions/1/regions/0/regions/0/regions" },
+      "description": "A custom layout record nests regions four levels deep; the limit is three (the record's own list is level 1).",
+      "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-template"
     }
   ]
 }

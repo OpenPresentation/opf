@@ -714,7 +714,7 @@ Default severity: **error**. Cost: structure. A layout template's region list is
 
 **Basis.** spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)
 
-**Approximations.** Checked on every layout record the document embeds and every registered record it uses, once the record passes its schema.
+**Approximations.** Checked on every layout record the document embeds and every registered record it uses. A record the schema refuses reports the size, direction or nesting finding at its exact path in place of the schema union error above it. Rendering and conversion refuse an embedded layout record with this finding instead of failing in composition.
 
 ### `opf/layout-region`
 

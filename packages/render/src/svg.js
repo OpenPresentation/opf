@@ -163,13 +163,21 @@ function resolveTemplateInput(presentation, options) {
   return result.presentation;
 }
 
-// The boundary check is the format check only (schema and the cross-field rules a schema cannot say): layout, accessibility
-// and content findings are `validate`'s job, and drawing a slide reports what it cannot fit.
+// The boundary check is the format check only (schema and the cross-field rules a schema cannot say), plus the layout records the
+// document embeds: composition cannot read a layout record with a reserved region name, a size outside 0 to 100 or regions nested
+// four deep (it throws OPFLayoutTemplateError), so such a record is refused here as the invalid document it is. Layout,
+// accessibility and content findings are otherwise `validate`'s job, and drawing a slide reports what it cannot fit.
+const EMBEDDED_LAYOUT_RECORD = /^\/catalogs\/[^/]+\/layouts\//;
 function assertValidBoundary(presentation, options) {
-  const report = validate(presentation, { only: ["format"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
-  if (!report.valid) {
+  const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region", "opf/catalog-record"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
+  const refused = (finding) => finding.category === "format" || EMBEDDED_LAYOUT_RECORD.test(finding.path ?? "");
+  const findings = full.findings.filter(refused);
+  if (findings.some((finding) => finding.severity === "error")) {
+    const counts = { error: 0, warning: 0, info: 0 };
+    for (const finding of findings) counts[finding.severity] += 1;
+    const report = { ...full, valid: false, findings, counts };
     throw new OPFRenderError("invalid-opf", "OPF validation failed.", {
-      findings: report.findings.filter((finding) => finding.severity === "error"),
+      findings: findings.filter((finding) => finding.severity === "error"),
       report
     });
   }
