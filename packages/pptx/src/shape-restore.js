@@ -4,7 +4,7 @@
 import {overlayIssues, slideBlockIds, isShapeBlock, shapeStyleLook, shapeTextColor} from '@openpresentation/opf/composition';
 import {logicalProvenancePath} from './legacy-tags.js';
 import {EFFECT_DEFAULTS} from './effects.js';
-import {ROOT_PAYLOAD_FIELDS} from './content-topology.js';
+import {ROOT_PAYLOAD_FIELDS, TYPOGRAPHY, blockTypography, restoreTypography} from './content-topology.js';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isGroup = block => object(block) && (block.type === 'group' || (block.type === undefined && Array.isArray(block.blocks)));
@@ -112,6 +112,9 @@ export function overlayRecord(slide) {
     const row = {};
     if (typeof entry.id === 'string' && entry.id.length <= MAX_ID) row.id = entry.id;
     if (entry.layer === 'back') row.layer = 'back';
+    // FR-13: the overlay's own typography (weight, tracking, caps, lineSpacing, paragraphSpacing); its runs carry the look natively.
+    const typo = blockTypography(entry);
+    if (typo) row.typo = typo;
     if (object(entry.connector) && object(entry.adjust) && Object.values(entry.adjust).every(Number.isFinite)) row.adjust = clone(entry.adjust);
     if (object(entry.at) && typeof entry.at.block === 'string' && entry.at.block.length <= MAX_ID) row.at = clone(entry.at);
     // A connector's sites are the pair that face each other unless it names them: which of the two it named (a row for every connector also says its route is the export's own, not PowerPoint's).
@@ -128,7 +131,8 @@ export function validateOverlayRecord(value) {
   for (const row of value) {
     if (!Array.isArray(row) || row.length !== 2 || !Number.isSafeInteger(row[0]) || row[0] <= previous || !object(row[1]) || !Object.keys(row[1]).length) throw Error('Invalid overlay record row.');
     previous = row[0];
-    const {id, at, sites, layer, adjust, ...rest} = row[1];
+    const {id, at, sites, layer, adjust, typo, ...rest} = row[1];
+    if (typo !== undefined && (!object(typo) || !Object.keys(typo).length || Object.entries(typo).some(([key, value]) => !TYPOGRAPHY[key]?.(value)))) throw Error('Invalid overlay typography.');
     if (adjust !== undefined && (!object(adjust) || !Object.values(adjust).every(Number.isFinite))) throw Error('Invalid overlay adjust.');
     if (layer !== undefined && layer !== 'back') throw Error('Invalid overlay layer.');
     if (sites !== undefined && (!Array.isArray(sites) || sites.length !== 2 || !sites.every(site => site === 0 || site === 1))) throw Error('Invalid overlay connector sites.');
@@ -224,6 +228,7 @@ export function assembleOverlayShapes(imported, contexts, restored, records = []
       const entry = overlay.entry;
       if (overlay.id !== undefined) entry.id = overlay.id;
       if (row?.layer === 'back') entry.layer = 'back';
+      if (row?.typo !== undefined) restoreTypography(entry, row.typo);
       // An anchor returns only where the block it names is there: the native frame is where composition put the shape.
       if (row?.at !== undefined && slideBlockIds(slide, 'slides.' + index).has(row.at.block)) {
         const current = {...slide, shapes: [{...entry, at: row.at}]};

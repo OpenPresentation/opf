@@ -103,6 +103,12 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
     values = item.value.map(entry => entry && !Array.isArray(entry) && typeof entry === 'object' ? entry.text : entry);
     if (values.some(value => /[\r\n]/.test(ownText(value)))) { reject('unsupported-list'); return undefined; }
   } else values = [item.runs ?? item.value]; // LH-63: a run-in heading's bold first words are runs
+  // FR-13: a body PowerPoint would wrap itself cannot keep the author's paragraph spacing (core's rich lines of a plain text), small
+  // capitals, capitals or a weight of the block's own; it keeps its measured shapes.
+  const style = item.textStyle ?? {};
+  if ((!list && !item.runs && typeof item.value === 'string' && item.text?.richLines) || style.caps || style.smallCaps || style.requestedWeight !== undefined) {
+    reject('unsupported-text'); return undefined;
+  }
   if (values.some(value => !richSupported(value))) {
     reject(values.some(value => Array.isArray(value) && value.some(run => run?.cite !== undefined || run?.footnote !== undefined)) ? 'annotated-text' : 'unsupported-text');
     return undefined;

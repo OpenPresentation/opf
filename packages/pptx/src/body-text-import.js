@@ -103,11 +103,22 @@ function bodyRunStyle(properties, context, relationships, report, extras = {}) {
     report('unsupported-body-font', 'Script-specific native faces cannot be represented by one OPF run font family; the Latin face and current text were retained.');
   }
   if (properties['a:hlinkMouseOver']) report('unsupported-body-link', 'A native mouse-over action cannot be represented by an OPF run URL.');
-  if (['a:uLn', 'a:uFill', 'a:highlight', 'a:effectLst', 'a:effectDag', 'a:ln'].some(key => properties[key]) ||
-    (properties.cap !== undefined && properties.cap !== 'none') || (properties.spc !== undefined && Number(properties.spc) !== 0 && !composedSpacing(properties))) {
-    report('unsupported-body-text-style', 'Native text effects, capitalization, spacing or underline decoration are not represented by OPF run properties; current text was retained.');
+  // FR-13: capitals (cap all or small) and letter spacing (spc, hundredths of a point, read as em of the run's size) are run properties,
+  // except what OPF composes itself: the display and eyebrow tracking, and the capitals of an eyebrow written with its tracking.
+  const size = Number(properties.sz) / 100, spc = Number(properties.spc);
+  const tracked = properties.spc !== undefined && Number.isFinite(spc) && spc !== 0 && !composedSpacing(properties);
+  const eyebrow = properties.cap === 'all' && properties.spc !== undefined && Number.isFinite(size) && size > 0 && Math.round(EYEBROW_TRACKING * size * 100) === spc;
+  const typography = {};
+  if ((properties.cap === 'all' || properties.cap === 'small') && !eyebrow) typography.caps = properties.cap;
+  if (tracked && Number.isFinite(size) && size > 0) {
+    const tracking = Math.round(spc / 100 / size * 1000) / 1000;
+    if (tracking >= -0.1 && tracking <= 0.5) typography.tracking = tracking;
+    else report('unsupported-body-text-style', 'The native letter spacing is outside the range of OPF tracking (-0.1 to 0.5 em); current text was retained.');
   }
-  const style = nativeRunStyle(supported, context, relationships, report, 'body');
+  if (['a:uLn', 'a:uFill', 'a:highlight', 'a:effectLst', 'a:effectDag', 'a:ln'].some(key => properties[key]) || (tracked && !(Number.isFinite(size) && size > 0))) {
+    report('unsupported-body-text-style', 'Native text effects, spacing without a size or underline decoration are not represented by OPF run properties; current text was retained.');
+  }
+  const style = Object.assign(nativeRunStyle(supported, context, relationships, report, 'body'), typography);
   // A native explicit override remains authored even when no unprotected base run votes, or when it equals the base.
   Object.assign(style, nativeRunLanguage(properties, extras));
   const family = typeof style.fontFamily === 'string' ? style.fontFamily.trim().toLowerCase() : undefined;

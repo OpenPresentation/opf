@@ -122,21 +122,25 @@ const authorNeedsRecord = author => Array.isArray(author) || (typeof author === 
 // from the stored value. The logo image itself lives on the organization (metadata `organization`); the cover picture
 // (`OPF_LOGO_V1`) only consumes the drawn logo.
 export const BRAND_ASSETS = Object.freeze(['logo']);
+// FR-13: `design.tag` (the slide tag's size, weight, color, tracking and caps) has no native home of its own: the tag's runs show its
+// effect, and the value returns from the stored record (supplement, as BRAND_ASSETS).
+export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
+const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS]);
 // A logo reference names an organization's logo, which 'references-only' mode does not store: the reference stays out with it.
 const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof value === 'string';
 const STYLE_REFERENCES = ['theme', 'colorScheme', 'fontScheme'];
 const SLIDE_STRUCTURE = ['layout', 'type', 'composition'];
 // Slide fields with no native counterpart, restored from the stored value.
 const SLIDE_METADATA = ['section', 'extensions', 'metadata'];
-const DESIGN_FIELDS = [...DESIGN_REFERENCES, ...COMPOSITION_HINTS, ...BRAND_ASSETS];
-const SLIDE_DESIGN_FIELDS = [...STYLE_REFERENCES, 'background', ...COMPOSITION_HINTS, ...BRAND_ASSETS];
+const DESIGN_FIELDS = [...DESIGN_REFERENCES, ...COMPOSITION_HINTS, ...SUPPLEMENT_DESIGN];
+const SLIDE_DESIGN_FIELDS = [...STYLE_REFERENCES, 'background', ...COMPOSITION_HINTS, ...SUPPLEMENT_DESIGN];
 // Importers up to 0.11.6 reject a document tag whose `design` or `metadata`
 // holds a key they do not know (the whole tag is then dropped), and a slide tag
 // whose `design` does. Keys added since are written under `supplement`, a
 // top-level container those importers ignore, and merged back on read. Add
 // every new design or metadata key here, never to the legacy sections.
-const DOCUMENT_SUPPLEMENT = Object.freeze({design: BRAND_ASSETS, metadata: Object.freeze(['filename', 'extensions'])});
-const SLIDE_SUPPLEMENT = Object.freeze({design: BRAND_ASSETS, metadata: Object.freeze(['language'])});
+const DOCUMENT_SUPPLEMENT = Object.freeze({design: SUPPLEMENT_DESIGN, metadata: Object.freeze(['filename', 'extensions'])});
+const SLIDE_SUPPLEMENT = Object.freeze({design: SUPPLEMENT_DESIGN, metadata: Object.freeze(['language'])});
 // RR-59: document-level values the import reads back although export only baked them in from engine defaults: the
 // canonical `$schema`, the package title (`name`), the language the runs carry, and the theme, color scheme, font scheme
 // and slide size of the generated theme. In `full` mode OPF_DOCUMENT_V1.absent lists the ones the source did not state
@@ -925,6 +929,7 @@ function validateDocument(stored) {
   for (const [section, keys] of Object.entries(DOCUMENT_SUPPLEMENT)) for (const key of keys) if (object(stored[section]) && stored[section][key] !== undefined) throw Error(`Supplement field ${section}.${key} stored in the legacy section.`);
   if (!object(value.native)) throw Error('Missing native evidence.');
   for (const key of Object.keys(value.design ?? {})) if (!DESIGN_FIELDS.includes(key)) throw Error(`Unknown design field ${key}.`);
+  if (value.design?.tag !== undefined && !object(value.design.tag)) throw Error('Invalid design.tag record.');
   for (const key of Object.keys(value.metadata ?? {})) if (!METADATA.includes(key)) throw Error(`Unknown metadata field ${key}.`);
   if (value.metadata?.filename !== undefined && typeof value.metadata.filename !== 'string') throw Error('Invalid filename record.');
   if (value.metadata?.extensions !== undefined && !object(value.metadata.extensions)) throw Error('Invalid extensions record.');
@@ -954,6 +959,7 @@ function validateSlide(stored) {
   for (const key of SLIDE_SUPPLEMENT.design) if (object(stored.design) && stored.design[key] !== undefined) throw Error(`Supplement field design.${key} stored in the legacy section.`);
   const value = fromStoredShape(stored, SLIDE_SUPPLEMENT);
   for (const key of Object.keys(value.design ?? {})) if (!SLIDE_DESIGN_FIELDS.includes(key)) throw Error(`Unknown slide design field ${key}.`);
+  if (value.design?.tag !== undefined && !object(value.design.tag)) throw Error('Invalid slide design.tag record.');
   const layoutRecord = value.layoutRecord;
   if (layoutRecord !== undefined && (!object(layoutRecord) || !GROUP_NAME.test(layoutRecord.group ?? '') || !GROUP_NAME.test(layoutRecord.id ?? '') || !object(layoutRecord.record)
     || (layoutRecord.source !== undefined && typeof layoutRecord.source !== 'string') || Object.keys(layoutRecord).some(key => !['group', 'id', 'source', 'record'].includes(key)))) throw Error('Invalid slide layout record.');
@@ -1347,7 +1353,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
   // removal only while the runs still carry that default.
   if (absent.has('language') && own(imported, 'language')) group('language', [remove(['language'])]);
   // Brand images have no native gate (the P2 logo picture is consumed separately).
-  for (const key of BRAND_ASSETS) {
+  for (const key of SUPPLEMENT_DESIGN) {
     if (storedDesign[key] === undefined) continue;
     const value = restorable(`design.${key}`, storedDesign[key]);
     if (value !== undefined) group(`design.${key}`, [set(['design', key], value)]);
@@ -1374,7 +1380,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     if (record.extensions !== undefined) group(`slides.${index}.extensions`, [set(at('extensions'), clone(record.extensions))]);
     if (record.metadata && own(record.metadata, 'language')) group(`slides.${index}.language`, [record.metadata.language === null ? remove(at('language')) : set(at('language'), clone(record.metadata.language))]);
     const recordDesign = record.design ?? {};
-    for (const key of BRAND_ASSETS) {
+    for (const key of SUPPLEMENT_DESIGN) {
       if (recordDesign[key] === undefined) continue;
       const value = restorable(`slides.${index}.design.${key}`, recordDesign[key]);
       if (value !== undefined) group(`slides.${index}.design.${key}`, [set(at('design', key), value)]);
