@@ -1905,7 +1905,7 @@
       ]
     },
     "Montserrat": {
-      "nextAction": "Verify the newly bundled faces in actual hosts, including the 900 face used for Arial Black, and rerun the old missing-face failures.",
+      "nextAction": "Verify the bundled faces (400, 500, 600, 700, 900, the 400 and 700 italics; 500 and 600 added in DD-03) in actual hosts, including the 900 face used for Arial Black, and rerun the old missing-face failures.",
       "evidence": [
         "openPack"
       ]
@@ -1936,7 +1936,7 @@
       ]
     },
     "Source Sans 3": {
-      "nextAction": "Verify the newly bundled faces in actual hosts; it also serves Candara, Corbel, Gill Sans MT and Seaford.",
+      "nextAction": "Verify the bundled faces (300, 400, 500, 600, 700, 900, the 400 and 700 italics; 300, 500, 600 and 900 added in DD-03) in actual hosts; it also serves Candara, Corbel, Gill Sans MT and Seaford.",
       "evidence": [
         "openPack"
       ]
@@ -1954,7 +1954,7 @@
       ]
     },
     "Red Hat Display": {
-      "nextAction": "Complete for the required styles (FF-43): 300, 400, 600 and 700, each with italics (8 faces, @expo-google-fonts@0.4.1 instances; no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance for the Segoe UI rows that route here.",
+      "nextAction": "Complete for the required styles (FF-43, DD-03): 300, 400, 600 and 700, each with italics, and the 900 upright (9 faces, @expo-google-fonts@0.4.1 instances; no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance for the Segoe UI rows that route here.",
       "evidence": [
         "openPack",
         "ff43Measure"
@@ -2003,7 +2003,7 @@
       ]
     },
     "Figtree": {
-      "nextAction": "Bundled (FF-43): 400, 700, italics, @expo-google-fonts@0.4.1 instances (no Reserved Font Name). Verify its Tenorite and Trebuchet roles separately.",
+      "nextAction": "Bundled (FF-43, DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts@0.4.1 instances (no Reserved Font Name). Verify its Tenorite and Trebuchet roles separately.",
       "evidence": [
         "measurement",
         "ff43Measure"
@@ -2017,7 +2017,7 @@
       ]
     },
     "Work Sans": {
-      "nextAction": "Bundled (FF-43): 400, 700, italics, @expo-google-fonts@0.4.2 instances (no Reserved Font Name). Verify its Century Gothic and Lucida Sans roles separately.",
+      "nextAction": "Bundled (FF-43, DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts@0.4.2 instances (no Reserved Font Name). Verify its Century Gothic and Lucida Sans roles separately.",
       "evidence": [
         "measurement",
         "ff43Measure"
@@ -2045,13 +2045,13 @@
       ]
     },
     "Playfair Display": {
-      "nextAction": "Not bundled: the gallery editor draws it in Roboto (fallbackFamily) and Node throws font-unavailable (parity 2026-09-30, the classic-editorial legacy scheme). Resolve the raster variable-axis limitation (resvg ignores wght, so it is not bundled) with upstream static files, supported variable rendering, or properly renamed permitted instances; prove distinct weights.",
+      "nextAction": "Bundled as unmodified clauseggers/Playfair statics at 6e115d70ee7f (Reserved Font Name \"Playfair Display\"): 400, 700, their italics, and the 900 upright (DD-03). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
       "evidence": [
         "openPack"
       ]
     },
     "Raleway": {
-      "nextAction": "Not bundled: the gallery editor draws it in Roboto (fallbackFamily) and Node throws font-unavailable (parity 2026-09-30, the raleway font scheme). Resolve the raster variable-axis limitation (resvg ignores wght, so it is not bundled); the Reserved Font Name forbids renamed instances, so use unmodified upstream static files; prove distinct weights.",
+      "nextAction": "Bundled as unmodified googlefonts/Raleway statics at 7e0be846a309 (Reserved Font Name \"Raleway\"): 400, 700, their italics, and the 300, 500 and 600 uprights (DD-03). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
       "evidence": [
         "openPack",
         "guards"
