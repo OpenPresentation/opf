@@ -212,16 +212,14 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
     const both = Object.hasOwn(owner, rename.to);
     const note = rename.note ? ` ${rename.note}` : "", since = renamedSince(rename);
     const old = owner[rename.from], value = rename.value ? rename.value(old, document, segments) : old;
-    // OPF 0.38: emphasis: false is surface: none, which drops a card a theme or layout record draws (the fix cannot see them).
-    const changesDrawing = rename.from === "emphasis" && value === "none";
     const help = both
       ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
       : value === undefined ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} ${JSON.stringify(old)} has no new form: write "${rename.to}" yourself.`
-      : `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} ${changesDrawing ? "A card the theme or the layout record draws is dropped for this block; write \"card\" to keep it" : "It draws the same"}; the fix renames it.`;
+      : `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
     const operations: JsonPatchOperation[] = rename.value
       ? [{ op: "remove", path: finding.path }, { op: "add", path: pointerOf([...parent, rename.to]), value }]
       : [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }];
-    const fixes = both || value === undefined ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}${rename.value ? ` (${JSON.stringify(value)})` : ""}`, operations, true, changesDrawing)];
+    const fixes = both || value === undefined ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}${rename.value ? ` (${JSON.stringify(value)})` : ""}`, operations, true)];
     return { help, message: renamedKeyMessage(rename, both), dropSuggestions: true, exclusive: true, fixes };
   }
   if (validation.keyword === "enum" && segments.at(-1) === "scriptGroup") {
