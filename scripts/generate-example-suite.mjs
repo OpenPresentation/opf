@@ -166,7 +166,9 @@ async function loadCatalogIds(kind) {
 /** Font schemes the gallery gained after the suite was designed (v0.35 script defaults): see loadCatalogs. */
 /** Chart types the gallery gained after the suite was designed (FR-07's bullet, which needs a target column): see loadCatalogs. */
 const CHART_TYPES_ADDED_SINCE = new Set(["bullet"]);
-const FONT_SCHEMES_ADDED_SINCE = new Set(["times-new-roman-arial", "leelawadee-ui", "ebrima", "segoe-ui-regular"]);
+const FONT_SCHEMES_ADDED_SINCE = new Set(["times-new-roman-arial", "leelawadee-ui", "ebrima", "segoe-ui-regular",
+  // DD-02 pairings
+  "playfair-source", "lora-figtree", "garamond-figtree", "bitter-roboto", "caslon-work", "montserrat-source", "bebas-source", "anton-work", "redhat", "raleway-source", "poppins-opensans", "figtree", "source-sans"]);
 /** Color schemes the gallery gained after the suite was designed (DD-01's theme schemes): see loadCatalogs. */
 const COLOR_SCHEMES_ADDED_SINCE = new Set(["gazette", "night", "studio"]);
 /** Retired color schemes and the scheme that takes their place in the choice (DD-01): see loadCatalogs. */

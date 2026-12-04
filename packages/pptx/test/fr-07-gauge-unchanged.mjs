@@ -3,6 +3,10 @@
 // the gauge, before it) wrote them; the gauge's change was measured to leave every one equal. A later change that moves these bytes on
 // purpose re-pins them in that change and says why. DD-01 re-pinned the four digests drawn with the gallery registered (its color schemes
 // changed); the two without a catalog, which draw the engine default colors, are unchanged.
+// DD-05 re-pinned the two `.pptx` digests made with the default catalog (metrics, rtl): the Cover slide layout part now carries the brand
+// variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
+// the SVGs, which draw no cover, are unchanged. With both DD-01 and DD-05, the two `.pptx` digests made with the default catalog are
+// the ones pinned below.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -11,10 +15,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '3b41e0dfd8055a6fc0f3e81fa767cd46b3e5c32f76d506e535572bc9c0bcba56',
+  'metrics.pptx': '63e0691902211bda6693d631d938e1a88046b2dd87c018782c3c688809c9497a',
   'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
   'metrics.svg': 'e435bda920a9a62937b30070fb9b2a56efd09dcb89b5659df1f4ac38d67b51a7',
-  'rtl.pptx': '6cf76db0dca78b09e8ded643e060bf86fda6126842a19b01cc03c12cf5af4839',
+  'rtl.pptx': '16b1ce672cc4ca85c24632a18798b6d5eb60e124e0d0586678f042af226b449d',
   'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
   'rtl.svg': '88e7fc944a9266d0364370c357aa90454cfc7e5fd85beb4fc575ee38f724c12f',
 };
