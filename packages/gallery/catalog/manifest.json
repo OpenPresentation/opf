@@ -37,11 +37,11 @@
     },
     "font-schemes": {
       "mode": "mirror",
-      "records": 93,
-      "contentSha256": "1fd9b91f34d6965f285b0e573b4015dc91b8fa7fecaff7366558a77dcd1b8ef4",
+      "records": 106,
+      "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f",
       "gallery": {
-        "records": 93,
-        "contentSha256": "1fd9b91f34d6965f285b0e573b4015dc91b8fa7fecaff7366558a77dcd1b8ef4"
+        "records": 106,
+        "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f"
       }
     },
     "icon-sets": {
@@ -65,10 +65,10 @@
     "layouts": {
       "mode": "mirror",
       "records": 38,
-      "contentSha256": "f9053ac66ec74481edf1c5f0c1940f792de3043ac969b38a5efcac29297d96dc",
+      "contentSha256": "585e35564bbd603997e671c8aa0812192b927d5d3eaa07c24c767c9b352630c1",
       "gallery": {
         "records": 38,
-        "contentSha256": "f9053ac66ec74481edf1c5f0c1940f792de3043ac969b38a5efcac29297d96dc"
+        "contentSha256": "585e35564bbd603997e671c8aa0812192b927d5d3eaa07c24c767c9b352630c1"
       }
     },
     "narratives": {

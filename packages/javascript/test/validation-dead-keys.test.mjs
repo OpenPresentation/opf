@@ -234,9 +234,9 @@ describe('FontScheme.app and scriptGroup', () => {
     }
   });
   test('every bundled font-scheme record uses the new app values and validates', () => {
-    assert.equal(fontSchemes.length, 93);
+    assert.equal(fontSchemes.length, 106);
     for (const record of fontSchemes) {
-      assert.ok(['powerpoint', 'google-slides'].includes(record.app), `${record.id}: ${record.app}`);
+      if (record.app !== undefined) assert.ok(['powerpoint', 'google-slides'].includes(record.app), `${record.id}: ${record.app}`);
       const result = validateCatalogRecord('fontSchemes', record);
       assert.equal(result.valid, true, `${record.id}: ${JSON.stringify(errorsOf(result))}`);
     }

@@ -16,6 +16,8 @@
       "packages/gallery/src/**",
       "packages/gallery/test/**",
       "packages/integration/test/**",
+      "packages/photos/*.js",
+      "packages/photos/test/**",
       "scripts/**",
       "conformance/**/*.mjs",
       "!packages/javascript/src/generated",

@@ -343,3 +343,14 @@ the final details". They are one pull request and land late in 0.37.0, after the
 | --- | --- | --- |
 | Files written by 0.37.0 and importers of an older release | No compatibility work. A PowerPoint file stores the current form of every record and key, and nothing is shaped so that a released 0.36 importer can read it. `opf fix` rewrites stay, because they are how OPF's own examples, gallery records, documents and sites move to the new names | Owner, 2026-11-25, to the supervisor: "We don't need to worry about backwards compatibility since we don't have existing users just yet all our stuff updated", and "Like all our docs and examples and tutorials and we pages etc" |
 | The rule `opf/straight-quotes` | Removed outright (opf#1483), not switched off: it was the only rule that questioned valid characters in an author's text. The owner asked what the note meant and then said: "it seems like it's overfunctioning to question valid characters in the content of opf text value strings" | The remark: Owner, 2026-11-25, to the supervisor. Removing the rule, not making it an option: Supervisor, 2026-11-25; he can overrule |
+
+## 0.38.0
+
+Decisions about where the items of Report 1 of the decks study are built and tracked.
+
+| Subject | Call | Who |
+| --- | --- | --- |
+| Where F3, F8 and F19 are built | The study files F3, F8 and F19 under "DD + FR". They are built and tracked here (FR-19, FR-20, FR-16), and the engine items E2, E3, E4, E8, E11, V1 and V2 as ordinary issues and pull requests, so the burndown of the design defaults program stays that program's | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
+| F5's weights | They land in phase 1 (the study put them in phase 2). `weight` draws the nearest face the pack has and reports a substitution, so the pack's new cuts (design defaults DD-03) work with no further change | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
+| F5's `chip` on the eyebrow | It comes with FR-12 (F4, which defines the chip), not FR-13 | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
+| Other programs' items | F17 (title-less slides) is the format audit program's item; L3 (and L1, L2, L4, L5) the layout harvest's; I1, I2, I7, X1, X2, F24 and D2 the shapes program's; I3 to I6 and P1 to P7 native testing's. Each is a row in that program's burndown | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
