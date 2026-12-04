@@ -140,3 +140,26 @@ describe('fix: emphasis and design.contentBox became surface', () => {
     assert.ok(drawn.items.filter((item) => item.field === 'text').every((item) => item.frameBox), 'both blocks keep their cards');
   });
 });
+
+describe('Markdown and YAML', () => {
+  test('surfaces on a block, a group and a layout region round-trip', async () => {
+    const { fromMarkdown, toMarkdown } = await import('../dist/markdown.js');
+    const { fromYaml, toYaml } = await import('../dist/yaml.js');
+    const layout = { name: 'Panel', direction: 'row', regions: [{ name: 'body', size: 3 }, { name: 'aside', size: 2, surface: { fill: 'accent2', padding: 24 } }] };
+    const deck = { name: 'Surfaces', language: 'en-US', design: { surface: 'card' }, catalogs: { custom: { layouts: { panel: layout } } }, slides: [
+      { title: 'Options', blocks: [
+        { surface: { fill: 'light2', stroke: { color: 'accent1', width: 2 }, padding: { top: 16, right: 20, bottom: 16, left: 20 } }, blocks: [{ text: 'Shadow' }, { text: 'Two weeks beside the old process.' }] },
+        { surface: 'emphasis', text: 'Slice' },
+        { surface: 'none', text: 'Switch' },
+      ] },
+      { title: 'Tile', blocks: [{ surface: { variant: 'accent1', image: 'https://example.com/field.png', overlay: { color: 'dark1', opacity: 0.6 } }, metric: { value: '38%', label: 'Fewer handoffs' } }] },
+      { title: 'Decide', layout: 'panel', blocks: [{ text: 'Keep the pilot.' }, { region: 'aside', text: 'Owner: operations.' }] },
+    ] };
+    for (const back of [fromYaml(toYaml(deck).yaml), fromMarkdown(toMarkdown(deck).markdown, {})]) {
+      assert.deepEqual(back.findings.filter((finding) => finding.severity === 'error'), []);
+      assert.deepEqual(back.presentation.slides.map((slide) => slide.blocks), deck.slides.map((slide) => slide.blocks));
+      assert.equal(back.presentation.design.surface, 'card');
+      assert.deepEqual(back.presentation.catalogs.custom.layouts.panel.regions[1].surface, layout.regions[1].surface);
+    }
+  });
+});

@@ -1211,8 +1211,14 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       if (record.type !== undefined) report({code: 'slide-reference-changed', path: `slides.${index}.type`, message: `The slide's objects were moved, resized, added or removed since export, so slides.${index}.type ${JSON.stringify(record.type)} was not restored; the imported slide keeps its observed arrangement.`});
       return false;
     }
+    // FR-14: a surface's picture stored as a media part reference (an inline data: source) comes back from the current part.
+    const {value: content, unresolved} = resolveMedia(record.content, entries);
+    if (unresolved) {
+      report({code: 'unresolved-asset-reference', path: `slides.${index}.content`, message: `The stored content structure of slides.${index} refers to a picture that is no longer in the PPTX, so it was not restored; the imported document keeps the content observed in the PPTX.`});
+      return false;
+    }
     let placedPaths;
-    const result = rebuildContent(record.content, imported.slides[index]?.blocks ?? [], slides[index]?.contentBounds ?? [], paths => { placedPaths = paths; }, Object.fromEntries(['fontSize', 'fontFamily', 'color'].map(key => [key, record.native.runStyles?.[key] !== undefined && record.native.runStyles[key] === observed.runStyles?.[key]])),slides[index]?.v2ProtectedBlocks??new Set(),{order: regionOrder, layout: record.layout !== undefined});
+    const result = rebuildContent(content, imported.slides[index]?.blocks ?? [], slides[index]?.contentBounds ?? [], paths => { placedPaths = paths; }, Object.fromEntries(['fontSize', 'fontFamily', 'color'].map(key => [key, record.native.runStyles?.[key] !== undefined && record.native.runStyles[key] === observed.runStyles?.[key]])),slides[index]?.v2ProtectedBlocks??new Set(),{order: regionOrder, layout: record.layout !== undefined});
     if (result.reason) {
       report({code: 'content-structure-changed', path: `slides.${index}`, message: `The slide's content no longer matches its stored structure (${result.reason}), so the authored groups, regions and block ids of slides.${index} were not restored; the imported slide keeps its flat blocks.${typeNote}`});
       return false;
