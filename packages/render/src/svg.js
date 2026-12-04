@@ -940,8 +940,10 @@ function shapeHelpers(item, bound, options) {
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
     drawText: (shapeItem, area, fill) => {
       const drawn = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
-      // FR-13: a plain text with lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit).
-      const value = typeof drawn === "string" && shapeItem.text && "richLines" in shapeItem.text ? [drawn] : drawn;
+      // FR-13: a plain text with lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
+      // keeps the plain text box it always had.
+      const spaced = shapeItem.payload.lineSpacing !== undefined || shapeItem.payload.paragraphSpacing !== undefined;
+      const value = spaced && typeof drawn === "string" && shapeItem.text && "richLines" in shapeItem.text ? [drawn] : drawn;
       const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
       return Array.isArray(value) ? renderRichTextBox(value, area, bound, config) : renderTextBox(flattenText(value), area, bound, config);
     },

@@ -489,6 +489,74 @@
         "delta": 0.012,
         "trend": "up"
       }
+    },
+    {
+      "tag": "Season notes",
+      "title": "Typography: weight, capitals, tracking and spacing (FR-13)",
+      "design": {
+        "tag": {
+          "size": 20,
+          "weight": 500,
+          "color": "textSecondary",
+          "tracking": 0,
+          "caps": "none"
+        }
+      },
+      "blocks": [
+        {
+          "text": [
+            {
+              "text": "Light 300",
+              "weight": 300
+            },
+            ", ",
+            {
+              "text": "semibold 600",
+              "weight": 600
+            },
+            ", ",
+            {
+              "text": "tracked label",
+              "caps": "all",
+              "tracking": 0.12
+            },
+            ", ",
+            {
+              "text": "Small Capitals",
+              "caps": "small"
+            },
+            ", ",
+            {
+              "text": "tight",
+              "tracking": -0.03
+            },
+            " and ",
+            {
+              "text": "As Written",
+              "caps": "none"
+            },
+            "."
+          ]
+        },
+        {
+          "text": "Orders held steady through the quarter.\nMargins rose by two points as the mix moved to service work.",
+          "lineSpacing": 1.3,
+          "paragraphSpacing": 0.6,
+          "weight": 300,
+          "tracking": 0.01,
+          "caps": "none"
+        },
+        {
+          "items": [
+            "North region",
+            "South region",
+            "East region"
+          ],
+          "caps": "small",
+          "tracking": 0.06,
+          "weight": 600
+        }
+      ]
     }
   ],
   "datasets": {

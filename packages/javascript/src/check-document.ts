@@ -1328,7 +1328,9 @@ function runWeightBoldIssues(document: unknown): { path: string; weight: number;
 	const visit = (value: unknown, path: string, depth: number): void => {
 		if (depth > 64 || value === null || typeof value !== 'object') return;
 		if (Array.isArray(value)) {
-			value.forEach((entry, index) => visit(entry, `${path}/${index}`, depth + 1));
+			value.forEach((entry, index) => {
+				visit(entry, `${path}/${index}`, depth + 1);
+			});
 			return;
 		}
 		const record = value as Record<string, unknown>;

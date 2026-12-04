@@ -482,6 +482,25 @@
           "decorative": true
         }
       ]
+    },
+    {
+      "title": "Overlay typography: weight, capitals, tracking and spacing (FR-13)",
+      "text": "An overlay note sits in the lower left corner.",
+      "shapes": [
+        {
+          "shape": "roundRect",
+          "x": 0.06,
+          "y": 0.72,
+          "width": 0.42,
+          "height": 0.2,
+          "text": "Draft for review\nNot for circulation",
+          "weight": 600,
+          "caps": "all",
+          "tracking": 0.08,
+          "lineSpacing": 1.2,
+          "paragraphSpacing": 0.4
+        }
+      ]
     }
   ]
 }
