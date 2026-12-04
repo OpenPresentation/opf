@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Surfaces",
-  "description": "OPF 0.38 surface on a block, a group and a layout region: a card row with surfaces of its own, a metric tile in the accent variant beside two light tiles, a picture tile with a scrim and a region drawn on a surface.",
+  "description": "OPF 0.38 surface on a block, a group and a layout region: a card row with surfaces of its own, a metric tile in the accent variant beside two light tiles, a picture tile with a scrim, a region drawn on a surface, the card and none presets beside a shaped surface with a shadow and a variant of its own, and picture tiles in each fit.",
   "language": "en-US",
   "assets": {
     "field": {
@@ -156,6 +156,106 @@
         {
           "region": "aside",
           "text": "Decision owner: the operations lead, with the two team leads."
+        }
+      ]
+    },
+    {
+      "id": "presets-and-shapes",
+      "title": "Who runs each part",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "blocks": [
+            {
+              "text": "Operations"
+            },
+            {
+              "text": "Owns the schedule and the weekly handoff count."
+            }
+          ]
+        },
+        {
+          "surface": {
+            "shape": "roundRect",
+            "adjust": {
+              "adj": 0.25
+            },
+            "fill": "light2",
+            "opacity": 0.9,
+            "shadow": "soft",
+            "variant": {
+              "background": "light2"
+            },
+            "padding": 24
+          },
+          "blocks": [
+            {
+              "text": "Product teams"
+            },
+            {
+              "text": "Run the new process and report what slows them down."
+            }
+          ]
+        },
+        {
+          "surface": "none",
+          "blocks": [
+            {
+              "text": "Support desk"
+            },
+            {
+              "text": "Keeps the old queue open until the pilot ends."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "picture-fits",
+      "title": "Three views of the office",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "surface": {
+            "image": "asset:field",
+            "fit": "cover",
+            "focus": {
+              "x": 0.2,
+              "y": 0.8
+            },
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.55
+            },
+            "padding": 24
+          },
+          "text": "Cover"
+        },
+        {
+          "surface": {
+            "image": "asset:field",
+            "fit": "contain",
+            "fill": "light2",
+            "padding": 24
+          },
+          "text": "Contain"
+        },
+        {
+          "surface": {
+            "image": "asset:field",
+            "fit": "stretch",
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.55
+            },
+            "padding": 24
+          },
+          "text": "Stretch"
         }
       ]
     }
