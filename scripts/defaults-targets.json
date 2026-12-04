@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "approval": "Changing this file needs the owner's approval in the pull request: the gates are the design standard (design-defaults plan, \"Keeping the standard\"). The decks study that measured them stays outside the repository; only these numeric ranges enter it.",
+  "description": "DD-15: the targets T1-T13 of the design-defaults plan (second edition, targets table) that scripts/defaults-metrics.mjs measures and gates. Each measure: id (the plan's target), key (unique), path (into the deck metrics), the dataset median with p10-p90 (200 designed decks, for the report), the gate (min and max; byGround for a range that depends on the deck's ground) and gate mode: enforce fails a gated deck outside the range; report measures and shows it without failing, with blockedBy naming the format or engine item, or the owner decision, it waits for; theme applies only where a theme below gives a range. A theme may give its family's ranges (they replace the measure's own) and exempt measures. decks: what is gated; a pattern that matches no file gates nothing, a source is built by the check (starter: what opf create writes; layout-samples: every layout's gallery preview slide), and gate report measures a deck without failing until the item named in until lands.",
+  "decks": [
+    { "pattern": "examples/showcase/*/*.opf.json", "kind": "showcase", "gate": "enforce", "note": "DD-11: one deck per theme. None exists yet, so nothing is gated until the first lands." },
+    { "source": "starter", "kind": "starter", "gate": "report", "until": "DD-08", "note": "The one-slide starter of opf create; the seven-slide starter of DD-08 turns the gate on." },
+    { "source": "layout-samples", "kind": "samples", "gate": "report", "until": "DD-12", "note": "The layout previews' sample slides; DD-12 fills them with real content and turns the gate on." }
+  ],
+  "measures": [
+    { "id": "T1", "key": "bg_lum_sd", "path": "rhythm.bg_lum_sd", "label": "background luminance SD", "dataset": "0.35 (0.09-0.44)", "min": 0.25, "gate": "enforce", "note": "one-tone themes (dark, pastel) are exempt and use T3" },
+    { "id": "T2", "key": "dark_light_switches", "path": "color.dark_light_switches", "label": "dark/light switches", "dataset": "4 (0-8)", "min": 3, "gate": "enforce", "note": "a two-ground theme gives at least 5 in its theme range" },
+    { "id": "T3", "key": "distinct_bg_colors", "path": "rhythm.distinct_bg_colors", "label": "background colors", "dataset": "3 (2-5)", "min": 3, "max": 5, "gate": "enforce" },
+    { "id": "T4", "key": "dark_share", "path": "color.dark_share", "label": "dark share (family range)", "dataset": "0.26", "gate": "theme", "note": "gated only by a theme's family range" },
+    { "id": "T4", "key": "contrast_body_median", "path": "color.contrast_body_median", "label": "body contrast", "dataset": "9.3 (4-14.9)", "byGround": { "light": [7, 13], "dark": [11, 15] }, "gate": "enforce", "note": "a deck whose dark share is 0.5 or more is held to the dark range" },
+    { "id": "T4", "key": "below_wcag_char_share", "path": "color.below_wcag_char_share", "label": "text under WCAG AA (character share)", "dataset": "0.048", "max": 0, "gate": "enforce", "note": "the dataset's 4.8% is not copied" },
+    { "id": "T5", "key": "slides_with_picture_share", "path": "pictures.slides_with_picture_share", "label": "slides with a picture", "dataset": "0.53 (0.33-0.78)", "min": 0.4, "gate": "enforce" },
+    { "id": "T5", "key": "picture_area_share_mean", "path": "pictures.picture_area_share_mean", "label": "mean picture area", "dataset": "0.20 (0.08-0.42)", "min": 0.15, "gate": "enforce" },
+    { "id": "T5", "key": "full_bleed", "path": "pictures.full_bleed", "label": "full-bleed pictures", "dataset": "2 (1-6)", "min": 2, "gate": "enforce" },
+    { "id": "T6", "key": "page_number_recurrence", "path": "rhythm.page_number_recurrence", "label": "page-number recurrence", "dataset": "0.07 (0-0.12)", "max": 0.12, "gate": "enforce", "note": "a theme whose one mark is a small page number is exempt" },
+    { "id": "T6", "key": "eyebrow_fixed_recurrence", "path": "rhythm.eyebrow_fixed_recurrence", "label": "fixed eyebrow recurrence", "dataset": "0.08 (0-0.17)", "max": 0.17, "gate": "enforce" },
+    { "id": "T7", "key": "margin_bottom", "path": "margins.bottom", "label": "bottom margin pt", "dataset": "94 (55-132)", "min": 55, "gate": "enforce" },
+    { "id": "T7", "key": "margin_top", "path": "margins.top", "label": "top margin pt", "dataset": "35.6 (33-82)", "min": 33, "max": 60, "gate": "enforce" },
+    { "id": "T7", "key": "margin_left", "path": "margins.left", "label": "left margin pt", "dataset": "59 (37.5-124)", "min": 48, "max": 100, "gate": "report", "blockedBy": "F19, DD-20: the slide padding is an engine default with no key" },
+    { "id": "T7", "key": "title_y_median", "path": "margins.title_y_median", "label": "content title y pt", "dataset": "31 (25-110)", "max": 50, "gate": "enforce" },
+    { "id": "T8", "key": "title_x_sd", "path": "margins.title_x_sd", "label": "title x SD", "dataset": "134 (67-200)", "min": 67, "gate": "report", "blockedBy": "L3, DD-09: every layout puts the title top-start" },
+    { "id": "T8", "key": "title_y_sd", "path": "margins.title_y_sd", "label": "title y SD", "dataset": "73 (37-114)", "min": 37, "gate": "enforce" },
+    { "id": "T8", "key": "title_box_repeat_share", "path": "margins.title_box_repeat_share", "label": "same title box share", "dataset": "0.26 (0.11-0.75)", "max": 0.5, "gate": "report", "blockedBy": "L3, DD-09: every layout puts the title top-start (the same cause as title x SD)" },
+    { "id": "T9", "key": "body_size", "path": "type.body_size", "label": "body pt", "dataset": "17 (14-19)", "min": 15, "max": 19, "gate": "report", "blockedBy": "P0.4: the type scale is the owner's open decision" },
+    { "id": "T9", "key": "title_size_content", "path": "type.title_size_content", "label": "title pt (content slides)", "dataset": "37.5 (30-40.2)", "min": 34, "max": 41, "gate": "enforce" },
+    { "id": "T9", "key": "title_body_ratio", "path": "type.title_body_ratio", "label": "title/body", "dataset": "2.08 (1.67-2.78)", "min": 1.9, "max": 2.6, "gate": "report", "blockedBy": "P0.4: the type scale is the owner's open decision" },
+    { "id": "T9", "key": "scale_steps", "path": "type.scale_steps", "label": "size steps", "dataset": "11 (8-13)", "min": 8, "gate": "enforce" },
+    { "id": "T9", "key": "tracking_upper_median_em", "path": "type.tracking_upper_median_em", "label": "caps tracking em", "dataset": "0 (-0.03-0.03)", "max": 0.03, "gate": "enforce", "note": "a theme that chooses tracked labels is exempt" },
+    { "id": "T9", "key": "title_weight_median", "path": "type.title_weight_median", "label": "heading weight", "dataset": "500-600 common", "gate": "report", "blockedBy": "F5, DD-03: no heading weight key; 500 and 600 cuts not bundled" },
+    { "id": "T10", "key": "words_per_slide_median", "path": "density.words_per_slide_median", "label": "words per slide", "dataset": "24.5 (15-36.5)", "min": 15, "max": 36, "gate": "enforce" },
+    { "id": "T10", "key": "text_blocks_per_slide_median", "path": "density.text_blocks_per_slide_median", "label": "text blocks per slide", "dataset": "7.75 (3.5-10.5)", "min": 4, "max": 10, "gate": "enforce" },
+    { "id": "T10", "key": "empty_share_boxes_median", "path": "density.empty_share_boxes_median", "label": "empty area (boxes)", "dataset": "0.61 (0.42-0.77)", "min": 0.45, "max": 0.75, "gate": "enforce" },
+    { "id": "T11", "key": "shape_colors_deck", "path": "color.shape_colors_deck", "label": "shape colors", "dataset": "9 (6-13)", "min": 6, "max": 10, "gate": "enforce" },
+    { "id": "T11", "key": "text_colors_deck", "path": "color.text_colors_deck", "label": "text colors", "dataset": "4 (3-6)", "min": 3, "max": 5, "gate": "enforce" },
+    { "id": "T11", "key": "text_colors_per_slide_median", "path": "color.text_colors_per_slide_median", "label": "text colors per slide", "dataset": "2 (1-2)", "max": 2, "gate": "enforce" },
+    { "id": "T12", "key": "corner_radius_count", "path": "pictures.corner_radius_count", "label": "corner radii (distinct values)", "dataset": "4.7 pt median (2.2-17.6)", "max": 1, "gate": "report", "blockedBy": "F1: no radius key; the value is the engine's 6 pt" },
+    { "id": "T13", "key": "cover_title_size_short", "path": "type.cover_title_size_short", "label": "cover title pt (four words or fewer)", "dataset": "60-110 (seen)", "min": 60, "gate": "report", "blockedBy": "F3, DD-24: the cover title role size has no key" },
+    { "id": "T13", "key": "big_numeral_size", "path": "type.big_numeral_size", "label": "lone numeral pt", "dataset": "p90 84", "min": 84, "gate": "report", "blockedBy": "F1, DD-24: a metric in a card caps its value" }
+  ],
+  "themes": {
+    "studio": {
+      "family": "A+B",
+      "ranges": { "dark_share": [0.1, 0.35] },
+      "note": "The plan's 0.10-0.25 contradicts studio's own role map (cover, section on the accent and closing are 0.30 of ten slides; the theme proof measured 0.30), so the range is 0.10-0.35 (proof review, report 2 section 4)."
+    },
+    "night": {
+      "family": "C",
+      "ranges": { "dark_share": [0.81, 0.97], "contrast_body_median": [11.9, 15.3], "dark_light_switches": [1, 5] },
+      "exempt": ["bg_lum_sd"],
+      "note": "One-tone dark theme: T1 exempt (it uses T3); one light break slide gives 2 switches, so switches take family C's range (p25-p75 0.5-5)."
+    },
+    "gazette": {
+      "family": "E",
+      "ranges": { "dark_share": [0.02, 0.32] }
+    }
+  }
+}

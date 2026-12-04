@@ -393,7 +393,7 @@ test('edge case: events other than a pull request, the label full-ci and an empt
 test('required and skipped partition the jobs; the legs name the jobs that run', () => {
   const decision = targetScope(['packages/render/src/a.js']);
   assert.deepEqual([...decision.required, ...decision.skipped].sort(), Object.keys(decision.jobs).sort());
-  assert.deepEqual([...new Set(decision.legs.map((leg) => leg.job))], ['lint', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens', 'gallery-gates', 'pack-shape']);
+  assert.deepEqual([...new Set(decision.legs.map((leg) => leg.job))], ['lint', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens', 'gallery-gates', 'pack-shape', 'defaults-metrics']);
   assert.equal(decision.jobs.lint, 'full', 'lint always runs');
 });
 
@@ -437,10 +437,21 @@ test('a leg carries everything the matrix job needs, and its id is unique', () =
   assert.deepEqual(all.filter((leg) => leg.job === 'core').map((leg) => [leg.buildDeps, leg.buildAlso, leg.reuse]), [['@openpresentation/opf', '@openpresentation/opf-render @openpresentation/opf-pptx', true]]);
 });
 
+test('DD-15: the defaults-metrics leg runs when an input of the measured decks changed', () => {
+  const runs = (files) => targetScope(files).jobs['defaults-metrics'];
+  for (const file of ['examples/showcase/studio/studio.opf.json', 'packages/gallery/catalog/layouts/a.json', 'spec/reference/font-policy.json', 'packages/javascript/src/compose/a.ts', 'packages/render/src/a.js', 'packages/cli/src/create.ts', 'scripts/defaults-targets.json']) {
+    assert.equal(runs([file]), 'full', file);
+  }
+  for (const file of ['docs/programs/a.md', 'packages/editor/src/a.js', 'packages/pptx/src/a.js', 'packages/cli/src/convert.ts', 'packages/mcp/src/a.ts']) {
+    assert.equal(runs([file]), 'skip', file);
+  }
+  assert.deepEqual(legsFor('defaults-metrics', 'full').map((leg) => [leg.name, leg.buildAlso]), [['defaults-metrics', '@openpresentation/cli @openpresentation/opf-render']]);
+});
+
 test('legs follow the decision: only jobs that run have legs, forced runs have every leg, and the matrix is never empty', () => {
   const jobsOf = (decision) => [...new Set(decision.legs.map((leg) => leg.job))];
   const engine = targetScope(['packages/render/src/a.js']);
-  assert.deepEqual(jobsOf(engine), ['lint', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens', 'gallery-gates', 'pack-shape']);
+  assert.deepEqual(jobsOf(engine), ['lint', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens', 'gallery-gates', 'pack-shape', 'defaults-metrics']);
   assert.deepEqual(jobsOf(targetScope(['packages/editor/src/a.js'])), ['lint', 'mcp', 'editor', 'pack-shape'], 'an editor-only change runs no cli, integration, goldens or gallery leg (the MCP server bundles the editor)');
   assert.equal(engine.legs.filter((leg) => leg.job === 'render').length, 5);
   assert.equal(engine.legs.filter((leg) => leg.job === 'lint').length, 3, 'lint always has its legs');
