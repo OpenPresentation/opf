@@ -152,3 +152,30 @@ describe("FR-17 text alignment: round trips", () => {
     assert.deepEqual(read.presentation, document);
   });
 });
+
+describe("FR-17 text alignment: run warnings", () => {
+  const warningsOf = (slide) => validate(deckOf(slide), { only: ["format"] }).findings.filter((finding) => finding.severity === "warning");
+  const ruleAt = (findings, ruleId) => findings.filter((finding) => finding.ruleId === ruleId).map((finding) => finding.path);
+
+  test("a run's align in a list entry, a title or a quote is ignored with a warning at the run", () => {
+    const found = warningsOf({ title: [{ text: "Plan", align: "center" }], items: [[{ text: "Scope", align: "center" }]] });
+    assert.deepEqual(ruleAt(found, "opf/run-align-ignored").sort(), ["/slides/0/items/0/0/align", "/slides/0/title/0/align"]);
+  });
+
+  test("in a table cell the fix points to style.align", () => {
+    const found = validate(deckOf({ title: "Plan", table: { columns: ["A"], rows: [[[{ text: "x", align: "end" }]]] } }), { only: ["format"] }).findings.filter((finding) => finding.ruleId === "opf/run-align-ignored");
+    assert.equal(found.length, 1, JSON.stringify(found));
+    assert.match(JSON.stringify(found[0]), /style\.align/);
+  });
+
+  test("no warning where a run's align works", () => {
+    const found = warningsOf({ title: "Plan", blocks: [{ text: [{ text: "A", align: "center" }] }, { shape: "rect", text: [{ text: "B", align: "end" }] }], shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, text: [{ text: "C", align: "end" }] }] });
+    assert.deepEqual(found.filter((finding) => finding.ruleId.startsWith("opf/run-align")), []);
+  });
+
+  test("two runs of one paragraph with different align are a conflict at the later run; other paragraphs and equal values are not", () => {
+    const text = [{ text: "Fast ", align: "center" }, { text: "and calm", align: "end" }, { text: "\nNext ", align: "start" }, { text: "paragraph", align: "start" }];
+    const found = warningsOf({ title: "Plan", blocks: [{ text }] });
+    assert.deepEqual(ruleAt(found, "opf/run-align-conflict"), ["/slides/0/blocks/0/text/1/align"]);
+  });
+});

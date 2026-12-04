@@ -31,7 +31,7 @@ PowerPoint wraps a shape's text itself, in the same rectangle OPF fitted it in: 
 
 | Property | Meaning | PowerPoint |
 |---|---|---|
-| `align` | `start`, `center` (default) or `end`: where the text sits across its rectangle, off the edge by `padding`; in a right-to-left deck `start` is the right edge. A text run's `align` aligns its own paragraph (the first run in it that sets one), so a quote can be centered over an attribution at the end edge in one shape. Text that is set on one line wider than the rectangle (`textWrap: "none"`) stays centered. | `a:pPr algn` (`rtl` on right-to-left paragraphs) |
+| `align` | (Teach it with a start-aligned label inside an arrow: [skills/opf-author/references/content.md](../skills/opf-author/references/content.md#text-alignment).) `start`, `center` (default) or `end`: where the text sits across its rectangle, off the edge by `padding`; in a right-to-left deck `start` is the right edge. A text run's `align` aligns its own paragraph (the first run in it that sets one), so a quote can be centered over an attribution at the end edge in one shape. Text that is set on one line wider than the rectangle (`textWrap: "none"`) stays centered. | `a:pPr algn` (`rtl` on right-to-left paragraphs) |
 | `anchor` | `top`, `middle` (default) or `bottom`: where the text sits in its rectangle. | `a:bodyPr anchor` |
 | `padding` | Insets in reference pixels: one number, or `{ top, right, bottom, left }`. Default 9.6 left and right, 4.8 top and bottom (PowerPoint's 0.1 and 0.05 inch). | `lIns`, `tIns`, `rIns`, `bIns` |
 | `textDirection` | `horizontal` (default), `vertical` (turned 90 degrees clockwise), `vertical270`, or `stacked` (one letter under another). | `a:bodyPr vert` (`horz`, `vert`, `vert270`, `wordArtVert`) |

@@ -131,10 +131,10 @@ const imageOptionUnsupportedPayload: RuleText = (finding) => {
 
 const alignUnsupportedPayload: RuleText = (finding) => {
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
-  const kind = type ?? (/a group cannot carry one/.test(finding.message) ? "group" : /a list and bullets/.test(finding.message) ? "list" : undefined);
+  const kind = type ?? (/a group cannot carry one/.test(finding.message) ? "group" : /a list, bullets or a quote block/.test(finding.message) ? "list" : undefined);
   return {
     message: `${code("align")} only applies to the text of a text, metric or shape block; this block is ${kind ? kindPhrase(kind) : "not one of those"}.`,
-    next: `remove ${code("align")}, or put it on a text, metric or shape block.`,
+    next: `remove ${code("align")}, or put it on a text, metric or shape block; a list, bullets or a quote block follow ${code("design.contentAlignment")} for now.`,
   };
 };
 
@@ -519,6 +519,22 @@ const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
   };
 };
 
+const runAlignIgnored: RuleText = (finding) => {
+  const container = text(params(finding).container) ?? "text";
+  return {
+    message: `A run's ${code("align")} has no effect in a ${container}.`,
+    next: container === "table cell" ? `align the cell with ${code("style.align")} instead.` : `remove it, or use it in the text of a text block, a shape block or an overlay shape; a list, bullets or a quote follow ${code("design.contentAlignment")}.`,
+  };
+};
+
+const runAlignConflict: RuleText = (finding) => {
+  const { align, firstAlign } = params(finding);
+  return {
+    message: `This run says ${code(`align: "${String(align)}"`)}, but its paragraph already takes ${code(`"${String(firstAlign)}"`)} from its first aligned run, so it is ignored.`,
+    next: `set ${code("align")} on the first run of the paragraph only.`,
+  };
+};
+
 const numberingStartIgnored: RuleText = (_finding, _context, helpers) => {
   const owner = lastName(helpers.segments);
   return {
@@ -816,6 +832,8 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
   "opf/align-unsupported-payload": alignUnsupportedPayload,
+  "opf/run-align-ignored": runAlignIgnored,
+  "opf/run-align-conflict": runAlignConflict,
   "opf/shape-option-unsupported-payload": shapeOptionUnsupportedPayload,
   "opf/shape-adjust-unknown": shapeAdjustUnknown,
   "opf/shape-adjust-range": shapeAdjustRange,

@@ -161,3 +161,16 @@ An `image`, `chart`, `table`, `video` or `embed` payload takes a `caption` (a st
   ]
 }
 ```
+
+## Text alignment
+
+Do not size a centered box to fake a start-aligned label. `align` (`start`, `center`, `end`) on a text, metric or shape block, or on an overlay shape, puts the text on that edge (in a right-to-left deck `start` is the right edge); the block wins over `design.contentAlignment`, and a shape's text is centered without it. `padding` keeps the text off the shape's edge. A run's `align` aligns its own paragraph, so set it on the first run of the paragraph (a quote centered over an attribution at the end edge is two runs). Lists, bullets and quotes do not take `align` yet; they follow `design.contentAlignment`.
+
+```json
+{
+  "title": "The rollout runs in three steps",
+  "shapes": [
+    { "shape": "rightArrow", "x": 0.06, "y": 0.42, "width": 0.88, "height": 0.2, "align": "start", "padding": { "left": 32 }, "text": "Pilot, then regions, then everyone" }
+  ]
+}
+```

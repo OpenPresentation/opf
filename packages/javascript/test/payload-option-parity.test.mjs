@@ -43,3 +43,12 @@ test('a slide caption without a captionable root payload is rejected by the sche
  const found=validate({name:'Parity',language:'en-US',slides:[{title:'T',text:'Short',caption:'Not here'}]},{only:['format']}).findings.filter(f=>f.severity==='error');
  assert.equal(found.length,1,JSON.stringify(found.map(f=>f.message)));assert.equal(found[0].ruleId,'opf/caption-unsupported-payload');
 });
+
+test('a picture masked by a shape takes no align, in the schema and in the check alike',()=>{
+ const block={image:{src:image,alt:'A picture'},shape:'ellipse',align:'center'};
+ assert.equal(payloadValid(block),false);
+ const errors=formatErrors(block);
+ assert.equal(errors.length,1);
+ assert.equal(errors[0].ruleId,'opf/align-unsupported-payload');
+ assert.equal(errors[0].path,'/slides/0/blocks/0/align');
+});

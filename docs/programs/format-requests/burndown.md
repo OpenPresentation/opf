@@ -22,7 +22,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
 | FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `place`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
 | FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | todo |
-| FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | todo |
+| FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | in-progress |
 | FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
 | FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | in-progress |
 | FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | todo |
@@ -433,6 +433,8 @@ Acceptance:
 - A deck without the key draws exactly as before.
 
 Progress log:
+
+- 2026-12-04: in-progress, PR opf#1601 (text, metric and shape blocks, overlay shapes and a run for its paragraph; render, PPTX export and import, the editor's shape control). The schema review of the same day is applied: lists, bullets and quotes get no `align` yet, the warnings `opf/run-align-ignored` and `opf/run-align-conflict`, and the opf-author skill teaches it.
 
 ## FR-18: rules under the heading and between blocks (F6)
 

@@ -689,7 +689,7 @@
       "file": "core/invalid/align-on-list.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
-      "description": "A list carries align: a list keeps its markers at the start edge and has no alignment of its own.",
+      "description": "A list carries align: align is not supported on a list, bullets or a quote block yet; they follow design.contentAlignment.",
       "basis": "opf.schema.json#/$defs/TextAlignBlockOption"
     },
     {
