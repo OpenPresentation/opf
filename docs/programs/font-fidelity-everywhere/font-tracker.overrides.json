@@ -2367,6 +2367,24 @@
         "scriptAuto",
         "scriptModel"
       ]
+    },
+    "DM Sans": {
+      "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/dm-sans@0.4.2 instances (no Reserved Font Name; googlefonts/dm-fonts Sans/OFL.txt). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        "openPack"
+      ]
+    },
+    "Inter": {
+      "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/inter@0.4.2 instances (rsms/inter v4.1 LICENSE.txt declares no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        "openPack"
+      ]
+    },
+    "Lato": {
+      "nextAction": "Bundled (DD-03): 300, 400, 700, 900 and the 400 and 700 italics, the unmodified google/fonts ofl/lato statics at 23e54b51ddff (Reserved Font Name \"Lato\"; that release has no 500 or 600). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        "openPack"
+      ]
     }
   },
   "candidates": {
