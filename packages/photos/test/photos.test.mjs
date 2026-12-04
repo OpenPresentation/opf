@@ -7,7 +7,7 @@ import { photoPath } from '../node.js';
 test('the manifest lists about sixty photographs with unique ids', () => {
   assert.equal(manifest.schema, 1);
   assert.equal(manifest.name, '@openpresentation/photos');
-  assert.ok(photos.length >= 55 && photos.length <= 70, `found ${photos.length}`);
+  assert.equal(photos.length, 63, 'the owner-approved set of DD-10 has 63 photographs');
   assert.equal(new Set(photoIds()).size, photos.length);
 });
 

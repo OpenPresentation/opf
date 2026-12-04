@@ -2043,48 +2043,6 @@
       ]
     },
     {
-      "id": "grain-in-hands",
-      "file": "photos/grain-in-hands.jpg",
-      "sha256": "ac8022232cd92abaf608f1ceb0bda305026c87640106ca8a43d866dcd2e8a1a0",
-      "bytes": 268764,
-      "width": 2400,
-      "height": 1607,
-      "group": "work",
-      "mood": "neutral",
-      "uses": [
-        "half",
-        "tile"
-      ],
-      "focal": {
-        "landscape": {
-          "x": 0.38,
-          "y": 0.6
-        },
-        "portrait": {
-          "x": 0.4,
-          "y": 0.6
-        },
-        "square": {
-          "x": 0.38,
-          "y": 0.6
-        }
-      },
-      "titleSpace": false,
-      "alt": "Two cupped hands holding seed beside a green machine step.",
-      "title": "DSC 0006 (24484379854)",
-      "source": "Wikimedia Commons",
-      "page": "https://commons.wikimedia.org/wiki/File:DSC_0006_(24484379854).jpg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/a/a1/DSC_0006_%2824484379854%29.jpg",
-      "author": "USDA NRCS Texas",
-      "license": "public-domain",
-      "licenseBasis": "US federal government work (USDA, Natural Resources Conservation Service)",
-      "evidence": "https://commons.wikimedia.org/wiki/File:DSC_0006_(24484379854).jpg",
-      "checked": "2026-12-04",
-      "edits": [
-        "Made from the source's 3840 px rendition of the original file."
-      ]
-    },
-    {
       "id": "coffee-beans-on-white",
       "file": "photos/coffee-beans-on-white.jpg",
       "sha256": "ee5a9d9084e3510039e87a1ae60068b6ff3237268caa0e32c6f71507c8b06a44",
