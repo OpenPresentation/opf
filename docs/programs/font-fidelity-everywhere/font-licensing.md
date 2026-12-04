@@ -10,7 +10,7 @@ Availability: `windows` = Windows 10/11 default; `windows-optional` = a language
 
 Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed mean in parentheses; maximum on any single string after the slash), fontkit shaping with default features, per style available on the measuring host. For non-Latin families the corpus is Latin text only. "n/m" = the real font was not on the measuring host. Aptos rows were measured against Aptos 2.01 (Aptos Serif from Microsoft's standalone Aptos Fonts download, the others from the Microsoft 365 cloud fonts). Metric rows need a mean below 0.1% and a maximum of at most 0.3% in all four styles. Alternates are tried in order when the replacement's font pack is not loaded and are always reported as visual; the last alternate is a face bundled with opf-render where one was chosen.
 
-168 families: 71 open, 97 proprietary-standard, 0 proprietary-nonstandard.
+171 families: 74 open, 97 proprietary-standard, 0 proprietary-nonstandard.
 
 | Family | License class | License | Availability | Preview replacement | Tier | Width delta | Alternates | OPF may embed |
 |---|---|---|---|---|---|---|---|---|
@@ -55,6 +55,7 @@ Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed 
 | David | proprietary-standard | proprietary (Kivun Computers/Monotype, licensed to Microsoft) | windows-optional, office-cloud | Noto Serif Hebrew | visual | n/m | Noto Sans Hebrew | never |
 | Didot | proprietary-standard | proprietary (bundled with macOS; vendor not stated on the Apple page) | macos | Playfair Display | visual | n/m | Tinos | never |
 | DilleniaUPC | proprietary-standard | proprietary (Unity Progress/Monotype/Microsoft, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans Thai | visual | 70.8% (+70.8%) / 85.4% | — | never |
+| DM Sans | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | EB Garamond | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Ebrima | proprietary-standard | proprietary (Microsoft) | windows, office-cloud | Noto Sans | visual | 6.2% (+6.2%) / 9.3% | Arimo | never |
 | FangSong | proprietary-standard | proprietary (Beijing ZhongYi Electronics, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans SC | visual | n/m | — | never |
@@ -72,6 +73,7 @@ Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed 
 | Gungsuh | proprietary-standard | proprietary (HanYang I&C, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans KR | visual | n/m | — | never |
 | GungsuhChe | proprietary-standard | proprietary (HanYang I&C, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans KR | visual | n/m | — | never |
 | Impact | proprietary-standard | proprietary (Monotype, licensed to Microsoft) | windows, macos, office-cloud | Anton | visual | 1.9% (-1.9%) / 5.1% | Carlito | never |
+| Inter | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Intos | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Intos Display | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Intos Narrow | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
@@ -80,6 +82,7 @@ Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed 
 | Kartika | proprietary-standard | proprietary (Microsoft) | windows-optional, office-cloud | Noto Sans Malayalam | visual | n/m | — | never |
 | Khmer UI | proprietary-standard | proprietary (Microsoft) | windows-optional, office-cloud | Noto Sans Khmer | visual | n/m | — | never |
 | Latha | proprietary-standard | proprietary (Microsoft) | windows-optional, office-cloud | Noto Sans Tamil | visual | n/m | — | never |
+| Lato | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Liberation Mono | open | OFL-1.1 | — | Cousine | metric | 0.0% (+0.0%) / 0.0% | — | explicit embed path only |
 | Liberation Sans | open | OFL-1.1 | — | Arimo | metric | 0.0% (+0.0%) / 0.0% | — | explicit embed path only |
 | Liberation Serif | open | OFL-1.1 | — | Tinos | metric | 0.0% (+0.0%) / 0.0% | — | explicit embed path only |
