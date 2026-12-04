@@ -439,6 +439,31 @@ Automatic grid scoring inspects descendant text using each descendant's explicit
 
 `result.items` contains every leaf with its full source path and effective composition. `result.groups` contains group paths, outer bounds, and content bounds. The editor's `setGroupComposition(path, value)` validates and records undo/redo just like slide composition edits.
 
+## Place, distribute and shared tracks
+
+Three `composition` keys and one block key (FR-15, OPF 0.38) say where blocks sit in their cells when the engine's automatic choice is not the one the slide wants. Without them a slide draws exactly as before: short blocks in full-height cells, text beside a chart or picture track and the blocks of a grid the slide asks for sit in the middle of their space automatically (LH-194). An explicit key replaces that automatic choice for the blocks it places.
+
+```yaml
+composition: { mode: row, place: center }            # the list sits in the middle of the row, beside the picture
+blocks:
+  - { image: "asset:portrait", aspectRatio: 0.8 }
+  - { items: ["Plan the work", "Ship the pilot", "Measure it"], place: start }   # this block alone keeps the top
+---
+composition: { mode: column, distribute: between }    # three entries spread over the height
+blocks: [ { text: "First step" }, { text: "Second step" }, { text: "Third step" } ]
+---
+composition: { mode: row, tracks: shared }            # each card's body starts at one height
+blocks:
+  - blocks: [ { text: "Short name" }, { text: "What the plan includes." } ]
+  - blocks: [ { text: "A name long enough to wrap onto two lines" }, { text: "What the plan includes." } ]
+```
+
+- **`place`** (`stretch`, `start`, `center`, `end`) is the cross axis: up and down in a row, a grid or a block's [cell](content-payloads.md#cells); side to side in a column. `start`, `center` and `end` give a block the height it needs at the top, middle or bottom of its cell (a card hugs it); `stretch` fills the cell. Across a column a picture or shape of fixed proportions (an `aspectRatio`, a shape preset, a picture shown whole) takes the width the cell's height allows at the line's start, middle or end; text keeps the whole line, and its alignment is the text's (`contentAlignment`). On a container it places every block; on a block (or a group) it places that block and wins over its container. On a slide with a layout, a block's own `place` places the only block of a region instead of the region's `anchor`; a layout's regions are otherwise placed by their `anchor`, so a slide's `composition.place` applies where the slide's composition arranges a region (with `mode`, `columns` or `weights`).
+- **`distribute`** (`start`, `center`, `end`, `between`) is the main axis. In a column without `weights`, the blocks take the heights they need and the height left over goes after them, before and after them, before them, or equally between them. A block that takes whatever room it is given (a chart, a video, a picture that covers its cell) or blocks that need more than the column leave the column as the automatic arrangement sets it. In a single row, a picture or shape of fixed proportions takes the width the row's height allows, so a text beside a portrait is packed against it; the text takes the width that frees, and a row of such blocks only places what is left over. A grid of several rows and columns keeps its cells.
+- **`tracks: shared`** lines up the stacked child groups that sit side by side in one row of the container: each group's n-th block starts at the height of the tallest n-th block's need, and the last block takes the rest of its group. Its groups keep every block as authored (no eyebrow, no person card), as an explicit `mode` does.
+
+A group with its own `place` or `distribute`, or on shared tracks, is arranged as written: it is not drawn as an automatic person card (LH-132). The keys move boxes only: text keeps its fitted size, and the PowerPoint export writes the same geometry as native shapes and text boxes (nothing new in the file, so nothing new to import).
+
 ## Inspecting and repairing layout
 
 ```js

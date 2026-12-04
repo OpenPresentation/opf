@@ -384,6 +384,10 @@
       "source": "examples/technical/variable-limits.opf.json"
     },
     {
+      "id": "block-place-distribute",
+      "source": "examples/technical/block-place-distribute.opf.json"
+    },
+    {
       "id": "table-color-scale",
       "source": "examples/technical/table-color-scale.opf.json"
     },

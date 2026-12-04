@@ -1,0 +1,172 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Block place and distribution",
+  "description": "Where blocks sit in their cells: composition.place, a block place, composition.distribute and shared tracks (FR-15, from core 0.38.0).",
+  "assets": {
+    "portrait-a": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0Q5REVFOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM3Qzg3OTkiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjN0M4Nzk5Ii8+PC9zdmc+",
+      "alt": "A placeholder portrait",
+      "mediaType": "image/svg+xml"
+    },
+    "portrait-b": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0U2RTFEOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM5OThGN0MiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjOTk4RjdDIi8+PC9zdmc+",
+      "alt": "A second placeholder portrait",
+      "mediaType": "image/svg+xml"
+    }
+  },
+  "slides": [
+    {
+      "title": "Centered beside the picture",
+      "composition": {
+        "mode": "row",
+        "weights": [
+          2,
+          3
+        ],
+        "place": "center"
+      },
+      "blocks": [
+        {
+          "image": {
+            "src": "asset:portrait-a",
+            "alt": "A placeholder portrait"
+          },
+          "aspectRatio": 0.8,
+          "fit": "contain"
+        },
+        {
+          "items": [
+            "Map the current review steps",
+            "Run the shorter review on two teams",
+            "Compare the cycle time after six weeks"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Text packed against the portrait",
+      "composition": {
+        "mode": "row",
+        "distribute": "start",
+        "place": "center"
+      },
+      "blocks": [
+        {
+          "image": {
+            "src": "asset:portrait-b",
+            "alt": "A second placeholder portrait"
+          },
+          "aspectRatio": 0.8,
+          "fit": "contain"
+        },
+        {
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "Rowan Hale",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "Operations lead. Runs the pilot sites and the weekly review of what the teams learn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Four entries spread over the height",
+      "composition": {
+        "mode": "column",
+        "distribute": "between"
+      },
+      "blocks": [
+        {
+          "text": "01  Collect the requests in one queue"
+        },
+        {
+          "text": "02  Sort them by the team that owns the fix"
+        },
+        {
+          "text": "03  Review the queue every Monday"
+        },
+        {
+          "text": "04  Close what has waited a month"
+        }
+      ]
+    },
+    {
+      "title": "Plans on shared tracks",
+      "composition": {
+        "mode": "row",
+        "tracks": "shared"
+      },
+      "blocks": [
+        {
+          "blocks": [
+            {
+              "text": "Starter"
+            },
+            {
+              "text": "Two seats, one workspace and email support."
+            },
+            {
+              "metric": {
+                "value": "$12",
+                "label": "per month"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Team plan with shared folders and review history"
+            },
+            {
+              "text": "Ten seats, shared folders and chat support."
+            },
+            {
+              "metric": {
+                "value": "$48",
+                "label": "per month"
+              }
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": "Company"
+            },
+            {
+              "text": "Unlimited seats, single sign-on and an account manager."
+            },
+            {
+              "metric": {
+                "value": "$190",
+                "label": "per month"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A note anchored in its cell",
+      "blocks": [
+        {
+          "region": "start+center",
+          "text": "The pilot cut the time from request to decision by a third across both teams."
+        },
+        {
+          "region": "end",
+          "text": "Next review: the first Monday of the quarter.",
+          "place": "end"
+        }
+      ]
+    }
+  ]
+}
