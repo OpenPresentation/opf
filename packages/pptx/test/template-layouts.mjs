@@ -82,7 +82,7 @@ const indexesOf = record => {
 };
 const sample = {
   // LH-06: the sample text opts out of the automatic foot band, so every region of a template is filled as its layout placeholder is.
-  text: () => ({text: 'A short paragraph of body text.', emphasis: false}),
+  text: () => ({text: 'A short paragraph of body text.', surface: 'none'}),
   list: () => ({items: ['Alpha', 'Beta', 'Gamma']}),
   image: () => ({image: {src: wide}}),
   video: () => ({video: 'https://example.com/clip.mp4'}),
@@ -317,9 +317,9 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
   // An `auto` row is as tall as its content; on the empty layout it holds two body lines, so the text blocks here are two lines.
   // Cards on: each template's own design (comparison draws cards), then cards on every template; a carded auto row holds the card's
   // insets on the slide and on the empty layout alike.
-  const band = {edge: 'start', size: 0.2}, twoLines = block => block.text !== undefined ? {text: 'First line.\nSecond line.', emphasis: false} : block;
+  const band = {edge: 'start', size: 0.2}, twoLines = block => block.text !== undefined ? {text: 'First line.\nSecond line.', surface: 'none'} : block;
   for (const contentBox of [undefined, true]) {
-  const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {contentBox} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
+  const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {surface: 'card'} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
     slides: contentSlides().map(slide => ({...slide, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines)]}))};
   const {entries: parts} = await exportDeck(deck);
   const emu = value => Math.round(value * 9525), boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
@@ -501,7 +501,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   const record = templates['chart-beside'];
   const chart = {chart: {type: 'bar', data: {columns: ['Quarter', 'Value'], rows: [['Q1', 1], ['Q2', 2]]}}};
   const deck = {name: 'Old pin', catalogs: {custom: {layouts: {'chart-beside': record}}},
-    slides: [{layout: 'chart-beside', title: 'Revenue', blocks: [chart, {region: 'notes', text: 'Up a third.', emphasis: false}]}]};
+    slides: [{layout: 'chart-beside', title: 'Revenue', blocks: [chart, {region: 'notes', text: 'Up a third.', surface: 'none'}]}]};
   const {bytes: output} = await exportDeck(deck);
   const {imported} = await read(output);
   assert.equal(imported.slides[0].blocks[1].region, 'notes', 'the old pin is kept as written');
@@ -510,7 +510,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   const composed = composeSlide(imported.slides[0], {layout: record});
   assert.deepEqual(composed.items.filter(item => item.path.includes('.blocks.')).map(item => [item.field, item.region]), [['chart', 'body'], ['text', 'aside']]);
   // The same slide without provenance, its layout tag rewritten as 0.34 wrote it.
-  const {entries: parts} = await exportDeck({...deck, slides: [{...deck.slides[0], blocks: [chart, {text: 'Up a third.', emphasis: false}]}]}, {provenance: false});
+  const {entries: parts} = await exportDeck({...deck, slides: [{...deck.slides[0], blocks: [chart, {text: 'Up a third.', surface: 'none'}]}]}, {provenance: false});
   const layout = layoutOf(parts, 1), tag = layoutTag(parts, layout);
   const rid = text(parts, layout).match(/<\/p:spTree><p:custDataLst><p:tags r:id="([^"]+)"\/><\/p:custDataLst>/)[1];
   const tagPath = resolvePart(layout, relationships(parts, layout).find(item => item.id === rid).target);

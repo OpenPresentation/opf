@@ -63,6 +63,7 @@ const ENUMS = Object.freeze({
   contentAlignment: ["start", "center", "end"],
   listBullet: ["character", "image", "none"],
   imageFit: ["cover", "contain", "stretch", "auto"],
+  surface: ["card", "none"],
 });
 
 /**
@@ -75,7 +76,7 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "titlePosition", label: "Title position", type: "enum", values: ENUMS.titlePosition, scopes: ["deck", "slide"], path: "design.titlePosition" },
   { id: "contentAlignment", label: "Content alignment", type: "enum", values: ENUMS.contentAlignment, scopes: ["deck", "slide"], path: "design.contentAlignment" },
   { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
-  { id: "contentBox", label: "Content box", type: "boolean", scopes: ["deck", "slide"], path: "design.contentBox" },
+  { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
   { id: "imageFit", label: "Image fit", type: "enum", values: ENUMS.imageFit, scopes: ["deck", "slide"], path: "design.imageFit" },
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
@@ -588,4 +589,60 @@ export function headerFooterState(presentation, which, options = {}) {
   const own = options.slideIndex === undefined ? presentation.design?.[which] : presentation.slides?.[options.slideIndex]?.design?.[which];
   const inherited = options.slideIndex !== undefined && own === undefined && presentation.design?.[which] !== undefined;
   return { own: own !== undefined, inherited, hidden: (own !== undefined ? own : options.slideIndex !== undefined ? presentation.design?.[which] : undefined) === false };
+}
+
+// --- FR-14: the surface of a block, group or layout region ----------------------------------------------------------
+
+/** The surface presets a control offers (OPF 0.38 `surface`): a SurfaceStyle object is authored in the source and kept as it is. */
+export const SURFACE_PRESETS = Object.freeze(["card", "emphasis", "none"]);
+const dotted = (path) => (Array.isArray(path) ? path.map(String) : String(path).split(".").filter(Boolean));
+/**
+ * Where a layout region's `surface` is written for a slide: the region of that name in the deck's own copy of the slide's layout record
+ * (`catalogs.<catalog>.layouts.<id>`, nested regions walked), as a dotted path; `undefined` when the slide has no layout, the record is
+ * not in the document (a package's record is changed by embedding it first) or has no region of that name.
+ */
+export function regionSurfacePath(presentation, slideIndex, region) {
+  const reference = presentation?.slides?.[slideIndex]?.layout;
+  if (typeof reference !== "string" || typeof region !== "string" || !isObject(presentation.catalogs)) return undefined;
+  const [named, id] = reference.includes(":") ? reference.split(":", 2) : [undefined, reference];
+  for (const [catalog, records] of Object.entries(presentation.catalogs)) {
+    if ((named !== undefined && catalog !== named) || !isObject(records?.layouts?.[id])) continue;
+    const walk = (regions, base) => {
+      if (!Array.isArray(regions)) return undefined;
+      for (const [index, entry] of regions.entries()) {
+        if (!isObject(entry)) continue;
+        if (entry.name === region) return [...base, String(index)];
+        const inner = walk(entry.regions, [...base, String(index), "regions"]);
+        if (inner) return inner;
+      }
+      return undefined;
+    };
+    const found = walk(records.layouts[id].regions, ["catalogs", catalog, "layouts", id, "regions"]);
+    if (found) return found.join(".");
+  }
+  return undefined;
+}
+/** The `surface` a block, group or region at `path` sets (a preset name or a SurfaceStyle object), or undefined. */
+export function getSurface(presentation, path) {
+  const host = getValueAtPath(presentation, dotted(path));
+  return isObject(host) && host.surface !== undefined ? structuredClone(host.surface) : undefined;
+}
+/**
+ * The patch that sets the `surface` of the block, group or region at `path` to a preset (`card`, `emphasis`, `none`) or a SurfaceStyle
+ * object, or removes it (`null`), so the design's surface and the automatic rules apply again.
+ */
+export function prepareSurface(presentation, path, value) {
+  const segments = dotted(path), host = getValueAtPath(presentation, segments);
+  if (!isObject(host)) throw fail("invalid-path", "Choose a block, group or layout region to give a surface.", { path });
+  if (value !== null && !SURFACE_PRESETS.includes(value) && !isObject(value)) throw fail("invalid-design-value", `A surface is ${SURFACE_PRESETS.join(", ")} or a surface object.`, { path, value });
+  const at = opfPathToJsonPointer([...segments, "surface"]), present = Object.hasOwn(host, "surface");
+  const patches = value === null ? (present ? [{ op: "remove", path: at }] : []) : !present ? [{ op: "add", path: at, value: structuredClone(value) }] : same(host.surface, value) ? [] : [{ op: "replace", path: at, value: structuredClone(value) }];
+  return finish(presentation, patches, { option: "surface", scope: segments[0] === "catalogs" ? "deck" : "slide", shadowed: [] });
+}
+/** Set or clear a block's, group's or region's surface (see {@link prepareSurface}) as a single undoable transaction. */
+export function setSurface(editor, path, value, options = {}) {
+  checkEditor(editor);
+  const { meta, ...rest } = options;
+  void rest;
+  return apply(editor, prepareSurface(editor.presentation, path, value), meta);
 }

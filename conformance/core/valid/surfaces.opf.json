@@ -1,0 +1,87 @@
+{
+  "name": "Surfaces",
+  "slides": [
+    {
+      "title": "Three options",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "Wait a quarter"
+        },
+        {
+          "surface": {
+            "fill": "light2",
+            "stroke": {
+              "color": "accent1",
+              "width": 2
+            },
+            "padding": {
+              "top": 16,
+              "right": 20,
+              "bottom": 16,
+              "left": 20
+            }
+          },
+          "blocks": [
+            {
+              "text": "Start small"
+            },
+            {
+              "text": "One team for two weeks."
+            }
+          ]
+        },
+        {
+          "surface": "none",
+          "text": "Start everywhere"
+        }
+      ]
+    },
+    {
+      "title": "One number",
+      "blocks": [
+        {
+          "surface": {
+            "variant": "accent1",
+            "shape": "rect",
+            "shadow": {
+              "blur": 8,
+              "distance": 2
+            }
+          },
+          "metric": {
+            "value": "38%",
+            "label": "fewer handoffs"
+          }
+        },
+        {
+          "surface": "emphasis",
+          "text": "The pilot paid for itself."
+        }
+      ]
+    },
+    {
+      "title": "A picture tile",
+      "blocks": [
+        {
+          "surface": {
+            "image": "https://example.com/field.png",
+            "fit": "cover",
+            "focus": {
+              "x": 0.5,
+              "y": 0.4
+            },
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.6
+            }
+          },
+          "text": "North office"
+        }
+      ]
+    }
+  ]
+}

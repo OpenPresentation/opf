@@ -11,13 +11,13 @@ const { layouts } = fixture;
 // The 0.26.10 forms of `comparison` and `statement`, kept as engine samples: a numeric option row beside an auto verdict, and an
 // anchored message in a numeric region. WI-2 redrew the gallery records as auto stacks (single-message-layouts.test.mjs).
 const bodyKinds = ['text', 'list', 'metric', 'image', 'chart', 'table', 'group'];
-const comparisonBefore = { id: 'comparison', design: { contentBox: false }, direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'first', accepts: bodyKinds, role: 'primary', max: 1 }, { name: 'second', accepts: bodyKinds, role: 'primary', max: 1 }] }, { name: 'verdict', size: 'auto', accepts: ['text'], role: 'supporting', max: 1 }] };
+const comparisonBefore = { id: 'comparison', design: { surface: 'none' }, direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'first', accepts: bodyKinds, role: 'primary', max: 1 }, { name: 'second', accepts: bodyKinds, role: 'primary', max: 1 }] }, { name: 'verdict', size: 'auto', accepts: ['text'], role: 'supporting', max: 1 }] };
 const statementBefore = { id: 'statement', design: { titleAlignment: 'center', contentAlignment: 'center' }, direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'message', accepts: ['text', 'quote', 'metric'], role: 'primary', max: 1 }] };
 // Every body region (only the named ones when `only` is given) of a region list keeps its space when empty.
 const keepAll = (list, only) => list.map((entry) => entry.regions ? { ...entry, regions: keepAll(entry.regions, only) } : ['title', 'subtitle'].includes(entry.name) || (only && !only.includes(entry.name)) ? entry : { ...entry, empty: 'keep' });
 const near = (a, b, tolerance = 1e-3) => Math.abs(a - b) <= tolerance;
-// LH-06: these blocks test region geometry, so they opt out of the automatic foot band and pill (`emphasis: false`).
-const text = (value) => ({ text: value, emphasis: false });
+// LH-06: these blocks test region geometry, so they opt out of the automatic foot band and pill (`surface: 'none'`).
+const text = (value) => ({ text: value, surface: 'none' });
 const short = (count) => Array.from({ length: count }, (_, index) => text(`Point ${index + 1}`));
 const long = 'Our customers told us the onboarding flow took too long, so we rebuilt it around three steps, measured every one of them and removed the two that nobody needed. The result is a flow that takes four minutes instead of twenty.';
 const compose = (slide, layout, options = {}) => composeSlide(slide, { layout, ...options });
@@ -314,29 +314,29 @@ describe('anchor', () => {
 
 describe('design keys: theme level and precedence', () => {
   test('the seven keys a theme may carry rank below the deck and above the layout', () => {
-    assert.deepEqual([...THEME_DESIGN_KEYS], ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle']);
-    const layout = { design: { contentBox: false, titleAlignment: 'end' } };
-    const theme = { design: { contentBox: true, titleAlignment: 'center', mirror: true } };
+    assert.deepEqual([...THEME_DESIGN_KEYS], ['titleAlignment', 'titlePosition', 'contentAlignment', 'surface', 'imageFit', 'listBullet', 'listStyle']);
+    const layout = { design: { surface: 'none', titleAlignment: 'end' } };
+    const theme = { design: { surface: 'card', titleAlignment: 'center', mirror: true } };
     const fromTheme = resolveDesignHints({ layout, theme });
-    assert.equal(fromTheme.contentBox, true);
-    assert.equal(fromTheme.sources.contentBox, 'theme');
-    assert.equal(fromTheme.paths.contentBox, 'design.theme');
+    assert.equal(fromTheme.surface, 'card');
+    assert.equal(fromTheme.sources.surface, 'theme');
+    assert.equal(fromTheme.paths.surface, 'design.theme');
     assert.equal(fromTheme.mirror, undefined, 'mirror is not a theme key');
-    const fromDeck = resolveDesignHints({ layout, theme, presentation: { design: { contentBox: false } } });
-    assert.equal(fromDeck.sources.contentBox, 'deck');
+    const fromDeck = resolveDesignHints({ layout, theme, presentation: { design: { surface: 'none' } } });
+    assert.equal(fromDeck.sources.surface, 'deck');
     const fromSlide = resolveDesignHints({ layout, theme, slide: { design: { titleAlignment: 'start', theme: 'x' } }, slideIndex: 2 });
     assert.equal(fromSlide.titleAlignment, 'start');
     assert.equal(resolveDesignHints({ layout, theme, slide: { design: { theme: 'x' } }, slideIndex: 2 }).paths.titleAlignment, 'slides.2.design.theme');
   });
 
   test('resolveSlideContext passes the theme\'s design and composition draws boxed content', () => {
-    const deck = { design: { theme: 'house' }, catalogs: { custom: { themes: { house: { name: 'House', design: { contentBox: true } } } } }, slides: [{ title: 'x', blocks: short(2) }] };
+    const deck = { design: { theme: 'house' }, catalogs: { custom: { themes: { house: { name: 'House', design: { surface: 'card' } } } } }, slides: [{ title: 'x', blocks: short(2) }] };
     assert.deepEqual(validate(deck, { only: ['format', 'references'] }).findings.filter((entry) => entry.severity === 'error'), []);
     const context = resolveSlideContext(deck, 0);
-    assert.deepEqual(context.options.themeDesign, { contentBox: true });
+    assert.deepEqual(context.options.themeDesign, { surface: 'card' });
     const result = composeSlide(context.slide, context.options);
-    assert.equal(result.design.contentBox, true);
-    assert.equal(result.design.sources.contentBox, 'theme');
+    assert.equal(result.design.surface, 'card');
+    assert.equal(result.design.sources.surface, 'theme');
     assert.ok(result.items.filter((item) => item.field === 'text').every((item) => item.frameBox));
   });
 
@@ -383,7 +383,7 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
     const furniture = { header: { start: { text: 'Acme' }, end: { text: 'Confidential' } }, footer: { end: { text: '{{slide.number}}' } } };
     const placements = [{ edge: 'start', size: 0.25 }];
     // Without cards and with cards on the deck (the card insets live in the auto rows too).
-    for (const presentation of [{ design: furniture }, { design: { ...furniture, contentBox: true } }]) for (const [id, record] of Object.entries(layouts)) {
+    for (const presentation of [{ design: furniture }, { design: { ...furniture, surface: 'card' } }]) for (const [id, record] of Object.entries(layouts)) {
       // Wave 7 (LH-09 with LH-155): a record with a primary region (the statement; a region without role is primary) is laid out as its
       // filled slides draw it, which carry no title rule, so this slide without a body is compared without the rule too.
       const filledRule = record.regions.some((region) => typeof region.name === 'string' && region.name !== 'title' && region.name !== 'subtitle' && (region.role ?? 'primary') === 'primary');
@@ -398,12 +398,12 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
     }
     // A filled two-line verdict on a carded slide is exactly as tall as the layout's verdict placeholder.
     const verdict = 'The new plan wins on cost and on time to market, and the old plan wins only on what we already know how to run well.';
-    // LH-170: `emphasis: false` keeps the verdict in its region (it would be the foot band), whose placeholder this compares.
-    const filled = composeSlide({ title: 'Title', subtitle: 'Subtitle', blocks: [{ text: 'A' }, { text: 'B' }, { text: verdict, emphasis: false }], design: {contentBox: true} }, { layout: layouts.comparison, fill: false });
+    // LH-170: `surface: 'none'` keeps the verdict in its region (it would be the foot band), whose placeholder this compares.
+    const filled = composeSlide({ title: 'Title', subtitle: 'Subtitle', blocks: [{ text: 'A' }, { text: 'B' }, { text: verdict, surface: 'none' }], design: {surface: 'card'} }, { layout: layouts.comparison, fill: false });
     const verdictItem = filled.items.find((item) => item.region === 'aside');
     assert.equal(verdictItem.text.lines.length, 2);
     assert.ok(verdictItem.frameBox, 'carded');
-    const placeholder = composeLayoutAreas(layouts.comparison, {presentation: {design: {contentBox: true}}}).areas.find((area) => area.name === 'aside').box;
+    const placeholder = composeLayoutAreas(layouts.comparison, {presentation: {design: {surface: 'card'}}}).areas.find((area) => area.name === 'aside').box;
     assert.ok(near(placeholder.height, filled.regions.find((region) => region.name === 'aside').box.height, 0.5), `${placeholder.height} vs the filled verdict`);
     const image = composeLayoutAreas(layouts.image).areas.find((area) => area.name === 'media').box;
     assert.equal(image.x, 0, 'bled to the slide edge by default');

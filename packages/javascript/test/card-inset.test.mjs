@@ -16,6 +16,6 @@ test('a small KPI card keeps its metric whole', () => {
 });
 
 test('a tall card insets 24 px', () => {
-  const result = composeSlide({ title: 'T', blocks: [{ text: 'A' }, { text: 'B' }] }, { contentBox: true });
+  const result = composeSlide({ title: 'T', blocks: [{ text: 'A' }, { text: 'B' }] }, { surface: 'card' });
   for (const item of result.items.filter((entry) => entry.frameBox)) assert.ok(Math.abs(item.box.x - item.frameBox.x - 24) < 1e-3);
 });

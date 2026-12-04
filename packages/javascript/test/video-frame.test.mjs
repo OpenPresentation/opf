@@ -7,7 +7,7 @@ import { composeSlide } from '../dist/composition.js';
 // picture. A portrait cell no longer holds a mostly empty 372 x 515 box around a play button.
 const { layouts } = gallery;
 // Since the layout harvest three-column draws bottom-anchored cards; the top-anchored test reads the plain form it had.
-const plain = (id) => ({ ...layouts[id], anchor: 'top', design: { ...layouts[id].design, contentBox: false } });
+const plain = (id) => ({ ...layouts[id], anchor: 'top', design: { ...layouts[id].design, surface: 'none' } });
 const videos = (count) => Array.from({ length: count }, (_, index) => ({ video: { src: `https://example.com/clip-${index}.mp4`, title: `Walkthrough ${index + 1}` } }));
 const near = (a, b, message) => assert.ok(Math.abs(a - b) <= 0.51, `${message ?? ''} ${a} vs ${b}`);
 

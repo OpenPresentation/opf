@@ -22,10 +22,10 @@ for (const path of ['design.theme', '/slides/0/design/theme']) {
   assert.equal(editor.get(path), 'bold');
 }
 // OPF 0.15 references are plain `id` / `name:id` strings; the sibling design fields stay as they are.
-const existing = { ...initial, design: { fontScheme: 'roboto', theme: 'classic', contentBox: false } };
+const existing = { ...initial, design: { fontScheme: 'roboto', theme: 'classic', surface: 'none' } };
 const editor = createEditorSession(existing, { catalogs });
 setCatalogId(editor, 'design.theme', 'themes', 'bold');
-assert.deepEqual(editor.get('design'), { fontScheme: 'roboto', theme: 'bold', contentBox: false });
+assert.deepEqual(editor.get('design'), { fontScheme: 'roboto', theme: 'bold', surface: 'none' });
 editor.undo();
 assert.deepEqual(editor.presentation, existing);
 for (const path of ['design.theme', 'slides.0.design.theme']) {

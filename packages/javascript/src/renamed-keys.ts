@@ -31,19 +31,10 @@ export interface KeyRename {
 }
 
 /**
- * OPF 0.38: `emphasis: false` kept a block out of the automatic emphasis rules and on the design's card. Its new form `surface: "none"` draws
- * the block on no surface, not even the design's card, so where the deck or the slide asks for cards (`design.contentBox: true` or
- * `design.surface: "card"`, which the same fix also rewrites) it becomes `surface: "card"`, which keeps the card and the opt-out.
+ * OPF 0.38: `emphasis: true` is `surface: "emphasis"`; `emphasis: false` (out of the automatic emphasis rules, on the design's card where
+ * the design draws cards) is `surface: "none"`, which means exactly that.
  */
-function emphasisValue(old: unknown, document?: unknown, segments?: readonly string[]): unknown {
-  if (old === true) return "emphasis";
-  if (old !== false) return undefined;
-  const cards = (design: unknown) => isRecord(design) && (design.contentBox === true || design.surface === "card");
-  const slide = segments?.[0] === "slides" && isRecord(document) && Array.isArray(document.slides) ? document.slides[Number(segments[1])] : undefined;
-  const own = isRecord(slide) && isRecord(slide.design) ? slide.design : undefined;
-  const carded = own && (own.contentBox !== undefined || own.surface !== undefined) ? cards(own) : isRecord(document) && cards(document.design);
-  return carded ? "card" : "none";
-}
+const emphasisValue = (old: unknown): unknown => old === true ? "emphasis" : old === false ? "none" : undefined;
 const designSurfaceValue = (old: unknown): unknown => old === true ? "card" : old === false ? "none" : undefined;
 
 /** The ten renames of OPF 0.37 (eight keys, listed in the migration note) and the two of OPF 0.38 (`surface`). */
@@ -56,7 +47,7 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "url", to: "link", at: (segments) => segments.at(-3) === "references", note: 'A reference link is an http or https address, a "mailto:" or a "tel:" link.' },
   { from: "tone", to: "appearance", at: (segments) => segments.at(-2) === "background" },
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },
-  { from: "emphasis", to: "surface", since: "0.38", value: emphasisValue, at: (segments) => segments.at(-2) !== "design", note: `true is "emphasis"; false is "none" (no surface, not even the design's card), or "card" in a deck or slide whose design draws cards.` },
+  { from: "emphasis", to: "surface", since: "0.38", value: emphasisValue, at: (segments) => segments.at(-2) !== "design", note: 'true is "emphasis", false is "none".' },
   { from: "contentBox", to: "surface", since: "0.38", value: designSurfaceValue, at: (segments) => segments.at(-2) === "design", note: 'true is "card", false is "none".' },
 ]);
 

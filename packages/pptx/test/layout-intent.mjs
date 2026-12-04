@@ -27,7 +27,7 @@ const deckA = {
   $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Deck A', narrative: 'problem-solution',
   design: {contentAlignment: 'center'}, catalogs: custom({'gallery-hero': heroA}),
   slides: [
-    {layout: 'gallery-hero', title: 'Hello', subtitle: 'World', composition: {mode: 'column'}, design: {titleAlignment: 'center', contentBox: false}},
+    {layout: 'gallery-hero', title: 'Hello', subtitle: 'World', composition: {mode: 'column'}, design: {titleAlignment: 'center', surface: 'none'}},
     {layout: 'cover', title: 'Two', subtitle: 'Registered'}
   ]
 };
@@ -52,10 +52,10 @@ const modify = (bytes, mutate) => { const entries = unzipSync(bytes); for (const
 const text = (entries, path, mutate) => { entries[path] = enc.encode(mutate(dec.decode(entries[path]))); };
 const tagValue = bytes => JSON.parse(Buffer.from(dec.decode(bytes).match(/\bval="([^"]+)"/)[1], 'hex').toString('utf8'));
 const stripDocument = entries => text(entries, 'ppt/presentation.xml', xml => xml.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/, ''));
-const intent = slide => ({layout: slide.layout, type: slide.type, composition: slide.composition, titleAlignment: slide.design?.titleAlignment, contentBox: slide.design?.contentBox});
+const intent = slide => ({layout: slide.layout, type: slide.type, composition: slide.composition, titleAlignment: slide.design?.titleAlignment, surface: slide.design?.surface});
 const expectedA = [
-  {layout: 'gallery-hero', type: undefined, composition: {mode: 'column'}, titleAlignment: 'center', contentBox: false},
-  {layout: 'cover', type: undefined, composition: undefined, titleAlignment: undefined, contentBox: undefined}
+  {layout: 'gallery-hero', type: undefined, composition: {mode: 'column'}, titleAlignment: 'center', surface: 'none'},
+  {layout: 'cover', type: undefined, composition: undefined, titleAlignment: undefined, surface: undefined}
 ];
 // Paste slide `index` of another package after the last slide, as PowerPoint
 // does: the slide keeps its own OPF_SLIDE_V1 tag, the host keeps its document tag.
@@ -77,7 +77,7 @@ let cases = 0;
   const entries = unzipSync(exportedA);
   const [one, two] = [1, 2].map(index => tagValue(entries[`ppt/tags/opfSlide${index}.xml`]));
   assert.deepEqual({layout: one.layout, type: one.type, composition: one.composition, layoutRecord: one.layoutRecord, design: one.design},
-    {layout: 'gallery-hero', type: undefined, composition: {mode: 'column'}, layoutRecord: storedA, design: {titleAlignment: 'center', contentBox: false}});
+    {layout: 'gallery-hero', type: undefined, composition: {mode: 'column'}, layoutRecord: storedA, design: {titleAlignment: 'center', surface: 'none'}});
   assert.equal(two.layout, 'cover');
   assert.equal(two.layoutRecord, undefined, 'A layout from a registered catalog needs no stored record.');
   assert.deepEqual(tagValue(entries['ppt/tags/opfDocument.xml']).catalogs, deckA.catalogs);
@@ -177,7 +177,7 @@ let cases = 0;
   assert.equal(malformed.deck.slides[1].layout, 'cover');
   const moved = await read(modify(exportedA, entries => { stripDocument(entries); text(entries, 'ppt/slides/slide1.xml', xml => xml.replace(/(<p:sp>[\s\S]*?<a:off x=")(\d+)"/, (_, before, x) => `${before}${Number(x) + 12700}"`)); }));
   assert.deepEqual(moved.provenance, [['layout-reference-changed', 'slides.0.layout'], ['slide-reference-changed', 'slides.0.composition'],
-    ['design-reference-changed', 'slides.0.design.titleAlignment'], ['design-reference-changed', 'slides.0.design.contentBox']]);
+    ['design-reference-changed', 'slides.0.design.titleAlignment'], ['design-reference-changed', 'slides.0.design.surface']]);
   assert.deepEqual(moved.deck.slides.map(slide => slide.layout), [undefined, 'cover']);
   assert.equal(moved.deck.catalogs, undefined);
   cases++;

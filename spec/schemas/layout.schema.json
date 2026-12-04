@@ -424,7 +424,7 @@
         },
         "surface": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Surface",
-          "description": "The surface the region is drawn on (OPF 0.38): its whole cell, behind its content, which is inset by the surface's padding, as a block's surface. 'card' one card for the whole region, 'emphasis' the emphasis surface's colors, 'none' no surface (not even the design's cards), or a SurfaceStyle. The region's blocks take no cards of their own on it. A bled region ignores it."
+          "description": "The surface the region is drawn on (OPF 0.38): its whole cell, behind its content, which is inset by the surface's padding, as a block's surface. 'card' one card for the whole region, 'emphasis' the emphasis surface's colors, 'none' no surface of its own (its blocks keep the design's cards), or a SurfaceStyle. On a surface, the region's blocks take no cards of their own. A bled region ignores it."
         },
         "empty": {
           "type": "string",

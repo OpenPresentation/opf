@@ -1,0 +1,42 @@
+{
+  "name": "Region surface",
+  "slides": [
+    {
+      "title": "What we decide",
+      "layout": "with-panel",
+      "blocks": [
+        {
+          "text": "Keep the pilot running."
+        },
+        {
+          "region": "aside",
+          "text": "Owner: operations."
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "with-panel": {
+          "name": "With a panel",
+          "direction": "row",
+          "regions": [
+            {
+              "name": "body",
+              "size": 3
+            },
+            {
+              "name": "aside",
+              "size": 2,
+              "surface": {
+                "fill": "accent2",
+                "padding": 24
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

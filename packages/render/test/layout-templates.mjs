@@ -219,7 +219,7 @@ for (const { source, keys, deck } of paginated) {
 assert.ok(checkedElements > 1000, `paginated elements checked: ${checkedElements}`);
 
 // 0.18 slides (opf-layout/v1 records from the gallery snapshot) carry no template metadata and draw as before.
-const v1 = { design: { contentBox: true }, slides: [
+const v1 = { design: { surface: 'card' }, slides: [
   { layout: 'list-2x', title: 'Two lists', blocks: [{ items: ['One', 'Two', 'Three'] }, { items: ['Four', 'Five'] }] },
   { layout: 'image-1x', title: 'Picture', image: { src: 'https://example.com/picture.png', alt: 'Picture' } },
   { title: 'Automatic', blocks: [{ items: Array.from({ length: 16 }, (_, index) => `Item ${index + 1}`) }] },

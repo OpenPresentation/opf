@@ -13,7 +13,7 @@ const long = 'Easton University Library should focus the next cycle on shifting 
 const slides = [
   {title: 'Foot band', blocks: [{text: long}, {text: long}, {text: 'Next step: name the pilot lead.'}]},
   {title: 'Pill', blocks: [{text: long}, {text: 'Signal'}]},
-  {title: 'Authored group', layout: 'pillars', blocks: [{text: long}, {emphasis: true, blocks: [{metric: {value: '42%', label: 'Adoption'}}, {text: 'Up from 30% in the pilot.'}]}]},
+  {title: 'Authored group', layout: 'pillars', blocks: [{text: long}, {surface: 'emphasis', blocks: [{metric: {value: '42%', label: 'Adoption'}}, {text: 'Up from 30% in the pilot.'}]}]},
 ];
 let checked = 0;
 for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}]) {

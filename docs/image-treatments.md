@@ -157,7 +157,7 @@ A cover's or section's heading group over a picture (LH-158) may sit at the top,
 | circular-crop | image block, `shape: ellipse, placement: {edge: start, size: 0.4, inset: true}` | supported | The gallery's small shadow is not drawn (see shadows). |
 | rounded-card | image block, `shape: roundRect, adjust: {adj: 0.05}, stroke: {color: accent5, width: 1}` | supported, without shadow | The optional card shadow is unsupported (see shadows). |
 | duotone | background with `recolor: {dark: accent1, light: light1}` | supported | Native raster parity of PowerPoint's luminance weights is unverified (see fidelity). |
-| background-blur | background with `overlay: {color: light1, opacity: 0.4}`, plus `contentBox: true` | **unsupported: blur** | Blur is not expressible. The mapping keeps the light scrim and the sharp card, without the blur. |
+| background-blur | background with `overlay: {color: light1, opacity: 0.4}`, plus `surface: card` | **unsupported: blur** | Blur is not expressible. The mapping keeps the light scrim and the sharp card, without the blur. |
 | image-strip | image block, `placement: {edge: bottom, size: 0.3}` | partial | A placed block is one picture. A strip of several images is content: image blocks in a row composition. |
 | collage-grid | 4 image blocks, `composition: {mode: grid, columns: 2}`, `imageFit: cover` | supported via content blocks | A collage is content composition, not a single-image treatment. |
 | device-frame | image block, `aspectRatio: 0.5, shape: roundRect, adjust: {adj: 0.12}, stroke: {color: dark1, width: 12}, placement: {edge: end, inset: true}` | partial | The bezel is a thick line on a rounded portrait frame. Device artwork (notch, buttons, device-specific screens) is not expressible. |

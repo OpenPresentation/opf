@@ -2414,7 +2414,7 @@
         {
           "type": "string",
           "enum": ["card", "emphasis", "none"],
-          "description": "A preset surface. 'card': a card in the scheme's card neutral with its border and a small corner radius, as design.surface 'card' draws every body block (a block in a design without cards gets one of its own). 'emphasis': the slide's emphasis surface, a contrasting card (a dark card on a light slide, an accent card on a dark one) from the deck's own scheme slots, with every text color on it at 4.5:1 or more against its fill; a slide has one: the first block or group in reading order with surface 'emphasis' takes it, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface, not even the design's card."
+          "description": "A preset surface. 'card': a card in the scheme's card neutral with its border and a small corner radius, as design.surface 'card' draws every body block (a block in a design without cards gets one of its own). 'emphasis': the slide's emphasis surface, a contrasting card (a dark card on a light slide, an accent card on a dark one) from the deck's own scheme slots, with every text color on it at 4.5:1 or more against its fill; a slide has one: the first block or group in reading order with surface 'emphasis' takes it, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface of its own: the block or group takes no automatic surface (featured card, band, pill, the pair rule) and stays on the design's card where the design draws cards, as 0.37's emphasis: false did."
         },
         {
           "$ref": "#/$defs/SurfaceStyle"

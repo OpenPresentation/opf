@@ -24,6 +24,7 @@ import {
   shiftListItems,
   ungroupBlock,
 } from "./content-actions.js";
+import { getSurface, regionSurfacePath, setSurface, SURFACE_PRESETS } from "./design-options.js";
 import { ICONS } from "./studio-kit/dom.js";
 
 /** Region layouts offered for a slide with this many blocks (each block gets its own region, none overlap). */
@@ -289,6 +290,44 @@ export function createContentControls(ctx) {
     });
   }
 
+  // --- surface (FR-14) -----------------------------------------------------------------------------
+
+  // The selected block's or group's `surface`, and the surface of the layout region it is drawn in (written in the deck's own copy of the
+  // layout record). A SurfaceStyle object is kept and named "Custom"; it is edited in the source.
+  const SURFACE_LABELS = { card: "Card", emphasis: "Emphasis", none: "None (no card)" };
+  const surfaceField = (name, label, help) => {
+    const field = selectField(name, label, {
+      empty: "Default",
+      help,
+      onChange: (value) => {
+        const path = field.path;
+        if (!path || value === "custom") return;
+        run(() => setSurface(editor, path, value === "" ? null : value), `${label} ${value === "" ? "reset" : `set to ${SURFACE_LABELS[value]?.toLowerCase() ?? value}`}.`);
+      },
+    });
+    field.show = (path) => {
+      field.path = path;
+      field.wrap.hidden = !path;
+      if (!path) return;
+      const current = getSurface(editor.presentation, path);
+      const custom = current !== undefined && typeof current !== "string";
+      field.setOptions([...SURFACE_PRESETS.map((value) => ({ value, label: SURFACE_LABELS[value] })), ...(custom ? [{ value: "custom", label: "Custom (edit in source)" }] : [])]);
+      field.set(custom ? "custom" : current ?? "");
+    };
+    return field;
+  };
+  const blockSurface = surfaceField("block-surface", "Surface", "A card, the slide's emphasis or none behind this block or group");
+  const regionSurface = surfaceField("region-surface", "Region surface", "Drawn behind every block of this layout region");
+  updaters.push((state) => {
+    blockSurface.show(state.blockPath ?? state.groupPath);
+    let region;
+    const target = state.blockPath ?? state.groupPath;
+    if (target && state.slide?.layout) {
+      try { region = editor.composeSlide(state.slideIndex).items.find((item) => item.path === target || item.path.startsWith(`${target}.`))?.region; } catch { region = undefined; }
+    }
+    regionSurface.show(region === undefined ? undefined : regionSurfacePath(editor.presentation, state.slideIndex, region));
+  });
+
   // --- slide structure -----------------------------------------------------------------------------
 
   const slideBox = h("div", { class: "opf-dc-actions-block", "data-role": "slide-structure" });
@@ -358,7 +397,7 @@ export function createContentControls(ctx) {
 
   return {
     /** Nodes for the "Selected content" section: the arrange toolbar, list levels, the group-of-metrics conversion and the image destination. */
-    nodes: { arrange, list, metrics: metrics.wrap, image: imageUse.wrap },
+    nodes: { arrange, list, metrics: metrics.wrap, image: imageUse.wrap, surface: blockSurface.wrap, regionSurface: regionSurface.wrap },
     /** The node for the "Slide structure" section. */
     slideNode: slideBox,
     /** Update every control from the session and the current selection. */

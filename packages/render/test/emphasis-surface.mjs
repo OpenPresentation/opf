@@ -10,7 +10,7 @@ const long = 'Easton University Library should focus the next cycle on shifting 
 const slides = [
   {title: 'Foot band', blocks: [{text: long}, {text: long}, {text: 'Next step: name the pilot lead.'}]},
   {title: 'Pill', blocks: [{text: long}, {text: 'Signal'}]},
-  {title: 'Authored', layout: 'scorecard', blocks: [{metric: {value: '$4.8M', label: 'Primary signal', description: 'Shift the library to research services', trend: 'up'}, emphasis: true}, {metric: {value: '11 days', label: 'Primary signal', trend: 'down'}}]},
+  {title: 'Authored', layout: 'scorecard', blocks: [{metric: {value: '$4.8M', label: 'Primary signal', description: 'Shift the library to research services', trend: 'up'}, surface: 'emphasis'}, {metric: {value: '11 days', label: 'Primary signal', trend: 'down'}}]},
 ];
 let checked = 0;
 for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}, {theme: 'minimal', colorScheme: 'cool-horizon'}]) for (const language of ['en-US', 'ar']) {

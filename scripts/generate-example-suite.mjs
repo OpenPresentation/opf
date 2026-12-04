@@ -415,7 +415,7 @@ function designFor(spec, index, catalogs, density) {
     background,
     titleAlignment: pick(["start", "center", "end"], index),
     // LH-88: no deck-level contentAlignment. A deck value overrides every layout record, so a cycled "center" (a third of the decks) centred list and paragraph bodies (opf/centered-body); unset, the layout records decide: start-aligned bodies, centred cover, section, closing, statement and metrics.
-    contentBox: index % 3 === 0,
+    surface: index % 3 === 0 ? 'card' : 'none',
     imageFit: pick(["cover", "contain"], index),
     // Picture bullets draw the organization's logo; a sparse deck has no organization, so it keeps the character.
     listBullet: compact ? "character" : pick(["character", "image"], index),

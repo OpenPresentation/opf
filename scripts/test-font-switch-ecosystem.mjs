@@ -223,7 +223,7 @@ const CODE = 'const score = urgency * confidence;\nreturn score > 0.5;';
 // Content blocks (slides of one content type).
 const contentBlocks = {
   bullets: (text) => ({layout: 'list', blocks: [{bullets: text.items}]}),
-  cards: (text) => ({layout: 'metrics', design: {contentBox: true}, blocks: [{metric: {value: 42, unit: '%', label: text.items[0]}}, {metric: {value: 7, label: text.items[1], delta: '+2'}}]}),
+  cards: (text) => ({layout: 'metrics', design: {surface: 'card'}, blocks: [{metric: {value: 42, unit: '%', label: text.items[0]}}, {metric: {value: 7, label: text.items[1], delta: '+2'}}]}),
   table: (text) => ({layout: 'table', table: {columns: [text.cells[0], text.cells[1]], rows: [[text.cells[2], text.cells[3]], [text.cells[3], text.cells[2]]]}, text: text.body}),
   timeline: (text) => ({layout: 'timeline', timeline: {events: [{when: 'Q1', what: text.items[0]}, {when: 'Q2', what: text.items[1]}, {when: 'Q3', what: text.items[2]}]}}),
   metric: (text) => ({layout: 'metrics', metric: {value: 128, unit: 'ms', label: text.items[0], description: text.body, delta: '+4', trend: 'up'}}),

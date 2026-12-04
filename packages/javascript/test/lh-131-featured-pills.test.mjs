@@ -53,7 +53,7 @@ for (const direction of ['ltr', 'rtl']) {
     const [left, right] = direction === 'rtl' ? [surface, card] : [card, surface];
     assert.ok(arrow.box.x >= left.x + left.width - 0.5 && arrow.box.x + arrow.box.width <= right.x + 0.5, 'the arrow sits in the room between the cards');
     // No block reads smaller than without the rule (a value at display size reads at its 76 px role size, as the guard reads it).
-    const plain = composeSlide({ ...beforeAfter(), blocks: beforeAfter().blocks.map((block, index) => (index === 1 ? { ...block, emphasis: false } : block)) }, { layout: layouts.comparison, direction });
+    const plain = composeSlide({ ...beforeAfter(), blocks: beforeAfter().blocks.map((block, index) => (index === 1 ? { ...block, surface: 'none' } : block)) }, { layout: layouts.comparison, direction });
     assert.equal(plain.emphasis, undefined);
     const sizes = (composed) => composed.items.filter((item) => item.metricLayout).flatMap((item) => item.metricLayout.parts.filter((part) => part.visible && part.fit).map((part) => [`${item.path}:${part.role}`, part.role === 'value' && item.metricLayout.display ? Math.min(part.fit.fontSize, 76) : part.fit.fontSize]));
     const before = new Map(sizes(plain));
@@ -63,7 +63,7 @@ for (const direction of ['ltr', 'rtl']) {
 
 test('LH-131: an authored emphasis always wins', () => {
   const slide = beforeAfter();
-  slide.blocks[0].emphasis = true;
+  slide.blocks[0].surface = 'emphasis';
   const result = composeSlide(slide, { layout: layouts.comparison });
   assert.equal(result.emphasis.source, 'authored');
   assert.equal(result.emphasis.path, 'slides.0.blocks.0');

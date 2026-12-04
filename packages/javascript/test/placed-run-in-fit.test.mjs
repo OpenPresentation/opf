@@ -21,7 +21,7 @@ test('placed blocks (promoted regions, one tile each), blocks in a split and pla
     found.push(...problems(`placed three ${JSON.stringify(text)}`, { title: 'X', blocks: [{ region: 'top:start', text }, { region: 'top:end', text }, { text: 'Term: y' }] }));
     for (const count of [2, 3, 4, 5, 6]) found.push(...problems(`plain ${count} ${JSON.stringify(text)}`, { title: 'X', blocks: Array.from({ length: count }, (_, index) => ({ text: index % 2 ? text : `Alpha: ${'word '.repeat(index + 1)}` })) }));
     found.push(...problems(`one ${JSON.stringify(text)}`, { title: 'X', blocks: [{ text }] }));
-    found.push(...problems(`band ${JSON.stringify(text)}`, { title: 'X', blocks: [{ text: 'Body text here for the slide that runs on. '.repeat(3) }, { text, emphasis: true }] }));
+    found.push(...problems(`band ${JSON.stringify(text)}`, { title: 'X', blocks: [{ text: 'Body text here for the slide that runs on. '.repeat(3) }, { text, surface: 'emphasis' }] }));
   }
   assert.deepEqual(found, []);
 });

@@ -71,7 +71,7 @@ describe('LH-42: several lists in a region are one list per cell', () => {
 
   test('with cards each list is its own card', () => {
     const blocks = ['finance', 'operations', 'government'].map((topic) => ({ items: three(topic) }));
-    const items = lists(compose({ title: 'Cards', design: { contentBox: true }, blocks }, layouts.agenda));
+    const items = lists(compose({ title: 'Cards', design: { surface: 'card' }, blocks }, layouts.agenda));
     assert.equal(items.length, 3);
     assert.ok(items.every((item) => item.frameBox), 'every list has a card');
     assert.equal(new Set(items.map((item) => Math.round(item.frameBox.y))).size, 1, 'one row of cards');

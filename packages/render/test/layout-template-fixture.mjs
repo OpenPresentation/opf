@@ -50,7 +50,7 @@ export const SIZES = ['short', 'long'];
 
 /**
  * One deck per template: a slide for every count (1 to 6) and size (short, long), in that order, keyed
- * `<id> <count> <size>` as core's composition goldens are. Even counts draw cards (design.contentBox), so the goldens cover
+ * `<id> <count> <size>` as core's composition goldens are. Even counts draw cards (design.surface 'card'), so the goldens cover
  * carded and plain regions, and a bled region next to cards.
  */
 export function templateDeck(id) {
@@ -63,7 +63,7 @@ export function templateDeck(id) {
       layout: id,
       title: size === 'long' ? `${record.name}: a longer title that may need a second line on the slide` : record.name,
       blocks: Array.from({ length: count }, (_, index) => payload(kinds.length ? kinds[index % kinds.length] : 'text', index, size)),
-      ...(count % 2 === 0 ? { design: { contentBox: true } } : {}),
+      ...(count % 2 === 0 ? { design: { surface: 'card' } } : {}),
     });
   }
   return { keys, deck: { catalogs: { custom: { layouts: { [id]: record } } }, slides } };
@@ -81,11 +81,11 @@ export function featureDecks() {
     { design: {}, cases: [
       ['agenda numbered-16', { layout: 'agenda', title: 'Agenda', blocks: [{ items: items(16), numbering: 'arabic' }] }],
       ['agenda bulleted-30', { layout: 'agenda', title: 'Agenda', blocks: [{ items: items(30) }] }],
-      ['list carded-roman-18', { layout: 'list', title: 'List', design: { contentBox: true }, blocks: [{ items: items(18), numbering: 'roman-lower' }] }],
+      ['list carded-roman-18', { layout: 'list', title: 'List', design: { surface: 'card' }, blocks: [{ items: items(18), numbering: 'roman-lower' }] }],
       ['faq described-10', { layout: 'faq', title: 'Questions', blocks: [{ items: questions }] }],
       ['text fixed-columns-3', { layout: 'text', title: 'Text', blocks: [{ items: items(9), columns: 3, numbering: 'arabic' }] }],
-      ['cover carded', { layout: 'cover', title: 'Cover', subtitle: 'A bled picture never draws a card', design: { contentBox: true }, blocks: [{ image: { src: picture(0), alt: 'Picture' } }] }],
-      ['image carded', { layout: 'image', title: 'Image', design: { contentBox: true }, blocks: [{ image: { src: picture(1), alt: 'Picture' } }] }],
+      ['cover carded', { layout: 'cover', title: 'Cover', subtitle: 'A bled picture never draws a card', design: { surface: 'card' }, blocks: [{ image: { src: picture(0), alt: 'Picture' } }] }],
+      ['image carded', { layout: 'image', title: 'Image', design: { surface: 'card' }, blocks: [{ image: { src: picture(1), alt: 'Picture' } }] }],
     ] },
     { design: { mirror: true }, cases: [
       ['cover mirrored', { layout: 'cover', title: 'Cover', subtitle: 'Mirrored', blocks: [{ image: { src: picture(2), alt: 'Picture' } }] }],
