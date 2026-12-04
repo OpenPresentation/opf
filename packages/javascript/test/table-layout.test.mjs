@@ -60,7 +60,9 @@ test('readability settings and mixed-font metrics govern row fitting',()=>{
  assert.equal(large.overflow,false);
  const constrained=layoutTable(table,{...box,height:110},{minFontSizePx:8,textMeasurement:fontMetrics});
  assert.equal(constrained.overflow,false);
- assert.ok(constrained.rows[0].cells[0].fit.fontSize<15);
+ // E3: the cell's base is its written size (36 pt, 48 px), so the shrink shows on the drawn run: below 48*15/25 px, the size the
+ // earlier base-25 measure (fit.fontSize < 15) allowed.
+ assert.ok(constrained.rows[0].cells[0].fit.richLines[0].fragments[0].fontSize<48*15/25);
  assert.equal(layoutTable(table,{...box,height:110},{minFontSizePx:15,textMeasurement:fontMetrics}).overflow,true);
 });
 

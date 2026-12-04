@@ -4237,13 +4237,15 @@ function shapeRoom(shape: ComposedShape): LayoutBox {
 /** A canvas pixel size in points on the reference slide, to one decimal (findings). */
 const pointSize = (px: number): number => Math.round(px * .75 * 10) / 10;
 /** Retain the existing relative shrink limit and enforce the floor on painted glyph sizes. */
-function richMinimum(input:readonly (string|RichTextRun)[],requested:number,minimum:number):number {
+function richMinimum(input:readonly (string|RichTextRun)[],requested:number,minimum:number,keepWritten=false):number {
   let floor=Math.min(requested,minimum),visible=false;
   for(const value of input) {
     const run=typeof value==='string'?{text:value}:value;
     if(!run.text)continue;
     const ratio=(run.fontSize===undefined?1:run.fontSize*4/3/requested)*(run.superscript||run.subscript?0.7:1);
-    floor=Math.max(floor,minimum/ratio);visible=true;
+    // E3 (keepWritten, table cells): a run with a written size under the floor is kept at it, never shrunk below it and never raised to the floor.
+    const least=keepWritten&&run.fontSize!==undefined?Math.min(minimum,ratio*requested):minimum;
+    floor=Math.max(floor,least/ratio);visible=true;
   }
   return visible?floor:minimum;
 }
@@ -4995,7 +4997,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   const writtenOf=new Map(cells.map(cell=>[cell,writtenRunSizes(cell.value)] as const));
   const cellBase=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written&&!written.unsized?Math.max(...written.sizes):requested;};
   const cellLeast=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written?Math.min(minimum,...written.sizes,...(written.unsized?[requested]:[])):minimum;};
-  const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,cellLeast(cell)):minimum;
+  const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum,true):minimum;
   // A rich cell laid out at the trial size `size` (requested-relative): its base is drawn at `size` of `cellBase`, its runs at `size / requested` of their own size.
   const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
   // RR-90: every cell is set at one trial size (the table shrinks together toward the floor, see the loop below). A run's own
