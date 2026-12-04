@@ -12,7 +12,7 @@ const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const slideXml = (bytes, number = 1) => new TextDecoder().decode(unzipSync(bytes)[`ppt/slides/slide${number}.xml`]);
 // A plain run of a styled text comes back as {text} (as before FR-13); compare the runs, not that spelling.
 const runsOf = value => typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? {text: run} : run);
-const blocksOf = blocks => blocks.map(block => ({...block, text: runsOf(block.text)}));
+const blocksOf = blocks => blocks.map(block => block.text === undefined ? block : {...block, text: runsOf(block.text)});
 const runProperties = (xml, typeface) => [...xml.matchAll(/<a:rPr\b[^>]*>(?:(?!<\/a:rPr>)[^])*?<\/a:rPr>/g)].map(([all]) => all).filter(all => all.includes(`typeface="${typeface}"`));
 
 const deck = {
@@ -24,6 +24,7 @@ const deck = {
         {text: 'light', fontFamily: 'Segoe UI', weight: 300}, ' and ', {text: 'black', fontFamily: 'Arial', weight: 900}, ' and ',
         {text: 'semibold', weight: 600}, ' and ', {text: 'thin', weight: 300}]},
       {text: 'Orders held steady.\nMargins rose.', lineSpacing: 1.3, paragraphSpacing: 0.6, weight: 300, caps: 'small'},
+      {items: ['North region', ['South ', {text: 'region', weight: 600}]], caps: 'small', tracking: 0.06},
     ],
     shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', weight: 500, tracking: 0.1, paragraphSpacing: 0.5}]},
     {title: ['A ', {text: 'tagged', caps: 'small'}, ' title'], tag: [{text: 'Draft', caps: 'small'}, ' notes'], text: 'Body'},
@@ -61,7 +62,9 @@ const xml = slideXml(bytes);
   assert.equal(validate(back, {only: ['format']}).valid, true);
   assert.deepEqual(back.design.tag, deck.design.tag);
   const [first, second] = back.slides;
-  assert.deepEqual(blocksOf(first.blocks), blocksOf(deck.slides[0].blocks));
+  assert.deepEqual(blocksOf(first.blocks.slice(0, 2)), blocksOf(deck.slides[0].blocks.slice(0, 2)));
+  // A list keeps its block keys (not repeated on its runs); a list run's weight without a named face is a documented loss: 600 reads as bold.
+  assert.deepEqual(first.blocks[2], {items: ['North region', ['South ', {text: 'region', bold: true}]], caps: 'small', tracking: 0.06});
   assert.deepEqual(first.shapes.map(({shape, text, weight, tracking, paragraphSpacing}) => ({shape, text, weight, tracking, paragraphSpacing})),
     deck.slides[0].shapes.map(({shape, text, weight, tracking, paragraphSpacing}) => ({shape, text, weight, tracking, paragraphSpacing})));
   assert.deepEqual([second.title, second.tag], [deck.slides[1].title, deck.slides[1].tag]);

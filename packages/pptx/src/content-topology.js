@@ -561,6 +561,12 @@ export function restoreTypography(payload, typo) {
     return runs.every(run => typeof run === 'string') ? runs.join('') : runs;
   };
   if (payload.text !== undefined) payload.text = strip(payload.text);
+  // A list's items and bullets carry the block's caps, tracking and weight on every run once read back: an entry is a string, runs, or
+  // an object whose `text` is one of those.
+  for (const key of ['items', 'bullets']) {
+    if (!Array.isArray(payload[key])) continue;
+    payload[key] = payload[key].map(entry => Array.isArray(entry) ? strip(entry) : object(entry) && entry.text !== undefined ? {...entry, text: strip(entry.text)} : entry);
+  }
 }
 
 /** Throws when `value` is not a well-formed topology record. Returns it otherwise. */
