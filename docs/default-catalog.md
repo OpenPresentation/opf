@@ -180,7 +180,8 @@ display metadata (`catalogDisplay`).
 When nothing names a theme, color scheme or font scheme, or a reference resolves nowhere, every engine draws with the
 same engine defaults: [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), exported as
 `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`. They are the drawing fields of
-the gallery's `minimal`, `cool-horizon` and `aptos` records, compiled into code.
+the gallery's `minimal` and `aptos` records, compiled into code, and the color scheme is `cool-horizon` as it was before DD-01
+reworked the gallery's schemes; it moves with the default theme in a later design-defaults step.
 
 ## Ownership
 
