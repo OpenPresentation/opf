@@ -46,6 +46,31 @@ const formula = (ser, role) => new RegExp(`<c:${role}>[\\s\\S]*?<c:f>([^<]*)</c:
 const cell = (sheet, ref) => new RegExp(`<c r="${ref}"(?=[\\s/>])[^>]*?(?:/>|>[\\s\\S]*?</c>)`).exec(sheet)?.[0];
 const chartOf = imported => imported.slides[0].chart ?? imported.slides[0].blocks?.find(block => block.chart)?.chart;
 
+// A native editor can edit the marker's series independently of the authored line. The importer must leave
+// the split visible when their categories or values diverge, including a workbook edit before caches refresh.
+for (const variant of ['category', 'cache', 'workbook', 'cache and workbook']) {
+  const {entries, part, xml} = await exported(charts.line);
+  const helper = series(xml)[1];
+  let changed = helper;
+  if (variant === 'category') changed = helper.replace('<c:v>Mar</c:v>', '<c:v>March</c:v>');
+  if (variant.includes('cache')) changed = helper.replace('<c:pt idx="2"><c:v>15</c:v></c:pt>', '<c:pt idx="2"><c:v>55</c:v></c:pt>');
+  if (variant !== 'workbook') assert.notEqual(changed, helper, variant);
+  entries[part] = encoder.encode(xml.replace(helper, changed));
+  if (variant.includes('workbook')) {
+    const workbookPart = Object.keys(entries).find(path => /^ppt\/embeddings\/.*\.xlsx$/.test(path));
+    const workbook = unzipSync(entries[workbookPart]), sheetPart = 'xl/worksheets/sheet1.xml';
+    const sheet = decoder.decode(workbook[sheetPart]);
+    const edited = sheet.replace('<c r="C4"><v>15</v></c>', '<c r="C4"><v>55</v></c>');
+    assert.notEqual(edited, sheet);
+    workbook[sheetPart] = encoder.encode(edited);
+    entries[workbookPart] = zipSync(workbook);
+  }
+  const findings = [];
+  const chart = chartOf(await fromPptx(zipSync(entries), {onDiagnostic: item => findings.push(item)}));
+  assert.ok(findings.some(item => item.code === 'chart-point-series-uncertain'), variant);
+  assert.deepEqual(chart.data.rows[2], ['Mar', 15, variant.includes('cache') ? 55 : 15], variant);
+}
+
 // 1. A highlighted bar of one series with a legend: the North bar is its own series "Wait", its legend entry deleted, overlap 100.
 {
   const {xml, sheet} = await exported(charts.bar);

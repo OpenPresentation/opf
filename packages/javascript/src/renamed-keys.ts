@@ -39,8 +39,17 @@ export function renamedKeyAt(segments: readonly string[]): KeyRename | undefined
   return name === undefined ? undefined : KEY_RENAMES.find((entry) => entry.from === name && (entry.at === undefined || entry.at(segments)));
 }
 
-/** Subtrees that hold the author's own keys, never walked by `renameRecordKeys`: extension data and the datasets. */
-const AUTHORED_KEYS: ReadonlySet<string> = new Set(["extensions", "datasets"]);
+/** Opaque data and registries whose entries contain no fields renamed in 0.37. */
+const OPAQUE_KEYS: ReadonlySet<string> = new Set(["extensions", "datasets", "datasources", "variables", "icons", "assets"]);
+
+// Catalogs contain group names, then catalog kinds, then record IDs. Only the record values carry schema keys to migrate.
+const catalogDictionary = (segments: readonly string[]): boolean => {
+  const at = segments.indexOf("catalogs");
+  return at !== -1 && (segments.length === at + 1 || segments.length === at + 3);
+};
+
+const authoredChartRow = (segments: readonly string[]): boolean =>
+  /^\d+$/.test(segments.at(-1) ?? "") && (segments.at(-2) === "data" || (segments.at(-2) === "rows" && segments.at(-3) === "data"));
 
 /** The 0.36 short values of a font scheme's `scriptGroup` and what they are written since 0.37. */
 export const RENAMED_SCRIPT_GROUP_VALUES: Readonly<Record<string, string>> = Object.freeze({ ea: "eastAsian", cs: "complexScript" });
@@ -75,15 +84,16 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = []):
     });
     return (changed ? next : value) as T;
   }
-  if (!isRecord(value)) return value;
+  if (!isRecord(value) || authoredChartRow(segments)) return value;
+  const dictionary = catalogDictionary(segments);
   let changed = false;
   const entries: [string, unknown][] = [];
   for (const [key, child] of Object.entries(value)) {
     const path = [...segments, key];
-    const rename = renamedKeyAt(path);
+    const rename = dictionary ? undefined : renamedKeyAt(path);
     const name = rename && !Object.hasOwn(value, rename.to) ? rename.to : key;
-    let rewritten = AUTHORED_KEYS.has(key) ? child : renameRecordKeys(child, path);
-    if (name === "scriptGroup") {
+    let rewritten = !dictionary && OPAQUE_KEYS.has(key) ? child : renameRecordKeys(child, path);
+    if (!dictionary && name === "scriptGroup") {
       const long = renamedScriptGroupValue(rewritten);
       if (long !== undefined) rewritten = long;
     }
