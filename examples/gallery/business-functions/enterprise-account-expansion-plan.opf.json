@@ -62,7 +62,7 @@
     "dimensions": "16:9",
     "background": "dark1",
     "titleAlignment": "center",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "contain",
     "listBullet": "image",
     "watermark": {

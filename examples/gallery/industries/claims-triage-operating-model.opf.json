@@ -14,7 +14,7 @@
     "dimensions": "a4",
     "background": "dark1",
     "titleAlignment": "end",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "contain",
     "listBullet": "character"
   },

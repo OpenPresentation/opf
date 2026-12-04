@@ -146,7 +146,7 @@
       "title": "Background Blur",
       "subtitle": "pptx.gallery image-treatments/background-blur",
       "design": {
-        "contentBox": true,
+        "surface": "card",
         "background": {
           "type": "image",
           "src": "asset:hero",

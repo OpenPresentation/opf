@@ -23,7 +23,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         },
         "composition": {
           "minFontSizePx": 24
@@ -82,7 +82,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         }
       }
     },
@@ -108,7 +108,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         },
         "composition": {
           "minFontSizePx": 24
@@ -167,7 +167,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         }
       }
     },
@@ -193,7 +193,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         },
         "composition": {
           "minFontSizePx": 24
@@ -252,7 +252,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         }
       }
     },
@@ -278,7 +278,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         },
         "composition": {
           "minFontSizePx": 24
@@ -337,7 +337,7 @@
           }
         ],
         "design": {
-          "contentBox": true
+          "surface": "card"
         }
       }
     }

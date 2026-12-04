@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceColors, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor,
@@ -304,7 +304,7 @@ function tagFill(design) {
 }
 // LH-50: a label core draws as an eyebrow (item.eyebrow) takes the tag's color on its backdrop: its card's fill when it is on one.
 function eyebrowFill(design, item) {
-  const backdrop = item.frameBox ? design.roles.neutrals.card.hex : design.backgroundColor ?? design.colors.background;
+  const backdrop = onCard(item) ? design.roles.neutrals.card.hex : design.backgroundColor ?? design.colors.background;
   return contrastRatio(design.colors.primary, backdrop) < TAG_MIN_CONTRAST ? design.colors.text : design.colors.primary;
 }
 // LH-32: the escaped text of a tracked line with its last character in a tspan of no letter spacing: core spaces an eyebrow's letters
@@ -1067,12 +1067,22 @@ function renderSlideContent(bound, width, height, options) {
   const emphasis=bound.geometry.emphasis;
   const onSurface=emphasis ? emphasisBound(bound, emphasisSurface(bound.design.colorScheme, bound.design.roles)) : undefined;
   let surfaceDrawn=false,previousFrame;
+  // FR-14: the authored surfaces of blocks, groups and regions (geometry.blockSurfaces, outer first): each is drawn under the first item on
+  // it (with every outer surface not drawn yet), a SurfaceStyle as its shape and picture items, a preset as engines draw that preset. Items
+  // on one (item.blockSurface) are colored with core blockSurfaceColors, as the PPTX export and the contrast check do; their frameBox is the
+  // surface's box, not a card. A surface no item is on is drawn first.
+  const blockSurfaces=bound.geometry.blockSurfaces??[];
+  const surfaceBounds=blockSurfaces.map(entry=>{ const on=blockSurfaceColors(bound.design.colorScheme,bound.design.roles,entry.surface,bound.design.variables); return on?emphasisBound(bound,on):bound; });
+  let surfacesDrawn=0;
+  const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options); return drawn; };
+  const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));
+  const unused=blockSurfaces.map((entry,index)=>used.has(index)?'':renderBlockSurface(entry,surfaceBounds[index],bound,width,height,options)).join('');
   // SH-09: the entries of a pyramid or matrix (geometry.arrangements) are drawn on its nodes, in the color arrangementPaint reads on the primary.
   // Only entries drawn on their nodes take the color that reads on the primary; beside a level or on a card they keep the slide's.
   const arranged=new Set((bound.geometry.arrangements??[]).filter(arrangement=>arrangement.text==='node').map(arrangement=>arrangement.path));
   const onNodes=arranged.size ? {...bound,design:{...bound.design,colors:{...bound.design.colors,text:arrangementPaint(bound.design.colors.primary,bound.design.roles.background,bound.design.roles.text,colorContrast,applyColorTransform).text.hex}}} : undefined;
-  return bound.geometry.items.map(item => {
-    const itemBound=item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
+  const drawnItems = bound.geometry.items.map(item => {
+    const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
     // LH-131: a featured before and after pair's arrow (emphasis.arrow), a primary block arrow as LH-07's flows draw theirs, with the surface.
     const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
       +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')) : '';
@@ -1080,15 +1090,33 @@ function renderSlideContent(bound, width, height, options) {
     // region's flow cell; core never gives an item of a bled region a card). LH-54: its fill and stroke are core's card neutrals (a filled
     // surface on a dark slide whose scheme surface is the background itself), as the PPTX export draws them.
     // LH-50: a label drawn as an eyebrow shares its paragraph's card (the same frameBox); a card is drawn once, under the first of its items.
-    const frame=item.frameBox&&!sameBox(item.frameBox,previousFrame)?item.frameBox:undefined;
+    const frame=onCard(item)&&!sameBox(item.frameBox,previousFrame)?item.frameBox:undefined;
     previousFrame=item.frameBox;
-    const surface=under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)}) : '');
+    const authored=item.blockSurface!==undefined&&used.has(item.blockSurface)?drawSurfaces(item.blockSurface):'';
+    const surface=authored+under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)}) : '');
     // RR-34: a captioned item draws its media in item.box and its caption band after it (src/annotations.js).
     const drawn=surface+renderPayload(item, item.box, { ...itemBound, composition: item.composition }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):'');
     // OPF 0.19 (RR-81): with trace, everything an item of a layout template region draws (card, payload, caption) is
     // grouped under data-opf-region, the region's name (ComposedItem.region). Items outside a template are unchanged.
     return options.trace && item.region !== undefined && drawn ? tag('g',{'data-opf-region':item.region},drawn) : drawn;
   });
+  return unused ? [unused, ...drawnItems] : drawnItems;
+}
+// FR-14: an item drawn on a content card: it has a card frame (item.frameBox) and is not on an authored surface, whose box the frame is.
+function onCard(item) {
+  return Boolean(item.frameBox) && item.blockSurface === undefined;
+}
+// FR-14: one authored surface (core ComposedBlockSurface). A preset is drawn as that preset: `card` in the card neutrals with their border,
+// `emphasis` in the emphasis fill, both with the card radius. A SurfaceStyle is its drawing items (core's shape and picture blocks). With
+// trace the drawing is named by data-opf-surface, the path of the block, group or region it belongs to.
+function renderBlockSurface(entry, surfaceBound, bound, width, height, options) {
+  const box = entry.box, trace = options.trace ? {'data-opf-surface': entry.path} : {};
+  if (entry.surface === 'card' || entry.surface === 'emphasis') {
+    const fill = entry.surface === 'card' ? bound.design.roles.neutrals.card.hex : surfaceBound.design.colors.background;
+    return tag('rect', {...HIDDEN, x: stableNumber(box.x), y: stableNumber(box.y), width: stableNumber(box.width), height: stableNumber(box.height), rx: stableNumber(8 * Math.min(width, height) / 720), fill, ...(entry.surface === 'card' ? {stroke: bound.design.roles.neutrals.cardBorder.hex} : {}), ...trace});
+  }
+  const drawn = entry.items.map(item => renderPayload(item, item.box, { ...bound, composition: item.composition }, options)).join('');
+  return drawn && options.trace ? tag('g', trace, drawn) : drawn;
 }
 // LH-06: the slide as an item on the emphasis surface sees it: the surface fill is its background and the surface's roles are its colors.
 function emphasisBound(bound, surface) {
@@ -1682,7 +1710,7 @@ function renderMetric(item, box, bound, options) {
   // RR-07, LH-53: a trend draws core's arrow (before the delta; the trend word is not drawn) and colors the delta text.
   // LH-54: a metric in a card is colored against the card fill, not the slide behind it. LH-57: on a dark one, a value whose accent
   // falls under 4.5:1 takes the text color.
-  const backdrop=item.frameBox?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background;
+  const backdrop=onCard(item)?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background;
   // LH-137: a delta pill (layout.deltaPill) is filled with core metricPillFill under the delta and its arrow, which are colored against it.
   const pillFill=layout.deltaPill?metricPillFill(backdrop,bound.design.colors.text):undefined;
   if (layout.deltaPill) { const pill=layout.deltaPill.box; children.push(tag('rect',{...HIDDEN,x:stableNumber(pill.x),y:stableNumber(pill.y),width:stableNumber(pill.width),height:stableNumber(pill.height),rx:stableNumber(layout.deltaPill.radius),fill:pillFill,...(options.trace?{'data-opf-metric-role':'pill'}:{})})); }
@@ -1775,7 +1803,7 @@ function renderQuote(item, box, bound, options) {
   if (layout.photo) children.push(renderQuotePhoto(layout.photo, item, bound, options));
   // LH-78: a quote card's decorative mark, in the primary color against the card (as a metric's value is); core places it in the room above the text.
   if (layout.mark) {
-    const backdrop = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background, mark = layout.mark;
+    const backdrop = onCard(item) ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background, mark = layout.mark;
     children.push(tag('g', options.trace ? {'data-opf-quote-mark': 'true'} : {}, renderTextBox(mark.text, mark.box, bound, {
       path: item.path, fit: mark.fit, textStyle: mark.style, fontFamily: mark.requestedStyle.fontFamily,
       fill: metricValueColor(bound.design.colors.primary, backdrop, bound.design.colors.text), diagnosticsHandled: true, options,
@@ -1933,7 +1961,7 @@ function renderTableBorders(defaultEdges, explicitEdges, scale, bound, options) 
 // slide and matches the PPTX export. It is a picture: role="img" named by its alt (authored, else derived from its labels). A source that
 // cannot be drawn shows the unavailable-content placeholder; composition reported why (unresolved-content).
 export function diagramSurface(item, bound) {
-  return item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
+  return onCard(item) ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
 }
 export function slideDiagramPalette(item, bound) {
   const design = bound.design;

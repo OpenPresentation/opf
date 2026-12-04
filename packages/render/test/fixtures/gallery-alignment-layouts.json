@@ -21,7 +21,7 @@
        "attribution": "Example speaker"
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -49,7 +49,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -100,7 +100,7 @@
       "title": "One-Column Explainer",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -128,7 +128,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -179,7 +179,7 @@
       "title": "Case Study",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -207,7 +207,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -258,7 +258,7 @@
       "title": "Venn / Overlap",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -286,7 +286,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -337,7 +337,7 @@
       "title": "Circular Lifecycle",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -365,7 +365,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -416,7 +416,7 @@
       "title": "Hub and Spoke",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -444,7 +444,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -495,7 +495,7 @@
       "title": "Wheel / Radial Model",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -523,7 +523,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -603,7 +603,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -649,7 +649,7 @@
        }
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -666,7 +666,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -786,7 +786,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -861,7 +861,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -878,7 +878,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -1037,7 +1037,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1137,7 +1137,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -1154,7 +1154,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -1238,7 +1238,7 @@
        "alt": "Illustrative landscape"
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "imageFit": "contain",
@@ -1256,7 +1256,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "imageFit": "contain"
         },
@@ -1333,7 +1333,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "imageFit": "contain",
@@ -1351,7 +1351,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "imageFit": "contain"
         },
@@ -1446,7 +1446,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "imageFit": "contain",
@@ -1464,7 +1464,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "imageFit": "contain"
         },
@@ -1550,7 +1550,7 @@
        "alt": "Illustrative landscape"
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -1567,7 +1567,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1633,7 +1633,7 @@
        "alt": "Illustrative landscape"
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -1650,7 +1650,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1726,7 +1726,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -1743,7 +1743,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1830,7 +1830,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -1847,7 +1847,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1940,7 +1940,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -1957,7 +1957,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -2057,7 +2057,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -2074,7 +2074,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -2159,7 +2159,7 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2177,7 +2177,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2246,7 +2246,7 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2264,7 +2264,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "left",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2334,7 +2334,7 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2352,7 +2352,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2419,7 +2419,7 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2437,7 +2437,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "left",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2516,7 +2516,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2534,7 +2534,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2625,7 +2625,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2643,7 +2643,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2740,7 +2740,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2758,7 +2758,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2863,7 +2863,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -2881,7 +2881,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2992,7 +2992,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -3010,7 +3010,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -3130,7 +3130,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -3148,7 +3148,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -3274,7 +3274,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -3292,7 +3292,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -3426,7 +3426,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -3444,7 +3444,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -3584,7 +3584,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -3602,7 +3602,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -3750,7 +3750,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
@@ -3768,7 +3768,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -3875,7 +3875,7 @@
        "label": "Metric 1"
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -3902,7 +3902,7 @@
        "label": "Metric 1"
       },
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -3919,7 +3919,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -3994,7 +3994,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4031,7 +4031,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -4048,7 +4048,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4141,7 +4141,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4184,7 +4184,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -4201,7 +4201,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4307,7 +4307,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4356,7 +4356,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -4373,7 +4373,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4493,7 +4493,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4548,7 +4548,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -4565,7 +4565,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4698,7 +4698,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4759,7 +4759,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -4776,7 +4776,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4878,7 +4878,7 @@
       "layout": "text-1x-center",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4893,7 +4893,7 @@
         "label": "Text 1x Center",
         "design": {
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -4947,7 +4947,7 @@
       "title": "Text 1x Center Title Center",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -4964,7 +4964,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5026,7 +5026,7 @@
       "title": "Text 1x Center Title Left",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "left",
        "contentDirection": "horizontal"
@@ -5043,7 +5043,7 @@
         "design": {
          "titleAlignment": "left",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -5105,7 +5105,7 @@
       "title": "Text 1x Title Center",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -5122,7 +5122,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "left",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -5190,7 +5190,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -5205,7 +5205,7 @@
         "label": "Text 2x Center",
         "design": {
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5278,7 +5278,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -5295,7 +5295,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5376,7 +5376,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -5393,7 +5393,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "left",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -5477,7 +5477,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -5494,7 +5494,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "center",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5585,7 +5585,7 @@
        }
       ],
       "design": {
-       "contentBox": false,
+       "surface": "none",
        "contentAlignment": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
@@ -5602,7 +5602,7 @@
         "design": {
          "titleAlignment": "center",
          "contentAlignment": "left",
-         "contentBox": false,
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,

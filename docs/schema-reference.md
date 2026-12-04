@@ -235,7 +235,7 @@ _No named properties._
 | `titleAlignment` | no | `enum:start \| center \| end` | Default horizontal alignment for the title heading area (the title and the tag) in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.titleAlignment, then the layout... |
 | `titlePosition` | no | `enum:top \| start` | Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the b... |
 | `contentAlignment` | no | `enum:start \| center \| end` | Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.content... |
-| `contentBox` | no | `boolean` | Whether body/content regions are rendered inside a visible card or surface. Effective value: the slide's design, then the deck's design, then the theme's design.contentBox, then the layout record's design.contentBox,... |
+| `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on th... |
 | `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
 | `listBullet` | no | `enum:character \| image \| none` | Marker style for items and bullets lists. Effective value: the slide's design, then the deck's design, then the theme's design.listBullet, then the layout record's design.listBullet, then 'character'. 'character' (the... |
 | `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
@@ -757,6 +757,37 @@ _No named properties._
 _No named properties._
 
 
+### Surface
+
+- Type: `anyOf:enum:card | emphasis | none / ref:SurfaceStyle`
+- Required fields: none
+- Purpose: The surface a block, a group or a layout region is drawn on (OPF 0.38): a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell (a layout region's cell) behind its content and the content is inset by the surface's padding. Text on it takes its colors from the surface (its variant, else the color that reads on its fill), and the contrast check measures text against the surface, not the slide. A block with any surface is out of the automatic emphasis rules: w...
+
+_No named properties._
+
+
+### SurfaceStyle
+
+- Type: `object`
+- Required fields: none
+- Purpose: A surface of the author's: the shape block vocabulary for its frame (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block). Without a fill the surface takes its variant's background, else none, so a surface with only a stroke or a shadow draws just that. With neither fill, variant nor image the text keeps the slide's col...
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `shape` | no | `ref:ShapePreset` | The preset geometry of the surface, as on a shape block. Default roundRect with the card's corner radius when no adjust is given. |
+| `adjust` | no | `object` | The preset's adjust handles (a:avLst) in OPF units, as on a shape block. |
+| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: the variant's background color, else none. |
+| `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
+| `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read the fill as opaque. |
+| `shadow` | no | `ref:Shadow` | Outer shadow of the surface. |
+| `padding` | no | `ref:ShapePadding` | The room between the surface's edges and the content, in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default the card's inset (24 px at most, less in a small... |
+| `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
+| `image` | no | `ref:ImagePayload` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill. Text on it follows the overlay's color (a light text on a dark scrim); without an overlay... |
+| `fit` | no | `enum:cover \| contain \| stretch` | How the picture fills the surface, as on an image block. Default 'cover'. |
+| `focus` | no | `ref:ImageFocus` | The point of the picture kept in view when 'cover' crops it. |
+| `overlay` | no | `ref:Overlay` | A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity }, or a band along one edge (edge, size). |
+
+
 ### ShapePadding
 
 - Type: `anyOf:number / ref:TableCellPadding`
@@ -1108,7 +1139,7 @@ _No named properties._
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
-| `emphasis` | no | `boolean` | true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on i... |
+| `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle (a shape, fill, stroke, shadow, padding, color var... |
 | `icon` | no | `ref:IconReference` | Groups only: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one: "<set>:<name>" ("lucide:shield-check"), a name from the deck's icons, or an SVG source. A li... |
 
 

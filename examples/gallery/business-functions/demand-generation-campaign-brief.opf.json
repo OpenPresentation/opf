@@ -62,7 +62,7 @@
     "dimensions": "4:3",
     "background": "#F8FAFC",
     "titleAlignment": "end",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character",
     "watermark": {
@@ -986,7 +986,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [

@@ -1,4 +1,4 @@
-import { CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors } from './color.js';
+import { blockSurfaceColors, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles } from './color.js';
 import { type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -93,12 +93,24 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	const emphasis = composition.emphasis ? emphasisSurface(design.colorScheme, { dark: design.dark, map: design.map, background: design.colors.background }) : undefined;
 	const surfaceDesign: ResolvedDesign | undefined = emphasis ? { ...design, colors: { ...design.colors, background: emphasis.fill, surface: emphasis.roles.surface, text: emphasis.roles.text, mutedText: emphasis.roles.textSecondary, primary: emphasis.roles.primary, secondary: emphasis.roles.secondary, accent: emphasis.roles.accent } } : undefined;
 	const emphasisBackdrop: BackdropSample | undefined = emphasis ? { colors: [emphasis.fill], unknown: false } : undefined;
+	// FR-14 (study V1): text on an authored block, group or region surface is judged in the surface's roles on its fill (core
+	// blockSurfaceColors, as the engines draw it); a surface with no fill leaves the slide behind it, a picture with no whole-frame scrim an
+	// unknown backdrop.
+	const surfaceRoles = composition.blockSurfaces?.length ? resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }) : undefined;
+	const designOn = (on: EmphasisSurface): ResolvedDesign => ({ ...design, colors: { ...design.colors, background: on.fill, surface: on.roles.surface, text: on.roles.text, mutedText: on.roles.textSecondary, primary: on.roles.primary, secondary: on.roles.secondary, accent: on.roles.accent } });
+	const blockSurfaces = (composition.blockSurfaces ?? []).map((entry) => {
+		if (!surfaceRoles) return undefined;
+		const on = blockSurfaceColors(design.colorScheme, surfaceRoles, entry.surface, design.variables);
+		const picture = typeof entry.surface === 'object' && entry.surface.image !== undefined;
+		return on ? { design: designOn(on), backdrop: { colors: [on.fill], unknown: false } as BackdropSample } : picture ? { design, backdrop: { colors: [], unknown: true } as BackdropSample } : { design, backdrop: undefined };
+	});
 	const scale = Math.min(design.dimensions.width, design.dimensions.height) / 720;
 	for (const item of composition.items) {
 		// LH-06: an item on the emphasis surface is drawn in the surface's roles on its fill.
-		const itemDesign = item.emphasis && surfaceDesign ? surfaceDesign : design;
+		const onSurface = item.blockSurface !== undefined ? blockSurfaces[item.blockSurface] : undefined;
+		const itemDesign = onSurface ? onSurface.design : item.emphasis && surfaceDesign ? surfaceDesign : design;
 		if (['chart', 'image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'chart' || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
-		const backdrop = item.emphasis && emphasisBackdrop ? emphasisBackdrop : item.frameBox ? surface : slideBackdrop(context, textInkBox(item, measurement));
+		const backdrop = onSurface ? (onSurface.backdrop ?? slideBackdrop(context, textInkBox(item, measurement))) : item.emphasis && emphasisBackdrop ? emphasisBackdrop : item.frameBox ? surface : slideBackdrop(context, textInkBox(item, measurement));
 		const itemPath = pointerOfDotted(item.path);
 		const heading = item.field === 'title' || item.field === 'subtitle' || item.field === 'tag';
 		const baseSize = (item.text?.fontSize ?? 25 * scale) / scale;
@@ -131,7 +143,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const layoutOf = item.quoteLayout ?? item.metricLayout ?? item.timelineLayout;
 		// LH-151: a metric value (and a unit on its line) is judged in the color the engines draw it in: metricValueColor of the primary on
 		// the surface under it (a card's fill, else the slide or emphasis background), as the preview and the PPTX export call it (LH-57).
-		const valueColor = item.metricLayout ? metricValueColor(itemDesign.colors.primary, item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text) : itemDesign.colors.primary;
+		const valueColor = item.metricLayout ? metricValueColor(itemDesign.colors.primary, onSurface ? itemDesign.colors.background : item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text) : itemDesign.colors.primary;
 		const valueRole = (role: string) => role === 'value' || (role === 'unit' && item.metricLayout?.arrangement === 'inline-unit');
 		if (layoutOf)
 			for (const part of layoutOf.parts as readonly Rec[]) {

@@ -58,7 +58,7 @@
     "background": "light1",
     "titleAlignment": "start",
     "contentAlignment": "start",
-    "contentBox": false,
+    "surface": "none",
     "watermark": {
       "text": "DRAFT",
       "opacity": 0.08
@@ -382,7 +382,7 @@
       "design": {
         "titleAlignment": "end",
         "contentAlignment": "end",
-        "contentBox": true
+        "surface": "card"
       }
     },
     {

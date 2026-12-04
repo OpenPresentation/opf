@@ -71,7 +71,7 @@
     "dimensions": "widescreen",
     "background": "#F8FAFC",
     "titleAlignment": "start",
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "cover",
     "listBullet": "character",
     "watermark": {
@@ -998,7 +998,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [

@@ -238,7 +238,7 @@ const tightSpacing: ValidationRule = {
 					path: pointerOfDotted(margin.entry.path),
 					slide,
 					message: `A block is ${inches(margin.distance)} in from the slide edge; at least ${TIGHT_MARGIN_INCHES} in keeps content clear of the edge, where projectors and screens crop.`,
-					help: 'Raise composition.padding or the design contentBox inset; for a picture meant to reach the edge, place it on the edge (placement) or use a bleed region.',
+					help: 'Raise composition.padding or a surface padding; for a picture meant to reach the edge, place it on the edge (placement) or use a bleed region.',
 					measured: { marginInches: inches(margin.distance), minimumMarginInches: TIGHT_MARGIN_INCHES },
 				});
 		}

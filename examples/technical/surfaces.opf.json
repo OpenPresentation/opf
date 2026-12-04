@@ -1,0 +1,108 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Surfaces",
+  "description": "OPF 0.38 surface on a block, a group and a layout region: a card row with surfaces of its own, a metric tile in the accent variant, a picture tile with a scrim and a region drawn on a surface.",
+  "language": "en-US",
+  "assets": {
+    "field": {
+      "src": "./assets/context-photo.png",
+      "alt": "Abstract field of soft color"
+    }
+  },
+  "slides": [
+    {
+      "id": "card-row",
+      "title": "Three ways to start a pilot",
+      "composition": { "mode": "row" },
+      "blocks": [
+        {
+          "surface": { "fill": "light2", "stroke": { "color": "accent1", "width": 2 }, "padding": 20 },
+          "blocks": [
+            { "text": "Shadow" },
+            { "text": "One team runs the new process beside the old one for two weeks." }
+          ]
+        },
+        {
+          "surface": { "fill": "light2", "stroke": { "color": "accent1", "width": 2 }, "padding": 20 },
+          "blocks": [
+            { "text": "Slice" },
+            { "text": "One region moves first; the others follow once its numbers hold." }
+          ]
+        },
+        {
+          "surface": { "shape": "rect", "stroke": { "color": "accent2", "width": 2, "dash": "dash" }, "padding": 20 },
+          "blocks": [
+            { "text": "Switch" },
+            { "text": "Everyone moves on one date, with a rollback plan written first." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metric-tiles",
+      "title": "First month of the pilot",
+      "blocks": [
+        { "surface": { "variant": "accent1", "padding": 24 }, "metric": { "value": "38%", "label": "Fewer handoffs" } },
+        { "surface": "card", "metric": { "value": "4.6", "label": "Team rating out of 5" } },
+        { "surface": "card", "metric": { "value": "12", "label": "Days to first release" } }
+      ]
+    },
+    {
+      "id": "picture-tile",
+      "title": "Where the pilot runs",
+      "blocks": [
+        {
+          "surface": {
+            "image": "asset:field",
+            "fit": "cover",
+            "overlay": { "color": "dark1", "opacity": 0.6 },
+            "padding": 32
+          },
+          "blocks": [
+            { "text": "North office" },
+            { "text": "Forty people, two product teams and one shared support desk." }
+          ]
+        },
+        { "text": "We picked the office with the most handoffs between teams, so a change in the process shows up in the numbers within weeks." }
+      ]
+    },
+    {
+      "id": "region-surface",
+      "title": "What we decide in June",
+      "layout": "brief-with-panel",
+      "blocks": [
+        { "items": ["Keep the pilot running through the summer", "Add the second region in July", "Review the handoff count every two weeks"] },
+        { "region": "aside", "text": "Decision owner: the operations lead, with the two team leads." }
+      ]
+    }
+  ],
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "brief-with-panel": {
+          "name": "Brief with a panel",
+          "summary": "A list, with a side panel drawn on a surface of its own.",
+          "direction": "column",
+          "regions": [
+            { "name": "title" },
+            {
+              "direction": "row",
+              "regions": [
+                { "name": "body", "size": 3, "accepts": ["list", "text"], "flow": "column" },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": ["text"],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle",
+                  "surface": { "fill": "accent2", "padding": 24 }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
