@@ -876,6 +876,91 @@
           ]
         }
       ]
+    },
+    {
+      "title": "A rule under the title",
+      "design": {
+        "titleRule": {
+          "position": "below",
+          "width": 96,
+          "thickness": 3,
+          "color": "accent2",
+          "gap": 10
+        }
+      },
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "text": "The pilot ran in four regions for six weeks.",
+          "rule": "below"
+        },
+        {
+          "text": "Support tickets fell in three of the four regions.",
+          "rule": {
+            "position": "below",
+            "color": "accent1",
+            "thickness": 2
+          }
+        },
+        {
+          "text": "The fourth region changed its intake form mid-pilot."
+        }
+      ]
+    },
+    {
+      "title": "A full-width rule above the title",
+      "design": {
+        "titleRule": {
+          "position": "above",
+          "width": "full"
+        }
+      },
+      "blocks": [
+        {
+          "text": "Two teams own the rollout."
+        },
+        {
+          "blocks": [
+            {
+              "text": "Platform: the intake service."
+            },
+            {
+              "text": "Operations: training and support."
+            }
+          ],
+          "rule": "above"
+        },
+        {
+          "text": "Both report weekly to the steering group.",
+          "rule": {
+            "position": "above"
+          }
+        }
+      ]
+    },
+    {
+      "title": "A short rule below the title",
+      "design": {
+        "titleRule": "below"
+      },
+      "text": "The default rule: 80 by 5 pixels in the tag color, half a gap under the title."
+    },
+    {
+      "title": "A short rule above the title",
+      "design": {
+        "titleRule": "above"
+      },
+      "text": "Above the title the rule stands where an eyebrow would."
+    },
+    {
+      "layout": "cover",
+      "title": "A cover without its rule",
+      "subtitle": "design.titleRule none removes the rule the layout asks for",
+      "design": {
+        "titleRule": "none"
+      }
     }
   ]
 }
