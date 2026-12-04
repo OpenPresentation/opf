@@ -1,0 +1,64 @@
+{
+  "name": "@openpresentation/photos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The default photographs of OPF: about 60 CC0 and public-domain pictures at 2400 px with a license manifest (source, author, license, evidence and edits per file), focal points and alt text.",
+  "license": "MIT AND CC0-1.0",
+  "author": "Open Presentation",
+  "homepage": "https://github.com/OpenPresentation/opf/tree/main/packages/photos#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPresentation/opf.git",
+    "directory": "packages/photos"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenPresentation/opf/issues"
+  },
+  "keywords": [
+    "opf",
+    "open-presentation-format",
+    "presentation",
+    "photographs",
+    "cc0",
+    "public-domain"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./node": {
+      "types": "./node.d.ts",
+      "default": "./node.js"
+    },
+    "./photos.manifest.json": "./photos.manifest.json",
+    "./photos/*": "./photos/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "node.js",
+    "node.d.ts",
+    "photos",
+    "photos.manifest.json",
+    "README.md",
+    "LICENSE",
+    "LICENSES.md",
+    "package.json"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node ../../scripts/run-tests.mjs",
+    "check:licenses": "node ../../scripts/check-picture-licenses.mjs"
+  }
+}
