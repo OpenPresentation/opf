@@ -84,8 +84,9 @@ export function cellText(value) {
 const ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'"};
 const decodeEntities = text => text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos));/gi, (_match, decimal, hex, name) => decimal ? String.fromCodePoint(Number(decimal)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : ENTITIES[name.toLowerCase()]);
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
-// A cached number in Excel's 15 significant digits, so a resave that rewrites 0.30000000000000004 as 0.3 keeps the evidence.
-const canonicalValue = text => NUMBER.test(text.trim()) && Number.isFinite(Number(text)) ? String(Number(Number(text).toPrecision(15))) : text;
+// A cached number in Excel's 15 significant digits, so a resave that rewrites 0.30000000000000004 as 0.3 keeps the evidence. I6 (decks
+// study): a line break in a cached string is one break, written LF (this exporter) or CR LF (a PowerPoint save).
+const canonicalValue = text => NUMBER.test(text.trim()) && Number.isFinite(Number(text)) ? String(Number(Number(text).toPrecision(15))) : text.replace(/\r\n?/g, '\n');
 // A General format code is left out: on a plain save PowerPoint writes <c:formatCode>General</c:formatCode> into every
 // cache that has none (PptxGenJS writes none on pie and doughnut series), so General and no code are the same evidence.
 const generalCode = code => /^\s*general\s*$/i.test(code);
@@ -112,16 +113,30 @@ function hash(text) {
 
 /** The hash of a chart part's cached data: series names, categories, values and number format codes, in order. */
 export function chartEvidence(xml) {
+  return cachedEvidence(xml, true);
+}
+
+/**
+ * I6 (decks study): the hash of a chart part's cached series names, categories and values without their number format codes, or
+ * undefined when the part shows a cached code. A chart this exporter writes shows its numbers through its own formats (every c:numFmt
+ * and cx:numFmt has sourceLinked="0"), so a code in the cache is not on the slide, and a PowerPoint save rewrites cache codes it does
+ * not show (`$#,##0"k"` to `General` on series whose labels are hidden). The data record stores this form beside chartEvidence's.
+ */
+export function chartValuesEvidence(xml) {
+  return /\bsourceLinked="(?:1|true)"/.test(String(xml)) ? undefined : cachedEvidence(xml, false);
+}
+
+function cachedEvidence(xml, formats) {
   // RR-105: Office rewrites display captions from cx:rich to cx:txData/cx:v on save. A title is not cached data.
   // Exclude only ChartEx title subtrees; actual data points, series names and number formats keep their legacy evidence.
   const cached = String(xml).replace(/<cx:title\b[\s\S]*?<\/cx:title>/g, '');
-  const parts = [];
+  const parts = formats ? [] : ['values'];
   for (const match of cached.matchAll(/<(c:v|c:formatCode|cx:pt|cx:v)\b[^>]*>([^<]*)<\/\1>|<cx:lvl\b[^>]*?\bformatCode="([^"]*)"/g)) {
     // LH-106: the numeral-shape prefix a slide language adds (src/numeral-shapes.js) is not cached data: with or without it, the same evidence.
     const raw = match[3] !== undefined ? decodeEntities(match[3]) : match[1] === 'c:formatCode' ? decodeEntities(match[2]) : undefined;
     const code = raw === undefined ? undefined : stripNumeralShape(raw);
     if (code === undefined) parts.push(`${match[1]}:${canonicalValue(decodeEntities(match[2]))}`);
-    else if (!generalCode(code)) parts.push(formatEvidence(code));
+    else if (formats && !generalCode(code)) parts.push(formatEvidence(code));
   }
   return hash(parts.join('\u0000'));
 }
@@ -144,10 +159,35 @@ export function tableCellEvidence(table, relationships = new Map(), {form = 'cur
     }))} : {};
   };
   // 'raw' hashes the XML as written (records before opf-pptx#241); 'saved' rebuilds the form this exporter wrote from a
-  // PowerPoint-saved copy of it, so such a record still matches a cell the save left alone.
+  // PowerPoint-saved copy of it, so such a record still matches a cell the save left alone. 'unshared' is 'current' before I6
+  // (each cell's own edges as written), the form of the records written before it.
   const read = form === 'raw' ? value => value : form === 'saved' ? exporterForm : nativeDefaults;
   const properties = {properties: table?.['a:tblPr'], grid: read(table?.['a:tblGrid'])};
-  return array(table?.['a:tr']).map(row => array(row?.['a:tc']).map(cell => hash(canonical({properties, row: read(Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'a:tc'))), cell: read(cell), ...related({properties, cell})}))));
+  const rows = array(table?.['a:tr']);
+  const cells = rows.map(row => array(row?.['a:tc']).map(read));
+  const shown = form === 'current' ? sharedEdges(cells) : cells;
+  return rows.map((row, r) => array(row?.['a:tc']).map((cell, c) => hash(canonical({properties, row: read(Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'a:tc'))), cell: shown[r][c], ...related({properties, cell})}))));
+}
+
+// I6 (decks study): two neighboring cells each carry the line between them (the left cell's a:lnR and the right cell's a:lnL, the
+// upper cell's a:lnB and the lower cell's a:lnT). A PowerPoint save makes each shared edge one line: the left or upper cell's wins and
+// the other cell's copy is rewritten to it. The evidence reads every shared edge from the left or upper cell, so the export and its
+// saved copy hash alike; an edge the save drew differently (its winner changed) still changes the hash.
+function sharedEdges(rows) {
+  const lines = cell => object(cell) && object(cell['a:tcPr']) ? cell['a:tcPr'] : {};
+  return rows.map((row, r) => row.map((cell, c) => {
+    if (!object(cell)) return cell;
+    const next = {...lines(cell)};
+    const share = (edge, neighbor, side) => {
+      if (!object(neighbor)) return;
+      const line = lines(neighbor)[side];
+      if (line === undefined) delete next[edge]; else next[edge] = line;
+    };
+    if (c > 0) share('a:lnL', row[c - 1], 'a:lnR');
+    if (r > 0) share('a:lnT', rows[r - 1]?.[c], 'a:lnB');
+    if (!Object.hasOwn(cell, 'a:tcPr') && !Object.keys(next).length) return cell;
+    return {...cell, 'a:tcPr': Object.keys(next).length ? next : ''};
+  }));
 }
 
 // opf-pptx#241: a PowerPoint save drops attributes that hold their schema default and adds identity extensions, so the same
@@ -333,7 +373,8 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
       const id = frame.match(/<(?:c|cx):chart\b[^>]*\br:id="([^"]+)"/)?.[1];
       const part = relationships.get(id)?.path;
       if (!part || !entries[part]) throw Error('Generated chart frame has no chart part.');
-      evidence.set(name, [...(evidence.get(name) ?? []), chartEvidence(chartXml(dec.decode(entries[part])))]);
+      const chart = chartXml(dec.decode(entries[part]));
+      evidence.set(name, [...(evidence.get(name) ?? []), chartEvidence(chart), ...[chartValuesEvidence(chart)].filter(Boolean)]);
     }
     const relsPath = relationshipsXml(entries, path);
     let rels = dec.decode(entries[relsPath]);

@@ -346,7 +346,25 @@ function nativeListIdentity(entries, path) {
   return hash(canonical(array(tree?.['p:sp']).filter(node => /^OPF list /.test(node?.['p:nvSpPr']?.['p:cNvPr']?.name ?? '')).map(node => [node['p:nvSpPr']['p:cNvPr'].name, box(node?.['p:spPr']?.['a:xfrm'])])));
 }
 
-function nativeSlide(entries, path, includeRunStyles = true) {
+// I6 (decks study): what a PowerPoint save rewrites in a background without changing it: whitespace between elements, and a crop
+// rectangle's zero edges (an a:srcRect with l="0" and r="0" is written as one without them; one with no edges left is no crop).
+function backgroundEvidence(value) {
+  if (Array.isArray(value)) return value.map(backgroundEvidence);
+  if (!object(value)) return value;
+  const out = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (key === '#text' && typeof item === 'string' && !item.trim()) continue;
+    if (key === 'a:srcRect') {
+      const edges = object(item) ? Object.fromEntries(Object.entries(item).filter(([edge, amount]) => !(['l', 't', 'r', 'b'].includes(edge) && Number(amount) === 0))) : {};
+      if (Object.keys(edges).length) out[key] = edges;
+      continue;
+    }
+    out[key] = backgroundEvidence(item);
+  }
+  return out;
+}
+
+function nativeSlide(entries, path, includeRunStyles = true, {legacy = false} = {}) {
   const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
@@ -359,7 +377,9 @@ function nativeSlide(entries, path, includeRunStyles = true) {
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
-    background: hash(canonical(withResolvedRelationships(withoutExtensions(background), rels, entries))),
+    background: hash(canonical(backgroundEvidence(withResolvedRelationships(withoutExtensions(background), rels, entries)))),
+    // The form of the records written before I6, compared on import only.
+    ...(legacy ? {legacyBackground: hash(canonical(withResolvedRelationships(withoutExtensions(background), rels, entries)))} : {}),
     style: hash(styleSignature(withoutExtensions(tree ?? null)))
   };
 }
@@ -1180,7 +1200,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       const found = readTag(entries, root?.['p:cSld']?.['p:custDataLst'], rels, SLIDE_TAG);
       if (found.missing) return null;
       // A legacy record walked its cells in the order of its own (left/right) keys: import rebuilds them in that order (rebuildContent).
-      return {record: remapMedia(validateSlide(found.value), entries), native: nativeSlide(entries, path), regionOrder: legacyRegionOrder(found.value)};
+      return {record: remapMedia(validateSlide(found.value), entries), native: nativeSlide(entries, path, true, {legacy: true}), regionOrder: legacyRegionOrder(found.value)};
     } catch (error) {
       report({code: 'invalid-document-provenance', path: `slides.${index}`, message: `${error.message} This slide keeps the values observed in the PPTX.`});
       return null;
@@ -1398,7 +1418,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       const value = restorable(`slides.${index}.design.${key}`, recordDesign[key]);
       if (value !== undefined) group(`slides.${index}.design.${key}`, [set(at('design', key), value)]);
     }
-    const backgroundMatch = record.native.background === observed.background;
+    const backgroundMatch = record.native.background === observed.background || record.native.background === observed.legacyBackground;
     if (recordDesign.background !== undefined) {
       if (!backgroundMatch) { changed(`slides.${index}.design.background`, `The slide background changed since export, so slides.${index}.design.background ${label(recordDesign.background)} was not restored; the slide keeps its observed background.`); continue; }
       const value = restorable(`slides.${index}.design.background`, recordDesign.background);
