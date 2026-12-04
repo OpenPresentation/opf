@@ -378,6 +378,14 @@ jobs:
         if: ${{ matrix.job == 'integration' }}
         run: pnpm --filter @openpresentation/integration --fail-if-no-match run test
 
+      # --- photos -------------------------------------------------------------------------------------------------------------
+
+      - name: Photographs and their license manifest (DD-10)
+        if: ${{ matrix.job == 'photos' }}
+        run: |
+          pnpm --filter @openpresentation/photos --fail-if-no-match run test
+          pnpm run check:picture-licenses
+
       # --- goldens ------------------------------------------------------------------------------------------------------------
 
       - name: Golden hashes of the examples corpus
