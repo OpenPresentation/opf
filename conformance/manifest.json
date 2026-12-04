@@ -899,6 +899,62 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.valid.key-typography",
+      "file": "core/valid/key-typography.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Typography keys: a run, block and overlay weight (100 to 900 in steps of 100), tracking (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
+      "basis": "opf.schema.json#/$defs/TextRun/properties/weight"
+    },
+    {
+      "id": "core.invalid.key-typography-weight-step",
+      "file": "core/invalid/key-typography-weight-step.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/weight" },
+      "description": "A weight is a CSS weight in steps of 100 from 100 to 900.",
+      "basis": "opf.schema.json#/$defs/FontWeight/multipleOf"
+    },
+    {
+      "id": "core.invalid.key-typography-tracking-range",
+      "file": "core/invalid/key-typography-tracking-range.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/tracking" },
+      "description": "Tracking is letter spacing in em from -0.1 to 0.5.",
+      "basis": "opf.schema.json#/$defs/TextTracking/maximum"
+    },
+    {
+      "id": "core.invalid.key-typography-caps-value",
+      "file": "core/invalid/key-typography-caps-value.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/caps" },
+      "description": "Caps is all, small or none.",
+      "basis": "opf.schema.json#/$defs/TextCaps/enum"
+    },
+    {
+      "id": "core.invalid.key-typography-line-spacing-list",
+      "file": "core/invalid/key-typography-line-spacing-list.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/lineSpacing" },
+      "description": "lineSpacing and paragraphSpacing belong to a block with text; a list keeps its own spacing.",
+      "basis": "opf.schema.json#/$defs/TextSpacingOption"
+    },
+    {
+      "id": "core.invalid.key-typography-weight-image",
+      "file": "core/invalid/key-typography-weight-image.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/weight" },
+      "description": "weight, tracking and caps belong to a block with text or a list.",
+      "basis": "opf.schema.json#/$defs/TextBlockOption"
+    },
+    {
+      "id": "core.invalid.key-design-tag-chip",
+      "file": "core/invalid/key-design-tag-chip.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/tag/chip" },
+      "description": "design.tag holds size, weight, color, tracking and caps only.",
+      "basis": "opf.schema.json#/$defs/TagStyle/additionalProperties"
     }
   ]
 }

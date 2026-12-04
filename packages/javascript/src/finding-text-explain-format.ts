@@ -58,6 +58,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Plan", blocks: [{ text: "Launch", fill: "accent2" }] },
     { title: "Plan", blocks: [{ shape: "roundRect", text: "Launch", fill: "accent2" }] },
   ),
+  "opf/text-option-unsupported-payload": ex(
+    "Move the typography option onto a block with text (or a list, for `weight`, `tracking` and `caps`), or onto a run of that text. A picture, chart, table or metric has no text for it to set.",
+    { title: "Revenue", blocks: [{ chart: CHART, weight: 300 }] },
+    { title: "Revenue", blocks: [{ chart: CHART }, { text: "Up 12% on the year", weight: 300 }] },
+  ),
   "opf/shape-adjust-unknown": ex(
     "Use an adjust name the preset has (docs/shapes.md lists them; roundRect has `adj`, rightArrow `adj1` and `adj2`), or remove it.",
     { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj1: 0.3 } }] },

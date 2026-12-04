@@ -1,0 +1,14 @@
+{
+  "design": {
+    "tag": {
+      "weight": 700,
+      "chip": true
+    }
+  },
+  "slides": [
+    {
+      "tag": "Update",
+      "title": "Status"
+    }
+  ]
+}

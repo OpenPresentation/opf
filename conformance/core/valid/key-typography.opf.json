@@ -1,0 +1,57 @@
+{
+  "design": {
+    "tag": {
+      "size": 20,
+      "weight": 500,
+      "color": "textSecondary",
+      "tracking": 0,
+      "caps": "none"
+    }
+  },
+  "slides": [
+    {
+      "tag": "Quarterly review",
+      "title": [
+        {
+          "text": "A quieter quarter",
+          "weight": 300
+        }
+      ],
+      "blocks": [
+        {
+          "text": "Orders held steady.\nMargins rose by two points.",
+          "lineSpacing": 1.3,
+          "paragraphSpacing": 0.6,
+          "weight": 400
+        },
+        {
+          "items": [
+            "North",
+            "South"
+          ],
+          "caps": "small",
+          "tracking": 0.08,
+          "weight": 600
+        }
+      ],
+      "shapes": [
+        {
+          "shape": "roundRect",
+          "x": 0.06,
+          "y": 0.86,
+          "width": 0.25,
+          "height": 0.08,
+          "text": [
+            {
+              "text": "Draft",
+              "caps": "all",
+              "tracking": 0.12
+            }
+          ],
+          "weight": 500,
+          "lineSpacing": 1.1
+        }
+      ]
+    }
+  ]
+}

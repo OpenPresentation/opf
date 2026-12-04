@@ -63,6 +63,11 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: { type: "treemap", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
   ),
+  "opf/run-weight-bold": ex(
+    "Remove `bold` from a run that sets `weight`, or set the weight you want: `bold: true` is weight 700, and a weight decides the face on its own.",
+    { title: "Results", text: [{ text: "Up 12%", weight: 300, bold: true }] },
+    { title: "Results", text: [{ text: "Up 12%", weight: 300 }] },
+  ),
   "opf/embed-credentials": ex(
     "Take the user name, password or secret query parameter out of `src`. Anyone who has the deck can read the address, and every export links to it; the host that shows the page holds the credential.",
     { title: "Dashboard", embed: "https://app.example.com/dashboards/revenue?api_key=abc123" },

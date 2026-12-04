@@ -1,0 +1,16 @@
+{
+  "slides": [
+    {
+      "title": "Picture",
+      "blocks": [
+        {
+          "image": {
+            "src": "https://example.com/photo.jpg",
+            "alt": "A harbor at dawn"
+          },
+          "weight": 300
+        }
+      ]
+    }
+  ]
+}

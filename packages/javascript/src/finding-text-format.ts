@@ -140,6 +140,17 @@ const shapeOptionUnsupportedPayload: RuleText = (finding) => {
   };
 };
 
+const textOptionUnsupportedPayload: RuleText = (finding) => {
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on a block with text/)?.[1];
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  if (!field) return undefined;
+  const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+  return {
+    message: `${code(field)} only applies to ${spacing ? "text" : "text and lists"}; this block is ${type ? kindPhrase(type) : "not text"}.`,
+    next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `items`"}.`,
+  };
+};
+
 const shapeAdjustUnknown: RuleText = (finding) => {
   const { name, shape, known } = params(finding);
   if (typeof name !== "string") return undefined;
@@ -807,6 +818,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
   "opf/shape-option-unsupported-payload": shapeOptionUnsupportedPayload,
+  "opf/text-option-unsupported-payload": textOptionUnsupportedPayload,
   "opf/shape-adjust-unknown": shapeAdjustUnknown,
   "opf/shape-adjust-range": shapeAdjustRange,
   "opf/shape-link-hidden": shapeLinkHidden,

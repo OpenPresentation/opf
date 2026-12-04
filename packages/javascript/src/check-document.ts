@@ -597,6 +597,7 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition.";
+	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineSpacing' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
 	if (params.code === 'caption-unsupported-payload') return 'Put the caption on the image, chart, table, video, embed or diagram it describes, or write it as a text block of its own.';
 	if (Array.isArray(params.incompatible) && params.incompatible.includes('bullets') && params.type === 'list') return 'For a list, write the entries under "items". To keep "bullets" (talking points, which belong to a text payload), remove "type" or write "type": "text".';
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
@@ -712,10 +713,10 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	}
 	// An option on the wrong kind of block. The schema states the rule (ContentPayload dependentSchemas) so that any JSON Schema tool
 	// knows it; here the format check has already reported it at the option itself, with what to do, so the raw copy goes.
-	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload'];
+	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload', 'opf/text-option-unsupported-payload'];
 	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', or a captionable payload), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
-	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
+	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|text)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
 		if (!schema(entry) || !optionDefinition(entry)) continue;
@@ -1146,6 +1147,17 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				validation: issue,
 			}),
 		);
+	// FR-13: a run whose bold and weight say two weights (bold true under 600, false from 600); the weight wins.
+	for (const issue of runWeightBoldIssues(document))
+		findings.push(
+			finding('opf/run-weight-bold', {
+				path: issue.path,
+				message: `This run sets weight ${issue.weight} and bold ${issue.bold}; the weight wins and draws it ${issue.weight >= 600 ? 'bold' : 'not bold'}. Remove "bold", or set the weight you want.`,
+				help: "A run's weight decides its face (bold true is weight 700). Remove bold, or set weight alone.",
+				definition: schemas.presentation.$id + '#/$defs/TextRun',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/TextRun'],
+			}),
+		);
 	// RR-54: a dataset no chart or table references is advisory; reference it or remove it.
 	for (const id of unusedDatasets(document))
 		findings.push(
@@ -1307,4 +1319,27 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 		latest = site.path;
 	}
 	return latest !== undefined && latest.length === last.length && latest.every((key, at) => key === last[at]);
+}
+
+/** FR-13: every run under the slides (and the deck furniture) that sets both `bold` and `weight` and says two weights: bold true with a
+ * weight under 600, or bold false with a weight from 600. Path is a JSON pointer. */
+function runWeightBoldIssues(document: unknown): { path: string; weight: number; bold: boolean }[] {
+	const issues: { path: string; weight: number; bold: boolean }[] = [];
+	const visit = (value: unknown, path: string, depth: number): void => {
+		if (depth > 64 || value === null || typeof value !== 'object') return;
+		if (Array.isArray(value)) {
+			value.forEach((entry, index) => visit(entry, `${path}/${index}`, depth + 1));
+			return;
+		}
+		const record = value as Record<string, unknown>;
+		if (typeof record.text === 'string' && typeof record.bold === 'boolean' && typeof record.weight === 'number' && Number.isInteger(record.weight) && record.bold !== record.weight >= 600)
+			issues.push({ path, weight: record.weight, bold: record.bold });
+		for (const [key, entry] of Object.entries(record)) if (key !== 'catalogs' && key !== 'assets' && key !== 'datasets') visit(entry, `${path}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, depth + 1);
+	};
+	if (document && typeof document === 'object' && !Array.isArray(document)) {
+		const record = document as Record<string, unknown>;
+		visit(record.slides, '/slides', 0);
+		visit(record.footer, '/footer', 0);
+	}
+	return issues;
 }

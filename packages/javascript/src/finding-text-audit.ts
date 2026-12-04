@@ -577,6 +577,16 @@ const chartSeriesDropped: RuleText = (finding) => ({
   next: "use a chart type that plots every series, or one chart per series.",
 });
 
+const runWeightBold: RuleText = (finding) => {
+  const parts = match(finding.message, /^This run sets weight (\d+) and bold (true|false)/);
+  if (!parts) return undefined;
+  const weight = Number(parts[1]);
+  return {
+    message: `This run sets ${code(`weight: ${weight}`)} and ${code(`bold: ${parts[2]}`)}, which say two weights; the weight wins.`,
+    next: `remove ${code("bold")}, or set the ${code("weight")} you want (${code("bold: true")} is weight 700).`,
+  };
+};
+
 const embedCredentials: RuleText = (finding) => {
   const part = match(finding.message, /carries what looks like a credential \((.+?)\)\./)?.[1];
   return {
@@ -791,6 +801,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/table-color-scale-range": tableColorScaleRange,
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
+  "opf/run-weight-bold": runWeightBold,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,
