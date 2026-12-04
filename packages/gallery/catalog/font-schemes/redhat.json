@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "redhat",
   "name": "Red Hat Display and Red Hat Text",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "Red Hat Display",

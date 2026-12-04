@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "caslon-work",
   "name": "Libre Caslon Text and Work Sans",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "Libre Caslon Text",

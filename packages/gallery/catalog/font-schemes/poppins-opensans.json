@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "poppins-opensans",
   "name": "Poppins and Open Sans",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "Poppins",

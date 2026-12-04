@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "garamond-figtree",
   "name": "EB Garamond and Figtree",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "EB Garamond",

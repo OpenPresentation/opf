@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "bebas-source",
   "name": "Bebas Neue and Source Sans 3",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "Bebas Neue",

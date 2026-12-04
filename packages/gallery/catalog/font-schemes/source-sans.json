@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "source-sans",
   "name": "Source Sans 3",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "Source Sans 3",

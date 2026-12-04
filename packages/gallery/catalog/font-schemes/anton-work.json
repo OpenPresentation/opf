@@ -2,7 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
   "id": "anton-work",
   "name": "Anton and Work Sans",
-  "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
   "major": "Anton",
