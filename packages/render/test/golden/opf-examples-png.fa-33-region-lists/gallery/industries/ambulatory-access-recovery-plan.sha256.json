@@ -2,20 +2,20 @@
   "deck": "gallery/industries/ambulatory-access-recovery-plan.opf.json",
   "entries": {
     "gallery/industries/ambulatory-access-recovery-plan.opf.json#0": {
-      "sha256": "9774e3632d5170289df521ca7e2ddf84fd0e0a8c3c5c5a46ed15054f5f7d4086",
-      "bytes": 8011
+      "sha256": "32675e66efcc4b12431b15bc8cf65ab7d6a73016561a0d07c6b783ebe592923d",
+      "bytes": 7577
     },
     "gallery/industries/ambulatory-access-recovery-plan.opf.json#1": {
-      "sha256": "44a797050afb7bb6c0ad7a8d80fc3e74a886387741c3b6ccc909dd02ec979b78",
-      "bytes": 13065
+      "sha256": "6c6cfd2944b280b9eb180ba2e371825c24180199e70d0035f3ec601532ad8c14",
+      "bytes": 13581
     },
     "gallery/industries/ambulatory-access-recovery-plan.opf.json#2": {
-      "sha256": "f2562af9995cd8688dc726c42160b9602b9826925c3627ba01cab0b0bce84237",
-      "bytes": 4307
+      "sha256": "add3f11f1ba53c9b99b1ce56c3920d6bdec35733080aa02f25e94e143087a9b4",
+      "bytes": 4440
     },
     "gallery/industries/ambulatory-access-recovery-plan.opf.json#3": {
-      "sha256": "6521ce876d80bbb5d01d1f6e736240c3d0f8c10364a092dbf1a0e2f258146d04",
-      "bytes": 6588
+      "sha256": "495c63af4a564ca41b25a7975c0524149a34e842272fd12b79c72054ece63933",
+      "bytes": 7145
     }
   }
 }

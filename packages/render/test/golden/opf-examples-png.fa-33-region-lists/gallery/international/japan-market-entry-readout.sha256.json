@@ -2,20 +2,20 @@
   "deck": "gallery/international/japan-market-entry-readout.opf.json",
   "entries": {
     "gallery/international/japan-market-entry-readout.opf.json#0": {
-      "sha256": "823ad3502a5f05468ac97bfe6fc1f13e2fd80d89a5f30b35453e94ecbea88d10",
-      "bytes": 7539
+      "sha256": "cddef05511c76998c1662c07808890ad06feae2fe9e9a708a178418f2c656770",
+      "bytes": 7006
     },
     "gallery/international/japan-market-entry-readout.opf.json#1": {
-      "sha256": "57e1ca6fb0dc4b204b5c87e8adbea63562b3dcad4712e004ee2b4628c230a603",
-      "bytes": 13607
+      "sha256": "2e43c32cc61cabf2bbe2be149e1ae8cb1ae15dc91c5cd1878371276788717b1d",
+      "bytes": 13169
     },
     "gallery/international/japan-market-entry-readout.opf.json#2": {
-      "sha256": "65d4fc858d96dc28324cc55fe6e081c076e47473536d02c997d1ad0ac02fdc30",
-      "bytes": 6552
+      "sha256": "8bbe86294b0b97fe1c4780005065de4676006471c8aa8968dd5648529438de25",
+      "bytes": 6745
     },
     "gallery/international/japan-market-entry-readout.opf.json#3": {
-      "sha256": "cb30879decc7a493275b7e4f9243863f2a1f0c8a5e7955a325e8d4f60d1fea8e",
-      "bytes": 7498
+      "sha256": "f55bbba631b75938944ad1d0607565d4c766d405f9ec36865003b8e4ac657dfa",
+      "bytes": 7353
     }
   }
 }

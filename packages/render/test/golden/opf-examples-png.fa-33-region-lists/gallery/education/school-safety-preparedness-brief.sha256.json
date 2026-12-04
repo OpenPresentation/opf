@@ -2,20 +2,20 @@
   "deck": "gallery/education/school-safety-preparedness-brief.opf.json",
   "entries": {
     "gallery/education/school-safety-preparedness-brief.opf.json#0": {
-      "sha256": "40dd9da4161f60883bc05d2843c2b102f746d8cd2b9871a7f7c7a0281ef5cf5c",
-      "bytes": 7161
+      "sha256": "7a0b39d2db673c9611808f6b1a9f5cc61428f19b51ea29cd779bdc768424b7e9",
+      "bytes": 6978
     },
     "gallery/education/school-safety-preparedness-brief.opf.json#1": {
-      "sha256": "2ace8a272618c1c5d57c77023946eb3575f9f0da441c32f1d41c7fbd902863cf",
-      "bytes": 10001
+      "sha256": "274e83c577d9842ef465024907428296cf795893d83b14d14477a8442b30e6af",
+      "bytes": 11092
     },
     "gallery/education/school-safety-preparedness-brief.opf.json#2": {
-      "sha256": "0b5193dc317c33d684233588cce75da474d16a9515b55f180d1b2adbf0459d4a",
-      "bytes": 4422
+      "sha256": "32bc7fb5a8432a6cb2eafea2b713ad1f9f3485f6344f3fc4541e3a19162a1aa5",
+      "bytes": 4556
     },
     "gallery/education/school-safety-preparedness-brief.opf.json#3": {
-      "sha256": "b0dc0a9706c02d1bc1b55eabd62a250a54a8755552da2e05aa7ebe063c1174b4",
-      "bytes": 7237
+      "sha256": "e17529605fe2edb499a284c8607886e7452d588ea53b2e6bc999d5fce39e6f31",
+      "bytes": 8358
     }
   }
 }

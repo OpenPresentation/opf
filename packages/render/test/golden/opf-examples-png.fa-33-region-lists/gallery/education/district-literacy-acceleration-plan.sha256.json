@@ -2,20 +2,20 @@
   "deck": "gallery/education/district-literacy-acceleration-plan.opf.json",
   "entries": {
     "gallery/education/district-literacy-acceleration-plan.opf.json#0": {
-      "sha256": "efb8462fcfe2c14ae74b825f7357ede0a758f1aac4018139752fc3fd8caa9300",
-      "bytes": 6770
+      "sha256": "0cde7dbb9f5a2cf13f23cc510c841200f2323795e01e48e08fbd5dafe9ad19d3",
+      "bytes": 5911
     },
     "gallery/education/district-literacy-acceleration-plan.opf.json#1": {
-      "sha256": "4f7441dd43a70b8457c5e89c9b01c7f09a8be81fa519b43c245e1b24a648ea3f",
-      "bytes": 10117
+      "sha256": "86338235cb7d9851fd16360c13cf6c9f3d5c81db0245026377931d3e85519732",
+      "bytes": 9376
     },
     "gallery/education/district-literacy-acceleration-plan.opf.json#2": {
-      "sha256": "90cb561c61ea6c726a493f32eb71e5e1f5f7a7f5036ef948dc072181c2762e08",
-      "bytes": 4678
+      "sha256": "e3a304445a320b8c28f4cb4f9b2a41e66a9c170159497c7f7961815a0ff83a08",
+      "bytes": 4908
     },
     "gallery/education/district-literacy-acceleration-plan.opf.json#3": {
-      "sha256": "91bd864abd801867bf834481f75bff4b12608f0c456e6582a572dc6c82572925",
-      "bytes": 6228
+      "sha256": "5a2a181cc624a211928f883f388cded7d95618f924888c3b5cf7d05b8506d33c",
+      "bytes": 5614
     }
   }
 }
