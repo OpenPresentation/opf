@@ -23,7 +23,9 @@
 //   4. Extra jobs: `goldens` when a golden input changed, `gallery-gates` (check:previews and check:stability, which run
 //      in packages/integration) when gallery, core or render changed (the one edge the manifests cannot express: gallery
 //      has no workspace dependency on an engine), `pack-shape` when any package changed, `audit` when the lockfile, the
-//      workspace file or a package manifest changed (and on every push), `lint` always.
+//      workspace file or a package manifest changed (and on every push), `defaults-metrics` (DD-15, check:defaults-metrics: the
+//      design-defaults metrics of the showcase decks, the starter and the layout samples) when an input of those decks changed
+//      (DEFAULTS_METRICS_INPUT_PREFIXES), `lint` always.
 //
 // The graph is swappable (loadGraph): `manifests` reads the package manifests exactly as pnpm's filter graph does
 // (dependencies, devDependencies and optionalDependencies that use workspace:, link: or file:; peers are not edges),
@@ -88,7 +90,7 @@ export const LEG_PLAN = Object.freeze({
 export const DIRECT_ONLY_KINDS = Object.freeze({ editor: ["playground"] });
 
 /** The jobs that are not packages and have one `tests` leg (they have no tiers: a skipped one has no leg at all). */
-export const SINGLE_JOBS = ["audit", "goldens", "gallery-gates", "pack-shape"];
+export const SINGLE_JOBS = ["audit", "goldens", "gallery-gates", "pack-shape", "defaults-metrics"];
 
 /**
  * How each job runs, besides what it runs (LEG_PLAN): `browser` jobs run in the pinned Playwright image (the image string
@@ -113,10 +115,12 @@ export const JOB_SHAPE = Object.freeze({
   goldens: { browser: true, timeout: 20, buildDeps: "@openpresentation/opf-render", artifacts: "packages/render/artifacts/golden/**" },
   "gallery-gates": { history: true, timeout: 20, buildDeps: "@openpresentation/opf-render" },
   "pack-shape": { timeout: 20, reuse: true },
+  // DD-15: draws the gated decks with the workspace engine (core's conversion engine and the renderer) and the starter with the built CLI.
+  "defaults-metrics": { timeout: 15, buildAlso: "@openpresentation/cli @openpresentation/opf-render" },
 });
 
 /** The order of the legs in the matrix (and of the checks in a pull request). */
-export const JOB_ORDER = ["lint", "audit", "gallery", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "goldens", "gallery-gates", "pack-shape"];
+export const JOB_ORDER = ["lint", "audit", "gallery", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "goldens", "gallery-gates", "pack-shape", "defaults-metrics"];
 
 /**
  * The legs of one job at one tier, with everything the single matrix job needs:
@@ -319,6 +323,13 @@ export const GOLDEN_INPUT_PREFIXES = [
 /** The lockfile, the workspace file (its overrides and catalog) or any package manifest: what `pnpm audit` reads. */
 export const isDependencyFile = (file) => file === "pnpm-lock.yaml" || file === "pnpm-workspace.yaml" || file === "package.json" || /^packages\/[^/]+\/package\.json$/.test(file);
 export const isGoldenInput = (file) => GOLDEN_INPUT_PREFIXES.some((prefix) => file.startsWith(prefix));
+/**
+ * DD-15: inputs of the design-defaults metrics (check:defaults-metrics): the example decks (the showcase lives in examples/showcase/),
+ * the gallery's records and layout samples, the reference data, the composition engine (core) and the renderer that draws what is
+ * measured, and the starter that `opf create` writes. Its own script, targets and fixture are under scripts/, which runs everything.
+ */
+export const DEFAULTS_METRICS_INPUT_PREFIXES = ["examples/", "packages/gallery/", "spec/reference/", "packages/javascript/src/", "packages/render/src/", "packages/cli/src/create.ts"];
+export const isDefaultsMetricsInput = (file) => DEFAULTS_METRICS_INPUT_PREFIXES.some((prefix) => file.startsWith(prefix));
 
 // --- The decision -----------------------------------------------------------------------------------------------------
 
@@ -375,6 +386,7 @@ export function scope({ files, graph, event = "pull_request", labels = [] }) {
   const goldens = forced || files.some(isGoldenInput);
   const galleryGates = forced || ["gallery", "core", "render"].some((id) => changed.has(id));
   const packShape = forced || changedIds.length > 0;
+  const defaultsMetrics = forced || files.some(isDefaultsMetricsInput);
   // `audit` (pnpm audit): when the lockfile, the workspace file or a package manifest changed, and on every push (to main). A new
   // advisory must not fail an unrelated pull request, so the label full-ci or a tooling path does not select it (the nightly audits
   // every night).
@@ -386,6 +398,7 @@ export function scope({ files, graph, event = "pull_request", labels = [] }) {
     goldens: goldens ? "full" : "skip",
     "gallery-gates": galleryGates ? "full" : "skip",
     "pack-shape": packShape ? "full" : "skip",
+    "defaults-metrics": defaultsMetrics ? "full" : "skip",
   };
   return {
     event,

@@ -43,6 +43,7 @@ export const UNSHARDED_MINUTES = Object.freeze({
   goldens: 1.7,
   "gallery-gates": 1.2,
   "pack-shape": 0.9,
+  "defaults-metrics": 1.0,
 });
 
 const memo = new Map();
