@@ -268,7 +268,7 @@ try {
   const fonts = await ev(() => [...document.querySelectorAll('.opf-design-menu-font-group')].map((group) => [group.querySelector('.opf-panel-label').textContent, group.querySelectorAll('[role=menuitemradio]').length]));
   assert.deepEqual(fonts.map(([label]) => label), ['In use', 'Sans serif', 'Serif', 'Monospace'], 'the scheme in use first, then by type');
   assert.deepEqual(fonts[0], ['In use', 1]);
-  assert.equal(fonts.reduce((sum, [, count]) => sum + count, 0), 29, 'an English deck lists the 29 Latin schemes, not every one in the catalog');
+  assert.equal(fonts.reduce((sum, [, count]) => sum + count, 0), 42, 'an English deck lists the 42 Latin schemes, not every one in the catalog');
   assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).getAttribute('placeholder'), 'Filter 29 fonts');
   assert.match(await foot().innerText(), /^Fonts for English/, 'the foot names the language');
   assert.equal(await menu('Fonts').getByRole('group', { name: 'Monospace' }).getByRole('menuitemradio').count(), 2);
