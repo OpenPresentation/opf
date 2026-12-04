@@ -21,8 +21,8 @@ function record(id, bytes, overrides = {}) {
     file: `photos/${id}.jpg`,
     sha256: sha(bytes),
     bytes: bytes.length,
-    width: 2400,
-    height: 1600,
+    width: 1600,
+    height: 1067,
     group: 'nature',
     mood: 'bright',
     uses: ['full-bleed', 'half'],
@@ -44,8 +44,8 @@ function record(id, bytes, overrides = {}) {
 }
 
 function fixture() {
-  const a = fakeJpeg(2400, 1600, 10);
-  const b = fakeJpeg(2400, 1600, 20);
+  const a = fakeJpeg(1600, 1067, 10);
+  const b = fakeJpeg(1600, 1067, 20);
   const manifest = {
     schema: 1,
     photos: [
@@ -83,20 +83,20 @@ test('an unlisted file and a record without its file fail', () => {
 
 test('a changed file fails on its hash and byte count; a wrong pixel size and an oversized file fail', () => {
   const { manifest, files } = fixture();
-  files.set('photos/sea-and-sky.jpg', fakeJpeg(2400, 1600, 11));
+  files.set('photos/sea-and-sky.jpg', fakeJpeg(1600, 1067, 11));
   manifest.photos[1].width = 2000;
   let problems = checkPictures(manifest, files);
   assert.ok(problems.some((p) => p.includes('has SHA-256')), problems.join('\n'));
   assert.ok(problems.some((p) => p.includes('bytes, the record says')), problems.join('\n'));
-  assert.ok(problems.some((p) => p.includes('is 2400 x 1600, the record says 2000 x 1600')), problems.join('\n'));
+  assert.ok(problems.some((p) => p.includes('is 1600 x 1067, the record says 2000 x 1067')), problems.join('\n'));
   const big = fakeJpeg(3000, 2000);
   const only = { photos: [record('big', big, { width: 3000, height: 2000 })] };
   problems = checkPictures(only, new Map([['photos/big.jpg', big]]));
-  assert.ok(problems.some((p) => p.includes('more than 2400')), problems.join('\n'));
+  assert.ok(problems.some((p) => p.includes('more than 1600')), problems.join('\n'));
 });
 
 test('a license other than CC0-1.0 or public-domain fails, and so does one without a basis', () => {
-  const bytes = fakeJpeg(2400, 1600);
+  const bytes = fakeJpeg(1600, 1067);
   for (const license of ['CC-BY-4.0', 'CC0', 'public domain', 'CC-BY-SA-4.0', undefined]) {
     assert.ok(checkRecord(record('x', bytes, { license })).some((p) => p.includes('license')), String(license));
   }
@@ -104,7 +104,7 @@ test('a license other than CC0-1.0 or public-domain fails, and so does one witho
 });
 
 test('a record without source, author, evidence or date fails', () => {
-  const bytes = fakeJpeg(2400, 1600);
+  const bytes = fakeJpeg(1600, 1067);
   const cases = {
     source: 'source is missing',
     author: 'author is missing',
@@ -122,7 +122,7 @@ test('a record without source, author, evidence or date fails', () => {
 });
 
 test('malformed ids, files, uses and focal points fail', () => {
-  const bytes = fakeJpeg(2400, 1600);
+  const bytes = fakeJpeg(1600, 1067);
   assert.ok(checkRecord(record('Sea_And_Sky', bytes)).some((p) => p.includes('kebab-case')));
   assert.ok(checkRecord(record('x', bytes, { file: 'photos/y.jpg' })).some((p) => p.includes('file must be photos/x.jpg')));
   assert.ok(checkRecord(record('x', bytes, { uses: ['poster'] })).some((p) => p.includes('uses')));

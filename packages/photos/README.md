@@ -1,8 +1,8 @@
 # @openpresentation/photos
 
 The default photographs of OPF: about sixty pictures of places, work, objects and nature, each CC0 or in the public domain,
-for the default themes, the showcase decks, the starter and the layout samples. Every file is a JPEG of 2400 pixels on its
-long side (quality 80, sRGB, no metadata). `photos.manifest.json` describes each one: its group (`places`, `work`,
+for the default themes, the showcase decks, the starter and the layout samples. Every file is a JPEG of 1600 pixels on its
+long side (quality 70, sRGB, no metadata). `photos.manifest.json` describes each one: its group (`places`, `work`,
 `objects`, `nature`), mood (`bright`, `dark`, `warm`, `neutral`), the uses it suits (`full-bleed`, `half`, `band`, `tile`),
 whether it has calm space for a title, focal points for a landscape, portrait and square cut, alt text, and where it came from
 (source page, original file, author, license, the page that shows the license, the date it was checked, and any crop).
@@ -50,7 +50,7 @@ its source, author, evidence page or check date.
    restriction, NASA's image library, The Met's Open Access). Skip copies of stock-site uploads whose CC0 claim cannot be
    checked at the origin.
 2. Download the original, look at it at full size, and crop out anything the rule above forbids.
-3. Resize it to 2400 px on the long side, JPEG quality about 80, sRGB, metadata removed, and save it as `photos/<id>.jpg`
+3. Resize it to 1600 px on the long side, JPEG quality 70, sRGB, metadata removed, and save it as `photos/<id>.jpg`
    (`<id>` in kebab case, describing the picture).
 4. Add its record to `photos.manifest.json` with every field, the sha256 and byte count of the file, today's date in `checked`,
    and the crop in `edits`.

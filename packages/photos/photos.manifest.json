@@ -2,15 +2,15 @@
   "schema": 1,
   "name": "@openpresentation/photos",
   "description": "The default photographs of OPF. Each file is CC0-1.0 or in the public domain; see LICENSES.md.",
-  "longSide": 2400,
+  "longSide": 1600,
   "photos": [
     {
       "id": "reading-room",
       "file": "photos/reading-room.jpg",
-      "sha256": "2cd889994407d9464c9aa53309e394096ada552d7862e2589311d36869f9d463",
-      "bytes": 724110,
-      "width": 2304,
-      "height": 2400,
+      "sha256": "e2e3c509996e0fc469cf4f35e29621bf84f35b111c9ca921605285b6d7d29e16",
+      "bytes": 299316,
+      "width": 1536,
+      "height": 1600,
       "group": "places",
       "mood": "dark",
       "uses": [
@@ -50,10 +50,10 @@
     {
       "id": "suburb-waterways-aerial",
       "file": "photos/suburb-waterways-aerial.jpg",
-      "sha256": "7a7e0147f07b22a23b8fb1a14cd16f66c7873bd5bc400bc23b60156620867622",
-      "bytes": 715242,
-      "width": 2400,
-      "height": 1277,
+      "sha256": "6c267b92ec1cc7125788c0c84a52d2b51764969466afe3f5b3de2c65fafa7880",
+      "bytes": 282247,
+      "width": 1600,
+      "height": 851,
       "group": "places",
       "mood": "dark",
       "uses": [
@@ -93,10 +93,10 @@
     {
       "id": "city-bay-haze",
       "file": "photos/city-bay-haze.jpg",
-      "sha256": "c7a9540cb4221a5da2e8ccec9fb8839edf85402f9051dfe3a987a160235d4a4f",
-      "bytes": 508520,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "88e019569a80fb34fce3c0796aa889bd2da61e1b46887a583f8c76bfa9bb13b7",
+      "bytes": 189139,
+      "width": 1600,
+      "height": 1067,
       "group": "places",
       "mood": "neutral",
       "uses": [
@@ -134,10 +134,10 @@
     {
       "id": "kelp-coast-aerial",
       "file": "photos/kelp-coast-aerial.jpg",
-      "sha256": "36cc3ed724c04300ead7d168e5a2d731daff2bad3e14785ab291c581315606e9",
-      "bytes": 779481,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "a11e1ee2ae42f2e1f43725a0d2c247a7a25a25e70405a8a9df7e2873c554b9f3",
+      "bytes": 296599,
+      "width": 1600,
+      "height": 1200,
       "group": "places",
       "mood": "bright",
       "uses": [
@@ -177,10 +177,10 @@
     {
       "id": "library-stacks",
       "file": "photos/library-stacks.jpg",
-      "sha256": "9f632e5f93ab4b63fc67bfa5f69c658b01e741a86fd4957b4b675d5942f843e2",
-      "bytes": 806014,
-      "width": 2400,
-      "height": 1798,
+      "sha256": "9fbd3b21c9c082e2287811eb049afa389c1cace2c59aada811deba7de6c79588",
+      "bytes": 333061,
+      "width": 1600,
+      "height": 1199,
       "group": "places",
       "mood": "neutral",
       "uses": [
@@ -218,10 +218,10 @@
     {
       "id": "forest-road-dusk",
       "file": "photos/forest-road-dusk.jpg",
-      "sha256": "5868303143a031b318dd0a413b578dc119c1a16d8705dc4572ed6bfda6789d5c",
-      "bytes": 482581,
-      "width": 2400,
-      "height": 1351,
+      "sha256": "06dc41acb115425a13be83762e7d813f2e64a1a599ff24ce368bf86a8667e696",
+      "bytes": 187245,
+      "width": 1600,
+      "height": 901,
       "group": "places",
       "mood": "dark",
       "uses": [
@@ -261,10 +261,10 @@
     {
       "id": "empty-highway",
       "file": "photos/empty-highway.jpg",
-      "sha256": "7a940d68d05827fae7e434f866bc5118829a9a8d6edb3d3f6fbd2259ae0f4589",
-      "bytes": 450744,
-      "width": 2400,
-      "height": 1589,
+      "sha256": "bdda94e86e7eb2be9927060d79aa08dcfc7f2614bb5b8b1e6ae1952b338450e6",
+      "bytes": 168471,
+      "width": 1600,
+      "height": 1059,
       "group": "places",
       "mood": "bright",
       "uses": [
@@ -305,10 +305,10 @@
     {
       "id": "harbor-town-aerial",
       "file": "photos/harbor-town-aerial.jpg",
-      "sha256": "6e3732cb5077b68fa1b229a233d580c41e5b0a9f721fbcca3d3879d01c91081e",
-      "bytes": 682464,
-      "width": 2400,
-      "height": 1350,
+      "sha256": "e8376fd0df73ddf6a899cacf0ae8796c3ded924ac6baa4603121ddf56834ebb8",
+      "bytes": 262263,
+      "width": 1600,
+      "height": 900,
       "group": "places",
       "mood": "neutral",
       "uses": [
@@ -348,10 +348,10 @@
     {
       "id": "tiled-roof-gate",
       "file": "photos/tiled-roof-gate.jpg",
-      "sha256": "ae9efc938a2d1745529c1bfc2195996e93e65ac4def645ed20c80b7b599dcc65",
-      "bytes": 956622,
-      "width": 2232,
-      "height": 2400,
+      "sha256": "1af70f892d326a6c31e22366789e970e224b03bfbbbee0108ceeccc8f9a4ac0a",
+      "bytes": 384270,
+      "width": 1488,
+      "height": 1600,
       "group": "places",
       "mood": "bright",
       "uses": [
@@ -391,10 +391,10 @@
     {
       "id": "mangrove-coast-aerial",
       "file": "photos/mangrove-coast-aerial.jpg",
-      "sha256": "5c8fe81da896f82e9f398b73a2665dea0a069290f8c04a50dbd009ec84794c26",
-      "bytes": 927222,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "629ec1418b22a0ae6374f51d9d992805a8288c06cb7c27a85e66c5a1b2883c72",
+      "bytes": 337669,
+      "width": 1600,
+      "height": 1200,
       "group": "places",
       "mood": "bright",
       "uses": [
@@ -434,10 +434,10 @@
     {
       "id": "empty-studio",
       "file": "photos/empty-studio.jpg",
-      "sha256": "bd7d930cf2e740595693051c83e4179e6a176689720eafc944067826e58dc8cd",
-      "bytes": 357121,
-      "width": 2400,
-      "height": 1350,
+      "sha256": "bf4fe61694d6e42cc007944879c2e1abe08e1d0a85b87df89b0f311c79ad8ece",
+      "bytes": 127200,
+      "width": 1600,
+      "height": 900,
       "group": "places",
       "mood": "neutral",
       "uses": [
@@ -477,10 +477,10 @@
     {
       "id": "worn-stone-stairs",
       "file": "photos/worn-stone-stairs.jpg",
-      "sha256": "8630aebaec9a934ab8b15f197594795021695d560c6bbcda27271b90c09ee537",
-      "bytes": 679158,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "facfba0d28926ad40e861f4d8b7313ad6894780bdbc99b548f839be84cabb11a",
+      "bytes": 213898,
+      "width": 1600,
+      "height": 1200,
       "group": "places",
       "mood": "warm",
       "uses": [
@@ -519,10 +519,10 @@
     {
       "id": "wharf-shed",
       "file": "photos/wharf-shed.jpg",
-      "sha256": "87fe8a69f16b34efd895eff7d73501ec5eda85d25a6aae75065ec050cec94384",
-      "bytes": 695368,
-      "width": 2400,
-      "height": 1838,
+      "sha256": "51e68afbf2cffb834aa3b692cd8a8ff309fd7ecb3cff418ac7ed3c629f5bd56d",
+      "bytes": 258891,
+      "width": 1600,
+      "height": 1225,
       "group": "places",
       "mood": "bright",
       "uses": [
@@ -562,10 +562,10 @@
     {
       "id": "braided-river-aerial",
       "file": "photos/braided-river-aerial.jpg",
-      "sha256": "189e53cb503518c9f0bb6e23a09e34c53b16b019373c1904fe3e152f6d7216c3",
-      "bytes": 636850,
-      "width": 1800,
-      "height": 2400,
+      "sha256": "576a1e27b05a2fe1dff39f845a874ded74896ed76f348dc45f6078f19541cfc0",
+      "bytes": 249609,
+      "width": 1200,
+      "height": 1600,
       "group": "places",
       "mood": "neutral",
       "uses": [
@@ -603,10 +603,10 @@
     {
       "id": "hillside-lane",
       "file": "photos/hillside-lane.jpg",
-      "sha256": "7a4198f22e6edc16df35fd93be43a5588267d160180073f045bf550f5ad3e69e",
-      "bytes": 1008050,
-      "width": 2400,
-      "height": 2318,
+      "sha256": "c8f75ec01b950f95e9e4b22af6bf05909cc44daef424fc7fb48557e8752c2cf5",
+      "bytes": 409838,
+      "width": 1600,
+      "height": 1545,
       "group": "places",
       "mood": "neutral",
       "uses": [
@@ -647,10 +647,10 @@
     {
       "id": "snow-ridge",
       "file": "photos/snow-ridge.jpg",
-      "sha256": "920a2357246b2cbc61fe3dba2bff444f9455f6c7eedea1672e25073231401a6b",
-      "bytes": 287414,
-      "width": 2400,
-      "height": 1807,
+      "sha256": "c35e96c84a20dce70fba810bf21dd2b1096f3347eadf90f4c68276378ab3c74f",
+      "bytes": 112260,
+      "width": 1600,
+      "height": 1205,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -690,10 +690,10 @@
     {
       "id": "cloud-sea-sunset",
       "file": "photos/cloud-sea-sunset.jpg",
-      "sha256": "07b68510876a62df7d27fda12884f3a53f567ace2e7ab4d03a04c997ce84337e",
-      "bytes": 263122,
-      "width": 2400,
-      "height": 1356,
+      "sha256": "078687252e58b53864345fdd1bfdd9f18b4b70a3d98e3e0bd2134f17415ff59f",
+      "bytes": 112687,
+      "width": 1600,
+      "height": 904,
       "group": "nature",
       "mood": "warm",
       "uses": [
@@ -731,10 +731,10 @@
     {
       "id": "cloud-break",
       "file": "photos/cloud-break.jpg",
-      "sha256": "d914663165cfb0b7af4b4d13a88ee783df4f41eaaa76ee2b96db65d123bcf3f8",
-      "bytes": 335336,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "5f69cb542276f4eb5d4c2c5e9535d826a222ff49eb819d38c842b4acdc1a338e",
+      "bytes": 103069,
+      "width": 1600,
+      "height": 1200,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -774,10 +774,10 @@
     {
       "id": "shore-in-fog",
       "file": "photos/shore-in-fog.jpg",
-      "sha256": "4cab4a82002999c12a0a00716f252fe43ed542bfb552064c8a6ff97919f25932",
-      "bytes": 569027,
-      "width": 2400,
-      "height": 1350,
+      "sha256": "874a2e2054e9d0e2ef67f46a8c0f69e956e7b26b7d9517d18c92e003cdea4eef",
+      "bytes": 196526,
+      "width": 1600,
+      "height": 900,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -817,10 +817,10 @@
     {
       "id": "city-beyond-forest",
       "file": "photos/city-beyond-forest.jpg",
-      "sha256": "0140c21094e3935c39e10cd402ee1179a24a8bf171cff43abfe5b802abba0e19",
-      "bytes": 459588,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "dbba4e7ec2328f6a691d9b367f5df7e8af0ceecab6e8c7dfacfb734113961db8",
+      "bytes": 168968,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "neutral",
       "uses": [
@@ -860,10 +860,10 @@
     {
       "id": "pylons-in-fog",
       "file": "photos/pylons-in-fog.jpg",
-      "sha256": "36123d83ce49bde859213255d019cd5ba38d7e37361333aa72de52db969bc008",
-      "bytes": 158547,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "9d0bb0e4e01a8c05ba32805aa21605f7975096989f0829c412a760a30cc12b6c",
+      "bytes": 51521,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -903,10 +903,10 @@
     {
       "id": "dune-ripples",
       "file": "photos/dune-ripples.jpg",
-      "sha256": "3665e92e564a3fdda9c7d6e7ec5fa7bd95708728c03dc3d8ec5774d66adc1210",
-      "bytes": 244724,
-      "width": 2400,
-      "height": 1350,
+      "sha256": "1580f689a7822fb65d5aa1e71767330a65b09d28522850a43a3c5f0483ba5193",
+      "bytes": 82274,
+      "width": 1600,
+      "height": 900,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -946,10 +946,10 @@
     {
       "id": "red-dunes",
       "file": "photos/red-dunes.jpg",
-      "sha256": "5ed1f0aa3c1a70d79a975839ee95e52f2462d209314f125278e24d6e06f117a8",
-      "bytes": 425373,
-      "width": 2400,
-      "height": 1602,
+      "sha256": "ce6874f205c45e7791f8cae6507eac14962e901d541af54bd094ee77f839543c",
+      "bytes": 139055,
+      "width": 1600,
+      "height": 1068,
       "group": "nature",
       "mood": "warm",
       "uses": [
@@ -989,10 +989,10 @@
     {
       "id": "dune-sundown",
       "file": "photos/dune-sundown.jpg",
-      "sha256": "db0c63e59625e822aab4cbe238e410b9e0286c5cd912f37c27c24182e8b23f31",
-      "bytes": 197811,
-      "width": 2400,
-      "height": 1350,
+      "sha256": "0e5acd4d90468c581745c67add8afe035e8c8de0a52669c295e2b8a82c467ee2",
+      "bytes": 59492,
+      "width": 1600,
+      "height": 900,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -1031,10 +1031,10 @@
     {
       "id": "glacier-lagoon",
       "file": "photos/glacier-lagoon.jpg",
-      "sha256": "17fb6eed43c08e2803c7cf9bbbe2e7737cc50be3866acf7e5cbfe15f53338515",
-      "bytes": 356332,
-      "width": 2400,
-      "height": 1140,
+      "sha256": "66be7e77e4fb2b5962208d285086b8afbfc9d9ec19c126b89f4ea48c1e64a43b",
+      "bytes": 137736,
+      "width": 1600,
+      "height": 760,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -1072,10 +1072,10 @@
     {
       "id": "sea-and-sky",
       "file": "photos/sea-and-sky.jpg",
-      "sha256": "7ae3fc4654f10a9331c0498d6fffc72b1422ca1667919654fee02bf2c7d4f30f",
-      "bytes": 191262,
-      "width": 2400,
-      "height": 1269,
+      "sha256": "1e74bcd7fec145ef1befde36433cd6da3963f16fa2ca84c5b3b8857bb14f0a75",
+      "bytes": 60351,
+      "width": 1600,
+      "height": 846,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -1116,10 +1116,10 @@
     {
       "id": "coast-from-orbit",
       "file": "photos/coast-from-orbit.jpg",
-      "sha256": "c3c438a3febba246973ce7d11c6c5211b385fcf1e8c32b926641c8714c6a1e1c",
-      "bytes": 594562,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "985e849f446c387e6d31cb0aeab46c5674d1b46933a673bf49b6467626fe5084",
+      "bytes": 206805,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "neutral",
       "uses": [
@@ -1157,10 +1157,10 @@
     {
       "id": "city-lights-from-orbit",
       "file": "photos/city-lights-from-orbit.jpg",
-      "sha256": "8f0b61da223b95970faffe0eb5b6fe7eecdd023f87bdd09308cd4d04f269e1a4",
-      "bytes": 862099,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "759a464ac61102e37bfd6d1927cd977a7cbd187eeaea50b61b0c77d2d79375c8",
+      "bytes": 290042,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -1198,10 +1198,10 @@
     {
       "id": "river-lights-from-orbit",
       "file": "photos/river-lights-from-orbit.jpg",
-      "sha256": "d686ca60e73cc5be1f9d8f5dc60a4635d48ab463b74ee11049d6fad8e703609e",
-      "bytes": 276021,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "4200d39f030f78c38519b4cfdcfc1de2a3b8a223391c2e83211330f603c7d940",
+      "bytes": 98129,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -1238,10 +1238,10 @@
     {
       "id": "dunes-below-peaks",
       "file": "photos/dunes-below-peaks.jpg",
-      "sha256": "86dbc986abe348c55aa7e8fdadf90e7e10f4a653f42ca701898581c749bb58f6",
-      "bytes": 781105,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "335f8b0a6740f3a84a19fcc6b6c812659cd72a7cf5910494f660167aabb6c1c0",
+      "bytes": 204285,
+      "width": 1600,
+      "height": 1200,
       "group": "nature",
       "mood": "warm",
       "uses": [
@@ -1281,10 +1281,10 @@
     {
       "id": "snow-and-spruce",
       "file": "photos/snow-and-spruce.jpg",
-      "sha256": "55b4413484d5c5caa8be4bc562e7bbaf70d48dcd7a52c2de91212b2b4916a63d",
-      "bytes": 735198,
-      "width": 2400,
-      "height": 1601,
+      "sha256": "13fda228552e2ac1f766facad6b9f58545ef355f73b70adea187ec6dfd063f2f",
+      "bytes": 219688,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -1324,10 +1324,10 @@
     {
       "id": "glacier-under-cloud",
       "file": "photos/glacier-under-cloud.jpg",
-      "sha256": "3a48c88268681fb1bc403a50bed527c6a3349824e0e6c77a91df4b5fdc024f54",
-      "bytes": 622505,
-      "width": 2400,
-      "height": 1305,
+      "sha256": "d6ac1972b638ad6dad267b3e8c12a6a81c4b3499edb4354df530acb9f7e7fb8f",
+      "bytes": 190466,
+      "width": 1600,
+      "height": 870,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -1365,10 +1365,10 @@
     {
       "id": "plankton-swirl",
       "file": "photos/plankton-swirl.jpg",
-      "sha256": "a118921f186f22397cad2a014120816b82f7bff1b1e7e4b5476044c974cb57ff",
-      "bytes": 290767,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "2db93c27d95473c53eec1e0ad390c1122d1fe2b7472c04156a749969c526620e",
+      "bytes": 88911,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -1406,10 +1406,10 @@
     {
       "id": "storm-over-meadow",
       "file": "photos/storm-over-meadow.jpg",
-      "sha256": "90a0741473d697001ec91e8e7d0c1a5c0fb6bc84d8b18a26f4811eb43b34eacd",
-      "bytes": 617333,
-      "width": 2400,
-      "height": 1601,
+      "sha256": "997867b88620c37cbb26a7b518cdba21a1845c41792c2ab3d39113d3b693cab2",
+      "bytes": 204197,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "dark",
       "uses": [
@@ -1449,10 +1449,10 @@
     {
       "id": "ice-cave",
       "file": "photos/ice-cave.jpg",
-      "sha256": "c4b53139f3cf666b446b31cf1ce2e72c268e11c7111dcdc673b73cf4f90ffc27",
-      "bytes": 428578,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "97963d53b52e0ca212ce21b91cb2001a2adb4898cc31bd163fb19a87b852ab3a",
+      "bytes": 146318,
+      "width": 1600,
+      "height": 1200,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -1489,10 +1489,10 @@
     {
       "id": "arctic-plain",
       "file": "photos/arctic-plain.jpg",
-      "sha256": "d8ff2a8169ce62eb9075fd23223e9c029f291fd278fa1da8161ea7fc335e19e1",
-      "bytes": 655045,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "fd7fe695fef5f101aeee156ad069714b625f77e3ac181fcc3d604b090dd406db",
+      "bytes": 231341,
+      "width": 1600,
+      "height": 1067,
       "group": "nature",
       "mood": "bright",
       "uses": [
@@ -1532,10 +1532,10 @@
     {
       "id": "scaffolding",
       "file": "photos/scaffolding.jpg",
-      "sha256": "98794cc72a1b36c15e1174e47632787c81f8a16ce5a4966446118e31d5283319",
-      "bytes": 428893,
-      "width": 2400,
-      "height": 1040,
+      "sha256": "70d58ed473421c50ba1d78522c4393780d7850f8f605d59932c249834237b3fb",
+      "bytes": 174786,
+      "width": 1600,
+      "height": 693,
       "group": "work",
       "mood": "bright",
       "uses": [
@@ -1576,10 +1576,10 @@
     {
       "id": "field-after-harvest",
       "file": "photos/field-after-harvest.jpg",
-      "sha256": "50eac28be3424f2fb4a15518e3ec22c24b707f5e1ab55423ab8c98b583f9f181",
-      "bytes": 734623,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "19cfb3fa326d6d984aea382238024976b08d20dcc4fb5ab9a61dbe6508cf046e",
+      "bytes": 242587,
+      "width": 1600,
+      "height": 1200,
       "group": "work",
       "mood": "dark",
       "uses": [
@@ -1619,10 +1619,10 @@
     {
       "id": "sowing-by-hand",
       "file": "photos/sowing-by-hand.jpg",
-      "sha256": "41973a7304e243cac4e5cf67b4021bc70dd72d3cc746758066343622e087f694",
-      "bytes": 728347,
-      "width": 2400,
-      "height": 1497,
+      "sha256": "42c48dd9a1ba45e22d9f5c635b7abdc60fcbaa6f73cfe44ffd29063e7f1fba2f",
+      "bytes": 266357,
+      "width": 1600,
+      "height": 998,
       "group": "work",
       "mood": "warm",
       "uses": [
@@ -1662,10 +1662,10 @@
     {
       "id": "mown-rows",
       "file": "photos/mown-rows.jpg",
-      "sha256": "4943591def1b91013ca0d83562f824b2c23f29f140f260f4bf084e0e593d7a9f",
-      "bytes": 971100,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "96ccb5d142e63985340c9c91606492f727e01265667c0e3a0ec8c5350304c750",
+      "bytes": 369871,
+      "width": 1600,
+      "height": 1067,
       "group": "work",
       "mood": "bright",
       "uses": [
@@ -1705,10 +1705,10 @@
     {
       "id": "wheat-hills",
       "file": "photos/wheat-hills.jpg",
-      "sha256": "b7b37222f2b05335cb07514875f21ae091a77e93720e5c84ec609831e702232f",
-      "bytes": 951906,
-      "width": 2400,
-      "height": 1631,
+      "sha256": "1abf22873fa09d8201d8b8ddbcd64fa43fbef9e01e811bc7120b803a5af19a9c",
+      "bytes": 371869,
+      "width": 1600,
+      "height": 1087,
       "group": "work",
       "mood": "warm",
       "uses": [
@@ -1746,10 +1746,10 @@
     {
       "id": "stubble-close-up",
       "file": "photos/stubble-close-up.jpg",
-      "sha256": "138354833dbc89c1cadc574bd86a06a92549e77f7daff276c77a919817769ba5",
-      "bytes": 503460,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "f45f229c49fd7dbd064a1fd08395322ef426b7caae3f529737c4b5fc97fb9250",
+      "bytes": 207130,
+      "width": 1600,
+      "height": 1067,
       "group": "work",
       "mood": "bright",
       "uses": [
@@ -1789,10 +1789,10 @@
     {
       "id": "hand-planes",
       "file": "photos/hand-planes.jpg",
-      "sha256": "0f9efaa85dcc8f39acc9d89f19982a6528384c6f49991d4ae70efd7fe78869fa",
-      "bytes": 578351,
-      "width": 2400,
-      "height": 2330,
+      "sha256": "ceb9780128e54d54869662ed4b5659a28dbec1f59cb9239f54137d76058985a4",
+      "bytes": 214687,
+      "width": 1600,
+      "height": 1553,
       "group": "work",
       "mood": "neutral",
       "uses": [
@@ -1831,10 +1831,10 @@
     {
       "id": "warp-weighted-loom",
       "file": "photos/warp-weighted-loom.jpg",
-      "sha256": "650bb5ce61a57fade9724a4d821292364050f96fd295fef72d14f3330fe63774",
-      "bytes": 725545,
-      "width": 2400,
-      "height": 2222,
+      "sha256": "9534ac27fdbc861f20fe1e761587d16a1b624b8c078155b12348ba71d2b15f91",
+      "bytes": 240131,
+      "width": 1600,
+      "height": 1481,
       "group": "work",
       "mood": "warm",
       "uses": [
@@ -1874,10 +1874,10 @@
     {
       "id": "stove-embers",
       "file": "photos/stove-embers.jpg",
-      "sha256": "dd7fd52cfff73a7fd0ea4a161aec6638013b16481f0723e442e7c414a1314e33",
-      "bytes": 311443,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "7afa350a155e1e382bd6d6cf5997e16f1c0efa9bb8ffb065a0711c0de9ebcd0d",
+      "bytes": 123463,
+      "width": 1600,
+      "height": 1200,
       "group": "work",
       "mood": "dark",
       "uses": [
@@ -1917,10 +1917,10 @@
     {
       "id": "timber-frame-aerial",
       "file": "photos/timber-frame-aerial.jpg",
-      "sha256": "26803e57e53c31482ade341f5623391950027cf48476a6f07f1a2d376b76c346",
-      "bytes": 1416432,
-      "width": 2336,
-      "height": 2400,
+      "sha256": "1d3151029a24e88dd0862b94b93995044efed3447f7625c01b8756f61a57ab32",
+      "bytes": 576839,
+      "width": 1557,
+      "height": 1600,
       "group": "work",
       "mood": "warm",
       "uses": [
@@ -1961,10 +1961,10 @@
     {
       "id": "optics-assembly",
       "file": "photos/optics-assembly.jpg",
-      "sha256": "44ecb166869d088363108446ce1977bdec57689f1da852989b47e00333064265",
-      "bytes": 319348,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "340b9af7ba5aa6be84b5f6c82f318ba9e4d4c8700e6450d4749dd945477fd042",
+      "bytes": 116065,
+      "width": 1600,
+      "height": 1067,
       "group": "work",
       "mood": "bright",
       "uses": [
@@ -2002,10 +2002,10 @@
     {
       "id": "old-laboratory",
       "file": "photos/old-laboratory.jpg",
-      "sha256": "6974e3409abaec24fb9988274be55d8fd360813ae0eb2922772f20af1c4e36dd",
-      "bytes": 448213,
-      "width": 2400,
-      "height": 1594,
+      "sha256": "58ce3864069ecc43bafb91aeb382906393dc1cf78716e82ee5607c26f40acf38",
+      "bytes": 173342,
+      "width": 1600,
+      "height": 1063,
       "group": "work",
       "mood": "neutral",
       "uses": [
@@ -2045,10 +2045,10 @@
     {
       "id": "coffee-beans-on-white",
       "file": "photos/coffee-beans-on-white.jpg",
-      "sha256": "ee5a9d9084e3510039e87a1ae60068b6ff3237268caa0e32c6f71507c8b06a44",
-      "bytes": 165379,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "ff803eaa9a89bf9ec8e41e62f02f86630f9b9b57a9db2ea904a3358c32756248",
+      "bytes": 69828,
+      "width": 1600,
+      "height": 1067,
       "group": "objects",
       "mood": "bright",
       "uses": [
@@ -2088,10 +2088,10 @@
     {
       "id": "coffee-beans-dark",
       "file": "photos/coffee-beans-dark.jpg",
-      "sha256": "ddb2588c36398ca03c68a5dd34e8021b3685646685c9af518fd9f9c59adff1d2",
-      "bytes": 558252,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "beff180c6f0a2aa067fb550aaa2c8b8f056ab7d72531c4293a945502c60dba6f",
+      "bytes": 237331,
+      "width": 1600,
+      "height": 1067,
       "group": "objects",
       "mood": "dark",
       "uses": [
@@ -2131,10 +2131,10 @@
     {
       "id": "leaf-veins",
       "file": "photos/leaf-veins.jpg",
-      "sha256": "d1d28694335af074a952923837d6289335cabb829d48e15c57bf774916afafc0",
-      "bytes": 450792,
-      "width": 1350,
-      "height": 2400,
+      "sha256": "15141c2153a411fa89343f7a45832c770492df84582e1a992115852b69e1c211",
+      "bytes": 152273,
+      "width": 900,
+      "height": 1600,
       "group": "objects",
       "mood": "bright",
       "uses": [
@@ -2171,10 +2171,10 @@
     {
       "id": "agave-leaves",
       "file": "photos/agave-leaves.jpg",
-      "sha256": "0361f977647918db245c7aea56152005fd2beb5cb481e47d85d18418a21a9382",
-      "bytes": 369165,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "a4f74ca653896d2ebe2c711316959036c53891ca6b7b980fd3774a4fe9e25b4b",
+      "bytes": 99236,
+      "width": 1600,
+      "height": 1200,
       "group": "objects",
       "mood": "dark",
       "uses": [
@@ -2214,10 +2214,10 @@
     {
       "id": "flower-on-dark",
       "file": "photos/flower-on-dark.jpg",
-      "sha256": "503e1424d5a499135d317a1bcea8ef3435b369e642c52dbe5788e87bc4e8a9a5",
-      "bytes": 178176,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "859c9cb603db4489e28cc9a7270fd34c49145e6625f83f1b5682a8f2d1e9161e",
+      "bytes": 62931,
+      "width": 1600,
+      "height": 1067,
       "group": "objects",
       "mood": "dark",
       "uses": [
@@ -2257,10 +2257,10 @@
     {
       "id": "pasta-nest",
       "file": "photos/pasta-nest.jpg",
-      "sha256": "c9a288b8b67e273a6949b357ce3ec2e78e9949c79e82816eee969a8f3e69e867",
-      "bytes": 268800,
-      "width": 2400,
-      "height": 1556,
+      "sha256": "789be8a9443fade67bf073940d1ec21221ef87cd36ff971238b74ae9c114da9c",
+      "bytes": 77128,
+      "width": 1600,
+      "height": 1037,
       "group": "objects",
       "mood": "bright",
       "uses": [
@@ -2300,10 +2300,10 @@
     {
       "id": "yellow-leaf",
       "file": "photos/yellow-leaf.jpg",
-      "sha256": "a185aaa216d27e8799091c21f50814f11f93e1ba3af03aa5d98a42716daad0d2",
-      "bytes": 505491,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "ecf9255eaca8afecfbbccd3af7900f4fe05e428f60f5e4d72c5fe2ef02b5bbda",
+      "bytes": 191338,
+      "width": 1600,
+      "height": 1200,
       "group": "objects",
       "mood": "warm",
       "uses": [
@@ -2341,10 +2341,10 @@
     {
       "id": "lacquer-box",
       "file": "photos/lacquer-box.jpg",
-      "sha256": "550370a4c1d713fcf38beed4f177df408b68df0c2c11258b0122a6630519b404",
-      "bytes": 398462,
-      "width": 2400,
-      "height": 1792,
+      "sha256": "c670250334043b2abc4177835895051086406a9d3ad708503f77a5d9f373cedc",
+      "bytes": 160820,
+      "width": 1600,
+      "height": 1195,
       "group": "objects",
       "mood": "warm",
       "uses": [
@@ -2381,10 +2381,10 @@
     {
       "id": "woven-basket",
       "file": "photos/woven-basket.jpg",
-      "sha256": "6ac30cbbe8865a8dac1809a664f91d325a1eb6c976601c98baf42c978f1e87ac",
-      "bytes": 261966,
-      "width": 2400,
-      "height": 1800,
+      "sha256": "56908b2642a8c7309286e74fde9ef8234253ffb459c839efd39649a404227b7d",
+      "bytes": 101862,
+      "width": 1600,
+      "height": 1200,
       "group": "objects",
       "mood": "neutral",
       "uses": [
@@ -2421,10 +2421,10 @@
     {
       "id": "glass-basket",
       "file": "photos/glass-basket.jpg",
-      "sha256": "f6e56aead28299f6768a05875d440760b46f35b1810337526b4112f6eceaca15",
-      "bytes": 354117,
-      "width": 2400,
-      "height": 2400,
+      "sha256": "38a92b9f1914e4dc4fdcddda581f2ddc69c52314e519620c7997df941c302e6b",
+      "bytes": 147205,
+      "width": 1600,
+      "height": 1600,
       "group": "objects",
       "mood": "bright",
       "uses": [
@@ -2461,10 +2461,10 @@
     {
       "id": "clay-jar",
       "file": "photos/clay-jar.jpg",
-      "sha256": "b3ec9302855eb50a7a75e3d7857506a4f4351493ce648ab7186cc852b42b61a6",
-      "bytes": 372682,
-      "width": 1570,
-      "height": 2400,
+      "sha256": "0259c5e418ba26590a00425acd4d99097c1bbc5225f33da64c55aa2f644eda21",
+      "bytes": 107086,
+      "width": 1047,
+      "height": 1600,
       "group": "objects",
       "mood": "warm",
       "uses": [
@@ -2501,10 +2501,10 @@
     {
       "id": "chisel-marks",
       "file": "photos/chisel-marks.jpg",
-      "sha256": "a274749a18357c28db8f16730b104d824ee4487bc06b64d9b716099cc5a9d4f5",
-      "bytes": 406815,
-      "width": 2400,
-      "height": 1728,
+      "sha256": "4ceb74310a430bb3475dbb4669d453fb8aeef7e8f8313e61a4d12a0c08358092",
+      "bytes": 145108,
+      "width": 1600,
+      "height": 1152,
       "group": "objects",
       "mood": "bright",
       "uses": [
@@ -2545,10 +2545,10 @@
     {
       "id": "driftwood-grain",
       "file": "photos/driftwood-grain.jpg",
-      "sha256": "f8aa97dc9cf9c5ca0cca25dbbdf3985657697850de4c43595720bb4a38308e71",
-      "bytes": 976502,
-      "width": 2400,
-      "height": 1600,
+      "sha256": "b859c1b2fa9a201dd12be28bb745b840259cc86a4e13e172582d1cbf340d7706",
+      "bytes": 393027,
+      "width": 1600,
+      "height": 1067,
       "group": "objects",
       "mood": "warm",
       "uses": [
@@ -2588,10 +2588,10 @@
     {
       "id": "cherries",
       "file": "photos/cherries.jpg",
-      "sha256": "221012f4106e0912a10dc9f52f5e9733bd0971c8430c8f74f7e4e4072ed02966",
-      "bytes": 249694,
-      "width": 1596,
-      "height": 2400,
+      "sha256": "3f4ace10569af61796a171672a2e680ec191391a7de6577d39146b3dac95bf1c",
+      "bytes": 92623,
+      "width": 1064,
+      "height": 1600,
       "group": "objects",
       "mood": "warm",
       "uses": [
@@ -2628,10 +2628,10 @@
     {
       "id": "fallen-leaves",
       "file": "photos/fallen-leaves.jpg",
-      "sha256": "d55a6096d2166902abd224bbd6e22ba87f87a81415cd5f12ca113c5225c002b5",
-      "bytes": 969805,
-      "width": 2400,
-      "height": 1350,
+      "sha256": "0bc906274dbd879aefadad206ae778b4b5104e3e6c947f24dba3218f8f0ad778",
+      "bytes": 387635,
+      "width": 1600,
+      "height": 900,
       "group": "objects",
       "mood": "warm",
       "uses": [
