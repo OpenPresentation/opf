@@ -37,11 +37,11 @@
     },
     "font-schemes": {
       "mode": "mirror",
-      "records": 93,
-      "contentSha256": "1fd9b91f34d6965f285b0e573b4015dc91b8fa7fecaff7366558a77dcd1b8ef4",
+      "records": 106,
+      "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f",
       "gallery": {
-        "records": 93,
-        "contentSha256": "1fd9b91f34d6965f285b0e573b4015dc91b8fa7fecaff7366558a77dcd1b8ef4"
+        "records": 106,
+        "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f"
       }
     },
     "icon-sets": {
