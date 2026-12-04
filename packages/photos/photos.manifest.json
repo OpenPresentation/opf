@@ -175,6 +175,47 @@
       ]
     },
     {
+      "id": "library-stacks",
+      "file": "photos/library-stacks.jpg",
+      "sha256": "9f632e5f93ab4b63fc67bfa5f69c658b01e741a86fd4957b4b675d5942f843e2",
+      "bytes": 806014,
+      "width": 2400,
+      "height": 1798,
+      "group": "places",
+      "mood": "neutral",
+      "uses": [
+        "half",
+        "band",
+        "tile"
+      ],
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "titleSpace": false,
+      "alt": "Hanging steel bookshelves in a tall library hall.",
+      "title": "Estantería de la Biblioteca Vasconcelos",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Estanter%C3%ADa_de_la_Biblioteca_Vasconcelos.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/7/76/Estanter%C3%ADa_de_la_Biblioteca_Vasconcelos.jpg",
+      "author": "Jorge Mendoza",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "evidence": "https://commons.wikimedia.org/wiki/File:Estanter%C3%ADa_de_la_Biblioteca_Vasconcelos.jpg",
+      "checked": "2026-12-04",
+      "edits": []
+    },
+    {
       "id": "forest-road-dusk",
       "file": "photos/forest-road-dusk.jpg",
       "sha256": "5868303143a031b318dd0a413b578dc119c1a16d8705dc4572ed6bfda6789d5c",
@@ -1746,6 +1787,48 @@
       ]
     },
     {
+      "id": "hand-planes",
+      "file": "photos/hand-planes.jpg",
+      "sha256": "0f9efaa85dcc8f39acc9d89f19982a6528384c6f49991d4ae70efd7fe78869fa",
+      "bytes": 578351,
+      "width": 2400,
+      "height": 2330,
+      "group": "work",
+      "mood": "neutral",
+      "uses": [
+        "tile",
+        "half"
+      ],
+      "focal": {
+        "landscape": {
+          "x": 0.535,
+          "y": 0.497
+        },
+        "portrait": {
+          "x": 0.535,
+          "y": 0.497
+        },
+        "square": {
+          "x": 0.535,
+          "y": 0.497
+        }
+      },
+      "titleSpace": false,
+      "alt": "Old wooden hand planes and drawknives mounted on a gray board.",
+      "title": "Planes, drawknives - Kasimov museum-reserve",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Planes,_drawknives_-_Kasimov_museum-reserve.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/b/be/Planes%2C_drawknives_-_Kasimov_museum-reserve.jpg",
+      "author": "Лапоть",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "evidence": "https://commons.wikimedia.org/wiki/File:Planes,_drawknives_-_Kasimov_museum-reserve.jpg",
+      "checked": "2026-12-04",
+      "edits": [
+        "Cropped 5.5% from the top, 6.5% from the right and 5% from the bottom: removes the white frame of the museum display case."
+      ]
+    },
+    {
       "id": "warp-weighted-loom",
       "file": "photos/warp-weighted-loom.jpg",
       "sha256": "650bb5ce61a57fade9724a4d821292364050f96fd295fef72d14f3330fe63774",
@@ -2088,6 +2171,46 @@
       ]
     },
     {
+      "id": "leaf-veins",
+      "file": "photos/leaf-veins.jpg",
+      "sha256": "d1d28694335af074a952923837d6289335cabb829d48e15c57bf774916afafc0",
+      "bytes": 450792,
+      "width": 1350,
+      "height": 2400,
+      "group": "objects",
+      "mood": "bright",
+      "uses": [
+        "half",
+        "tile"
+      ],
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "titleSpace": false,
+      "alt": "A large green leaf with a pale midrib and fine veins, filling the frame.",
+      "title": "Giant leaf",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Giant_leaf.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Giant_leaf.jpg",
+      "author": "SpessiG",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "evidence": "https://commons.wikimedia.org/wiki/File:Giant_leaf.jpg",
+      "checked": "2026-12-04",
+      "edits": []
+    },
+    {
       "id": "agave-leaves",
       "file": "photos/agave-leaves.jpg",
       "sha256": "0361f977647918db245c7aea56152005fd2beb5cb481e47d85d18418a21a9382",
@@ -2215,6 +2338,47 @@
       "edits": [
         "Made from the source's 3840 px rendition of the original file."
       ]
+    },
+    {
+      "id": "yellow-leaf",
+      "file": "photos/yellow-leaf.jpg",
+      "sha256": "a185aaa216d27e8799091c21f50814f11f93e1ba3af03aa5d98a42716daad0d2",
+      "bytes": 505491,
+      "width": 2400,
+      "height": 1800,
+      "group": "objects",
+      "mood": "warm",
+      "uses": [
+        "half",
+        "tile",
+        "band"
+      ],
+      "focal": {
+        "landscape": {
+          "x": 0.45,
+          "y": 0.45
+        },
+        "portrait": {
+          "x": 0.4,
+          "y": 0.45
+        },
+        "square": {
+          "x": 0.42,
+          "y": 0.45
+        }
+      },
+      "titleSpace": false,
+      "alt": "A curled yellow leaf lying on pale stone.",
+      "title": "Yellow leaf detail",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Yellow_leaf_detail.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/0/09/Yellow_leaf_detail.jpg",
+      "author": "ゴスロリ",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "evidence": "https://commons.wikimedia.org/wiki/File:Yellow_leaf_detail.jpg",
+      "checked": "2026-12-04",
+      "edits": []
     },
     {
       "id": "lacquer-box",
@@ -2462,6 +2626,46 @@
       "edits": [
         "Made from the source's 3840 px rendition of the original file."
       ]
+    },
+    {
+      "id": "cherries",
+      "file": "photos/cherries.jpg",
+      "sha256": "221012f4106e0912a10dc9f52f5e9733bd0971c8430c8f74f7e4e4072ed02966",
+      "bytes": 249694,
+      "width": 1596,
+      "height": 2400,
+      "group": "objects",
+      "mood": "warm",
+      "uses": [
+        "tile",
+        "half"
+      ],
+      "focal": {
+        "landscape": {
+          "x": 0.48,
+          "y": 0.45
+        },
+        "portrait": {
+          "x": 0.48,
+          "y": 0.45
+        },
+        "square": {
+          "x": 0.48,
+          "y": 0.45
+        }
+      },
+      "titleSpace": false,
+      "alt": "Dark red cherries with green stems, filling the frame.",
+      "title": "Bing Cherries (USDA ARS)",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Bing_Cherries_(USDA_ARS).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/4/40/Bing_Cherries_%28USDA_ARS%29.jpg",
+      "author": "Peggy Greb, USDA ARS",
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (USDA, Agricultural Research Service)",
+      "evidence": "https://commons.wikimedia.org/wiki/File:Bing_Cherries_(USDA_ARS).jpg",
+      "checked": "2026-12-04",
+      "edits": []
     },
     {
       "id": "fallen-leaves",
