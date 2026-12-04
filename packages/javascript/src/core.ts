@@ -171,7 +171,7 @@ export type { ApplyPatchOptions, PatchResult } from './patch.js';
 // CE-04, CE-05: ids and id-addressed paths, the document hash behind `expectHash`, and what a patch reads and writes.
 export { assignIds, documentHash, idToken, isIdToken, OPFIdError, resolveIdPatch, resolveIdPointer, toIdPatch, toIdPointer, touches } from './ids.js';
 export type { AssignedId, AssignIdsContext, AssignIdsOptions, AssignIdsResult, IdErrorCode, PatchScope, PatchScopeKind, PatchTouch } from './ids.js';
-export { collectSlideLinks, slideLink, slideLinkId } from './slide-links.js';
+export { collectSlideLinks, rewriteSlideLinks, slideLink, slideLinkId } from './slide-links.js';
 // FR-08: the embed content kind's shared readings, and the one test for a credential in a web address.
 export { EMBED_DEFAULT_ASPECT, embedAspect, embedSite, embedTitle, embedValue } from './embed.js';
 export type { EmbedValue } from './embed.js';
