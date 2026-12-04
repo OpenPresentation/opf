@@ -1,0 +1,23 @@
+{
+  "design": { "listBullet": { "character": "■", "color": "accent2", "size": 0.8 } },
+  "slides": [
+    {
+      "title": "Features",
+      "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" },
+      "items": [
+        { "text": "Offline mode", "icon": "lucide:wifi-off", "chip": { "fill": "accent2" } },
+        { "text": "Shared folders", "icon": "lucide:folder" }
+      ]
+    },
+    {
+      "title": "Steps",
+      "items": ["Plan", { "text": "Draft the outline", "level": 1 }, "Write"],
+      "numbering": [{ "style": "arabic", "suffix": "none", "color": "accent1", "marker": { "shape": "ellipse" } }, "none"]
+    },
+    {
+      "title": "Glyphs",
+      "blocks": [{ "chip": { "shape": "none", "size": 48 }, "items": [{ "text": "Fast", "icon": "lucide:zap" }] }],
+      "shapes": [{ "shape": "ellipse", "icon": "lucide:calendar", "iconColor": "accent1", "fill": "light1", "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
+    }
+  ]
+}

@@ -75,6 +75,8 @@ export function readIcon(presentation, path) {
     target: found.target,
     path: found.path,
     icon: object && typeof value.icon === "string" ? value.icon : undefined,
+    // FR-12: the target's own chip (its shape, fill, glyph color and size), as written; undefined when it has none.
+    chip: object && isObject(value.chip) ? structuredClone(value.chip) : undefined,
     scalar: !object,
     nested: found.target === "item" && object && Number(value.level) > 0,
   };
@@ -197,6 +199,44 @@ function deckIconsReady(editor) {
 }
 /** Remove the icon of the entry, metric or group at `path` as one undoable step. */
 export const removeIcon = (editor, path, meta = {}) => setIcon(editor, path, null, meta);
+
+/** FR-12: the chip shapes the picker offers: the default circle, a rounded square, a square and no chip (the glyph alone). */
+export const ICON_CHIP_SHAPES = Object.freeze([
+  { value: "ellipse", label: "Circle" },
+  { value: "roundRect", label: "Rounded square" },
+  { value: "rect", label: "Square" },
+  { value: "none", label: "No chip" },
+]);
+
+/**
+ * FR-12: set the `chip` of the entry, metric or group at `path` (its `shape`, `fill`, `color`, `size`; the schema's IconChip) as one undoable
+ * step, or remove it with `null` or `{}`. Fields set to undefined are left out; a bare entry or metric becomes an object. The change is
+ * refused when the document would not validate.
+ */
+export function prepareIconChip(presentation, path, chip) {
+  const found = requireFound(presentation, path);
+  if (chip !== null && !isObject(chip)) throw fail("invalid-chip", "A chip is an object of shape, fill, color and size; null removes it.", { chip });
+  const written = chip === null ? null : Object.fromEntries(Object.entries(chip).filter(([, value]) => value !== undefined));
+  const next = written && Object.keys(written).length ? written : null;
+  const parts = splitOpfPath(found.path), value = getValueAtPath(presentation, parts), pointer = opfPathToJsonPointer(parts);
+  let patches;
+  if (found.scalar) patches = next === null ? [] : [{ op: "test", path: pointer, value: structuredClone(value) }, { op: "replace", path: pointer, value: found.target === "metric" ? { value: structuredClone(value), chip: next } : { text: structuredClone(value), chip: next } }];
+  else {
+    const at = opfPathToJsonPointer([...parts, "chip"]);
+    patches = next === null ? (value.chip === undefined ? [] : [{ op: "remove", path: at }]) : JSON.stringify(value.chip) === JSON.stringify(next) ? [] : [{ op: value.chip === undefined ? "add" : "replace", path: at, value: next }];
+  }
+  const candidate = patches.length ? checkedDocument(presentation, patches, checkFormat(presentation)) : presentation;
+  return describe(found, { presentation: candidate, patches, chip: next });
+}
+
+/** FR-12: give the entry, metric or group at `path` the chip `chip` (`null` removes it) as one undoable step. */
+export function setIconChip(editor, path, chip, meta = {}) {
+  requireEditor(editor);
+  const prepared = prepareIconChip(editor.presentation, path, chip);
+  if (!prepared.changed) return { ...prepared, presentation: editor.presentation, patches: [], inversePatches: [], validation: editor.validation };
+  const change = editor.applyPatch(prepared.patches, { ...meta, source: meta.source ?? "icon-chip", path: prepared.path });
+  return { ...change, changed: true, lossless: true, loss: [], path: prepared.path, target: prepared.target, chip: prepared.chip };
+}
 
 // --- pasting an SVG into the deck's icons -----------------------------------------------------------------------------------------
 

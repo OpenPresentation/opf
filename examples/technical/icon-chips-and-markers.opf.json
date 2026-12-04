@@ -1,0 +1,95 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Icon chips, markers and numbering per level",
+  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (chip), a list of larger glyphs with no chip (chip.shape none), bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and marker), and an icon on an overlay circle (icon and iconColor on a shape). The icon sets load on demand; the CLI and the MCP register them (see docs/icons.md).",
+  "language": "en-US",
+  "design": {
+    "background": "light1"
+  },
+  "slides": [
+    {
+      "id": "feature-grid",
+      "title": "What members share",
+      "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" },
+      "items": [
+        { "text": "Tool library", "description": "Borrow a tiller for the weekend.", "icon": "lucide:wrench" },
+        { "text": "Seed swap", "description": "Trade the varieties that thrived.", "icon": "lucide:sprout" },
+        { "text": "Repair nights", "description": "Sharpen, oil and fix together.", "icon": "lucide:hammer" },
+        { "text": "Compost run", "description": "One pickup for the whole street.", "icon": "lucide:recycle" }
+      ]
+    },
+    {
+      "id": "glyph-list",
+      "title": "Why the cooperative works",
+      "blocks": [
+        {
+          "chip": { "shape": "none", "size": 56 },
+          "items": [
+            { "text": "Members pay one small yearly fee.", "icon": "lucide:wallet" },
+            { "text": "Every tool is checked after each loan.", "icon": "lucide:shield-check" },
+            { "text": "Volunteers keep the shed open on weekends.", "icon": "lucide:clock" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accent-bullets",
+      "title": "Before the spring season",
+      "design": {
+        "listBullet": { "character": "■", "color": "accent2", "size": 0.8 }
+      },
+      "items": [
+        "Replace the worn mower blades",
+        "Label every shelf in the shed",
+        "Post the loan calendar online",
+        "Order two more wheelbarrows"
+      ]
+    },
+    {
+      "id": "numbered-steps",
+      "title": "How a loan works",
+      "items": [
+        "Reserve the tool",
+        { "text": "Pick a date on the calendar", "level": 1 },
+        { "text": "Add a note for the volunteer", "level": 1 },
+        "Collect it from the shed",
+        { "text": "Show your member card", "level": 1 },
+        "Return it clean",
+        { "text": "Wipe the blades and log the hours", "level": 1 }
+      ],
+      "numbering": [
+        { "style": "arabic", "suffix": "none", "marker": { "shape": "ellipse" } },
+        "none"
+      ]
+    },
+    {
+      "id": "overlay-icon",
+      "title": "Open every Saturday",
+      "text": "The shed opens at nine and closes at one. Bring your member card and return borrowed tools by the next Saturday.",
+      "shapes": [
+        {
+          "shape": "ellipse",
+          "icon": "lucide:calendar",
+          "iconColor": "accent1",
+          "fill": "light1",
+          "stroke": "none",
+          "x": 0.82,
+          "y": 0.08,
+          "width": 0.1,
+          "height": 0.178,
+          "alt": "Calendar"
+        },
+        {
+          "shape": "roundRect",
+          "icon": "lucide:sun",
+          "text": "Open in all weather",
+          "style": "subtle",
+          "x": 0.06,
+          "y": 0.78,
+          "width": 0.32,
+          "height": 0.12
+        }
+      ]
+    }
+  ]
+}

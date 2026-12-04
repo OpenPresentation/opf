@@ -101,6 +101,14 @@
       "basis": "opf.schema.json#/$defs/TextVariable/properties/translations, DateVariable/properties/translations"
     },
     {
+      "id": "core.valid.icon-chips-and-markers",
+      "file": "core/valid/icon-chips-and-markers.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Icon chips on a slide and an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number marker and a level left unnumbered.",
+      "basis": "opf.schema.json#/$defs/IconChip, ListBullet, NumberingSpec, Numbering/properties/marker, OverlayShape/properties/icon"
+    },
+    {
       "id": "core.valid.group-nesting-at-limit",
       "file": "core/valid/group-nesting-at-limit.opf.json",
       "levels": ["reader", "writer"],
@@ -475,6 +483,30 @@
       "expect": { "valid": false, "errorAt": "/variables/growth/translations" },
       "description": "Translations on a number variable: only text, list, url, image and date variables have them.",
       "basis": "opf.schema.json#/$defs/NumberVariable/additionalProperties"
+    },
+    {
+      "id": "core.invalid.icon-chip-unknown-property",
+      "file": "core/invalid/icon-chip-unknown-property.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chip" },
+      "description": "A chip with a property it does not have (radius): a chip has shape, fill, color and size.",
+      "basis": "opf.schema.json#/$defs/IconChip/additionalProperties"
+    },
+    {
+      "id": "core.invalid.list-bullet-two-characters",
+      "file": "core/invalid/list-bullet-two-characters.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/listBullet" },
+      "description": "A bullet character of two characters: the bullet is one character.",
+      "basis": "opf.schema.json#/$defs/ListBullet"
+    },
+    {
+      "id": "core.invalid.numbering-every-level-none",
+      "file": "core/invalid/numbering-every-level-none.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/numbering" },
+      "description": "Numbering whose every level is none: a bulleted list leaves numbering out.",
+      "basis": "opf.schema.json#/$defs/NumberingSpec"
     },
     {
       "id": "core.invalid.variable-limit-wrong-kind",

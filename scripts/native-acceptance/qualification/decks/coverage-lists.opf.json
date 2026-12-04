@@ -310,6 +310,130 @@
         },
         "One place for decisions"
       ]
+    },
+    {
+      "id": "list-icon-chips",
+      "title": "Icon chips in a rounded square, one in its own color",
+      "chip": {
+        "shape": "roundRect",
+        "fill": {
+          "color": "accent1",
+          "lighten": 0.8
+        },
+        "color": "accent1",
+        "size": 48
+      },
+      "items": [
+        {
+          "text": "Renewals are up in every region",
+          "icon": "lucide:users"
+        },
+        {
+          "text": "Two accounts need a call this week",
+          "icon": "lucide:clock",
+          "chip": {
+            "shape": "ellipse",
+            "fill": "accent2",
+            "color": "light1"
+          }
+        },
+        {
+          "text": "Support answers within the hour",
+          "icon": "brand-mark"
+        }
+      ]
+    },
+    {
+      "id": "list-glyphs-no-chip",
+      "title": "Glyphs without a chip",
+      "blocks": [
+        {
+          "chip": {
+            "shape": "none"
+          },
+          "items": [
+            {
+              "text": "Every release ships behind a flag",
+              "icon": "lucide:flag"
+            },
+            {
+              "text": "Every incident gets a review",
+              "icon": "lucide:search"
+            }
+          ]
+        },
+        {
+          "metric": {
+            "value": "99.9%",
+            "label": "Uptime this quarter",
+            "icon": "lucide:activity",
+            "chip": {
+              "shape": "hexagon"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-styled-bullets",
+      "title": "Square bullets in the accent, a size smaller",
+      "design": {
+        "listBullet": {
+          "character": "■",
+          "color": "accent2",
+          "size": 0.8
+        }
+      },
+      "items": [
+        "Close the quarter by Friday",
+        {
+          "text": "Reconcile the two ledgers",
+          "level": 1
+        },
+        "Send the board pack on Monday"
+      ]
+    },
+    {
+      "id": "list-numbering-levels",
+      "title": "Numbered steps on badges over bulleted details",
+      "items": [
+        "Collect the requirements",
+        {
+          "text": "Interview three teams",
+          "level": 1
+        },
+        "Draft the plan",
+        {
+          "text": "Share it for comments",
+          "level": 1
+        },
+        "Start the pilot"
+      ],
+      "numbering": [
+        {
+          "style": "arabic",
+          "suffix": "none",
+          "marker": {
+            "shape": "roundRect",
+            "fill": "accent1",
+            "color": "light1"
+          }
+        },
+        "none"
+      ]
+    },
+    {
+      "id": "list-numbering-color",
+      "title": "Numbers in the accent",
+      "bullets": [
+        "Measure twice",
+        "Cut once",
+        "Sand the edges"
+      ],
+      "numbering": {
+        "style": "roman-upper",
+        "color": "accent2"
+      }
     }
   ]
 }

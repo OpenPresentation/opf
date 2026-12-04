@@ -482,6 +482,56 @@
           "decorative": true
         }
       ]
+    },
+    {
+      "id": "overlay-icons",
+      "title": "Icons on shapes",
+      "blocks": [
+        {
+          "region": "top",
+          "text": "A glyph in a circle, a glyph before a callout’s text, and a shape block with an icon."
+        }
+      ],
+      "shapes": [
+        {
+          "shape": "ellipse",
+          "icon": "lucide:calendar",
+          "iconColor": "accent1",
+          "fill": "light2",
+          "stroke": "none",
+          "x": 0.08,
+          "y": 0.55,
+          "width": 0.1,
+          "height": 0.178,
+          "alt": "Calendar"
+        },
+        {
+          "shape": "roundRect",
+          "icon": "lucide:sun",
+          "text": "Open in all weather",
+          "style": "subtle",
+          "x": 0.3,
+          "y": 0.58,
+          "width": 0.32,
+          "height": 0.12
+        }
+      ]
+    },
+    {
+      "id": "shape-block-icon",
+      "title": "A shape block with an icon",
+      "blocks": [
+        {
+          "text": "Members book a slot before they collect a tool."
+        },
+        {
+          "shape": "roundRect",
+          "text": "Book a slot",
+          "icon": "lucide:clock",
+          "iconColor": "accent2",
+          "style": "subtle"
+        }
+      ]
     }
   ]
 }
