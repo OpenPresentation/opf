@@ -5,6 +5,8 @@
 // DD-05 re-pinned the two `.pptx` digests made with the default catalog (metrics, rtl): the Cover slide layout part now carries the brand
 // variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
 // the SVGs, which draw no cover, are unchanged.
+// FR-18 (0.38) re-pinned the same two: the archive embeds every gallery layout record as an OPF_LAYOUT_V1 tag, and cover, section,
+// statement and closing now write their title rule as "above" (it was true). The exports without a catalog and the SVGs did not move.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -13,10 +15,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'c0db8fb9547524b2ade1c6f3f8a899eea5b64062b5a09b913d011d5c4b4465ec',
+  'metrics.pptx': '30614785aa2bd6f27c3865f28bc211c0700e117a757df6a4ed21a98343d010f7',
   'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
   'metrics.svg': 'b2b42cdb10862b6518de8a3be5d964c9b6285d871d857419d6f15a9da2025697',
-  'rtl.pptx': '9ace24a7095df7ec6824e0ef06e08a76860c07a6f43ef45eab6b50699262eb9e',
+  'rtl.pptx': 'c0e14f5959ac867161b0693151e24c0491dc245e5ac38bbb9da125baa69d95ae',
   'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
   'rtl.svg': 'a860f70e82de5812d16c9eabd8ae2fa8e390558578c6763d0315161b3b35375f',
 };
