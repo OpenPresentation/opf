@@ -409,7 +409,8 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "contentAlignment": "start",
+            "variant": "brand"
           },
           "direction": "row",
           "regions": [

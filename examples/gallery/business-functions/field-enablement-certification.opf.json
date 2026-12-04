@@ -641,8 +641,8 @@
           "major": "PT Serif",
           "minor": "PT Serif",
           "textSample": "Elegant and timeless",
-          "type": "sans-serif",
-          "description": "PT Serif is a sans serif OPF font scheme for Latin presentations, using PT Serif for both headings and body text."
+          "type": "serif",
+          "description": "PT Serif is a serif OPF font scheme for Latin presentations, using PT Serif for both headings and body text."
         },
         "tenorite": {
           "name": "Tenorite",
@@ -665,7 +665,8 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "contentAlignment": "start",
+            "variant": "brand"
           },
           "direction": "row",
           "regions": [
