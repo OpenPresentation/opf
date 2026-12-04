@@ -4948,7 +4948,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   const cells=grid.rows.flat().map(cell=>{
     const padding={top:8,right:10,bottom:4,left:10,...cell.style.padding};
     const width=0;
-    const style={fontFamily:options.fontFamily??'sans-serif',fontWeight:cell.header||cell.style.bold?700:400,italic:false,path:cell.valuePath};
+    const style={fontFamily:options.fontFamily??'sans-serif',fontWeight:(cell.style.bold??cell.header)?700:400,italic:false,path:cell.valuePath};
     const numericDefault = cell.colSpan === 1 && numericColumns.has(cell.column);
     const alignment = cell.style.align ?? (cell.header ? undefined : columnAlign.get(cell.column)) ?? options.alignment ?? (numericDefault ? (options.direction === 'rtl' ? 'left' : 'right') : 'left');
     return {...cell,padding,width,textStyle:style,alignment};

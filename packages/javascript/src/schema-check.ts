@@ -1131,6 +1131,16 @@ export function validateAgainstSchema(value: unknown, schemaOrKind: SchemaOrKind
   const errors = mapped;
   // OPF 0.19: the template rules a schema cannot express (opf/layout-template, opf/layout-region), on a record the schema accepts.
   if (resolved.schemaName === "layout" && valid) for (const issue of layoutTemplateIssues(subject)) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
+  // A record the schema refuses can still say why in the template's own words and at the exact path ("size is a number above 0 and up to
+  // 100, or "auto"; not 150" at /regions/1/size, where the schema only has "must match exactly one schema in oneOf" at /regions/1):
+  // those findings replace the union error above them.
+  else if (resolved.schemaName === "layout") {
+    let template: ReturnType<typeof layoutTemplateIssues> = [];
+    try { template = layoutTemplateIssues(subject); } catch { /* a record the template reader cannot read at all keeps the schema's findings */ }
+    const covers = (path: string) => template.some((issue) => issue.path === path || issue.path.startsWith(path === "/" ? "/" : `${path}/`));
+    for (let index = errors.length - 1; index >= 0; index--) if ((errors[index]!.keyword === "oneOf" || errors[index]!.keyword === "anyOf") && covers(errors[index]!.path)) errors.splice(index, 1);
+    for (const issue of template) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
+  }
   const warnings: ValidationIssue[] = [];
 
   if (resolved.schemaName === "presentation") {
