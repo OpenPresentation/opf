@@ -19,6 +19,9 @@ function write(file, value) {
 // A workspace of the six target packages plus integration, with the manifests the plan fixes (D12): runtime edges and peers
 // `workspace:^`, devDependency edges `workspace:*`, core's optional peers on the engines (not edges) and a registry pin of
 // a workspace package name that pnpm must not treat as an edge.
+// Every package but the photographs (DD-10), which depend on no package, depends on the gallery directly or through core.
+const ON_GALLERY = PACKAGE_IDS.filter((id) => id !== 'photos');
+
 function writeWorkspace(root) {
   write(path.join(root, 'package.json'), { name: 'root', private: true });
   write(path.join(root, 'pnpm-workspace.yaml'), 'packages:\n  - "packages/*"\n');
@@ -127,7 +130,7 @@ test('graph sources: manifests, target, union (fail closed) and a JSON file', ()
     assert.deepEqual(manifests.graph.cli, ['core']);
     assert.equal(withDependents(manifests.graph, ['gallery']).join(), 'gallery', 'manifests alone do not see that core depends on gallery');
     const union = loadGraph(root, 'union');
-    assert.equal(withDependents(union.graph, ['gallery']).join(), PACKAGE_IDS.join(), 'the union keeps the target edges, so a gallery change affects everything');
+    assert.equal(withDependents(union.graph, ['gallery']).join(), ON_GALLERY.join(), 'the union keeps the target edges, so a gallery change affects every package but the photographs');
     assert.deepEqual(loadGraph(root, 'target').graph, TARGET_GRAPH);
     write(path.join(root, 'graph.json'), { cli: ['render'] });
     assert.deepEqual(loadGraph(root, 'graph.json').graph.cli, ['render']);
@@ -209,6 +212,7 @@ test('S5 scenarios against the real `pnpm --filter "...[base]"`', { skip: pnpmAv
       ['cross-cutting', ['packages/javascript/src/index.js', 'packages/render/src/index.js', 'packages/editor/src/index.js']],
       ['gallery records', ['packages/gallery/src/index.js']],
       ['integration', ['packages/integration/src/index.js']],
+      ['photos', ['packages/photos/src/index.js']],
     ];
     const { graph } = loadGraph(root, 'manifests');
     for (const [name, files] of scenarios) {
@@ -230,8 +234,10 @@ test('S5 scenarios against the real `pnpm --filter "...[base]"`', { skip: pnpmAv
       PPTX: ['pptx', 'editor', 'cli', 'mcp', 'integration'],
       core: ['core', 'render', 'pptx', 'editor', 'cli', 'mcp', 'integration'],
       'cross-cutting': ['core', 'render', 'pptx', 'editor', 'cli', 'mcp', 'integration'],
-      'gallery records': PACKAGE_IDS,
+      'gallery records': ON_GALLERY,
       integration: ['integration'],
+      // DD-10: nothing depends on the photographs yet.
+      photos: ['photos'],
     };
     for (const [name, files] of scenarios) assert.deepEqual(scope({ files, graph }).affected.sort(), [...expected[name]].sort(), name);
   } finally {
@@ -299,9 +305,10 @@ test('tiers: changed packages run full, dependents contract, the rest skip', () 
 test('edge case: gallery records only affect every package at the contract tier and run the goldens and the gallery gates', () => {
   const decision = targetScope(['packages/gallery/catalog/layouts/hero.json', 'packages/gallery/previews/layouts/hero.svg']);
   assert.deepEqual(decision.changed, ['gallery']);
-  assert.deepEqual(decision.affected, PACKAGE_IDS);
+  assert.deepEqual(decision.affected, ON_GALLERY);
   assert.equal(decision.packages.gallery, 'full');
-  for (const id of PACKAGE_IDS.filter((name) => name !== 'gallery')) assert.equal(decision.packages[id], 'contract', id);
+  for (const id of ON_GALLERY.filter((name) => name !== 'gallery')) assert.equal(decision.packages[id], 'contract', id);
+  assert.equal(decision.packages.photos, 'skip', 'the photographs do not depend on the gallery');
   assert.equal(decision.jobs.goldens, 'full');
   assert.equal(decision.jobs['gallery-gates'], 'full');
   assert.equal(decision.tier, 'core');
