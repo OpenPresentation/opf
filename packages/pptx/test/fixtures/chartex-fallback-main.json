@@ -450,6 +450,23 @@
           "sha256": "3cea59e54e13d2189d7336ff29df42665eebdf4ad335466ad09be8526ad024aa"
         },
         "scope": "Separate nine-deck chartex:fallback family. All baseline hashes, sizes, ordered diagnostics and layout/tag counts reproduced; no XML normalization, automatic promotion or native acceptance."
+      },
+      {
+        "baseline": {
+          "head": "1e2ee2b980425ba23573b4e83f811028345806f2",
+          "catalogSha256": "7f2c032a534235612bde491420bb4024fbee04050b3feb80707c84cc9c608162",
+          "distManifestSha256": "3eb3b3544f1f4002dd97d434beab6687b5ca0a0baf22832ed69001a4b42ff870"
+        },
+        "candidate": {
+          "head": "a96600d020479b269c501bebf2787e80fe9f16e3",
+          "catalogSha256": "f5bda59196aab33baffa93e51214d3c8b32ee8a3fddf8c95c46ed87f13ab0403",
+          "distManifestSha256": "634d13ab0e5c5040a67188177ee3490ab30b2f555096b469190273a3d1a6f5d4"
+        },
+        "evidence": {
+          "file": "review.json",
+          "sha256": "a73e8e4c32cf4ca517f5ef031c2638e684f371392d7387e5c81b2d548adaaf87"
+        },
+        "scope": "Separate nine-deck chartex:fallback family. All baseline hashes, sizes, ordered diagnostics and layout/tag counts reproduced; no XML normalization, automatic promotion or native acceptance."
       }
     ],
     "rr20SchemaVocabularyReviews": [
@@ -979,8 +996,8 @@
   },
   "entries": {
     "treemap-category": {
-      "sha256": "5760ab0f84073dea75f2f98979dc92395bfc631478f9b604b2a0b0350bd90956",
-      "bytes": 103657,
+      "sha256": "bf4cac953df29a498b086479ff7b6a75fa4c1799454a6f20c0312eb51767524f",
+      "bytes": 103661,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -1218,12 +1235,21 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "5760ab0f84073dea75f2f98979dc92395bfc631478f9b604b2a0b0350bd90956",
+          "bytes": 103657,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "histogram-single": {
-      "sha256": "c4b199ce755fb3cdaa66dc1e18f64bbeb09ad9d11b2fa0b716ce1854d31c2b7e",
-      "bytes": 103661,
+      "sha256": "3b208fb57af22e14fc717e8e39bcd32c448c45a3ba0ad4e1ddfa547937d339e5",
+      "bytes": 103665,
       "diagnostics": [
         "chart-data-adapted/histogram-binned"
       ],
@@ -1461,12 +1487,21 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "c4b199ce755fb3cdaa66dc1e18f64bbeb09ad9d11b2fa0b716ce1854d31c2b7e",
+          "bytes": 103661,
+          "diagnostics": [
+            "chart-data-adapted/histogram-binned"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "histogram-category": {
-      "sha256": "41fc2f81450adf145b23844fbb6b839ec668bd73003a1f408bc392d4d93cfb74",
-      "bytes": 103678,
+      "sha256": "3bbbfdcb9dfb29838b09973565e986696cb756daa3f9edcedc9a12b6b1a6d9f9",
+      "bytes": 103682,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -1713,12 +1748,21 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "41fc2f81450adf145b23844fbb6b839ec668bd73003a1f408bc392d4d93cfb74",
+          "bytes": 103678,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "pareto-multi": {
-      "sha256": "cbe976980041b296ba9ab5b79ce7ea693bd3e30d40c0749e88ac1fe8f7c437f1",
-      "bytes": 104461,
+      "sha256": "47191f238ce86926599cc0ddc85a1fd1df909cf6b968bbf20f3b29110b0829d8",
+      "bytes": 104465,
       "diagnostics": [
         "chart-data-adapted/chart-fallback"
       ],
@@ -1958,12 +2002,21 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "cbe976980041b296ba9ab5b79ce7ea693bd3e30d40c0749e88ac1fe8f7c437f1",
+          "bytes": 104461,
+          "diagnostics": [
+            "chart-data-adapted/chart-fallback"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "box-multi": {
-      "sha256": "f11b394e06ca89ef41482c393154c3e5a541df02d27c94326f5bd79d4bd5b155",
-      "bytes": 104329,
+      "sha256": "374861b29c7bf8efb2506d62180d6111be255481874831eca886182cef8a0c3e",
+      "bytes": 104333,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
         "chart-data-adapted/chart-fallback"
@@ -2224,12 +2277,22 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "f11b394e06ca89ef41482c393154c3e5a541df02d27c94326f5bd79d4bd5b155",
+          "bytes": 104329,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chart-fallback"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "waterfall-single": {
-      "sha256": "8d1e0220601a5818b2af672aa1ea2366051bce40a965248ddb4ed4fd4eaec14b",
-      "bytes": 104110,
+      "sha256": "6a52e6fa5fc2718781b751bbce02749520bc18d2987c1e56354fc5e6588522a4",
+      "bytes": 104114,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
         "chart-data-adapted/row-numbers"
@@ -2492,12 +2555,22 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "8d1e0220601a5818b2af672aa1ea2366051bce40a965248ddb4ed4fd4eaec14b",
+          "bytes": 104110,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/row-numbers"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "funnel-category": {
-      "sha256": "b07c0f616be5c0a7603c59b1ebb093b4a44ce9d87fb1036036c2bfb01a8b5da9",
-      "bytes": 103656,
+      "sha256": "92a3d0223b51fcbc89741d47bc0ea749fe1f0a0feba1b0ae412cc482d1722de2",
+      "bytes": 103660,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -2735,12 +2808,21 @@
           ],
           "layoutParts": 40,
           "layoutTagParts": 39
+        },
+        {
+          "sha256": "b07c0f616be5c0a7603c59b1ebb093b4a44ce9d87fb1036036c2bfb01a8b5da9",
+          "bytes": 103656,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
         }
       ]
     },
     "world-category": {
-      "sha256": "2831c348b5b0328ed4989d21a6dc1de78bb29285e1e3d9f8438b26329a08a0ad",
-      "bytes": 102589,
+      "sha256": "fa26eef38cc1f78b155716bd07aec97d9511f3dedd4f75f046d0feceef21a96b",
+      "bytes": 102593,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -2989,12 +3071,21 @@
           ],
           "layoutParts": 39,
           "layoutTagParts": 38
+        },
+        {
+          "sha256": "2831c348b5b0328ed4989d21a6dc1de78bb29285e1e3d9f8438b26329a08a0ad",
+          "bytes": 102589,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 39,
+          "layoutTagParts": 38
         }
       ]
     },
     "all-seven": {
-      "sha256": "183ba72ffbde3dc176b3290865bff46b213007a07d78fbe85c04197221605384",
-      "bytes": 168060,
+      "sha256": "fb4e597be03f4d1eac5a5616f815eff4cce96c2ebb0c0fa3c8ab8acaf9904dc0",
+      "bytes": 168064,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
         "chart-data-adapted/chartex-fallback",
@@ -3397,6 +3488,22 @@
         {
           "sha256": "24c6e4c52cd4d60537bfef027e5b95bc1c3e273be82b3f397b4f8fbd9eb54654",
           "bytes": 167931,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chart-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chart-fallback"
+          ],
+          "layoutParts": 40,
+          "layoutTagParts": 39
+        },
+        {
+          "sha256": "183ba72ffbde3dc176b3290865bff46b213007a07d78fbe85c04197221605384",
+          "bytes": 168060,
           "diagnostics": [
             "chart-data-adapted/chartex-fallback",
             "chart-data-adapted/chartex-fallback",
