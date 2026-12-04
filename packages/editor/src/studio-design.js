@@ -1,6 +1,6 @@
 // CE-20: the Studio's Design panel, bound to the selection (STUDIO-SPEC section 8). The existing `design-controls` sections are reused as
 // they are, by name, in panels made once per arrangement and shown for the selection that needs them; the Studio adds a Layout row (with the
-// layout's diagram, Change layout and Edit layout), the composition of a group or a slide (mode, columns, gap, padding and
+// layout's diagram, Change layout and Edit layout), the composition of a group or a slide (mode, columns, gap, padding (one value or per side), a slide's heading gap and
 // one weight per track, linked to the dividers), a region's read-only rules, the multiple-selection actions, speaker notes, and Advanced (the
 // selection's path as a copyable chip, and the schema inspector, opened on demand). Every field commits one undoable change through the session.
 // The panel shows options, not explanations: every option is a visible control with a short label, a hint is a tooltip, and an action that
@@ -184,10 +184,30 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     modeWrap.append(el("span", `${p}-field-label`, { text: "Arrangement" }), segmented);
     body.append(modeWrap);
     if (mode === "grid") body.append(numberField("Columns", current.columns ?? container.columns, { min: 1, max: 6, name: "columns", onCommit: (value) => write({ ...current, columns: value, weights: undefined }, `Columns set to ${value ?? "auto"}`) }));
-    body.append(
-      numberField("Gap", current.gap, { min: 0, max: 0.5, step: 0.01, name: "gap", help: "Share of the container's shorter side (0 to 0.5)", onCommit: (value) => write({ ...current, gap: value }, `Gap set to ${value ?? "auto"}`) }),
-      numberField("Padding", current.padding, { min: 0, max: 0.4, step: 0.01, name: "padding", help: "Share of the container's shorter side (0 to 0.4)", onCommit: (value) => write({ ...current, padding: value }, `Padding set to ${value ?? "none"}`) }),
-    );
+    body.append(numberField("Gap", current.gap, { min: 0, max: 0.5, step: 0.01, name: "gap", help: "Share of the container's shorter side (0 to 0.5)", onCommit: (value) => write({ ...current, gap: value }, `Gap set to ${value ?? "auto"}`) }));
+    // FR-16: padding is one number or one inset per side ({ top, right, bottom, left }; an omitted side keeps the default).
+    const padding = current.padding;
+    if (padding !== null && typeof padding === "object") {
+      for (const [side, text] of [["top", "Top"], ["right", "Right"], ["bottom", "Bottom"], ["left", "Left"]]) {
+        body.append(numberField(`Padding ${text.toLowerCase()}`, padding[side], { min: 0, max: 0.2, step: 0.01, name: `padding-${side}`, help: "Share of the container's shorter side (0 to 0.2; empty keeps the default)", onCommit: (value) => {
+          const sides = Object.fromEntries(Object.entries({ ...padding, [side]: value }).filter(([, entry]) => entry !== undefined));
+          write({ ...current, padding: Object.keys(sides).length ? sides : undefined }, `Padding ${text.toLowerCase()} set to ${value ?? "default"}`);
+        } }));
+      }
+      const single = dom.button(`${p}-action`, { text: "One padding", attributes: { "data-field": "padding-single" } });
+      single.addEventListener("click", () => write({ ...current, padding: padding.top ?? padding.left }, "Padding set to one value"));
+      body.append(single);
+    } else {
+      body.append(numberField("Padding", padding, { min: 0, max: 0.4, step: 0.01, name: "padding", help: "Share of the container's shorter side (0 to 0.4)", onCommit: (value) => write({ ...current, padding: value }, `Padding set to ${value ?? "none"}`) }));
+      const sides = dom.button(`${p}-action`, { text: "Padding per side", attributes: { "data-field": "padding-sides" } });
+      sides.addEventListener("click", () => {
+        const value = Math.min(0.2, padding ?? (node.kind === "slide" ? 0.08 : 0));
+        write({ ...current, padding: { top: value, right: value, bottom: value, left: value } }, "Padding set per side");
+      });
+      body.append(sides);
+    }
+    // FR-16: the space between a slide's headings and its body; groups have no heading group.
+    if (node.kind === "slide") body.append(numberField("Heading gap", current.headingGap, { min: 0, max: 0.2, step: 0.01, name: "headingGap", help: "Space between the headings and the body, a share of the slide's shorter side (0 to 0.2; empty uses the gap)", onCommit: (value) => write({ ...current, headingGap: value }, `Heading gap set to ${value ?? "auto"}`) }));
     // Track weights exist in Row, Column and Grid; Auto has none to set.
     if (mode !== "auto" && container.tracks?.length >= 2) {
       const weights = el("div", `${p}-weights`, { role: "group", "aria-label": "Track weights" });

@@ -201,10 +201,13 @@ const tightSpacing: ValidationRule = {
 				.map((item) => ({ path: blockPath(item), box: item.frameBox ?? item.image?.box ?? item.box, exempt: (item.region !== undefined && bled.has(item.region)) || item.image?.placement !== undefined }));
 			for (const group of composition.groups) spaced.push({ path: group.path, box: group.box, exempt: false });
 			let margin: { entry: Spaced; distance: number } | undefined;
+			// FR-16: a side the slide's per-side padding sets to 0 is an edge its blocks are meant to reach; its margin is not measured.
+			const padding = composition.composition.padding;
+			const open = (side: 'top' | 'right' | 'bottom' | 'left') => typeof padding === 'object' && padding !== null && padding[side] === 0;
 			for (const entry of spaced) {
 				if (entry.exempt) continue;
 				const { x, y, width, height } = entry.box;
-				const distance = Math.min(x, y, composition.width - x - width, composition.height - y - height);
+				const distance = Math.min(open('left') ? Infinity : x, open('top') ? Infinity : y, open('right') ? Infinity : composition.width - x - width, open('bottom') ? Infinity : composition.height - y - height);
 				if (distance < marginLimit - 0.01 && (!margin || distance < margin.distance)) margin = { entry, distance };
 			}
 			let gap: { a: Spaced; b: Spaced; distance: number } | undefined;

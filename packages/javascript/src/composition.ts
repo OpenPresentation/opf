@@ -117,7 +117,7 @@ import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure
 import {composeShape,composeStroke,isPresetShape,isShapeBlock,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {ICON_VIEWBOX,documentIcons,iconColors,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import {ICON_VIEWBOX,documentIcons,iconColors,markColor,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 export {ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,documentIcons,embedIcons,ensureIcons,iconColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
@@ -130,12 +130,40 @@ export interface Composition {
   mode?: "auto" | "grid" | "row" | "column";
   columns?: number;
   gap?: number;
-  padding?: number;
+  /** A fraction of the container's short edge on every side, or FR-16's one fraction per side (a side left out keeps its default). */
+  padding?: number | CompositionPadding;
+  /** FR-16: the space between a slide's heading group and the body under it, a fraction of the canvas short edge (default: the gap). */
+  headingGap?: number;
   weights?: number[];
   minFontSizePx?: number;
   /** LH-144: the largest body text size in reference pixels (paragraphs, lists, quotes, metrics, timelines); `paginate` sets it on continuation pages. */
   maxFontSizePx?: number;
   overflow?: "warn" | "error";
+}
+/** FR-16: one inset per side, each a fraction of the container's short edge. `left` and `right` are physical in every language. */
+export interface CompositionPadding { top?: number; right?: number; bottom?: number; left?: number }
+/** FR-16: a container's four insets in canvas pixels. */
+export interface CompositionInsets { top: number; right: number; bottom: number; left: number }
+/**
+ * FR-16: the insets `padding` sets on a container whose short edge is `short` pixels, `fallback` (0.08 on a slide, 0 in a group) on every
+ * side it leaves out. A number is the same fraction on every side, multiplied exactly as before the per-side form, so a deck that writes one
+ * number composes to the same pixels.
+ */
+export function compositionInsets(padding: Composition['padding'], short: number, fallback: number): CompositionInsets {
+  if (typeof padding !== 'object' || padding === null) { const inset = (padding ?? fallback) * short; return { top: inset, right: inset, bottom: inset, left: inset }; }
+  return { top: (padding.top ?? fallback) * short, right: (padding.right ?? fallback) * short, bottom: (padding.bottom ?? fallback) * short, left: (padding.left ?? fallback) * short };
+}
+/**
+ * The composition a slide composes with: its layout record's, then the slide's own over it. FR-16: a slide's per-side padding overrides the
+ * sides it names and keeps the record's for the others (a record's one number stands for all four).
+ */
+function mergeComposition(layout: unknown, slide: unknown): Composition {
+  const base = record(layout), own = record(slide), merged: Composition = { ...base, ...own };
+  if (own.padding !== null && typeof own.padding === 'object' && base.padding !== undefined && !Array.isArray(own.padding)) {
+    const sides = typeof base.padding === 'number' ? { top: base.padding, right: base.padding, bottom: base.padding, left: base.padding } : record(base.padding);
+    merged.padding = { ...sides, ...own.padding };
+  }
+  return merged;
 }
 export const MAX_COMPOSITION_DEPTH = 32;
 export interface LayoutBox { x: number; y: number; width: number; height: number }
@@ -679,6 +707,8 @@ export interface ComposedIcon {
   path: string;
   owner: string;
   reference: string;
+  /** FR-16: the slide's heading mark (`slide.icon`), drawn with no chip: `chip` is its box's center with radius 0, and the glyph fills `box`. */
+  mark?: true;
   chip: { cx: number; cy: number; radius: number };
   box: LayoutBox;
   parts?: IconPart[];
@@ -695,6 +725,11 @@ export const ICON_CHIP = 1.75, ICON_GLYPH = .55;
  * taller than a line: what a slide draws when the full chips (the guarded rule `icon-chips`) would set a block smaller.
  */
 export const ICON_CHIP_COMPACT = 1.22;
+/**
+ * FR-16: the height of a slide's heading mark (`slide.icon`), in reference pixels at a 720-pixel short edge: about two lines of the tag,
+ * the size of a metric's chip. A one-color icon fills a square of it; a multicolor SVG is contained at its own proportions.
+ */
+export const HEADING_MARK_SIZE = 48;
 /** LH-14: the space between a chip of a metric or a group and the text under it, as a share of the chip's diameter. */
 export const ICON_CHIP_GAP = .3;
 /** LH-14: the text size a metric's chip is sized for, in reference pixels (about its label's): a 42 px chip at 1280 x 720. */
@@ -1645,7 +1680,7 @@ function listSplitWords(result: SlideComposition): number {
 /** Resolve and measure repeated fields without mutating metadata or consulting a clock. */
 export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {}): FurnitureLayout {
   const slide=record(input),width=options.width??1280,height=options.height??720,scale=Math.min(width,height)/720;
-  const settings:Composition={...record(record(options.layout).composition),...record(slide.composition)};
+  const settings:Composition=mergeComposition(record(options.layout).composition,slide.composition);
   assertComposition(settings);
   const furnitureRtl=(options.direction??resolveSlideDirection(options.presentation,options.slideIndex))==='rtl';
   // Standalone furniture can sit directly at a field edge. One reference pixel
@@ -1666,7 +1701,9 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   const fontFamily=options.fontFamilies?.body??'sans-serif';let headerBottom=0,footerTop=height,configured=false;
   // LH-38: the header and the footer sit half a content margin from the slide edge (28.8 px at the default 8% padding of a 720 px short edge), nearer
   // the edge than the content so they read as chrome, and the same distance at the top and the bottom; zones stay on the content inset sideways.
-  const edge=Math.min((settings.padding??.08)*Math.min(width,height),width*.25)/2;
+  // FR-16: with one inset per side the header follows the top inset and the footer the bottom one, and the zones the left and right ones.
+  const insets=compositionInsets(settings.padding,Math.min(width,height),.08);
+  const edge=Math.min(insets.top,width*.25)/2,footEdge=Math.min(insets.bottom,width*.25)/2;
   const error=(path:string,message:string,code:LayoutDiagnostic['code']='text-overflow')=>diagnostics.push({code,path,message});
   for(const kind of ['header','footer'] as const){
     const local=record(slide.design)[kind]!==undefined,value=local?record(slide.design)[kind]:options.presentation?.design?.[kind];
@@ -1678,7 +1715,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
     // The three zones are columns on the content inset (the same left edge as the body), separated by a gutter. A zone
     // with nothing in it lends its column to the occupied neighbors, so a lone `start` footer spans the content width
     // and a footer with a start and an end zone shares the free center. A center zone stays centered on the slide.
-    const inset=Math.min((settings.padding??.08)*Math.min(width,height),width*.25),gutter=width*FURNITURE_ZONE_GUTTER,column=(width-2*inset-2*gutter)/3;
+    const inset=Math.min(insets.left,width*.25),endInset=Math.min(insets.right,width*.25),gutter=width*FURNITURE_ZONE_GUTTER,column=(width-(inset+endInset)-2*gutter)/3;
     const slotOf=(index:number)=>furnitureRtl&&index!==1?2-index:index;
     const hasContent=(zone:'start'|'center'|'end')=>{
       const item=record(record(value)[zone]);
@@ -1691,7 +1728,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
       if(!slots[slot]!.occupied||first<0)return {x:start,width:column};
       const before=slots.slice(0,slot).map(entry=>entry.occupied).lastIndexOf(true),after=slots.findIndex((entry,i)=>i>slot&&entry.occupied);
       // Room taken from the empty slots on each side: all of them at the slide edge, half of the free gap between two zones.
-      const left=before<0?start-inset:(start-(inset+before*(column+gutter)+column)-gutter)/2,right=after<0?width-inset-end:(inset+after*(column+gutter)-end-gutter)/2;
+      const left=before<0?start-inset:(start-(inset+before*(column+gutter)+column)-gutter)/2,right=after<0?width-endInset-end:(inset+after*(column+gutter)-end-gutter)/2;
       const lend=slot===1?Math.min(left,right):undefined;
       return {x:start-(lend??left),width:column+(lend??left)+(lend??right)};
     };
@@ -1802,12 +1839,12 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
     }
     const tallest=Math.max(0,...zones.flat().map(part=>part.box.y+part.box.height));
     if(!tallest)continue;
-    const top=kind==='header'?edge:Math.max(edge,height-edge-tallest);
+    const top=kind==='header'?edge:Math.max(edge,height-footEdge-tallest);
     if(kind==='header')headerBottom=top+tallest;else footerTop=top;
     for(const zone of zones)for(const part of zone){
       part.box.y+=top;
       if(part.type==='text'&&part.fit.placement)for(const line of part.fit.placement.lines){line.y+=top;line.baseline+=top;if(line.outline)line.outline.y+=top;}
-      if(part.box.y+part.box.height>height-edge+.01)error(part.path,'Repeated header/footer content extends beyond the usable slide height. Change its content or design before pagination.');
+      if(part.box.y+part.box.height>height-footEdge+.01)error(part.path,'Repeated header/footer content extends beyond the usable slide height. Change its content or design before pagination.');
       parts.push(part);
     }
   }
@@ -5154,9 +5191,15 @@ function gridBoxes(count: number, area: LayoutBox, cols: number, gap: number, we
 }
 function assertComposition(value: Composition) {
   if (value.mode !== undefined && !["auto", "grid", "row", "column"].includes(value.mode)) throw new RangeError("Unknown composition mode.");
-  for (const [key, min, max] of [["gap", 0, 0.1], ["padding", 0, 0.2], ["minFontSizePx", 8, 32], ["maxFontSizePx", 8, 200], ["columns", 1, 12]] as const) {
-    const number = value[key];
-    if (number !== undefined && (!Number.isFinite(number) || number < min || number > max || key === "columns" && !Number.isInteger(number))) throw new RangeError(`Invalid composition.${key}.`);
+  const padding = value.padding !== null && typeof value.padding === "object" ? value.padding : undefined;
+  if (padding !== undefined && (Array.isArray(padding) || Object.keys(padding).some(side => !["top", "right", "bottom", "left"].includes(side)))) throw new RangeError("Invalid composition.padding.");
+  for (const [key, min, max] of [["gap", 0, 0.1], ["padding", 0, 0.2], ["headingGap", 0, 0.2], ["minFontSizePx", 8, 32], ["maxFontSizePx", 8, 200], ["columns", 1, 12]] as const) {
+    const number = key === "padding" && padding ? undefined : value[key] as unknown;
+    if (number !== undefined && (typeof number !== "number" || !Number.isFinite(number) || number < min || number > max || key === "columns" && !Number.isInteger(number))) throw new RangeError(`Invalid composition.${key}.`);
+  }
+  for (const side of ["top", "right", "bottom", "left"] as const) {
+    const number = padding?.[side] as unknown;
+    if (number !== undefined && (typeof number !== "number" || !Number.isFinite(number) || number < 0 || number > 0.2)) throw new RangeError(`Invalid composition.padding.${side}.`);
   }
   if (value.weights !== undefined && (!Array.isArray(value.weights) || !value.weights.length || value.weights.length > 12 || value.weights.some(weight => !Number.isFinite(weight) || weight <= 0 || weight > 100))) throw new RangeError("Invalid composition.weights.");
   if (value.overflow !== undefined && !["warn", "error"].includes(value.overflow)) throw new RangeError("Invalid composition.overflow.");
@@ -6357,7 +6400,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
   // The frame the text fills: the content box; on a slide with no layout record, whose content box is what the headings leave, the
   // slide inside its padding down to the content box's foot (where the automatic composition centers a cover).
   const start = textExtent(result), frameBottom = result.contentBox.y + result.contentBox.height;
-  const frameTop = result.regions ? result.contentBox.y : Math.min(result.contentBox.y, (result.composition.padding ?? .08) * Math.min(result.width, result.height)), height = frameBottom - frameTop;
+  const frameTop = result.regions ? result.contentBox.y : Math.min(result.contentBox.y, compositionInsets(result.composition.padding, Math.min(result.width, result.height), .08).top), height = frameBottom - frameTop;
   if (height <= 0 || start.covered >= LONE_TARGET * height) return undefined;
   let best = result, bestText = start, bestExtra: Record<symbol, number> = {};
   const avatar = portraitQuotes(result) ? { [AVATAR_QUOTES]: true } : {}, grownBy = (steps: number) => ({ ...(stacked ? { [GROW]: steps } : {}), ...(message ? { [HEADING_STEPS]: steps } : {}) });
@@ -7099,9 +7142,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const messageField = options.fill !== false ? oneMessageField(slide) ?? (recordTemplate?.stack !== undefined && width >= height && loneQuote(slide) ? 'quote' : undefined) : undefined;
   const messageNode = (node: Pending): boolean => messageField !== undefined && node.field === messageField && !node.children && node.caption === undefined;
   const hasCards = hints.contentBox ?? false;
-  const composition: Composition = { ...record(layout.composition), ...record(slide.composition) };
+  const composition: Composition = mergeComposition(layout.composition, slide.composition);
   assertComposition(composition);
-  const padding = (composition.padding ?? 0.08) * Math.min(width, height);
+  // FR-16: the slide's four insets (`composition.padding`, one number for every side or one per side), in canvas pixels.
+  const pad = compositionInsets(composition.padding, Math.min(width, height), 0.08);
+  // FR-16: the authored space between the heading group and the body, in canvas pixels; undefined keeps the gap.
+  const headingGap = composition.headingGap !== undefined ? composition.headingGap * Math.min(width, height) : undefined;
   // LH-10: the retained-type reading-measure trial may spend half the default gap on extra lines. An authored gap stays exact.
   const gap = (composition.gap ?? 1 / 30) * Math.min(width, height) * ((options as Record<symbol, unknown>)[PROSE_COMPACT] === true && composition.gap === undefined ? .5 : 1);
   const minSize = snapFontSizeUp((composition.minFontSizePx ?? 16) * scale);
@@ -7308,6 +7354,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-130: the accent rule of a heading group (headingGroup's `rule`), by the group's item list: it stands above the title and is part
   // of the group's height (groupHeight), and the template moves it with the group.
   const groupRules = new WeakMap<ComposedItem[], LayoutBox>();
+  // FR-16: the slide's mark (`slide.icon`) at the top of the heading group that holds its first heading, by the group's item list: part of
+  // the group's height (groupHeight), moved with the group. `headingMark` is the one the slide draws, where its group finally sits.
+  const groupMarks = new WeakMap<ComposedItem[], LayoutBox>();
+  let headingMark: LayoutBox | undefined;
+  const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
   let titleRule: SlideComposition['titleRule'];
   let pictureText: PictureText | undefined;
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
@@ -7315,6 +7366,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rule = false): ComposedItem[] => {
     const list: ComposedItem[] = [];
     let top = y;
+    // FR-16: the mark stands first, HEADING_MARK_SIZE high, half a gap above the next heading, at the side the title is aligned to. A
+    // one-color icon is a square; a multicolor SVG (a logo) is as wide as its proportions make it, at most four times its height.
+    const mark = firstHeading !== undefined && fields.includes(firstHeading) ? resolvedIcon(slide.icon) : undefined;
+    if (mark) {
+      const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(slide.title), deckDirection)), markHeight = HEADING_MARK_SIZE * scale;
+      const markWidth = Math.max(scale, Math.min(areaWidth, mark.picture ? Math.min(4, Math.max(.25, mark.picture.width / mark.picture.height)) * markHeight : markHeight));
+      groupMarks.set(list, { x: side === 'left' ? x : side === 'right' ? x + areaWidth - markWidth : x + (areaWidth - markWidth) / 2, y: top, width: markWidth, height: markHeight });
+      top += markHeight + gap * 0.5;
+    }
     // LH-130: a rule stands where the eyebrow would: half a gap above the title, at the start edge of its first line.
     if (rule && fields.includes('title') && !fields.includes('tag')) {
       const width = TITLE_RULE_SIZE.width * scale, ruleHeight = TITLE_RULE_SIZE.height * scale;
@@ -7623,7 +7683,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const titleBeside = (left: number, right: number): boolean => {
     const value = slide.title, text = annotationText(value);
     if (!text) return true;
-    const box = { x: left + padding, y: 0, width: Math.max(scale, right - left - 2 * padding), height: height * .26 };
+    const box = { x: left + pad.left, y: 0, width: Math.max(scale, right - left - (pad.left + pad.right)), height: height * .26 };
     return fitTitle(value, text, box, 54 * scale, `${path}.title`).single;
   };
   topImages.forEach((node) => {
@@ -7659,13 +7719,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // line does not sit on the footer text; every other body keeps half a gap.
   const anchoredLow=(value:unknown,depth=0):boolean=>depth<=MAX_COMPOSITION_DEPTH&&(record(value).anchor==='bottom'||(Array.isArray(record(value).regions)&&record(value).regions.some((region:unknown)=>anchoredLow(region,depth+1))));
   const footerGap=!recomposing&&options.layout!==null&&typeof options.layout==='object'&&anchoredLow(options.layout)?gap:gap*.5;
-  let bodyBottom=Math.min(area.bottom-padding,furniture&&furniture.footerTop<height?furniture.footerTop-footerGap:height-padding);
-  const headingTop = Math.max(area.top+padding,furniture?.headerBottom?furniture.headerBottom+gap*.5:padding);
+  let bodyBottom=Math.min(area.bottom-pad.bottom,furniture&&furniture.footerTop<height?furniture.footerTop-footerGap:height-pad.bottom);
+  const headingTop = Math.max(area.top+pad.top,furniture?.headerBottom?furniture.headerBottom+gap*.5:pad.top);
   // RR-34: the footnote area sits directly above the footer band (or the bottom padding) and takes its
   // height from the content area, honoring the same side margins. Slides without markers skip this.
   let footnotes: ComposedFootnotes | undefined;
   if (citations) {
-    footnotes = layoutFootnotes(citations, { ...annotationOptions, x: area.left + padding, width: area.right - area.left - padding * 2, bottom: bodyBottom, maxHeight: Math.max(minSize * 1.22 + 2 * scale, (bodyBottom - headingTop) * FOOTNOTE_MAX_RATIO), path });
+    footnotes = layoutFootnotes(citations, { ...annotationOptions, x: area.left + pad.left, width: area.right - area.left - (pad.left + pad.right), bottom: bodyBottom, maxHeight: Math.max(minSize * 1.22 + 2 * scale, (bodyBottom - headingTop) * FOOTNOTE_MAX_RATIO), path });
     diagnostics.push(...footnotes.diagnostics);
     bodyBottom = footnotes.box.y - gap * .5;
   }
@@ -7693,8 +7753,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const resolved = resolveLogo(options.presentation, slide, { shape: 'full', onDark: options.darkBackground, slideIndex: options.slideIndex });
     if (resolved) {
       const logoHeight = 56 * scale;
-      const logoWidth = Math.max(scale, Math.min(4 * logoHeight, area.right - area.left - 2 * padding));
-      const box = { x: round(rtl ? area.right - padding - logoWidth : area.left + padding), y: round(headingTop), width: round(logoWidth), height: round(logoHeight) };
+      const logoWidth = Math.max(scale, Math.min(4 * logoHeight, area.right - area.left - (pad.left + pad.right)));
+      const box = { x: round(rtl ? area.right - pad.right - logoWidth : area.left + pad.left), y: round(headingTop), width: round(logoWidth), height: round(logoHeight) };
       logo = { box, shape: resolved.shape, path: resolved.path, source: resolved.source, variant: resolved.variant, reference: resolved.reference, anchor: rtl ? 'right' : 'left' };
     }
   }
@@ -7710,13 +7770,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // regions name the slide's columns themselves.
   let besideTitle: LayoutBox | undefined;
   if (!useTemplate && !regions.length && titleStart && hasBodyPayload && headingFields.length && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true) {
-    const contentWidth = area.right - area.left - padding * 2, share = TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1]);
+    const contentWidth = area.right - area.left - (pad.left + pad.right), share = TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1]);
     const titleWidth = Math.max(scale, (contentWidth - gap) * share), right = rtl !== (hints.mirror === true);
-    besideTitle = { x: right ? area.right - padding - titleWidth : area.left + padding, y, width: titleWidth, height: Math.max(scale, bodyBottom - y) };
+    besideTitle = { x: right ? area.right - pad.right - titleWidth : area.left + pad.left, y, width: titleWidth, height: Math.max(scale, bodyBottom - y) };
     if (right) area.right -= titleWidth + gap; else area.left += titleWidth + gap;
   }
   const headingItems: ComposedItem[] = useTemplate ? [] : besideTitle ? headingGroup(headingFields, besideTitle.x, y, besideTitle.width)
-    : headingGroup(headingFields, headingArea.left + padding, y, headingArea.right - headingArea.left - padding * 2, hasBodyPayload ? 'split' : undefined);
+    : headingGroup(headingFields, headingArea.left + pad.left, y, headingArea.right - headingArea.left - (pad.left + pad.right), hasBodyPayload ? 'split' : undefined);
   for (const item of headingItems) {
     if(furniture&&item.box.y+item.box.height>bodyBottom+.01)diagnostics.push({code:'text-overflow',path:item.path,message:'Repeated furniture leaves too little room for this heading. Change the header/footer or slide design.'});
     items.push(item);
@@ -7734,6 +7794,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         item.box.y += shift;
         if (item.text) item.text = translateTextFit(item.text, shift);
       }
+      if (shift && groupMarks.has(headingItems)) groupMarks.get(headingItems)!.y += shift;
       y = last.box.y + last.box.height + gap;
     } else if (besideTitle) {
       // Centered down the column; a group taller than the column is not moved. The body starts at the top of the column.
@@ -7743,8 +7804,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         item.box.y += shift;
         if (item.text) item.text = translateTextFit(item.text, shift);
       }
+      if (shift && groupMarks.has(headingItems)) groupMarks.get(headingItems)!.y += shift;
       y = besideTitle.y;
+    } else if (headingGap !== undefined) {
+      // FR-16: composition.headingGap is the space between the headings and the body under them (the gap otherwise: half after the last
+      // heading, half here).
+      const last = headingItems[headingItems.length - 1]!;
+      y = last.box.y + last.box.height + headingGap;
     } else y += gap * 0.5;
+    headingMark = groupMarks.get(headingItems);
   }
   // LH-116: a track under full-width headings starts at the body top and still bleeds to its side and the foot.
   for (const entry of underHeadings) entry.region = { ...entry.region, y: round(y), height: Math.max(scale, entry.region.y + entry.region.height - round(y)) };
@@ -7752,7 +7820,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // padding for an inset placement), and the frame takes the rest of it.
   for (const entry of placed) {
     const { host, hostPath, region, placement } = entry;
-    let frameArea: LayoutBox = placement.inset ? { x: region.x + padding, y: region.y + padding, width: Math.max(scale, region.width - 2 * padding), height: Math.max(scale, region.height - 2 * padding) } : { ...region };
+    let frameArea: LayoutBox = placement.inset ? { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) } : { ...region };
     const caption = host.caption !== undefined && entry.block !== undefined ? layoutCaption(host.caption, roundBox(frameArea), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true }) : undefined;
     if (caption) { frameArea = caption.mediaBox; diagnostics.push(...caption.diagnostics); }
     const image = composeImage(host, hostPath, region, frameArea, imageContext(placement, undefined, { ...composition, ...record(host.composition) }));
@@ -7901,7 +7969,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!autoEmphasis.note) fire('emphasis-band');
     const blockPath = `${path}.blocks.${autoEmphasis.block}`, textPath = `${blockPath}.text`, value = record(slide.blocks[autoEmphasis.block]).text;
     const text = contentText('text', value)!, pill = autoEmphasis.shape === 'pill';
-    const left = area.left + padding, width = area.right - area.left - padding * 2, size = Math.max((pill ? EMPHASIS_PILL_SIZE : PROSE_NOMINAL_SIZE) * scale, Number((options as Record<symbol, unknown>)[EMPHASIS_SIZE] ?? 0));
+    const left = area.left + pad.left, width = area.right - area.left - (pad.left + pad.right), size = Math.max((pill ? EMPHASIS_PILL_SIZE : PROSE_NOMINAL_SIZE) * scale, Number((options as Record<symbol, unknown>)[EMPHASIS_SIZE] ?? 0));
     const padX = pill ? round(size * .9) : CARD_INSET * scale, padY = round(size * (pill ? .4 : .6));
     const side = alignmentFor('text'), atEnd = rtl ? side === 'left' : side === 'right';
     const inner = pill ? Math.min(width - 2 * padX, widthFor('text', textPath)(text, size) * 1.04 + 2 * rasterPadding + 2 * scale) : width - 2 * padX;
@@ -7960,7 +8028,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const drop = pullDrop?.drop ?? 0, pullSize = pullDrop?.size ?? LEAD_NOMINAL_SIZE;
     y += drop; bodyBottom += drop;
     const blockPath = `${path}.blocks.${pullQuote.block}`, quotePath = `${blockPath}.quote`, value = record(slide.blocks[pullQuote.block]).quote as string | QuoteContent;
-    const x = area.left + padding, width = area.right - area.left - padding * 2, language = quoteLanguage(options.presentation, options.slideIndex);
+    const x = area.left + pad.left, width = area.right - area.left - (pad.left + pad.right), language = quoteLanguage(options.presentation, options.slideIndex);
     const lay = (top: number, room: number, size = pullSize) => layoutQuote(value, { x, y: top, width, height: room }, {
       fontFamilies: options.fontFamilies, textMeasurement: options.textMeasurement, scale, minFontSizePx: composition.minFontSizePx, path: quotePath, direction: textDirection,
       ...(citationMarker ? { citationMarker } : {}), ...(language !== undefined ? { language } : {}), pull: true, bodySize: size, bodyLines: QUOTE_PULL_LINES });
@@ -7981,7 +8049,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (pullQuote.position === 'foot') bodyBottom = top - gap; else { y = top + height + gap; items.push(pullItem); }
     }
   }
-  const contentBox ={ x: area.left + padding, y, width: area.right - area.left - padding * 2, height: Math.max(scale, bodyBottom - y) };
+  const contentBox ={ x: area.left + pad.left, y, width: area.right - area.left - (pad.left + pad.right), height: Math.max(scale, bodyBottom - y) };
   // LH-49's chart track uses a synthetic content group without its own OPF path; it records no group, flow or decision.
   // LH-06: `emphasis` is the path of the block or group whose `emphasis: true` the node carries.
   type Pending = { field: string; type: string; value: unknown; path: string; payload: Record<string, unknown>; metricRecord?: MetricRecord; metricGauge?: MetricGaugeInput; children?: Pending[]; composition?: Composition; region?: [number[], number[]]; synthetic?: boolean; caption?: unknown; captionPath?: string; host?: Record<string, any>; hostPath?: string; auto?: boolean; measure?: boolean; lone?: boolean; gap?: number; orient?: boolean; emphasis?: string; fills?: boolean;
@@ -8214,8 +8282,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     overflow: parent.overflow === "error" ? "error" : own.overflow ?? parent.overflow,
   });
   const inset = (box: LayoutBox, settings: Composition): LayoutBox => {
-    const amount = (settings.padding ?? 0) * Math.min(box.width, box.height);
-    return { x: box.x + amount, y: box.y + amount, width: box.width - amount * 2, height: box.height - amount * 2 };
+    const sides = compositionInsets(settings.padding, Math.min(box.width, box.height), 0);
+    return { x: box.x + sides.left, y: box.y + sides.top, width: box.width - (sides.left + sides.right), height: box.height - (sides.top + sides.bottom) };
   };
   const acceptedBox = (box: LayoutBox): LayoutBox => ({x:round(box.x),y:round(box.y),width:round(box.width),height:round(box.height)});
   // Keep the allocation/explicit region intact. All scoring and final measurement
@@ -10718,7 +10786,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // (a statement's placeholders then sit where its slides put the message). A cover, a section and a closing keep it.
     const masterRule = (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true ? !plan.regions.some(region => region.role === 'primary') : undefined;
     const headingItemsAt = (fields: string[], x: number, y: number, areaWidth: number): ComposedItem[] => headingGroup(fields, x, y, areaWidth, fields.includes('title') ? titleMode : undefined, plan.titleRule === true && (masterRule ?? (headingsAlone() || statement === 'title')) && ruleOn('title-rule'));
-    const groupHeight = (list: ComposedItem[]) => list.length ? list.at(-1)!.box.y + list.at(-1)!.box.height - (groupRules.get(list)?.y ?? list[0]!.box.y) : 0;
+    const groupHeight = (list: ComposedItem[]) => list.length ? list.at(-1)!.box.y + list.at(-1)!.box.height - (groupMarks.get(list)?.y ?? groupRules.get(list)?.y ?? list[0]!.box.y) : 0;
     // The arrangement of a region's blocks: its flow (`auto` is a grid unless a block is long; `row` keeps one row). A single-block
     // region (max: 1) stacks its block, and blocks that joined it flow by its flow.
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
@@ -10882,7 +10950,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
       return { size, need, ...(size === 'auto' && !heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body' };
     });
-    let heights = allocateRows(demandsAt(), frame.height, gap);
+    // FR-16: composition.headingGap replaces the gap between the heading rows on top (rows that hold only the title and subtitle areas)
+    // and the first body row: the body rows take `headingExtra` less height and sit that much lower. 0 without a headingGap.
+    const headingRows = Math.max(0, ...[...rects].filter(([name]) => name === 'title' || name === 'subtitle').map(([, rect]) => rect.row + rect.rowSpan));
+    const headingExtra = headingGap !== undefined && headingRows > 0 && headingRows < collapsed.grid.length && rects.has('title') && titleFields.length > 0
+      && collapsed.grid.slice(0, headingRows).every(row => row.every(name => name === 'title' || name === 'subtitle' || name === '.')) ? headingGap - gap : 0;
+    let heights = allocateRows(demandsAt(), frame.height - headingExtra, gap);
     // LH-43: blocks below the grid share one size with the parallel primary regions they continue (composeTemplate's peer sets), so
     // when all of them are text and lists the rows are sized jointly too: at a trial size of the type scale every row of these regions
     // asks for what they need at that size, and the largest trial at which every one of them gets its need is kept. A short region
@@ -10898,7 +10971,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       joint.add(BELOW);
       const start = Math.max(...[...joint].flatMap(name => unitsOf(name).map(unit => proseMeasure(unit, spanWidth(rects.get(name)!)).size)));
       for (const trial of scaleSizes(start, composition.minFontSizePx ?? 16)) {
-        const tracks = allocateRows(demandsAt(joint, trial), frame.height, gap);
+        const tracks = allocateRows(demandsAt(joint, trial), frame.height - headingExtra, gap);
         const room = (rect: CellRect) => tracks.slice(rect.row, rect.row + rect.rowSpan).reduce((sum, size) => sum + size, 0) + gap * (rect.rowSpan - 1);
         if ([...joint].every(name => regionNeed(name, spanWidth(rects.get(name)!), false, trial) <= room(rects.get(name)!) + 1e-6)) { heights = tracks; halfTrial(trial, composition.minFontSizePx ?? 16); break; }
       }
@@ -10906,8 +10979,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const rowY: number[] = [];
     // A row with no height sits at the end of the row above it, not after its gap.
     heights.reduce((y, size, row) => { rowY.push(size > 0 || !heights.slice(0, row).some(above => above > 0) ? y : y - gap); return size > 0 ? y + size + gap : y; }, 0);
+    // FR-16: the body rows under heading rows that drew start `headingExtra` lower (headingGap in place of the gap).
+    const headingShift = headingExtra !== 0 && heights.slice(0, headingRows).some(size => size > 0) && heights.slice(headingRows).some(size => size > 0) ? headingExtra : 0;
+    if (headingShift) for (let row = headingRows; row < rowY.length; row++) rowY[row] = rowY[row]! + headingShift;
     // A column of auto rows with an anchor (`template.stack`): the whole stack, headings included, sits in the leftover height.
-    const stackUsed = heights.reduce((sum, size) => sum + size, 0) + gap * Math.max(0, heights.filter(size => size > 0).length - 1);
+    const stackUsed = heights.reduce((sum, size) => sum + size, 0) + gap * Math.max(0, heights.filter(size => size > 0).length - 1) + headingShift;
     let stackShift = plan.stack === undefined ? 0 : Math.max(0, frame.height - stackUsed) * (plan.stack === 'middle' ? .5 : 1);
     // LH-48 (growBody, CENTER): a body under the headings whose rows all hug their content (auto rows) sits in the middle of the height
     // the headings leave, instead of at its top with the space below it empty.
@@ -10975,7 +11051,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const across = trial(alignment, cell.x, cell.width);
         variants.push(across);
         if (wide) for (const share of PICTURE_TEXT_COLUMNS) {
-          const columnWidth = share * width - 2 * padding;
+          const columnWidth = share * width - (pad.left + pad.right);
           if (columnWidth <= 0 || columnWidth >= cell.width - 1) continue;
           const narrow = trial(alignment, alignment === 'center' ? cell.x + (cell.width - columnWidth) / 2 : left ? cell.x : cell.x + cell.width - columnWidth, columnWidth);
           if (keepsSizes(narrow.list, across.list) && keepsLines(narrow.list, across.list)) variants.push(narrow);
@@ -10986,7 +11062,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // The panel stands on the physical start side (mirrored in a right-to-left deck): the group start-aligned in its text column.
       let panel: Variant & { box: LayoutBox; edge: ScrimEdge } | undefined;
       if (wide && !keyed && (input || explicit === 'panel') && headingsAlone()) for (const share of PICTURE_PANEL_SHARES) {
-        const column = share * width, textWidth = column - 2 * padding;
+        const column = share * width, textWidth = column - (pad.left + pad.right);
         if (textWidth <= 0) break;
         const placed = trial('start', left ? cell.x : cell.x + cell.width - textWidth, textWidth);
         if (keepsSizes(placed.list, full.list)) { panel = { ...placed, box: { x: left ? 0 : width - column, y: 0, width: column, height }, edge: left ? 'left' : 'right' }; break; }
@@ -11062,8 +11138,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const shift = sized ? room * (anchor === 'bottom' ? 1 : anchor === 'middle' ? .5 : 0) : 0;
       // LH-129: a title that stands free (in a sized area, or in a stack) over no primary or secondary block is the slide's message.
       if (name === 'title' && list.some(item => item.field === 'title') && (sized || plan.stack !== undefined) && (headingsAlone() || statement === 'title')) headingMessage = true;
-      const rule = groupRules.get(list);
+      const rule = groupRules.get(list), mark = groupMarks.get(list);
       if (rule) titleRule = { path: `${path}.title`, box: roundBox({ ...rule, y: rule.y + shift }) };
+      if (mark) headingMark = { ...mark, y: mark.y + shift };
       for (const item of list) {
         if (shift) { item.box.y += shift; if (item.text) item.text = translateTextFit(item.text, shift); }
         if (furniture && item.box.y + item.box.height > bodyBottom + .01) diagnostics.push({ code: 'text-overflow', path: item.path, message: 'Repeated furniture leaves too little room for this heading. Change the header/footer or slide design.' });
@@ -13257,6 +13334,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const left = Math.min(...outer.map(box => box.x)), right = Math.max(...outer.map(box => box.x + box.width)), top = Math.min(...outer.map(box => box.y));
     addIcon(pending.path, pending.owner, pending.icon, rtl ? right - r : left + r, top - lift - r, pending.diameter, placed.some(item => item.emphasis === true));
   }
+  // FR-16: the slide's heading mark, where its heading group finally sits: no chip; a one-color icon fills its square in the primary (the
+  // text color where the primary reads under 3:1 on the slide), a multicolor SVG is contained in its box in its own colors.
+  const mark = headingMark ? resolvedIcon(slide.icon) : undefined;
+  if (headingMark && mark) {
+    const box = roundBox(headingMark), side = Math.min(box.width, box.height), unit = side / ICON_VIEWBOX, glyph = markColor(iconRoles);
+    icons.push({ path: `${path}.icon`, owner: path, reference: mark.reference, mark: true, chip: { cx: round(box.x + box.width / 2), cy: round(box.y + box.height / 2), radius: 0 }, box,
+      ...(mark.parts ? { parts: mark.parts.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * unit) } : {}) })) } : {}),
+      ...(mark.picture ? { picture: mark.picture } : {}), colors: { chip: glyph, glyph } });
+  }
   // Every icon of the slide that resolves and is not drawn: the guard turned the chips off (no room without setting text smaller), or it
   // marks something icons do not draw on (a nested or numbered entry). The text stays; the finding says why the chip is missing.
   // What bounds the space of the block an icon marks, so the finding names what the author can change: a share the author set
@@ -13278,7 +13364,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const found of documentIcons(slide)) {
     const at = path + found.path.slice('slide'.length), value = found.value;
     if (drawnIcons.has(at) || !resolveIcon(options.presentation ?? {}, value).ok) continue;
-    iconDiagnostics.push({ code: 'icon-dropped', path: at, message: ruleOn('icons')
+    iconDiagnostics.push({ code: 'icon-dropped', path: at, message: at === `${path}.icon`
+      ? "The mark is not drawn: a slide's icon stands at the top of its heading group, and this slide has no tag, title or subtitle. Add a heading, or draw the mark as an overlay shape."
+      : ruleOn('icons')
       ? 'The icon is not drawn: icons draw on the first-level entries of an unnumbered list, on metrics and on groups, and this one marks none of them here.'
       : `The icon is not drawn: ${roomFor(at)} has no room for its chip without setting text smaller. The text keeps its size.` });
   }

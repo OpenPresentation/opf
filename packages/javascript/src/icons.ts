@@ -733,3 +733,12 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
   const glyph: IconPaint = (colorContrast(primary, chip.hex) ?? 0) >= ICON_MIN_CONTRAST ? { hex: primary, role: 'primary' } : { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
   return { chip, glyph };
 }
+
+/**
+ * FR-16: the color of a slide's heading mark (`slide.icon`), drawn with no chip: the primary where it reads ICON_MIN_CONTRAST against the
+ * background, else the text color. The export names it by its theme slot as it does a glyph's.
+ */
+export function markColor(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>): IconPaint {
+  const primary = normalizeHexColor(roles.primary) ?? roles.primary;
+  return (colorContrast(primary, roles.background) ?? 0) >= ICON_MIN_CONTRAST ? { hex: primary, role: 'primary' } : { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
+}

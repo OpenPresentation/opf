@@ -184,7 +184,7 @@
     },
     "composition": {
       "type": "object",
-      "description": "Only 'gap', 'padding', 'minFontSizePx' and 'overflow', with their 0.18 meaning. A template's regions replace composition.mode, columns and weights.",
+      "description": "Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights.",
       "$ref": "#/$defs/Composition"
     }
   },
@@ -533,7 +533,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A template's composition: only gap, padding, minFontSizePx and overflow, with their 0.18 meaning. A slide's composition overrides them; a slide's composition.mode, columns and weights arrange its first primary flowing region.",
+      "description": "A template's composition: only gap, padding, headingGap, minFontSizePx and overflow, with their 0.18 meaning (padding's per-side form and headingGap from 0.38). A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.",
       "properties": {
         "gap": {
           "type": "number",
@@ -542,10 +542,27 @@
           "description": "Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333."
         },
         "padding": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 0.2 },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "top": { "type": "number", "minimum": 0, "maximum": 0.2 },
+                "right": { "type": "number", "minimum": 0, "maximum": 0.2 },
+                "bottom": { "type": "number", "minimum": 0, "maximum": 0.2 },
+                "left": { "type": "number", "minimum": 0, "maximum": 0.2 }
+              }
+            }
+          ],
+          "description": "Inset as a fraction of the slide's short edge: one number for every side, or { top, right, bottom, left } (a side left out keeps the default). Default 0.08. The OPF document schema's CompositionPadding says what each side places."
+        },
+        "headingGap": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group."
+          "description": "The space between the heading group and the body under it, as a fraction of the slide's short edge. Default: the gap. See the OPF document schema's Composition.headingGap."
         },
         "minFontSizePx": {
           "type": "number",

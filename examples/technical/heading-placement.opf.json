@@ -1,0 +1,77 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Heading placement",
+  "language": "en-US",
+  "description": "Technical example for OPF 0.38's heading placement keys on one fictional rider-research story: composition.padding with one inset per side, composition.headingGap (the space between the headings and the body), a side at 0 that lets the body reach the slide edge, and a mark at the top of the heading group (slide icon) from an icon set and from the deck's own two-color SVG. The icon set loads on demand; the CLI and the MCP register it (see docs/icons.md).",
+  "icons": {
+    "route-mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"20\" rx=\"10\" fill=\"#0F766E\"/><rect x=\"26\" y=\"13\" width=\"14\" height=\"6\" rx=\"3\" fill=\"#94A3B8\"/><rect x=\"42\" y=\"6\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#F59E0B\"/></svg>"
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "icon": "lucide:compass",
+      "tag": "Field study",
+      "title": "Mapping the morning commute",
+      "subtitle": "What twelve weeks of rider interviews taught us"
+    },
+    {
+      "id": "method",
+      "tag": "Method",
+      "title": "How we listened",
+      "composition": {
+        "padding": { "top": 0.05, "right": 0.07, "bottom": 0.06, "left": 0.07 },
+        "headingGap": 0.06
+      },
+      "items": [
+        "Forty riders kept a one-week travel diary",
+        "We rode along on twelve of their trips",
+        "Station staff walked us through a normal shift",
+        "Every finding was checked against fare data"
+      ]
+    },
+    {
+      "id": "waits",
+      "icon": "lucide:map-pin",
+      "title": "Riders wait longest at transfers, not at home stops",
+      "blocks": [
+        { "text": "A missed connection costs a rider eleven minutes on average, more than the first wait of the day." },
+        { "items": ["Transfers between lines", "Late evening service", "Stops without a live board"] }
+      ]
+    },
+    {
+      "id": "partners",
+      "icon": "route-mark",
+      "tag": "Partners",
+      "title": "Three agencies shared their data",
+      "blocks": [
+        { "metric": { "value": "3", "label": "Agencies" } },
+        { "metric": { "value": "41", "label": "Stations" } },
+        { "metric": { "value": "12", "label": "Weeks" } }
+      ]
+    },
+    {
+      "id": "next",
+      "title": "What we test next",
+      "design": { "contentBox": true },
+      "composition": {
+        "padding": { "top": 0.05, "right": 0.07, "bottom": 0, "left": 0.07 },
+        "headingGap": 0.04
+      },
+      "blocks": [
+        { "text": "Timed transfers at the four busiest hubs" },
+        { "text": "Live boards at the stops riders named most" },
+        { "text": "A late service trial on two lines" }
+      ]
+    },
+    {
+      "id": "pilot",
+      "layout": "two-column",
+      "title": "The pilot plan, close under its title",
+      "composition": { "headingGap": 0.015 },
+      "blocks": [
+        { "items": ["Shorter waits at transfers", "Clearer stop information", "Fewer missed connections", "Calmer platforms at the peak", "Fares that follow the trip", "Service that matches the diaries", "A rider panel that meets monthly"] },
+        { "items": ["Pilot at four hubs", "Measure for eight weeks", "Compare with the diary weeks", "Share the numbers with staff", "Adjust the timetable once", "Report back to riders", "Decide on a citywide rollout"] }
+      ]
+    }
+  ]
+}

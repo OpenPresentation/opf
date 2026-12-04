@@ -1010,8 +1010,9 @@ function renderArrangements(bound, options) {
 // LH-14: core's icons (geometry.icons) on their chips, over the cards they sit on, as the PPTX export draws them: the chip a circle in
 // core's chip color; a monochrome glyph core's placed path commands in its glyph color, each part filled (nonzero or even-odd), stroked at
 // its width with its caps and joins, or both; a multicolor SVG a picture contained in the chip's square, with no chip, in its own colors.
-// With trace each icon names its path in data-opf-icon (and the entry, metric or group it marks in data-opf-icon-owner), not
-// data-opf-path: it is decoration, so hit-testing still finds each item by its own text.
+// FR-16: a slide's heading mark (icon.mark) has no chip: its glyph fills its box. With trace each icon names its path in data-opf-icon (and
+// the entry, metric, group or slide it marks in data-opf-icon-owner), not data-opf-path: it is decoration, so hit-testing still finds each
+// item by its own text.
 function renderIcons(bound, options) {
   const icons = bound.geometry.icons;
   if (!icons?.length) return "";
@@ -1019,7 +1020,7 @@ function renderIcons(bound, options) {
     const parts = [], glyph = icon.colors.glyph.hex, n = stableNumber;
     if (icon.picture) parts.push(tag("image", { ...HIDDEN, x: n(icon.box.x), y: n(icon.box.y), width: n(icon.box.width), height: n(icon.box.height), preserveAspectRatio: "xMidYMid meet", href: svgTextDataUri(icon.picture.svg) }));
     else {
-      parts.push(tag("circle", { ...HIDDEN, cx: n(icon.chip.cx), cy: n(icon.chip.cy), r: n(icon.chip.radius), fill: icon.colors.chip.hex }));
+      if (!icon.mark) parts.push(tag("circle", { ...HIDDEN, cx: n(icon.chip.cx), cy: n(icon.chip.cy), r: n(icon.chip.radius), fill: icon.colors.chip.hex }));
       for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
         ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
     }

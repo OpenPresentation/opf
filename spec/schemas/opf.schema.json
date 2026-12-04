@@ -526,7 +526,7 @@
         "direction": {
           "type": "string",
           "enum": ["ltr", "rtl"],
-          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings and of a shape's padding."
+          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings, of a shape's padding and of a composition's padding."
         },
         "script": {
           "type": "string",
@@ -3151,6 +3151,11 @@
           "description": "Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color (the text color where that is under 4.5:1 on the background) and, where its script has case, in capitals with 0.08 em of letter spacing (PowerPoint: cap=all and spc on the authored text). Use a string for plain text or TextRun[] for inline rich text (a colored word, bold, a link, a citation or footnote marker); the heading keeps its size and fitting rules either way, and run colors resolve like body text.",
           "examples": ["Intro", "Confidential", "Appendix"]
         },
+        "icon": {
+          "$ref": "#/$defs/IconReference",
+          "description": "A mark at the top of the heading group, before the tag (or the title): \"<set>:<name>\" (\"lucide:compass\"), a name from the deck's icons, or an SVG source such as a logo (\"asset:mark\"). Drawn without a chip in a square 48 reference pixels high, half a gap above the next heading, at the side the title is aligned to: a one-color icon in the primary (the text color where the primary is under 3:1 on the background), a multicolor SVG in its own colors. It is part of the heading group: it moves with it on a cover and takes its room from the body. A slide without a tag, title or subtitle draws no mark (finding opf/icon-dropped). PowerPoint export draws it as native shapes (a multicolor SVG as a picture) tagged with the reference, and import gives it back. See docs/icons.md.",
+          "examples": ["lucide:compass", "brand-mark", "asset:logo-mark"]
+        },
         "text": {
           "oneOf": [
             { "type": "string" },
@@ -5601,6 +5606,30 @@
       },
       "description": "Text insets in reference pixels. Defaults: top 8, right 10, bottom 4, left 10."
     },
+    "CompositionPadding": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The same inset on every side."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "top": { "type": "number", "minimum": 0, "maximum": 0.2 },
+            "right": { "type": "number", "minimum": 0, "maximum": 0.2 },
+            "bottom": { "type": "number", "minimum": 0, "maximum": 0.2 },
+            "left": { "type": "number", "minimum": 0, "maximum": 0.2 }
+          },
+          "description": "One inset per side, the sides TableCellPadding and ShapePadding name (as fractions here, not reference pixels). A side left out keeps the inset it would have without this key: the layout record's, else the default. 'left' and 'right' are physical sides in every language."
+        }
+      ],
+      "description": "Inset as a fraction of the container short edge (the canvas on a slide): one number for every side, or { top, right, bottom, left }. Default 0.08 on a slide, 0 inside a group. On a slide the top inset places the headings, the bottom one ends the body, the left and right ones bound the headings, the body and the header and footer zones, and half the top and bottom insets set where the header and footer bands sit. A side at 0 lets the body's blocks run to that edge of the slide.",
+      "examples": [0.08, { "top": 0.05, "right": 0.07, "bottom": 0.06, "left": 0.07 }, { "top": 0.05, "bottom": 0 }]
+    },
     "TableCellBorder": {
       "$ref": "#/$defs/Line",
       "description": "One explicit cell border: a Line, or 'none' to remove this edge. Defaults: the table's rule color (the scheme's border neutral), 1 reference pixel and 'solid'."
@@ -5786,10 +5815,13 @@
           "description": "Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333."
         },
         "padding": {
+          "$ref": "#/$defs/CompositionPadding"
+        },
+        "headingGap": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group."
+          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, like gap. Default: the slide's gap. Applies on a slide (and in a layout record's composition); a group has no heading group and ignores it, and a title set beside the body (design.titlePosition 'start') keeps the slide's gap. 0 sets the body directly under the headings."
         },
         "weights": {
           "type": "array",
