@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "bitter-roboto",
+  "name": "Bitter and Roboto",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Bitter",
+  "minor": "Roboto",
+  "textSample": "Firm headings, clear text",
+  "type": "serif",
+  "summary": "A sturdy slab serif heading over a neutral sans body.",
+  "description": "Bitter is a slab serif designed for screens; its headings read as firm and practical next to Roboto body text.",
+  "tags": [
+    "latin",
+    "serif-heading",
+    "slab",
+    "sans-body"
+  ]
+}
