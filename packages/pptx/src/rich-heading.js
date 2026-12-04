@@ -80,7 +80,8 @@ export function headingValue(parts, base) {
   for (const run of runs) if (run.link !== undefined && run.underline === true) delete run.underline;
   // PowerPoint writes no b attribute for a run that is not bold, so where the heading is bold by default an unmarked run is a lighter one.
   const lineBreak = run => /^[\r\n]+$/.test(run.text);
-  if (defaults?.bold === true) for (const run of runs) if (run.bold !== true && !lineBreak(run)) run.bold = false;
+  // FR-13: a run that came back with its weight (a named face) says its weight, which wins over bold.
+  if (defaults?.bold === true) for (const run of runs) if (run.bold !== true && run.weight === undefined && !lineBreak(run)) run.bold = false;
   for (const key of LOOK) {
     if (!runs.some(run => run[key] !== undefined)) continue;
     if (defaults && isDefault[key] && defaults[key === 'fontFamily' ? 'fontFamily' : key] !== undefined) {
