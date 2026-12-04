@@ -938,7 +938,7 @@ const NEIGHBOR_STEP_MARGIN = 0.4;
 
 /**
  * LH-94: every series from the scheme (`legible`) stands at least {@link CHART_SERIES_MIN_LIGHTNESS_STEP} CIE L* from the series before it,
- * whatever the scheme's own accents were (steel-blue's fifth and sixth accent differ by 0.2 L*, black-and-white's third and fourth by 8): a
+ * whatever the scheme's own accents are (two accents of a scheme may sit at one lightness): a
  * series that is closer is moved along the lightness axis (its hue and as much of its chroma as sRGB allows kept) to the nearest lightness
  * that keeps its contrast floor, the step from both neighbors and, as a cost, a color difference of at least
  * {@link CHART_SERIES_MIN_DIFFERENCE} from every other series. In series order, so a move is judged against the neighbor already settled;

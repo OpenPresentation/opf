@@ -219,10 +219,10 @@ try {
   mark('theme applies, the foot undoes in one step');
 
   // ---- color scheme, font scheme, layout -----------------------------------------------------------------------------------------------------
-  await pick('Colors', 'Colors', 'Black & White');
-  assert.equal((await doc()).design.colorScheme, 'black-and-white');
-  assert.deepEqual(await checkedIn('colors'), ['black-and-white']);
-  assert.match((await ev(() => window.t.status)).at(-1), /^Colors set to Black & White\./);
+  await pick('Colors', 'Colors', 'Slate Gray');
+  assert.equal((await doc()).design.colorScheme, 'slate-gray');
+  assert.deepEqual(await checkedIn('colors'), ['slate-gray']);
+  assert.match((await ev(() => window.t.status)).at(-1), /^Colors set to Slate Gray\./);
   await ev(() => window.t.session.undo());
   assert.equal((await doc()).design.colorScheme, undefined, 'undo');
   assert.deepEqual(await checkedIn('colors'), ['cool-horizon']);
