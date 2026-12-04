@@ -1,0 +1,114 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Rules",
+  "language": "en-US",
+  "description": "Rules under the heading and between blocks: a short accent rule under a title (design.titleRule), hairlines between the notes of a field report (a block's rule), a group of figures ruled off from the note under it, and a custom layout whose title region asks for a rule below the title, which a slide turns off with design.titleRule \"none\". Fictional content.",
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "headline-note": {
+          "name": "Headline and note",
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": "auto",
+              "rule": "below"
+            },
+            {
+              "name": "body",
+              "size": 1,
+              "accepts": [
+                "text",
+                "list"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slides": [
+    {
+      "id": "site-walk",
+      "title": "Notes from the Tuesday site walk",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "text": "The north span closed a week ahead of plan; the crane leaves on Friday.",
+          "rule": "below"
+        },
+        {
+          "text": "The south ramp waits on one drainage permit, expected by the 14th.",
+          "rule": "below"
+        },
+        {
+          "text": "Lighting fixtures arrive next week and go in before the deck is sealed."
+        }
+      ],
+      "design": {
+        "titleRule": {
+          "position": "below",
+          "width": 64,
+          "thickness": 4
+        }
+      }
+    },
+    {
+      "id": "budget",
+      "title": "Budget and staffing",
+      "blocks": [
+        {
+          "composition": {
+            "mode": "row"
+          },
+          "rule": {
+            "position": "below",
+            "color": "accent1",
+            "thickness": 2
+          },
+          "blocks": [
+            {
+              "metric": {
+                "label": "Spent to date",
+                "value": 4.2,
+                "format": "$0.0\"M\""
+              }
+            },
+            {
+              "metric": {
+                "label": "Crew on site",
+                "value": 38
+              }
+            }
+          ]
+        },
+        {
+          "text": "Both figures are within the March plan; overtime stays under 6% of hours."
+        }
+      ],
+      "design": {
+        "titleRule": {
+          "position": "below",
+          "width": 64,
+          "thickness": 4
+        }
+      }
+    },
+    {
+      "id": "next-review",
+      "title": "Next review: March 12",
+      "layout": "custom:headline-note"
+    },
+    {
+      "id": "thanks",
+      "title": "Thank you",
+      "layout": "custom:headline-note",
+      "design": {
+        "titleRule": "none"
+      }
+    }
+  ]
+}

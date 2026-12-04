@@ -49,9 +49,16 @@ test('the rule never costs a body its room: a section with blocks below its grid
 });
 
 test('a heading region takes an anchor and the title a rule; anything else is still a body rule', () => {
-  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom', rule: true }] }), []);
-  const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: true, accepts: ['text'] }] });
+  for (const rule of ['above', 'below', 'none', { position: 'below', width: 'full', thickness: 1, color: 'accent1', gap: 12 }]) assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom', rule }] }), [], JSON.stringify(rule));
+  const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: 'above', accepts: ['text'] }] });
   assert.deepEqual(issues.map((issue) => issue.path).sort(), ['/regions/0/anchor', '/regions/0/rule', '/regions/1/accepts', '/regions/1/rule']);
+  // FR-18: OPF 0.38 replaced the boolean; the issue names the value that replaces it.
+  for (const [rule, next] of [[true, '"above"'], [false, '"none"']]) {
+    const [issue] = layoutTemplateIssues({ regions: [{ name: 'title', rule }] });
+    assert.equal(issue.path, '/regions/0/rule');
+    assert.match(issue.message, new RegExp(`OPF 0\\.38 writes ${next}`));
+  }
+  for (const rule of [{ width: 80 }, { position: 'left' }, { position: 'below', width: 0 }, { position: 'below', thickness: 41 }, { position: 'below', extra: 1 }]) assert.equal(layoutTemplateIssues({ regions: [{ name: 'title', rule }] }).length, 1, JSON.stringify(rule));
 });
 
 test('LH-148: a grown title keeps the lines WI-4 balanced at its role size, at the largest step that keeps them', () => {

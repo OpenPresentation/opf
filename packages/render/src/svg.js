@@ -705,6 +705,7 @@ function renderResolvedSlide(resolved, slideIndex, options) {
     renderSteps(bound, options),
     renderArrangements(bound, options),
     renderTitleRule(bound, options),
+    renderBlockRules(bound, options),
     ...renderSlideContent(bound, width, height, options),
     renderIcons(bound, options),
     // RR-34: the footnote area core reserved above the footer band, after the content and before the furniture.
@@ -1042,13 +1043,23 @@ function renderOverlayShapes(bound, options, layer) {
   if (!overlay?.length) return "";
   return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : renderShapeBlock(entry, shapeHelpers(entry, bound, options))).join("\n");
 }
-// LH-130: the short accent rule core sets above a cover's or section's title (geometry.titleRule), filled in the tag's color (tagFill), as
-// the PPTX export draws it. With trace it names the title it stands for in data-opf-title-rule, not data-opf-path: it is the layout's
-// drawing, so hit-testing still finds the title by its own text.
+// LH-130: the short accent rule core sets with a title (geometry.titleRule; FR-18: above or below it, from design.titleRule or the layout's
+// title region), filled in the rule's own color or the tag's color (tagFill), as the PPTX export draws it. With trace it names the title
+// it stands for in data-opf-title-rule, not data-opf-path: it is the layout's drawing, so hit-testing still finds the title by its own text.
 function renderTitleRule(bound, options) {
   const rule = bound.geometry.titleRule;
   if (!rule) return '';
-  return tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill: tagFill(bound.design), ...(options.trace ? {'data-opf-title-rule': rule.path} : {})});
+  const fill = rule.color === undefined ? tagFill(bound.design) : resolveColorRef(rule.color, bound, tagFill(bound.design));
+  return tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill, ...(options.trace ? {'data-opf-title-rule': rule.path} : {})});
+}
+// FR-18: the hairlines core sets before or after the blocks that ask for one (geometry.blockRules), filled boxes in the rule's own color or
+// the scheme's border neutral (the color of list rows' rules), as the PPTX export draws them as native lines. With trace each names its
+// block in data-opf-block-rule.
+function renderBlockRules(bound, options) {
+  const rules = bound.geometry.blockRules;
+  if (!rules?.length) return '';
+  const border = bound.design.roles.neutrals.border.hex;
+  return rules.map(rule => tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill: rule.color === undefined ? border : resolveColorRef(rule.color, bound, border), ...(options.trace ? {'data-opf-block-rule': rule.path} : {})})).join("\n");
 }
 // DrawingML's rightArrow preset at its default adjustments (adj1 = adj2 = 50000): a shaft half the box's height and a head as long as
 // half its smaller side; leftArrow is its mirror.

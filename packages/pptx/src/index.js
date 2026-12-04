@@ -31,7 +31,7 @@ import {addSteps,attachStepTags,importStepShapes,restoreStepNumbers} from './ste
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
 import {addIcons,attachIconTags,importIconShapes,restoreIcons} from './icons.js';
-import {addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js';
+import {addBlockRules,addTitleRule,attachBlockRuleTags,attachTitleRuleTags,importBlockRules,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
 import {attachCardTags,importCardFrames} from './card-provenance.js';
@@ -377,6 +377,8 @@ export async function toPptx(input, options = {}) {
   context.iconTags = new Map();
   // LH-130: the accent rule core sets above a cover's or section's title (src/title-rule.js).
   context.titleRuleTags = new Map();
+  // FR-18: the native lines of block rules (src/title-rule.js).
+  context.blockRuleTags = new Map();
   context.quoteTags = new Map();
   context.quotePhotos = new Map();
   context.furnitureTags = new Map();
@@ -1328,6 +1330,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   nativeContext.iconReferences=iconShapes.references;
   // LH-130: a cover's or section's title rule is its layout's drawing, not content.
   const titleRules=importTitleRules(shapes,relationships,entries);
+  // FR-18: a block's rule is its block's drawing, not content; the block's `rule` returns with the slide's content record.
+  const blockRules=importBlockRules(shapes,relationships,entries);
   const quotes=importQuoteGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.quote`}),nativeContext.pictures,
     picture=>importPicture(entries,picture,slidePath,relationships,diagnostic=>{
       // The recorded crop is re-derived from the circular frame of the quote photo.
@@ -1413,6 +1417,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (arrangementShapes.has(shape)) { roles.set(shapeKeys.get(shape), 'arrangement'); continue; }
     if (iconShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'icon'); continue; }
     if (titleRules.has(shape)) { roles.set(shapeKeys.get(shape), 'title-rule'); continue; }
+    if (blockRules.has(shape)) { roles.set(shapeKeys.get(shape), 'block-rule'); continue; }
     if (code.consumed.has(shape)||metric.consumed.has(shape)||cards.has(shape)||media.consumed.has(shape)||headings.consumed.has(shape)||plainText.consumed.has(shape)||timelines.consumed.has(shape)||quotes.consumed.has(shape)) continue;
     // RR-81: a placeholder with no text (no runs, or only empty paragraphs) is PowerPoint's prompt ("Click to add text" on a slide
     // added from a layout), not content. A picture, chart or table in a placeholder is a p:pic or p:graphicFrame, read below.
@@ -3015,8 +3020,12 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   const arranged = new Set((geometry.arrangements ?? []).map(arrangement => arrangement.path));
   // RR-105: the chartex charts this slide adds get their fallback pictures once the slide is drawn (below).
   const chartexBefore = context.chartex.size;
-  // LH-130: core's accent rule above the title, in the tag's color (src/title-rule.js).
-  addTitleRule(slide, geometry.titleRule, tagColor(slideContext), context.titleRuleTags);
+  // LH-130: core's accent rule with the title, in its own color or the tag's color (src/title-rule.js). FR-18: the blocks' rules as native
+  // lines, in their own color or the scheme's border neutral, as list rows' rules.
+  const ruleColor = (reference, fallback) => reference === undefined ? fallback : nativeColor(reference, exportColor(reference, slideContext, fallback), slideContext, fallback);
+  addTitleRule(slide, geometry.titleRule, ruleColor(geometry.titleRule?.color, tagColor(slideContext)), context.titleRuleTags);
+  const ruleBorder = normalizeHex(slideContext.roles?.neutrals?.border?.hex ?? `#${slideContext.colors.border}`);
+  addBlockRules(slide, geometry.blockRules, rule => ruleColor(rule.color, ruleBorder), context.blockRuleTags);
   for (const [itemIndex, item] of geometry.items.entries()) {
     // RR-81: the lone picture, chart or table of a single-block region (`max: 1`, OPF 0.35; `flow: none` before) binds to that region's placeholder on the slide layout. A captioned
     // object or one drawn on a card stays a free shape: Change Layout would move it away from its caption or card.
@@ -6516,6 +6525,7 @@ async function normalizePptxZip(raw, context) {
   try{attachSmartArt(entries,context.smartArt);}catch(error){throw new OPFPptxError('packaging-failed',`SmartArt parts could not be attached: ${errorMessage(error)}`);}
   attachIconTags(entries,context.iconTags);
   attachTitleRuleTags(entries,context.titleRuleTags);
+  attachBlockRuleTags(entries,context.blockRuleTags);
   attachQuoteTags(entries,context.quoteTags);
   attachAnnotationTags(entries,context);
   attachFurnitureFields(entries,context.furnitureFields);

@@ -109,6 +109,23 @@ export interface StaleLayoutCopy {
   current?: Rec;
   /** For a layout OPF 0.35 removed (`flow`, `vertical-flow`, `agenda-split`): the layout that replaced it and the title position its slides need. */
   renamed?: { id: string; current?: Rec; titlePosition?: 'start' };
+  /**
+   * FR-18: '0.38' for a copy that a 0.35 to 0.37 release wrote, which fails only because OPF 0.38 replaced the title region's boolean
+   * `rule` (true is 'above', false 'none'); absent for a copy from before 0.35.
+   */
+  release?: '0.38';
+}
+
+/** FR-18: a layout record with each heading region's boolean `rule` written as OPF 0.38 writes it (true 'above', false 'none'); undefined when it has none. */
+export function ruleBooleansRewritten(record: unknown): Rec | undefined {
+  let found = false;
+  const walk = (regions: unknown): unknown => Array.isArray(regions) ? regions.map((region) => {
+    if (!isRec(region)) return region;
+    if (typeof region.rule === 'boolean') { found = true; return { ...region, rule: region.rule ? 'above' : 'none' }; }
+    return Array.isArray(region.regions) ? { ...region, regions: walk(region.regions) } : region;
+  }) : regions;
+  const next = isRec(record) ? { ...record, regions: walk(record.regions) } : undefined;
+  return found ? next : undefined;
 }
 
 /**
@@ -122,7 +139,10 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
   if (!isRec(record)) return undefined;
   const registered = rec(registeredCatalog(catalogGroupSource(document, group, options), options)?.layouts);
   const base = { group, id, path: pointer(['catalogs', group, 'layouts', id]) };
-  if (isRec(registered[id])) return { ...base, current: embeddedCopy(registered[id]) };
+  if (isRec(registered[id])) {
+    const rewritten = ruleBooleansRewritten(record);
+    return { ...base, current: embeddedCopy(registered[id]), ...(rewritten && !layoutRecordIssues(id, rewritten).length ? { release: '0.38' as const } : {}) };
+  }
   const next = renamedLayout('layouts', id);
   if (next === undefined) return undefined;
   const position = renamedLayoutTitlePosition('layouts', id);
@@ -131,7 +151,8 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
 
 /** What a stale copy is and how to fix it, as the start of a finding's help. */
 export function staleCopyCause(copy: StaleLayoutCopy): string {
-  const head = `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.35${copy.renamed ? `, which 0.35 removed (use '${copy.renamed.id}')` : ''}; 0.35 changed the keys of the built-in records, so the copy fails the 0.35 layout schema.`;
+  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 writes the title region's rule as "above", "below" or "none" (true was "above"), so the copy fails the 0.38 layout schema. The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record, which draws the slides as before.`;
+  const head =`catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.35${copy.renamed ? `, which 0.35 removed (use '${copy.renamed.id}')` : ''}; 0.35 changed the keys of the built-in records, so the copy fails the 0.35 layout schema.`;
   const mirror = `catalogs.${copy.group} mirrors the built-in records (keep a customized layout in catalogs.custom), and the 0.35 engine draws the slides, which may look different.`;
   if (copy.renamed) return `${head} The fix rename-layout (\`opf fix -i\` and \`opf embed -i\` apply it) moves its slides to '${copy.renamed.id}'${copy.renamed.titlePosition ? ` with design.titlePosition "${copy.renamed.titlePosition}"` : ''} and drops the copy; ${mirror}`;
   return `${head} The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record and renames the region pins of its slides; ${mirror}`;
@@ -211,7 +232,11 @@ export function staleCopyPatch(document: unknown, copy: StaleLayoutCopy, options
 }
 
 /** Whether replacing the copy with `target` changes the record its slides draw on (always, for a copy that fails the schema). */
-const recordChanged = (document: unknown, copy: StaleLayoutCopy, target: unknown): boolean => !isRec(target) || documentHash(embeddedLayouts(document, copy.group)[copy.id]) !== documentHash(target);
+// FR-18: a copy whose only stale keys are the title region's boolean rule is compared in the 0.38 form, which draws the same.
+const recordChanged = (document: unknown, copy: StaleLayoutCopy, target: unknown): boolean => {
+  const own = embeddedLayouts(document, copy.group)[copy.id];
+  return !isRec(target) || documentHash((copy.release === '0.38' ? ruleBooleansRewritten(own) : undefined) ?? own) !== documentHash(target);
+};
 
 /** The record a stale copy's slides draw on after its fix: the current record, or the layout that replaced a removed one. */
 const replacementOf = (document: unknown, copy: StaleLayoutCopy): unknown => copy.current ?? copy.renamed?.current ?? (copy.renamed ? embeddedLayouts(document, copy.group)[copy.renamed.id] : undefined);

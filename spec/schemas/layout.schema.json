@@ -254,8 +254,8 @@
           "description": "Vertical position of the heading group in its area when the area is sized (a number): 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at the top. An 'auto' area is as tall as the group, so the anchor changes nothing there. A heading region never inherits the 'anchor' of the record or a split."
         },
         "rule": {
-          "type": "boolean",
-          "description": "'title' only: draw a short accent rule (80 by 5 px at a 720 px short edge) half a gap above the title, at the title's start edge, on a slide with a title and no tag; a tag is the group's eyebrow and takes the rule's place. Engines draw it in the tag's color, the primary or the text color where the primary is under 4.5:1 on the slide. Default false."
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeadingRule",
+          "description": "'title' only: the rule the title takes on a slide whose headings are its message (a cover, a section, a statement: no primary region holds a block), as HeadingRule says: 'above' (a short accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at its start edge; a tag is the group's eyebrow and takes its place), 'below' (under the title), 'none' (the default) or the object form with its position and measures. Engines draw it in the tag's color unless the rule names one: the primary, or the text color where the primary is under 4.5:1 on the slide. A slide's effective design.titleRule replaces it on every slide of the layout. OPF 0.38 replaced the boolean: true is 'above' and false is 'none' (opf fix rewrites them)."
         }
       }
     },
@@ -500,6 +500,10 @@
         "mirror": {
           "type": "boolean",
           "description": "Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change."
+        },
+        "titleRule": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeadingRule",
+          "description": "As design.titleRule of a deck: the rule drawn with the title on every slide of this layout, replacing the title region's own rule. The slide's, the deck's and the theme's design.titleRule outrank it."
         },
         "variant": {
           "oneOf": [

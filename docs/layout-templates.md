@@ -144,7 +144,7 @@ anchor never moves the title: it stays in its own heading region. Anchoring does
 
 A heading region takes its own `anchor`, which places the heading group (tag, title and subtitle) in a sized area: `middle`
 (the default) centers it, `bottom` sets it at the foot of the area and `top` at its top. An `auto` area is as tall as the
-group, so its anchor changes nothing. The `title` region also takes `rule: true`: a slide whose headings are its message
+group, so its anchor changes nothing. The `title` region also takes `rule: "above"`: a slide whose headings are its message
 (no primary region holds a block and nothing sits below the grid) and that has a title but no tag draws a short
 accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at its start edge (the right in a right-to-left
 title). A tag is the group's eyebrow and takes the rule's place. Both engines fill it in the tag's color: the primary, or the
@@ -153,13 +153,33 @@ rectangle tagged `OPF_TITLE_RULE_V1`, which import consumes as the layout's draw
 both, with `titleAlignment` and `contentAlignment` `start`, so a display title sits low at the start edge as Claude
 Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
+#### Title rules (FR-18, OPF 0.38)
+
+A title rule is `"above"`, `"below"`, `"none"` or an object `{ "position": "above" | "below", "width", "thickness", "color", "gap" }`:
+`width` in reference pixels or `"full"` (the heading area's width), `thickness` in reference pixels, `color` a color reference and `gap`
+the reference pixels between the rule and the title. Left out, a measure is the LH-130 default: 80 by 5 px, the tag's color, half a gap.
+It is set in two places. The layout's `title` region `rule` is the record's drawing, kept where the headings are the message as
+above. `design.titleRule` (slide, deck, theme, then the layout record's `design`) is the author's: it overrides the region's rule, and
+it draws on every slide with a title, automatic or templated, with or without a body. A `below` rule sits between the title and what
+follows it (the subtitle, or the body): the group grows by the rule and its gap, so the body starts that much lower. An `above` rule
+stands where the eyebrow would and gives way to a tag. `design.titleRule: "none"` removes the rule a layout asks for.
+
+OPF 0.38 replaced the boolean of the region's `rule`: `true` is `"above"` and `false` is `"none"`. `opf fix` rewrites a custom layout
+record (`rename-value`, a safe fix), and a deck's stale copy of a built-in layout takes the current record (`use-current-record`).
+
+A block or group takes `rule: "above"`, `"below"` or `{ "position", "color", "thickness" }`: a hairline in the gap before or after it,
+as wide as the block's cell (`SlideComposition.blockRules`), centered between the block and its nearest neighbor on that side (half a
+gap at most). It defaults to `LIST_RULE_WIDTH` (1 reference px) in the scheme's border neutral, as the rows of `listStyle: "rows"`. The
+rule lives in the gap the composition already keeps, so it moves no block. The preview draws it as a rectangle and the PPTX export as
+a native line (`OPF block rule <path>`, tagged `OPF_BLOCK_RULE_V1`), which import consumes; the key returns from the document record.
+
 Over a picture background the group goes where the measured picture is calm under its text (LH-158, see
 [text on a picture](image-treatments.md#text-on-a-picture)); in a run that measured nothing, a `bottom` group is centered as
 before LH-130, keeping its start alignment, rule and eyebrow. Plain and variant backgrounds keep the low anchor.
 
 LH-155: the gallery `closing` takes the same treatment as a stacked record: its all-`auto` column has `anchor: "bottom"`, so the stack (the title
 under the accent rule, then the contact lines) stands at the foot of the content box at the start edge, as Claude Design sets a closing. The
-rule rides on the title (`rule: true`) and is a guarded rule (`title-rule`): where the stack has no room to spare, so that the rule
+rule rides on the title (`rule: "above"`) and is a guarded rule (`title-rule`): where the stack has no room to spare, so that the rule
 would set the contact lines smaller, the slide has no rule. Over a picture background the low stack is placed by the same scores as a
 heading group (LH-158), as one group (title and contact lines) at the top, middle or foot of the content box, keeping its alignment and
 with no panel; `textPlacement` picks its anchor. In a run that measured nothing the stack is centered, as it was before.
@@ -452,7 +472,7 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 ## Design keys
 
 Per key: the slide's `design`, the deck's `design`, the theme record's `design` (new in 0.19: `titleAlignment`,
-`titlePosition`, `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
+`titlePosition`, `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`; `titleRule` in 0.38), the layout's `design`, then the engine
 default. `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.
 

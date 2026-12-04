@@ -1,0 +1,62 @@
+// FR-18: design.titleRule exports as the title's native rectangle (OPF_TITLE_RULE_V1) at core's box in the rule's own color, and a block's
+// `rule` as one native line (OPF_BLOCK_RULE_V1) at the middle of core's box, as thick as the box, in the rule's color or the scheme's border
+// neutral. Import consumes both shapes (they are drawing, not content) and restores design.titleRule and each block's and group's `rule`
+// from the provenance record.
+import assert from 'node:assert/strict';
+import {unzipSync} from 'fflate';
+import {XMLParser} from 'fast-xml-parser';
+import {fromPptx, resolvePresentation, toPptx} from './helpers/default-catalog.mjs';
+
+const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
+const deck = {design: {background: 'light1', titleRule: {position: 'below', width: 64, color: 'accent2'}}, slides: [
+  {title: 'Three notes from the field', blocks: [
+    {text: 'First note: the crews finished the north span a week early.', rule: 'below'},
+    {text: 'Second note: the south ramp waits on one permit.', rule: {position: 'below', color: 'accent1', thickness: 2}},
+    {text: 'Third note: the lighting arrives next week.'},
+  ]},
+  {title: 'Two groups', design: {titleRule: 'none'}, blocks: [
+    {blocks: [{text: 'Budget holds at the March figure.'}, {text: 'Hiring stays on plan.'}], rule: 'above'},
+    {text: 'Risks are listed on the next slide.'},
+  ]},
+]};
+const geometry = resolvePresentation(deck).slides.map(slide => slide.geometry);
+const bytes = await toPptx(deck), zip = unzipSync(bytes), emu = value => Number(value) / 9525;
+const shapesOf = index => list(parser.parse(new TextDecoder().decode(zip[`ppt/slides/slide${index + 1}.xml`]))['p:sld']['p:cSld']['p:spTree']['p:sp']);
+const named = (shapes, prefix) => shapes.filter(shape => shape['p:nvSpPr']['p:cNvPr'].name.startsWith(prefix));
+
+// The title rule: one rectangle on the first slide in accent2, none on the second (the slide's 'none').
+const [title] = named(shapesOf(0), 'OPF title rule ');
+const position = title['p:spPr']['a:xfrm'], {box} = geometry[0].titleRule;
+for (const [actual, expected] of [[position['a:off'].x, box.x], [position['a:off'].y, box.y], [position['a:ext'].cx, box.width], [position['a:ext'].cy, box.height]]) assert.ok(Math.abs(emu(actual) - expected) < .02, `${actual} vs ${expected}`);
+assert.equal(title['p:spPr']['a:solidFill']['a:schemeClr']?.val, 'accent2');
+assert.equal(named(shapesOf(1), 'OPF title rule ').length, 0);
+
+// The block rules: a native line per rule at the middle of core's box, as wide as the block's cell.
+for (const [index, slide] of geometry.entries()) {
+  const lines = named(shapesOf(index), 'OPF block rule ');
+  assert.deepEqual(lines.map(line => line['p:nvSpPr']['p:cNvPr'].name), slide.blockRules.map(rule => `OPF block rule ${rule.path}`));
+  for (const [at, line] of lines.entries()) {
+    const rule = slide.blockRules[at], frame = line['p:spPr']['a:xfrm'];
+    assert.equal(line['p:spPr']['a:prstGeom'].prst, 'line');
+    assert.ok(Math.abs(emu(frame['a:off'].x) - rule.box.x) < .02 && Math.abs(emu(frame['a:ext'].cx) - rule.box.width) < .02, `${rule.path} x and width`);
+    assert.ok(Math.abs(emu(frame['a:off'].y) - (rule.box.y + rule.box.height / 2)) < .02, `${rule.path} at the middle of its box`);
+    assert.ok(Math.abs(Number(line['p:spPr']['a:ln'].w) / 12700 - rule.box.height * .75) < .01, `${rule.path} as thick as its box`);
+    assert.ok(line['p:nvSpPr']['p:nvPr']['p:custDataLst'], 'tagged');
+  }
+}
+const [, accentLine] = named(shapesOf(0), 'OPF block rule ');
+assert.equal(accentLine['p:spPr']['a:ln']['a:solidFill']['a:schemeClr']?.val, 'accent1');
+assert.deepEqual(geometry[1].blockRules.map(rule => [rule.path, rule.position]), [['slides.1.blocks.0', 'above']], 'the group\'s rule spans the group');
+
+// Import: no rule comes back as content, and the authored keys return.
+const imported = await fromPptx(bytes);
+assert.deepEqual(imported.design.titleRule, deck.design.titleRule);
+assert.deepEqual(imported.slides[1].design?.titleRule, 'none');
+assert.deepEqual(imported.slides[0].blocks, deck.slides[0].blocks);
+assert.deepEqual(imported.slides[1].blocks, deck.slides[1].blocks);
+// Without the full record the tagged line is still the drawing, never a block; the key itself needs the record.
+for (const provenance of [false, 'references-only']) {
+  const back = await fromPptx(await toPptx({slides: [{title: 'Notes', blocks: [{text: 'One note.', rule: 'below'}, {text: 'Another note.'}]}]}, {provenance}));
+  assert.deepEqual(back.slides[0].blocks.map(block => block.text), ['One note.', 'Another note.'], String(provenance));
+}
+console.log('fr-18-rules: ok');
