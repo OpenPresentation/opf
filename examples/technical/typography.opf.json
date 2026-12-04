@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A quiet type study",
+  "language": "en-US",
+  "description": "The typography keys: a light title (weight 300), a sentence-case slide tag in a muted color (design.tag), small tracked capitals for labels (caps and tracking), and body text at 1.3 line spacing with space between paragraphs (lineSpacing and paragraphSpacing).",
+  "design": {
+    "tag": { "size": 20, "weight": 500, "color": "textSecondary", "caps": "none", "tracking": 0 }
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "tag": "Field notes, spring",
+      "title": [{ "text": "Fewer rooms, longer stays", "weight": 300 }],
+      "subtitle": "What the guest survey says about the coming season"
+    },
+    {
+      "id": "findings",
+      "tag": "What we heard",
+      "title": [{ "text": "Guests stay longer when the room is quiet", "weight": 300 }],
+      "blocks": [
+        {
+          "text": "Most guests named quiet before price or view.\nStays of four nights or more doubled in the rooms away from the street, and those guests booked again twice as often.",
+          "lineSpacing": 1.3,
+          "paragraphSpacing": 0.6
+        },
+        {
+          "items": ["Garden wing", "Courtyard", "Street side"],
+          "caps": "small",
+          "tracking": 0.08,
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "id": "labels",
+      "tag": "Three measures",
+      "title": [{ "text": "Where the season stands", "weight": 300 }],
+      "blocks": [
+        { "text": [{ "text": "Occupancy", "caps": "all", "tracking": 0.12, "weight": 600 }, "\n82 percent of nights booked, up from 74."], "lineSpacing": 1.3 },
+        { "text": [{ "text": "Length of stay", "caps": "all", "tracking": 0.12, "weight": 600 }, "\n3.6 nights on average, up from 2.9."], "lineSpacing": 1.3 },
+        { "text": [{ "text": "Return guests", "caps": "all", "tracking": 0.12, "weight": 600 }, "\nOne guest in three had stayed before."], "lineSpacing": 1.3 }
+      ],
+      "composition": { "mode": "row" }
+    }
+  ]
+}

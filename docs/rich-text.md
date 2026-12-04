@@ -64,6 +64,44 @@ Verification: `node packages/javascript/test/rich-text.mjs`, composition/paginat
 { "title": ["Revenue grew ", { "text": "28%", "color": "accent1", "cite": "annual-report" }], "quote": { "text": ["Cut review time by ", { "text": "40%", "bold": true }, " in a quarter"], "attribution": "VP Operations" } }
 ```
 
+## Typography
+
+Five keys (FR-13) set the weight, letter spacing, capitals and spacing of text. A deck without them draws and exports exactly as before.
+
+| Key | Where | Value |
+| --- | --- | --- |
+| `weight` | a `TextRun`; as the default of a text block's `text` or list, a shape block's text and an overlay's text | 100 to 900 in steps of 100 |
+| `tracking` | the same | letter spacing in em of the size, -0.1 to 0.5 |
+| `caps` | the same | `all` (capitals), `small` (small capitals), `none` (as written) |
+| `lineSpacing` | a text block with `text`, a shape block, an overlay | a multiple of the size, 0.7 to 3 |
+| `paragraphSpacing` | the same | space before each paragraph after the first, a multiple of the size, 0 to 4 |
+
+- **Weight and bold.** `bold: true` is 700 and `bold: false` 400. When a run sets both, `weight` wins, and validation warns (`run-weight-bold`) when they disagree (`weight: 300` with `bold: true`). A run's own key wins over its block's default.
+- **Drawing.** The preview draws a weight with the nearest face the loaded fonts hold and reports each family and weight it could not draw exactly once per deck (`font-weight-substituted`, naming the family and both weights). A font pack that adds a cut is picked up without a change. Small capitals are capitals drawn at 0.8 of the size for the lower-case letters. Tracking is applied as authored and measured in the fit, so tracked or capitalized text that no longer fits shrinks like any other text; so does text whose line or paragraph spacing grows.
+- **Lists.** `lineSpacing` and `paragraphSpacing` belong to a block with `text`; a list keeps its own item spacing (`text-option-unsupported-payload` otherwise). `weight`, `tracking` and `caps` apply to a list's items.
+- **PowerPoint.** `caps` is `cap`, `tracking` is `spc`, a weight from 600 is bold, and a weight the font policy has a face for (Segoe UI Light and Semibold, Calibri Light, Franklin Gothic Medium, Arial Black) is that face. Other weights are regular or bold in PowerPoint. Details and what import restores: [document round trips](../packages/pptx/docs/document-roundtrip.md#typography-keys-fr-13).
+- **Markdown.** `[label]{weight=300 tracking=0.12 caps=small}` ([inline text](markdown.md#inline-text)); block and overlay keys go in the block's attributes like any other key, and YAML writes them as written.
+
+### The eyebrow style: `design.tag`
+
+`design.tag` styles the slide's `tag` (the eyebrow over the title): `size` (reference pixels, 8 to 120), `weight`, `color` (a hex value, scheme slot or role), `tracking` and `caps`. Each field takes the first level that sets it: the slide's `design.tag`, the deck's, the theme's, the layout record's, then the engine default (22 px, bold, the primary color with a contrast fallback, capitals with 0.08 em tracking; the tracking applies only while the tag is in capitals). A tag run's own keys win over `design.tag`. Nothing else uses it.
+
+```json
+{
+  "design": { "tag": { "size": 20, "weight": 500, "color": "textSecondary", "caps": "none", "tracking": 0 } },
+  "slides": [
+    {
+      "tag": "Quarterly review",
+      "title": [{ "text": "A quieter quarter", "weight": 300 }],
+      "blocks": [
+        { "text": "Orders held steady.\nMargins rose by two points.", "lineSpacing": 1.3, "paragraphSpacing": 0.6 },
+        { "items": ["North", "South"], "caps": "small", "tracking": 0.08 }
+      ]
+    }
+  ]
+}
+```
+
 ## Headless range editing
 
 Any agent or application can use the same immutable helpers, without a browser or AI service:

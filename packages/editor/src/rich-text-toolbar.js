@@ -44,6 +44,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     }
     color.value=common('color')??'';size.value=common('fontSize')??'';
     family.value=common('fontFamily')??'';link.value=common('link')??'';fillSlidePicker();
+    weight.value=String(common('weight')??'');tracking.value=common('tracking')??'';caps.value=common('caps')??'';
     replacement.value=richTextContent(editor.get(selected.path)).slice(selected.start,selected.end);
     status.textContent=`${selected.end-selected.start} characters selected`;
   }
@@ -86,6 +87,19 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   const size=field('Font size (pt)','number');size.min='0.1';size.step='0.5';size.style.width='80px';
   size.onchange=()=>{try{apply({fontSize:size.value?Number(size.value):null});}catch(error){report(error);}};
   const family=field('Font family');family.onchange=()=>{try{apply({fontFamily:family.value||null});}catch(error){report(error);}};
+  // FR-13: weight, capitals and tracking of the selection.
+  function choice(label,options) {
+    const select=doc.createElement('select');select.setAttribute('aria-label',label);
+    select.style.cssText='max-width:110px;padding:4px 6px;border:1px solid #ded8e8;border-radius:4px;background:white;color:inherit;font:inherit';
+    for(const [value,text] of [['',label],...options]){const option=doc.createElement('option');option.value=value;option.textContent=text;select.append(option);}
+    toolbar.append(select);return select;
+  }
+  const weight=choice('Weight',[100,200,300,400,500,600,700,800,900].map(value=>[String(value),String(value)]));
+  weight.onchange=()=>{try{apply({weight:weight.value?Number(weight.value):null});}catch(error){report(error);}};
+  const caps=choice('Capitals',[['all','All capitals'],['small','Small capitals'],['none','As written']]);
+  caps.onchange=()=>{try{apply({caps:caps.value||null});}catch(error){report(error);}};
+  const tracking=field('Tracking (em)','number');tracking.min='-0.1';tracking.max='0.5';tracking.step='0.01';tracking.style.width='80px';
+  tracking.onchange=()=>{try{const value=tracking.value===''?null:Number(tracking.value);if(value!==null&&!(value>=-0.1&&value<=0.5))throw new Error('Use a tracking from -0.1 to 0.5 em.');apply({tracking:value});}catch(error){report(error);}};
   const link=field('Link URL');link.onchange=()=>{try{if(link.value&&!/^(https?:\/\/|mailto:|tel:|slide:)\S+$/.test(link.value))throw new Error('Use an HTTP, HTTPS, mailto or tel link, or slide:<id>, without spaces.');apply({link:link.value||null});}catch(error){report(error);}};
   // FR-03: a slide picker beside the URL field; choosing a slide links the selection to `slide:<id>` (a slide needs an id to be named).
   const slidePick=doc.createElement('select');slidePick.setAttribute('aria-label','Link to a slide');slidePick.style.cssText='max-width:130px;padding:4px 6px;border:1px solid #ded8e8;border-radius:4px;background:white;color:inherit;font:inherit';
@@ -102,7 +116,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   const replacement=field('Selected text');replacement.style.width='160px';
   replacement.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();try{apply(null,replacement.value);}catch(error){report(error);}}};
   button('Replace text',()=>apply(null,replacement.value));
-  button('Reset style',()=>apply(Object.fromEntries(['bold','italic','underline','strikethrough','superscript','subscript','code','color','fontSize','fontFamily','link','language'].map(key=>[key,null]))));
+  button('Reset style',()=>apply(Object.fromEntries(['bold','italic','underline','strikethrough','superscript','subscript','code','color','fontSize','fontFamily','link','language','weight','tracking','caps'].map(key=>[key,null]))));
   button('Edit text',()=>{const path=selected?.path;hide();if(path)onTyping?.(path);});
   button('Edit runs',()=>{const path=selected?.path;hide();if(path)onProperties?.(path);});
   button('Done',()=>{hide();win.getSelection()?.removeAllRanges();});
