@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["titleAlignment", "titlePosition", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
+    ["titleAlignment", "titleRule", "titlePosition", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], design[option.id].enum, `${option.id} values follow the schema`);

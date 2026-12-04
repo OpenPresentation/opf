@@ -1123,7 +1123,7 @@ export function createDesignControls(container, options = {}) {
 
   if (built["layout-options"]) {
     const { body } = built["layout-options"];
-    const enumField = (id, label, values, labels, help) => {
+    const enumField = (id, label, values, labels, help, shown = (value) => value) => {
       const field = selectField(`opt-${id}`, label, {
         empty: "Default",
         help,
@@ -1133,10 +1133,12 @@ export function createDesignControls(container, options = {}) {
       body.append(field.wrap);
       syncs.push(() => {
         const option = getDesignOption(editor.presentation, id, scoped());
-        field.set(option.value ?? "", sourceNote(option.scope, option.value !== undefined));
+        field.set(shown(option.value) ?? "", sourceNote(option.scope, option.value !== undefined));
       });
     };
     enumField("titleAlignment", "Title alignment", ["start", "center", "end"], {});
+    // FR-18: a rule with the title; a rule in the object form shows its position, and choosing a word replaces it.
+    enumField("titleRule", "Title rule", ["above", "below", "none"], { above: "Short rule above the title", below: "Short rule below the title", none: "No rule (also the layout's)" }, "A short accent rule with every title; a layout's own rule gives way to it", (value) => (value && typeof value === "object" ? value.position : value));
     enumField("titlePosition", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
     enumField("contentAlignment", "Content alignment", ["start", "center", "end"], {});
     enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");

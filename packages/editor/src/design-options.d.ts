@@ -2,6 +2,7 @@ import type { EditorChange, EditorSession, JsonPatchOperation } from "./index.js
 
 export type DesignOptionId =
   | "titleAlignment"
+  | "titleRule"
   | "titlePosition"
   | "contentAlignment"
   | "listBullet"
@@ -13,13 +14,15 @@ export type DesignOptionId =
 export interface DesignOptionDescriptor {
   id: DesignOptionId;
   label: string;
-  type: "enum" | "boolean" | "font" | "logo" | "watermark";
-  /** Allowed values of an enum option. */
+  type: "enum" | "boolean" | "rule" | "font" | "logo" | "watermark";
+  /** Allowed values of an enum option; the words of a rule option (which also takes the object form). */
   values?: readonly string[];
   scopes: ("deck" | "slide")[];
   path: string;
 }
 export declare const DESIGN_OPTIONS: readonly DesignOptionDescriptor[];
+/** FR-18: the words of `design.titleRule`; the option also takes `{ position, width?, thickness?, color?, gap? }`. */
+export declare const TITLE_RULES: readonly ["above", "below", "none"];
 /** The shapes an organization's logo can have (core's `LOGO_SHAPES`). */
 export declare const LOGO_SHAPES: readonly ["full", "stacked", "icon", "wordmark"];
 export type LogoShape = (typeof LOGO_SHAPES)[number];
