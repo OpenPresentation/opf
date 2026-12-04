@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "montserrat-source",
+  "name": "Montserrat and Source Sans 3",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Montserrat",
+  "minor": "Source Sans 3",
+  "textSample": "Wide headings, tight text",
+  "type": "sans-serif",
+  "summary": "A wide geometric sans heading over a compact humanist sans body.",
+  "description": "Montserrat headings are broad and urban; Source Sans 3 body text is narrower and sets more words per line.",
+  "tags": [
+    "latin",
+    "sans-heading",
+    "sans-body",
+    "geometric"
+  ]
+}

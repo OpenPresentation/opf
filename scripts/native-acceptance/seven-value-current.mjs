@@ -54,7 +54,10 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // (in all nine archives the ppt/tags/opfLayout*.xml parts of agenda, pillars, chart-beside, code, dashboard and team differ (their record hashes: the sweep's anchor, flow and card changes); in all-seven also ppt/charts/chart7.xml, the column chart with negative values, whose plot area is now written with layoutTarget inner (the negative-bar fix); no other part differs), `decks` and `decks['all-seven']` are byte-identical to af413076e (JSON.stringify compared). Previous: 5f18de2c82ef725851fe32fa13550f30154f44d372704017911a68969efcef86, 137186 bytes.
 // opf#1415, choices 1 to 3, the chart label fix and option D (owner decision 2026-11-24, "Yes, refresh them"): the fixture's `source` review record and `entries` export hashes moved
 // (in all nine archives only ppt/charts/chart*.xml differ: every data label body is written with wrap="none" (choice 2); in pareto-multi the plot area is also written as the preview's plot, layoutTarget inner (the chart label fix); no other part differs), `decks` and `decks['all-seven']` are byte-identical to 6f7548244 (JSON.stringify compared). Previous: 2dbbf5095eb4577ca67ec13e261a6acef349d0857ceda5157c27089552e4f9c3, 141164 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='7d4ba6e2eb9b105a21797a32b5d8f4ab5e6f051c47dd943ba7788e9bfdb3e395';
+// DD-05 cover on the brand ground (owner decision 2026-12-04, "yes" to resealing): the fixture's `entries` export hashes moved
+// (in all nine archives only ppt/slideLayouts/slideLayout2.xml, the Cover layout, and its ppt/tags/opfLayout1.xml part differ: the layout carries the
+// brand variant), `decks` and `decks['all-seven']` are byte-identical to origin/main a8c74dac3 (JSON.stringify compared). Previous: 7d4ba6e2eb9b105a21797a32b5d8f4ab5e6f051c47dd943ba7788e9bfdb3e395, 149120 bytes.
+export const CURRENT_SEVEN_FIXTURE_SHA256='64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));

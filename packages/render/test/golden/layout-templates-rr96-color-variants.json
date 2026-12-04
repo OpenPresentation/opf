@@ -2,7 +2,7 @@
  "version": 1,
  "source": {
   "fixture": "@openpresentation/gallery layouts (see layout-template-fixture.mjs)",
-  "sha256": "77510b8bb73427b0d93a46982cb9f11c3f37c7eaf5139f0d3e57356c06b3360e",
+  "sha256": "c9b021adb11254ca4fcd06f92c2a33b909b10d6801590f7663a4dc28896d5687",
   "templates": 38
  },
  "format": "svg-png-sha256",
@@ -11,64 +11,64 @@
  "trace": true,
  "entries": {
   "cover 1 short": {
-   "svg": "d44c420cf27b8225749a237ca226bfd91eea389dfa00378b45ce2b424afcdb13",
-   "png": "a8c0bccf9c0e7bc005978ab1370a5f8c53aec9eef37a777a6cebc971a8cee206",
-   "bytes": 20133
+   "svg": "51a4113229da31fbbb5687e559bf63a0c8fc919a6a02b6b340da88d676a0730f",
+   "png": "91aeb1907d1a27464afee2220e52b907fbf4ebf1986167162e9672db3a8c4542",
+   "bytes": 20415
   },
   "cover 2 short": {
-   "svg": "ec322f77b3213dac362759991cef4555b065f96e50cdf7fde66a3cd567b769a4",
-   "png": "0311ed8836fb57bda955d0d7d76896f38b051ad8808bd4551e9dd70607547cb2",
-   "bytes": 29620
+   "svg": "da9b888925c07af7c88aa873e179b0490916cc1b91250af42b681366c2a21db8",
+   "png": "46f830216dd2c152e8736397c14fda633965cfbb7aa1c5f2cad881e9f9035b49",
+   "bytes": 29675
   },
   "cover 3 short": {
-   "svg": "4c077d2f5c66801ef98d9f8a666973ac9fe8ebb449a367461ebe2a4c95a89db7",
-   "png": "d67a2f476cea2a81d0de42d0beeced9b4c11d7f88cada2db4ef47ac2fc08dbed",
-   "bytes": 27464
+   "svg": "7baccc46435cdee48f03191c98611260cb3a82d2d3229c61da902ce2cdc8c761",
+   "png": "8a0ff698181fc6edd710402ccd8c3cc7b4c94df4c059e0d4ffb17886698d22b2",
+   "bytes": 27550
   },
   "cover 4 short": {
-   "svg": "eeac682caf44c16e654689e1504fa29d3a47eeacf23f75417f4a4444f49765f1",
-   "png": "39a6f417032167f7b42423f3209768a3e2ff25468dcf7df888907d262e50853b",
-   "bytes": 28688
+   "svg": "bef5046ccbc6e3e10d56e2974ae65dba8cfdf146fa0b9d380b0e55f3bcc09a86",
+   "png": "f69247b116c8c8ffdae76459151da079e8a770cd437f0545fd97e3339176cab6",
+   "bytes": 28786
   },
   "cover 5 short": {
-   "svg": "5c64ba39af15c333cea46bb683723298d5dc1052860bc85bcef547b38ccf887e",
-   "png": "84da5ebf94ec908058db57697279eed7797188d18258a514ad4d697f735703f3",
-   "bytes": 32203
+   "svg": "3011a8d68e4c8e1c39ea90f0d6e965607ec925664121c91f942f774f440a61e4",
+   "png": "305be82d874549a87fb7b4445c6f10021b23f6752c1e115ee02230c5639cd69f",
+   "bytes": 32267
   },
   "cover 6 short": {
-   "svg": "d95777cd76487d84199489215397e7a8bae8b6c5d5bfc42d2916dad450095459",
-   "png": "138abbe9cabfbda77b69ca68b775d73353a02e78a73a1a07444fa6bc633ad724",
-   "bytes": 31171
+   "svg": "99d798bbfababd3d0266d243d3ddcfb1be4111301ab7097c8d2c212b1b86fd3c",
+   "png": "05a93a2bb271a14cbdd1936cb7398e9b133058f6ef5a86f1583b0be5e02723dd",
+   "bytes": 31329
   },
   "cover 1 long": {
-   "svg": "b85847633ccb76d338fa0d99ea634c2a6d3352c05a774e43707ee59bb5d3b6da",
-   "png": "c238f904e72a9494054e77894e7ff3e0b55b02e49168187871c83745e7f7d67c",
-   "bytes": 23302
+   "svg": "c4f4ce5cf219a5a87e868ccf9797b2b93cb4ec93a4d1aaf545505abda358e792",
+   "png": "64d3382498b32ff43eb58ad6a748fbf6b0f6b6c3b7a7386928235d6d98aed05d",
+   "bytes": 23868
   },
   "cover 2 long": {
-   "svg": "593268a0f0bf4ceb85f88ad10dffbb8d2572798cfd6d65cea914352694358914",
-   "png": "a1b3dda666540129c35c14fb5a0f73ae3b82157f166e5e19c029ff2b3e3b9e24",
-   "bytes": 32908
+   "svg": "637dc46647ac4ec6aa5a4c7a2489d828205300b4b2b3e5cf64d3c5e51dd91ea4",
+   "png": "325d455a1faa893dbfa764461700211e883fba0bd76ada4ec4b5d95b33c43d8d",
+   "bytes": 33261
   },
   "cover 3 long": {
-   "svg": "f15da59b9ebe233f8b143d8d262c53ffac1c412e4f74a5d419cff360236abb4f",
-   "png": "ab1578387fd28545996ac790ed26507c788207d3ecb9e2d9b14b74cc832ec381",
-   "bytes": 30758
+   "svg": "479159a428585765133b87cca64831287b90c192f2053710a18c514f5d0a7e95",
+   "png": "3f989e5e676b3f91b52dce15f4ba5320f5b1f25c22f1ed6630b7b69c7d1c5372",
+   "bytes": 31178
   },
   "cover 4 long": {
-   "svg": "6c0d442bf3fa09836586d35645e6c33d6c9fa5249f81999d29b361fa11a7e49a",
-   "png": "49284829c0eaab81a66f60b86173214edfc0792a30022e1dc1628a5c8564e746",
-   "bytes": 31948
+   "svg": "238892116a1b03ad0a4896f6d4f111d38731e30d0e29f2ab9118fee878e2a207",
+   "png": "8c6fe2e0c8aff1855adfca640284d6fdcdd98414e044a323ff3b4e30c4affa6c",
+   "bytes": 32351
   },
   "cover 5 long": {
-   "svg": "a7e88c9b290ac3d0d4e2d62b697f90facb690e47ff9898f463857942db30d7cd",
-   "png": "015784683df232f142b44d3f9bcd1c3a1d972d113812f304dd3c0903998cb337",
-   "bytes": 35442
+   "svg": "a244f0a9ef912b5701e5260fbbcc7a50d94cd00371d54da9d3fcbea496e67dcd",
+   "png": "9818777859370e343b1cdceda739f54cdb63879aa3ec174bbdac99c73b08851e",
+   "bytes": 35776
   },
   "cover 6 long": {
-   "svg": "915346086b1554c501d9aa303e3b241beee031fe48f744d7b19e8f110d59d1cc",
-   "png": "74524b0d32cf7b29c1dc9cae2197679036c8618350326012535661f198488b9f",
-   "bytes": 34391
+   "svg": "8fca67e6a40047e1dc0c3a13030e9c3c66798e9e014c4b784fffc28526f8935b",
+   "png": "0f39a5c49ffba102c6aad2256c3e8d6e509589ae3abfc174b2c1ece568d61de5",
+   "bytes": 34804
   },
   "section 1 short": {
    "svg": "6f6a8b91197eb036f979789383f78d05e9fbbca593f440857d5e482e610f646a",
@@ -2316,9 +2316,9 @@
    "bytes": 9375
   },
   "feature cover carded": {
-   "svg": "3825869de662664752474b96782a204647422efb473743efed4ffe64f95712f6",
-   "png": "28f9cb503a1c7c581a8f6ad35de0bc159ba50049911f4ae3e5180713e68f3b72",
-   "bytes": 21069
+   "svg": "037c5bfdf99a8308e563b5cd52d2aa5c379fccba10e8302976d1c2cb6f6bfd59",
+   "png": "8c7b810a46132009b63392e1cd6e78534b2ac888f0357c5f3854eda302c6758e",
+   "bytes": 21374
   },
   "feature image carded": {
    "svg": "b099866a8b22ef9b26ea9736748c9f8d313f59f30967de2842e0281165a0f7bd",
@@ -2326,9 +2326,9 @@
    "bytes": 23609
   },
   "feature cover mirrored": {
-   "svg": "58f8156a240a2440378f9693eb50af497f01d6d0b6d8c0f26edf5f4bfdb1a80e",
-   "png": "bc767e2c1dc3878bd692737db8fb8d7ab82208adbe1ab3baa3a35c956f70adcc",
-   "bytes": 20017
+   "svg": "e19fc1dce0a9c30d66f8a30b81ace89ced3260458413af5a28033dd6cca2e87a",
+   "png": "c3ca54315ea5daf690de7ecd663360bd87c0a61fd5a0a64efdf025cd16040ac1",
+   "bytes": 19980
   },
   "feature image-beside mirrored": {
    "svg": "baa9e4cec6867b26c64dade6356a3204b6d6b7de91089d1f58f4ae70eb408dd8",
