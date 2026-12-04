@@ -1403,6 +1403,23 @@ export function surfaceAltColor(surface: string, text: string): string {
   return mixChannels(from, toText, SURFACE_ALT_MIX);
 }
 
+// --------------------------------------------------------------- table header row (DD-23)
+
+/** DD-23: share of the text color mixed into the ground for a table's header row. */
+export const TABLE_HEADER_MIX = 0.08;
+
+/**
+ * DD-23: the fill of a table's header row: the ground the table sits on (a card's fill inside a card, else the slide or surface
+ * background) mixed {@link TABLE_HEADER_MIX} of the way toward the text color, a soft neutral band on a light or a dark ground. The
+ * header text keeps the text color. Pure arithmetic on opaque colors, so the preview, the PPTX export and the contrast check compute the
+ * same color. An unresolved ground is white, an unresolved text color the ground's best contrast partner.
+ */
+export function tableHeaderColor(ground: string, text: string): string {
+  const fill = (normalizeHexColor(ground) ?? '#FFFFFF').slice(0, 7);
+  const ink = (normalizeHexColor(text) ?? textColorForFill(fill, '#000000')).slice(0, 7);
+  return mixChannels(opaqueChannels(fill)!, opaqueChannels(ink) ?? [0, 0, 0], TABLE_HEADER_MIX);
+}
+
 // --------------------------------------------------------------- highlighted table rows (LH-113)
 
 /** LH-113: share of the accent mixed into the table surface for a highlighted row. */
