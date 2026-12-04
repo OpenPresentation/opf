@@ -876,6 +876,40 @@
           ]
         }
       ]
+    },
+    {
+      "id": "title-size-display",
+      "layout": "cover",
+      "title": "A cover title set at display size on as many lines as it takes",
+      "design": {
+        "titleSize": "display"
+      },
+      "subtitle": "design.titleSize display"
+    },
+    {
+      "id": "title-size-points",
+      "title": "A title that asks forty points",
+      "design": {
+        "titleSize": 40
+      },
+      "items": [
+        "The title keeps 40 pt",
+        "The list composes below it"
+      ]
+    },
+    {
+      "id": "title-size-run",
+      "layout": "cover",
+      "title": [
+        {
+          "text": "Annual\nReview",
+          "fontSize": 96
+        }
+      ],
+      "subtitle": "A title run at 96 pt on two lines",
+      "design": {
+        "titleSize": "auto"
+      }
     }
   ]
 }
