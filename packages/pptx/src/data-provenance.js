@@ -271,10 +271,110 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   // A scatter series caches only its X/Y coordinates. Its authored point names and first-column heading need the data tag.
   // FR-07: a chart with bands, and a bullet chart, record them as authored (the 0.37 form; no older importer is served).
   const banded = Array.isArray(chart?.bands) || chart?.type === 'bullet';
-  if (chart?.type !== 'scatter' && !rowNumbers && !fallback && !banded && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
+  // I3 (decks study): the stated colors, data labels and legend, which the native chart shows only as what they drew (softened series
+  // fills, label flags, a legend or none) and the import cannot read back as written.
+  const options = object(chart) ? Object.fromEntries(CHART_OPTION_KEYS.filter(key => chart[key] !== undefined).map(key => [key, clone(chart[key])])) : {};
+  const stated = Object.keys(options).length > 0;
+  if (chart?.type !== 'scatter' && !rowNumbers && !fallback && !banded && !chartUsesDataFields(chart) && !object(chart?.highlight) && !stated) return undefined;
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
-    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {})};
+    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(stated ? {options} : {})};
+}
+
+// I3: the chart keys a data record keeps as stated (`options`), restored while the chart still looks as exported (`look`).
+const CHART_OPTION_KEYS = Object.freeze(['colors', 'dataLabels', 'legend']);
+const looksParser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: true});
+
+/**
+ * I3 (decks study): the hash of what a chart part shows of its stated colors, data labels and legend: each series' fill and line
+ * color and each data point's (c:dPt, cx:dataPt), the content and position of every label block that shows something, and the legend
+ * position (or none). Text formatting, a label block that shows nothing (a PowerPoint save drops those) and the cached data are not part
+ * of it. A recolored series, a label switched on or off and a moved or deleted legend change it.
+ */
+export function chartLookEvidence(xml) {
+  const doc = looksParser.parse(String(xml));
+  const space = doc['c:chartSpace'] ?? doc['cx:chartSpace'];
+  const chart = space?.['c:chart'] ?? space?.['cx:chart'];
+  const paint = node => {
+    const fill = node?.['a:solidFill'], line = node?.['a:ln']?.['a:solidFill'];
+    return [fill === undefined ? null : canonical(fill), line === undefined ? null : canonical(line), node?.['a:noFill'] !== undefined, node?.['a:ln']?.['a:noFill'] !== undefined];
+  };
+  const shownFlag = node => node !== undefined && node?.val !== '0' && node?.val !== 'false';
+  const label = node => {
+    if (!object(node) || shownFlag(node['c:delete'])) return null;
+    const content = ['c:showVal', 'c:showCatName', 'c:showPercent', 'c:showSerName'].filter(name => shownFlag(node[name]));
+    return content.length ? [content, node['c:dLblPos']?.val ?? null, nodeText(node['c:separator'])] : null;
+  };
+  const labels = block => {
+    if (!object(block)) return null;
+    const points = array(block['c:dLbl']).map(point => [String(point?.['c:idx']?.val), label(point)]).filter(([, shown]) => shown);
+    const whole = label(block);
+    return whole || points.length ? [whole, points] : null;
+  };
+  const parts = [];
+  if (chart?.['c:plotArea']) {
+    for (const [name, groups] of Object.entries(chart['c:plotArea'])) {
+      if (!/^c:\w+Chart$/.test(name)) continue;
+      for (const group of array(groups)) {
+        parts.push([name, labels(group?.['c:dLbls'])]);
+        for (const series of array(group?.['c:ser'])) parts.push([paint(series?.['c:spPr']), array(series?.['c:dPt']).map(point => [String(point?.['c:idx']?.val), paint(point?.['c:spPr'])]), labels(series?.['c:dLbls'])]);
+      }
+    }
+    const legend = chart['c:legend'];
+    parts.push(['legend', legend === undefined ? null : legend?.['c:legendPos']?.val ?? 'r']);
+  } else if (chart?.['cx:plotArea']) {
+    for (const series of array(chart['cx:plotArea']?.['cx:plotAreaRegion']?.['cx:series'])) {
+      const shown = series?.['cx:dataLabels'];
+      parts.push([series?.layoutId ?? null, paint(series?.['cx:spPr']), array(series?.['cx:dataPt']).map(point => [String(point?.idx), paint(point?.['cx:spPr'])]),
+        shown === undefined ? null : [shown.pos ?? null, canonical(shown['cx:visibility'] ?? null)]]);
+    }
+    const legend = chart['cx:legend'];
+    parts.push(['legend', legend === undefined ? null : legend?.pos ?? 'r']);
+  }
+  return hash(`look\u0000${canonical(parts)}`);
+}
+const nodeText = node => typeof node === 'string' ? node : object(node) && typeof node['#text'] === 'string' ? node['#text'] : null;
+
+const SCHEME_SLOTS = Object.freeze({accent1: 'accent1', accent2: 'accent2', accent3: 'accent3', accent4: 'accent4', accent5: 'accent5', accent6: 'accent6', dk1: 'dark1', lt1: 'light1', dk2: 'dark2', lt2: 'light2'});
+/**
+ * I3: the series colors a classic chart part shows, in series order, as `chart.colors` entries (a theme slot or `#RRGGBB`): each series'
+ * solid fill, or its solid line for a line or radar series. Undefined when a series has no such color, or one with color transforms.
+ */
+export function nativeSeriesColors(xml) {
+  const plotArea = looksParser.parse(String(xml))?.['c:chartSpace']?.['c:chart']?.['c:plotArea'];
+  const series = Object.entries(plotArea ?? {}).filter(([name]) => /^c:\w+Chart$/.test(name)).flatMap(([name, groups]) => array(groups).flatMap(group => array(group?.['c:ser']).map(entry => ({entry, line: /^c:(line|radar)Chart$/.test(name)}))))
+    .sort((a, b) => Number(a.entry?.['c:order']?.val ?? 0) - Number(b.entry?.['c:order']?.val ?? 0));
+  const colorOf = fill => {
+    const keys = object(fill) ? Object.keys(fill) : [];
+    if (keys.length !== 1) return undefined;
+    const node = fill[keys[0]];
+    if (!object(node) || Object.keys(node).some(key => key !== 'val')) return undefined;
+    if (keys[0] === 'a:schemeClr') return SCHEME_SLOTS[node.val];
+    return keys[0] === 'a:srgbClr' && /^[0-9A-Fa-f]{6}$/.test(String(node.val)) ? `#${String(node.val).toUpperCase()}` : undefined;
+  };
+  const colors = series.map(({entry, line}) => colorOf(line ? entry?.['c:spPr']?.['a:ln']?.['a:solidFill'] : entry?.['c:spPr']?.['a:solidFill']));
+  return colors.length && colors.every(Boolean) ? colors : undefined;
+}
+
+/**
+ * I3: the stated colors, data labels and legend of a chart record, restored over the imported chart while the chart part looks as
+ * exported (`look`, chartLookEvidence of the current part). Returns the chart and which keys it restored. A changed look keeps what the
+ * part shows, and a chart whose colors were stated gets the series colors the part now shows (src/index.js nativeSeriesColors).
+ */
+export function restoreChartOptions(chart, record, look, {report, nativeColors} = {}) {
+  if (!object(chart) || !object(record?.options)) return {chart, restored: []};
+  if (Array.isArray(record.look) && record.look.includes(look)) {
+    const next = {...chart};
+    for (const key of CHART_OPTION_KEYS) if (own(record.options, key)) next[key] = clone(record.options[key]);
+    if (!validWith({chart: next})) {
+      report?.({code: 'invalid-data-provenance', message: 'The chart colors, data labels or legend recorded at export do not form a valid chart; the chart imports the options it shows.'});
+      return {chart, restored: []};
+    }
+    return {chart: next, restored: CHART_OPTION_KEYS.filter(key => own(record.options, key))};
+  }
+  const colors = own(record.options, 'colors') ? nativeColors?.() : undefined;
+  report?.({code: 'chart-option-adapted', option: 'options', message: `The chart's series colors, data labels or legend changed after export, so the ${CHART_OPTION_KEYS.filter(key => own(record.options, key)).join(', ')} recorded at export ${Object.keys(record.options).length === 1 ? 'was' : 'were'} not restored; the chart imports what it now shows${colors ? ', its series colors included' : ''}.`});
+  return colors && validWith({chart: {...chart, colors}}) ? {chart: {...chart, colors}, restored: []} : {chart, restored: []};
 }
 
 /**
@@ -365,7 +465,7 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
     if (!named.length) continue;
     const relationships = parseRelationships(entries, path);
     // Evidence first: every chart part a frame of that name shows (a chartex choice and, without a fallback picture, its classic fallback).
-    const evidence = new Map();
+    const evidence = new Map(), looks = new Map();
     for (const frame of frames) {
       const name = frame.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1];
       const record = records.get(name);
@@ -375,6 +475,8 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
       if (!part || !entries[part]) throw Error('Generated chart frame has no chart part.');
       const chart = chartXml(dec.decode(entries[part]));
       evidence.set(name, [...(evidence.get(name) ?? []), chartEvidence(chart), ...[chartValuesEvidence(chart)].filter(Boolean)]);
+      // I3: what the part shows of the stated colors, labels and legend, read from the part as written.
+      if (record.options) looks.set(name, [...(looks.get(name) ?? []), chartLookEvidence(dec.decode(entries[part]))]);
     }
     const relsPath = relationshipsXml(entries, path);
     let rels = dec.decode(entries[relsPath]);
@@ -384,7 +486,7 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
       seen.add(name);
       const record = records.get(name);
       const native = record.kind === 'table' ? parser.parse(frames.find(frame => frame.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1] === name))?.['p:graphicFrame']?.['a:graphic']?.['a:graphicData']?.['a:tbl'] : undefined;
-      const value = record.kind === 'chart' ? {...record, evidence: evidence.get(name) ?? []} : {...record, evidence: tableCellEvidence(native, relationships), environment: tableEnvironmentEvidence(entries)};
+      const value = record.kind === 'chart' ? {...record, evidence: evidence.get(name) ?? [], ...(record.options ? {look: looks.get(name) ?? []} : {})} : {...record, evidence: tableCellEvidence(native, relationships), environment: tableEnvironmentEvidence(entries)};
       if (!fits(currentTag(value), paths.get(name) ?? name)) {records.delete(name); seen.delete(name); continue;}
       const part = `ppt/tags/opfData${++count}.xml`;
       if (entries[part]) throw Error('Colliding data tag part.');
@@ -498,6 +600,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'chart' && (!object(record.data) || !Array.isArray(record.evidence) || !record.evidence.every(item => typeof item === 'string'))) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.dataset !== undefined && typeof record.dataset !== 'string') throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.highlight !== undefined && !object(record.highlight)) throw Error('Invalid chart data record.');
+  if (record.kind === 'chart' && record.options !== undefined && (!object(record.options) || !Object.keys(record.options).every(key => CHART_OPTION_KEYS.includes(key)) || !Array.isArray(record.look) || !record.look.every(item => typeof item === 'string'))) throw Error('Invalid chart options record.');
   if (record.kind === 'table' && !(object(record.table) || (Array.isArray(record.headers) && Array.isArray(record.cells)))) throw Error('Invalid table data record.');
   // Inline table entries are [column, header, text] and [row, column, value, format, text]; their indices are array
   // indices (non-negative integers), never a key such as "__proto__" or "length".
