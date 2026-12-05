@@ -40,7 +40,7 @@
   },
   "narrative": "curriculum-approval-brief-arc",
   "design": {
-    "theme": "minimal",
+    "theme": "night",
     "colorScheme": {
       "id": "burnt-orange",
       "primary": "#0F172A",
@@ -644,57 +644,63 @@
         }
       },
       "themes": {
-        "minimal": {
-          "name": "Minimal",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "dark2"
+            "slot": "dark1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations.",
-          "fontScheme": "aptos",
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Light",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
               "variant": {
                 "background": "light1",
                 "accents": [
                   "accent6",
-                  "accent5",
                   "accent4",
-                  "accent1",
+                  "accent2",
                   "accent3",
-                  "accent2"
-                ]
-              }
-            },
-            {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark2"
-            },
-            {
-              "id": "dark-alt",
-              "name": "Dark alt",
-              "variant": {
-                "background": "dark2",
-                "accents": [
-                  "accent6",
                   "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent1"
                 ]
               }
             }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -723,28 +729,28 @@
             "attention-grabbing"
           ]
         },
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#36567E",
-          "accent2": "#1E9B95",
-          "accent3": "#1D5075",
-          "accent4": "#35A069",
-          "accent5": "#14705F",
-          "accent6": "#4D96BF",
-          "dark1": "#293038",
-          "dark2": "#233657",
-          "followedHyperlink": "#1D5075",
-          "hyperlink": "#36567E",
-          "light1": "#F5F7FA",
-          "light2": "#E3EBF0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
           "tags": [
-            "professional",
-            "trustworthy",
+            "dark",
+            "focused",
+            "modern",
             "calm",
-            "technical",
-            "versatile"
+            "low-light"
           ]
         }
       },
@@ -773,16 +779,22 @@
           "type": "sans-serif",
           "description": "Noto Sans TC is a sans serif OPF font scheme for East Asian presentations, using Noto Sans TC for both headings and body text."
         },
-        "aptos": {
-          "name": "Aptos",
-          "app": "powerpoint",
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Aptos Display",
-          "minor": "Aptos",
-          "textSample": "Modern clean design",
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
           "type": "sans-serif",
-          "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
         }
       },
       "layouts": {

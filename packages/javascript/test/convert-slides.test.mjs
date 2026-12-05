@@ -19,7 +19,7 @@ describe("split by blocks", () => {
   const deck = {
     slides: [
       { id: "a", title: "First", text: "A" },
-      { id: "b", title: "Plan", subtitle: "Sub", notes: "Say hello", section: "Intro", layout: "text-1x", design: { theme: "minimal" }, blocks: [{ id: "x", text: "One" }, { id: "y", items: ["Two"] }, { id: "z", text: "Three" }] },
+      { id: "b", title: "Plan", subtitle: "Sub", notes: "Say hello", section: "Intro", layout: "text-1x", design: { theme: "night" }, blocks: [{ id: "x", text: "One" }, { id: "y", items: ["Two"] }, { id: "z", text: "Three" }] },
       { id: "b--2", text: "Taken" },
     ],
   };
@@ -29,7 +29,7 @@ describe("split by blocks", () => {
     assert.deepEqual(result.range, { start: 1, deleteCount: 1 });
     assert.equal(result.presentation.slides.length, 4);
     const [first, second] = result.slides;
-    assert.deepEqual(first, { id: "b", title: "Plan", subtitle: "Sub", notes: "Say hello", section: "Intro", layout: "text-1x", design: { theme: "minimal" }, blocks: [{ id: "x", text: "One" }] });
+    assert.deepEqual(first, { id: "b", title: "Plan", subtitle: "Sub", notes: "Say hello", section: "Intro", layout: "text-1x", design: { theme: "night" }, blocks: [{ id: "x", text: "One" }] });
     // The id avoids the one the deck already has; notes stay on the first slide.
     assert.equal(second.id, "b--3");
     assert.equal(second.notes, undefined);

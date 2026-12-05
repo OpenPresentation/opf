@@ -7,6 +7,8 @@
 // variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
 // the SVGs, which draw no cover, are unchanged. With both DD-01 and DD-05, the two `.pptx` digests made with the default catalog are
 // the ones pinned below.
+// DD-07 re-pinned all six: the gallery retired the `classic` theme, so helpers/metrics-deck.mjs names `studio` (its own colors and
+// fonts with the gallery registered; without a catalog the theme id is still part of the exported document, so those bytes move too).
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -15,12 +17,12 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '63e0691902211bda6693d631d938e1a88046b2dd87c018782c3c688809c9497a',
-  'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
-  'metrics.svg': 'e435bda920a9a62937b30070fb9b2a56efd09dcb89b5659df1f4ac38d67b51a7',
-  'rtl.pptx': '16b1ce672cc4ca85c24632a18798b6d5eb60e124e0d0586678f042af226b449d',
-  'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
-  'rtl.svg': '88e7fc944a9266d0364370c357aa90454cfc7e5fd85beb4fc575ee38f724c12f',
+  'metrics.pptx': '8e1c62d1f0ef3543e93190807ef0eb65f3e4612bdb4b435cde014040d65a1214',
+  'metrics.pptx-default': '476eb8ae5b785ad664f20e35e1cea439a4eb1d5192a8520f87a89116046458af',
+  'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
+  'rtl.pptx': 'aa0ea1c0e903fb78c241d1f8fefe671a78ff0c6508649448b86363dcc350f240',
+  'rtl.pptx-default': '195b767af3bf9cff1b0e11587684e8351432b88e5b94f18183d1220b1ee2b0a6',
+  'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

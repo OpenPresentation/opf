@@ -47,7 +47,7 @@ try {
     return presentation;
   };
   const deck = {
-    name: 'Local browser PowerPoint', design: { theme: 'classic', fontScheme: 'roboto' },
+    name: 'Local browser PowerPoint', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [{ id: 'decision', title: 'An editable decision', composition: { mode: 'row', weights: [2, 1] }, blocks: [
       { text: 'Keep the evidence editable.' },
       { table: { columns: ['Decision', 'Owner'], rows: [[{ value: 'Shared ownership', colSpan: 2, style: { fill: '#E9E3FF', align: 'center' } }, null], ['Review', 'Team']] } },

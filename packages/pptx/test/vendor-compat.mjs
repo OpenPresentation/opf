@@ -33,7 +33,7 @@ assert.doesNotMatch(strFromU8(entries['[Content_Types].xml']), /theme2\.xml/, 'a
 assert.match(strFromU8(entries['ppt/notesSlides/notesSlide1.xml']), /Notes/, 'notes text is untouched');
 
 // The export: card frames and other text-less shapes have no text body; the notes theme is a copy of the deck theme.
-const deck = {slides: [{title: 'Cards', blocks: [{type: 'metric', metric: {value: '42', label: 'Answer'}}], notes: 'Speaker'}], design: {theme: 'bold'}};
+const deck = {slides: [{title: 'Cards', blocks: [{type: 'metric', metric: {value: '42', label: 'Answer'}}], notes: 'Speaker'}], design: {theme: 'studio'}};
 const exported = unzipSync(await toPptx(deck, {zipDate: '2026-01-01'}));
 const exportedSlide = strFromU8(exported['ppt/slides/slide1.xml']);
 for (const [shape] of exportedSlide.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)) {

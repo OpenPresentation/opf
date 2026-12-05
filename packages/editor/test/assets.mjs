@@ -31,7 +31,7 @@ const file = (bytes, name, type) => new File([bytes], name, { type });
 
 const deck = () => ({
   name: "Upload fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   organization: { id: "acme", name: "Acme" },
   slides: [
     { id: "cover", title: "Cover", subtitle: "Upload" },

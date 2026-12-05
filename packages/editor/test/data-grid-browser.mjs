@@ -32,7 +32,7 @@ const source = {
   audience: ['executive'],
   speaker: { id: 'alice', name: 'Alice Chen' },
   organization: { id: 'acme', name: 'Acme' },
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Data grid', subtitle: 'Edit the numbers behind the story' },
     { id: 'data', title: 'Data', composition: { mode: 'column' }, blocks: [

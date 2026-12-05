@@ -389,7 +389,7 @@ The page links `styles.layered.css` instead of `styles.css`. Colors and shape: [
     {
       "name": "Launch plan",
       "language": "en-US",
-      "design": { "theme": "classic", "fontScheme": "roboto" },
+      "design": { "theme": "studio", "fontScheme": "roboto" },
       "slides": [
         { "id": "why", "title": "Why now", "text": "The category is moving, and we are early." },
         { "id": "how", "title": "How we get there", "items": ["Ship the beta", "Land three design partners", "Open the waitlist"] }

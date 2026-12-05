@@ -514,8 +514,8 @@ function buildDeck(name, row, index) {
 const record = (kind, id, presentation) => (id === undefined ? undefined : resolveReference(presentation, kind, id, {catalogs: CATALOGS})?.record);
 const referenceId = (reference) => (typeof reference === 'string' ? reference : reference?.id);
 function schemeOf(presentation, design) {
-  const theme = record('themes', referenceId(design.theme) ?? 'minimal', presentation);
-  const reference = design.fontScheme ?? theme?.fontScheme;
+  // A deck that names no theme takes the engine default font scheme (aptos).
+  const reference = design.fontScheme ?? (design.theme === undefined ? 'aptos' : record('themes', referenceId(design.theme), presentation)?.fontScheme);
   return resolveFontScheme(presentation, reference, 'design.fontScheme', {catalogs: CATALOGS}).scheme;
 }
 const runFamilies = (value) => (!value || typeof value !== 'object' ? [] : Object.entries(value).flatMap(([key, child]) => (key === 'fontFamily' && typeof child === 'string' ? [child] : runFamilies(child))));
@@ -572,7 +572,7 @@ function chosenFonts(presentation) {
 // the design names a plain catalog scheme (directly or through its theme).
 function catalogTheme(presentation) {
   const design = presentation.design ?? {};
-  const reference = design.fontScheme ?? record('themes', referenceId(design.theme) ?? 'minimal', presentation)?.fontScheme;
+  const reference = design.fontScheme ?? (design.theme === undefined ? 'aptos' : record('themes', referenceId(design.theme), presentation)?.fontScheme);
   if (typeof reference === 'object' && ['heading', 'body', 'major', 'minor'].some((key) => reference[key] !== undefined)) return null;
   const scheme = record('fontSchemes', referenceId(reference), presentation);
   return scheme ? {major: scheme.major, minor: scheme.minor} : null;
@@ -869,7 +869,7 @@ const MONO = 'consolas';
 // Every content type, proportional to monospace and back.
 for (const type of FULL ? Object.keys(contentBlocks) : []) {
   const text = TEXT.english;
-  const deck = {name: `content ${type}`, language: tag('english'), design: {theme: 'minimal', fontScheme: PROPORTIONAL}, slides: [{id: type, title: text.title, notes: text.body, ...contentBlocks[type](text)}]};
+  const deck = {name: `content ${type}`, language: tag('english'), design: {theme: 'night', fontScheme: PROPORTIONAL}, slides: [{id: type, title: text.title, notes: text.body, ...contentBlocks[type](text)}]};
   await runSwitch(`content-${type}`, deck, [
     {label: 'monospace', apply: setScheme('design.fontScheme', MONO), expectDrawn: ['Cousine'], expectAbsent: ['Carlito']},
     {label: 'proportional again', apply: setScheme('design.fontScheme', PROPORTIONAL), expectDrawn: ['Carlito'], expectAbsent: ['Cousine'], returnsToStart: true}
@@ -881,7 +881,7 @@ for (const scheme of FULL ? [PROPORTIONAL, MONO] : []) {
   const text = TEXT.english;
   const slideFor = (type) => ({id: 'swap', title: text.title, notes: text.body, ...contentBlocks[type](text)});
   const order = Object.keys(contentBlocks);
-  const deck = {name: `replace ${scheme}`, language: tag('english'), design: {theme: 'minimal', fontScheme: scheme}, slides: [slideFor(order[0])]};
+  const deck = {name: `replace ${scheme}`, language: tag('english'), design: {theme: 'night', fontScheme: scheme}, slides: [slideFor(order[0])]};
   const steps = order.slice(1).map((type) => ({label: `replace with ${type}`, apply: replaceSlide(0, slideFor(type)), payload: true}));
   steps.push({label: `replace back with ${order[0]}`, apply: replaceSlide(0, slideFor(order[0])), payload: true, returnsToStart: true});
   await runSwitch(`replace-${scheme}`, deck, steps);
@@ -891,7 +891,7 @@ for (const scheme of FULL ? [PROPORTIONAL, MONO] : []) {
 if (FULL) {
   const text = TEXT.english;
   const deck = {
-    name: 'per-slide override', language: tag('english'), design: {theme: 'minimal', fontScheme: 'calibri'},
+    name: 'per-slide override', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri'},
     slides: [
       {id: 'deck', title: text.title, notes: text.body, bullets: text.items},
       {id: 'override', title: text.title, notes: text.body, design: {fontScheme: 'georgia'}, layout: 'code', code: {source: CODE, language: 'ts'}, text: text.body},
@@ -917,7 +917,7 @@ if (FULL) {
 if (FULL) {
   const text = TEXT.english;
   const deck = {
-    name: 'scheme overrides', language: tag('english'), design: {theme: 'minimal', fontScheme: {id: 'calibri', heading: 'Georgia', code: 'Courier New'}},
+    name: 'scheme overrides', language: tag('english'), design: {theme: 'night', fontScheme: {id: 'calibri', heading: 'Georgia', code: 'Courier New'}},
     slides: [{id: 'a', title: text.title, notes: text.body, bullets: text.items}, {id: 'b', title: text.title, layout: 'code', code: {source: CODE, language: 'ts'}, text: text.body}]
   };
   await runSwitch('scheme-overrides', deck, [
@@ -931,7 +931,7 @@ if (FULL) {
   const mixed = 'Revenue 収益 增长 grew across every region';
   const korean = 'Growth 성장 across regions';
   const deck = {
-    name: 'CJK in Latin', language: tag('english'), design: {theme: 'minimal', fontScheme: 'calibri'},
+    name: 'CJK in Latin', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri'},
     slides: [{id: 'mixed', title: mixed, notes: mixed, bullets: [mixed, korean, 'Plain Latin point'], text: mixed}]
   };
   const states = await runSwitch('cjk-in-latin', deck, [
@@ -947,21 +947,21 @@ if (FULL) {
 // Indirect switches: theme (through its bundled scheme) and language (through script slots).
 {
   const text = TEXT.english;
-  const deck = {name: 'theme switch', language: tag('english'), design: {theme: 'minimal'}, slides: [{id: 'a', title: text.title, notes: text.body, bullets: text.items}, {id: 'b', title: text.title, layout: 'code', code: {source: CODE, language: 'ts'}, text: text.body}]};
+  const deck = {name: 'theme switch', language: tag('english'), design: {theme: 'night'}, slides: [{id: 'a', title: text.title, notes: text.body, bullets: text.items}, {id: 'b', title: text.title, layout: 'code', code: {source: CODE, language: 'ts'}, text: text.body}]};
   await runSwitch('theme', deck, [
-    {label: 'classic', apply: setTheme('classic'), expectUsed: ['Tenorite Display', 'Tenorite'], expectUnused: ['Aptos']},
-    {label: 'bold', apply: setTheme('bold'), expectUsed: ['Impact']},
-    {label: 'minimal again', apply: setTheme('minimal'), expectUsed: ['Aptos Display', 'Aptos'], returnsToStart: true}
+    {label: 'gazette', apply: setTheme('gazette'), expectUsed: ['Lora', 'Figtree'], expectUnused: ['Red Hat Display', 'Red Hat Text']},
+    {label: 'studio', apply: setTheme('studio'), expectUsed: ['Figtree'], expectUnused: ['Lora']},
+    {label: 'night again', apply: setTheme('night'), expectUsed: ['Red Hat Display', 'Red Hat Text'], returnsToStart: true}
   ]);
   // Seaford was the font scheme of the dark theme, which gallery 4 removes (dark is a variant of every theme): it is now exercised as a font scheme of its own.
-  await runSwitch('font-scheme-seaford', {...deck, design: {theme: 'minimal', fontScheme: 'aptos'}}, [
+  await runSwitch('font-scheme-seaford', {...deck, design: {theme: 'night', fontScheme: 'aptos'}}, [
     {label: 'seaford', apply: setScheme('design.fontScheme', 'seaford'), expectUsed: ['Seaford Display', 'Seaford']},
     {label: 'aptos again', apply: setScheme('design.fontScheme', 'aptos'), expectUsed: ['Aptos Display', 'Aptos'], returnsToStart: true}
   ]);
   // A language switch comes with the slide's text in that language (a block replacement); the script fonts follow.
   // The chain visits every script in the languages catalog: the pairwise languages first, then one language per other script.
   const languageSlide = (language) => ({id: 'all', title: TEXT[language].title, bullets: TEXT[language].items, text: TEXT[language].body, notes: TEXT[language].body});
-  const languages = {name: 'language switch', language: tag('english'), design: {theme: 'minimal', fontScheme: 'aptos'}, slides: [languageSlide('english')]};
+  const languages = {name: 'language switch', language: tag('english'), design: {theme: 'night', fontScheme: 'aptos'}, slides: [languageSlide('english')]};
   const change = (language) => (editor) => {
     setLanguage(language)(editor);
     replaceSlide(0, languageSlide(language))(editor);
@@ -983,7 +983,7 @@ if (FULL) {
   };
   const imageLayout = layoutMembers('image')[0];
   const deck = {
-    name: 'webp images', language: tag('english'), design: {theme: 'minimal', fontScheme: 'calibri', background: {type: 'image', src: 'asset:lossy', fit: 'cover'}},
+    name: 'webp images', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri', background: {type: 'image', src: 'asset:lossy', fit: 'cover'}},
     assets: {lossless: {src: WEBP.lossless, alt: 'Lossless WebP'}, lossy: {src: WEBP.lossy, alt: 'Lossy WebP with alpha'}},
     slides: [layoutSlide('webp-1', imageLayout, text), {...layoutSlide('webp-2', imageLayout, text), blocks: [{image: 'asset:lossy'}]}, {id: 'webp-3', title: text.title, bullets: text.items}]
   };
@@ -1047,7 +1047,7 @@ for (const chart of catalogs.chartTypes) {
 // ---------------------------------------------------------------------------
 if (FULL) {
   const text = TEXT.english;
-  const deck = {name: 'controls', language: tag('english'), design: {theme: 'minimal', fontScheme: 'calibri'}, slides: [{id: 'a', title: text.title, notes: text.body, bullets: text.items}, {id: 'b', title: text.title, chart: {type: 'column', data: CHART_DATA}, text: text.body}]};
+  const deck = {name: 'controls', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri'}, slides: [{id: 'a', title: text.title, notes: text.body, bullets: text.items}, {id: 'b', title: text.title, chart: {type: 'column', data: CHART_DATA}, text: text.body}]};
   const fonts = chosenFonts(deck);
   const original = unzipSync(await toPptx(deck, engineOptions(deck)));
   const audit = (edit) => {
@@ -1185,7 +1185,7 @@ if (FULL) assert.deepEqual(unusedExpectations, [], 'every pinned substitution is
 // Decoy host faces named like bundled families must be effective (they draw differently when they are the only faces) and
 // must not shadow the bundled faces (the PNG digests above equal the baseline run's, which the determinism grid asserts).
 if (HOST_FONT_DIRS.length) {
-  const deck = {name: 'decoy', language: tag('english'), design: {theme: 'minimal', fontScheme: 'calibri'}, slides: [{id: 'a', title: TEXT.english.title, text: TEXT.english.body}]};
+  const deck = {name: 'decoy', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri'}, slides: [{id: 'a', title: TEXT.english.title, text: TEXT.english.body}]};
   const [svg] = toSvg(deck, engineOptions(deck));
   const decoyOnly = sha256(await toPng(svg, {fonts: {fontFiles: HOST_FONT_FILES, useBundledFonts: false}}));
   const bundledOnly = sha256(await toPng(svg, {fonts: {fontFiles: registry.fontFiles, useBundledFonts: false}}));

@@ -15,7 +15,7 @@ const table={columns:[[{text:'Normal ',bold:false},{text:'bold',bold:true}],'Sca
  [[{text:'Alpha',color:'#12345680'},{text:'Short',color:'#abc'},{text:'Fallback',color:'invalid'}],null],
  [['Start\n',{text:'\nEnd\n',bold:true}],['\nLeading'] ],
 ]};
-const deck={design:{theme:'classic',fontScheme:'roboto'},slides:[{table}]},before=structuredClone(deck);
+const deck={design:{theme:'studio',fontScheme:'roboto'},slides:[{table}]},before=structuredClone(deck);
 const measurement={measure:(text,size,style)=>[...text].length*size*(style.fontWeight>=600?.6:.5),resolveStyle:style=>style.fontFamily==='Alias'?{...style,fontFamily:'Resolved'}:style};
 assert.equal(validate(deck, {only: ['format']}).valid,true);
 const svg=toSvg(deck, 1,{trace:true,fonts:{textMeasurement:measurement}});
