@@ -1639,7 +1639,7 @@
     },
     {
       "id": "fr-20-color-by",
-      "title": "FR-20: colors by category as written (keep), by series adjusted to 3:1 (adjust)",
+      "title": "FR-20: colors by category as written (keep), by series with contrast adjustment on (adjust)",
       "blocks": [
         {
           "chart": {
@@ -1671,10 +1671,10 @@
             "colorBy": "category",
             "colorContrast": "keep",
             "colors": [
-              "#F4C2C2",
-              "#C9E4CA",
-              "#C6D8F0",
-              "#F6E3B4"
+              "#B5473A",
+              "#3E7D45",
+              "#2F5F9E",
+              "#8C6A12"
             ]
           }
         },
@@ -1708,7 +1708,7 @@
             "colorBy": "series",
             "colorContrast": "adjust",
             "colors": [
-              "#F6E3B4"
+              "#2F5F9E"
             ]
           }
         }
