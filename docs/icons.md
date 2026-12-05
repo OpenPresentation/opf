@@ -130,7 +130,7 @@ under 3:1 against its chip takes the text color. Core computes the colors (`icon
 }
 ```
 
-`design.chip` (resolved whole, as all of `design` is) is the default of every icon chip on a slide. `chip` on a list or group
+`design.chip` (slide, deck or theme, resolved whole) is the default of every icon chip on a slide. `chip` on a list or group
 is the default of the icons inside it, and on a list entry or metric that icon's own (it needs the `icon`). From `design.chip` down,
 the nearest `chip` wins field by field: an entry's `fill` keeps its list's `shape`. A field left out takes the default: the ellipse
 and the colors above. A glyph `color` under 3:1 on its `fill` is drawn as asked.

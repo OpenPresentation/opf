@@ -1264,7 +1264,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number); the number stays PowerPoint's auto-number over a native shape, and the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary. A region that draws its own step badges (steps, numbered) ignores it (opf/numbering-adapted). {} is the default badge.
+- Purpose: A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1277,7 +1277,7 @@ _No named properties._
 
 - Type: `oneOf:ref:NumberingStyle / ref:Numbering / array<oneOf:ref:NumberingStyle / ref:Numbering / const:"none">`
 - Required fields: none
-- Purpose: The value of a numbering field: a style name or Numbering object for every level, or an array with one entry per level (at most 9, the native depth). In the array, 'none' leaves a level unnumbered: its entries draw the list's bullets (design.listBullet), so a numbered first level can sit over bulleted sub-items. At least one level is numbered (leave numbering out for a bulleted list). A level after the array's end takes its last entry.
+- Purpose: A numbering value: a style name or Numbering object for every level, or an array with one entry per level (at most 9). In the array, 'none' leaves a level unnumbered, drawing the list's bullets (design.listBullet) under a numbered level. At least one level is numbered. A level past the array's end takes its last entry.
 
 _No named properties._
 
@@ -1897,7 +1897,7 @@ _No named properties._
 
 - Type: `oneOf:const:"none" / ref:IconChipStyle`
 - Required fields: none
-- Purpose: How an icon's chip is drawn: its shape, fill, glyph color and size, or 'none' (the glyph alone, as { "shape": "none" }). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside it, and in design.chip; an icon takes each field from the nearest level that sets it. A shape's icon has no chip (`iconColor`).
+- Purpose: How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, and in design.chip; each field comes from the nearest level that sets it. A shape's icon has no chip (`iconColor`).
 
 _No named properties._
 
@@ -1920,7 +1920,7 @@ _No named properties._
 
 - Type: `oneOf:enum:character | image | none / object`
 - Required fields: none
-- Purpose: A list's marker: 'character', 'image' or 'none' (see design.listBullet), or an object that styles the character bullet: its character, color and size. The bullets of every level take them; a numbered list's numbers take their color from `numbering`.
+- Purpose: A list's marker: 'character', 'image' or 'none' (see design.listBullet), or an object styling the character bullet of every level: its character, color and size. Numbers take their color from `numbering`.
 
 _No named properties._
 
