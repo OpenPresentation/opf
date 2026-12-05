@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { chartColorForFill } from '@openpresentation/opf/composition';
+import { toSvg } from './catalog-harness.mjs';
+
+// FR-20: chart colors in the preview. Authored colors are drawn as written unless colorContrast is "adjust"; colorBy: category gives each
+// bar of a one-series chart its own color; highlight.color and highlight.mutedColor are the two highlight fills; E5 defects are fixed.
+
+const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+const PASTELS = ['#F4C2C2', '#C9E4CA', '#C6D8F0', '#F6E3B4'];
+const data = { columns: ['Shelf', 'Loans'], rows: [['Atlases', 14], ['Poetry', 22], ['Cookbooks', 37], ['Mysteries', 45]] };
+const WHITE = { background: { type: 'solid', color: '#FFFFFF' } };
+const deck = (chart, design = WHITE) => ({ design, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
+const render = (chart, design) => toSvg(deck(chart, design), 1, { trace: true });
+function barFills(svg) {
+  return [...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)]
+    .map(([, , attrs]) => attributesOf(attrs))
+    .filter((mark) => /^slides\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? ''))
+    .map((mark) => mark.fill?.toUpperCase());
+}
+let checks = 0;
+
+// 1. As written by default; adjust shades to 3:1 against the slide.
+{
+  const written = barFills(render({ colors: [PASTELS[0]] }));
+  assert.deepEqual([...new Set(written)], [PASTELS[0]], 'a pastel series is drawn as written');
+  const adjusted = barFills(render({ colors: [PASTELS[0]], colorContrast: 'adjust' }));
+  assert.deepEqual([...new Set(adjusted)], [chartColorForFill('#FFFFFF', PASTELS[0]).toUpperCase()], 'adjust draws the 3:1 shade');
+  checks += 2;
+}
+
+// 2. colorBy: category, one color per bar.
+{
+  assert.deepEqual(barFills(render({ colors: PASTELS, colorBy: 'category' })), PASTELS, 'each bar in its category color');
+  assert.equal(new Set(barFills(render({ colors: PASTELS }))).size, 1, 'without colorBy one series is one color');
+  const svg = render({ colors: PASTELS, colorBy: 'category', legend: 'bottom' });
+  for (const name of ['Atlases', 'Mysteries']) assert.ok(svg.includes(`>${name}<`), `the legend names ${name}`);
+  checks += 3;
+}
+
+// 3. highlight.color and highlight.mutedColor.
+{
+  const fills = barFills(render({ highlight: { categories: ['Cookbooks'], color: '#E07A5F', mutedColor: '#D9D4CC' } }));
+  assert.deepEqual(fills, ['#D9D4CC', '#D9D4CC', '#E07A5F', '#D9D4CC'], 'the highlighted bar and the muted rest as written');
+  checks += 1;
+}
+
+// 4. E5: number format literals print without their quotes or backslash.
+{
+  const labelled = (format) => toSvg(deck({ dataLabels: true, data: { columns: [{ name: 'Shelf' }, { name: 'Loans', format }], rows: data.rows } }), 1);
+  const quoted = labelled('$#,##0"m"');
+  assert.ok(quoted.includes('$45m'), 'a quoted suffix prints as text');
+  assert.ok(!/\$45&quot;m|\$45"m/.test(quoted), 'the quotes are not printed');
+  const escaped = labelled('0\\k');
+  assert.ok(escaped.includes('45k') && !escaped.includes('45\\k'), 'an escaped suffix prints without its backslash');
+  checks += 2;
+}
+
+console.log(`fr-20 chart colors (preview): ${checks} checks passed`);
