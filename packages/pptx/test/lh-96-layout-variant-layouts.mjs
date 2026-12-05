@@ -10,6 +10,10 @@ import {fromPptx, toPptx} from '../dist/index.js';
 import {clrMapOf} from './helpers/scheme-colors.mjs';
 
 const VARIANT_LAYOUTS = ['Section', 'Statement', 'Quote', 'Closing', 'Cover'];
+// Every layout record of the catalog that names a variant (DD-09 added `cover-split` on the brand and `section-picture` on accent1):
+// its native layout carries that variant's map, like the five above; the slot its background takes follows the variant.
+const CATALOG_VARIANTS = Object.values(gallery.layouts).filter(record => record.design?.variant).map(record => [record.name, record.design.variant]);
+const VARIANT_BG1 = {brand: 'dk2', accent1: 'accent1', surface: 'lt2'};
 const deck = (design = {}, extra = {}) => ({
   name: 'Layout variant layouts', language: 'en-US', ...extra, design: {theme: 'studio', ...design},
   slides: [
@@ -51,9 +55,13 @@ for (const extra of [{}, {language: 'ar'}]) {
   assert.equal(override(layout('Section').xml).tx1, 'lt1');
   assert.equal(override(layout('Closing').xml).tx1, 'lt1');
   assert.equal(override(layout('Cover').xml).tx1, 'lt1');
+  for (const [title, variant] of CATALOG_VARIANTS) {
+    assert.equal(override(layout(title).xml)?.bg1, VARIANT_BG1[variant], `${title} (${variant}) carries its variant's map`);
+    assert.ok(layout(title).xml.includes(bg1Fill), `${title} draws bg1`);
+  }
   // 2. Every other layout is as it was: the master's map and the style background.
   for (const {name, xml} of layouts) {
-    if (VARIANT_LAYOUTS.some(title => xml.includes(`<p:cSld name="${title}">`))) continue;
+    if (CATALOG_VARIANTS.some(([title]) => xml.includes(`<p:cSld name="${title}">`))) continue;
     assert.ok(xml.includes('<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'), `${name} keeps the master map`);
     assert.ok(!/<a:schemeClr val="tx1"\/><\/a:solidFill><a:latin/.test(xml), `${name} placeholders are untouched`);
   }

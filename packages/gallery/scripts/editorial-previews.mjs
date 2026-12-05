@@ -21,10 +21,15 @@ const TITLES = {
   cycle: 'How each pilot round feeds the next',
   'org-chart': 'Give the pilot a clear reporting structure', hierarchy: 'Break the pilot into focused workstreams', venn: 'Three conditions for a useful pilot',
   chevrons: 'Four stages of the pilot', 'vertical-process': 'How a team joins the pilot',
+  'cover-split': 'Six weeks. Two teams. One decision.', 'section-picture': 'Where the pilot ran',
+  'agenda-beside': 'Today', 'list-beside': 'What the pilot taught us',
+  'metrics-beside': 'What the pilot showed', numbers: 'The pilot in three numbers',
 };
 const SUBTITLES = {
   cover: 'A six-week pilot with two teams', section: 'Part 2: the evidence',
   chart: 'Share of tasks completed, by week of the pilot',
+  'cover-split': 'Pilot review for the steering group', 'section-picture': 'Part 3: the field teams',
+  'list-beside': 'Three findings to carry into the next round.', 'metrics-beside': 'Three measures over six weeks.',
 };
 const METRICS = [
   { value: 52, label: 'Trial participants', description: 'Illustrative six-week pilot' },
@@ -53,6 +58,12 @@ const PILLARS = [
   ['Clear scope', 'Two teams and one workflow keep the pilot focused.'],
   ['Consistent measures', 'Track completion and task time against a baseline.'],
   ['An explicit decision', 'Agree the evidence needed before expanding.'],
+];
+// DD-09: one list of labels with their explanations, for the layout that draws a list as ruled rows beside its heading.
+const FINDINGS = [
+  ['Start with a baseline', 'One week of measurement made every later result comparable.'],
+  ['Review every week', 'Short reviews caught two workflow problems early.'],
+  ['Name one owner', 'Each decision moved faster with a single accountable lead.'],
 ];
 const labelled = ([text, description], extra = {}) => ({ items: [{ text, description, ...extra }] });
 const chart = (index) => ({ chart: {
@@ -93,7 +104,8 @@ export function editorialDeck(id, record) {
     else if (id === 'cycle') payload = { items: ['Plan', 'Pilot', 'Measure', 'Adjust'] };
     else if (id === 'chevrons') payload = { items: ['Baseline', 'Pilot', 'Review', 'Decide'] };
     else if (id === 'vertical-process') payload = { items: ['Nominate', 'Train', 'Start'] };
-    else if (id === 'agenda') payload = { items: ['Define the problem', 'Review the pilot evidence', 'Agree the next decision'] };
+    else if (id === 'list-beside') payload = { items: FINDINGS.map(([text, description]) => ({ text, description })) };
+    else if (id === 'agenda' || id === 'agenda-beside' && kind === 'items') payload = { items: ['Define the problem', 'Review the pilot evidence', 'Agree the next decision'] };
     else if (id === 'pillars') payload = labelled(PILLARS[index % 3]);
     else if (id === 'comparison') payload = { text: ['Option A: focused pilot\nTwo teams, six weeks. Low setup cost and a clear baseline.', 'Option B: broad rollout\nAll teams, three months. Wider reach with greater coordination needs.', 'Recommendation: establish the evidence with Option A before committing to Option B.'][index % 3] };
     else if (kind === 'metric') payload = { metric: id === 'scorecard' ? { ...METRICS[index % 3], description: ['Target: 50 participants', 'Target: at least 80%', 'Target: under 7 min'][index % 3] } : METRICS[index % 3] };
@@ -134,7 +146,7 @@ export function editorialDeck(id, record) {
   });
   // A team example need not invent portraits. Use names and responsibilities honestly.
   // Charts and tables show one analytical object per region instead of three tiny copies.
-  if (['chart', 'chart-beside', 'table', 'table-beside', 'quote', 'agenda', 'closing', 'code', 'timeline', 'image-beside'].includes(id)) {
+  if (['chart', 'chart-beside', 'table', 'table-beside', 'quote', 'agenda', 'closing', 'code', 'timeline', 'image-beside', 'agenda-beside', 'list-beside'].includes(id)) {
     const seen = new Set();
     slide.blocks = slide.blocks.filter(block => {
       if (seen.has(block.region)) return false;

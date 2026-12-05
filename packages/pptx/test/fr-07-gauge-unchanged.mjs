@@ -7,7 +7,12 @@
 // variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
 // the SVGs, which draw no cover, are unchanged. With both DD-01 and DD-05, the two `.pptx` digests made with the default catalog are
 // the ones pinned below.
-// DD-07 re-pinned all six: the gallery retired the `classic` theme, so helpers/metrics-deck.mjs names `studio` (its own colors and
+// DD-09 re-pinned the same two `.pptx` digests (owner's yes to resealing, 2026-12-04): the gallery gained six layout records (list-beside,
+// metrics-beside, cover-split, section-picture, agenda-beside, numbers), and an export with a catalog registered writes every layout of the
+// catalog as a native slide layout (RR-81), so six more slideLayout and opfLayout tag parts are written and the later ones renumber. The
+// export with those six records removed from the gallery reproduces the previous digests byte for byte (metrics 63e06919..., rtl
+// 16b1ce67...); the exports without a catalog and the SVGs are unchanged.
+// DD-07 re-pinned all six again: the gallery retired the `classic` theme, so helpers/metrics-deck.mjs names `studio` (its own colors and
 // fonts with the gallery registered; without a catalog the theme id is still part of the exported document, so those bytes move too).
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
