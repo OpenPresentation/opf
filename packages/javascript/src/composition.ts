@@ -13706,7 +13706,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       : `The icon is not drawn: ${roomFor(at)} has no room for its chip, even on the floor chip with its text one step smaller. The text keeps its size.` });
   }
   // FR-12: notices on a chip drawn otherwise than written, each once at the field the author wrote: a `size` drawn smaller (the slide has no
-  // room for it), a fill or glyph color that does not resolve (the default is drawn), and a multicolor icon, which takes no chip.
+  // room for it), a fill or glyph color that does not resolve (the default is drawn), a fill under a farther `shape: none` (no chip is
+  // drawn), and a multicolor icon, which takes no chip.
   const chipNotices = new Map<string, string>();
   for (const icon of icons) {
     const spec = chipAt(icon.path);
@@ -13714,6 +13715,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const sizeAt = chipFieldPath(icon.path, 'size');
     if (spec.size !== undefined && sizeAt && !chipNotices.has(sizeAt) && 2 * icon.chip.radius < spec.size * scale - .5)
       chipNotices.set(sizeAt, `The chip is drawn ${round(2 * icon.chip.radius / scale)} px, not ${spec.size} px: ${roomFor(icon.path)} has no room for it at that size.`);
+    // A fill written nearer than the `shape: none` (or 'none') that wins: no chip is drawn, so neither is the fill.
+    if (spec.shape === 'none' && spec.fill !== undefined) {
+      const levels = chipLevels(icon.path), nearest = (field: keyof IconChipSpec) => levels.findIndex(([value]) => iconChipSpec(value)?.[field] !== undefined);
+      const fillAt = chipFieldPath(icon.path, 'fill');
+      if (fillAt && !chipNotices.has(fillAt) && nearest('fill') < nearest('shape'))
+        chipNotices.set(fillAt, `The chip's fill ${JSON.stringify(spec.fill)} is not drawn: a farther chip sets shape 'none', so no chip is drawn. Set \`shape\` here to draw one.`);
+    }
     for (const field of ['fill', 'color'] as const) {
       const at = chipFieldPath(icon.path, field), value = spec[field];
       if (value !== undefined && at && !chipNotices.has(at) && normalizeHexColor(colorOf(value)) === undefined)

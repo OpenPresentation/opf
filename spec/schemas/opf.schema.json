@@ -4539,7 +4539,7 @@
             "oneOf": [
               { "$ref": "#/$defs/NumberingStyle" },
               { "$ref": "#/$defs/Numbering" },
-              { "const": "none" }
+              { "type": "string", "const": "none" }
             ]
           },
           "contains": { "not": { "const": "none" } }
@@ -5804,9 +5804,9 @@
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
     "IconChip": {
-      "description": "How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, and in design.chip; each field comes from the nearest level that sets it. A shape's icon has no chip (`iconColor`).",
+      "description": "How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, and in design.chip; each field comes from the nearest `chip` on content, then design.chip (resolved whole). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (`iconColor`).",
       "oneOf": [
-        { "const": "none" },
+        { "type": "string", "const": "none" },
         { "$ref": "#/$defs/IconChipStyle" }
       ],
       "examples": [
@@ -5824,7 +5824,7 @@
         "shape": {
           "anyOf": [
             { "$ref": "#/$defs/ShapePreset" },
-            { "const": "none" }
+            { "type": "string", "const": "none" }
           ],
           "description": "The chip's preset geometry, drawn in a square of `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the same size.",
           "examples": ["ellipse", "roundRect", "rect", "none"]
@@ -5847,37 +5847,39 @@
       }
     },
     "ListBullet": {
-      "description": "A list's marker: 'character', 'image' or 'none' (see design.listBullet), or an object styling the character bullet of every level: its character, color and size. Numbers take their color from `numbering`.",
+      "description": "A list's marker: 'character', 'image' or 'none' (see design.listBullet), or a ListBulletStyle. Numbers take their color from `numbering`.",
       "oneOf": [
         { "type": "string", "enum": ["character", "image", "none"] },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "minProperties": 1,
-          "properties": {
-            "character": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2,
-              "pattern": "^\\S$|^[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]$",
-              "description": "The bullet character of every level, one character (\"•\", \"■\", \"→\", \"✓\"). Default: the level's own bullet (• at the first level, – at the second, alternating). It is drawn in the list's font: choose a character the deck's body font has, or the preview draws a missing glyph where PowerPoint falls back to another font.",
-              "examples": ["•", "■", "→"]
-            },
-            "color": {
-              "$ref": "#/$defs/ColorRef",
-              "description": "The bullet's color. Default: the entry's text color. PowerPoint: a:buClr."
-            },
-            "size": {
-              "type": "number",
-              "minimum": 0.25,
-              "maximum": 4,
-              "description": "The bullet's size as a multiple of its entry's text size. Default 1. A character or size widens the hanging indent where the bullet needs it (to the bullet's width plus 0.3 em, 1.1 em at least). PowerPoint writes the size the preview draws (a:buSzPts).",
-              "examples": [0.8, 1.3]
-            }
-          }
-        }
+        { "$ref": "#/$defs/ListBulletStyle" }
       ],
       "examples": ["none", { "character": "•", "color": "accent1", "size": 1.3 }]
+    },
+    "ListBulletStyle": {
+      "description": "The character bullet of every level: its character, color and size.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "character": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2,
+          "pattern": "^\\S$|^[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]$",
+          "description": "The bullet character of every level, one character (\"•\", \"■\", \"→\", \"✓\"). Default: the level's own bullet (• at the first level, – at the second, alternating). It is drawn in the list's font: choose a character the deck's body font has, or the preview draws a missing glyph where PowerPoint falls back to another font.",
+          "examples": ["•", "■", "→"]
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The bullet's color. Default: the entry's text color. PowerPoint: a:buClr."
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 4,
+          "description": "The bullet's size as a multiple of its entry's text size. Default 1. A character or size widens the hanging indent where the bullet needs it (to the bullet's width plus 0.3 em, 1.1 em at least). PowerPoint writes the size the preview draws (a:buSzPts).",
+          "examples": [0.8, 1.3]
+        }
+      }
     },
     "Icons": {
       "type": "object",

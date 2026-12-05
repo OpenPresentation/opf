@@ -21,7 +21,7 @@ author gave one. OPF never invents an icon.
 | `items[].icon` (a `ListItem` object) | On a chip in the marker column, in place of the bullet, centered on the entry's first line. Every entry of the list keeps the column, so the texts start at one edge; an entry without an icon keeps its bullet there, centered in the column (LH-174), unless `design.listBullet` is `none`. First-level entries of an unnumbered list only; in a nested list (RR-105) the first-level entries draw their chips and a nested entry keeps its bullet, under its entry's text, with a nested list's 1.1 em hanging indent. A ruled list (`listStyle: "rows"`) sets the chips at the start of its labels. A short list that is the whole body draws as icon cards (below), numbered or not. |
 | `metric.icon` | On a chip above the metric, at its alignment (centered, or at the start of a start-aligned metric). |
 | `icon` on a group (a block with `blocks`) | On a chip at the top start edge of the group, above its heading (its eyebrow), inside a group drawn on a card. A person drawn as a portrait card (LH-132) draws no chip; the icon is reported `icon-dropped`. |
-| `icon` on a shape (an overlay shape in `shapes`, or a shape block) (FR-12) | Inside the shape, with no chip, in `iconColor` (else the color the shape's text takes on its fill). A shape with text draws the glyph before its text, as tall as the text box (at most a third of its width and 1.4 times the text's starting size); glyph, a gap of about 0.4 em and text align as one group as the text does; a shape without text draws the glyph centered, 55% of its shorter side. A shape with vertical text draws no icon and reports `icon-dropped`. |
+| `icon` on a shape (an overlay shape in `shapes`, or a shape block) (FR-12) | Inside the shape, with no chip, in `iconColor` (else the color the shape's text takes on its fill). A shape with text draws the glyph before its text (at most a third of its width and 1.4 times the text's starting size), the two aligned as one group; a shape without text draws the glyph centered, 55% of its shorter side. A shape with vertical text draws no icon and reports `icon-dropped`. |
 
 A list with icons is never drawn with step badges, numerals or check-mark tiles: its chips take the marker column those draw in.
 `bullets` entries and nested entries take no icon.
@@ -109,15 +109,9 @@ under 3:1 against its chip takes the text color. Core computes the colors (`icon
 
 ## Chips (FR-12)
 
-`chip` styles the chips of the icons under it: `{ "shape", "fill", "color", "size" }`, every field optional, or `"none"`
-(no chip, as `{ "shape": "none" }`).
-
-| Field | Meaning |
-| --- | --- |
-| `shape` | A preset shape name (`ellipse`, the default, `roundRect`, `rect`, `hexagon`, ...) or `none`: no chip, the glyph alone, as large as the chip would be. |
-| `fill` | The chip's color, a solid color only (a ColorRef: a scheme role, `{ "color": "accent1", "lighten": 0.8 }`, a hex). |
-| `color` | The glyph's color. |
-| `size` | The chip's side in reference pixels at a 720-pixel short edge. |
+`chip` styles the chips of the icons under it ([IconChipStyle](schema-reference.md#iconchipstyle)): a preset `shape` (default
+`ellipse`) or `none` (the glyph alone, as large as the chip), a solid `fill`, the glyph's `color` and `size`. `"none"` is short for
+`{ "shape": "none" }`: a nearer chip draws one again only by setting `shape`.
 
 ```json
 {
@@ -135,8 +129,7 @@ is the default of the icons inside it, and on a list entry or metric that icon's
 the nearest `chip` wins field by field: an entry's `fill` keeps its list's `shape`. A field left out takes the default: the ellipse
 and the colors above. A glyph `color` under 3:1 on its `fill` is drawn as asked.
 
-An author `size` is the full chip's size: where the slide has room only for compact chips (or the floor below), the chip takes the
-smaller of the two and the notice `icon-chip-adapted` says so. Icon cards draw the author's size.
+An author `size` the slide has no room for is drawn smaller, with the notice `icon-chip-adapted`; icon cards draw it as written.
 
 ## Shapes with icons (FR-12)
 

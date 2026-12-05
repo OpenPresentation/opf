@@ -1897,7 +1897,7 @@ _No named properties._
 
 - Type: `oneOf:const:"none" / ref:IconChipStyle`
 - Required fields: none
-- Purpose: How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, and in design.chip; each field comes from the nearest level that sets it. A shape's icon has no chip (`iconColor`).
+- Purpose: How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, and in design.chip; each field comes from the nearest `chip` on content, then design.chip (resolved whole). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (`iconColor`).
 
 _No named properties._
 
@@ -1918,11 +1918,24 @@ _No named properties._
 
 ### ListBullet
 
-- Type: `oneOf:enum:character | image | none / object`
+- Type: `oneOf:enum:character | image | none / ref:ListBulletStyle`
 - Required fields: none
-- Purpose: A list's marker: 'character', 'image' or 'none' (see design.listBullet), or an object styling the character bullet of every level: its character, color and size. Numbers take their color from `numbering`.
+- Purpose: A list's marker: 'character', 'image' or 'none' (see design.listBullet), or a ListBulletStyle. Numbers take their color from `numbering`.
 
 _No named properties._
+
+
+### ListBulletStyle
+
+- Type: `object`
+- Required fields: none
+- Purpose: The character bullet of every level: its character, color and size.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `character` | no | `string` | The bullet character of every level, one character (" ", " ", " ", " "). Default: the level's own bullet ( at the first level, at the second, alternating). It is drawn in the list's font: choose a character the deck's... |
+| `color` | no | `ref:ColorRef` | The bullet's color. Default: the entry's text color. PowerPoint: a:buClr. |
+| `size` | no | `number` | The bullet's size as a multiple of its entry's text size. Default 1. A character or size widens the hanging indent where the bullet needs it (to the bullet's width plus 0.3 em, 1.1 em at least). PowerPoint writes the... |
 
 
 ### Icons

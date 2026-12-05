@@ -105,8 +105,8 @@
       "file": "core/valid/icon-chips-and-markers.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "Icon chips on a slide and an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number marker and a level left unnumbered.",
-      "basis": "opf.schema.json#/$defs/IconChip, ListBullet, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
+      "description": "design.chip on the deck (none) and a slide, a chip on an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
+      "basis": "opf.schema.json#/$defs/IconChip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
     },
     {
       "id": "core.valid.group-nesting-at-limit",

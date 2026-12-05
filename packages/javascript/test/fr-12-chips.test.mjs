@@ -60,6 +60,18 @@ test('chip "none" is shape none: the glyph alone; a deck\'s "none" holds until a
   assert.equal(entry.chip.shape, 'none');
 });
 
+test('chip "none": a nearer fill without `shape` is not drawn and a notice says so; a nearer `shape` draws the chip again', () => {
+  const result = compose({ ...deckOf({ title: 'Plain', items: [
+    { text: 'Offline mode', icon: 'brand:star', chip: { fill: 'accent2' } },
+    { text: 'Search', icon: 'brand:dot', chip: { shape: 'roundRect', fill: 'accent2' } },
+  ] }), design: { chip: 'none' } });
+  assert.deepEqual(result.icons.map(icon => icon.chip.shape), ['none', 'roundRect']);
+  assert.deepEqual(notices(result, 'icon-chip-adapted').map(notice => notice.path), ['slides.0.items.0.chip.fill']);
+  assert.match(notices(result, 'icon-chip-adapted')[0].message, /not drawn.*shape 'none'.*Set `shape` here/);
+  const farther = compose(deckOf({ title: 'Plain', design: { chip: { fill: 'accent2' } }, items: [{ text: 'Offline mode', icon: 'brand:star', chip: 'none' }] }));
+  assert.equal(notices(farther, 'icon-chip-adapted').length, 0, 'a nearer none over a farther fill is what the author asked');
+});
+
 test('chip: shape none draws the glyph alone, as large as the chip, at the author\'s size', () => {
   const result = compose(deckOf({ title: 'New', blocks: [{ chip: { shape: 'none', size: 56 }, items: [
     { text: 'Offline mode', icon: 'brand:star' }, { text: 'Search', icon: 'brand:dot' }, { text: 'Sync stays on in the background' },
@@ -218,6 +230,11 @@ test('validation: the new keys are valid; every level none, an unknown chip key,
     { title: 'x', shapes: [{ shape: 'ellipse', iconColor: 'accent1', x: .8, y: .1, width: .1, height: .1 }] },
     { title: 'x', blocks: [{ text: 'Plain', chip: { shape: 'ellipse' } }] },
   ]) assert.ok(validate(deckOf(slide)).counts.error > 0, JSON.stringify(slide));
+  // An object with an unknown key fails the object form only: the 'none' branch is a string, so the key is what is reported.
+  const typo = validate(deckOf({ title: 'x', design: { chip: { radius: 4 } }, items: ['a'] })).findings.filter(finding => finding.severity === 'error');
+  assert.ok(typo.length > 0);
+  assert.doesNotMatch(JSON.stringify(typo), /equal to constant/);
+  assert.match(JSON.stringify(typo), /radius/);
 });
 
 test('a chip with no icon under it is reported (opf/chip-unused)', () => {
@@ -225,6 +242,9 @@ test('a chip with no icon under it is reported (opf/chip-unused)', () => {
   const unused = report.findings.filter(finding => finding.ruleId === 'opf/chip-unused');
   assert.deepEqual(unused.map(finding => finding.severity), ['warning']);
   assert.match(JSON.stringify(unused[0]), /blocks\D+0\D+chip/);
+  // A shape block's icon takes no chip, so a group whose only icon is on a shape block has an unused chip.
+  const shaped = validate(deckOf({ title: 'x', blocks: [{ chip: { shape: 'ellipse' }, blocks: [{ shape: 'roundRect', icon: 'brand:star', text: 'Ship' }, { items: ['Plan'] }] }] }));
+  assert.equal(shaped.findings.filter(finding => finding.ruleId === 'opf/chip-unused').length, 1);
 });
 
 test('Markdown and YAML: the example deck with every FR-12 key reads back deep-equal', async () => {

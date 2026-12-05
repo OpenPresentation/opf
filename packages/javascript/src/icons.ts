@@ -474,9 +474,11 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
  */
 export function unusedChips(input: unknown): string[] {
   const found: string[] = [];
+  // A shape block's icon takes no chip (`iconColor`): a preset with no `image`, or a custom `path`, and no group (isShapeBlock).
+  const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined);
   const hasIcon = (value: unknown, depth: number): boolean => {
     if (!isRec(value) || depth > 40) return false;
-    if (value.icon !== undefined || (isRec(value.metric) && value.metric.icon !== undefined)) return true;
+    if ((value.icon !== undefined && !shapeBlock(value)) || (isRec(value.metric) && value.metric.icon !== undefined)) return true;
     for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && entry.icon !== undefined)) return true; }
     return Array.isArray(value.blocks) && value.blocks.some(block => hasIcon(block, depth + 1));
   };
