@@ -16,7 +16,7 @@
 // fonts with the gallery registered; without a catalog the theme id is still part of the exported document, so those bytes move too).
 // FR-14 re-pinned the two catalog exports (coordinator decision 2026-12-04, vetoable by the owner): the gallery layout records write
 // design.surface for design.contentBox, so only the ppt/tags/opfLayout*.xml parts of the nine renamed layouts differ, in their stored record
-// hash (compared part by part with the export of origin/main FR14MAIN: metrics FR14METRICS..., rtl FR14RTL...); the exports without a
+// hash (compared part by part with the export of origin/main 1559d1777: metrics d06908dc..., rtl ef09f78d...); the exports without a
 // catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -26,10 +26,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'd06908dc24c987d813e78b359c7a0fc99205e653df85659490428857e628d251',
+  'metrics.pptx': '4697d116966b71dc79828441fa3bd5fd603b29bb822a607c6c9e5d19849bcc37',
   'metrics.pptx-default': '476eb8ae5b785ad664f20e35e1cea439a4eb1d5192a8520f87a89116046458af',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': 'ef09f78d6a97aa3dbd94b4d38624a043793fdd0e1166875abcae285802be5962',
+  'rtl.pptx': '8faf0fcb49a4ccddc3f7294254b58032cc6d7400c99157213c05c300169005c3',
   'rtl.pptx-default': '195b767af3bf9cff1b0e11587684e8351432b88e5b94f18183d1220b1ee2b0a6',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };
