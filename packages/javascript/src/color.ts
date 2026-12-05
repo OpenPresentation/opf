@@ -836,6 +836,12 @@ export interface ChartPaletteOptions {
    * Ordinary data then reads in soft colors and the full-strength color is left for emphasis (Few). An authored color is never softened.
    */
   soften?: boolean;
+  /**
+   * FR-20: draw the series `legible` does not list (the authored `chart.colors` entries) exactly as written, whatever their contrast against
+   * `fill` (the chart's `colorContrast: keep`, the default); the series from the scheme are placed around them. Without it an authored
+   * color is drawn lighter or darker until it reaches 3:1 (`colorContrast: adjust`, OPF 0.37's behavior). Needs `legible`.
+   */
+  asWritten?: boolean;
 }
 
 /** Series colors for a chart drawn on `fill`: the palette in order, each color adjusted for contrast
@@ -878,13 +884,15 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const darkFill = opaqueFill && isDarkColor(fill), surface = normalizeHexColor(fill)!;
   const legibleAt = (index: number) => darkFill && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   const floorOf = (index: number) => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3;
+  // FR-20: an authored color is kept as written (colorContrast: keep).
+  const writtenAt = (index: number) => options.asWritten === true && options.legible !== undefined && options.legible[index] !== true;
   // Series 1 is lifted first and kept; the other series are placed around it.
   if (legibleAt(0)) palette = [legible(normalizeHexColor(palette[0])!, surface, CHART_DARK_SERIES_MIN_CONTRAST), ...palette.slice(1)];
   // LH-55: series 2 keeps a lightness step of 20 from series 1 when both are the scheme's, so the first two series never read as one blue.
   const leadPair = legibleAt(0) && legibleAt(1);
   const isLeadPair = (a: number, b: number) => leadPair && Math.min(a, b) === 0 && Math.max(a, b) === 1;
   const preferredLab = palette.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
-  const adjusted = palette.map((color, index) => legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
+  const adjusted = palette.map((color, index) => writtenAt(index) ? color : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
   const adjustedLab = adjusted.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
   // Colors the surface keeps stay put; only the ones it moves are placed again (and series 2 when it sits too close to series 1).
   const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && adjusted[index] === color
@@ -1082,7 +1090,7 @@ export function softenChartPalette(fill: string, palette: readonly string[], opt
  * drawn at full strength: the PPTX export writes a softened scheme accent as `<a:schemeClr val="accentN"><a:lumMod/><a:lumOff/></a:schemeClr>`.
  */
 export function chartSoftColors(fill: string, palette: readonly string[], options: ChartPaletteOptions = {}): (ChartSoftColor | undefined)[] {
-  const placed = chartPaletteForFill(fill, palette, { legible: options.legible });
+  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}) });
   const dark = colorContrast(fill, fill) !== undefined && isDarkColor(fill);
   const legibleAt = (index: number) => dark && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   return softTransforms(fill, placed, { legible: options.legible, floor: index => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3, lead: legibleAt(0) && legibleAt(1) });
@@ -1170,6 +1178,25 @@ export function resolveChartColors(colors: unknown, colorScheme: Record<string, 
     const resolved = resolveColorRef(entry.trim(), { colorScheme, roles: context.roles, variables: context.variables, fallback: '' });
     return normalizeHexColor(resolved);
   });
+}
+
+/**
+ * FR-20: whether a chart draws its authored colors (`chart.colors`, `highlight.color`) as written: true unless `colorContrast` is
+ * `adjust`, which keeps OPF 0.37's lighter or darker shade at 3:1 against the background.
+ */
+export function chartColorsAsWritten(chart: unknown): boolean {
+  return !(chart !== null && typeof chart === 'object' && (chart as { colorContrast?: unknown }).colorContrast === 'adjust');
+}
+
+/**
+ * FR-20: a chart's authored highlight colors, resolved like `chart.colors` entries (#RRGGBB; undefined for one that is absent or does not
+ * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}.
+ */
+export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; adjust: boolean } {
+  const highlight = chart !== null && typeof chart === 'object' ? (chart as { highlight?: unknown }).highlight : undefined;
+  const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
+  const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
+  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
 }
 
 // --------------------------------------------------------------- chart highlight (FA-14)
@@ -1313,10 +1340,16 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  * Pure arithmetic on opaque colors: the preview and the PPTX export both call it with the chart panel, the primary and the label
  * color, so they draw and write the same two colors. An unresolved color is replaced by white (surface), the surface's own
  * best contrast partner (text) or black (primary).
+ *
+ * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB). An authored accent is returned as written
+ * unless `adjust` (the chart's `colorContrast: adjust`) asks for 3:1; an authored muted color is always returned as written.
  */
-export function chartHighlightColors(surface: string, primary: string, text: string): { accent: string; muted: string } {
+export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
-  const accent = chartColorForFill(fill, normalizeHexColor(primary) ?? '#000000');
+  const written = normalizeHexColor(authored.color);
+  const accent = written && !authored.adjust ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
+  const mutedWritten = normalizeHexColor(authored.mutedColor);
+  if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
   const from = opaqueChannels(fill)!, to = opaqueChannels(ink)!;
   let muted = mixChannels(from, to, CHART_HIGHLIGHT_MUTED_MIX);

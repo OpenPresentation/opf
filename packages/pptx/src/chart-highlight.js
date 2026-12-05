@@ -28,11 +28,12 @@ const srgb = hex => `<a:srgbClr val="${String(hex).replace(/^#/, '').toUpperCase
  *
  * Colors are `{hex, xml}`: `hex` (RRGGBB) feeds the data label contrast, `xml` is the DrawingML color element.
  */
-export function chartHighlightPlan({options, data, kind, panelFill, labelColor, primary, schemeFor, muted: bandMuted}) {
+export function chartHighlightPlan({options, data, kind, panelFill, labelColor, primary, schemeFor, muted: bandMuted, authored}) {
   if (!options?.highlight || !data) return undefined;
   const marks = chartHighlightMarks(options.highlight, data);
   if (!marks) return undefined;
-  const colors = chartHighlightColors(panelFill, primary, `#${labelColor}`);
+  // FR-20: `authored` is core's chartHighlightAuthored (highlight.color and highlight.mutedColor, as written).
+  const colors = chartHighlightColors(panelFill, primary, `#${labelColor}`, authored);
   const accentHex = colors.accent.replace(/^#/, '').toUpperCase();
   const scheme = schemeFor?.(colors.accent);
   const accent = {hex: accentHex, xml: scheme ? `<a:schemeClr val="${scheme}"/>` : srgb(accentHex)};

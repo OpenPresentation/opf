@@ -59,6 +59,7 @@ export type DataDiagnosticCode =
   | 'chart-mapping-adapted'
   | 'chart-highlight-unknown-name'
   | 'chart-highlight-adapted'
+  | 'chart-option-adapted'
   | 'chart-series-dropped'
   | 'chart-reference-axis-unavailable'
   | 'chart-reference-unsupported-type'
@@ -874,6 +875,10 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       const shown = labels ? [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ') : '';
       diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(highlightPath, 'categories', index), message: `highlight names category ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels!.size > 12 ? ', ...' : ''}` : ''}` });
     });
+  }
+  // FR-20: one color per category belongs to a chart of one series; with more, each series keeps its color (the engines ignore colorBy).
+  if (record(chart) && chart.colorBy === 'category' && series.length > 1 && chartOptionTarget(chart.type)?.kind === 'bar' && !chartOptionTarget(chart.type)?.stacked) {
+    diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(base, 'colorBy'), message: `colorBy "category" colors the bars of a chart with one series; this chart plots ${series.length}, so each series keeps one color` });
   }
   return {
     ok: true,

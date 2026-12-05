@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { chartPaletteForFill, chartSeriesPalette, colorContrast, resolveChartColors } from '../dist/composition.js';
+import { chartColorsAsWritten, chartHighlightAuthored, chartHighlightColors, chartOptionTarget, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, colorContrast, resolveChartColors, resolveChartOptions } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const scheme = { accent1: '#7B241C', accent2: '#F5B041', accent3: '#1B4F72', accent4: '#8E44AD', accent5: '#27AE60', accent6: '#16A085' };
@@ -106,5 +106,83 @@ describe('the accessibility rules read chart.colors', () => {
 	test('a colour variable the deck defines resolves', () => {
 		const document = deck(['var:brand', '#2874A6'], { variables: { brand: { type: 'color', value: '#7B241C' } } });
 		assert.equal(found(document, 'chart-colors-adjusted').length, 0);
+	});
+});
+
+// FR-20: authored colors are drawn as written (colorContrast: keep, the default); `adjust` keeps OPF 0.37's 3:1 shade.
+describe('FR-20: authored colors as written', () => {
+	const legible = (colors) => chartSchemeSeries(colors, scheme);
+	test('asWritten keeps an authored color under 3:1 exactly, and adjust (no option) still moves it', () => {
+		const palette = chartSeriesPalette(scheme, ['#1E2A3A']);
+		const kept = chartPaletteForFill('#1E293B', palette, { legible: legible(['#1E2A3A']), asWritten: true, soften: true });
+		assert.equal(kept[0], '#1E2A3A');
+		const adjusted = chartPaletteForFill('#1E293B', palette, { legible: legible(['#1E2A3A']), soften: true });
+		assert.notEqual(adjusted[0], '#1E2A3A');
+		assert.ok(colorContrast(adjusted[0], '#1E293B') >= 3);
+	});
+
+	test('the scheme series keep 3:1 beside an authored color drawn as written', () => {
+		const colors = ['#F4F4F4'];
+		const kept = chartPaletteForFill('#FFFFFF', chartSeriesPalette(scheme, colors), { legible: legible(colors), asWritten: true });
+		assert.equal(kept[0], '#F4F4F4');
+		for (const color of kept.slice(1, 6)) assert.ok(colorContrast(color, '#FFFFFF') >= 3);
+	});
+
+	test('a palette without authored colors is the same with or without asWritten', () => {
+		assert.deepEqual(chartPaletteForFill('#0B1220', base, { legible: legible(undefined), asWritten: true, soften: true }), chartPaletteForFill('#0B1220', base, { legible: legible(undefined), soften: true }));
+	});
+
+	test('chartColorsAsWritten reads colorContrast', () => {
+		assert.equal(chartColorsAsWritten({}), true);
+		assert.equal(chartColorsAsWritten({ colorContrast: 'keep' }), true);
+		assert.equal(chartColorsAsWritten({ colorContrast: 'adjust' }), false);
+	});
+
+	test('highlight.color and highlight.mutedColor are drawn as written; adjust lifts the accent to 3:1', () => {
+		const authored = chartHighlightAuthored({ highlight: { series: ['A'], color: 'accent2', mutedColor: '#EEEEEE' } }, scheme);
+		assert.deepEqual(authored, { color: '#F5B041', mutedColor: '#EEEEEE', adjust: false });
+		assert.deepEqual(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', authored), { accent: '#F5B041', muted: '#EEEEEE' });
+		const adjusted = chartHighlightColors('#FFFFFF', '#7B241C', '#000000', { ...authored, adjust: true });
+		assert.ok(colorContrast(adjusted.accent, '#FFFFFF') >= 3);
+		assert.equal(adjusted.muted, '#EEEEEE');
+		assert.deepEqual(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', {}), chartHighlightColors('#FFFFFF', '#7B241C', '#000000'));
+	});
+});
+
+describe('FR-20: colorBy', () => {
+	test('a column or bar chart takes colorBy category; other types adapt it', () => {
+		assert.equal(resolveChartOptions({ colorBy: 'category' }, chartOptionTarget('column')).colorBy, 'category');
+		assert.equal(resolveChartOptions({ colorBy: 'category' }, chartOptionTarget('bar')).colorBy, 'category');
+		assert.equal(resolveChartOptions({ colorBy: 'series' }, chartOptionTarget('column')).colorBy, undefined);
+		for (const type of ['stacked-column', 'line', 'pie']) {
+			const resolved = resolveChartOptions({ colorBy: 'category' }, chartOptionTarget(type));
+			assert.equal(resolved.colorBy, undefined, type);
+			assert.equal(resolved.diagnostics[0]?.option, 'colorBy', type);
+			assert.equal(resolved.active, false);
+		}
+	});
+
+	test('the validator warns on a chart of several series, and the schema rejects other values', () => {
+		const deck = (chart) => ({ name: 'Colors', language: 'en-US', slides: [{ title: 'T', chart: { type: 'column', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, ...chart } }] });
+		const findings = validate(deck({ colorBy: 'category' })).findings.filter((entry) => entry.path === '/slides/0/chart/colorBy');
+		assert.equal(findings.length, 1);
+		assert.equal(findings[0].severity, 'warning');
+		assert.ok(validate(deck({ colorBy: 'point' }), { only: ['format'] }).findings.some((entry) => entry.severity === 'error'));
+		assert.ok(validate(deck({ colorContrast: 'lighten' }), { only: ['format'] }).findings.some((entry) => entry.severity === 'error'));
+		assert.ok(validate(deck({ highlight: { series: ['A'], color: 'red' } }), { only: ['format'] }).findings.some((entry) => entry.severity === 'error'));
+	});
+});
+
+describe('FR-20: the rule says what is drawn', () => {
+	const white = { type: 'solid', color: '#FFFFFF' };
+	const deck = (chart) => ({ name: 'Colors', language: 'en-US', design: { background: white, colorScheme: { id: 'test', ...scheme } }, slides: [{ title: 'T', chart: { type: 'column', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, ...chart } }] });
+	const found = (document) => validate(document, { only: ['chart-colors-adjusted'] }).findings;
+	test('as written by default, adjusted with colorContrast adjust, and the highlight color too', () => {
+		assert.match(found(deck({ colors: ['#F4F4F4'] }))[0].message, /drawn as written/);
+		assert.match(found(deck({ colors: ['#F4F4F4'], colorContrast: 'adjust' }))[0].message, /drawn lighter or darker/);
+		const highlight = found(deck({ highlight: { series: ['A'], color: '#F4F4F4' } }));
+		assert.equal(highlight.length, 1);
+		assert.equal(highlight[0].path, '/slides/0/chart/highlight/color');
+		assert.equal(found(deck({ highlight: { series: ['A'], mutedColor: '#F4F4F4' } })).length, 0);
 	});
 });

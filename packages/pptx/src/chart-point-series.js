@@ -117,6 +117,8 @@ export function splitPointSeries(xml) {
   // it keeps its c:dPt (and PowerPoint's legend of points). A stacked column keeps its gap, so its added series starts at zero.
   const grouping = /<c:grouping val="(\w+)"\/>/.exec(plot[0].slice(base.group, plot[0].indexOf(`</c:${base.kind}>`, base.group)))?.[1];
   if (kind === 'line' && (grouping === 'stacked' || grouping === 'percentStacked')) return {xml};
+  // FR-20: a series colored by category (c:varyColors, chart.colorBy) lists its categories in the legend, as the preview does.
+  if (/<c:varyColors val="1"\/>/.test(plot[0].slice(base.group, plot[0].indexOf(`</c:${base.kind}>`, base.group)))) return {xml};
   const series = parse(base.text);
   if (!series) return {xml};
   const points = series.items.filter(entry => entry.name === 'c:dPt');

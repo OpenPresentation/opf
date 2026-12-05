@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
+import { chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartColorsAsWritten, chartHighlightMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -15,8 +15,9 @@ import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSl
 // `colors` entry keeps the 3:1 floor).
 // LH-105: `soften` mixes each scheme series a quarter of the way towards the backdrop (core softenChartPalette), keeping its contrast and its
 // lightness step from its neighbors: ordinary data in soft colors, the full-strength color left for emphasis.
-export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false } = {}) {
-  return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften });
+// FR-20: `asWritten` (the chart's colorContrast: keep, the default) draws the authored entries exactly as written.
+export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false, asWritten = false } = {}) {
+  return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften, asWritten });
 }
 
 // FA-14: chart.highlight. Core resolves which series and categories are named (chartHighlightMarks) and the two colors
@@ -26,14 +27,16 @@ function highlightFor(c, resolved, spec, data) {
   if (!resolved.highlight) return undefined;
   const marks = chartHighlightMarks(resolved.highlight, { columns: data.columns, hasX: spec.kind === "scatter" && data.hasX, rows: data.rows });
   if (!marks) return undefined;
-  return { ...marks, ...chartHighlightColors(c.surface, c.bound.design.colors.primary, c.labelColor) };
+  // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust).
+  const authored = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext);
+  return { ...marks, ...chartHighlightColors(c.surface, c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}) };
 }
 
 // FR-07 (supervisor, 2026-11-26): in a chart with bands, the muted marks of a highlight take the neutral at 1.5:1 from the chart's strongest
 // band, on the side away from the surface (core chartBandMutedColor, which the PPTX export calls with the same colors); without bands the
 // muted color is the one above.
 function bandHighlight(c, highlight) {
-  if (!highlight) return undefined;
+  if (!highlight || highlight.authoredMuted) return highlight;
   const fills = bandsOver(c, c.valueAxis ?? bandAxis(c)).map((band) => band.fill);
   const muted = chartBandMutedColor(fills, c.surface, c.bound.design.colors.text);
   return muted ? { ...highlight, muted } : highlight;
@@ -112,9 +115,9 @@ function seriesColor(c, j) {
   return c.highlight ? (c.highlight.series[j] ? c.highlight.accents?.[j] ?? c.highlight.accent : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[j % c.colors.length];
 }
 
-/** The color of the mark of series `j` at row `i`: highlighted when its series or its category is named. */
+/** The color of the mark of series `j` at row `i`: highlighted when its series or its category is named. FR-20: `colorBy: category` takes the color of row `i`. */
 function markColor(c, j, i) {
-  return c.highlight ? (c.highlight.series[j] || c.highlight.categories[i] ? c.highlight.accents?.[j] ?? c.highlight.accent : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[j % c.colors.length];
+  return c.highlight ? (c.highlight.series[j] || c.highlight.categories[i] ? c.highlight.accents?.[j] ?? c.highlight.accent : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[(c.colorBy ? i : j) % c.colors.length];
 }
 
 /** The color of the pie or doughnut slice of row `i`. LH-161: core's slice palette, which moves a last slice that reads as the first off it. */
@@ -217,7 +220,9 @@ export function renderCatalogChart(item, box, bound, options, svg) {
   const fitReport = doughnutFit && { code: "chart-option-adapted", option: "dataLabels.content", reason: "unsupported-content", message: `The labels of a doughnut sit inside their slices, and '${doughnutFit.from.join(', ')}' does not fit the ring, so ${doughnutFit.content ? `they show '${doughnutFit.content.join(', ')}' instead (the legend names the slices)` : 'no labels are drawn (the legend names the slices)'}.` };
   if (fitReport && authoredSpec) resolved.diagnostics = [...resolved.diagnostics, fitReport];
   // FA-14: a highlight changes colors only (no space is reserved), so it is resolved whether or not an option is active.
-  c.highlight = bandHighlight(c, highlightFor(c, resolved, spec, data)) ?? focusFor(c, layer, spec) ?? emphasisFor(c, layer);
+  // FR-20: a column or bar chart of one series colored by category (chart.colorBy) keeps the colors its author chose: no derived emphasis.
+  c.colorBy = resolved.colorBy === "category" && spec.kind === "bar" && c.columns.length === 2;
+  c.highlight = bandHighlight(c, highlightFor(c, resolved, spec, data)) ?? (c.colorBy ? undefined : focusFor(c, layer, spec) ?? emphasisFor(c, layer));
   // LH-03, LH-142: no value axis (a small chart's labels or a horizontal stacked bar chart's segment values carry the values): core decides it.
   c.valueAxisHidden = chartValueAxisHidden(layer);
   c.ringNames = layer?.rings;
@@ -355,6 +360,9 @@ const neutrals = bound.design.roles.neutrals;
   // marks contrast against it, as the PPTX export draws them).
   const chartTextColor = textColorForFill(surface, neutrals.chartText.hex);
   const labelColor = textColorForFill(surface, bound.design.colors.text);
+  // RR-89: what a chart.colors entry resolves against. FR-20: authored colors are drawn as written unless colorContrast is "adjust".
+  const colorContext = { accents: bound.design.roles.map.accents, roles: bound.design.colors, variables: bound.design.variables };
+  const asWritten = chartColorsAsWritten(item.value);
   const style = resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 400, italic: false, path: item.path }, options.textMeasurement);
   const measure = textWidthMeasurer(style, options.textMeasurement);
   const children = [];
@@ -377,9 +385,10 @@ const neutrals = bound.design.roles.neutrals;
     // clear space kept between neighboring category labels.
     textHeight: fontPx * 1.22,
     labelGap: fontPx * 0.1,
-    colors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, { accents: bound.design.roles.map.accents, roles: bound.design.colors, variables: bound.design.variables }, { soften: true }),
+    colorContext,
+    colors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { soften: true, asWritten }),
     // LH-105: the same series at full strength, for emphasis and for the names at the line ends.
-    strongColors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, { accents: bound.design.roles.map.accents, roles: bound.design.colors, variables: bound.design.variables }),
+    strongColors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { asWritten }),
     // RR-92: the value axis core composed for a column, bar, line or area chart ({ min, max, majorUnit }); absent for the other types.
     valueAxis: item.chart?.valueAxis,
     secondaryValueAxis:item.chart?.secondaryValueAxis,
@@ -536,7 +545,8 @@ function legendSource(c, spec) {
     case "line": return [...bandLegendEntries(c), ...fromSeries(c.series(), "line", spec.markers)];
     case "radar": return fromSeries(c.series(), spec.style === "filled" ? undefined : "line", spec.markers);
     case "box": return fromSeries(c.columns.length === 1 ? [{ name: c.label(c.columns[0]), column: 0, index: 0 }] : c.series());
-    case "bar":
+    // FR-20: a chart colored by category names its categories, as PowerPoint's legend of a series with c:varyColors does.
+    case "bar": return c.colorBy ? c.rows.map((row, i) => ({ name: c.label(row[0]), color: markColor(c, 0, i), path: `${c.path}.data.rows.${i}.0` })) : [...bandLegendEntries(c), ...fromSeries(c.series())];
     case "area": return [...bandLegendEntries(c), ...fromSeries(c.series())];
     case "combo": return comboLegendEntries(c, c.series());
     // FR-07: a bullet chart's legend names its measure and its labeled bands.

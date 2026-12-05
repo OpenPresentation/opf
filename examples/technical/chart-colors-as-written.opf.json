@@ -1,0 +1,195 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Chart Colors As Written",
+  "description": "Technical fixture for FR-20: authored chart colors are drawn as written (pastels stay pastel), colorBy category gives each bar of a one-series chart its own color, highlight.color and highlight.mutedColor name the emphasis colors, colorContrast adjust keeps the 3:1 shade, and a chart on a dark gradient writes the colors and text color its preview draws.",
+  "language": "en-US",
+  "design": {
+    "variant": "light1"
+  },
+  "slides": [
+    {
+      "title": "Pastel columns, one color per category",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Greenhouse",
+            "Seedlings"
+          ],
+          "rows": [
+            [
+              "Fern House",
+              42
+            ],
+            [
+              "Cactus Court",
+              35
+            ],
+            [
+              "Orchid Hall",
+              51
+            ],
+            [
+              "Herb Loft",
+              28
+            ]
+          ]
+        },
+        "alt": "Seedlings planted per greenhouse: Fern House 42, Cactus Court 35, Orchid Hall 51 and Herb Loft 28.",
+        "colors": [
+          "#F4C2C2",
+          "#C9E4CA",
+          "#C6D8F0",
+          "#F6E3B4"
+        ],
+        "colorBy": "category"
+      }
+    },
+    {
+      "title": "One season stands out; the rest stay quiet",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Season",
+            "Kites sold"
+          ],
+          "rows": [
+            [
+              "Spring",
+              310
+            ],
+            [
+              "Summer",
+              520
+            ],
+            [
+              "Autumn",
+              260
+            ],
+            [
+              "Winter",
+              90
+            ]
+          ]
+        },
+        "alt": "Kites sold per season: spring 310, summer 520, autumn 260 and winter 90; summer is highlighted.",
+        "highlight": {
+          "categories": [
+            "Summer"
+          ],
+          "color": "accent2",
+          "mutedColor": "#D9D4CC"
+        }
+      }
+    },
+    {
+      "title": "The same pastels, adjusted to 3:1 on request",
+      "chart": {
+        "type": "bar",
+        "data": {
+          "columns": [
+            "Shelf",
+            "Loans (k)"
+          ],
+          "rows": [
+            [
+              "Atlases",
+              14
+            ],
+            [
+              "Poetry",
+              22
+            ],
+            [
+              "Cookbooks",
+              37
+            ],
+            [
+              "Mysteries",
+              45
+            ]
+          ]
+        },
+        "alt": "Library loans by shelf: atlases 14, poetry 22, cookbooks 37 and mysteries 45, in thousands.",
+        "colors": [
+          "#F4C2C2",
+          "#C9E4CA",
+          "#C6D8F0",
+          "#F6E3B4"
+        ],
+        "colorBy": "category",
+        "colorContrast": "adjust"
+      }
+    },
+    {
+      "title": "Two trails on a dark gradient",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Month",
+            "Ridge trail",
+            "Lake trail"
+          ],
+          "rows": [
+            [
+              "Mar",
+              18,
+              9
+            ],
+            [
+              "Apr",
+              31,
+              17
+            ],
+            [
+              "May",
+              52,
+              33
+            ],
+            [
+              "Jun",
+              77,
+              50
+            ],
+            [
+              "Jul",
+              96,
+              71
+            ]
+          ]
+        },
+        "legend": "bottom",
+        "alt": "Hikers per month on two trails, March to July: the ridge trail climbs from 18 to 96, the lake trail from 9 to 71.",
+        "colors": [
+          "#F7B267",
+          "#8FD3E8"
+        ]
+      },
+      "design": {
+        "background": {
+          "type": "gradient",
+          "gradient": {
+            "angle": 35,
+            "stops": [
+              {
+                "color": "#1F2933",
+                "position": 0
+              },
+              {
+                "color": "#52606D",
+                "position": 0.5
+              },
+              {
+                "color": "#7B8794",
+                "position": 1
+              }
+            ]
+          }
+        },
+        "variant": "dark1"
+      }
+    }
+  ]
+}

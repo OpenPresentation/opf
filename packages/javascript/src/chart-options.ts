@@ -23,7 +23,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series` or `highlight.categories`. */
+  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories` or `colorBy`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -62,6 +62,11 @@ export interface ResolvedChartOptions {
    * It does not make `active` true: a highlight changes the colors of marks, never the geometry or the reserved space.
    */
   highlight?: ResolvedChartHighlight;
+  /**
+   * FR-20: `category` when a column or bar chart colors each category's bar with its own color (`chart.colorBy: category`); undefined
+   * otherwise. Like a highlight it changes colors only. An engine applies it to a chart of one plotted series (more keep one color each).
+   */
+  colorBy?: 'category';
   diagnostics: ChartOptionDiagnostic[];
 }
 
@@ -71,6 +76,8 @@ export interface ChartOptionSupport {
   legend: boolean;
   /** FA-14: what `chart.highlight` can name: series (a whole series' marks) and categories (one category's marks, or a pie slice). */
   highlight: {series: boolean; categories: boolean};
+  /** FR-20: `chart.colorBy: category` (a color per category of a one-series column or bar chart, not stacked). */
+  colorBy: boolean;
   dataLabels: {
     supported: boolean;
     content: readonly ChartLabelContent[];
@@ -131,6 +138,7 @@ export function chartOptionSupport(target: ChartOptionTarget): ChartOptionSuppor
     axisTitles: {category: categoryKinds.has(target.kind), value: valueKinds.has(target.kind), secondary: target.kind === 'combo'},
     legend: legendKinds.has(target.kind),
     highlight: {series: highlightSeriesKinds.has(target.kind), categories: highlightCategoryKinds.has(target.kind)},
+    colorBy: target.kind === 'bar' && !target.stacked,
     dataLabels: labelSupport(target),
   };
 }
@@ -280,6 +288,12 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       } else kept[part] = requested;
     }
     if (kept.series.length || kept.categories.length) result.highlight = kept;
+  }
+
+  // FR-20: a color per category, on the column and bar charts that are not stacked.
+  if (chart.colorBy === 'category') {
+    if (support && !support.colorBy) adapt('colorBy', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart cannot color its marks by category${kind === 'pie' || kind === 'doughnut' || kind === 'funnel' || kind === 'treemap' ? ' (it already does)' : ''}; colorBy is ignored and each series keeps one color.`);
+    else result.colorBy = 'category';
   }
 
   result.active = result.legend !== undefined || result.dataLabels !== undefined || result.dataLabelsOff === true || result.axisTitles.category !== undefined || result.axisTitles.value !== undefined || result.axisTitles.secondary !== undefined;

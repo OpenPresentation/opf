@@ -253,6 +253,31 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
   return Object.keys(out).length ? out : true;
 }
 
+/**
+ * FR-20: `chart.colorBy: category` from a classic chart: a column or bar chart (not stacked) of one series whose group says c:varyColors
+ * and whose points carry their own fill (c:dPt). The points' fills are the colors, in category order: an sRGB color as `#RRGGBB` and a
+ * bare theme color as its slot name (`accent2`); a theme color with transforms is a softened palette color (LH-105), which no entry
+ * states, so a chart with one imports `colorBy` alone. Returns undefined for any other chart.
+ */
+export function classicColorBy(chartNode, {target, seriesCount}) {
+  if (target?.kind !== 'bar' || target.stacked || seriesCount !== 1 || !flag(chartNode?.['c:varyColors'])) return undefined;
+  const points = asArray(asArray(chartNode?.['c:ser'])[0]?.['c:dPt']);
+  if (!points.length) return undefined;
+  const colors = [];
+  let stated = true;
+  for (const point of points) {
+    const index = Number(point?.['c:idx']?.val), solid = point?.['c:spPr']?.['a:solidFill'];
+    const srgb = solid?.['a:srgbClr'], scheme = solid?.['a:schemeClr'];
+    const plain = node => node && typeof node === 'object' && Object.keys(node).every(key => key === 'val');
+    const color = plain(srgb) && /^[0-9A-Fa-f]{6}$/.test(String(srgb.val)) ? `#${String(srgb.val).toUpperCase()}` : plain(scheme) && /^(accent[1-6]|dk[12]|lt[12])$/.test(String(scheme.val)) ? String(scheme.val).replace(/^dk/, 'dark').replace(/^lt/, 'light') : undefined;
+    if (!Number.isInteger(index) || index < 0 || index >= 24 || color === undefined) { stated = false; break; }
+    colors[index] = color;
+  }
+  // Every category up to the last colored one has its color, or the list is not stated.
+  if (stated && (colors.length === 0 || colors.some(color => color === undefined) || colors.length !== [...colors].filter(Boolean).length)) stated = false;
+  return {colorBy: 'category', ...(stated ? {colors} : {})};
+}
+
 /** The core option target of a chart type id (undefined for an id outside the catalog). */
 export function chartTargetFor(typeId) {
   return chartOptionTarget(typeId);

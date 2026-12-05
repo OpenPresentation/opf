@@ -1,4 +1,4 @@
-import { CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors } from './color.js';
+import { CHART_SERIES_MIN_LIGHTNESS_STEP, chartColorsAsWritten, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors } from './color.js';
 import { type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -554,7 +554,7 @@ const chartRules: ValidationRule[] = [
 					// LH-105: a chart has no panel; its series stand on the slide background, softened as the engines draw them.
 					const surface = slide.design.colors.background;
 					const paletteContext = chartColorContext(slide.design);
-					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined });
+					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined, asWritten: chartColorsAsWritten(chart) });
 					if (!palette.length) continue;
 					// LH-161: a pie's or doughnut's last slice is moved off the first (at most 20 L*) when they would read as one tone, else every slice gets a
 					// surface-colored border, which separates the pair by shape (core chartSlicePlan), as the engines draw it.
@@ -598,18 +598,25 @@ const chartRules: ValidationRule[] = [
 			for (const slide of context.slides)
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
-					if (!Array.isArray(chart.colors)) continue;
+					const highlight = rec(chart.highlight);
+					if (!Array.isArray(chart.colors) && highlight.color === undefined) continue;
 					// LH-105: judged against the slide background the chart stands on (no chart has a panel).
 					const surface = normalizeHexColor(slide.design.colors.background);
-					const resolved = resolveChartColors(chart.colors, slide.design.colorScheme, chartColorContext(slide.design));
+					// FR-20: an authored color is drawn as written (colorContrast: keep, the default) or lighter or darker at 3:1 (adjust).
+					const asWritten = chartColorsAsWritten(chart);
+					const base = `${payload.path === slide.path ? slide.path : payload.path}/chart`;
+					const entries: { entry: unknown; path: string; label: string }[] = [
+						...(Array.isArray(chart.colors) ? chart.colors.map((entry: unknown, index: number) => ({ entry, path: `${base}/colors/${index}`, label: `Chart color ${index + 1}` })) : []),
+						...(highlight.color !== undefined ? [{ entry: highlight.color, path: `${base}/highlight/color`, label: 'The highlight color' }] : []),
+					];
+					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(slide.design));
 					resolved.forEach((color, index) => {
-						const path = `${payload.path === slide.path ? slide.path : payload.path}/chart/colors/${index}`;
-						const entry = chart.colors[index];
+						const { entry, path, label } = entries[index]!;
 						if (color === undefined) {
 							context.report(chartColorsRule, {
 								path,
 								slide,
-								message: `Chart color ${index + 1} (${JSON.stringify(entry)}) cannot be resolved, so the palette color of that position is used.`,
+								message: `${label} (${JSON.stringify(entry)}) cannot be resolved, so ${label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used'}.`,
 								help: 'Use a hex color, a color-scheme name such as "accent2", or the id of a color variable the deck defines (var:<id>).',
 							});
 							return;
@@ -619,8 +626,8 @@ const chartRules: ValidationRule[] = [
 						context.report(chartColorsRule, {
 							path,
 							slide,
-							message: `Chart color ${index + 1} (${color}) has ${contrast.toFixed(1)}:1 contrast against the slide background (${surface}); it is drawn lighter or darker to reach 3:1.`,
-							help: 'Choose a color that already has at least 3:1 contrast against the slide background, so the chart shows the color you wrote.',
+							message: `${label} (${color}) has ${contrast.toFixed(1)}:1 contrast against the slide background (${surface}); ${asWritten ? 'it is drawn as written, under the 3:1 a chart mark needs to be seen' : 'it is drawn lighter or darker to reach 3:1 (colorContrast: adjust)'}.`,
+							help: asWritten ? 'Choose a color with at least 3:1 contrast against the slide background, or set chart.colorContrast to "adjust" to draw it lighter or darker until it has.' : 'Choose a color that already has at least 3:1 contrast against the slide background, so the chart shows the color you wrote.',
 							measured: { contrast: round(contrast), panel: surface! },
 						});
 					});

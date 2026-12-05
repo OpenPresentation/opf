@@ -184,14 +184,22 @@ const chartColorsAdjusted: RuleText = (finding, _context, helpers) => {
   const shown = typeof value === "string" ? value : unquote(match(finding.message, /^Chart color \d+ \((.+?)\) /)?.[1]);
   const contrast = measuredNumber(finding, "contrast");
   const panel = measuredText(finding, "panel");
-  const label = index ? `Chart color ${index}` : "A chart color";
+  const highlight = /^The highlight color /.test(finding.message) || helpers.segments.at(-1) === "color";
+  const label = highlight ? "The highlight color" : index ? `Chart color ${index}` : "A chart color";
   if (/cannot be resolved/.test(finding.message)) {
     return {
-      message: `${label} (${code(shown)}) can't be resolved, so the palette color of that position is used.`,
+      message: `${label} (${code(shown)}) can't be resolved, so ${highlight ? "the primary color" : "the palette color of that position"} is used.`,
       next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
     };
   }
   if (contrast === undefined) return undefined;
+  // FR-20: an authored color is drawn as written unless the chart asks for `colorContrast: adjust`.
+  if (/drawn as written/.test(finding.message)) {
+    return {
+      message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against the slide background${panel ? ` (${code(panel)})` : ""}; it is drawn as written, under the 3:1 a chart mark needs.`,
+      next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : "the background"}, or set ${code("colorContrast")} to ${code("adjust")}.`,
+    };
+  }
   return {
     message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against the slide background${panel ? ` (${code(panel)})` : ""}, so it is drawn lighter or darker to reach 3:1.`,
     next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : "the background"}, or remove ${code("colors")} to use the palette.`,
