@@ -23,9 +23,7 @@ export function slideLink(id: string): string {
 
 const pointerToken = (key: string | number): string => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
 
-/** Every slide link in a value, with its JSON Pointer. `extensions` objects are opaque and skipped. */
-export function collectSlideLinks(value: unknown, base = ''): Array<{ pointer: string; id: string }> {
-  const found: Array<{ pointer: string; id: string }> = [];
+function visitSlideLinks(value: unknown, base: string, visitLink: (node: Record<string, unknown>, pointer: string, id: string) => void): void {
   const visit = (node: unknown, pointer: string, depth: number): void => {
     if (depth > 64) return;
     if (Array.isArray(node)) {
@@ -37,14 +35,29 @@ export function collectSlideLinks(value: unknown, base = ''): Array<{ pointer: s
       if (key === 'extensions') continue;
       if (key === 'link') {
         const id = slideLinkId(child);
-        if (id !== undefined) found.push({ pointer: `${pointer}/link`, id });
+        if (id !== undefined) visitLink(node, `${pointer}/link`, id);
         continue;
       }
       visit(child, `${pointer}/${pointerToken(key)}`, depth + 1);
     }
   };
   visit(value, base, 0);
+}
+
+/** Every slide link in a value, with its JSON Pointer. `extensions` objects are opaque and skipped. */
+export function collectSlideLinks(value: unknown, base = ''): Array<{ pointer: string; id: string }> {
+  const found: Array<{ pointer: string; id: string }> = [];
+  visitSlideLinks(value, base, (_node, pointer, id) => found.push({ pointer, id }));
   return found;
+}
+
+/** Change the links of an owned copy in place; an undefined target removes just the link. */
+export function rewriteSlideLinks(value: unknown, targetFor: (id: string) => string | undefined): void {
+  visitSlideLinks(value, '', (node, _pointer, id) => {
+    const target = targetFor(id);
+    if (target === undefined) delete node.link;
+    else if (target !== id) node.link = slideLink(target);
+  });
 }
 
 /** Slide links that name no slide of the document, as issues (reported as `opf/slide-link-unknown`). */
