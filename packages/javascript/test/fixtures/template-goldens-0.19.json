@@ -101,6 +101,108 @@
   "item blocks.4.image media 652,558,302,162",
   "item blocks.5.image media 978,558,302,162"
  ],
+ "cover-split 1 short": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 column 1",
+  "item title - 588.6,322.8,633.8,91.5 75px",
+  "item blocks.0.image media 0,0,564.6,720"
+ ],
+ "cover-split 2 short": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 2",
+  "item title - 588.6,322.8,633.8,91.5 75px",
+  "item blocks.0.image media 0,0,564.6,348",
+  "item blocks.1.image media 0,372,564.6,348"
+ ],
+ "cover-split 3 short": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 3",
+  "item title - 588.6,322.8,633.8,91.5 75px",
+  "item blocks.0.image media 0,0,564.6,464",
+  "item blocks.1.image media 0,488,270.3,232",
+  "item blocks.2.image media 294.3,488,270.3,232"
+ ],
+ "cover-split 4 short": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 4",
+  "item title - 588.6,322.8,633.8,91.5 75px",
+  "item blocks.0.image media 0,0,564.6,464",
+  "item blocks.1.image media 0,488,172.2,232",
+  "item blocks.2.image media 196.2,488,172.2,232",
+  "item blocks.3.image media 392.4,488,172.2,232"
+ ],
+ "cover-split 5 short": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 5",
+  "item title - 588.6,322.8,633.8,91.5 75px",
+  "item blocks.0.image media 0,0,564.6,348",
+  "item blocks.1.image media 0,372,270.3,162",
+  "item blocks.2.image media 294.3,372,270.3,162",
+  "item blocks.3.image media 0,558,270.3,162",
+  "item blocks.4.image media 294.3,558,270.3,162"
+ ],
+ "cover-split 6 short": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 6",
+  "item title - 588.6,322.8,633.8,91.5 75px",
+  "item blocks.0.image media 0,0,564.6,348",
+  "item blocks.1.image media 0,372,172.2,162",
+  "item blocks.2.image media 196.2,372,172.2,162",
+  "item blocks.3.image media 392.4,372,172.2,162",
+  "item blocks.4.image media 0,558,270.3,162",
+  "item blocks.5.image media 294.3,558,270.3,162"
+ ],
+ "cover-split 1 long": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 column 1",
+  "item title - 588.6,275.2,633.8,186.7 51px",
+  "item blocks.0.image media 0,0,564.6,720"
+ ],
+ "cover-split 2 long": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 2",
+  "item title - 588.6,275.2,633.8,186.7 51px",
+  "item blocks.0.image media 0,0,564.6,348",
+  "item blocks.1.image media 0,372,564.6,348"
+ ],
+ "cover-split 3 long": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 3",
+  "item title - 588.6,275.2,633.8,186.7 51px",
+  "item blocks.0.image media 0,0,564.6,464",
+  "item blocks.1.image media 0,488,270.3,232",
+  "item blocks.2.image media 294.3,488,270.3,232"
+ ],
+ "cover-split 4 long": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 4",
+  "item title - 588.6,275.2,633.8,186.7 51px",
+  "item blocks.0.image media 0,0,564.6,464",
+  "item blocks.1.image media 0,488,172.2,232",
+  "item blocks.2.image media 196.2,488,172.2,232",
+  "item blocks.3.image media 392.4,488,172.2,232"
+ ],
+ "cover-split 5 long": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 5",
+  "item title - 588.6,275.2,633.8,186.7 51px",
+  "item blocks.0.image media 0,0,564.6,348",
+  "item blocks.1.image media 0,372,270.3,162",
+  "item blocks.2.image media 294.3,372,270.3,162",
+  "item blocks.3.image media 0,558,270.3,162",
+  "item blocks.4.image media 294.3,558,270.3,162"
+ ],
+ "cover-split 6 long": [
+  "area title 588.6,57.6,633.8,604.8",
+  "region media 0,0,564.6,720 grid 6",
+  "item title - 588.6,275.2,633.8,186.7 51px",
+  "item blocks.0.image media 0,0,564.6,348",
+  "item blocks.1.image media 0,372,172.2,162",
+  "item blocks.2.image media 196.2,372,172.2,162",
+  "item blocks.3.image media 392.4,372,172.2,162",
+  "item blocks.4.image media 0,558,270.3,162",
+  "item blocks.5.image media 294.3,558,270.3,162"
+ ],
  "section 1 short": [
   "area title 57.6,57.6,1164.8,546.6",
   "item title - 57.6,538.4,1164.8,65.9 54px",
@@ -228,6 +330,108 @@
   "diagnostic layout-unplaced blocks.4",
   "diagnostic layout-unplaced blocks.5"
  ],
+ "section-picture 1 short": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 column 1",
+  "item title - 57.6,570.9,684.5,91.5 75px",
+  "item blocks.0.image media 766.1,0,513.9,720"
+ ],
+ "section-picture 2 short": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 2",
+  "item title - 57.6,570.9,684.5,91.5 75px",
+  "item blocks.0.image media 766.1,0,513.9,348",
+  "item blocks.1.image media 766.1,372,513.9,348"
+ ],
+ "section-picture 3 short": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 3",
+  "item title - 57.6,570.9,684.5,91.5 75px",
+  "item blocks.0.image media 766.1,0,513.9,464",
+  "item blocks.1.image media 766.1,488,245,232",
+  "item blocks.2.image media 1035,488,245,232"
+ ],
+ "section-picture 4 short": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 4",
+  "item title - 57.6,570.9,684.5,91.5 75px",
+  "item blocks.0.image media 766.1,0,513.9,464",
+  "item blocks.1.image media 766.1,488,155.3,232",
+  "item blocks.2.image media 945.4,488,155.3,232",
+  "item blocks.3.image media 1124.7,488,155.3,232"
+ ],
+ "section-picture 5 short": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 5",
+  "item title - 57.6,570.9,684.5,91.5 75px",
+  "item blocks.0.image media 766.1,0,513.9,348",
+  "item blocks.1.image media 766.1,372,245,162",
+  "item blocks.2.image media 1035,372,245,162",
+  "item blocks.3.image media 766.1,558,245,162",
+  "item blocks.4.image media 1035,558,245,162"
+ ],
+ "section-picture 6 short": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 6",
+  "item title - 57.6,570.9,684.5,91.5 75px",
+  "item blocks.0.image media 766.1,0,513.9,348",
+  "item blocks.1.image media 766.1,372,155.3,162",
+  "item blocks.2.image media 945.4,372,155.3,162",
+  "item blocks.3.image media 1124.7,372,155.3,162",
+  "item blocks.4.image media 766.1,558,245,162",
+  "item blocks.5.image media 1035,558,245,162"
+ ],
+ "section-picture 1 long": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 column 1",
+  "item title - 57.6,475.7,684.5,186.7 51px",
+  "item blocks.0.image media 766.1,0,513.9,720"
+ ],
+ "section-picture 2 long": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 2",
+  "item title - 57.6,475.7,684.5,186.7 51px",
+  "item blocks.0.image media 766.1,0,513.9,348",
+  "item blocks.1.image media 766.1,372,513.9,348"
+ ],
+ "section-picture 3 long": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 3",
+  "item title - 57.6,475.7,684.5,186.7 51px",
+  "item blocks.0.image media 766.1,0,513.9,464",
+  "item blocks.1.image media 766.1,488,245,232",
+  "item blocks.2.image media 1035,488,245,232"
+ ],
+ "section-picture 4 long": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 4",
+  "item title - 57.6,475.7,684.5,186.7 51px",
+  "item blocks.0.image media 766.1,0,513.9,464",
+  "item blocks.1.image media 766.1,488,155.3,232",
+  "item blocks.2.image media 945.4,488,155.3,232",
+  "item blocks.3.image media 1124.7,488,155.3,232"
+ ],
+ "section-picture 5 long": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 5",
+  "item title - 57.6,475.7,684.5,186.7 51px",
+  "item blocks.0.image media 766.1,0,513.9,348",
+  "item blocks.1.image media 766.1,372,245,162",
+  "item blocks.2.image media 1035,372,245,162",
+  "item blocks.3.image media 766.1,558,245,162",
+  "item blocks.4.image media 1035,558,245,162"
+ ],
+ "section-picture 6 long": [
+  "area title 57.6,57.6,684.5,604.8",
+  "region media 766.1,0,513.9,720 grid 6",
+  "item title - 57.6,475.7,684.5,186.7 51px",
+  "item blocks.0.image media 766.1,0,513.9,348",
+  "item blocks.1.image media 766.1,372,155.3,162",
+  "item blocks.2.image media 945.4,372,155.3,162",
+  "item blocks.3.image media 1124.7,372,155.3,162",
+  "item blocks.4.image media 766.1,558,245,162",
+  "item blocks.5.image media 1035,558,245,162"
+ ],
  "agenda 1 short": [
   "area title 57.6,57.6,1164.8,65.9",
   "region body 57.6,147.5,1164.8,514.9 column 1",
@@ -346,6 +550,125 @@
   "diagnostic text-overflow blocks.3.items",
   "diagnostic text-overflow blocks.4.items",
   "diagnostic text-overflow blocks.5.items"
+ ],
+ "agenda-beside 1 short": [
+  "area title 57.6,57.6,1164.8,65.9",
+  "region body 57.6,147.5,1164.8,514.9 column 1",
+  "region media 1222.4,57.6,0,604.8 - 0 collapsed",
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item blocks.0.items body 57.6,280.4,1164.8,249.1 37px"
+ ],
+ "agenda-beside 2 short": [
+  "area title 57.6,57.6,684.5,65.9",
+  "region body 57.6,147.5,684.5,514.9 column 1",
+  "region media 766.1,0,513.9,720 column 1",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item blocks.0.items body 57.6,298.5,684.5,212.8 32px",
+  "item blocks.1.image media 766.1,0,513.9,720"
+ ],
+ "agenda-beside 3 short": [
+  "area title 57.6,57.6,684.5,65.9",
+  "region body 57.6,147.5,684.5,514.9 grid 2",
+  "region media 766.1,0,513.9,720 column 1",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item blocks.0.items body 57.6,297,330.2,215.8 32px",
+  "item blocks.2.items body 411.8,297,330.2,215.8 32px",
+  "item blocks.1.image media 766.1,0,513.9,720"
+ ],
+ "agenda-beside 4 short": [
+  "area title 57.6,57.6,684.5,65.9",
+  "region body 57.6,147.5,684.5,514.9 grid 2",
+  "region media 766.1,0,513.9,720 row 2",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item blocks.0.items body 57.6,297,330.2,215.8 32px",
+  "item blocks.2.items body 411.8,297,330.2,215.8 32px",
+  "item blocks.1.image media 766.1,0,245,720",
+  "item blocks.3.image media 1035,0,245,720"
+ ],
+ "agenda-beside 5 short": [
+  "area title 57.6,57.6,684.5,65.9",
+  "region body 57.6,147.5,684.5,514.9 grid 3",
+  "region media 766.1,0,513.9,720 row 2",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item blocks.0.items body 57.6,177.1,330.2,215.8 32px",
+  "item blocks.2.items body 411.8,177.1,330.2,215.8 32px",
+  "item blocks.4.items body 234.7,416.9,330.2,215.8 32px",
+  "item blocks.1.image media 766.1,0,245,720",
+  "item blocks.3.image media 1035,0,245,720"
+ ],
+ "agenda-beside 6 short": [
+  "area title 57.6,57.6,684.5,65.9",
+  "region body 57.6,147.5,684.5,514.9 grid 3",
+  "region media 766.1,0,513.9,720 row 3",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item blocks.0.items body 57.6,177.1,330.2,215.8 32px",
+  "item blocks.2.items body 411.8,177.1,330.2,215.8 32px",
+  "item blocks.4.items body 234.7,416.9,330.2,215.8 32px",
+  "item blocks.1.image media 766.1,0,155.3,720",
+  "item blocks.3.image media 945.4,0,155.3,720",
+  "item blocks.5.image media 1124.7,0,155.3,720"
+ ],
+ "agenda-beside 1 long": [
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item title - 57.6,135.5,1164.8,34.2 28px",
+  "item blocks.0.items - 57.6,193.6,1164.8,468.8 30px cols=2"
+ ],
+ "agenda-beside 2 long": [
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item title - 57.6,135.5,1164.8,34.2 28px",
+  "item blocks.0.items - 57.6,193.6,570.4,468.8 24px",
+  "item blocks.1.image - 652,193.6,570.4,468.8"
+ ],
+ "agenda-beside 3 long": [
+  "area title 57.6,57.6,684.5,146.2",
+  "region body 57.6,227.8,684.5,468.2 grid 2",
+  "region media 766.1,0,513.9,720 column 1",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item title - 57.6,135.5,684.5,68.3 28px",
+  "item blocks.0.items body 57.6,227.8,330.2,434.6 16px",
+  "item blocks.2.items body 411.8,227.8,330.2,434.6 16px",
+  "item blocks.1.image media 766.1,0,513.9,720",
+  "diagnostic text-overflow blocks.0.items",
+  "diagnostic text-overflow blocks.2.items"
+ ],
+ "agenda-beside 4 long": [
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item title - 57.6,135.5,1164.8,34.2 28px",
+  "item blocks.0.items - 57.6,193.6,273.2,468.8 17px",
+  "item blocks.1.image - 354.8,193.6,273.2,468.8",
+  "item blocks.2.items - 652,193.6,273.2,468.8 17px",
+  "item blocks.3.image - 949.2,193.6,273.2,468.8"
+ ],
+ "agenda-beside 5 long": [
+  "area title 57.6,57.6,684.5,146.2",
+  "region body 57.6,227.8,684.5,697.5 grid 3",
+  "region media 766.1,0,513.9,720 row 2",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item title - 57.6,135.5,684.5,68.3 28px",
+  "item blocks.0.items body 57.6,227.8,330.2,205.3 16px",
+  "item blocks.2.items body 411.8,227.8,330.2,205.3 16px",
+  "item blocks.4.items body 234.7,457.1,330.2,205.3 16px",
+  "item blocks.1.image media 766.1,0,245,720",
+  "item blocks.3.image media 1035,0,245,720",
+  "diagnostic text-overflow blocks.0.items",
+  "diagnostic text-overflow blocks.2.items",
+  "diagnostic text-overflow blocks.4.items"
+ ],
+ "agenda-beside 6 long": [
+  "area title 57.6,57.6,684.5,146.2",
+  "region body 57.6,227.8,684.5,697.5 grid 3",
+  "region media 766.1,0,513.9,720 row 3",
+  "item title - 57.6,57.6,684.5,65.9 54px",
+  "item title - 57.6,135.5,684.5,68.3 28px",
+  "item blocks.0.items body 57.6,227.8,330.2,205.3 16px",
+  "item blocks.2.items body 411.8,227.8,330.2,205.3 16px",
+  "item blocks.4.items body 234.7,457.1,330.2,205.3 16px",
+  "item blocks.1.image media 766.1,0,155.3,720",
+  "item blocks.3.image media 945.4,0,155.3,720",
+  "item blocks.5.image media 1124.7,0,155.3,720",
+  "diagnostic text-overflow blocks.0.items",
+  "diagnostic text-overflow blocks.2.items",
+  "diagnostic text-overflow blocks.4.items"
  ],
  "statement 1 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -769,6 +1092,121 @@
   "item blocks.3.items body 57.6,440,372.3,222.4 16px",
   "item blocks.4.items body 453.9,440,372.3,222.4 16px",
   "item blocks.5.items body 850.1,440,372.3,222.4 16px",
+  "diagnostic text-overflow blocks.0.items",
+  "diagnostic text-overflow blocks.1.items",
+  "diagnostic text-overflow blocks.2.items",
+  "diagnostic text-overflow blocks.3.items",
+  "diagnostic text-overflow blocks.4.items",
+  "diagnostic text-overflow blocks.5.items"
+ ],
+ "list-beside 1 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 1",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.items body 509.4,57.6,713,604.8 37px"
+ ],
+ "list-beside 2 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,209.7,713,300.6 grid 2",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.items body 509.4,211.2,344.5,297.6 56px",
+  "item blocks.1.items body 877.9,211.2,344.5,297.6 56px"
+ ],
+ "list-beside 3 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 3",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.items body 509.4,176.7,344.5,171.3 32px",
+  "item blocks.1.items body 877.9,176.7,344.5,171.3 32px",
+  "item blocks.2.items body 693.7,372,344.5,171.3 32px"
+ ],
+ "list-beside 4 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 4",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.items body 509.4,176.7,344.5,171.3 32px",
+  "item blocks.1.items body 877.9,176.7,344.5,171.3 32px",
+  "item blocks.2.items body 509.4,372,344.5,171.3 32px",
+  "item blocks.3.items body 877.9,372,344.5,171.3 32px"
+ ],
+ "list-beside 5 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 5",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.items body 509.4,79,344.5,171.3 32px",
+  "item blocks.1.items body 877.9,79,344.5,171.3 32px",
+  "item blocks.2.items body 509.4,274.3,344.5,171.3 32px",
+  "item blocks.3.items body 877.9,274.3,344.5,171.3 32px",
+  "item blocks.4.items body 693.7,469.7,344.5,171.3 32px"
+ ],
+ "list-beside 6 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 6",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.items body 509.4,79,344.5,171.3 32px",
+  "item blocks.1.items body 877.9,79,344.5,171.3 32px",
+  "item blocks.2.items body 509.4,274.3,344.5,171.3 32px",
+  "item blocks.3.items body 877.9,274.3,344.5,171.3 32px",
+  "item blocks.4.items body 509.4,469.7,344.5,171.3 32px",
+  "item blocks.5.items body 877.9,469.7,344.5,171.3 32px"
+ ],
+ "list-beside 1 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 1",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.items body 509.4,57.6,713,604.8 27px cols=2"
+ ],
+ "list-beside 2 long": [
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item title - 57.6,135.5,1164.8,34.2 28px",
+  "item blocks.0.items - 57.6,193.6,570.4,468.8 21px",
+  "item blocks.1.items - 652,193.6,570.4,468.8 21px"
+ ],
+ "list-beside 3 long": [
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item title - 57.6,135.5,1164.8,34.2 28px",
+  "item blocks.0.items - 57.6,193.6,372.3,468.8 18px",
+  "item blocks.1.items - 453.9,193.6,372.3,468.8 18px",
+  "item blocks.2.items - 850.1,193.6,372.3,468.8 18px"
+ ],
+ "list-beside 4 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 4",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.items body 509.4,57.6,344.5,290.4 16px",
+  "item blocks.1.items body 877.9,57.6,344.5,290.4 16px",
+  "item blocks.2.items body 509.4,372,344.5,290.4 16px",
+  "item blocks.3.items body 877.9,372,344.5,290.4 16px",
+  "diagnostic text-overflow blocks.0.items",
+  "diagnostic text-overflow blocks.1.items",
+  "diagnostic text-overflow blocks.2.items",
+  "diagnostic text-overflow blocks.3.items"
+ ],
+ "list-beside 5 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 5",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.items body 509.4,57.6,344.5,185.6 16px",
+  "item blocks.1.items body 877.9,57.6,344.5,185.6 16px",
+  "item blocks.2.items body 509.4,267.2,344.5,185.6 16px",
+  "item blocks.3.items body 877.9,267.2,344.5,185.6 16px",
+  "item blocks.4.items body 693.7,476.8,344.5,185.6 16px",
+  "diagnostic text-overflow blocks.0.items",
+  "diagnostic text-overflow blocks.1.items",
+  "diagnostic text-overflow blocks.2.items",
+  "diagnostic text-overflow blocks.3.items",
+  "diagnostic text-overflow blocks.4.items"
+ ],
+ "list-beside 6 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 grid 6",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.items body 509.4,57.6,344.5,185.6 16px",
+  "item blocks.1.items body 877.9,57.6,344.5,185.6 16px",
+  "item blocks.2.items body 509.4,267.2,344.5,185.6 16px",
+  "item blocks.3.items body 877.9,267.2,344.5,185.6 16px",
+  "item blocks.4.items body 509.4,476.8,344.5,185.6 16px",
+  "item blocks.5.items body 877.9,476.8,344.5,185.6 16px",
   "diagnostic text-overflow blocks.0.items",
   "diagnostic text-overflow blocks.1.items",
   "diagnostic text-overflow blocks.2.items",
@@ -3025,6 +3463,222 @@
   "item blocks.3.text body 453.9,383.5,372.3,278.9 26px",
   "item blocks.4.metric body 850.1,193.6,372.3,177.9 75px",
   "item blocks.5.text body 850.1,383.5,372.3,278.9 26px"
+ ],
+ "metrics-beside 1 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 1",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.metric body 509.4,181.7,713,356.6 252px"
+ ],
+ "metrics-beside 2 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,173.2,713,373.5 column 2",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.metric body 509.4,176.2,713,171.8 100.5px",
+  "item blocks.1.metric body 509.4,372,713,171.8 100.5px"
+ ],
+ "metrics-beside 3 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 3",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.metric body 509.4,148.8,713,132.8 76px",
+  "item blocks.1.metric body 509.4,293.6,713,132.8 76px",
+  "item blocks.2.metric body 509.4,438.4,713,132.8 76px"
+ ],
+ "metrics-beside 4 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 4",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.metric body 509.4,72.8,713,132.8 76px",
+  "item blocks.1.metric body 509.4,220,713,132.8 76px",
+  "item blocks.2.metric body 509.4,367.2,713,132.8 76px",
+  "item blocks.3.metric body 509.4,514.4,713,132.8 76px"
+ ],
+ "metrics-beside 5 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 5",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.metric body 509.4,74.2,713,101.8 50px",
+  "item blocks.1.metric body 509.4,191.8,713,101.8 50px",
+  "item blocks.2.metric body 509.4,309.5,713,101.8 50px",
+  "item blocks.3.metric body 509.4,427.1,713,101.8 50px",
+  "item blocks.4.metric body 509.4,544.8,713,101.8 50px"
+ ],
+ "metrics-beside 6 short": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 6",
+  "item title - 57.6,327.1,427.8,65.9 54px",
+  "item blocks.0.metric body 509.4,75.2,713,80.8 33px",
+  "item blocks.1.metric body 509.4,173,713,80.8 33px",
+  "item blocks.2.metric body 509.4,270.9,713,80.8 33px",
+  "item blocks.3.metric body 509.4,368.8,713,80.8 33px",
+  "item blocks.4.metric body 509.4,466.7,713,80.8 33px",
+  "item blocks.5.metric body 509.4,564.5,713,80.8 33px"
+ ],
+ "metrics-beside 1 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 1",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.metric body 509.4,176.8,713,366.4 232px"
+ ],
+ "metrics-beside 2 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 2",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.metric body 509.4,187.2,713,160.8 76px",
+  "item blocks.1.metric body 509.4,372,713,160.8 76px"
+ ],
+ "metrics-beside 3 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 3",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.metric body 509.4,106.7,713,160.8 76px",
+  "item blocks.1.metric body 509.4,279.6,713,160.8 76px",
+  "item blocks.2.metric body 509.4,452.4,713,160.8 76px"
+ ],
+ "metrics-beside 4 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 4",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.metric body 509.4,72.3,713,133.2 65px",
+  "item blocks.1.metric body 509.4,219.9,713,133.2 65px",
+  "item blocks.2.metric body 509.4,367.4,713,133.2 65px",
+  "item blocks.3.metric body 509.4,514.9,713,133.2 65px"
+ ],
+ "metrics-beside 5 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 5",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.metric body 509.4,74.2,713,101.8 39px",
+  "item blocks.1.metric body 509.4,191.8,713,101.8 39px",
+  "item blocks.2.metric body 509.4,309.5,713,101.8 39px",
+  "item blocks.3.metric body 509.4,427.1,713,101.8 39px",
+  "item blocks.4.metric body 509.4,544.8,713,101.8 39px"
+ ],
+ "metrics-beside 6 long": [
+  "area title 57.6,57.6,427.8,604.8",
+  "region body 509.4,57.6,713,604.8 column 6",
+  "item title - 57.6,267.3,427.8,185.4 38px",
+  "item blocks.0.metric body 509.4,75.2,713,80.8 24px",
+  "item blocks.1.metric body 509.4,173,713,80.8 24px",
+  "item blocks.2.metric body 509.4,270.9,713,80.8 24px",
+  "item blocks.3.metric body 509.4,368.8,713,80.8 24px",
+  "item blocks.4.metric body 509.4,466.7,713,80.8 24px",
+  "item blocks.5.metric body 509.4,564.5,713,80.8 24px"
+ ],
+ "numbers 1 short": [
+  "area title 57.6,57.6,1164.8,82.9",
+  "region body 57.6,164.5,1164.8,497.9 row 1",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item blocks.0.metric body 57.6,235.1,1164.8,356.6 252px"
+ ],
+ "numbers 2 short": [
+  "area title 57.6,57.6,1164.8,82.9",
+  "region body 57.6,315.6,1164.8,195.7 row 2",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item blocks.0.metric body 57.6,315.6,570.4,195.7 115.6px",
+  "item blocks.1.metric body 652,315.6,570.4,195.7 115.6px"
+ ],
+ "numbers 3 short": [
+  "area title 57.6,57.6,1164.8,82.9",
+  "region body 57.6,315.6,1164.8,195.7 row 3",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item blocks.0.metric body 57.6,315.6,372.3,195.7 115.6px",
+  "item blocks.1.metric body 453.9,315.6,372.3,195.7 115.6px",
+  "item blocks.2.metric body 850.1,315.6,372.3,195.7 115.6px"
+ ],
+ "numbers 4 short": [
+  "area title 57.6,57.6,1164.8,82.9",
+  "region body 57.6,315.6,1164.8,195.7 row 4",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item blocks.0.metric body 57.6,315.6,273.2,195.7 115.6px",
+  "item blocks.1.metric body 354.8,315.6,273.2,195.7 115.6px",
+  "item blocks.2.metric body 652,315.6,273.2,195.7 115.6px",
+  "item blocks.3.metric body 949.2,315.6,273.2,195.7 115.6px"
+ ],
+ "numbers 5 short": [
+  "area title 57.6,57.6,1164.8,82.9",
+  "region body 57.6,315.6,1164.8,195.7 row 4+1",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item blocks.0.metric body 57.6,315.6,213.8,195.7 115.6px",
+  "item blocks.1.metric body 295.4,315.6,213.8,195.7 115.6px",
+  "item blocks.2.metric body 533.1,315.6,213.8,195.7 115.6px",
+  "item blocks.3.metric body 770.9,315.6,213.8,195.7 115.6px",
+  "item blocks.4.metric body 1008.6,315.6,213.8,195.7 115.6px",
+  "diagnostic layout-unplaced blocks.4"
+ ],
+ "numbers 6 short": [
+  "area title 57.6,57.6,1164.8,65.9",
+  "region body 57.6,320,1164.8,169.9 row 4+2",
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item blocks.0.metric body 57.6,320,174.1,169.9 99px",
+  "item blocks.1.metric body 255.7,320,174.1,169.9 99px",
+  "item blocks.2.metric body 453.9,320,174.1,169.9 99px",
+  "item blocks.3.metric body 652,320,174.1,169.9 99px",
+  "item blocks.4.metric body 850.1,320,174.1,169.9 99px",
+  "item blocks.5.metric body 1048.3,320,174.1,169.9 99px",
+  "diagnostic layout-unplaced blocks.4",
+  "diagnostic layout-unplaced blocks.5"
+ ],
+ "numbers 1 long": [
+  "area title 57.6,57.6,1164.8,112",
+  "region body 57.6,193.6,1164.8,468.8 row 1",
+  "item title - 57.6,57.6,1164.8,65.9 54px",
+  "item title - 57.6,135.5,1164.8,34.2 28px",
+  "item blocks.0.metric body 57.6,244.8,1164.8,366.4 232px"
+ ],
+ "numbers 2 long": [
+  "area title 57.6,57.6,1164.8,129",
+  "region body 57.6,296,1164.8,281.1 row 2",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item title - 57.6,152.5,1164.8,34.2 28px",
+  "item blocks.0.metric body 57.6,296,570.4,281.1 115.6px",
+  "item blocks.1.metric body 652,296,570.4,281.1 115.6px"
+ ],
+ "numbers 3 long": [
+  "area title 57.6,57.6,1164.8,129",
+  "region body 57.6,312.7,1164.8,247.7 row 3",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item title - 57.6,152.5,1164.8,34.2 28px",
+  "item blocks.0.metric body 57.6,312.7,372.3,247.7 87.4px",
+  "item blocks.1.metric body 453.9,312.7,372.3,247.7 87.4px",
+  "item blocks.2.metric body 850.1,312.7,372.3,247.7 87.4px"
+ ],
+ "numbers 4 long": [
+  "area title 57.6,57.6,1164.8,129",
+  "region body 57.6,308,1164.8,257 row 4",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item title - 57.6,152.5,1164.8,34.2 28px",
+  "item blocks.0.metric body 57.6,308,273.2,257 76px",
+  "item blocks.1.metric body 354.8,308,273.2,257 76px",
+  "item blocks.2.metric body 652,308,273.2,257 76px",
+  "item blocks.3.metric body 949.2,308,273.2,257 76px"
+ ],
+ "numbers 5 long": [
+  "area title 57.6,57.6,1164.8,129",
+  "region body 57.6,210.6,1164.8,451.8 row 4+1",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item title - 57.6,152.5,1164.8,34.2 28px",
+  "item blocks.0.metric body 57.6,210.6,213.8,451.8 76px",
+  "item blocks.1.metric body 295.4,210.6,213.8,451.8 76px",
+  "item blocks.2.metric body 533.1,210.6,213.8,451.8 76px",
+  "item blocks.3.metric body 770.9,210.6,213.8,451.8 76px",
+  "item blocks.4.metric body 1008.6,210.6,213.8,451.8 76px",
+  "diagnostic layout-unplaced blocks.4"
+ ],
+ "numbers 6 long": [
+  "area title 57.6,57.6,1164.8,129",
+  "region body 57.6,210.6,1164.8,451.8 row 4+2",
+  "item title - 57.6,74.6,1164.8,65.9 54px",
+  "item title - 57.6,152.5,1164.8,34.2 28px",
+  "item blocks.0.metric body 57.6,210.6,174.1,451.8 76px",
+  "item blocks.1.metric body 255.7,210.6,174.1,451.8 76px",
+  "item blocks.2.metric body 453.9,210.6,174.1,451.8 76px",
+  "item blocks.3.metric body 652,210.6,174.1,451.8 76px",
+  "item blocks.4.metric body 850.1,210.6,174.1,451.8 76px",
+  "item blocks.5.metric body 1048.3,210.6,174.1,451.8 76px",
+  "diagnostic layout-unplaced blocks.4",
+  "diagnostic layout-unplaced blocks.5"
  ],
  "scorecard 1 short": [
   "area title 57.6,57.6,1164.8,65.9",
