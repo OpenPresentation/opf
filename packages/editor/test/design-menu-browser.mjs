@@ -17,7 +17,8 @@ const checks = [];
 const mark = (name) => checks.push(name);
 const entry = `import { createDesignMenu } from './src/design-menu.js'; window.opfDm = { createDesignMenu };`;
 const BODY = '<div id="other" style="padding:8px"><button id="outside" type="button">Outside</button></div><div id="bar" style="display:flex;gap:8px;padding:8px"></div>';
-const source = (extra = {}) => deck(3, { ...extra, slides: [{ id: 's1', title: 'One', text: 'Words', layout: 'text' }, { id: 's2', title: 'Two', text: 'Words' }, { id: 's3', title: 'Three', text: 'Words' }] });
+// The deck names night, the middle of the three gallery themes (the shared fixture's studio is the first), so the keyboard checks move both ways.
+const source = (extra = {}) => deck(3, { design: { theme: 'night', fontScheme: 'roboto' }, ...extra, slides: [{ id: 's1', title: 'One', text: 'Words', layout: 'text' }, { id: 's2', title: 'Two', text: 'Words' }, { id: 's3', title: 'Three', text: 'Words' }] });
 
 const app = await startWorkspacePage({ bundle: { extraEntry: entry }, body: BODY });
 const { page, errors } = app;
