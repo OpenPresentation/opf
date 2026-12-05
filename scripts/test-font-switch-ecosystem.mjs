@@ -110,7 +110,9 @@ const EXPECTED_SUBSTITUTIONS = Object.freeze({
   // Renderer 0.11.1 and later vendor the open families the policy table routes to (FF-43): Figtree, Barlow, Anton and EB Garamond.
   'Tenorite Display': 'Figtree', Tenorite: 'Figtree', 'Seaford Display': 'Source Sans 3', Seaford: 'Source Sans 3', Impact: 'Anton', Grandview: 'Barlow',
   'Shonar Bangla': 'Noto Sans Bengali', Latha: 'Noto Sans Tamil', DaunPenh: 'Noto Sans Khmer', Nyala: 'Noto Sans Ethiopic', Sylfaen: 'Noto Sans',
-  Tunga: 'Noto Sans Kannada', Shruti: 'Noto Sans Gujarati', Raavi: 'Noto Sans Gurmukhi', Kartika: 'Noto Sans Malayalam', Kalinga: 'Noto Sans Oriya', Gautami: 'Noto Sans Telugu'
+  Tunga: 'Noto Sans Kannada', Shruti: 'Noto Sans Gujarati', Raavi: 'Noto Sans Gurmukhi', Kartika: 'Noto Sans Malayalam', Kalinga: 'Noto Sans Oriya', Gautami: 'Noto Sans Telugu',
+  // v0.35's Windows script defaults (Thai, Devanagari) and their font-policy replacements.
+  'Leelawadee UI': 'Noto Sans Thai', 'Nirmala UI': 'Noto Sans Devanagari'
 });
 const substitutionLog = new Map();
 
@@ -643,6 +645,15 @@ function previewFaces(family) {
 // The renderer's bundled Roboto ships static Medium, SemiBold and ExtraBold files, and the exporter names the physical
 // face the resolver picked for a weight (renderer 0.8.0 fontFace metadata). A state admits exactly those faces.
 const WEIGHT_SELECTOR = /^(.+) (Thin|Light|Medium|SemiBold|ExtraBold|Black)$/;
+// The style-link names of the bundled faces at a weight other than 400 and 700, by family ("Raleway" -> ["Raleway Light", ...]).
+const WEIGHT_NAMES = {100: 'Thin', 300: 'Light', 500: 'Medium', 600: 'SemiBold', 800: 'ExtraBold', 900: 'Black'};
+const BUNDLED_WEIGHT_FACES = new Map();
+for (const face of BUNDLED_FONT_MANIFEST.packages.flatMap((entry) => entry.faces ?? [])) {
+  if (WEIGHT_NAMES[face.weight] === undefined) continue;
+  const names = BUNDLED_WEIGHT_FACES.get(face.family) ?? [];
+  const name = `${face.family} ${WEIGHT_NAMES[face.weight]}`;
+  if (!names.includes(name)) BUNDLED_WEIGHT_FACES.set(face.family, [...names, name]);
+}
 const CJK = ['Jpan', 'Hans', 'Hant', 'Kore'];
 const stateReports = [];
 const overlaps = (faces, drawn) => drawn.some((family) => faces.has(family));
@@ -659,7 +670,9 @@ async function verifyState(label, presentation, {png = false} = {}) {
   const svgs = toSvg(document, {...measured, onDiagnostic: (diagnostic) => diagnostics.push(diagnostic)});
   // A face that lacks the text's glyphs is drawn per character with a bundled fallback face and reported as a note.
   const fallbackNotes = diagnostics.filter((diagnostic) => diagnostic.code === 'font-glyph-fallback');
-  assert.deepEqual(diagnostics.filter((diagnostic) => diagnostic.code !== 'font-glyph-fallback'), [], `${label}: preview diagnostics`);
+  // A diagram whose entries do not fit its shapes in the deck's script is drawn as a list and says so (`arrangement-adapted`): that is
+  // the text's fit, not a font switch (DD-07: pairwise-47's Tamil venn adapts with every font scheme and theme), so it is admitted.
+  assert.deepEqual(diagnostics.filter((diagnostic) => !['font-glyph-fallback', 'arrangement-adapted'].includes(diagnostic.code)), [], `${label}: preview diagnostics`);
   for (const note of fallbackNotes) assert.ok(note.fontFamily && note.fallbackFamily && note.path && note.characters.length > 0, `${label}: a glyph fallback note names the faces, the path and the characters`);
   assert.equal(svgs.length, document.slides.length, `${label}: one preview per slide`);
   const bytes = await toPptx(document, measured);
@@ -676,7 +689,12 @@ async function verifyState(label, presentation, {png = false} = {}) {
     assert.ok(fonts.chosen.includes(entry.requested), `${label}: substituted ${entry.requested}, which the document did not choose`);
     substitutionLog.set(`${entry.requested}>${entry.family}`, entry.compatibility);
   }
-  const selectors = [...new Set(made.filter((entry) => !entry.substitute && WEIGHT_SELECTOR.exec(entry.resolved)?.[1] === entry.requested).map((entry) => entry.resolved))];
+  const selectors = [...new Set([
+    ...made.filter((entry) => !entry.substitute && WEIGHT_SELECTOR.exec(entry.resolved)?.[1] === entry.requested).map((entry) => entry.resolved),
+    // DD-03: the exporter names a bundled weight face of a chosen family by its style-link name (Raleway Medium) even where the
+    // preview drew that text with another script's face and so never resolved it; such a face is admitted when the pack bundles it.
+    ...fonts.chosen.flatMap((family) => BUNDLED_WEIGHT_FACES.get(family) ?? [])
+  ])];
 
   // The preview draws the resolved faces of the chosen fonts, plus the designated face of any other script in its text.
   const profile = resolveScriptFonts(document);
