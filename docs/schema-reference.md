@@ -449,7 +449,7 @@ _No named properties._
 
 - Type: `string`
 - Required fields: none
-- Purpose: Number display pattern, shared by NumberVariable.format, data column formats (DataColumn.format) and table cell formats (StyledTableCell.format). An optional literal prefix, a numeric part of '#', '0', ',' and '.', and an optional literal suffix. '0' pads digits, '#' is optional, ',' groups thousands, digits after '.' fix the decimals ('0' required, '#' optional), and a '%' in the prefix or suffix multiplies the value by 100. English separators only. A format is one to three ';'-separated sec...
+- Purpose: Number display pattern, shared by NumberVariable.format, data column formats (DataColumn.format) and table cell formats (StyledTableCell.format). An optional literal prefix, a numeric part of '#', '0', ',' and '.', and an optional literal suffix. '0' pads digits, '#' is optional, ',' groups thousands, digits after '.' fix the decimals ('0' required, '#' optional), and a '%' in the prefix or suffix multiplies the value by 100. Literal text may be quoted, as in Excel: text inside double quotes...
 
 _No named properties._
 
@@ -1357,6 +1357,8 @@ _No named properties._
 | `dataLabels` | no | `oneOf:boolean / ref:ChartDataLabels` | Optional data labels. true shows value labels at each type's default position and false shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value ax... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
 | `colors` | no | `array<ref:ColorRef>` | Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a... |
+| `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |
+| `colorContrast` | no | `enum:keep \| adjust` | What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against the background the chart stands on. 'keep' (the default): draw it as written, and the validator warns (opf/c... |
 | `highlight` | no | `ref:ChartHighlight` | Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a lig... |
 
 
@@ -1375,14 +1377,17 @@ _No named properties._
 
 ### ChartHighlight
 
-- Type: `object`
+- Type: `anyOf:schema / schema`
 - Required fields: none
-- Purpose: Which series and categories a chart emphasizes. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { "categories": [] }) highlight nothing, which switches derived emphasis off as table.highlight { "rows": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.category), as text. A category label s...
+- Purpose: Which series and categories a chart emphasizes, and optionally in which colors. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { "categories": [] }) highlight nothing, which switches derived emphasis off as table.highlight { "rows": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.catego...
+- Conditional requirement: `series` or `categories`
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `series` | no | `array<string>` | Series (value columns) to highlight: all marks of each named series. A name that is not a column is a 'chart-highlight-unknown-name' error; a column that is not plotted as a series (the category or X column, or one ma... |
 | `categories` | no | `array<string>` | Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error. |
+| `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'). Absent: the deck's primary color, kept at 3:1 against the background the chart stands on. |
+| `mutedColor` | no | `ref:ColorRef` | The color of every mark that is not highlighted, drawn as written. Absent: a neutral the engines mix from the background and the text color (at least 1.6:1 against the background). |
 
 
 ### ChartDataLabels

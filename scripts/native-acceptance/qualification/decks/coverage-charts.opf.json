@@ -1636,6 +1636,121 @@
           }
         ]
       }
+    },
+    {
+      "id": "fr-20-color-by",
+      "title": "FR-20: colors by category as written (keep), by series adjusted to 3:1 (adjust)",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Shelf",
+                "Loans"
+              ],
+              "rows": [
+                [
+                  "Atlases",
+                  14
+                ],
+                [
+                  "Poetry",
+                  22
+                ],
+                [
+                  "Cookbooks",
+                  37
+                ],
+                [
+                  "Mysteries",
+                  45
+                ]
+              ]
+            },
+            "colorBy": "category",
+            "colorContrast": "keep",
+            "colors": [
+              "#F4C2C2",
+              "#C9E4CA",
+              "#C6D8F0",
+              "#F6E3B4"
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Shelf",
+                "Loans"
+              ],
+              "rows": [
+                [
+                  "Atlases",
+                  14
+                ],
+                [
+                  "Poetry",
+                  22
+                ],
+                [
+                  "Cookbooks",
+                  37
+                ],
+                [
+                  "Mysteries",
+                  45
+                ]
+              ]
+            },
+            "colorBy": "series",
+            "colorContrast": "adjust",
+            "colors": [
+              "#F6E3B4"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr-20-highlight-colors",
+      "title": "FR-20: a highlight color and a muted color of the author",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Shelf",
+            "Loans"
+          ],
+          "rows": [
+            [
+              "Atlases",
+              14
+            ],
+            [
+              "Poetry",
+              22
+            ],
+            [
+              "Cookbooks",
+              37
+            ],
+            [
+              "Mysteries",
+              45
+            ]
+          ]
+        },
+        "highlight": {
+          "categories": [
+            "Cookbooks"
+          ],
+          "color": "accent2",
+          "mutedColor": "#D6D3D1"
+        }
+      }
     }
   ]
 }

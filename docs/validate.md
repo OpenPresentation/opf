@@ -301,7 +301,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/reading-order`](#opfreading-order) | Accessibility | warning | composition | The order content is read differs from the order it appears on the slide. |
 | [`opf/link-text`](#opflink-text) | Accessibility | warning | structure | Link text does not say where the link goes. |
 | [`opf/chart-color-only`](#opfchart-color-only) | Accessibility | info | structure | Chart series may be indistinguishable without color vision. |
-| [`opf/chart-colors-adjusted`](#opfchart-colors-adjusted) | Accessibility | warning | structure | A chart color cannot be used as authored. |
+| [`opf/chart-colors-adjusted`](#opfchart-colors-adjusted) | Accessibility | warning | structure | A chart color cannot be resolved, or is drawn with little contrast. |
 | [`opf/chart-text-alternative`](#opfchart-text-alternative) | Accessibility | info | structure | A chart has no text alternative, or is marked decorative. |
 | [`opf/missing-language`](#opfmissing-language) | Accessibility | info | structure | The presentation does not declare its language. |
 | [`opf/chart-option-adapted`](#opfchart-option-adapted) | Layout | warning | structure | A chart option cannot be shown by the chart type. |
@@ -960,13 +960,13 @@ Default severity: **info**. Cost: structure. Chart series may be indistinguishab
 
 ### `opf/chart-colors-adjusted`
 
-Default severity: **warning**. Cost: structure. A chart color cannot be used as authored.
+Default severity: **warning**. Cost: structure. A chart color cannot be resolved, or is drawn with little contrast.
 
-**Why.** `chart.colors` sets the color of series 1, 2, 3 and so on. A color that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored and the deck palette color of that position is used. A color with under 3:1 contrast against the slide background the chart stands on is kept for its hue but drawn lighter or darker, so the chart does not show the color that was written.
+**Why.** `chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored and the deck palette color of that position (or the primary color) is used. A color with under 3:1 contrast against the slide background the chart stands on is drawn as written (FR-20), so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1, so the chart does not show the color that was written. The finding names the contrast either way.
 
 **Basis.** WCAG 2.2 SC 1.4.11 Non-text Contrast, level AA
 
-**Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide's scheme and compares it with the slide background (no chart has a panel, LH-105; a chart in a card stands on the card, which is not measured) by WCAG contrast; 3:1 is the threshold the engines enforce. Translucent colors and unresolved backgrounds are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.
+**Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide's scheme and compares it with the slide background (no chart has a panel, LH-105; a chart in a card stands on the card, which is not measured) by WCAG contrast; 3:1 is the threshold of a graphical object, which the engines enforce only with `colorContrast: "adjust"`. `highlight.mutedColor` is not measured (muted marks are meant to be quiet). Translucent colors and unresolved backgrounds are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.
 
 ### `opf/chart-text-alternative`
 
