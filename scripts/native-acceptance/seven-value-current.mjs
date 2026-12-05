@@ -57,7 +57,10 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // DD-05 cover on the brand ground (owner decision 2026-12-04, "yes" to resealing): the fixture's `entries` export hashes moved
 // (in all nine archives only ppt/slideLayouts/slideLayout2.xml, the Cover layout, and its ppt/tags/opfLayout1.xml part differ: the layout carries the
 // brand variant), `decks` and `decks['all-seven']` are byte-identical to origin/main a8c74dac3 (JSON.stringify compared). Previous: 7d4ba6e2eb9b105a21797a32b5d8f4ab5e6f051c47dd943ba7788e9bfdb3e395, 149120 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d';
+// FR-18 title rules (coordinator decision 2026-12-04, vetoable by the owner): the fixture's `entries` export hashes and its `source` review record moved
+// (in all nine archives only the ppt/tags/opfLayout*.xml parts of cover, section, statement and closing differ, each only in its record hash: the records' title rule
+// went from true to "above"), `decks` and `decks['all-seven']` are byte-identical to origin/main 67ba23113 (JSON.stringify compared). Previous: 64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d, 149120 bytes.
+export const CURRENT_SEVEN_FIXTURE_SHA256='ecaaebe86291c855a4d4d3d09056f4981990faf82123dd48d77a932e612156a3';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));
