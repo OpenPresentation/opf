@@ -122,7 +122,7 @@ test("records agree with the policy table and the pinned manifest", () => {
   }
   const snapshot = read(overrides.manifestSnapshot);
   assert.match(snapshot.source.commit, /^[0-9a-f]{40}$/);
-  assert.equal(snapshot.source.repository, "OpenPresentation/opf-render");
+  assert.equal(snapshot.source.repository, "OpenPresentation/opf");
   assert.equal(committed.inputs.renderManifest.commit, snapshot.source.commit);
 });
 
