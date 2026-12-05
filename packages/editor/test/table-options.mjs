@@ -170,9 +170,14 @@ assert.equal(parseTableCellPath("slides.0.blocks.0.table"), undefined, "the tabl
     const themed = structuredClone(before);
     themed.design.theme = theme;
     const drawn = svg(prepareTableStyle(themed, T, "banded").presentation);
-    const cells = [...drawn.matchAll(/<rect (?:aria-hidden="true" )?fill="(#[0-9A-Fa-f]{6})"[^>]*height="54"/g)].map((match) => match[1]);
-    const bodyFills = cells.slice(themed.slides[0].blocks[0].table.columns.length); // drop the header row
-    assert.ok(new Set(bodyFills).size >= 2, `${theme}: banded rows draw two different fills (${[...new Set(bodyFills)].join(", ")})`);
+    // DD-23: a plain body row draws no fill of its own and shows the slide's ground, and short tables stretch their rows.
+    const rects = [...drawn.matchAll(/<rect (?:aria-hidden="true" )?fill="(#[0-9A-Fa-f]{6})"[^>]*height="([0-9.]+)"[^>]*y="([0-9.]+)"/g)].map((m) => ({ fill: m[1], height: Number(m[2]), y: Number(m[3]) }));
+    const ground = rects.find((r) => r.height === 720)?.fill;
+    const cells = rects.filter((r) => r.height !== 720);
+    const headerY = Math.min(...cells.map((r) => r.y));
+    const bandFills = cells.filter((r) => r.y > headerY).map((r) => r.fill);
+    const bodyFills = new Set([ground, ...bandFills]);
+    assert.ok(bandFills.length > 0 && bodyFills.size >= 2, `${theme}: banded rows draw two different fills (${[...bodyFills].join(", ")})`);
   }
   const minimal = prepareTableStyle(before, T, "minimal").presentation.slides[0].blocks[0].table;
   assert.deepEqual(minimal.columns[1], {

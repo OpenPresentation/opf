@@ -59,7 +59,7 @@ for(const [fill,headerColor,bodyColor,explicit] of [
   ['#F8FAFC','#000000','#000000'],['#0F172A','#FFFFFF','#FFFFFF'],
   ['#777777','#000000','#000000'],['#767676','#000000','#000000'], // RR-96: header text is core's readableSchemeColor (the more legible of tx1 and bg1), no longer white whenever white passes
   
-  ['#FFFFFF80','#FFFFFF','#000000'],['#F8FAFC','#FFFFFF','#FFFFFF','#FFFFFF'],
+  ['#FFFFFF80','#000000','#000000'], // DD-23: the translucent header fill sits over the soft header band, no longer the primary band['#F8FAFC','#FFFFFF','#FFFFFF','#FFFFFF'],
 ]){
   const style={fill,...(explicit?{color:explicit}:{})};
   const input={design:{background:'#FFFFFF',colorScheme:{id:'cool-horizon',dark1:'#000000'}},slides:[{table:{columns:[{value:'Header',style},{value:['Inherited',{text:'Explicit',color:'#FF0000'}],style}],rows:[[{value:'Body',style},{value:['BodyInherited',{text:'BodyExplicit',color:'#FF0000'}],style}]]}}]};
