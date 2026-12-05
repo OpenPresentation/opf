@@ -84,12 +84,12 @@ let checks = 0;
   const span = { columns: ['Stage', 'Offset', 'Span'], rows: [['Plan', 10, 5], ['Build', 12, 8]] };
   const paints = (chart) => [...render({ type: 'stacked-bar', data: span, ...chart }).matchAll(/<rect\b([^>]*)\/>/g)]
     .map(([, attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.chart\.data\.rows\.0\.\d$/.test(mark['data-opf-path'] ?? ''))
-    .map((mark) => `${mark.fill}/${mark['fill-opacity'] ?? 1}`);
+    .map((mark) => mark.fill);
   for (const colorContrast of [undefined, 'adjust']) {
-    assert.deepEqual(paints({ colors: ['#FFFFFF00', '#33669980'], ...(colorContrast ? { colorContrast } : {}) }), ['#FFFFFF/0', '#336699/0.502'], `the alpha is kept (${colorContrast ?? 'keep'})`);
+    assert.deepEqual(paints({ colors: ['#FFFFFF00', '#33669980'], ...(colorContrast ? { colorContrast } : {}) }), ['#FFFFFF00', '#33669980'], `the alpha is kept (${colorContrast ?? 'keep'})`);
   }
   const line = render({ type: 'line', data: span, colors: ['#FFFFFF00'] });
-  assert.ok(/<polyline\b[^>]*stroke="#FFFFFF"[^>]*stroke-opacity="0"/.test(line), 'a line series: its stroke too');
+  assert.ok(/<polyline\b[^>]*stroke="#FFFFFF00"/.test(line), 'a line series: its stroke too');
   checks += 3;
 }
 
