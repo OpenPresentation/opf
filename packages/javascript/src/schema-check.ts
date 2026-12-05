@@ -988,7 +988,9 @@ function runAlignWarnings(root: unknown): ValidationIssue[] {
           });
         }
       }
-      node.forEach((entry, index) => visit(entry, `${path}/${index}`, depth + 1));
+      node.forEach((entry, index) => {
+        visit(entry, `${path}/${index}`, depth + 1);
+      });
       return;
     }
     if (!isRecord(node)) return;
