@@ -538,6 +538,30 @@
           "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
         },
         "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
+      },
+      {
+        "baselineExportRef": "1e2ee2b980425ba23573b4e83f811028345806f2",
+        "baselineBuildHead": "1e2ee2b980425ba23573b4e83f811028345806f2",
+        "candidateHead": "555235e00ed92d53dcb9519e3e9b7be27925d484",
+        "exportCaller": {
+          "api": "toPptx",
+          "input": "structuredClone(entry.deck)",
+          "options": "omitted",
+          "catalogs": "not registered"
+        },
+        "evidence": {
+          "directory": "C:\\opf-work\\dd\\dd-23\\rr54-review",
+          "reviewFile": "review.json"
+        },
+        "sourceEvidence": {
+          "directory": "C:\\opf-work\\dd\\dd-23\\rr54-review",
+          "baselineSourceTrees": "100644 blob 619f25e5e078b6c43c9dfeccf9f5a43a9016932f\tpackage.json\n040000 tree e212934cea5504a60e29ba957710dd72c5fae8cf\tpackages/gallery\n040000 tree 27eb9362d188bb18963607470b14238d05113996\tpackages/javascript\n040000 tree 063f6aee19e85d791ec4750f03816b9bd3801e00\tpackages/pptx\n040000 tree 6be85a5804d2cb68da1005b383e4ec772f9bc242\tpackages/render\n100644 blob 40d8e7945a2cc786516b386beaa5660d52ba1043\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree 950e1171cf67eb3fa8d2f5c227bb959c05abcb3d\tspec",
+          "candidateSourceTrees": "100644 blob 619f25e5e078b6c43c9dfeccf9f5a43a9016932f\tpackage.json\n040000 tree d7d6560d1793a1de382b661c4256e77013df4de1\tpackages/gallery\n040000 tree be3c6b97e542cd7a737c8bbd2055ec08e248bf0a\tpackages/javascript\n040000 tree 580ba1704d78eb7e1dcc82d7e0f5bd1cad1d8349\tpackages/pptx\n040000 tree 52246bf07130c1343a6b8cb5096df26d21889093\tpackages/render\n100644 blob 40d8e7945a2cc786516b386beaa5660d52ba1043\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree 950e1171cf67eb3fa8d2f5c227bb959c05abcb3d\tspec",
+          "fixtureSha256": "6cef6f4c79728d8ec774d5d5864eadd6be6595c0b344ed105f387408486cb7f8",
+          "reviewerSha256": "9a2a066909e61c6982f5869d098b8e23ae82f4ecc7416416734ef10cecadbd63",
+          "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
+        },
+        "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
       }
     ]
   },
@@ -2634,15 +2658,15 @@
           }
         ]
       },
-      "sha256": "fedf38de545bf60016434dae6ffd11d8f9962a83d473b5ef528095218a1ab147",
+      "sha256": "73e7f444cfa68cdc5e6b0b7464ce8dea038b2d57ec9e5393dd428336463aa0a9",
       "previousSha256": "b5944a1933e425cb2c2a91d71741529922e12c7cbd877500baab0debc424dc25",
-      "nativeSlideSha256": "bde6e286564fc74e3a724e6c731f33027fdfa67c903e326f7d871344a33363db",
+      "nativeSlideSha256": "291e14cc636be3166056da04bacc1f3f253537846c67d307e26b4b23c436153a",
       "change": "RR-59: authored inline-table provenance in the OPF_DATA_V1 tag; native slide XML excluding customer-data tags is unchanged.",
       "rr81PreviousSha256": "66ee74dbd87484edceaa5ae690e9ace20218e4b4bf5642801dada33c8299d917",
       "rr81PreviousNativeSlideSha256": "486aa282abbad8e81942f901daddf29fc0cdc7abd5bf2bb928300084a47ce8fd",
       "rr20PreviousSha256": "f7204fb6867b288b557dd9fc4265727237aac74bd61f1a52f9f1d7498f852e27",
       "rr20PartCount": 28,
-      "rr20Bytes": 20268,
+      "rr20Bytes": 20252,
       "rr20PreviousNativeSlideSha256": "1ba4ee539780e772cabf82b46659cffb46c9528c86b2f5e3ed2d36745341ba45",
       "rr90PreviousSha256": "863685d0e72b6e7ad466226cb6ddb3c68af0fad81fc37fe7bdcc759243c0fc29",
       "rr90PreviousBytes": 20228,
@@ -2703,6 +2727,13 @@
           "partCount": 28,
           "nativeSlideSha256": "2b1222a0ccb8b3d6b121016820a4ff4c3e7bf831a879da508de2dfa735b11eb6",
           "reviewIndex": 9
+        },
+        {
+          "sha256": "fedf38de545bf60016434dae6ffd11d8f9962a83d473b5ef528095218a1ab147",
+          "bytes": 20268,
+          "partCount": 28,
+          "nativeSlideSha256": "bde6e286564fc74e3a724e6c731f33027fdfa67c903e326f7d871344a33363db",
+          "reviewIndex": 13
         }
       ]
     },
@@ -2746,15 +2777,15 @@
           }
         ]
       },
-      "sha256": "377f395c036ff990dc26a74508cd5ca920a979430d51e29ba43be94971a302b8",
+      "sha256": "472ed05760e5f7a0844ebb5d7f725ca045371f99bd7ed782e473f5d98b40de11",
       "previousSha256": "7cc1518cdae8b8b73d114b073402d023733334ae932585e1ebdebf78d85153d4",
-      "nativeSlideSha256": "0a469001ac3ae77826b045e85908c9349f38c16d934a7b2ff86bb391326236e4",
+      "nativeSlideSha256": "6a9da6f7ee8cd9fec1ca56417c3c3e10c01e33f40bf645182234879c38b4ab0b",
       "change": "RR-59: authored inline-table provenance in the OPF_DATA_V1 tag; native slide XML excluding customer-data tags is unchanged.",
       "rr81PreviousSha256": "0c15e8bfbfa17618a23e1bf404ffb487b55fff0d00f7c95236fd758453aec8d5",
       "rr81PreviousNativeSlideSha256": "4c976f01f684828f47f98b9da0b4fe701ac1025f5f03552819072da47df047c5",
       "rr20PreviousSha256": "c2203b92dc12e66d2f7c882ea003035b4cdc42a2abbf85a5e1b013745941d4da",
       "rr20PartCount": 28,
-      "rr20Bytes": 20102,
+      "rr20Bytes": 20094,
       "rr20PreviousNativeSlideSha256": "8a5db04709c55f68a3e9459bddde772141769830e6daa053c4cf7df951073823",
       "rr90PreviousSha256": "882a5cf6ded2883b19dd59b535bb6be7f2269adef77e2adef7ddb90558e51f05",
       "rr90PreviousBytes": 20055,
@@ -2860,6 +2891,13 @@
           "partCount": 28,
           "nativeSlideSha256": "1113b451ac059585faca60e7a9715598fd9b14a3e27aee473e137fbda8ef5974",
           "reviewIndex": 9
+        },
+        {
+          "sha256": "377f395c036ff990dc26a74508cd5ca920a979430d51e29ba43be94971a302b8",
+          "bytes": 20102,
+          "partCount": 28,
+          "nativeSlideSha256": "0a469001ac3ae77826b045e85908c9349f38c16d934a7b2ff86bb391326236e4",
+          "reviewIndex": 13
         }
       ]
     },
@@ -2908,15 +2946,15 @@
           }
         ]
       },
-      "sha256": "402aa2037079e53befba8b5a99c01fc87efbac62acdcdba474a97023dfc80704",
+      "sha256": "c5ac312759a8789960513d208d9eeba29c5b184a7c9772fc14351e5878aaeda2",
       "previousSha256": "8744ecbad37555637ec72667e4d884db982c0882da3c4c6d21b65df141de2534",
-      "nativeSlideSha256": "5956d35eb0b2be7d7320798972f3027e43f2cb87a9604148d407cc2e68185e20",
+      "nativeSlideSha256": "4a9c7a0680ef6443941048a10a817c8a10e9e04e191296fe3ddf58fed01f0fc7",
       "change": "RR-59: authored inline-table provenance in the OPF_DATA_V1 tag; native slide XML excluding customer-data tags is unchanged.",
       "rr81PreviousSha256": "884f2202724f38110ee08308371622d013f34604ea0af6584a66cfeabff1234a",
       "rr81PreviousNativeSlideSha256": "cf16e2a0717f35272ecac4c58806b1a45db8bca1f224f3211c7e6bfeaafbcbac",
       "rr20PreviousSha256": "595b3af0478b788077e7233fce2461c2512465058d7188505682c6c2900874e4",
       "rr20PartCount": 31,
-      "rr20Bytes": 27112,
+      "rr20Bytes": 27097,
       "rr20PreviousNativeSlideSha256": "72b7cbc76ec12a294480c933f66a247dd90449798a0008d3adf3d723fa0591ad",
       "rr90PreviousSha256": "d66b20b9afc9c15964238285d36eaf9cc783e51009bb29cdf8a00dc6e2b0f9ff",
       "rr90PreviousBytes": 26900,
@@ -3008,6 +3046,13 @@
           "partCount": 31,
           "nativeSlideSha256": "5956d35eb0b2be7d7320798972f3027e43f2cb87a9604148d407cc2e68185e20",
           "reviewIndex": 11
+        },
+        {
+          "sha256": "402aa2037079e53befba8b5a99c01fc87efbac62acdcdba474a97023dfc80704",
+          "bytes": 27112,
+          "partCount": 31,
+          "nativeSlideSha256": "5956d35eb0b2be7d7320798972f3027e43f2cb87a9604148d407cc2e68185e20",
+          "reviewIndex": 13
         }
       ]
     }

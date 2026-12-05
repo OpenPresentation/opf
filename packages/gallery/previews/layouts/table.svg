@@ -1,30 +1,30 @@
 <svg aria-label="Compare outcomes on consistent measures" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#FFFFFF" height="720" opacity="1" width="1280" x="0" y="0"/>
 <g><text fill="#000000" font-family="Aptos Display, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">Compare outcomes on consistent measures</text></g>
-<g><rect aria-hidden="true" fill="#2874A6" height="52.04" width="130.749" x="57.6" y="268.38"/>
-<g><text fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="308.38">Team</text></g>
-<rect aria-hidden="true" fill="#2874A6" height="52.04" width="326.831" x="188.349" y="268.38"/>
-<g><text fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="505.18" xml:space="preserve" y="308.38">Participants</text></g>
-<rect aria-hidden="true" fill="#2874A6" height="52.04" width="277.81" x="515.18" y="268.38"/>
-<g><text fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="782.99" xml:space="preserve" y="308.38">Completion</text></g>
-<rect aria-hidden="true" fill="#2874A6" height="52.04" width="429.41" x="792.99" y="268.38"/>
-<g><text fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="1212.4" xml:space="preserve" y="308.38">Median time (min)</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="130.749" x="57.6" y="320.42"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="360.42">A</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="326.831" x="188.349" y="320.42"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="505.18" xml:space="preserve" y="360.42">28</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="277.81" x="515.18" y="320.42"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="782.99" xml:space="preserve" y="360.42">89%</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="429.41" x="792.99" y="320.42"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="1212.4" xml:space="preserve" y="360.42">5.8</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="130.749" x="57.6" y="372.46"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="412.46">B</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="326.831" x="188.349" y="372.46"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="505.18" xml:space="preserve" y="412.46">24</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="277.81" x="515.18" y="372.46"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="782.99" xml:space="preserve" y="412.46">79%</text></g>
-<rect aria-hidden="true" fill="#F0F0F0" height="52.04" width="429.41" x="792.99" y="372.46"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="1212.4" xml:space="preserve" y="412.46">6.7</text></g>
+<g><rect aria-hidden="true" fill="#EBEBEB" height="52.04" width="130.749" x="57.6" y="268.38"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="306.88">Team</text></g>
+<rect aria-hidden="true" fill="#EBEBEB" height="52.04" width="326.831" x="188.349" y="268.38"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="505.18" xml:space="preserve" y="306.88">Participants</text></g>
+<rect aria-hidden="true" fill="#EBEBEB" height="52.04" width="277.81" x="515.18" y="268.38"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="782.99" xml:space="preserve" y="306.88">Completion</text></g>
+<rect aria-hidden="true" fill="#EBEBEB" height="52.04" width="429.41" x="792.99" y="268.38"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="1212.4" xml:space="preserve" y="306.88">Median time (min)</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="130.749" x="57.6" y="320.42"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="358.92">A</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="326.831" x="188.349" y="320.42"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="505.18" xml:space="preserve" y="358.92">28</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="277.81" x="515.18" y="320.42"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="782.99" xml:space="preserve" y="358.92">89%</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="429.41" x="792.99" y="320.42"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="1212.4" xml:space="preserve" y="358.92">5.8</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="130.749" x="57.6" y="372.46"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="410.96">B</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="326.831" x="188.349" y="372.46"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="505.18" xml:space="preserve" y="410.96">24</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="277.81" x="515.18" y="372.46"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="782.99" xml:space="preserve" y="410.96">79%</text></g>
+<rect aria-hidden="true" fill="none" height="52.04" width="429.41" x="792.99" y="372.46"/>
+<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="1212.4" xml:space="preserve" y="410.96">6.7</text></g>
 <line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="188.349" y1="268.38" y2="268.38"/>
 <line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="188.349" y1="320.42" y2="320.42"/>
 <line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="188.349" x2="515.18" y1="268.38" y2="268.38"/>
