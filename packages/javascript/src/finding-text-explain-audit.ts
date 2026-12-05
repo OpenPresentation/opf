@@ -18,7 +18,7 @@ const LONG_ITEMS = [
 
 export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   "opf/text-contrast": ex(
-    "Pick a text color with enough contrast against the background (3:1 for large text, 4.5:1 for normal text), or remove the color override so the theme chooses a readable one.",
+    "Pick a text color with enough contrast against the background (3:1 for large text, 4.5:1 for normal text), or remove the color override so the theme chooses a readable one. The background is what is drawn under the text: a card or emphasis surface, a solid or gradient shape with `layer: \"back\"` that covers the text (its fill composited over the slide by its alpha and opacity; a shape that only overlaps the text counts both colors), else the slide. A fill the check cannot read, such as a picture, is not judged. Colored runs inside `text`, lists and quotes are judged the same way.",
     { design: WHITE, slides: [{ title: "Results", text: [{ text: "Faint note", color: "#CCCCCC" }] }] },
     { design: WHITE, slides: [{ title: "Results", text: [{ text: "Readable note", color: "text" }] }] },
   ),

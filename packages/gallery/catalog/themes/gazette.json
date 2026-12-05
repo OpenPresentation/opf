@@ -1,0 +1,52 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "gazette",
+  "name": "Gazette",
+  "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+  "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+  "colorScheme": "gazette",
+  "fontScheme": "lora-figtree",
+  "background": {
+    "type": "theme",
+    "slot": "light1"
+  },
+  "dimensions": "widescreen",
+  "variants": [
+    {
+      "id": "light",
+      "name": "Paper",
+      "variant": "light1"
+    },
+    {
+      "id": "cream",
+      "name": "Cream",
+      "variant": "light2"
+    },
+    {
+      "id": "accent",
+      "name": "Brick",
+      "variant": "accent1"
+    },
+    {
+      "id": "moss",
+      "name": "Moss",
+      "variant": {
+        "background": "dark2",
+        "accents": [
+          "accent2",
+          "accent1",
+          "accent6",
+          "accent4",
+          "accent5",
+          "accent3"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "editorial",
+    "serif",
+    "warm",
+    "light"
+  ]
+}
