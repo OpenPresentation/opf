@@ -13,7 +13,7 @@ import { parseIconReference } from "@openpresentation/opf";
 const SVG = "http://www.w3.org/2000/svg";
 let instances = 0;
 const messageOf = (error) => error?.issues?.[0]?.message ?? error?.message ?? String(error);
-const TARGET_LABELS = { item: "List entry icon", metric: "Metric icon", group: "Group icon" };
+const TARGET_LABELS = { item: "List entry icon", metric: "Metric icon", group: "Group icon", slide: "Heading mark" };
 
 /** An `<svg class="opf-ip-glyph" aria-hidden>` for plain glyph data (`setIconGlyph`, `iconGlyph`), or an `<img>` for a multicolor picture. */
 export function glyphNode(doc, glyph, size = 20) {

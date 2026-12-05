@@ -37,7 +37,7 @@ assert.deepEqual(iconTargetForSelection(presentation, 'slides.1.items.1'), { tar
 assert.deepEqual(iconTargetForSelection(presentation, 'slides.0.blocks.1'), { target: 'metric', path: 'slides.0.blocks.1.metric' });
 assert.deepEqual(iconTargetForSelection(presentation, 'slides.0.blocks.1.metric.value'), { target: 'metric', path: 'slides.0.blocks.1.metric' });
 assert.deepEqual(iconTargetForSelection(presentation, 'slides.2.metric'), { target: 'metric', path: 'slides.2.metric' }, 'a metric a slide holds inline');
-assert.equal(iconTargetForSelection(presentation, 'slides.2.title'), undefined, 'the slide\'s title is not its metric');
+assert.deepEqual(iconTargetForSelection(presentation, 'slides.2.title'), { target: 'slide', path: 'slides.2' }, 'the slide\'s title is not its metric: it gives the slide (FR-16, its heading mark)');
 assert.deepEqual(iconTargetForSelection(presentation, 'slides.0.blocks.3'), { target: 'group', path: 'slides.0.blocks.3' });
 assert.equal(iconTargetForSelection(presentation, 'slides.0.blocks.3.blocks.0.text'), undefined, 'a text inside a group has no icon of the group');
 assert.equal(iconTargetForSelection(presentation, 'slides.0.blocks.0'), undefined, 'a list block is not an entry');
@@ -130,7 +130,7 @@ assert.equal(editor.presentation.slides[0].blocks[3].icon, 'lucide:layers', 'und
 // --- refusals
 const strict = session();
 assert.throws(() => setIcon(strict, 'slides.0.blocks.0', 'lucide:truck'), (error) => error.code === 'content-action-refused', 'a list block is not an entry');
-assert.throws(() => setIcon(strict, 'slides.0.title', 'lucide:truck'), (error) => error.code === 'content-action-refused');
+assert.throws(() => setIcon(strict, 'slides.0.blocks.3.blocks.0.text', 'lucide:truck'), (error) => error.code === 'content-action-refused', 'a text inside a group');
 assert.throws(() => setIcon(strict, 'slides.0.blocks.0.items.2', 'lucide:truck'), (error) => error.code === 'content-action-refused' && /nested/.test(error.message));
 assert.throws(() => setIcon(strict, 'slides.0.blocks.0.items.0', 'Not An Icon'), (error) => error.code === 'invalid-icon');
 assert.throws(() => setIcon(strict, 'slides.0.blocks.0.items.0', 5), (error) => error.code === 'invalid-icon');

@@ -130,6 +130,7 @@ export const CASES = [
 	{ name: 'region-kind', rule: 'opf/region-kind', input: deck([{ layout: 'r', blocks: [{ region: 'timeline', text: 'b' }] }], { catalogs: { custom: { layouts: { r: roadmap } } } }) },
 	{ name: 'icon-unknown', rule: 'opf/icon-unknown', input: deck([{ title: 'T', items: [{ text: 'a', icon: 'brand:stra' }] }], { catalogs: { custom: { iconSets: { brand: iconSet } } } }) },
 	{ name: 'icon-invalid', rule: 'opf/icon-invalid', input: deck([{ title: 'T', items: [{ text: 'a', icon: 'mark' }] }], { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><script>alert(1)</script></svg>' } }) },
+	{ name: 'heading-gap-ignored', rule: 'opf/heading-gap-ignored', input: deck([{ blocks: [{ text: 'a' }, { text: 'b' }], composition: { headingGap: 0.02 } }]) },
 	{ name: 'icon-dropped', rule: 'opf/icon-dropped', input: deck([{ title: 'T', items: [{ text: 'a', icon: 'brand:star' }, { text: 'b' }], numbering: 'arabic' }], { catalogs: { custom: { iconSets: { brand: iconSet } } } }) },
 	{ name: 'shape-off-slide', rule: 'opf/shape-off-slide', input: deck([{ title: 'T', text: 'Body', shapes: [{ shape: 'rect', text: 'Draft', x: 70, y: 10, width: 0.2, height: 0.1 }] }]) },
 	{ name: 'chart-label-collision', rule: 'opf/chart-label-collision', input: deck([{ title: 'Results', chart: { type: 'line', data: { columns: ['Quarter', 'Actual'], rows: [['Q1', 10], ['Q2', 20], ['Q3', 30]] }, referenceLines: Array.from({ length: 5 }, () => ({ value: 20, label: 'Plan' })) } }]) },

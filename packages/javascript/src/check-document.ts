@@ -582,6 +582,7 @@ const HELP: Record<string, string> = {
 	'variable-reference-unknown': 'Declare the variable in the top-level variables map, or use another color.',
 	'run-color-unrecognized': 'Use a #RRGGBB hex color, a color-scheme name or a var: reference to a declared color variable.',
 	'numbering-start-ignored': "Add a 'numbering' field to the payload, or remove 'start'.",
+	'heading-gap-ignored': "Remove 'headingGap', or set it on the slide's own composition with the title over the body.",
 	'slide-size-out-of-range': 'Use a custom widthInches and heightInches between 1 and 56, or a preset. PowerPoint stores the slide size in 914400 to 51206400 EMU per side.',
 };
 

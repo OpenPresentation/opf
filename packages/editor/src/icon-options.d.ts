@@ -1,13 +1,13 @@
 import type { Catalog, IconSetRecord } from "@openpresentation/opf";
 import type { EditorChange, EditorSession, JsonPatchOperation } from "./index.js";
 
-/** What an `icon` can mark: a first-level list entry, a metric or a group of blocks. */
-export declare const ICON_TARGETS: readonly ["item", "metric", "group"];
+/** What an `icon` can mark: a first-level list entry, a metric, a group of blocks or a slide (the mark at the top of its heading group). */
+export declare const ICON_TARGETS: readonly ["item", "metric", "group", "slide"];
 export type IconTargetKind = (typeof ICON_TARGETS)[number];
 
 /** The thing an icon goes on, found from a selection: `path` is the entry, the metric's own path (`slides.0.blocks.1.metric`) or the group block. */
 export interface IconTarget { target: IconTargetKind; path: string }
-/** The target of a selection (`slides.0.blocks.1.items.2.text` gives the entry, a metric block or a selection inside it its metric, a selected group block the group), or undefined. */
+/** The target of a selection (`slides.0.blocks.1.items.2.text` gives the entry, a metric block or a selection inside it its metric, a selected group block the group, the slide or its tag, title or subtitle the slide), or undefined. */
 export declare function iconTargetForSelection(presentation: unknown, selectedPath: string): IconTarget | undefined;
 
 export interface IconState extends IconTarget {
