@@ -11,6 +11,7 @@ import {toPdf, toPng, toSvg} from "../dist/index.js";
 import {loadFonts} from "../dist/fonts-node.js";
 import sharp from "sharp";
 import { compareImages, openPdf, pageItems, pageText, pdfiumRtlLine, pdfiumText, popplerText, qpdfCheck, renderPdfPage } from "./pdf-helpers.mjs";
+import { APTOS_FONT_SCHEME } from "./helpers/former-default.mjs";
 
 const TINY_PNG = "data:image/png;base64," + (await sharp({ create: { width: 4, height: 4, channels: 3, background: "#e03030" } }).png().toBuffer()).toString("base64");
 const SCHEMA = "https://openpresentation.org/schema/opf/v1";
@@ -99,7 +100,8 @@ async function lowLevel(bytes) {
 const roundTrips = [
   {
     name: "latin",
-    deck: { $schema: SCHEMA, name: "Latin", slides: [{
+    // The Aptos scheme (the default until DD-07b): studio's Figtree has no U+2248, which this sample draws.
+    deck: { $schema: SCHEMA, name: "Latin", design: { fontScheme: APTOS_FONT_SCHEME }, slides: [{
       title: "Résumé: naïve façade ﬁnal ﬂow",
       text: "Café déjà vu, with é and ö combining marks, ligatures ﬁ ﬂ ﬃ, “smart quotes”, an en–dash and 100% — done.",
       items: ["Zoë’s 3 × 4 ≈ 12", "Ångström & Œuvre"],

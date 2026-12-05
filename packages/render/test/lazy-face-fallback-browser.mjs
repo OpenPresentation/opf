@@ -35,12 +35,14 @@ const packRoot = path.join(root, 'node_modules/@expo-google-fonts');
 const requests = {lazy: [], pack: []}, unexpected = [];
 
 const deck = (name, {title, text = title, scheme, language}) => ({$schema: 'https://openpresentation.org/schema/opf/v1', name, ...(language ? {language} : {}), ...(scheme ? {design: {fontScheme: scheme}} : {}), slides: [{id: 'a', title, text}]});
+// DD-07b: the aptos-* decks name the Aptos scheme (the default until then; studio's Figtree is the default now), whose lazy Intos primary they check.
+const APTOS = {major: 'Aptos Display', minor: 'Aptos'};
 // [name, deck, expected families drawn (subset), expected script packages]
 const cases = [
-  ['aptos-japanese', deck('Aptos japanese', {title: 'Q3 レビュー', text: 'Revenue grew 12% 日本語です', language: 'ja'}), ['Intos Display', 'Intos', 'Noto Sans JP'], ['noto-sans-jp']],
-  ['aptos-han', deck('Aptos han', {title: '日本語', text: 'Body 日本語'}), ['Intos', 'Noto Sans SC'], ['noto-sans-sc']],
-  ['aptos-arabic', deck('Aptos arabic', {title: 'مراجعة ربع سنوية', text: 'ارتفعت المبيعات by 12%', language: 'ar'}), ['Intos', 'Noto Naskh Arabic'], ['noto-sans-arabic', 'noto-naskh-arabic', 'noto-nastaliq-urdu']],
-  ['aptos-greek-cyrillic', deck('Aptos greek', {title: 'Τριμηνιαία ανασκόπηση', text: 'Квартальный обзор Выручка выросла'}), ['Intos Display', 'Intos'], []],
+  ['aptos-japanese', deck('Aptos japanese', {title: 'Q3 レビュー', text: 'Revenue grew 12% 日本語です', scheme: APTOS, language: 'ja'}), ['Intos Display', 'Intos', 'Noto Sans JP'], ['noto-sans-jp']],
+  ['aptos-han', deck('Aptos han', {title: '日本語', text: 'Body 日本語', scheme: APTOS}), ['Intos', 'Noto Sans SC'], ['noto-sans-sc']],
+  ['aptos-arabic', deck('Aptos arabic', {title: 'مراجعة ربع سنوية', text: 'ارتفعت المبيعات by 12%', scheme: APTOS, language: 'ar'}), ['Intos', 'Noto Naskh Arabic'], ['noto-sans-arabic', 'noto-naskh-arabic', 'noto-nastaliq-urdu']],
+  ['aptos-greek-cyrillic', deck('Aptos greek', {title: 'Τριμηνιαία ανασκόπηση', text: 'Квартальный обзор Выручка выросла', scheme: APTOS}), ['Intos Display', 'Intos'], []],
   ['open-sans-japanese', deck('Open Sans japanese', {title: 'Q3 レビュー', text: 'Revenue grew 日本語です', scheme: 'open-sans', language: 'ja'}), ['Open Sans', 'Noto Sans JP'], ['noto-sans-jp']],
   ['yu-gothic-latin', deck('Yu Gothic latin', {title: 'Quarterly review', text: 'Revenue grew 12%', scheme: 'yu-gothic'}), ['Noto Sans JP'], ['noto-sans-jp']],
 ];

@@ -137,10 +137,10 @@ checks += 5;
   assert.ok(!/<a:tcPr[^>]*\banchor=/.test(strFromU8(parts['ppt/slides/slide1.xml'])), 'the real save dropped anchor="t" from every a:tcPr');
   const source = {slides: [{title: 'Plain table', blocks: [{table: {columns: ['A', 'B'], rows: [[1, 2], [3, 4]]}}]}]};
   // I1 (decks study): this file comes from an exporter that wrote the default (light) master color map whatever the deck's variant;
-  // the master's map now imports as the deck variant, so the saved file comes back light, as its master says. A current export of the
-  // same deck writes the map its variant draws and imports with no variant (below).
+  // the master's map imports as the deck variant. Since DD-07b studio's light1 is the default ground, so that map is the implied one and
+  // the saved file imports with no variant, as a current export of the same deck does (below).
   assert.match(strFromU8(parts['ppt/slideMasters/slideMaster1.xml']), /<p:clrMap bg1="lt1" tx1="dk1"/, 'the older export wrote the default map');
-  assert.deepEqual(await read(fixture), {...source, design: {variant: 'light1'}}, 'a real PowerPoint save imports deep-equal to its source, with the variant its master map states');
+  assert.deepEqual(await read(fixture), source, 'a real PowerPoint save imports deep-equal to its source (its master map is the default one)');
   const current = await toPptx(source);
   assert.deepEqual(await read(current), source, 'a current export of the same deck imports deep-equal to its source');
   checks += 6;

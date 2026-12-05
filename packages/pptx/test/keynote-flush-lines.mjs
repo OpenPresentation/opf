@@ -94,16 +94,19 @@ assert.ok(lines(7).every(line => !/\s$/.test(line.text)));
 // 4. Right-to-left lines, lines with any right-to-left run and the lines of a mixed paragraph are exported exactly as 0.36.0 exported them
 // (hashes of every slide part and of all the tag parts of the 0.36.0 export of this deck: Arabic and Hebrew paragraphs, headings and a
 // caption, start-aligned, centered and end-aligned, and a left-to-right paragraph that holds Hebrew and Arabic phrases).
+// DD-07b re-pinned every digest to the measured export: the deck names no theme, so it draws on the engine defaults, studio's now (Figtree
+// and studio's scheme in every part, and the message slide's surface). With the former Aptos scheme named inline, six of the seven slide
+// parts equal their 0.36.0 digests; the seventh is the message slide, whose surface follows the default theme.
 const rtlDeck = JSON.parse(fs.readFileSync(new URL('./fixtures/flush-lines-rtl.opf.json', import.meta.url), 'utf8'));
 const rtlParts = unzipSync(await toPptx(rtlDeck));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-const SLIDES = ['a451d568521a595c', '351397259ab050d3', '3f991780fe4afd07', '3853969e9b0a8189', 'd28ac0d10e60a270', '4db7a770f9fa700a', '74125080c3a96c5c'];
-SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0`));
+const SLIDES = ['a693e6c7449602d8', 'b5b71851307fff7b', '9343fe0c17d806eb', 'f07327765bf50abf', 'ca9d3f67fe0739df', '8bd60313c7ce2af3', '5e6a86dee9a9e6d6'];
+SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
-assert.equal(all.digest('hex').slice(0, 16), 'c62f594defa21495', 'the tags of the right-to-left deck are unchanged from 0.36.0');
+assert.equal(all.digest('hex').slice(0, 16), '77327cc093adfb30', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(rtlDeck));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

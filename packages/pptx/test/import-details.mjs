@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {validate} from '@openpresentation/opf';
+import {ENGINE_DEFAULT_COLOR_SCHEME} from '@openpresentation/opf/composition';
 
 // RR-08 import details: author arrays, run ColorRef colours (variable, scheme slot, role), list item descriptions and
 // the `bullets` key come back as authored, from the stored record while the package still matches it and, where PPTX
@@ -135,7 +136,8 @@ const colors = (deck, slide) => {
     {
       const theme = Object.fromEntries([...dec.decode(replay['ppt/theme/theme1.xml']).matchAll(/<a:(dk1|lt1|dk2|lt2)>(?:<a:sysClr [^>]*lastClr="([0-9A-F]{6})"[^>]*\/>|<a:srgbClr val="([0-9A-F]{6})"\/>)/g)].map(m => [m[1], m[2] ?? m[3]]));
       const clrMap = dec.decode(replay['ppt/slideMasters/slideMaster1.xml']).match(/<p:clrMap ([^>]*)\/>/)[1];
-      assert.equal(theme[/tx1="(\w+)"/.exec(clrMap)[1]], 'FFFFFF', 'tx1 resolves to native white on re-export');
+      // The deck's partial scheme takes its text slots from the engine default; on its light1 ground (DD-07b: studio's) tx1 is dark1.
+      assert.equal(theme[/tx1="(\w+)"/.exec(clrMap)[1]], ENGINE_DEFAULT_COLOR_SCHEME.dark1.slice(1).toUpperCase(), 'tx1 resolves to the default text on re-export');
     }
     // Words and structure are untouched by the colour pass.
     assert.equal(deck.slides[0].blocks, undefined);
@@ -177,7 +179,8 @@ const colors = (deck, slide) => {
 
   // Plain PPTX: a bare theme slot names itself where the document's scheme holds that colour; variables stay resolved.
   const plain = await read(stripTags(bytes));
-  assert.deepEqual(colors(plain.deck, 0).slice(0, 5), [['var', '#AA0000'], ['slot', 'accent2'], ['role', 'accent1'], ['text', 'light1'], ['hex', '#FF0000']]);
+  // The text role is the ground's text slot: dark1 on the default light1 ground (DD-07b: studio's).
+  assert.deepEqual(colors(plain.deck, 0).slice(0, 5), [['var', '#AA0000'], ['slot', 'accent2'], ['role', 'accent1'], ['text', 'dark1'], ['hex', '#FF0000']]);
   assert.deepEqual(plain.issues.filter(issue => /color/.test(issue.code)), []);
   assert.equal(JSON.stringify(plain.deck).includes('_opfScheme'), false, 'The transient marker never reaches the document');
   // A literal that happens to equal a slot colour stays a literal (srgbClr names no slot); a transform is not the slot colour.

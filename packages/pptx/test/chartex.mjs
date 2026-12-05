@@ -18,6 +18,7 @@ import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs'
 import {packageIntegrity} from './helpers/package-integrity.mjs';
 import {CHART_TYPES, CHARTEX_NAMESPACES, chartTypeFromChartex, resolveChartType} from '../dist/chart-types.js';
 import {CHARTEX_CONTENT_TYPES, CHARTEX_RELATIONSHIP_TYPES, chartexPointColors, columnLetters, scottBinCount} from '../dist/chartex.js';
+import {FORMER_DESIGN} from './helpers/former-default.mjs';
 
 // OPF 0.15: chart types are an engine vocabulary (core CHART_TYPES); their catalog records (Open XML and renderer mappings)
 // are gallery display metadata in the opt-in snapshot's catalogDisplay.chartTypes.
@@ -37,9 +38,9 @@ const histogramData = {...categoryData, rows: categoryData.rows.map(([label, val
 const dataFor = (id) => (id === 'box-and-whisker' ? boxData : id === 'world' ? mapData : ['histogram', 'pareto'].includes(id) ? histogramData : categoryData);
 
 // Exercise eligible native constructs explicitly; the auto default and data-domain fallbacks are checked below.
-async function exportDeck(slides, options = {}) {
+async function exportDeck(slides, options = {}, design = undefined) {
   const diagnostics = [];
-  const bytes = await toPptx({slides}, {chartex: 'native', ...options, onDiagnostic: (diagnostic) => diagnostics.push(diagnostic)});
+  const bytes = await toPptx({...(design ? {design} : {}), slides}, {chartex: 'native', ...options, onDiagnostic: (diagnostic) => diagnostics.push(diagnostic)});
   const parts = unzipSync(bytes);
   const part = (name) => strFromU8(parts[name]);
   const relationships = (name) => Object.fromEntries([...part(name.replace(/([^/]+)$/, '_rels/$1.rels')).matchAll(/<Relationship\b([^>]*)\/>/g)].map(([, attrs]) => {
@@ -93,10 +94,12 @@ assert.deepEqual(Object.keys(expectedLayout), chartexIds);
 for (const id of chartexIds) {
   const want = expectedLayout[id];
   const data = dataFor(id);
-  const {parts, part, relationships, diagnostics: classicDiagnostics} = await exportDeck([{title: id, chart: {type: id, data}}], CLASSIC);
+  // DD-07b: the parity of the two parts is checked on the former default navy, where every series color is a lifted literal in both. On a
+  // light ground the classic part writes a scheme color where the chartex part writes the softened literal (follow-up to DD-07b).
+  const {parts, part, relationships, diagnostics: classicDiagnostics} = await exportDeck([{title: id, chart: {type: id, data}}], CLASSIC, FORMER_DESIGN);
   const spec = CHART_TYPES[id];
   // RR-105: the default export: the same chartex parts, the preview's picture as the mc:Fallback, no classic chart part.
-  const picture = await exportDeck([{title: id, chart: {type: id, data}}]), diagnostics = picture.diagnostics;
+  const picture = await exportDeck([{title: id, chart: {type: id, data}}], {}, FORMER_DESIGN), diagnostics = picture.diagnostics;
   assert.deepEqual(classicDiagnostics.map((diagnostic) => diagnostic.code), [...diagnostics.map((diagnostic) => diagnostic.code), 'chartex-fallback-picture-unavailable'], `${id}: the classic form says why it has no picture`);
   for (const name of ['ppt/charts/chartEx1.xml', 'ppt/charts/_rels/chartEx1.xml.rels', 'ppt/charts/style1.xml', 'ppt/charts/colors1.xml', 'ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx']) {
     assert.ok(picture.parts[name], `${id}: ${name} is written beside the picture`);
@@ -566,8 +569,9 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
       resolved: text.map((element) => resolved(parts, element)),
     };
   };
-  // The default scheme is a dark surface; an explicit scheme with dark text on a light surface is the other case (as test/chart-colors.mjs does).
-  const dark = await exportDeck([{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}]);
+  // The former default navy is a dark surface (named since DD-07b made studio's light ground the default); an explicit scheme with dark text
+  // on a light surface is the other case (as test/chart-colors.mjs does).
+  const dark = await exportDeck([{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}], {}, FORMER_DESIGN);
   const lightDeck = {design: {background: '#FFFFFF', colorScheme: {id: 'cool-horizon', dark1: '#1F2937', light1: '#1F2937', text: '#1F2937', dark2: '#F3F4F6', light2: '#F3F4F6'}}, slides: [{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}]};
   const lightParts = unzipSync(await toPptx(lightDeck, {chartex: 'native', ...CLASSIC}));
   const darkColors = colorsOf(dark.parts, norm(dark.part('ppt/charts/chartEx1.xml')), norm(dark.part('ppt/charts/style1.xml')));

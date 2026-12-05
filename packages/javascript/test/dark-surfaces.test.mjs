@@ -6,11 +6,16 @@ import { describe, test } from 'node:test';
 
 import {
 	CARD_BORDER_MIX, CARD_SURFACE_MIN_CONTRAST, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, CODE_PANEL_DARK_SHADE,
-	ENGINE_DEFAULT_COLOR_SCHEME, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, codeSyntaxPaletteForRoles, colorContrast, resolveColorRoles,
+	chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, codeSyntaxPaletteForRoles, colorContrast, resolveColorRoles,
 } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
-const SCHEME = ENGINE_DEFAULT_COLOR_SCHEME; // dark1 #000000, dark2 #011842 (the default background), light1 #FFFFFF
+// The engine default color scheme before DD-07b (cool-horizon's slots before DD-01): a black dark1, a navy dark2 and a white light1, the
+// dark deck these surfaces were tuned on. Written out, since the engine default is studio's light scheme now.
+const SCHEME = {
+	accent1: '#2874A6', accent2: '#1B4F72', accent3: '#5499C7', accent4: '#7BDBB2', accent5: '#3AC67A', accent6: '#24A89E',
+	dark1: '#000000', dark2: '#011842', light1: '#FFFFFF', light2: '#F0F0F0', hyperlink: '#0000EE', followedHyperlink: '#551A8B',
+};
 const NAVY = SCHEME.dark2;
 const lightness = (hex) => {
 	const linear = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -46,7 +51,7 @@ describe('LH-54 cards on a dark slide', () => {
 	test('the preview and the validator read the card: a run colour that passes on the slide but not on the card is reported', () => {
 		const color = '#5F7396';
 		assert.ok(colorContrast(color, NAVY) >= 3, 'readable on the bare slide');
-		const deck = { design: { contentBox: true }, slides: [{ title: 'Cards', blocks: [{ text: [{ text: 'Muted note', color }] }, { text: 'Plain' }] }] };
+		const deck = { design: { contentBox: true, colorScheme: { ...SCHEME }, variant: 'dark2' }, slides: [{ title: 'Cards', blocks: [{ text: [{ text: 'Muted note', color }] }, { text: 'Plain' }] }] };
 		const findings = validate(deck, { only: ['text-contrast'] }).findings;
 		const card = resolveColorRoles(SCHEME, { variant: 'dark2' }).neutrals.card.hex;
 		assert.ok(findings.some((f) => f.ruleId === 'opf/text-contrast' && f.path === '/slides/0/blocks/0/text/0/color' && f.message.includes(card)), JSON.stringify(findings));

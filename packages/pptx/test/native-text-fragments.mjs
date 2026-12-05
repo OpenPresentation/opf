@@ -6,6 +6,8 @@ import {convert} from '@openpresentation/opf';
 import {toPptx,fromPptx} from '../dist/index.js';
 import {planNativeTextFragments,createNativeTextFragments,NATIVE_FRAGMENT_TAG,adoptNativeFragmentGroups,nativeFragmentPropertiesHash} from '../dist/native-text-fragments.js';
 import {decodeTextTag,encodeTextTag} from '../dist/code-provenance.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
+// DD-07b: the decks name the Aptos scheme (the default these native checks were written on); studio's Figtree is the default now.
 
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
 const attr=(xml,key)=>new RegExp('\\b'+key+'="([^"]*)"').exec(xml)?.[1];
@@ -79,7 +81,7 @@ test('final native writer preserves full run/paragraph/carrier geometry and appl
  assert.equal(writer.records.size,3);assert.deepEqual([...writer.records.values()].map(({index,from,to})=>({index,from,to})),[{index:0,from:0,to:7},{index:1,from:7,to:15},{index:2,from:15,to:16}]);
 });
 
-const source={language:'ar-SA',slides:[{title:'لغة عربية صريحة',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'}]],numbering:'arabic'}]};
+const source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'لغة عربية صريحة',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'}]],numbering:'arabic'}]};
 async function actual(document=source,svg=false){
  const {loadFonts}=await import('@openpresentation/opf-render/fonts-node');const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:document});
  try{const bytes=await toPptx(document,{fonts}),zip=unzipSync(new Uint8Array(bytes)),preview=svg?await convert(document,{format:'svg',fonts}):undefined;return {zip,bytes,xml:strFromU8(zip['ppt/slides/slide1.xml']),svg:preview?strFromU8(preview.files[0].bytes):undefined};}finally{fonts.dispose?.();}
@@ -139,11 +141,11 @@ test('carrier-conversion refusal or exception commits no consumption',()=>{
 });
 
 test('actual inherited-language and heading ownership stay on their existing measured paths',async()=>{
- const inherited={language:'ar-SA',slides:[{title:'عنوان',items:[['البند: ','Bonjour 1']],numbering:'arabic'}]},redundant=structuredClone(inherited);
+ const inherited={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[['البند: ','Bonjour 1']],numbering:'arabic'}]},redundant=structuredClone(inherited);
  redundant.slides[0].items[0][1]={text:'Bonjour 1'};
  // Focus01's actual nonfragmented public export/import retained this existing
  // canonicalization: an object with only text imports as its scalar string.
- const heading={slides:[{title:[{text:'Bonjour 1',language:'ar-SA'}],text:'Body'}]},results=[];
+ const heading={design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:[{text:'Bonjour 1',language:'ar-SA'}],text:'Body'}]},results=[];
  for(const [candidate,expected] of [[inherited,inherited],[redundant,inherited],[heading,heading]]){
   const result=await actual(candidate);assert(!result.xml.includes('OPF native fragment '));assert(!Object.keys(result.zip).some(name=>/^ppt\/tags\//.test(name)&&strFromU8(result.zip[name]).includes(NATIVE_FRAGMENT_TAG)));assert.deepEqual(await fromPptx(result.bytes),expected);results.push(result.xml);
  }
@@ -165,7 +167,7 @@ test('actual overlapping ownership, deleted member and reused native identity re
 
 
 test('different authored runs with identical current styles never merge across source ownership',async()=>{
- const document={language:'ar-SA',slides:[{title:'عنوان',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'},{text:'Welcome 2',language:'ar-SA'}]],numbering:'arabic'}]};
+ const document={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'},{text:'Welcome 2',language:'ar-SA'}]],numbering:'arabic'}]};
  const result=await actual(document);assert.equal(shapes(result.xml).length,6,'carrier plus four source-owned word/number members and heading');assert.deepEqual(await fromPptx(result.bytes),document,'Only generated members of the same authored run may coalesce');
 });
 

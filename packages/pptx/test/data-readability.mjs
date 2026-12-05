@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {colorContrast, composeSlide} from '@openpresentation/opf/composition';
 import {toPptx, toSvg} from './helpers/default-catalog.mjs';
+import {FORMER_DESIGN} from './helpers/former-default.mjs';
 
 const parts = async (deck) => unzipSync(await toPptx(structuredClone(deck)));
 const text = (entries, name) => strFromU8(entries[name]);
@@ -40,11 +41,11 @@ let checked = 0;
   assert.equal(steps[0].unit, 200);
 }
 
-// --- Series 1 on the default navy.
+// --- Series 1 on the former default navy (named since DD-07b made studio the default).
 {
   // LH-03: `dataLabels: false` keeps the one series colour of a small chart (no emphasis), which this checks. LH-105: no chart draws a panel;
   // the series stands on the slide background.
-  const deck = {slides: [{title: 'Completion', chart: {type: 'column', dataLabels: false, data: {columns: ['Week', 'Task completion'], rows: [['1', 68], ['2', 72]]}}}]};
+  const deck = {design: FORMER_DESIGN, slides: [{title: 'Completion', chart: {type: 'column', dataLabels: false, data: {columns: ['Week', 'Task completion'], rows: [['1', 68], ['2', 72]]}}}]};
   const entries = await parts(deck);
   const xml = text(entries, 'ppt/charts/chart1.xml');
   const fill = xml.match(/<c:ser>[\s\S]*?<c:spPr>\s*<a:solidFill>\s*<a:srgbClr val="([0-9A-F]{6})"/)?.[1];
@@ -57,14 +58,14 @@ let checked = 0;
   assert.ok(colorContrast(`#${fill}`, panel) >= 4.5, `${fill} on the background ${panel}`);
   assert.doesNotMatch(xml, /<c:chartSpace[\s\S]*<\/c:chart>\s*<c:spPr>[\s\S]*?<a:ln w="[1-9]/, 'the native chart area has no frame either');
   // an authored colour is not lifted
-  const explicit = text(await parts({slides: [{title: 'Completion', chart: {...deck.slides[0].chart, colors: ['#2874A6']}}]}), 'ppt/charts/chart1.xml');
+  const explicit = text(await parts({design: FORMER_DESIGN, slides: [{title: 'Completion', chart: {...deck.slides[0].chart, colors: ['#2874A6']}}]}), 'ppt/charts/chart1.xml');
   assert.match(explicit, /<c:ser>[\s\S]*?<a:srgbClr val="2874A6"/);
   checked += 3;
 }
 
-// --- Metric value on the default navy.
+// --- Metric value on the former default navy.
 {
-  const deck = {slides: [{title: 'Task completion', metric: {value: '84%', label: 'Task completion'}}]};
+  const deck = {design: FORMER_DESIGN, slides: [{title: 'Task completion', metric: {value: '84%', label: 'Task completion'}}]};
   const entries = await parts(deck);
   const slide = text(entries, 'ppt/slides/slide1.xml');
   const shape = [...slide.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((match) => match[0]).find((xml) => /name="OPF metric \d+ value line 1"/.test(xml));

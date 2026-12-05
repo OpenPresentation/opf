@@ -3,15 +3,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createRequire} from 'node:module';
-import {readB07Sources,b07CurrentShapeBound,assertB07Case10Topology,B07_CASE10_ID} from './b07-current-source.mjs';
+import {readB07Sources,b07CurrentShapeBound,assertB07Case10Topology,B07_CASE10_ID,b07ExportDeck} from './b07-current-source.mjs';
 import {b07NativeShapes,b07LimitsForSource,B07_LIMITS,bindB07ObservedPhase,assertB07Case10Phases} from './b07-current-profile.mjs';
 import {inspectB07Archive} from './b07-current-generate.mjs';
 import {B07_POSTFLIGHT_POLICY} from './b07-postflight.mjs';
 const require=createRequire(new URL('../../packages/pptx/package.json',import.meta.url)),fflate=require('fflate'),{XMLParser}=require('fast-xml-parser'),parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,parseAttributeValue:false,trimValues:false}),source=readB07Sources().find(row=>row.id===B07_CASE10_ID);
 let pending;
 const fixture=()=>pending??=(async()=>{
- const {toPptx}=await import('@openpresentation/opf-pptx'),{loadFonts}=await import('@openpresentation/opf-render/fonts-node'),{readNativeScalarGroups}=await import('../../packages/pptx/dist/native-scalar-fragments.js'),fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:source.document});
- try{const bytes=Buffer.from(await toPptx(source.document,{fonts})),entries=fflate.unzipSync(bytes),xml=fflate.strFromU8(entries['ppt/slides/slide1.xml']),shapes=b07NativeShapes(xml,XMLParser,source),groups=readNativeScalarGroups(entries,'ppt/slides/slide1.xml').groups.map(({header,text,exact})=>({header,text,exact}));return{bytes,entries,xml,shapes,groups};}finally{fonts.dispose?.();}
+ const {toPptx}=await import('@openpresentation/opf-pptx'),{loadFonts}=await import('@openpresentation/opf-render/fonts-node'),{readNativeScalarGroups}=await import('../../packages/pptx/dist/native-scalar-fragments.js'),fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:b07ExportDeck(source.document)});
+ try{const bytes=Buffer.from(await toPptx(b07ExportDeck(source.document),{fonts})),entries=fflate.unzipSync(bytes),xml=fflate.strFromU8(entries['ppt/slides/slide1.xml']),shapes=b07NativeShapes(xml,XMLParser,source),groups=readNativeScalarGroups(entries,'ppt/slides/slide1.xml').groups.map(({header,text,exact})=>({header,text,exact}));return{bytes,entries,xml,shapes,groups};}finally{fonts.dispose?.();}
 })();
 test('only the exact current case10 record derives22; default/all other bounds and budgets stay unchanged',()=>{
  assert.equal(b07CurrentShapeBound(),16);assert.equal(B07_LIMITS.topLevelShapes,16);assert.equal(b07CurrentShapeBound(source),22);assert.deepEqual(b07LimitsForSource(source),{...B07_LIMITS,topLevelShapes:22});

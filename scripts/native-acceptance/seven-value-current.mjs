@@ -59,7 +59,8 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // brand variant), `decks` and `decks['all-seven']` are byte-identical to origin/main a8c74dac3 (JSON.stringify compared). Previous: 7d4ba6e2eb9b105a21797a32b5d8f4ab5e6f051c47dd943ba7788e9bfdb3e395, 149120 bytes.
 // DD-09 six second treatments as gallery layout records (owner's yes to resealing, 2026-12-04): the fixture's `source` review record and `entries` export hashes moved
 // (in all nine archives six slide layouts and their ppt/tags/opfLayout*.xml tags are added, one per new catalog layout (RR-81), the later ones renumber, and only slide layout, layout tag and packaging parts differ; no slide, chart, media or theme part differs; resealed by packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 6f55d5112), `decks` and `decks['all-seven']` are byte-identical to origin/main 6f55d5112 (JSON.stringify compared). Previous: 64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d, 149120 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='29209a7bc9727fdbcfac4365f5eabdaf76b050bcb6156e4f99d9305b1dd6eac5';
+// DD-07b studio is the engine default theme: the chartex fallback decks name no theme, so their exports carry studio's colors and Figtree; resealed by packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 1559d177 (`decks` unchanged; `source` and `entries` moved). Previous: 157076 B, 29209a7b.
+export const CURRENT_SEVEN_FIXTURE_SHA256='6225ecd6717d36aaa51d0feeff38763202de85cec41f2c4af88dfe30f8300542';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));

@@ -14,6 +14,9 @@ import { FONT_SELECTION_METADATA } from '../dist/font-selection-metadata.js';
 import { selectionFamilyGroup } from '../dist/font-selection.js';
 import { createFontRegistry, pickFace } from '../dist/font-registry.js';
 import { toSvg, catalogs } from './catalog-harness.mjs';
+import { APTOS_FONT_SCHEME } from './helpers/former-default.mjs';
+// DD-07b: the decks name the Aptos scheme, the default whose faces (Aptos Display, Aptos and its bold) these counts were written for;
+// studio's Figtree draws heading and body in one family.
 const renderOptions = { catalogs },
   options = { pack: 'office', substitutionPolicy: 'visual' },
   request = (presentation) => ({
@@ -22,8 +25,9 @@ const renderOptions = { catalogs },
     presentation,
     renderOptions,
   });
-const simple = { slides: [{ title: 'A title', text: 'A body' }] },
+const simple = { design: { fontScheme: APTOS_FONT_SCHEME }, slides: [{ title: 'A title', text: 'A body' }] },
   three = {
+    design: { fontScheme: APTOS_FONT_SCHEME }, 
     slides: [
       {
         title: 'Measured table',
@@ -83,6 +87,7 @@ test('neutral and valid no-text documents need zero faces without weakening defa
 test('edits add only missing bold/italic and family faces; concurrent ensure is serialized and duplicate-free', async () => {
   const fonts = await loadFonts(request(simple)),
     edited = {
+      design: { fontScheme: APTOS_FONT_SCHEME }, 
       slides: [
         {
           title: 'A title',
@@ -228,10 +233,10 @@ import fs from 'node:fs/promises';import module,{syncBuiltinESMExports}from'node
 const mode=process.argv[1],moduleURL=process.argv[2],galleryURL=process.argv[3],calls=[],blockedResolutions=[],nodeResolveURL=new URL('./node-resolve.js',moduleURL).href;let ownedResolvers=0;
 // Intercept the actual createRequire(...).resolve boundary before the loader captures it, including Node22.
 const createRequire=module.createRequire;module.createRequire=(...args)=>{const require=createRequire(...args),resolve=require.resolve;if(String(args[0])===nodeResolveURL)ownedResolvers++;require.resolve=(specifier,...options)=>{if(mode==='optional'&&specifier.includes('@expo-google-fonts/'))calls.push(specifier);if((mode==='optional'&&specifier==='@expo-google-fonts/roboto-mono/package.json')||(mode==='required'&&specifier==='@expo-google-fonts/roboto/package.json')){blockedResolutions.push(specifier);throw Object.assign(Error('Not installed'),{code:'MODULE_NOT_FOUND'});}return resolve(specifier,...options);};return require;};syncBuiltinESMExports();
-const {loadFonts}=await import(moduleURL),{gallery}=await import(galleryURL),renderOptions={catalogs:[gallery]},doc={slides:[{title:'Title',text:'Body'}]},opts={pack:'office',substitutionPolicy:'visual',presentation:doc,scripts:'auto',renderOptions};
+const {loadFonts}=await import(moduleURL),{gallery}=await import(galleryURL),renderOptions={catalogs:[gallery]},aptos={fontScheme:{major:'Aptos Display',minor:'Aptos'}},doc={design:aptos,slides:[{title:'Title',text:'Body'}]},opts={pack:'office',substitutionPolicy:'visual',presentation:doc,scripts:'auto',renderOptions};
 if(mode==='optional'){const fonts=await loadFonts(opts);console.log(JSON.stringify({faces:fonts.fontFiles.length,unneeded:calls.filter(s=>s.includes('roboto-mono')).length,ownedResolvers,blockedResolutions}));}
 else if(mode==='required'){let result,loadReturned=false;try{await loadFonts({...opts,presentation:{design:{fontScheme:'roboto'},slides:[{text:'Body'}]}});loadReturned=true;}catch(error){result={code:error.code,packages:error.details?.packages,message:error.message};}console.log(JSON.stringify({...(result??{unexpectedSuccess:true}),loadReturned,ownedResolvers,blockedResolutions}));}
-else{const fonts=await loadFonts(opts),before=fonts.fontFiles.length,original=fs.readFile;let protectedFile,protectedBefore;fs.readFile=async function(file,...args){const data=await original.call(this,file,...args);if(String(file).endsWith('Intos-Italic.ttf')){protectedFile=file;protectedBefore=createHash('sha256').update(data).digest('hex');const copy=Buffer.from(data);copy[copy.length-1]^=1;return copy;}return data;};syncBuiltinESMExports();const edit={slides:[{title:'Title',text:[{text:'Italic',italic:true}]}]};let refused;try{await fonts.ensure(edit,{renderOptions});}catch(error){refused=error.code;}const afterFailure=fonts.fontFiles.length;fs.readFile=original;syncBuiltinESMExports();const retried=await fonts.ensure(edit,{renderOptions});const protectedAfter=createHash('sha256').update(await original(protectedFile)).digest('hex');console.log(JSON.stringify({before,refused,afterFailure,added:retried.lazy.length,after:fonts.fontFiles.length,pending:fonts.pending(edit,renderOptions),protectedBefore,protectedAfter}));}
+else{const fonts=await loadFonts(opts),before=fonts.fontFiles.length,original=fs.readFile;let protectedFile,protectedBefore;fs.readFile=async function(file,...args){const data=await original.call(this,file,...args);if(String(file).endsWith('Intos-Italic.ttf')){protectedFile=file;protectedBefore=createHash('sha256').update(data).digest('hex');const copy=Buffer.from(data);copy[copy.length-1]^=1;return copy;}return data;};syncBuiltinESMExports();const edit={design:aptos,slides:[{title:'Title',text:[{text:'Italic',italic:true}]}]};let refused;try{await fonts.ensure(edit,{renderOptions});}catch(error){refused=error.code;}const afterFailure=fonts.fontFiles.length;fs.readFile=original;syncBuiltinESMExports();const retried=await fonts.ensure(edit,{renderOptions});const protectedAfter=createHash('sha256').update(await original(protectedFile)).digest('hex');console.log(JSON.stringify({before,refused,afterFailure,added:retried.lazy.length,after:fonts.fontFiles.length,pending:fonts.pending(edit,renderOptions),protectedBefore,protectedAfter}));}
 `;
   const child = (mode) =>
     JSON.parse(
@@ -402,6 +407,7 @@ test('explicit aliases and fallbackFamily select the same single actual face as 
     { fallbackFamily: 'Roboto' },
   ]) {
     const doc = {
+        design: { fontScheme: APTOS_FONT_SCHEME }, 
         slides: [{ text: [{ text: 'Alias body', fontFamily: 'Owned Alias' }] }],
       },
       config = { pack: 'base', substitutionPolicy: 'visual', ...substitution };
