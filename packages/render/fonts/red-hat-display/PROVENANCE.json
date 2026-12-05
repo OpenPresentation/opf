@@ -74,6 +74,14 @@
       "italic": true,
       "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc",
       "npmFile": "700Bold_Italic/RedHatDisplay_700Bold_Italic.ttf"
+    },
+    {
+      "file": "RedHatDisplay_900Black.ttf",
+      "family": "Red Hat Display",
+      "weight": 900,
+      "italic": false,
+      "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249",
+      "npmFile": "900Black/RedHatDisplay_900Black.ttf"
     }
   ]
 }

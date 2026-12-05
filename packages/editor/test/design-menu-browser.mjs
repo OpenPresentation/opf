@@ -268,8 +268,8 @@ try {
   const fonts = await ev(() => [...document.querySelectorAll('.opf-design-menu-font-group')].map((group) => [group.querySelector('.opf-panel-label').textContent, group.querySelectorAll('[role=menuitemradio]').length]));
   assert.deepEqual(fonts.map(([label]) => label), ['In use', 'Sans serif', 'Serif', 'Monospace'], 'the scheme in use first, then by type');
   assert.deepEqual(fonts[0], ['In use', 1]);
-  assert.equal(fonts.reduce((sum, [, count]) => sum + count, 0), 29, 'an English deck lists the 29 Latin schemes, not every one in the catalog');
-  assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).getAttribute('placeholder'), 'Filter 29 fonts');
+  assert.equal(fonts.reduce((sum, [, count]) => sum + count, 0), 42, 'an English deck lists the 42 Latin schemes, not every one in the catalog');
+  assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).getAttribute('placeholder'), 'Filter 42 fonts');
   assert.match(await foot().innerText(), /^Fonts for English/, 'the foot names the language');
   assert.equal(await menu('Fonts').getByRole('group', { name: 'Monospace' }).getByRole('menuitemradio').count(), 2);
   await page.getByRole('textbox', { name: 'Filter fonts' }).fill('consol');
@@ -282,7 +282,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await dialog().isVisible(), true, 'Escape in the filter clears it, the panel stays');
   assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).inputValue(), '');
-  assert.equal(await menu('Fonts').getByRole('menuitemradio').count(), 29);
+  assert.equal(await menu('Fonts').getByRole('menuitemradio').count(), 42);
   await page.keyboard.press('Escape');
   // A Japanese deck lists the schemes for Japanese (and keeps the one in use).
   await mount({ deck: { ...source(), language: 'ja' } });
@@ -447,7 +447,7 @@ try {
   await tab('Fonts').click();
   // Every row asks for its own face (the browser draws it where this computer has it or the editor loaded it), the UI font after it.
   const faces = await ev(() => [...document.querySelectorAll('[data-section=fonts].opf-design-menu-item')].map((row) => ({ major: row.dataset.major, name: getComputedStyle(row.querySelector('.opf-design-menu-label')).fontFamily, sample: getComputedStyle(row.querySelector('.opf-design-menu-sample')).fontFamily })));
-  assert.equal(faces.length, 29);
+  assert.equal(faces.length, 42);
   const unquote = (value) => value.split(',')[0].trim().replace(/^["']|["']$/g, '');
   assert.deepEqual(faces.filter((row) => unquote(row.name) !== row.major || unquote(row.sample) !== row.major), [], 'each row names its own family first in its computed font-family, the name and the "Ag"');
   assert.ok(faces.every((row) => /Inter|system-ui|sans-serif/.test(row.name.split(',').slice(1).join(','))), 'then the UI font');
