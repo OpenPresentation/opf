@@ -15,7 +15,8 @@ test('short table rows preserve baseline geometry and missing cells',()=>{
  const [first,second]=geometry.columnWidths;
  assert.ok(Math.abs(first+second-box.width)<.001);
  const empty=geometry.rows[2].cells[1].textBox;
- assert.ok(Math.abs(empty.x-(box.x+first+10))<.001&&Math.abs(empty.width-(second-20))<.001&&empty.y===136&&empty.height===42);
+ // DD-23: with no anchor the text sits in the middle of the row, between even 6 px insets (TABLE_CELL_PADDING).
+ assert.ok(Math.abs(empty.x-(box.x+first+10))<.001&&Math.abs(empty.width-(second-20))<.001&&empty.y>134&&Math.abs(empty.y+empty.height-176)<.001);
  assert.equal(geometry.rows[0].cells[1].path,'slides.0.table.columns.1');
  assert.equal(geometry.rows[2].cells[1].path,'slides.0.table.rows.1.1');
 });

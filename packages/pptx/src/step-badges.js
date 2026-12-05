@@ -24,30 +24,50 @@ const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', 
 const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const hex = value => String(value).replace(/^#/, '').slice(0, 6).toUpperCase();
 
-/**
- * Draw a slide's sequences (core `geometry.steps`) before its content, in core's paint order. `context` is the slide's export context
- * (colors, roles, fonts); `tags` collects each shape's name and record for attachStepTags.
- */
 // LH-146: a badge or numeral label of Latin letters, digits and punctuation ("1", "01", "iv"), written as an en-US run in a right-to-left deck.
 const LATIN_NUMERAL = /^[\p{Script=Latin}\d .,:;+*/()#-]+$/u;
-export function addSteps(slide, steps, context, tags, rtl = false) {
-  if (!steps?.length) return;
+/**
+ * DD-26: the sequences whose badges sit on a card or on the emphasis surface (`frames`, boxes in canvas pixels, in paint order): for each
+ * such sequence, by its index in `steps`, the first frame that holds one of its badge centers. Its connector, badges and arrows are drawn
+ * right after that frame (addStepMarks), so the card does not cover them; every other sequence is drawn before the content (addSteps).
+ */
+export function stepFrames(steps, frames) {
+  const held = new Map(), inside = (frame, x, y) => x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height;
+  for (const [sequence, step] of (steps ?? []).entries()) {
+    const frame = frames.find(frame => step.badges.some(badge => inside(frame, badge.cx, badge.cy)));
+    if (frame) held.set(sequence, frame);
+  }
+  return held;
+}
+/**
+ * Draw a slide's sequences (core `geometry.steps`) before its content, in core's paint order. `context` is the slide's export context
+ * (colors, roles, fonts); `tags` collects each shape's name and record for attachStepTags. DD-26: the chips of every sequence, and the
+ * connector, badges and arrows of every sequence not in `onFrames` (stepFrames), which addStepMarks draws over their card.
+ */
+export function addSteps(slide, steps, context, tags, rtl = false, onFrames = new Map()) {
+  for (const sequence of (steps ?? []).keys()) drawStep(slide, steps, sequence, context, tags, rtl, {marks: !onFrames.has(sequence)});
+}
+/** DD-26: the connector, badges and arrows of sequence `sequence`, drawn over the card or surface its badges sit on (stepFrames). */
+export function addStepMarks(slide, steps, sequence, context, tags, rtl = false) {
+  drawStep(slide, steps, sequence, context, tags, rtl, {chips: false});
+}
+function drawStep(slide, steps, sequence, context, tags, rtl, {chips = true, marks = true}) {
+  const step = steps[sequence];
   const accent = hex(context.colors.accent), numeral = hex(context.roles ? readableSchemeColor(`#${accent}`, context.roles).hex : '#FFFFFF');
   const card = hex(context.roles?.neutrals?.card?.hex ?? `#${context.colors.surface}`), cardBorder = hex(context.roles?.neutrals?.cardBorder?.hex ?? `#${context.colors.border}`);
   const inches = value => value / 96, box = area => ({x: inches(area.x), y: inches(area.y), w: inches(area.width), h: inches(area.height)});
   // A list that flows into columns composes one sequence per column, all with the list's path: the second and later sequences of a path
   // carry their position in the name (`part 1`), so shape names stay unique. The first keeps the bare name, as before.
-  const seen = new Map();
-  for (const [sequence, step] of steps.entries()) {
-    const part = seen.get(step.path) ?? 0;
-    seen.set(step.path, part + 1);
+  const part = steps.slice(0, sequence).filter(earlier => earlier.path === step.path).length;
+  {
     const name = (role, index) => `OPF steps ${step.path}${part ? ` part ${part}` : ''} ${role}${index === undefined ? '' : ` ${index}`}`;
     const tag = (objectName, role, extra = {}) => tags.set(objectName, {v: 1, path: step.path, form: step.form, sequence, role, ...extra});
-    for (const [index, chip] of (step.chips ?? []).entries()) {
+    if (chips) for (const [index, chip] of (step.chips ?? []).entries()) {
       const objectName = name('chip', index);
       slide.addShape('roundRect', {...box(chip.box), rectRadius: inches(chip.radius), fill: {color: card}, line: {color: cardBorder, width: .75}, objectName});
       tag(objectName, 'chip', {entry: chip.path});
     }
+    if (!marks) return;
     if (step.connector) {
       const {x1, y1, x2, y2} = step.connector, objectName = name('connector');
       // A line's box runs from its smaller to its larger coordinates; core's connector runs in reading order (right to left in RTL).

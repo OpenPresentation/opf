@@ -28,6 +28,22 @@
       "npmFile": "400Regular_Italic/Montserrat_400Regular_Italic.ttf"
     },
     {
+      "file": "Montserrat_500Medium.ttf",
+      "family": "Montserrat",
+      "weight": 500,
+      "italic": false,
+      "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2",
+      "npmFile": "500Medium/Montserrat_500Medium.ttf"
+    },
+    {
+      "file": "Montserrat_600SemiBold.ttf",
+      "family": "Montserrat",
+      "weight": 600,
+      "italic": false,
+      "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6",
+      "npmFile": "600SemiBold/Montserrat_600SemiBold.ttf"
+    },
+    {
       "file": "Montserrat_700Bold.ttf",
       "family": "Montserrat",
       "weight": 700,
