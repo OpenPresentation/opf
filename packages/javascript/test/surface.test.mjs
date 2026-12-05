@@ -4,7 +4,7 @@
 // `fix` rewrites them.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { blockSurfaceColors, colorContrast, composeSlide, resolveColorRoles } from '../dist/composition.js';
+import { blockSurfaceColors, blockSurfaceLayers, colorContrast, composeSlide, resolveColorRoles } from '../dist/composition.js';
 import { fix, renameRecordKeys, resolveSlideContext, validate } from '../dist/index.js';
 
 const near = (a, b, tolerance = 0.6) => Math.abs(a - b) <= tolerance;
@@ -38,6 +38,20 @@ describe('composition', () => {
     assert.ok(near(right.box.x - mirrored.box.x, 16) && near(mirrored.box.x + mirrored.box.width - (right.box.x + right.box.width), 40), 'start is the right side');
     const flush = composeSlide(pair({ surface: { fill: 'light2', padding: 0 }, text: 'Start with one team.' }));
     assert.deepEqual(leaf(flush, 'slides.0.blocks.0.text').box, flush.blockSurfaces[0].box);
+  });
+
+  test('a padding side left out keeps the surface\'s default inset (the card\'s), as CompositionPadding keeps the slide\'s', () => {
+    const insets = (surface) => {
+      const result = composeSlide(pair({ surface, text: 'Start with one team.' }));
+      const [entry] = result.blockSurfaces, box = leaf(result, 'slides.0.blocks.0.text').box;
+      return { top: box.y - entry.box.y, start: box.x - entry.box.x, end: entry.box.x + entry.box.width - box.x - box.width };
+    };
+    const card = insets({ preset: 'card' }), top = insets({ preset: 'card', padding: { top: 8 } });
+    assert.ok(card.start > 8, JSON.stringify(card));
+    assert.ok(near(top.top, 8), JSON.stringify(top));
+    assert.ok(near(top.start, card.start) && near(top.end, card.end), `the start and end sides keep the card's inset: ${JSON.stringify([top, card])}`);
+    const start = insets({ fill: 'light2', padding: { start: 40 } }), plain = insets({ fill: 'light2' });
+    assert.ok(near(start.start, 40) && near(start.end, plain.end) && near(start.top, plain.top), JSON.stringify([start, plain]));
   });
 
   test('surface "card" on one block draws the card the design draws, with its inset; "none" removes it', () => {
@@ -86,6 +100,26 @@ describe('composition', () => {
     assert.equal(result.blockSurfaces[0].surface.fill, card);
     assert.deepEqual(result.blockSurfaces[0].surface.stroke, { color: border, width: 1 });
     assert.equal(blockSurfaceColors(dark, roles, 'card').fill, card, 'the string form draws on the same card');
+  });
+
+  test('a block\'s own surface in a layout region of surface emphasis is not drawn, and composition says so', () => {
+    const layout = { name: 'Panel', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'body', size: 3, surface: 'emphasis' }, { name: 'aside', size: 2 }] }] };
+    const result = composeSlide({ title: 'Decide', blocks: [{ region: 'body', text: 'Keep the pilot running.', surface: { fill: 'light2' } }, { region: 'body', text: 'Two weeks.', surface: 'none' }, { region: 'aside', text: 'Owner: operations.' }] }, { layout });
+    assert.deepEqual(result.blockSurfaces.map((entry) => [entry.path, entry.surface]), [['slides.0.regions.body', 'emphasis']], 'only the region\'s surface is drawn');
+    assert.equal(leaf(result, 'slides.0.blocks.0.text').blockSurface, 0, 'the block is drawn on the region\'s surface');
+    assert.deepEqual(result.diagnostics.filter((entry) => entry.code === 'surface-ignored').map((entry) => entry.path), ['slides.0.blocks.0.surface'], '\'none\' asks for nothing and is not reported');
+  });
+
+  test('a surface on another surface records it (parent), and a translucent one is read over it', () => {
+    const result = composeSlide(pair({ surface: { fill: 'dark1' }, blocks: [{ text: 'Pilot', surface: { fill: 'light1', opacity: 0.1 } }, { text: 'Rule', surface: { stroke: { color: 'accent1', width: 2 } } }] }));
+    assert.deepEqual(result.blockSurfaces.map((entry) => entry.parent), [undefined, 0, 0]);
+    const layers = blockSurfaceLayers(SCHEME, resolveColorRoles(SCHEME), result.blockSurfaces);
+    assert.equal(layers[0].behind, '#FFFFFF');
+    assert.equal(layers[1].behind, layers[0].on.fill, 'the faint tile lies on the group\'s fill');
+    assert.equal(layers[1].on.fill, '#313131', 'a tenth of white over the group\'s #1A1A1A, not over the white slide');
+    assert.ok(colorContrast(layers[1].on.roles.text, layers[1].on.fill) >= 4.5, 'and its text is light');
+    assert.deepEqual(layers[2].on, layers[0].on, 'a surface with no fill keeps the colors of the surface it lies on');
+    assert.deepEqual(layers[2].backdrop, layers[0].backdrop);
   });
 
   test('a layout region of surface emphasis is the slide\'s one emphasis surface', () => {
@@ -198,6 +232,16 @@ describe('contrast check', () => {
     const darkSlide = { name: 'Contain', design: { colorScheme: SCHEME, variant: 'dark1' }, slides: [pair({ surface: { image: 'https://example.com/field.png', fit: 'contain', fill: 'light2' }, text: 'Contain' })] };
     assert.deepEqual(contrast(darkSlide), []);
   });
+  test('text on a faint tile in a dark group is measured over the group, not over the slide', () => {
+    const nested = (color) => ({ ...deck(undefined, color), slides: [pair({ surface: { fill: 'dark1' }, blocks: [{ text: [{ text: 'Start with one team.', color }], surface: { fill: 'light1', opacity: 0.1 } }] })] });
+    assert.ok(contrast(nested('dark1')).length > 0, 'dark text on the nearly dark tile');
+    assert.deepEqual(contrast(nested('light1')), []);
+  });
+  test('a dark variant on the card preset keeps its light text on the light card, and the check reports it', () => {
+    const tile = (variant) => ({ ...deck(undefined), slides: [pair({ surface: { preset: 'card', ...(variant ? { variant } : {}) }, text: 'Start with one team.' })] });
+    assert.deepEqual(contrast(tile()), []);
+    assert.ok(contrast(tile('dark1')).length > 0);
+  });
   test('text on a gradient is measured on every stop, and not at all when a stop does not resolve', () => {
     const gradient = (second) => ({ fill: { gradient: { stops: [{ color: 'dark1', position: 0 }, { color: second, position: 1 }] } } });
     assert.ok(contrast(deck(gradient('light2'), 'light1')).length > 0, 'light text on the light stop');
@@ -220,6 +264,8 @@ describe('surfaces that are not drawn are reported', () => {
     assert.deepEqual(findings([{ surface: 'emphasis', blocks: [{ text: 'Pilot', surface: { fill: 'light2' } }, { text: 'Two weeks.' }] }]), [['opf/surface-ignored', '/slides/0/blocks/0/blocks/0/surface']]);
     assert.deepEqual(findings([{ text: 'Harbor', surface: { image: 'https://example.com/harbor.png', opacity: 0.5 } }]), [['opf/surface-ignored', '/slides/0/blocks/0/surface/opacity']]);
     assert.deepEqual(findings([{ text: 'Harbor', surface: { variant: 'accent1', opacity: 0.5 } }, { text: 'None', surface: 'none', shape: 'rect' }]), [], 'an opacity with a variant applies; none on a shape asks for nothing');
+    assert.deepEqual(findings([{ text: 'Harbor', surface: { fill: 'none', variant: 'accent1', opacity: 0.5 } }]), [['opf/surface-ignored', '/slides/0/blocks/0/surface/opacity']], 'fill none paints nothing, variant or not');
+    assert.deepEqual(findings([{ surface: 'emphasis', blocks: [{ text: 'Pilot', surface: 'none' }, { text: 'Two weeks.' }] }]), [], 'none inside the emphasis surface asks for nothing');
   });
   test('a surface\'s adjust values are checked against its shape (roundRect by default)', () => {
     assert.deepEqual(findings([{ text: 'One', surface: { fill: 'light2', adjust: { adj: 0.9 } } }]), [['opf/shape-adjust-range', '/slides/0/blocks/0/surface/adjust/adj']]);

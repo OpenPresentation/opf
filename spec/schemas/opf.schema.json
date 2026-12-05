@@ -2420,7 +2420,7 @@
           "$ref": "#/$defs/SurfaceStyle"
         }
       ],
-      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
+      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content (this changes when a block can be placed and sized in its cell: such a block's surface will hug the block), and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
       "examples": ["card", "emphasis", "none", { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 }, { "preset": "card", "shadow": "soft" }, { "variant": "accent2" }, { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }]
     },
     "SurfaceStyle": {
@@ -2432,7 +2432,7 @@
         "focus": { "required": ["image"] },
         "overlay": { "required": ["image"] }
       },
-      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box, not from the preset's text rectangle, so text on a shape that is not a box (an ellipse, a star) can reach past the outline: give such a shape room with padding.",
+      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box, not from the shape's text rectangle, so text on a shape that is not a box (an ellipse, a star) can reach past the outline: give such a shape room with padding.",
       "properties": {
         "preset": {
           "type": "string",
@@ -2441,7 +2441,7 @@
         },
         "shape": {
           "$ref": "#/$defs/ShapePreset",
-          "description": "The preset geometry of the surface, as on a shape block. Default roundRect with the card's corner radius when no adjust is given."
+          "description": "The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius when no adjust is given."
         },
         "adjust": {
           "$ref": "#/$defs/ShapeAdjust",
@@ -2460,7 +2460,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over the slide's background. Without a fill (its own, the preset's or the variant's) it changes nothing (finding opf/surface-ignored)."
+          "description": "The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group's or a region's), else the slide's background. Without a fill (none of its own, the preset's or the variant's, or fill 'none') it changes nothing (finding opf/surface-ignored)."
         },
         "shadow": {
           "$ref": "#/$defs/Shadow",
@@ -2475,7 +2475,7 @@
             { "$ref": "#/$defs/ColorVariantSlot" },
             { "$ref": "#/$defs/ColorVariant" }
           ],
-          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark."
+          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With a fill of its own or the preset's (preset 'card'), the text keeps the variant's colors on that fill: a dark variant's light text on the light card neutral is unreadable, and opf/text-contrast reports it."
         },
         "image": {
           "allOf": [
@@ -2537,10 +2537,10 @@
             "start": { "type": "number", "minimum": 0, "maximum": 200, "description": "The side a line of the deck's text starts on: the left in a left-to-right deck, the right in a right-to-left deck." },
             "end": { "type": "number", "minimum": 0, "maximum": 200, "description": "The side opposite start." }
           },
-          "description": "The room per side; a side left out is 0."
+          "description": "The room per side. A side left out keeps the inset it would have without padding: the card's (the default inset of a surface), as a side left out of a composition's padding keeps the slide's or the group's."
         }
       ],
-      "description": "The room between a box's edges and its content, in reference pixels at a 720-pixel short edge: one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.",
+      "description": "The room between a surface's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.",
       "examples": [24, { "top": 16, "bottom": 16, "start": 32, "end": 24 }]
     },
     "ShapeAdjust": {

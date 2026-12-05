@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceColors, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
@@ -1094,10 +1094,10 @@ function renderSlideContent(bound, width, height, options) {
   const overFrame=frame=>[...framedSteps].filter(([,held])=>sameBox(held,frame)).map(([sequence])=>(framedSteps.delete(sequence),renderSteps(bound,options,'framed',sequence))).join('');
   // FR-14: the authored surfaces of blocks, groups and regions (geometry.blockSurfaces, outer first): each is drawn under the first item on
   // it (with every outer surface not drawn yet), a SurfaceStyle as its shape and picture items, a preset as engines draw that preset. Items
-  // on one (item.blockSurface) are colored with core blockSurfaceColors, as the PPTX export and the contrast check do; their frameBox is the
-  // surface's box, not a card. A surface no item is on is drawn first.
+  // on one (item.blockSurface) are colored with core blockSurfaceLayers (a surface on another read over that one), as the PPTX export and the
+  // contrast check do; their frameBox is the surface's box, not a card. A surface no item is on is drawn first.
   const blockSurfaces=bound.geometry.blockSurfaces??[];
-  const surfaceBounds=blockSurfaces.map(entry=>{ const on=blockSurfaceColors(bound.design.colorScheme,bound.design.roles,entry.surface,bound.design.variables); return on?emphasisBound(bound,on):bound; });
+  const surfaceBounds=blockSurfaceLayers(bound.design.colorScheme,bound.design.roles,blockSurfaces,bound.design.variables).map(({on})=>on?emphasisBound(bound,on):bound);
   let surfacesDrawn=0;
   const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
   const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));

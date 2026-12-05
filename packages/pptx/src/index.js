@@ -87,7 +87,7 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceColors,
+  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors
 } from "@openpresentation/opf/composition";
@@ -3058,9 +3058,10 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // it with every outer surface not drawn yet, as the preview draws them: a preset as a card frame (`card` in the card neutrals, `emphasis`
   // in the emphasis fill), a SurfaceStyle as its native shape (a shape block's p:sp) and picture (p:pic) with the scrim as a p:sp above it.
   // Each is tagged OPF_SURFACE_V1 (src/surface-provenance.js), so import reads it as the drawing of its block's surface, not content. Items on
-  // a surface are colored with core blockSurfaceColors (literal, as card text is); one with no fill keeps the slide's colors.
+  // a surface are colored with core blockSurfaceLayers (literal, as card text is): a surface on another is read over that one, and one with
+  // no fill keeps the colors of what it lies on (the outer surface's, else the slide's).
   const blockSurfaces = geometry.blockSurfaces ?? [];
-  const surfaceContexts = blockSurfaces.map(entry => { const on = blockSurfaceColors(slideContext.colorScheme, slideContext.roles, entry.surface, slideContext.variables); return on ? emphasisExportContext(slideContext, on) : undefined; });
+  const surfaceContexts = blockSurfaceLayers(slideContext.colorScheme, slideContext.roles, blockSurfaces, slideContext.variables).map(({ on }) => on ? emphasisExportContext(slideContext, on) : undefined);
   // The theme colors the surfaces' items use that the slide's map does not reach are written as that theme color on this slide's part.
   const schemeEntry = context.slideSchemeColors[slideIndex];
   if (schemeEntry) context.surfaceSchemeColors[slideIndex] = surfaceSchemeColors(schemeEntry.table, [emphasisContext, ...surfaceContexts], slideContext.colorScheme);

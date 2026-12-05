@@ -710,7 +710,8 @@ function overColor(color: string, behind: string, alpha: number): string {
 }
 
 /**
- * FR-14: what the content of a SurfaceStyle sits on, as opaque colors over `behind` (the slide's background): `colors` every color it may
+ * FR-14: what the content of a SurfaceStyle sits on, as opaque colors over `behind` (`slide.background`: the slide's background, or the
+ * fill of the surface it lies on, see {@link blockSurfaceLayers}): `colors` every color it may
  * sit on (one for a solid fill, every stop of a gradient, both colors of a pattern, a translucent fill blended over `behind`, a picture's
  * whole-frame scrim over white and over black, the worst cases of an unknown picture); `unknown` when it cannot be read (a stop that does
  * not resolve, a picture without a whole-frame scrim and without a fill); `none` when the surface paints nothing. A picture without a
@@ -762,6 +763,8 @@ function surfacePaint(colorScheme: Record<string, unknown>, slide: ResolvedColor
   const solid = color(fill, opacity);
   if (solid === undefined) return 'unknown';
   if (solid) return { colors: [solid], measured: true };
+  // An explicit 'none' draws no fill, also with a variant (the variant's background is only the fill a style without one takes).
+  if (fill === 'none') return 'none';
   const variant = normalizeColorVariant(style.variant);
   if (variant) { const background = resolveColorRoles(colorScheme, { variant }).background; return { colors: [overColor(normalizeHexColor(background) ?? background, behind, opacity)], measured: true }; }
   return 'none';
@@ -826,6 +829,34 @@ export function blockSurfaceColors(colorScheme: Record<string, unknown>, slide: 
     if (!best || low.contrast > best.low.contrast) best = { roles, low };
   }
   return readableOn(best!.roles, best!.low.on);
+}
+
+/** FR-14: one authored surface's colors in its stack (see {@link blockSurfaceLayers}). */
+export interface BlockSurfaceLayer {
+  /** The colors of its content ({@link blockSurfaceColors}); undefined when neither it nor a surface under it changes a color. */
+  on: EmphasisSurface | undefined;
+  /** What its text sits on ({@link blockSurfaceBackdrop}); undefined when neither it nor a surface under it paints (the slide is behind). */
+  backdrop: string[] | 'unmeasurable' | undefined;
+  /** The color a translucent fill of it is blended over: the slide's background, or the fill of the surface it lies on. */
+  behind: string;
+}
+
+/**
+ * FR-14: the colors of every authored surface of a slide (SlideComposition.blockSurfaces, outer before inner) in one pass, as the engines
+ * draw them and the contrast check reads them. A surface that lies on another (`parent`) is read over that surface, not over the slide: a
+ * translucent fill is blended over the outer surface's fill (the color the outer surface's text reads worst on), and a surface that paints
+ * nothing keeps the outer surface's colors and backdrop. The emphasis surface is the slide's wherever it lies.
+ */
+export function blockSurfaceLayers(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, entries: readonly { surface: unknown; parent?: number }[], variables?: Record<string, unknown>): BlockSurfaceLayer[] {
+  const layers: BlockSurfaceLayer[] = [];
+  entries.forEach((entry, index) => {
+    const outer = entry.parent !== undefined && entry.parent < index ? layers[entry.parent] : undefined;
+    const behind = outer ? outer.on?.fill ?? outer.behind : slide.background;
+    const roles = !outer || entry.surface === 'emphasis' ? slide : { ...slide, background: behind };
+    const on = blockSurfaceColors(colorScheme, roles, entry.surface, variables), backdrop = blockSurfaceBackdrop(colorScheme, roles, entry.surface, variables);
+    layers.push({ on: on ?? outer?.on, backdrop: backdrop ?? outer?.backdrop, behind });
+  });
+  return layers;
 }
 
 /**

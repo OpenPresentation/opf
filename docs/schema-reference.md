@@ -761,7 +761,7 @@ _No named properties._
 
 - Type: `anyOf:enum:card | emphasis | none / ref:SurfaceStyle`
 - Required fields: none
-- Purpose: The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface a...
+- Purpose: The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content (this changes when a block can be placed and sized in its cell: such a block's surface will hug the block), and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the...
 
 _No named properties._
 
@@ -775,11 +775,11 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `preset` | no | `enum:card` | The surface this one starts from: 'card' is the card design.surface 'card' draws (the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names. T... |
-| `shape` | no | `ref:ShapePreset` | The preset geometry of the surface, as on a shape block. Default roundRect with the card's corner radius when no adjust is given. |
+| `shape` | no | `ref:ShapePreset` | The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius when no adjust is given. |
 | `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). |
 | `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill, else the variant's background color, else none. |
 | `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
-| `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over the slide's background. Without a fill (its own, the preset's or the variant's) it... |
+| `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group... |
 | `shadow` | no | `ref:Shadow` | Outer shadow of the surface. |
 | `padding` | no | `ref:BoxPadding` | The room between the surface's edges and the content. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
@@ -802,7 +802,7 @@ _No named properties._
 
 - Type: `anyOf:number / object`
 - Required fields: none
-- Purpose: The room between a box's edges and its content, in reference pixels at a 720-pixel short edge: one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.
+- Purpose: The room between a surface's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.
 
 _No named properties._
 

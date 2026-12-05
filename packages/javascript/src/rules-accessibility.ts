@@ -1,4 +1,4 @@
-import { blockSurfaceBackdrop, blockSurfaceColors, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor } from './color.js';
+import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor } from './color.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -168,7 +168,7 @@ const designOnSurface = (design: ResolvedDesign, on: EmphasisSurface): ResolvedD
 
 /**
  * FR-14: the design a chart payload (`payloadPath`, a pointer) is drawn in: on a block's, group's or region's own surface the surface's
- * (core blockSurfaceColors, as the engines draw it: the series and the chart colors stand on its fill), else the slide's.
+ * (core blockSurfaceLayers, as the engines draw it: the series and the chart colors stand on its fill), else the slide's.
  */
 function chartDesign(slide: RuleSlide, payloadPath: string): ResolvedDesign {
 	const composition = slide.composition, design = slide.design;
@@ -177,7 +177,7 @@ function chartDesign(slide: RuleSlide, payloadPath: string): ResolvedDesign {
 	const item = composition.items.find((entry) => entry.path === at || (entry.field === 'chart' && entry.path.startsWith(`${at}.`)));
 	const entry = item?.blockSurface !== undefined ? composition.blockSurfaces[item.blockSurface] : undefined;
 	if (!entry) return design;
-	const on = blockSurfaceColors(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), entry.surface, design.variables);
+	const on = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), composition.blockSurfaces, design.variables)[item!.blockSurface!]!.on;
 	return on ? designOnSurface(design, on) : design;
 }
 
@@ -193,15 +193,14 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	const surfaceDesign: ResolvedDesign | undefined = emphasis ? { ...design, colors: { ...design.colors, background: emphasis.fill, surface: emphasis.roles.surface, text: emphasis.roles.text, mutedText: emphasis.roles.textSecondary, primary: emphasis.roles.primary, secondary: emphasis.roles.secondary, accent: emphasis.roles.accent } } : undefined;
 	const emphasisBackdrop: BackdropSample | undefined = emphasis ? { colors: [emphasis.fill], unknown: false } : undefined;
 	// FR-14 (study V1): text on an authored block, group or region surface is judged in the surface's roles (core blockSurfaceColors, as the
-	// engines draw it) on every color it may sit on (core blockSurfaceBackdrop: a translucent fill blended over the slide, every stop of a
-	// gradient, a picture's scrim over white and over black, a contained picture's fill); a surface with no fill leaves the slide behind it,
+	// engines draw it) on every color it may sit on (core blockSurfaceBackdrop: a translucent fill blended over the slide or over the surface
+	// it lies on, every stop of a gradient, a picture's scrim over white and over black, a contained picture's fill; core blockSurfaceLayers
+	// reads them in their stack); a surface with no fill leaves what is behind it (the outer surface, else the slide),
 	// and a picture with no whole-frame scrim that covers its fill (or a fill that does not resolve) is an unmeasurable backdrop (DD-26's
 	// UNMEASURABLE: its samples are dropped).
 	const surfaceRoles = composition.blockSurfaces?.length ? resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }) : undefined;
-	const blockSurfaces = (composition.blockSurfaces ?? []).map((entry) => {
-		if (!surfaceRoles) return undefined;
-		const on = blockSurfaceColors(design.colorScheme, surfaceRoles, entry.surface, design.variables);
-		const colors = blockSurfaceBackdrop(design.colorScheme, surfaceRoles, entry.surface, design.variables);
+	// A surface on another is read over that one (core blockSurfaceLayers).
+	const blockSurfaces = (surfaceRoles ? blockSurfaceLayers(design.colorScheme, surfaceRoles, composition.blockSurfaces ?? [], design.variables) : []).map(({ on, backdrop: colors }) => {
 		const backdrop = colors === 'unmeasurable' ? UNMEASURABLE : colors ? ({ colors, unknown: false } as BackdropSample) : undefined;
 		return { design: on ? designOnSurface(design, on) : design, backdrop };
 	});
