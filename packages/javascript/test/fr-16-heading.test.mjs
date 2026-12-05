@@ -32,7 +32,7 @@ test('a number padding and four equal sides compose as no padding at the default
   assert.deepEqual(boxes(compose({ ...base, composition: { padding: { top: 0.08 } } })), boxes(plain), 'omitted sides keep the default');
   for (const id of ['text', 'two-column', 'chart']) {
     const record = layout(id);
-    const slide = id === 'chart' ? { title: 'Chart', blocks: [{ chart: { type: 'bar', data: { labels: ['A', 'B'], series: [{ name: 'S', values: [1, 2] }] } } }] } : base;
+    const slide = id === 'chart' ? { title: 'Chart', blocks: [{ chart: { type: 'bar', data: { columns: ['Quarter', 'Riders'], rows: [['Q1', 1], ['Q2', 2]] } } }] } : base;
     assert.deepEqual(boxes(compose({ ...slide, composition: { padding: 0.08 } }, { layout: record })), boxes(compose(slide, { layout: record })), id);
   }
 });

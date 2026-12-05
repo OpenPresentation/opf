@@ -317,7 +317,7 @@ _No named properties._
 | `overflowRegion` | no | `string` | The region where content that no region accepts goes, whatever its 'accepts', while it has room; content beyond every region's room is drawn there too, with the warning opf/layout-unplaced. Omitted: the first primary... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
-| `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'minFontSizePx' and 'overflow', with their 0.18 meaning. A template's regions replace composition.mode, columns and weights. |
+| `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights. |
 
 ### Nested Types
 
@@ -413,12 +413,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A template's composition: only gap, padding, minFontSizePx and overflow, with their 0.18 meaning. A slide's composition overrides them; a slide's composition.mode, columns and weights arrange its first primary flowing region.
+- Purpose: A template's composition: only gap, padding, headingGap, minFontSizePx and overflow, with their 0.18 meaning (padding's per-side form and headingGap from 0.38). A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `gap` | no | `number` | Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333. |
-| `padding` | no | `number` | Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group. |
+| `padding` | no | `anyOf:number / object` | Inset as a fraction of the slide's short edge: one number for every side, or { top, right, bottom, left } (a side left out keeps the default). Default 0.08. The OPF document schema's CompositionPadding says what each... |
+| `headingGap` | no | `number` | The space between the heading group and the body under it, as a fraction of the slide's short edge. Default: the gap. See the OPF document schema's Composition.headingGap. |
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 

@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Heading placement",
   "language": "en-US",
-  "description": "Technical example for OPF 0.38's heading placement keys on one fictional rider-research story: composition.padding with one inset per side, composition.headingGap (the space between the headings and the body), a side at 0 that lets the body reach the slide edge, and a mark at the top of the heading group (slide icon) from an icon set and from the deck's own two-color SVG. The icon set loads on demand; the CLI and the MCP register it (see docs/icons.md).",
+  "description": "Technical example for OPF 0.38's heading placement keys on one fictional rider-research story: composition.padding with one inset per side, composition.headingGap (the space between the headings and the body), a side at 0 that lets the body reach the slide edge, and a mark at the top of the heading group (slide icon) from an icon set and from the deck's own two-color SVG. The two set icons it uses are embedded in its catalogs, so it draws with no catalog registered.",
   "icons": {
     "route-mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"20\" rx=\"10\" fill=\"#0F766E\"/><rect x=\"26\" y=\"13\" width=\"14\" height=\"6\" rx=\"3\" fill=\"#94A3B8\"/><rect x=\"42\" y=\"6\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#F59E0B\"/></svg>"
   },
@@ -19,7 +19,12 @@
       "tag": "Method",
       "title": "How we listened",
       "composition": {
-        "padding": { "top": 0.05, "right": 0.07, "bottom": 0.06, "left": 0.07 },
+        "padding": {
+          "top": 0.05,
+          "right": 0.07,
+          "bottom": 0.06,
+          "left": 0.07
+        },
         "headingGap": 0.06
       },
       "items": [
@@ -34,8 +39,16 @@
       "icon": "lucide:map-pin",
       "title": "Riders wait longest at transfers, not at home stops",
       "blocks": [
-        { "text": "A missed connection costs a rider eleven minutes on average, more than the first wait of the day." },
-        { "items": ["Transfers between lines", "Late evening service", "Stops without a live board"] }
+        {
+          "text": "A missed connection costs a rider eleven minutes on average, more than the first wait of the day."
+        },
+        {
+          "items": [
+            "Transfers between lines",
+            "Late evening service",
+            "Stops without a live board"
+          ]
+        }
       ]
     },
     {
@@ -44,34 +57,181 @@
       "tag": "Partners",
       "title": "Three agencies shared their data",
       "blocks": [
-        { "metric": { "value": "3", "label": "Agencies" } },
-        { "metric": { "value": "41", "label": "Stations" } },
-        { "metric": { "value": "12", "label": "Weeks" } }
+        {
+          "metric": {
+            "value": "3",
+            "label": "Agencies"
+          }
+        },
+        {
+          "metric": {
+            "value": "41",
+            "label": "Stations"
+          }
+        },
+        {
+          "metric": {
+            "value": "12",
+            "label": "Weeks"
+          }
+        }
       ]
     },
     {
       "id": "next",
       "title": "What we test next",
-      "design": { "contentBox": true },
+      "design": {
+        "contentBox": true
+      },
       "composition": {
-        "padding": { "top": 0.05, "right": 0.07, "bottom": 0, "left": 0.07 },
+        "padding": {
+          "top": 0.05,
+          "right": 0.07,
+          "bottom": 0,
+          "left": 0.07
+        },
         "headingGap": 0.04
       },
       "blocks": [
-        { "text": "Timed transfers at the four busiest hubs" },
-        { "text": "Live boards at the stops riders named most" },
-        { "text": "A late service trial on two lines" }
+        {
+          "text": "Timed transfers at the four busiest hubs"
+        },
+        {
+          "text": "Live boards at the stops riders named most"
+        },
+        {
+          "text": "A late service trial on two lines"
+        }
       ]
     },
     {
       "id": "pilot",
       "layout": "two-column",
       "title": "The pilot plan, close under its title",
-      "composition": { "headingGap": 0.015 },
+      "composition": {
+        "headingGap": 0.015
+      },
       "blocks": [
-        { "items": ["Shorter waits at transfers", "Clearer stop information", "Fewer missed connections", "Calmer platforms at the peak", "Fares that follow the trip", "Service that matches the diaries", "A rider panel that meets monthly"] },
-        { "items": ["Pilot at four hubs", "Measure for eight weeks", "Compare with the diary weeks", "Share the numbers with staff", "Adjust the timetable once", "Report back to riders", "Decide on a citywide rollout"] }
+        {
+          "items": [
+            "Shorter waits at transfers",
+            "Clearer stop information",
+            "Fewer missed connections",
+            "Calmer platforms at the peak",
+            "Fares that follow the trip",
+            "Service that matches the diaries",
+            "A rider panel that meets monthly"
+          ]
+        },
+        {
+          "items": [
+            "Pilot at four hubs",
+            "Measure for eight weeks",
+            "Compare with the diary weeks",
+            "Share the numbers with staff",
+            "Adjust the timetable once",
+            "Report back to riders",
+            "Decide on a citywide rollout"
+          ]
+        }
       ]
     }
-  ]
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "compass": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM16.24 7.76l-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
+            "map-pin": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10Z"
+          }
+        }
+      },
+      "layouts": {
+        "two-column": {
+          "name": "Two columns",
+          "summary": "Two independent columns of any content.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "imageFit": "contain",
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "first",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "quote",
+                    "code",
+                    "image",
+                    "shape",
+                    "video",
+                    "chart",
+                    "table",
+                    "metric",
+                    "timeline",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "quote",
+                    "code",
+                    "image",
+                    "shape",
+                    "video",
+                    "chart",
+                    "table",
+                    "metric",
+                    "timeline",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            }
+          ],
+          "description": "Place two bodies of content beside each other. Use it for paired explanations or an argument with supporting evidence. Pictures remain visible in full unless an explicit fit overrides the layout default.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/two-column.svg"
+          }
+        }
+      }
+    }
+  }
 }

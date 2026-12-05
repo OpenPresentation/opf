@@ -995,6 +995,7 @@ _No named properties._
 | `title` | no | `oneOf:string / array<ref:TextRun>` | Slide-level title content. A v2 layout renders this in its title heading area, or an implicit heading row when that area is absent. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold,... |
 | `subtitle` | no | `oneOf:string / array<ref:TextRun>` | Slide-level subtitle or supporting line. A v2 layout renders this in its subtitle area when present, otherwise in the title heading group. Use a string for plain text or TextRun[] for inline rich text (a colored word,... |
 | `tag` | no | `oneOf:string / array<ref:TextRun>` | Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color... |
+| `icon` | no | `ref:IconReference` | A mark at the top of the heading group, before the tag (or the title): "<set>:<name>" ("lucide:compass"), a name from the deck's icons, or an SVG source such as a logo ("asset:mark"). Drawn without a chip in a square... |
 | `text` | no | `oneOf:string / array<ref:TextRun>` | Full-slide text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects. |
 | `items` | no | `array<ref:ListItem>` | Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Us... |
 | `bullets` | no | `array<ref:BulletItem>` | Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`,... |
@@ -1812,6 +1813,15 @@ _No named properties._
 | `left` | no | `number` |  |
 
 
+### CompositionPadding
+
+- Type: `anyOf:number / object`
+- Required fields: none
+- Purpose: Inset as a fraction of the container short edge (the canvas on a slide): one number for every side, or { top, right, bottom, left }. Default 0.08 on a slide, 0 inside a group. On a slide the top inset places the headings, the bottom one ends the body, the left and right ones bound the headings, the body and the header and footer zones, and half the top and bottom insets set where the header and footer bands sit. A side at 0 lets the body's blocks run to that edge of the slide.
+
+_No named properties._
+
+
 ### TableCellBorder
 
 - Type: `ref:Line`
@@ -1918,7 +1928,8 @@ _No named properties._
 | `mode` | no | `enum:auto \| grid \| row \| column` | auto chooses a grid from available space and content; grid uses columns; row and column use one horizontal or vertical track. |
 | `columns` | no | `integer` | Column count for grid. In auto mode this caps the number of columns. |
 | `gap` | no | `number` | Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333. |
-| `padding` | no | `number` | Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group. |
+| `padding` | no | `ref:CompositionPadding` |  |
+| `headingGap` | no | `number` | The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, like gap. Default: the slide's gap. Applies on a slide (and in a layout record's composition);... |
 | `weights` | no | `array<number>` | Relative track sizes: columns for row/grid/auto, rows for column. Omitted tracks have weight 1; extra weights are ignored. |
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `maxFontSizePx` | no | `number` | Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their s... |
