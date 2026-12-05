@@ -369,7 +369,7 @@
       "file": "core/valid/composition-padding-sides.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A composition padding with one inset per side (a side at 0 lets the body reach that edge; an omitted side keeps the default) and a heading gap.",
+      "description": "A composition padding with one inset per side, top, bottom and the logical start and end (a side at 0 lets the body reach that edge; an omitted side keeps the default), and a heading gap.",
       "basis": "opf.schema.json#/$defs/CompositionPadding"
     },
     {
@@ -921,7 +921,7 @@
       "file": "core/invalid/composition-padding-unknown-side.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/composition/padding" },
-      "description": "Composition padding sides are top, right, bottom and left; a logical side such as `start` is not one.",
+      "description": "Composition padding sides are top, bottom, start and end; a physical side such as `left` is not one.",
       "basis": "opf.schema.json#/$defs/CompositionPadding"
     },
     {

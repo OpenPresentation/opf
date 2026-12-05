@@ -185,24 +185,25 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     body.append(modeWrap);
     if (mode === "grid") body.append(numberField("Columns", current.columns ?? container.columns, { min: 1, max: 6, name: "columns", onCommit: (value) => write({ ...current, columns: value, weights: undefined }, `Columns set to ${value ?? "auto"}`) }));
     body.append(numberField("Gap", current.gap, { min: 0, max: 0.5, step: 0.01, name: "gap", help: "Share of the container's shorter side (0 to 0.5)", onCommit: (value) => write({ ...current, gap: value }, `Gap set to ${value ?? "auto"}`) }));
-    // FR-16: padding is one number or one inset per side ({ top, right, bottom, left }; an omitted side keeps the default).
+    // FR-16: padding is one number or one inset per side ({ top, bottom, start, end }; an omitted side keeps the default). The sides are
+    // logical: start is the left in a left-to-right deck and the right in a right-to-left one.
     const padding = current.padding;
     if (padding !== null && typeof padding === "object") {
-      for (const [side, text] of [["top", "Top"], ["right", "Right"], ["bottom", "Bottom"], ["left", "Left"]]) {
+      for (const [side, text] of [["top", "Top"], ["bottom", "Bottom"], ["start", "Start"], ["end", "End"]]) {
         body.append(numberField(`Padding ${text.toLowerCase()}`, padding[side], { min: 0, max: 0.2, step: 0.01, name: `padding-${side}`, help: "Share of the container's shorter side (0 to 0.2; empty keeps the default)", onCommit: (value) => {
           const sides = Object.fromEntries(Object.entries({ ...padding, [side]: value }).filter(([, entry]) => entry !== undefined));
           write({ ...current, padding: Object.keys(sides).length ? sides : undefined }, `Padding ${text.toLowerCase()} set to ${value ?? "default"}`);
         } }));
       }
       const single = dom.button(`${p}-action`, { text: "One padding", attributes: { "data-field": "padding-single" } });
-      single.addEventListener("click", () => write({ ...current, padding: padding.top ?? padding.left }, "Padding set to one value"));
+      single.addEventListener("click", () => write({ ...current, padding: padding.top ?? padding.start }, "Padding set to one value"));
       body.append(single);
     } else {
       body.append(numberField("Padding", padding, { min: 0, max: 0.4, step: 0.01, name: "padding", help: "Share of the container's shorter side (0 to 0.4)", onCommit: (value) => write({ ...current, padding: value }, `Padding set to ${value ?? "none"}`) }));
       const sides = dom.button(`${p}-action`, { text: "Padding per side", attributes: { "data-field": "padding-sides" } });
       sides.addEventListener("click", () => {
         const value = Math.min(0.2, padding ?? (node.kind === "slide" ? 0.08 : 0));
-        write({ ...current, padding: { top: value, right: value, bottom: value, left: value } }, "Padding set per side");
+        write({ ...current, padding: { top: value, bottom: value, start: value, end: value } }, "Padding set per side");
       });
       body.append(sides);
     }

@@ -2,9 +2,9 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Heading placement",
   "language": "en-US",
-  "description": "Technical example for OPF 0.38's heading placement keys on one fictional rider-research story: composition.padding with one inset per side, composition.headingGap (the space between the headings and the body), a side at 0 that lets the body reach the slide edge, and a mark at the top of the heading group (slide icon) from an icon set and from the deck's own two-color SVG. The two set icons it uses are embedded in its catalogs, so it draws with no catalog registered.",
+  "description": "Technical example for OPF 0.38's heading placement keys on one fictional rider-research story: composition.padding with one inset per side (top, bottom and the logical start and end), composition.headingGap (the space between the headings and the body), a small bottom side that lets the cards run close to the slide edge, and a mark at the top of the heading group (slide icon) from an icon set and from the deck's own two-color SVG. The two set icons it uses are embedded in its catalogs, so it draws with no catalog registered.",
   "icons": {
-    "route-mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 32\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"20\" rx=\"10\" fill=\"#0F766E\"/><rect x=\"26\" y=\"13\" width=\"14\" height=\"6\" rx=\"3\" fill=\"#94A3B8\"/><rect x=\"42\" y=\"6\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#F59E0B\"/></svg>"
+    "route-mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"2 6 60 20\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"20\" rx=\"10\" fill=\"#0F766E\"/><rect x=\"26\" y=\"13\" width=\"14\" height=\"6\" rx=\"3\" fill=\"#94A3B8\"/><rect x=\"42\" y=\"6\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#F59E0B\"/></svg>"
   },
   "slides": [
     {
@@ -21,9 +21,9 @@
       "composition": {
         "padding": {
           "top": 0.05,
-          "right": 0.07,
           "bottom": 0.06,
-          "left": 0.07
+          "start": 0.07,
+          "end": 0.07
         },
         "headingGap": 0.06
       },
@@ -86,9 +86,9 @@
       "composition": {
         "padding": {
           "top": 0.05,
-          "right": 0.07,
-          "bottom": 0,
-          "left": 0.07
+          "bottom": 0.03,
+          "start": 0.07,
+          "end": 0.07
         },
         "headingGap": 0.04
       },

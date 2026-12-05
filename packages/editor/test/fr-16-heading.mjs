@@ -17,7 +17,7 @@ const deck = () => ({
       tag: 'Field study',
       title: 'Mapping the commute',
       subtitle: 'Twelve weeks of rider interviews',
-      composition: { padding: { top: 0.05, right: 0.07, bottom: 0, left: 0.07 }, headingGap: 0.04 },
+      composition: { padding: { top: 0.05, bottom: 0, start: 0.07, end: 0.07 }, headingGap: 0.04 },
       blocks: [{ text: 'One' }, { text: 'Two' }],
     },
     { id: 'plain', title: 'No mark yet', items: ['Alpha', 'Beta'] },
@@ -49,17 +49,17 @@ assert.equal(editor.validation.valid, true);
 editor.set('slides.0.title', 'Mapping the morning commute');
 editor.set('slides.0.blocks.1.text', 'Two, revised');
 const cover = () => editor.presentation.slides[0];
-assert.deepEqual(cover().composition, { padding: { top: 0.05, right: 0.07, bottom: 0, left: 0.07 }, headingGap: 0.04 });
+assert.deepEqual(cover().composition, { padding: { top: 0.05, bottom: 0, start: 0.07, end: 0.07 }, headingGap: 0.04 });
 assert.equal(cover().icon, 'lucide:map-pin');
 // the composition setter keeps one side's change to that side
 editor.setComposition(0, { ...cover().composition, padding: { ...cover().composition.padding, bottom: 0.02 } });
-assert.deepEqual(cover().composition.padding, { top: 0.05, right: 0.07, bottom: 0.02, left: 0.07 });
+assert.deepEqual(cover().composition.padding, { top: 0.05, bottom: 0.02, start: 0.07, end: 0.07 });
 assert.equal(cover().composition.headingGap, 0.04);
 // a number padding and an object padding are both accepted; an unknown side or a side over 0.2 is refused
 editor.setComposition(1, { padding: 0.06, headingGap: 0 });
 assert.deepEqual(editor.presentation.slides[1].composition, { padding: 0.06, headingGap: 0 });
 assert.throws(() => editor.setComposition(1, { padding: { top: 0.3 } }));
-assert.throws(() => editor.setComposition(1, { padding: { start: 0.05 } }));
+assert.throws(() => editor.setComposition(1, { padding: { left: 0.05 } }), 'the sides are logical: left is not one');
 assert.throws(() => editor.setComposition(1, { headingGap: 0.5 }));
 assert.deepEqual(editor.presentation.slides[1].composition, { padding: 0.06, headingGap: 0 }, 'a refused change leaves the slide as it was');
 
@@ -91,5 +91,5 @@ while (editor.canUndo) editor.undo();
 assert.deepEqual(editor.presentation, baseline, 'undo takes every change back');
 while (editor.canRedo) editor.redo();
 assert.equal(cover().icon, undefined);
-assert.deepEqual(cover().composition.padding, { top: 0.05, right: 0.07, bottom: 0.02, left: 0.07 });
+assert.deepEqual(cover().composition.padding, { top: 0.05, bottom: 0.02, start: 0.07, end: 0.07 });
 console.log('fr-16 heading: editor ok');

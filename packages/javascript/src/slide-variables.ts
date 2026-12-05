@@ -146,6 +146,9 @@ function substitute(value: unknown, values: SlideVariableValues, root: boolean, 
   for (const [key, entry] of Object.entries(value)) {
     let next = entry;
     if (skippedKeys.has(key)) next = entry;
+    // FR-16: a slide's heading mark keeps its logo reference (`var:organization.logo.icon`): composition resolves it as an icon for the
+    // slide's background, and the PowerPoint export tags the mark with the reference as written.
+    else if (root && key === "icon") next = entry;
     else if (root && key === "design" && isRecord(entry)) {
       // Header and footer are laid out by layoutFurniture, which marks each slide number as a live field and resolves
       // zone logo references; design.logo is an override resolveLogo reads as written.

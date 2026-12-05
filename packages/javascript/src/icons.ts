@@ -3,6 +3,8 @@
 //   `<set>:<name>`  an icon of a set (a catalog's `iconSets` record, such as the gallery's `lucide` or `tabler`);
 //   `<name>`        a deck-local icon from the document's `icons` map (an author's or an LLM's SVG, written once and reused);
 //   a source        `asset:<id>`, `./file.svg`, `https://…` or a `data:image/svg+xml` URI: an SVG file, as pictures accept.
+//   a logo          `var:organization.logo.icon` (FR-16, a slide's heading mark only): an organization's SVG logo, its onLight or onDark
+//                   file chosen for the slide's background.
 //
 // Catalog-free and edge-safe: this module reads the document and the catalogs a host registers, never bundled data. A host
 // registers a set as its record or as a function that loads it (the gallery loads each set on first use), and `ensureIcons`
@@ -12,6 +14,7 @@
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
 import { applyLuminance, colorContrast, normalizeHexColor, readableSchemeColor, type ResolvedColorRoles } from './color.js';
 import { gridCells } from './grid-cells.js';
+import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 
 /** The viewBox every resolved icon is drawn in (its larger side is scaled to fit, centered). */
 export const ICON_VIEWBOX = 24;
@@ -20,15 +23,20 @@ export const ICON_SVG_LIMIT = 200_000;
 /** A set id, an icon name and a deck-local icon name. */
 export const ICON_SET_PATTERN = /^[a-z][a-z0-9-]*$/, ICON_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const SOURCE_PATTERN = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
+/** FR-16: an organization logo reference (`var:organization.logo.icon`, `var:organization.beta.logo`), which a slide's heading mark accepts. */
+const LOGO_PATTERN = /^var:organization(?:\.[A-Za-z0-9_-]+)?\.logo(?:\.(?:full|stacked|icon|wordmark))?$/;
+/** A raster file or data URI: an icon draws SVG only. */
+const RASTER_PATTERN = /^data:image\/(?!svg)|\.(?:png|jpe?g|gif|webp|avif|bmp|tiff?)(?:[?#]|$)/i;
 
 /** An icon reference as written: a set's icon, a deck-local icon or an SVG source. */
-export type IconReference = { kind: 'set'; set: string; name: string } | { kind: 'deck'; name: string } | { kind: 'source'; src: string };
+export type IconReference = { kind: 'set'; set: string; name: string } | { kind: 'deck'; name: string } | { kind: 'source'; src: string } | { kind: 'logo'; name: string };
 
 /** Parse an `icon` value; undefined when it is none of the three forms. */
 export function parseIconReference(value: unknown): IconReference | undefined {
   if (typeof value !== 'string') return undefined;
   const text = value.trim();
   if (SOURCE_PATTERN.test(text)) return { kind: 'source', src: text };
+  if (LOGO_PATTERN.test(text)) return { kind: 'logo', name: text };
   const colon = text.indexOf(':');
   if (colon > 0) {
     const set = text.slice(0, colon), name = text.slice(colon + 1);
@@ -517,6 +525,8 @@ export function nearIconNames(name: string, names: Iterable<string>, limit = 5, 
 export interface IconOptions {
   /** The catalogs the host registered: their `iconSets` (records or loaders) are where `<set>:<name>` resolves after the document's own. */
   catalogs?: readonly unknown[];
+  /** FR-16: whether the slide's background is dark, for a logo reference: its `onDark` file first, else `onLight`. */
+  darkBackground?: boolean;
 }
 
 /**
@@ -530,6 +540,7 @@ export function resolveIcon(document: unknown, value: unknown, options: IconOpti
   const reference = parseIconReference(value);
   if (!reference) return { ok: false, code: 'icon-invalid', message: `${JSON.stringify(value)} is not an icon: write "<set>:<name>" (such as "lucide:truck"), a name from the document's icons, or an SVG source ("asset:<id>", "./icon.svg").` };
   const written = String(value).trim();
+  if (reference.kind === 'logo') return resolveLogoIcon(document, written, options.darkBackground === true);
   if (reference.kind === 'set') {
     const embedded = embeddedSets(document).get(reference.set), registered = registeredSets(options.catalogs).get(reference.set);
     const set = embedded && Object.hasOwn(embedded.icons, reference.name) ? embedded : isRec(registered) ? registered as IconSetRecord : loadedSets().get(reference.set) ?? embedded;
@@ -577,6 +588,24 @@ function fromSvg(svg: string, written: string, kind: 'deck' | 'source', name: st
   if (!read.ok) return { ok: false, code: 'icon-invalid', message: read.message };
   return { ok: true, icon: { reference: written, kind, name, ...(read.parts ? { parts: read.parts } : { picture: read.picture! }) } };
 }
+/** The file of an organization logo reference for one background, as a source string; a message when it has none. */
+function logoSource(document: unknown, written: string, onDark: boolean): { src: string } | { message: string } {
+  const parsed = parseLogoName(written, document);
+  if (!parsed) return { message: `${written} is not an organization logo reference such as "var:organization.logo.icon".` };
+  if ('error' in parsed) return { message: parsed.error };
+  const result = resolveOrganizationLogo(document, parsed, { onDark });
+  if (!result.ok) return { message: result.message };
+  const source = result.logo.source, src = typeof source === 'string' ? source : isRec(source) && typeof source.src === 'string' ? source.src : '';
+  return src.trim() ? { src: src.trim() } : { message: `${written} has no file.` };
+}
+/** FR-16: an organization's logo as a heading mark: its SVG file for the slide's background, drawn as any SVG icon is. */
+function resolveLogoIcon(document: unknown, written: string, onDark: boolean): IconResolution {
+  const found = logoSource(document, written, onDark);
+  if ('message' in found) return { ok: false, code: 'icon-unknown', message: found.message };
+  const file = sourceOf(document, found.src) ?? found.src;
+  if (RASTER_PATTERN.test(file)) return { ok: false, code: 'icon-invalid', message: `The logo ${written} is the raster image ${found.src}; a heading mark draws an SVG logo.` };
+  return resolveSource(document, found.src, written, written);
+}
 function resolveSource(document: unknown, src: string, written: string, name: string): IconResolution {
   const source = sourceOf(document, src);
   if (source === undefined) return { ok: false, code: 'icon-unknown', message: `The asset ${src.slice(6)} the icon names is not in the document's assets.` };
@@ -608,6 +637,12 @@ function pendingIcons(document: unknown, options: IconOptions): { sets: Map<stri
     }
     else if (reference?.kind === 'source') { const source = sourceOf(document, reference.src); if (source && !source.startsWith('data:') && !sourceTexts().has(source)) sources.add(source); }
     else if (reference?.kind === 'deck') { const local = deckIcon(document, reference.name); if (typeof local === 'string' && !local.trim().startsWith('<')) visit(local); }
+    // FR-16: a logo's file for each background, since the slide's background picks one of them.
+    else if (reference?.kind === 'logo') for (const onDark of [false, true]) {
+      const found = logoSource(document, reference.name, onDark);
+      const source = 'src' in found ? sourceOf(document, found.src) : undefined;
+      if (source && !source.startsWith('data:') && !RASTER_PATTERN.test(source) && !sourceTexts().has(source)) sources.add(source);
+    }
   };
   for (const { value } of documentIcons(document)) visit(value);
   return { sets, sources: [...sources] };
@@ -667,6 +702,7 @@ export async function ensureIcons(document: unknown, options: IconOptions & { re
 /** The finding an icon value gets in validation, or undefined when it resolves (or waits on a load the host has not made). */
 export function iconIssue(document: unknown, value: unknown, options: IconOptions = {}): Extract<IconResolution, { ok: false }> | undefined {
   const resolution = resolveIcon(document, value, options);
+  if (!resolution.ok && resolution.code === 'icon-unknown' && parseIconReference(value)?.kind === 'logo') return undefined;
   return resolution.ok || resolution.code === 'icon-unloaded' ? undefined : resolution;
 }
 

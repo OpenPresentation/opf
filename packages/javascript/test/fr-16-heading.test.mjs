@@ -28,7 +28,7 @@ const top = (result) => Math.min(...body(result).map((entry) => entry.box.y));
 test('a number padding and four equal sides compose as no padding at the default', () => {
   const plain = compose(base);
   assert.deepEqual(boxes(compose({ ...base, composition: { padding: 0.08 } })), boxes(plain));
-  assert.deepEqual(boxes(compose({ ...base, composition: { padding: { top: 0.08, right: 0.08, bottom: 0.08, left: 0.08 } } })), boxes(plain));
+  assert.deepEqual(boxes(compose({ ...base, composition: { padding: { top: 0.08, bottom: 0.08, start: 0.08, end: 0.08 } } })), boxes(plain));
   assert.deepEqual(boxes(compose({ ...base, composition: { padding: { top: 0.08 } } })), boxes(plain), 'omitted sides keep the default');
   for (const id of ['text', 'two-column', 'chart']) {
     const record = layout(id);
@@ -39,8 +39,8 @@ test('a number padding and four equal sides compose as no padding at the default
 
 test('each side moves its own edge', () => {
   const plain = compose(base);
-  const left = compose({ ...base, composition: { padding: { left: 0.02 } } });
-  assert.ok(item(left, 'title').box.x < item(plain, 'title').box.x, 'a smaller left inset moves the title left');
+  const left = compose({ ...base, composition: { padding: { start: 0.02 } } });
+  assert.ok(item(left, 'title').box.x < item(plain, 'title').box.x, 'a smaller start inset moves the title left in a left-to-right deck');
   assert.equal(item(left, 'title').box.y, item(plain, 'title').box.y, 'the top stays');
   const topOnly = compose({ ...base, composition: { padding: { top: 0.03 } } });
   assert.ok(item(topOnly, 'tag').box.y < item(plain, 'tag').box.y, 'a smaller top inset raises the headings');
@@ -54,9 +54,9 @@ test('each side moves its own edge', () => {
 
 test('a slide merges its padding sides over the layout record', () => {
   const record = structuredClone(layout('text'));
-  record.composition = { ...record.composition, padding: { top: 0.04, left: 0.04, right: 0.04, bottom: 0.04 } };
-  const merged = compose({ ...base, composition: { padding: { left: 0.1 } } }, { layout: record });
-  const explicit = compose({ ...base, composition: { padding: { top: 0.04, right: 0.04, bottom: 0.04, left: 0.1 } } }, { layout: record });
+  record.composition = { ...record.composition, padding: { top: 0.04, start: 0.04, end: 0.04, bottom: 0.04 } };
+  const merged = compose({ ...base, composition: { padding: { start: 0.1 } } }, { layout: record });
+  const explicit = compose({ ...base, composition: { padding: { top: 0.04, end: 0.04, bottom: 0.04, start: 0.1 } } }, { layout: record });
   assert.deepEqual(boxes(merged), boxes(explicit));
 });
 
@@ -100,8 +100,8 @@ test('the heading mark: a glyph, a multicolor picture, a cover and a slide witho
 
 test('composition checks the new keys', () => {
   const check = (composition) => () => compose({ ...base, composition });
-  assert.doesNotThrow(check({ padding: { top: 0, left: 0.2 }, headingGap: 0 }));
-  for (const composition of [{ padding: { top: 0.3 } }, { padding: { start: 0.05 } }, { headingGap: -0.01 }, { headingGap: 0.3 }])
+  assert.doesNotThrow(check({ padding: { top: 0, start: 0.2 }, headingGap: 0 }));
+  for (const composition of [{ padding: { top: 0.3 } }, { padding: { left: 0.05 } }, { headingGap: -0.01 }, { headingGap: 0.3 }])
     assert.throws(check(composition), (error) => /composition.(padding|headingGap)/.test(error.message), JSON.stringify(composition));
 });
 
@@ -117,7 +117,7 @@ test('the schema accepts the keys and refuses what composition refuses', () => {
 test('a side set to 0 is not reported as tight spacing; a small number padding still is', () => {
   const deck = (composition) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [{ title: 'Edge', design: { contentBox: true }, composition, blocks: [{ text: 'One' }, { text: 'Two' }] }] });
   const tight = (report) => report.findings.filter((finding) => finding.ruleId === 'opf/tight-spacing');
-  assert.equal(tight(validate(deck({ padding: { top: 0.08, right: 0.08, bottom: 0, left: 0.08 } }))).length, 0);
+  assert.equal(tight(validate(deck({ padding: { top: 0.08, end: 0.08, bottom: 0, start: 0.08 } }))).length, 0);
   assert.ok(tight(validate(deck({ padding: 0.03 }))).length > 0);
 });
 
@@ -129,4 +129,86 @@ test('Markdown and YAML keep the keys: the example deck round-trips', () => {
   assert.match(markdown.markdown, /headingGap: 0\.06/);
   assert.deepEqual(fromMarkdown(markdown.markdown).presentation.slides, example.slides);
   assert.deepEqual(fromYaml(toYaml(example).yaml).presentation, example);
+});
+
+test('padding sides are logical: start and end mirror in a right-to-left deck', () => {
+  const arabic = { title: 'نتائج الربع', blocks: [{ text: 'نص' }, { text: 'نص آخر' }] };
+  const rtl = (slide) => compose(slide, { presentation: { ...presentation, language: 'ar' } });
+  const plain = rtl(arabic), start = rtl({ ...arabic, composition: { padding: { start: 0.02 } } }), end = rtl({ ...arabic, composition: { padding: { end: 0.02 } } });
+  assert.equal(plain.direction, 'rtl');
+  const right = (result) => item(result, 'title').box.x + item(result, 'title').box.width;
+  const near = (a, b, message) => assert.ok(Math.abs(a - b) < 0.01, `${message} (${a} vs ${b})`);
+  near(item(start, 'title').box.x, item(plain, 'title').box.x, 'start does not move the left edge in a right-to-left deck');
+  assert.ok(right(start) > right(plain), `start is the right side there (${right(start)} > ${right(plain)})`);
+  assert.ok(item(end, 'title').box.x < item(plain, 'title').box.x, 'end is the left side there');
+  near(right(end), right(plain), 'nor end the right edge');
+  const ltr = compose({ ...base, composition: { padding: { start: 0.02, end: 0.05 } } }), mirrored = rtl({ ...arabic, composition: { padding: { start: 0.05, end: 0.02 } } });
+  near(item(ltr, 'title').box.x, item(mirrored, 'title').box.x, 'start 0.02 in one direction is end 0.02 in the other');
+});
+
+test('a headingGap that moves nothing is reported', () => {
+  const blocks = [{ text: 'Timed transfers' }, { text: 'Live boards' }];
+  const ignored = (result) => result.diagnostics.filter((finding) => finding.code === 'heading-gap-ignored');
+  assert.equal(ignored(compose({ title: 'A plan', blocks, composition: { headingGap: 0.02 } })).length, 0, 'a slide with a heading and a body uses it');
+  assert.equal(ignored(compose({ title: 'A plan', blocks, composition: { headingGap: 0.02 } }, { layout: layout('text') })).length, 0, 'so does a layout');
+  const cases = [
+    ['no heading', compose({ blocks, composition: { headingGap: 0.02 } }), /no tag, title or subtitle/],
+    ['a cover', compose({ title: 'Cover', subtitle: 'A subtitle', composition: { headingGap: 0.02 } }), /cover/],
+    ['a cover layout', compose({ title: 'Cover', subtitle: 'A subtitle', composition: { headingGap: 0.02 } }, { layout: layout('cover') }), /cover/],
+    ['a title beside the body', compose({ title: 'A plan', blocks, composition: { headingGap: 0.02 } }, { layout: { $schema: 'https://openpresentation.org/schema/opf-layout/v2', id: 'beside', name: 'Beside', direction: 'row', regions: [{ name: 'title' }, { name: 'body', flow: 'auto' }] } }), /also hold body/],
+  ];
+  for (const [name, result, why] of cases) {
+    const [finding] = ignored(result);
+    assert.ok(finding, name);
+    assert.equal(finding.path, 'slides.0.composition.headingGap', name);
+    assert.match(finding.message, why, name);
+  }
+  const record = structuredClone(layout('text'));
+  record.composition = { ...record.composition, headingGap: 0.02 };
+  const [fromRecord] = ignored(compose({ blocks }, { layout: record }));
+  assert.equal(fromRecord?.path, 'slides.0.layout', "the layout record's gap is reported at the slide's layout");
+  const deck = (slide) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [slide] });
+  const found = (report) => report.findings.filter((finding) => finding.ruleId === 'opf/heading-gap-ignored');
+  const [group] = found(validate(deck({ title: 'A plan', blocks: [{ composition: { headingGap: 0.05 }, blocks }] })));
+  assert.equal(group?.path, '/slides/0/blocks/0/composition/headingGap', 'a group: a static warning');
+  assert.equal(group.severity, 'warning');
+  const [beside] = found(validate(deck({ title: 'A plan', design: { titlePosition: 'start' }, composition: { headingGap: 0 }, blocks })));
+  assert.equal(beside?.path, '/slides/0/composition/headingGap', 'a title at the start: a static warning');
+  assert.equal(found(validate(deck({ blocks, composition: { headingGap: 0.02 } }))).length, 1, 'a slide without headings: the composition finding');
+});
+
+test('the number 0 is a choice for tight spacing, as four sides at 0 are', () => {
+  const deck = (composition) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [{ title: 'Edge', design: { contentBox: true }, composition, blocks: [{ text: 'One' }, { text: 'Two' }] }] });
+  const tight = (report) => report.findings.filter((finding) => finding.ruleId === 'opf/tight-spacing');
+  assert.equal(tight(validate(deck({ padding: 0 }))).length, 0);
+  assert.equal(tight(validate(deck({ padding: { top: 0, bottom: 0, start: 0, end: 0 } }))).length, 0);
+  assert.ok(tight(validate(deck({ padding: 0.03 }))).length > 0, 'a small nonzero padding keeps the warning');
+});
+
+test('the mark stands the same space above the cap height of a tag, a title or a subtitle', () => {
+  const blocks = [{ text: 'Revenue grew in every region.' }];
+  const space = (slide) => {
+    const result = compose(slide), mark = result.icons.find((icon) => icon.mark);
+    const first = result.items.find((entry) => ['tag', 'title', 'subtitle'].includes(entry.field));
+    return first.box.y + first.text.fontSize * (1 - 0.72) - (mark.box.y + mark.box.height);
+  };
+  const gap = 720 / 30;
+  for (const slide of [{ icon: 'dot', tag: 'Review', title: 'Quarterly results', blocks }, { icon: 'dot', title: 'Quarterly results', blocks }, { icon: 'dot', subtitle: 'A subtitle alone', blocks }])
+    assert.ok(Math.abs(space(slide) - 0.75 * gap) < 0.01, `${Object.keys(slide).join(', ')}: ${space(slide)}`);
+});
+
+test("a slide's mark can be the organization's logo, its file chosen for the background", () => {
+  const svg = (fill) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><rect width="20" height="20" fill="${fill}"/><rect x="20" width="20" height="20" fill="#F59E0B"/></svg>`)}`;
+  const organization = { id: 'transit-lab', name: 'Transit Lab', logo: { icon: { onLight: svg('#0F766E'), onDark: svg('#FFFFFF') } } };
+  const slide = { icon: 'var:organization.logo.icon', title: 'Rider research' };
+  const mark = (darkBackground) => compose(slide, { presentation: { organization }, darkBackground }).icons.find((icon) => icon.mark);
+  assert.match(mark(false).picture.svg, /#0F766E/, 'onLight on a light slide');
+  assert.match(mark(true).picture.svg, /#FFFFFF/, 'onDark on a dark slide');
+  assert.equal(mark(false).box.width, mark(false).box.height * 2, 'contained at its proportions');
+  const deck = (logo) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', organization: { id: 'transit-lab', name: 'Transit Lab', logo }, slides: [slide] });
+  const report = validate(deck({ icon: { onLight: svg('#0F766E'), onDark: svg('#FFFFFF') } }));
+  assert.equal(report.valid, true);
+  assert.deepEqual(report.findings.filter((finding) => /icon|variable/.test(finding.ruleId)), [], 'no icon or variable finding');
+  const raster = validate(deck({ icon: './assets/mark.png' }));
+  assert.ok(raster.findings.some((finding) => finding.ruleId === 'opf/icon-invalid' && /raster/.test(finding.message)), 'a raster logo is not a mark');
 });

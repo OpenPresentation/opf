@@ -420,6 +420,14 @@ export const iconDroppedRule = rule(
 	'An icon is decoration: it never costs text its size. When the chips would set any block smaller than the slide sets it without them, the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.',
 	{ cost: 'composition' },
 );
+export const headingGapIgnoredRule = rule(
+	'heading-gap-ignored',
+	'layout',
+	'warning',
+	'A composition.headingGap moves nothing.',
+	"`composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.titlePosition: \"start\"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.",
+	{ cost: 'composition' },
+);
 export const arrangementAdaptedRule = rule(
 	'arrangement-adapted',
 	'layout',
@@ -670,6 +678,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	regionFullRule,
 	unplacedRule,
 	iconDroppedRule,
+	headingGapIgnoredRule,
 	arrangementAdaptedRule,
 	chartLabelCollisionRule,
 	timelinePeriodShortRule,

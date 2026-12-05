@@ -201,9 +201,11 @@ const tightSpacing: ValidationRule = {
 				.map((item) => ({ path: blockPath(item), box: item.frameBox ?? item.image?.box ?? item.box, exempt: (item.region !== undefined && bled.has(item.region)) || item.image?.placement !== undefined }));
 			for (const group of composition.groups) spaced.push({ path: group.path, box: group.box, exempt: false });
 			let margin: { entry: Spaced; distance: number } | undefined;
-			// FR-16: a side the slide's per-side padding sets to 0 is an edge its blocks are meant to reach; its margin is not measured.
-			const padding = composition.composition.padding;
-			const open = (side: 'top' | 'right' | 'bottom' | 'left') => typeof padding === 'object' && padding !== null && padding[side] === 0;
+			// FR-16: a padding of 0 is a choice: a side the slide sets to 0 (the number 0 sets all four) is an edge its blocks are meant to reach,
+			// and its margin is not measured. `start` and `end` follow the slide's direction.
+			const padding = composition.composition.padding, rtl = composition.direction === 'rtl';
+			const logical = { top: 'top', bottom: 'bottom', left: rtl ? 'end' : 'start', right: rtl ? 'start' : 'end' } as const;
+			const open = (side: 'top' | 'right' | 'bottom' | 'left') => padding === 0 || (typeof padding === 'object' && padding !== null && padding[logical[side]] === 0);
 			for (const entry of spaced) {
 				if (entry.exempt) continue;
 				const { x, y, width, height } = entry.box;

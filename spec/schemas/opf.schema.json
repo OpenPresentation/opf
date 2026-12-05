@@ -526,7 +526,7 @@
         "direction": {
           "type": "string",
           "enum": ["ltr", "rtl"],
-          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings, of a shape's padding and of a composition's padding."
+          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, the 'start' and 'end' of a composition's padding, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings and of a shape's padding."
         },
         "script": {
           "type": "string",
@@ -3152,9 +3152,16 @@
           "examples": ["Intro", "Confidential", "Appendix"]
         },
         "icon": {
-          "$ref": "#/$defs/IconReference",
-          "description": "A mark at the top of the heading group, before the tag (or the title): \"<set>:<name>\" (\"lucide:compass\"), a name from the deck's icons, or an SVG source such as a logo (\"asset:mark\"). Drawn without a chip in a square 48 reference pixels high, half a gap above the next heading, at the side the title is aligned to: a one-color icon in the primary (the text color where the primary is under 3:1 on the background), a multicolor SVG in its own colors. It is part of the heading group: it moves with it on a cover and takes its room from the body. A slide without a tag, title or subtitle draws no mark (finding opf/icon-dropped). PowerPoint export draws it as native shapes (a multicolor SVG as a picture) tagged with the reference, and import gives it back. See docs/icons.md.",
-          "examples": ["lucide:compass", "brand-mark", "asset:logo-mark"]
+          "anyOf": [
+            { "$ref": "#/$defs/IconReference" },
+            {
+              "type": "string",
+              "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$",
+              "description": "An organization's SVG logo, its onLight or onDark file chosen for the slide's background: 'var:organization.logo.icon', 'var:organization.<id>.logo.icon'."
+            }
+          ],
+          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'). It has no chip. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
+          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark"]
         },
         "text": {
           "oneOf": [
@@ -5607,28 +5614,37 @@
       "description": "Text insets in reference pixels. Defaults: top 8, right 10, bottom 4, left 10."
     },
     "CompositionPadding": {
-      "anyOf": [
-        {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "top": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "The same inset on every side."
+          "description": "The inset above. On a slide it places the headings, and half of it sets where the header band sits."
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "minProperties": 1,
-          "properties": {
-            "top": { "type": "number", "minimum": 0, "maximum": 0.2 },
-            "right": { "type": "number", "minimum": 0, "maximum": 0.2 },
-            "bottom": { "type": "number", "minimum": 0, "maximum": 0.2 },
-            "left": { "type": "number", "minimum": 0, "maximum": 0.2 }
-          },
-          "description": "One inset per side, the sides TableCellPadding and ShapePadding name (as fractions here, not reference pixels). A side left out keeps the inset it would have without this key: the layout record's, else the default. 'left' and 'right' are physical sides in every language."
+        "bottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset below. On a slide it ends the body, and half of it sets where the footer band sits."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck starts on: the left in a left-to-right deck, the right in a right-to-left one. On a slide it bounds the headings, the body and the header and footer zones."
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one."
         }
-      ],
-      "description": "Inset as a fraction of the container short edge (the canvas on a slide): one number for every side, or { top, right, bottom, left }. Default 0.08 on a slide, 0 inside a group. On a slide the top inset places the headings, the bottom one ends the body, the left and right ones bound the headings, the body and the header and footer zones, and half the top and bottom insets set where the header and footer bands sit. A side at 0 lets the body's blocks run to that edge of the slide.",
-      "examples": [0.08, { "top": 0.05, "right": 0.07, "bottom": 0.06, "left": 0.07 }, { "top": 0.05, "bottom": 0 }]
+      },
+      "description": "One inset per side, as a fraction of the container short edge (TableCellPadding and ShapePadding are reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.",
+      "examples": [{ "top": 0.05, "start": 0.07, "bottom": 0.06, "end": 0.07 }, { "top": 0.05, "bottom": 0 }]
     },
     "TableCellBorder": {
       "$ref": "#/$defs/Line",
@@ -5749,7 +5765,7 @@
     "IconReference": {
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\./|\\.\\./)\\S+)$",
-      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the accent and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid.",
+      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid.",
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
     "Icons": {
@@ -5790,7 +5806,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
       "properties": {
         "mode": {
           "type": "string",
@@ -5815,13 +5831,18 @@
           "description": "Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333."
         },
         "padding": {
-          "$ref": "#/$defs/CompositionPadding"
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 0.2 },
+            { "$ref": "#/$defs/CompositionPadding" }
+          ],
+          "description": "Inset as a fraction of the container short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08 on a slide, 0 inside a group.",
+          "examples": [0.08, { "top": 0.05, "bottom": 0 }]
         },
         "headingGap": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, like gap. Default: the slide's gap. Applies on a slide (and in a layout record's composition); a group has no heading group and ignores it, and a title set beside the body (design.titlePosition 'start') keeps the slide's gap. 0 sets the body directly under the headings."
+          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a slide and in a layout record's composition. Where it moves nothing it is reported as opf/heading-gap-ignored: in a group, beside a title set at the start (design.titlePosition 'start'), on a slide without a tag, title or subtitle or without a body, and on a layout whose heading rows also hold other regions."
         },
         "weights": {
           "type": "array",
