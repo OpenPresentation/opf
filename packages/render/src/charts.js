@@ -274,13 +274,15 @@ export function renderCatalogChart(item, box, bound, options, svg) {
   render(c, spec);
   drawReferenceLines(c, layer?.references?.lines);
   // FR-07: band labels on top of the data (PowerPoint draws data labels above every series), in the secondary text color.
+  // DD-01: the secondary color judged is the chart-text neutral itself (c.chartTextNeutral); when it misses 4.5:1 on the surface, its black or
+  // white stand-in is not offered to the band labels, which then take the primary text color.
   // One color for every band label of the chart (core bandLabelColor): the secondary text color when it reads at 4.5:1 on every labeled band,
   // else the primary text color, as the PowerPoint export writes it. A band on which even that stays below 4.5:1 is reported; its label is drawn.
   const placedLabels = layer?.bandLabels?.legend ? [] : layer?.bandLabels?.labels ?? [];
   if (placedLabels.length) {
     const bandFills = new Map(bandsOver(c, c.valueAxis ?? { min: 0, max: 1 }).map((band) => [band.index, band.fill]));
     // FR-07d: labels beside the plot stand on the surface, in the secondary text color.
-    const { color, failing } = layer.bandLabels.beside ? { color: c.chartTextColor, failing: [] } : bandLabelColor(placedLabels.map((label) => bandFills.get(label.index) ?? c.surface), c.chartTextColor, c.labelColor);
+    const { color, failing } = layer.bandLabels.beside ? { color: c.chartTextColor, failing: [] } : bandLabelColor(placedLabels.map((label) => bandFills.get(label.index) ?? c.surface), c.chartTextNeutral, c.labelColor);
     for (const at of failing) c.svg.reportDiagnostic?.({ code: "text-contrast", path: `${c.path}.bands.${placedLabels[at].index}.label`, message: `The band label "${placedLabels[at].text}" stays below 4.5:1 on its band in the text color; choose a lighter band color.` }, c.options);
     for (const label of placedLabels) c.text(label.text, label.box, `${c.path}.bands.${label.index}.label`, label.align, color);
   }
@@ -353,7 +355,10 @@ function chartContext(item, box, bound, options, svg, { rows, columns, formats, 
 const neutrals = bound.design.roles.neutrals;
   // The quiet color of axis, legend and category text; `labelColor` stays the full text color (highlight mutes toward it and labels inside
   // marks contrast against it, as the PPTX export draws them).
-  const chartTextColor = textColorForFill(surface, neutrals.chartText.hex);
+  // DD-01: a chart-text neutral under 4.5:1 on the surface gives way to the scheme's primary text color, not to pure black or white.
+  const chartTextColor = textColorForFill(surface, neutrals.chartText.hex, bound.design.colors.text);
+  // DD-01: the band labels' rule judges the chart-text neutral itself, not its black or white stand-in when it misses 4.5:1 on the surface.
+  const chartTextNeutral = neutrals.chartText.hex;
   const labelColor = textColorForFill(surface, bound.design.colors.text);
   const style = resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 400, italic: false, path: item.path }, options.textMeasurement);
   const measure = textWidthMeasurer(style, options.textMeasurement);
@@ -367,7 +372,7 @@ const neutrals = bound.design.roles.neutrals;
     return path.replace(/^(.*\.data\.(?:columns\.|rows\.\d+\.))(\d+)$/, (whole, head, column) => `${head}${trace.columnMap[Number(column)] ?? column}`);
   };
   const c = {
-    item, box, bound, options, svg, rows, columns, formats, combo, hasX, target, children, u, fontPx, surface, labelColor, chartTextColor,
+    item, box, bound, options, svg, rows, columns, formats, combo, hasX, target, children, u, fontPx, surface, labelColor, chartTextColor, chartTextNeutral,
     path: item.path,
     tracePath,
     pt: u * 4 / 3,

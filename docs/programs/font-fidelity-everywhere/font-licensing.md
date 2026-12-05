@@ -10,7 +10,7 @@ Availability: `windows` = Windows 10/11 default; `windows-optional` = a language
 
 Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed mean in parentheses; maximum on any single string after the slash), fontkit shaping with default features, per style available on the measuring host. For non-Latin families the corpus is Latin text only. "n/m" = the real font was not on the measuring host. Aptos rows were measured against Aptos 2.01 (Aptos Serif from Microsoft's standalone Aptos Fonts download, the others from the Microsoft 365 cloud fonts). Metric rows need a mean below 0.1% and a maximum of at most 0.3% in all four styles. Alternates are tried in order when the replacement's font pack is not loaded and are always reported as visual; the last alternate is a face bundled with opf-render where one was chosen.
 
-168 families: 71 open, 97 proprietary-standard, 0 proprietary-nonstandard.
+171 families: 74 open, 97 proprietary-standard, 0 proprietary-nonstandard.
 
 | Family | License class | License | Availability | Preview replacement | Tier | Width delta | Alternates | OPF may embed |
 |---|---|---|---|---|---|---|---|---|
@@ -55,6 +55,7 @@ Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed 
 | David | proprietary-standard | proprietary (Kivun Computers/Monotype, licensed to Microsoft) | windows-optional, office-cloud | Noto Serif Hebrew | visual | n/m | Noto Sans Hebrew | never |
 | Didot | proprietary-standard | proprietary (bundled with macOS; vendor not stated on the Apple page) | macos | Playfair Display | visual | n/m | Tinos | never |
 | DilleniaUPC | proprietary-standard | proprietary (Unity Progress/Monotype/Microsoft, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans Thai | visual | 70.8% (+70.8%) / 85.4% | — | never |
+| DM Sans | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | EB Garamond | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Ebrima | proprietary-standard | proprietary (Microsoft) | windows, office-cloud | Noto Sans | visual | 6.2% (+6.2%) / 9.3% | Arimo | never |
 | FangSong | proprietary-standard | proprietary (Beijing ZhongYi Electronics, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans SC | visual | n/m | — | never |
@@ -72,6 +73,7 @@ Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed 
 | Gungsuh | proprietary-standard | proprietary (HanYang I&C, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans KR | visual | n/m | — | never |
 | GungsuhChe | proprietary-standard | proprietary (HanYang I&C, licensed to Microsoft) | windows-optional, office-cloud | Noto Sans KR | visual | n/m | — | never |
 | Impact | proprietary-standard | proprietary (Monotype, licensed to Microsoft) | windows, macos, office-cloud | Anton | visual | 1.9% (-1.9%) / 5.1% | Carlito | never |
+| Inter | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Intos | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Intos Display | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Intos Narrow | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
@@ -80,6 +82,7 @@ Width delta = mean |replacement/real - 1| over 300 example-deck strings (signed 
 | Kartika | proprietary-standard | proprietary (Microsoft) | windows-optional, office-cloud | Noto Sans Malayalam | visual | n/m | — | never |
 | Khmer UI | proprietary-standard | proprietary (Microsoft) | windows-optional, office-cloud | Noto Sans Khmer | visual | n/m | — | never |
 | Latha | proprietary-standard | proprietary (Microsoft) | windows-optional, office-cloud | Noto Sans Tamil | visual | n/m | — | never |
+| Lato | open | OFL-1.1 | — | itself | — | — | — | explicit embed path only |
 | Liberation Mono | open | OFL-1.1 | — | Cousine | metric | 0.0% (+0.0%) / 0.0% | — | explicit embed path only |
 | Liberation Sans | open | OFL-1.1 | — | Arimo | metric | 0.0% (+0.0%) / 0.0% | — | explicit embed path only |
 | Liberation Serif | open | OFL-1.1 | — | Tinos | metric | 0.0% (+0.0%) / 0.0% | — | explicit embed path only |
@@ -222,9 +225,9 @@ Verify the license from the LICENSE or OFL file that ships with the font files. 
 - Decide from the family's upstream `OFL.txt`, not only from the copy a package ships: a distributor's copy can omit the line (the `@fontsource` licenses for Carlito and Noto Sans CJK do). The notice parser fails closed: a notice that mentions a Reserved Font Name but yields no readable name is an error, not "none".
 - The per-face proof is the pinned upstream URL and a sha256 equal to the served file's own hash. The license tests check "modified and name contains a reserved name". A family that fails stays on a reviewed "pending" list that may only shrink.
 
-DD-03 (2026-12-04) added the upright weights 300, 500, 600 and 900 that several open families lacked from the same pins as their existing faces; Raleway, Source Sans 3 and Playfair Display, which reserve their names, take them as the unmodified upstream files, and Figtree, Montserrat, Work Sans and Red Hat Display, which reserve none, as the `@expo-google-fonts` statics. Every face is listed with its source and sha256 in the family's `PROVENANCE.json`.
+DD-03 (2026-12-04) added the upright weights 300, 500, 600 and 900 that several open families lacked from the same pins as their existing faces; Raleway, Source Sans 3 and Playfair Display, which reserve their names, take them as the unmodified upstream files, and Figtree, Montserrat, Work Sans and Red Hat Display, which reserve none, as the `@expo-google-fonts` statics. Every face is listed with its source and sha256 in the family's `PROVENANCE.json`. The same item added three families, each checked against its own project's license file: Inter (rsms/inter `LICENSE.txt` at tag v4.1: OFL-1.1, no Reserved Font Name, so the `@expo-google-fonts/inter` 0.4.2 statics are allowed; Inter 4 dropped the reservation that earlier notes recorded), DM Sans (googlefonts/dm-fonts `Sans/OFL.txt`: OFL-1.1, no Reserved Font Name, byte-identical to the `LICENSE_FONT` that `@expo-google-fonts/dm-sans` 0.4.2 ships) and Lato (google/fonts `ofl/lato/OFL.txt` at commit 23e54b51ddff: OFL-1.1 with Reserved Font Name "Lato", so the unmodified google/fonts statics; that release has no 500 or 600).
 
-Reserved Font Names found (upstream `OFL.txt`, google/fonts commit 23e54b51ddff): Carlito `Carlito`; Noto Sans JP, SC, TC and KR `Source`; Raleway `Raleway`; Lora `Lora`; Playfair Display `Playfair Display`. STIX Two Math reserves `TM Math` (stipub/stixfonts `OFL.txt`, shipped unchanged in `@expo-google-fonts/stix-two-math` 0.4.0): neither its family name nor its file name (`STIXTwoMath_400Regular.ttf`) contains it, so the npm static is allowed under the name-contains rule (FF-45). Noto Color Emoji, Noto Emoji and Noto Sans Math declare none. In opf-render, the Carlito copy from `@expo-google-fonts` is a Google Fonts API subset (2532 glyphs against 2783 in the google/fonts file) named Carlito, so it must be replaced by the unmodified upstream TTFs. The four Noto Sans CJK packages (eight faces) are static instances named "Noto Sans ...", so they stay. In the gallery, Carlito, Raleway, Lora and Playfair Display were served as `@fontsource` woff2 subsets under their own names, so they must switch to the unmodified upstream files; the Noto Sans CJK families there may stay subsets.
+Reserved Font Names found (upstream `OFL.txt`, google/fonts commit 23e54b51ddff): Carlito `Carlito`; Noto Sans JP, SC, TC and KR `Source`; Raleway `Raleway`; Lora `Lora`; Playfair Display `Playfair Display`. Lato `Lato` (DD-03). STIX Two Math reserves `TM Math` (stipub/stixfonts `OFL.txt`, shipped unchanged in `@expo-google-fonts/stix-two-math` 0.4.0): neither its family name nor its file name (`STIXTwoMath_400Regular.ttf`) contains it, so the npm static is allowed under the name-contains rule (FF-45). Noto Color Emoji, Noto Emoji and Noto Sans Math declare none. In opf-render, the Carlito copy from `@expo-google-fonts` is a Google Fonts API subset (2532 glyphs against 2783 in the google/fonts file) named Carlito, so it must be replaced by the unmodified upstream TTFs. The four Noto Sans CJK packages (eight faces) are static instances named "Noto Sans ...", so they stay. In the gallery, Carlito, Raleway, Lora and Playfair Display were served as `@fontsource` woff2 subsets under their own names, so they must switch to the unmodified upstream files; the Noto Sans CJK families there may stay subsets.
 
 ### Enforcement
 
