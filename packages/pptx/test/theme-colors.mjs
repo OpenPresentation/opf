@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
-import {validate} from '@openpresentation/opf';
+import {ENGINE_DEFAULT_COLOR_SCHEME, validate} from '@openpresentation/opf';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {toPptx as exportPptx, fromPptx} from '../dist/index.js';
 
@@ -137,13 +137,13 @@ assert.match(first, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"\/><\/a:so
 assert.equal(runFill(first, 'Runs'), '<a:schemeClr val="tx1"/>', 'default heading text pairs with the bg1 background');
 assert.equal(resolve(runFill(first, 'Runs'), colors), hex(forest.dark1));
 // FF-24b: a slide with its own color scheme is pinned to literal colors, even
-// where a value coincides with the deck theme (boost and forest-green share dark1
-// and light1), so a PowerPoint theme edit never partially recolors it.
+// where a value coincides with the deck theme (before DD-01 boost and forest-green
+// shared dark1 and light1), so a PowerPoint theme edit never partially recolors it.
 const second = slideXml(refs, 2);
 assert.equal(runFill(second, 'other'), `<a:srgbClr val="${hex(boost.accent2)}"/>`);
 assert.equal(runFill(second, 'shared'), `<a:srgbClr val="${hex(boost.dark1)}"/>`, 'a coinciding slot stays literal on an override slide');
 assert.equal(runFill(second, 'Override'), `<a:srgbClr val="${hex(boost.dark1)}"/>`, 'default text stays literal on an override slide');
-assert.match(second, /<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"(?:\/>|><\/a:srgbClr>)<\/a:solidFill>/, 'override slide background stays literal');
+assert.match(second, new RegExp(`<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hex(boost.light1)}"(?:/>|></a:srgbClr>)</a:solidFill>`), 'override slide background stays literal');
 assert.doesNotMatch(second, /<a:schemeClr/, 'no scheme reference at all on an override slide');
 // A literal background keeps literal default text.
 const third = slideXml(refs, 3);
@@ -257,17 +257,18 @@ const namedBold = await importWith(withTheme(xml => officeScheme(xml).replace(/(
 assert.equal(namedBold.document.design.theme, undefined);
 assert.deepEqual(namedBold.theme.map(d => [d.code, d.path]), [['theme-unverified', 'design.theme']]);
 
-// 6. No design: core's engine default colour scheme (cool-horizon's slots, no record name) and generated gallery theme name.
-// It is recovered as cool-horizon only where that record is registered.
+// 6. No design: core's engine default colour scheme (no record name) and generated gallery theme name. Its slots are cool-horizon's from
+// before DD-01 (the engine default follows the default theme in a later design-defaults step), so no registered record matches them now and
+// the colour scheme imports inline; it was recovered as cool-horizon where that record was registered.
 const bare = parts(await exportPptx({slides: [{title: 'Base'}]}));
 const defaults = themeOf(bare);
 assert.equal(defaults.schemeName, 'OpenPresentation');
 assert.equal(defaults.name, 'pptx.gallery');
-for (const [slot, element] of SLOTS) assert.equal(defaults.colors[element], hex(cool[slot]), `engine default ${slot}`);
+for (const [slot, element] of SLOTS) assert.equal(defaults.colors[element], hex(ENGINE_DEFAULT_COLOR_SCHEME[slot]), `engine default ${slot}`);
 // RR-59: the full round trip leaves the unstated design absent; FF-24 recovers it from a plain package (no provenance).
 assert.equal((await importWith(zipSync(bare))).document.design, undefined, 'the unstated colour scheme stays absent');
 const plainBare = await exportPptx({slides: [{title: 'Base'}]}, {provenance: false});
-assert.equal((await importWith(plainBare)).document.design.colorScheme, 'cool-horizon');
+assert.equal(typeof (await importWith(plainBare)).document.design.colorScheme, 'object', 'no registered record has the engine default slots');
 assert.equal(typeof (await importWith(plainBare, {})).document.design.colorScheme, 'object', 'inline without catalogs');
 
 console.log(JSON.stringify({test: 'theme-colors', passed: true, colorSchemes: colorSchemes.length, themes: themes.length}));

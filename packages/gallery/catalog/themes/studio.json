@@ -1,0 +1,52 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "studio",
+  "name": "Studio",
+  "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+  "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+  "colorScheme": "studio",
+  "fontScheme": "figtree",
+  "background": {
+    "type": "theme",
+    "slot": "light1"
+  },
+  "dimensions": "widescreen",
+  "variants": [
+    {
+      "id": "light",
+      "name": "Off-white",
+      "variant": "light1"
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "variant": "light2"
+    },
+    {
+      "id": "accent",
+      "name": "Sea green",
+      "variant": "accent1"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "variant": {
+        "background": "dark2",
+        "accents": [
+          "accent2",
+          "accent1",
+          "accent6",
+          "accent4",
+          "accent5",
+          "accent3"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "default",
+    "modern",
+    "calm",
+    "light"
+  ]
+}

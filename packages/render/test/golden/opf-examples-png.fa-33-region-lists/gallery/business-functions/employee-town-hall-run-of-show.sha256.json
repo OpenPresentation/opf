@@ -2,20 +2,20 @@
   "deck": "gallery/business-functions/employee-town-hall-run-of-show.opf.json",
   "entries": {
     "gallery/business-functions/employee-town-hall-run-of-show.opf.json#0": {
-      "sha256": "5bbd077e81f85455ac8852666b83122c95943cedb5393dc079b1fe3b38752cc9",
-      "bytes": 6680
+      "sha256": "925b4eb61d188198385535b0282adcb5d776e2e323782b9af0051282e711a124",
+      "bytes": 6106
     },
     "gallery/business-functions/employee-town-hall-run-of-show.opf.json#1": {
-      "sha256": "0657021fb8abe5f203a39ffa2956f93d00933d55500e47c71668df09e41d9f67",
-      "bytes": 11675
+      "sha256": "9ed79c1fdb4154f72b9eecca5221510fa2e394062a5d07d8ab8b361f780dbac5",
+      "bytes": 10800
     },
     "gallery/business-functions/employee-town-hall-run-of-show.opf.json#2": {
-      "sha256": "b9b5678fec634a2c2366d29aedb48812c8e6ba8b11862ad7088aa80db8019254",
-      "bytes": 5586
+      "sha256": "1e5fbbc23998d2a624cb97332b671840fe36b261d3e49635ee47fa1e95912346",
+      "bytes": 5543
     },
     "gallery/business-functions/employee-town-hall-run-of-show.opf.json#3": {
-      "sha256": "670bf5400c6d1cac116130b3b961d9ad7eaf8111f6f984a1a2f03212a28fb0ee",
-      "bytes": 7790
+      "sha256": "c1708c1a011b0bb9fe5695d1ee4168dfe362b8ea7b9e5fefe8a8b35bb95f72a4",
+      "bytes": 7173
     }
   }
 }
