@@ -3,6 +3,7 @@
 // watermark). They work on one slide object with paths relative to it and return the new slide; the host
 // turns the difference into a patch. Pure; every result is validated as OPF. Internal module.
 import { cellBlocks, cellsInReadingOrder, gridCellSpan, isGridCell } from "../grid-cells.js";
+import { BLOCK_SIZE_KEY } from "../block-size.js";
 import { CONTENT_KEYS, type ConversionReport, type Json, Loss, type Obj, assertValidOutput, clone, contentKeysOf, isRecord, refuse, report } from "./shared.js";
 /** Image sources the background string shorthand accepts (opf.schema.json ImageSource). */
 const IMAGE_SOURCE = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
@@ -173,7 +174,7 @@ export interface PromoteImageOptions {
 
 /** Image block keys a background keeps (FA-22): the rest of the treatment vocabulary has no place on a background. */
 const BACKGROUND_KEYS = ["fit", "focus", "opacity", "overlay"] as const;
-const TREATMENT_KEYS = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"] as const;
+const TREATMENT_KEYS = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
 
 function imageBlock(payload: Json): { asset: Obj; treatments: Obj } {
   if (!isRecord(payload)) throw refuse("Choose an image block.");

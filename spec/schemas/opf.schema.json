@@ -3279,12 +3279,54 @@
       "required": ["image"]
     },
     "ImageOrShapeBlockOption": {
-      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
+      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity, size): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
+    },
+    "BlockSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The size of an image or shape block in its cell, for a picture or shape smaller than the cell composition gives it: a 150-pixel portrait in a group, an arrow at 0.6 of its cell's width. 'width' and 'height' are fractions of the cell (the box inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge, the names OverlayAnchor uses. Give each dimension one way, not both. A dimension left out is the cell's, and the frame takes the block's proportions inside that box as it does in a whole cell (its aspectRatio, a circle's 1, a shape preset's natural proportions), so { \"widthPx\": 150 } on a circle picture draws a circle 150 pixels across. The block is centered in its cell and the rest of the cell stays empty. In a column of blocks, a block whose height the size fixes (heightPx, or a width with known proportions) takes only that height and the blocks beside it share the rest; in an automatic row of two or three blocks, a block whose width the size fixes takes only that width. A size in pixels larger than its cell is drawn at the cell's size and reported (opf/block-size-clamped). A picture placed against a slide edge (placement) takes no size: its band is its frame.",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's width as a fraction of its cell's width, up to 1. For a width in pixels use 'widthPx'; not both."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's height as a fraction of its cell's height, up to 1. For a height in pixels use 'heightPx'; not both."
+        },
+        "widthPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's width in reference pixels at a 720-pixel short edge, whatever size its cell has. Instead of 'width'."
+        },
+        "heightPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's height in reference pixels at a 720-pixel short edge. Instead of 'height'."
+        }
+      },
+      "allOf": [
+        { "not": { "required": ["width", "widthPx"] } },
+        { "not": { "required": ["height", "heightPx"] } }
+      ],
+      "examples": [
+        { "widthPx": 150 },
+        { "width": 0.6 },
+        { "widthPx": 320, "heightPx": 180 },
+        { "height": 0.5 }
+      ]
     },
     "ContentPayload": {
       "type": "object",
@@ -3320,6 +3362,9 @@
           "$ref": "#/$defs/ImageOrShapeBlockOption"
         },
         "opacity": {
+          "$ref": "#/$defs/ImageOrShapeBlockOption"
+        },
+        "size": {
           "$ref": "#/$defs/ImageOrShapeBlockOption"
         },
         "fill": {
@@ -3518,6 +3563,11 @@
           "exclusiveMinimum": 0,
           "maximum": 10,
           "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest centered box with this ratio inside the block's region, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
+        },
+        "size": {
+          "$ref": "#/$defs/BlockSize",
+          "description": "Image and shape blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell: the block is centered in its cell and the rest stays empty, and in a column or an automatic row the blocks beside it take what a fixed height or width leaves. Without it the block fills its cell, as before. See BlockSize.",
+          "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
         },
         "shape": {
           "$ref": "#/$defs/ShapePreset",

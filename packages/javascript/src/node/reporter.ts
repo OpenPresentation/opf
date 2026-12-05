@@ -84,6 +84,7 @@ const HELP: Record<string, string> = {
 	"chart-bands-unsupported": "This chart type does not draw bands, so they are ignored. Use a bar, column, line, area or bullet chart, or remove the bands.",
 	"metric-gauge-range": "The gauge's range is empty, or its value, target or a band lies outside it. Write max above min and keep the rest between them; a value outside still prints its real number.",
 	"metric-gauge-value": "A gauge draws a number, and this metric's value is text, so it is drawn without its gauge. Give it a number value or remove the gauge.",
+	"block-size-clamped": "The block's size in pixels is larger than its cell, so it is drawn at the cell's size. Lower the size, write it as a fraction of the cell, or give the block a larger cell.",
 	"metric-gauge-dropped": "The metric's region is too small for a gauge, so it is drawn as a plain metric. Give it a larger region to draw the gauge.",
 	"chart-highlight-adapted": "The highlight names a column that is not plotted as a series, so it was adapted (the message says how). Name a plotted series or a category, or remove the entry.",
 	"table-color-scale-no-data": "None of the color scale's columns holds a number, so no cell is shaded. Name columns that hold numbers, or remove the scale.",

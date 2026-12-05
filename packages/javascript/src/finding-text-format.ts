@@ -8,6 +8,7 @@
  */
 import type { Finding } from "./generated/types/finding.js";
 import { describeFinding } from "./finding-text.js";
+import { BLOCK_SIZE_KEY } from "./block-size.js";
 import {
   type RuleText,
   KIND_WORDS,
@@ -203,7 +204,12 @@ const connectorEndMissing: RuleText = (finding) => {
 };
 
 const imagePlacementInvalid: RuleText = (finding) => {
-  const { edge, blocks } = params(finding);
+  const { edge, blocks, field } = params(finding);
+  // FR-21: a size beside a placement.
+  if (field === BLOCK_SIZE_KEY) return {
+    message: `A placed picture takes no ${code(BLOCK_SIZE_KEY)}: its band along the slide edge is its frame.`,
+    next: `remove ${code(BLOCK_SIZE_KEY)}, or remove ${code("placement")} to draw the picture at its size in its cell.`,
+  };
   if (typeof edge === "string" && Array.isArray(blocks) && blocks.length === 2) {
     return {
       message: `Blocks ${Number(blocks[0]) + 1} and ${Number(blocks[1]) + 1} are both placed on the ${edge} edge, and a slide edge takes one placed image.`,
