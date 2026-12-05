@@ -7,7 +7,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {B07_NATIVE_BODY_ID,b07NativeBodyExpectedImport,b07SourceSummary,readB07Sources,readB07HistoricalArchive,b07CurrentShapeBound,assertB07Case10Topology} from './b07-current-source.mjs';
+import {B07_NATIVE_BODY_ID,b07NativeBodyExpectedImport,b07SourceSummary,readB07Sources,readB07HistoricalArchive,b07CurrentShapeBound,assertB07Case10Topology,b07ExportDeck} from './b07-current-source.mjs';
 import {b07NativeShapes} from './b07-native-shapes.mjs';
 import {digest,fileIdentity,installedIdentity,repositoryIdentity,packageNames} from './identity.mjs';
 import {installedEngines,fixtureWriter,prepareFreshOutput} from './generate.mjs';
@@ -149,7 +149,7 @@ export async function generateB07Current(options) {
   await put('inspection/preparation-before.json',json(provenance));
   try{
     for(const source of sources){
-      active=source.id;const deck=structuredClone(source.document),diagnostics=[],importDiagnostics=[];
+      active=source.id;const deck=b07ExportDeck(structuredClone(source.document)),diagnostics=[],importDiagnostics=[];
       const currentSource=await put(`sources/${source.id}.opf.json`,source.currentBytes),actionPlan=`actions/${source.id}.json`;await put(actionPlan,json([]));
       if(source.pin){await put(`historical/${source.id}.opf.json`,source.originalBytes);await put(`historical/${source.id}.pptx`,historical.get(source.id));}
       const fonts=await render.loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck,renderOptions:{catalogs:[gallery]}});

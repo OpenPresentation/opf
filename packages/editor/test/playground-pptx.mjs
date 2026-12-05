@@ -56,12 +56,13 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.locator('#preview svg').waitFor();
   await page.locator('.opf-export-trigger').waitFor();
-  // FF-31: the default Aptos scheme previews with Intos, fetched on demand from the page's own fonts/ directory. Preview an Aptos
-  // draft while still online so the vendored faces are loaded (and held by the document); everything after runs offline.
+  // FF-31: the default font scheme previews with faces fetched on demand from the page's own fonts/ directory (DD-07b: studio's
+  // Figtree). Preview a draft in the default scheme while still online so its faces are loaded (and held by the document); everything
+  // after runs offline, including the imported decks that name no font scheme.
   {
     await button('Source').click();
-    await page.locator('#json').fill(JSON.stringify({ name: 'Aptos preload', slides: [{ id: 'aptos', title: 'Aptos preview', text: 'Loads Intos.' }] }));
-    await page.waitForFunction(() => [...document.fonts].some(face => face.family.replace(/"/g, '') === 'Intos' && face.status === 'loaded'), undefined, { timeout: 60000 });
+    await page.locator('#json').fill(JSON.stringify({ name: 'Default preload', slides: [{ id: 'default', title: 'Default preview', text: 'Loads Figtree.' }] }));
+    await page.waitForFunction(() => [...document.fonts].some(face => face.family.replace(/"/g, '') === 'Figtree' && face.status === 'loaded') && document.fonts.status === 'loaded', undefined, { timeout: 60000 });
     await button('Close source editor').click();
   }
   await page.context().setOffline(true);

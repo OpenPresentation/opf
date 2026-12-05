@@ -80,7 +80,7 @@ for (const preset of ['pct5', 'ltHorz', 'openDmnd', 'wave', 'smGrid', 'zigZag'])
   assert.match(xml, /<a:fgClr><a:schemeClr val="tx1"><a:alpha val="40000"\/>/, 'Light text color on a dark pattern');
   assert.match(utf8.decode(unzipSync(bytes)['ppt/slideMasters/slideMaster1.xml']), /<p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2"/);
   assert.match(xml, /<a:bgClr><a:srgbClr val="0F172A"><a:alpha val="40000"\/>/);
-  assert.deepEqual(background, {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: '#FFFFFF', backgroundColor: '#0F172A'}, opacity: .4});
+  assert.deepEqual(background, {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: '#F8F5EF', backgroundColor: '#0F172A'}, opacity: .4}, 'the light text color: light1 of the engine default scheme (studio)');
   // Differing color alpha survives as eight-digit colors.
   const mixed = await roundTrip({slides: [{design: {background: {type: 'pattern', pattern: {preset: 'ltHorz', foregroundColor: '#11223380', backgroundColor: '#FFFFFF'}}}}]});
   assert.equal(mixed.background.pattern.foregroundColor, '#11223380');
@@ -97,7 +97,7 @@ for (const preset of ['pct5', 'ltHorz', 'openDmnd', 'wave', 'smGrid', 'zigZag'])
     const named = await roundTrip({design: {background: {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: 'dark1', backgroundColor: 'light1'}, opacity}}, slides: [{}]});
     assert.match(bg(named.bytes), new RegExp(`<a:fgClr><a:schemeClr val="tx1">${alpha}(?:</a:schemeClr>)?`));
     assert.match(bg(named.bytes), new RegExp(`<a:bgClr><a:schemeClr val="bg1">${alpha}(?:</a:schemeClr>)?`));
-    assert.deepEqual(named.background, {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: '#000000', backgroundColor: '#FFFFFF'}, ...(opacity === 1 ? {} : {opacity})});
+    assert.deepEqual(named.background, {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: '#29343C', backgroundColor: '#F8F5EF'}, ...(opacity === 1 ? {} : {opacity})}, 'dark1 and light1 of the engine default scheme (studio)');
     cases++;
   }
   const mismatch = await roundTrip({design: {background: {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: 'var:undefined-variable', backgroundColor: '#FFFFFF'}}}, slides: [{}]});

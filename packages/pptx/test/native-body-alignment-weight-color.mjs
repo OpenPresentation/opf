@@ -6,6 +6,7 @@ import test from 'node:test';
 import {unzipSync, strFromU8} from 'fflate';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import * as nativeBody from '../dist/native-body.js';
+import {FORMER_DESIGN} from './helpers/former-default.mjs';
 const nativeAlignment = (...values) => nativeBody.nativeAlignment(...values);
 
 const options = {seed: 1551, timestamp: '2026-11-27T00:00:00Z', zipDate: '2026-11-27T00:00:00Z'};
@@ -55,7 +56,8 @@ const minimal = {
     {title: 'Market Shift', blocks: [{region: 'start', text: 'Signal'}, {region: 'center+end', items: ['Demand moved upmarket', 'Procurement cycles shortened']}]},
     {title: 'Operating Choice', blocks: [{region: 'start+center', bullets: ['Standardize the intake path', 'Keep escalation rules visible']},
       {region: 'end', text: 'Decision owners need one place to see what changed.'}]}]},
-  color: {name: 'EX-11 native lead-in emphasis color', language: 'en-US', slides: [{title: 'Promoted rows have distinct positions', blocks: [
+  // The dark slide of opf#1553: the former default navy, named since DD-07b made studio's light ground the default.
+  color: {name: 'EX-11 native lead-in emphasis color', language: 'en-US', design: FORMER_DESIGN, slides: [{title: 'Promoted rows have distinct positions', blocks: [
     {region: 'top', text: 'First: state the situation.'}, {region: 'middle', text: 'Then: explain the change.'}, {region: 'bottom', text: 'Finally: make the recommendation.'}]}]}
 };
 

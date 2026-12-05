@@ -9,6 +9,7 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {catalogs, fromPptx, toPptx} from './helpers/default-catalog.mjs';
 import {resolvePresentation} from '@openpresentation/opf-render';
 import {slideTitle} from '../scripts/title-placeholders.mjs';
+import {onAptos} from './helpers/former-default.mjs';
 
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const base = {seed: 1291, timestamp: '2026-11-12T00:00:00Z', zipDate: '2026-11-12T00:00:00Z', fonts};
@@ -153,7 +154,8 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 // right of the H; boutique-hotel-revenue-recovery's cover, right-aligned, ends the glyphs of its first line 1.5 px right of the second's).
 {
   const {examples} = await import('@openpresentation/opf/examples');
-  const {deck: sampler} = examples.find(entry => entry.file.endsWith('layout-sampler.opf.json'));
+  // DD-07b: the sampler names no font scheme; this witness was measured on the Aptos scheme, named here (onAptos).
+  const sampler = onAptos(examples.find(entry => entry.file.endsWith('layout-sampler.opf.json')).deck);
   const out = await exported({...sampler, slides: [sampler.slides.find(slide => slide.id === 'layout-vertical-process')]});
   const [title, ...rest] = out.titles(0);
   assert.equal(rest.length, 0);

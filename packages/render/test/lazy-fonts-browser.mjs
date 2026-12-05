@@ -48,11 +48,13 @@ const pairDeck = pair => ({
   name: pair.name,
   slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'}],
 });
+// DD-07b: the Aptos decks name the Aptos scheme (the default until then; studio's Figtree is the default now), whose Intos faces this checks.
+const APTOS = {fontScheme: {major: 'Aptos Display', minor: 'Aptos'}};
 const decks = {
   ...Object.fromEntries(REPLACEMENT_PAIRS.map(pair => [pair.name, pairDeck(pair)])),
-  aptos: {name: 'Aptos deck', slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'}]},
-  aptosItalic: {name: 'Aptos italic deck', slides: [{id: 'a', title: 'Quarterly operating review', text: ['Revenue grew in ', {text: 'every', italic: true}, ' region, led by the enterprise segment.']}]},
-  hostLayout: {name: 'Host layout deck', slides: [{id: 'a', layout: 'host-bullets', title: 'Quarterly operating review', items: ['Revenue grew in every region.']}]},
+  aptos: {name: 'Aptos deck', design: APTOS, slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'}]},
+  aptosItalic: {name: 'Aptos italic deck', design: APTOS, slides: [{id: 'a', title: 'Quarterly operating review', text: ['Revenue grew in ', {text: 'every', italic: true}, ' region, led by the enterprise segment.']}]},
+  hostLayout: {name: 'Host layout deck', design: APTOS, slides: [{id: 'a', layout: 'host-bullets', title: 'Quarterly operating review', items: ['Revenue grew in every region.']}]},
   roboto: {name: 'Roboto deck', design: {fontScheme: 'roboto'}, slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region.'}]},
 };
 

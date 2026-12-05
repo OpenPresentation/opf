@@ -59,7 +59,8 @@ assert.ok(paths.length < 40_000 && paths.length * 10 < whole.length && paths.len
 }
 
 // Links stay links around their glyphs; underline and line-through are rectangles in the text colour.
-assert.match(paths, /<a href="https:\/\/example\.com"[^>]*><g [^>]*><g fill="#FFFFFF" aria-hidden="true"><g transform="matrix\([^)]*\)">(<use [^>]*>)+<\/g><rect [^>]*stroke="none"\/><\/g><text [^>]*fill="none"[^>]*>see link<\/text><\/g><\/a>/);
+// DD-07b: the link draws in the text color of this slide, studio's light1 (#F8F5EF; the former default drew white).
+assert.match(paths, /<a href="https:\/\/example\.com"[^>]*><g [^>]*><g fill="#F8F5EF" aria-hidden="true"><g transform="matrix\([^)]*\)">(<use [^>]*>)+<\/g><rect [^>]*stroke="none"\/><\/g><text [^>]*fill="none"[^>]*>see link<\/text><\/g><\/a>/);
 assert.equal(count(paths, /<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" stroke="none"\/>/g), 2, 'the link underline and the line-through');
 
 // The trace an editor reads stays on the groups, and each outlined element is labelled with its text; aria-hidden text stays hidden.
@@ -68,7 +69,8 @@ const tracedText = toSvg(traced, 1, { fonts, trace: true }), tracedPaths = toSvg
 const traceOf = (svg) => [...svg.matchAll(/data-opf-(?:text-start|text-end|source-start|source-end|path)="[^"]*"/g)].map((match) => match[0]);
 assert.deepEqual(traceOf(tracedPaths), traceOf(tracedText), 'every data-opf trace attribute is kept, in order');
 assert.deepEqual(readable(tracedPaths), ['Review', 'Plain words', 'One', 'Two'], 'one readable line per outlined line, in reading order');
-assert.equal(count(tracedPaths, /<g aria-hidden="true" fill="#FFFFFF"><g fill="#FFFFFF" aria-hidden="true">/g), 2, 'the two bullets stay hidden, with no readable line');
+// Any bullet color (DD-07b: studio's bullets are not the former white); the subject is that they stay hidden.
+assert.equal(count(tracedPaths, /<g aria-hidden="true" fill="(#[0-9A-F]{6})"><g fill="\1" aria-hidden="true">/g), 2, 'the two bullets stay hidden, with no readable line');
 
 // An empty <text/> (an empty table cell) becomes an empty group.
 const table = examples.find((example) => example.file.endsWith('table-cell-types.opf.json')).deck;
