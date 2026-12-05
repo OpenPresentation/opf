@@ -1,9 +1,11 @@
-// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered in its cell; in a column a size that fixes the
-// block's height (or in an automatic row its width) gives the rest of the room to the blocks beside it; a pixel size larger than the
-// cell is drawn at the cell's size with opf/block-size-clamped. A block without `size` composes as before.
+// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell and down it where a block
+// without a size sits (its middle for a `height` fraction); a side left out follows the block's known proportions, and both sides are
+// the frame unless the block sets aspectRatio. In a column a size that fixes the block's height (or in an automatic row its width)
+// gives the rest of the room to the blocks beside it; a pixel size larger than the cell is drawn at the cell's size with
+// opf/block-size-clamped. A block without `size` composes as before.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { BLOCK_SIZE_KEY, blockSize, composeSlide, sizedBox } from '../dist/composition.js';
+import { BLOCK_SIZE_KEY, blockSize, composeSlide, sizedAnchor, sizedBox } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
@@ -23,10 +25,19 @@ describe('FR-21: the key and its reading', () => {
 		assert.equal(blockSize({ size: { width: 2 } }), undefined);
 		assert.equal(blockSize({}), undefined);
 	});
-	test('sizedBox centers the size in the cell and clamps a pixel size larger than the cell', () => {
+	test('sizedBox centers the size across the cell, keeps the anchor down it, and clamps a pixel size larger than the cell', () => {
 		const cell = { x: 100, y: 50, width: 400, height: 300 };
 		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1), { box: { x: 225, y: 50, width: 150, height: 300 }, clamped: [] });
+		// A side left out follows known proportions, and the box keeps the top of the cell unless the cell is centered.
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, 'top', 1).box, { x: 225, y: 50, width: 150, height: 150 });
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, 'middle', 1).box, { x: 225, y: 125, width: 150, height: 150 });
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, 'bottom', 1).box, { x: 225, y: 200, width: 150, height: 150 });
+		// Proportions that do not fit keep the box inside the cell.
+		assert.deepEqual(sizedBox({ widthPx: 400 }, cell, 1, 'top', 1).box, { x: 150, y: 50, width: 300, height: 300 });
+		// A height fraction is a share of the cell: the rest is split above and below, whatever the anchor.
 		assert.deepEqual(sizedBox({ width: 0.5, height: 0.5 }, cell, 1).box, { x: 200, y: 125, width: 200, height: 150 });
+		assert.equal(sizedAnchor({ height: 0.5 }, 'top'), 'middle');
+		assert.equal(sizedAnchor({ heightPx: 90 }, 'top'), 'top');
 		const big = sizedBox({ widthPx: 900 }, cell, 2);
 		assert.equal(big.box.width, 400);
 		assert.deepEqual(big.clamped, [{ dimension: 'width', requestedPx: 900, cellPx: 200 }]);
@@ -63,11 +74,50 @@ describe('FR-21: composition', () => {
 		near(arrow.shape.box.height, arrow.shape.box.width / 2, 'height');
 		assert.equal(arrow.text?.lines?.length > 0 || arrow.text?.richLines?.length > 0, true);
 	});
-	test('a size in both dimensions frames the preset inside the sized box', () => {
-		const composed = compose({ title: 'Mark', blocks: [{ shape: 'ellipse', size: { widthPx: 300, heightPx: 120 } }, { text: 'Beside the mark.' }] });
-		const mark = item(composed, 'slides.0.blocks.0.shape');
-		near(mark.shape.box.width, 120, 'width');
-		near(mark.shape.box.height, 120, 'height');
+	test('a size on both sides is the frame: an oval 300 by 120, a rectangle 320 by 180', () => {
+		const shapeOf = (block) => item(compose({ title: 'Mark', blocks: [block, { text: 'Beside the mark.' }] }), 'slides.0.blocks.0.shape').shape.box;
+		const oval = shapeOf({ shape: 'ellipse', size: { widthPx: 300, heightPx: 120 } });
+		near(oval.width, 300, 'oval width');
+		near(oval.height, 120, 'oval height');
+		const rect = shapeOf({ shape: 'rect', size: { widthPx: 320, heightPx: 180 } });
+		near(rect.width, 320, 'rectangle width');
+		near(rect.height, 180, 'rectangle height');
+		// The block's own aspectRatio still wins inside the box.
+		const square = shapeOf({ shape: 'ellipse', aspectRatio: 1, size: { widthPx: 300, heightPx: 120 } });
+		near(square.width, 120, 'aspectRatio width');
+		near(square.height, 120, 'aspectRatio height');
+	});
+	test('a round picture sized on both sides is an oval of that size', () => {
+		const composed = compose({ title: 'Mark', blocks: [portrait({ size: { widthPx: 300, heightPx: 120 } }), { text: 'Beside the mark.' }] });
+		const picture = item(composed, 'slides.0.blocks.0.image');
+		near(picture.image.box.width, 300, 'width');
+		near(picture.image.box.height, 120, 'height');
+		assert.equal(picture.image.shape.preset, 'ellipse');
+	});
+	test('a sized block keeps the top line of the text beside it, and sits in the middle of a centered row', () => {
+		const top = compose({ title: 'The app', blocks: [{ image: { src: png, alt: 'The app' }, fit: 'contain', aspectRatio: 16 / 9, size: { width: 0.5 }, caption: 'The site list' }, { text: 'Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range.' }] });
+		const picture = item(top, 'slides.0.blocks.0.image'), text = item(top, 'slides.0.blocks.1.text');
+		near(picture.image.box.y, text.box.y, "the picture starts at the text's top line", 1);
+		// A height fraction is a share of the cell, so the block sits in its middle.
+		const share = compose({ title: 'Steps', blocks: [{ composition: { mode: 'column' }, blocks: [{ shape: 'rightArrow', size: { width: 0.6, height: 0.5 } }, { text: 'Under the arrow.' }] }, { text: 'Beside' }] });
+		const arrow = item(share, 'slides.0.blocks.0.blocks.0.shape');
+		near(arrow.shape.box.y + arrow.shape.box.height / 2, arrow.box.y + arrow.box.height / 2, 'middle of its cell', 1);
+		// An automatic row of a badge and a paragraph is centered: the badge sits on the paragraph's middle.
+		const row = compose({ title: 'Certified', blocks: [{ shape: 'star5', size: { widthPx: 140 }, text: '42' }, { text: "Forty-two sites passed the season's audit, eight more than last year. Each one has a full set of spring and autumn counts." }] });
+		const badge = item(row, 'slides.0.blocks.0.shape').shape.box, words = item(row, 'slides.0.blocks.1.text').box;
+		near(badge.y + badge.height / 2, words.y + words.height / 2, 'badge and paragraph share a middle', 2);
+	});
+	test("a one-sided size on a picture of unknown proportions keeps the cell's height, with its caption at the cell's foot", () => {
+		// A file core cannot read (not a data: URL) and no aspectRatio: the frame is 150 px wide and as tall as the cell.
+		const slide = (extra) => ({ title: 'The app', blocks: [{ image: { src: 'https://example.com/app.png', alt: 'The app' }, fit: 'contain', size: { widthPx: 150 }, caption: 'The site list', ...extra }, { text: 'Surveyors log each count on a phone.' }] });
+		const strip = item(compose(slide({})), 'slides.0.blocks.0.image');
+		near(strip.image.box.width, 150, 'width');
+		assert.ok(strip.image.box.height > 300, `a strip ${strip.image.box.height} px tall`);
+		assert.ok(strip.caption.box.y >= strip.image.box.y + strip.image.box.height, 'the caption is under the strip');
+		// With its proportions given, the frame is the picture's shape and the caption sits right under it.
+		const known = item(compose(slide({ aspectRatio: 1.5 })), 'slides.0.blocks.0.image');
+		near(known.image.box.height, 100, 'height from aspectRatio');
+		assert.ok(known.caption.box.y < known.image.box.y + 100 + 30, `caption at ${known.caption.box.y}`);
 	});
 	test('a pixel size larger than the cell is drawn at the cell and reported, without refusing a strict slide', () => {
 		const slide = { title: 'Big', composition: { overflow: 'error' }, blocks: [{ shape: 'rect', size: { widthPx: 1200 } }, { text: 'Beside' }] };
@@ -96,6 +146,13 @@ describe('FR-21: composition', () => {
 		const sized = compose(team({ widthPx: 120 }));
 		for (const index of [0, 1, 2]) near(item(sized, `slides.0.blocks.${index}.blocks.0.image`).image.box.width, 120, `person ${index}`);
 	});
+	test('one sized picture turns the automatic team off for every card', () => {
+		const people = (sizes) => ({ title: 'Team', blocks: ['Ada Park', 'Ben Ito', 'Cleo Ruiz'].map((name, index) => ({ blocks: [{ image: { src: png, alt: name }, ...(sizes[index] ? { size: sizes[index] } : {}) }, { items: [{ text: name, description: 'Field lead' }] }] })) });
+		const preset = (composed, index) => item(composed, `slides.0.blocks.${index}.blocks.0.image`).image.shape?.preset;
+		assert.equal(preset(compose(people([])), 0), 'roundRect', 'without a size the pictures are team portraits in rounded frames');
+		const mixed = compose(people([undefined, undefined, { widthPx: 120 }]));
+		assert.deepEqual([preset(mixed, 0), preset(mixed, 1)], ['rect', 'rect'], 'one sized picture: the other people are plain pictures too');
+	});
 	test('an empty size draws the block as if it had none', () => {
 		const slide = (extra) => ({ title: 'Steps', blocks: [{ shape: 'chevron', text: 'Plan', ...extra }, { text: 'Then build.' }] });
 		assert.deepEqual(compose(slide({ size: {} })).items, compose(slide({})).items);
@@ -108,20 +165,28 @@ describe('FR-21: validation', () => {
 		assert.deepEqual(errors(portrait({ size: { widthPx: 150 } })), []);
 		assert.deepEqual(errors({ shape: 'rightArrow', size: { width: 0.6 }, text: 'Go' }), []);
 		assert.deepEqual(errors({ path: 'M0 0 L1 0 L1 1 Z', size: { heightPx: 80 } }), []);
+		assert.deepEqual(errors({ shape: 'rect', size: { widthPx: 320, heightPx: 180 } }), []);
 	});
-	test('a size on a text block is an image option on the wrong payload', () => {
+	test('a size on a text block is an option of image and shape blocks on the wrong payload', () => {
 		const found = errors({ text: 'Body', size: { widthPx: 150 } });
 		assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]), [['opf/image-option-unsupported-payload', '/slides/0/blocks/0/size']]);
+		assert.match(found[0].message, /an image or shape block/);
 	});
-	test('a dimension written both ways, a fraction over 1 and an empty size are schema errors', () => {
+	test('a dimension written both ways, a fraction over 1, a pixel size over 1280 and an empty size are schema errors', () => {
 		assert.ok(errors(portrait({ size: { width: 0.5, widthPx: 150 } })).some((finding) => finding.path.startsWith('/slides/0/blocks/0/size')));
 		assert.ok(errors(portrait({ size: { width: 1.5 } })).some((finding) => finding.path.startsWith('/slides/0/blocks/0/size')));
+		assert.ok(errors(portrait({ size: { widthPx: 1500 } })).some((finding) => finding.path.startsWith('/slides/0/blocks/0/size')));
 		assert.ok(errors(portrait({ size: {} })).some((finding) => finding.path.startsWith('/slides/0/blocks/0/size')));
 	});
 	test('a placed picture takes no size', () => {
 		const found = errors({ image: { src: png, alt: 'Field' }, placement: { edge: 'start' }, size: { widthPx: 150 } });
 		assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/size']]);
 		assert.match(found[0].message, /band/);
+	});
+	test("a person's portrait takes no size", () => {
+		const found = errors({ blocks: [{ image: { src: png, alt: 'Ada Park' }, portrait: 'top', size: { widthPx: 150 } }, { text: 'Ada Park' }] });
+		assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/blocks/0/size']]);
+		assert.match(found[0].message, /portrait/);
 	});
 });
 

@@ -1,6 +1,7 @@
 /**
  * FR-21: the size of an image or shape block in its cell (schema `BlockSize`, the payload key BLOCK_SIZE_KEY). A block with a size is
- * drawn at that size, centered in the cell composition gives it, and the rest of the cell stays empty; in a column or an automatic row
+ * drawn at that size, centered across the cell composition gives it and at the cell's top (in its middle when the cell is
+ * center-aligned or the size gives a `height` fraction), and the rest of the cell stays empty; in a column or an automatic row
  * a size that fixes the block's height or width also sets the room the block asks for, so the blocks beside it share the rest
  * (composition.ts). Without the key nothing here runs, so a deck without it composes exactly as before.
  *
@@ -40,12 +41,30 @@ function requested(size: BlockSize, cell: { width: number; height: number }, sca
 /** A dimension a pixel size asked for beyond its cell: what was asked and what the cell holds (reference px). */
 export interface BlockSizeClamp { dimension: 'width' | 'height'; requestedPx: number; cellPx: number }
 
+/** Where a sized block sits down its cell. */
+export type BlockSizeAnchor = 'top' | 'middle' | 'bottom';
+
 /**
- * The box a sized block is drawn in inside `cell`: the size's width and height (a dimension it leaves out is the cell's), each at most
- * the cell's, centered in the cell. The block's own proportions (its aspectRatio, a circle, a preset) then fit its frame inside this box
- * as they do in a whole cell. `clamped` lists a pixel dimension larger than the cell, drawn at the cell's.
+ * Where a sized block sits down its cell: in the middle when its size gives a `height` fraction (a share of the cell, so the rest is
+ * split above and below), otherwise where the cell places an unsized block (`anchor`: its top unless the cell or row is center- or
+ * bottom-aligned), so a sized block beside text keeps the text's top line.
  */
-export function sizedBox(size: BlockSize, cell: Box, scale: number): { box: Box; clamped: BlockSizeClamp[] } {
+export function sizedAnchor(size: BlockSize, anchor: BlockSizeAnchor = 'top'): BlockSizeAnchor {
+  return size.height !== undefined ? 'middle' : anchor;
+}
+
+/** Whether a size gives both sides (a width and a height, each as a fraction or in pixels): the sized box is then the block's frame. */
+export function sizesBothSides(size: BlockSize): boolean {
+  return (size.width !== undefined || size.widthPx !== undefined) && (size.height !== undefined || size.heightPx !== undefined);
+}
+
+/**
+ * The box a sized block is drawn in inside `cell`: the size's width and height, each at most the cell's, centered across the cell and
+ * placed down it by sizedAnchor. A side the size leaves out follows the frame's known proportions `aspect` (width / height: the block's
+ * aspectRatio, a round picture's 1, a preset's, a contained picture's own), kept inside the cell; with no known proportions it is the
+ * cell's. `clamped` lists a pixel dimension larger than the cell, drawn at the cell's.
+ */
+export function sizedBox(size: BlockSize, cell: Box, scale: number, anchor: BlockSizeAnchor = 'top', aspect?: number): { box: Box; clamped: BlockSizeClamp[] } {
   const asked = requested(size, cell, scale), clamped: BlockSizeClamp[] = [];
   const fit = (dimension: 'width' | 'height'): number => {
     const want = asked[dimension], room = cell[dimension];
@@ -54,8 +73,14 @@ export function sizedBox(size: BlockSize, cell: Box, scale: number): { box: Box;
     if (want > room + 0.5) clamped.push({ dimension, requestedPx: round(want / scale), cellPx: round(room / scale) });
     return Math.min(want, room);
   };
-  const width = fit('width'), height = fit('height');
-  return { box: { x: cell.x + (cell.width - width) / 2, y: cell.y + (cell.height - height) / 2, width, height }, clamped };
+  let width = fit('width'), height = fit('height');
+  if (aspect !== undefined && aspect > 0 && (asked.width === undefined) !== (asked.height === undefined)) {
+    if (asked.width !== undefined) { height = Math.min(cell.height, width / aspect); width = height * aspect; }
+    else { width = Math.min(cell.width, height * aspect); height = width / aspect; }
+  }
+  const spare = cell.height - height, down = sizedAnchor(size, anchor);
+  const y = cell.y + (down === 'top' ? 0 : down === 'bottom' ? spare : spare / 2);
+  return { box: { x: cell.x + (cell.width - width) / 2, y, width, height }, clamped };
 }
 
 /**

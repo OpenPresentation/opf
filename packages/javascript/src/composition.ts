@@ -44,9 +44,9 @@ import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} fro
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
 /** The pixel size and aspect (width / height) of an embedded picture (a data URI, or an `asset:<id>` that names one), the reading composeSlide uses, for engines that place host-resolved pictures. */
 export {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
-import {BLOCK_SIZE_KEY,blockSize,fixedBlockHeight,fixedBlockWidth,fixesBlockHeight,sizedBox,type BlockSize} from './block-size.js';
+import {BLOCK_SIZE_KEY,blockSize,fixedBlockHeight,fixedBlockWidth,fixesBlockHeight,sizedAnchor,sizedBox,sizesBothSides,type BlockSize} from './block-size.js';
 /** FR-21: the key of an image or shape block's own size in its cell, and its reading (schema BlockSize). */
-export {BLOCK_SIZE_KEY,blockSize,sizedBox,type BlockSize,type BlockSizeClamp} from './block-size.js';
+export {BLOCK_SIZE_KEY,blockSize,sizedAnchor,sizedBox,type BlockSize,type BlockSizeAnchor,type BlockSizeClamp} from './block-size.js';
 /** The HSL gradient stops of an SVG picture in sRGB (opf#1438), shared by the PPTX export and the renderer's PNG path. */
 export {hslStopColor,stopDeclarationList,stopElementAttributes,stopOpacityValue,stopStylesheet,svgHslStopsToSrgb,type StopColorReader} from './svg-stop-colors.js';
 import {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalAlignment,type TextDirection} from './direction.js';
@@ -1421,7 +1421,7 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; ownFrame?: boolean }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
@@ -1429,7 +1429,8 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const decided: ImageFitOption = requested === 'auto' && context.placement?.automatic ? 'cover' : requested;
   const size = intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
   let box: LayoutBox = { ...frameArea };
-  const aspect = kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
+  // FR-21: a size on both sides (with no aspectRatio) is the frame itself, `ownFrame`: a round picture sized 300 by 120 is an oval.
+  const aspect = context.ownFrame ? undefined : kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
   if (aspect) {
     const frameWidth = Math.min(box.width, box.height * aspect), frameHeight = frameWidth / aspect;
     box = { x: box.x + (box.width - frameWidth) / 2, y: box.y + (box.height - frameHeight) / 2, width: frameWidth, height: frameHeight };
@@ -1437,7 +1438,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   // LH-104: `auto` is decided on the frame the picture would fill (the cell, or the frame the block shapes), before a contained
   // picture's frame takes the picture's own proportions; preview and export both draw the composed fit.
   const fit: ImageFit = decided === 'auto' ? autoImageFit(box, pictureAspect, { svg: size?.svg }) : decided;
-  if (!aspect && context.anchor && fit === 'contain' && pictureAspect) {
+  if (!aspect && !context.ownFrame && context.anchor && fit === 'contain' && pictureAspect) {
     // WI-3 (P12): a contained picture is the whole picture, so its frame is the picture's own shape inside the cell.
     const frameWidth = Math.min(box.width, box.height * pictureAspect);
     box = { x: box.x + (box.width - frameWidth) / 2, y: box.y, width: frameWidth, height: frameWidth / pictureAspect };
@@ -8472,8 +8473,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether the block's size fixes its height in any column (so a stack measures it instead of stretching it).
   const sizeFixesHeight = (node: Pending): boolean => { const size = sizeOf(node); return size !== undefined && fixesBlockHeight(size, sizedAspect(node)); };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
-  const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox): LayoutBox => {
-    const { box, clamped } = sizedBox(size, cell, scale);
+  // A side the size leaves out follows the frame's known proportions; a size on both sides is the frame (unless the block sets aspectRatio).
+  const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox, anchor: RegionAnchor): LayoutBox => {
+    const { box, clamped } = sizedBox(size, cell, scale, anchor, sizesBothSides(size) ? undefined : sizedAspect(node));
     for (const clamp of clamped) diagnostics.push({ code: 'block-size-clamped', path: `${node.hostPath ?? node.path}.${BLOCK_SIZE_KEY}`, message: `The block's ${clamp.dimension} of ${clamp.requestedPx} px is more than its cell's ${clamp.cellPx} px (reference pixels), so it is drawn at the cell's ${clamp.dimension}.` });
     return roundBox(box);
   };
@@ -8795,7 +8797,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const drawnArea = (node: Pending, cell: LayoutBox, settings: Composition, stretch: boolean): number => {
     // FR-21: a sized block draws in its sized box.
     const size = sizeOf(node);
-    if (size) cell = sizedBox(size, cell, scale).box;
+    if (size) cell = sizedBox(size, cell, scale, 'top', sizesBothSides(size) ? undefined : sizedAspect(node)).box;
     const frame = (aspect: number) => { const box = containedBox(cell, aspect, 'top'); return box.width * box.height; };
     if (node.field === 'image') { const aspect = wholePictureAspect(node); return aspect ? frame(aspect) : cell.width * cell.height; }
     if (node.field === 'video') return frame(VIDEO_ASPECT);
@@ -9398,8 +9400,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-21: a sized shape is framed in its sized box, centered in the cell.
   const placeShape = (node: Pending, cell: LayoutBox, settings: Composition, anchor: RegionAnchor): void => {
     const host = node.host ?? {}, hostPath = node.hostPath ?? node.path, textPath = `${hostPath}.text`, size = sizeOf(node);
-    if (size) cell = sizedIn(node, size, cell);
-    const shape = composeShape(host, roundBox(cell), { scale, anchorY: size ? 'middle' : anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle' });
+    // FR-21: a sized shape keeps the anchor an unsized one has (the top of its cell unless the cell is centered), in its sized box too.
+    // A size on both sides is the frame: its proportions replace the preset's (the block's own aspectRatio still wins in composeShape).
+    if (size) { anchor = sizedAnchor(size, anchor); cell = sizedIn(node, size, cell, anchor); }
+    const frameAspect = size && sizesBothSides(size) && cell.height > 0 ? cell.width / cell.height : undefined;
+    const shape = composeShape(host, roundBox(cell), { scale, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
     const text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics);
     shapeTexts.set(node.path, { value: host.text, textPath });
     items.push({ path: node.path, field: 'shape', type: 'shape', value: node.value, payload: node.payload, box: { ...shape.box }, shape, ...(text ? { text } : {}), textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition: settings, alignment: 'center' });
@@ -9500,9 +9505,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let caption = captionOf(node, box);
     if (caption) box = caption.mediaBox;
     else if (captionReserve.has(node)) box = { ...box, height: Math.max(scale, box.height - captionReserve.get(node)!) };
-    // FR-21: a sized picture is drawn at its size in the middle of its media box (the cell inside its card's inset and caption band).
+    // FR-21: a sized picture is drawn at its size across the middle of its media box (the cell inside its card's inset and caption band),
+    // down it where an unsized picture sits (sizedAnchor: the top unless the cell is centered or the size gives a height fraction).
     const ownSize = node.field === 'image' ? sizeOf(node) : undefined;
-    if (ownSize) box = sizedIn(node, ownSize, box);
+    const sizedDown = ownSize ? sizedAnchor(ownSize, anchor) : anchor;
+    if (ownSize) box = sizedIn(node, ownSize, box, sizedDown);
     // LH-50: a paragraph's eyebrow takes a band at the top of its box; it is placed over the text's final box at the end (placeEyebrows).
     const brow = node.eyebrow ? eyebrowBand(node.eyebrow, box.width, proseMeasure(node, box.width).size) : 0;
     if (brow) box = { ...box, y: box.y + brow, height: Math.max(scale, box.height - brow) };
@@ -9584,7 +9591,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const context = { ...imageContext(undefined, anchor, settings), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) };
       if (composeImage(host, node.hostPath ?? node.path, frameBox, frameBox, { ...context, diagnostics: [], callout: undefined }).fit === 'cover') { imageHost = host; box = frameBox; frameBox = undefined; }
     }
-    const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, ownSize ? 'middle' : anchor, settings), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
+    const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, sizedDown, settings), ...(ownSize && sizesBothSides(ownSize) && imageHost.aspectRatio === undefined ? { ownFrame: true } : {}), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
     // IM1: the caption of a picture shown whole in a bled region's cell starts at the picture's edge, as wide as the picture.
     if (caption && image && wholePictures.has(node) && caption.position !== 'above' && image.box.width < captionArea.width - 1) caption = captionOf(node, { ...captionArea, x: image.box.x, width: image.box.width }) ?? caption;
     if (caption && ownSize && image) {
