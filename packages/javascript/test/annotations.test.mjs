@@ -236,7 +236,8 @@ describe('footnote area', () => {
     for (const { deck: example } of examples) for (const [index, slide] of example.slides.entries()) {
       const composed = composeSlide(slide, { presentation: example, slideIndex: index });
       assert.equal(composed.footnotes, undefined);
-      assert.ok(composed.items.every(item => item.caption === undefined));
+      // Only a slide that writes a caption has one (examples/technical/block-size.opf.json captions a sized picture).
+      if (!JSON.stringify(slide).includes('"caption"')) assert.ok(composed.items.every(item => item.caption === undefined));
     }
   });
   test('a paginated slide carries the footnote area only on pages that show markers', () => {
