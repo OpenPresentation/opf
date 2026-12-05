@@ -1203,7 +1203,7 @@ export interface ComposeSlideOptions {
    * LH-02: the slide's resolved color roles the automatic scrim of a picture background reads (the text colors and the scrim's,
    * the slide background). `resolveSlideContext` passes them; without them the default scheme's roles for `darkBackground` apply.
    */
-  roles?: { text: string; textSecondary: string; primary: string; background: string };
+  roles?: { text: string; textSecondary: string; primary: string; background: string; /** FR-14: the slide's neutrals, for a surface of `preset: "card"`. */ neutrals?: ResolvedColorRoles['neutrals'] };
   /**
    * LH-02: a host that can read a picture's pixels returns its luminance grid (WCAG relative luminance per cell, row order), and the
    * automatic scrim is then sized for the picture under the text instead of for any picture. Engines that draw the same slide must be
@@ -8193,8 +8193,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // A shape block draws its own fill and takes none (opf/surface-ignored).
   const ownSurface = (host: Record<string, any>, basePath: string): { surface?: { path: string; style: Record<string, unknown> } } =>
     host.surface !== null && typeof host.surface === 'object' && !Array.isArray(host.surface) && !isShapeBlock(host) ? { surface: { path: basePath, style: surfaceStyle(host.surface) } } : {};
-  // The card's neutrals come with the host's full roles; a host that passes only the text roles gets the default scheme's.
-  const cardRoles: Pick<ResolvedColorRoles, 'neutrals'> = 'neutrals' in slideRoles ? slideRoles as Pick<ResolvedColorRoles, 'neutrals'> : resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+  // `preset: "card"` takes the slide's card neutrals (resolveSlideContext passes them), the colors `surface: "card"` is drawn in; a host that
+  // passes only the text roles gets the default scheme's.
+  const cardRoles: Pick<ResolvedColorRoles, 'neutrals'> = slideRoles.neutrals ? { neutrals: slideRoles.neutrals } : resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   const surfaceStyle = (style: Record<string, unknown>): Record<string, unknown> => surfacePresetStyle(style, cardRoles);
   const presetSurface = (host: Record<string, any>): { bare?: true; cardSurface?: true } => host.surface === 'none' ? { bare: true } : host.surface === 'card' ? { cardSurface: true } : {};
   const collect = (host: Record<string, any>, basePath: string, depth = 0, ancestors: unknown[] = []): Pending[] => {

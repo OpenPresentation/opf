@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { blockSurfaceColors, colorContrast, composeSlide, resolveColorRoles } from '../dist/composition.js';
-import { fix, renameRecordKeys, validate } from '../dist/index.js';
+import { fix, renameRecordKeys, resolveSlideContext, validate } from '../dist/index.js';
 
 const near = (a, b, tolerance = 0.6) => Math.abs(a - b) <= tolerance;
 const leaf = (result, path) => result.items.find((item) => item.path === path);
@@ -71,6 +71,21 @@ describe('composition', () => {
     assert.deepEqual(result.blockSurfaces[0].surface, { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: 1 }, shadow: 'soft' });
     const own = composeSlide(pair({ surface: { preset: 'card', fill: 'accent1' }, text: 'Start with one team.' }));
     assert.equal(own.blockSurfaces[0].surface.fill, 'accent1');
+  });
+
+  test('the object form of the card preset takes the slide\'s card colors, the ones the string form draws in', () => {
+    // A dark scheme: its card neutrals are not the default scheme's.
+    const dark = { ...SCHEME, dark1: '#011842', light1: '#FFFFFF' };
+    const deck = { name: 'Cards', design: { colorScheme: dark, variant: 'dark1' }, slides: [pair({ surface: { preset: 'card', shadow: 'soft', padding: 24 }, text: 'Start with one team.' }, { surface: 'card', text: 'Keep the old process running.' })] };
+    const context = resolveSlideContext(deck, 0);
+    const roles = resolveColorRoles(dark, { variant: 'dark1' });
+    assert.deepEqual(context.options.roles.neutrals, roles.neutrals, 'the slide context passes the neutrals to composition');
+    const result = composeSlide(context.slide, context.options);
+    const card = roles.neutrals.card.hex, border = roles.neutrals.cardBorder.hex;
+    assert.notEqual(card, resolveColorRoles({}, { appearance: 'dark' }).neutrals.card.hex, 'the deck\'s card is its own');
+    assert.equal(result.blockSurfaces[0].surface.fill, card);
+    assert.deepEqual(result.blockSurfaces[0].surface.stroke, { color: border, width: 1 });
+    assert.equal(blockSurfaceColors(dark, roles, 'card').fill, card, 'the string form draws on the same card');
   });
 
   test('a layout region of surface emphasis is the slide\'s one emphasis surface', () => {
@@ -143,7 +158,12 @@ describe('colors on a surface', () => {
     assert.ok(colorContrast(weak.fill, weak.roles.text) < 4.5, 'no text color reads on both worst cases of a weak scrim');
     const strong = blockSurfaceColors(SCHEME, roles, { image: 'https://example.com/field.png', overlay: { color: 'dark1', opacity: 0.8 } });
     assert.ok(colorContrast(strong.fill, strong.roles.text) >= 4.5);
-    assert.equal(blockSurfaceColors(SCHEME, roles, { image: 'https://example.com/field.png', fill: 'dark1' }), undefined, 'the fill under a picture is hidden: the slide\'s colors');
+    const under = blockSurfaceColors(SCHEME, roles, { image: 'https://example.com/field.png', fill: 'dark1' });
+    assert.ok(colorContrast(under.roles.text, SCHEME.dark1) >= 4.5, 'without a whole-frame scrim, the text colors come from the fill');
+    const dark = resolveColorRoles(SCHEME, { variant: 'dark1' });
+    const contained = blockSurfaceColors(SCHEME, dark, { image: 'https://example.com/field.png', fit: 'contain', fill: 'light2' });
+    assert.ok(colorContrast(contained.roles.text, SCHEME.light2) >= 4.5, 'a contained picture on a light fill on a dark slide gets dark text, not the slide\'s white');
+    assert.equal(blockSurfaceColors(SCHEME, roles, { image: 'https://example.com/field.png' }), undefined, 'no scrim and no fill: the slide\'s colors');
     const gradient = blockSurfaceColors(SCHEME, roles, { fill: { gradient: { stops: [{ color: 'dark1', position: 0 }, { color: 'dark2', position: 1 }] } } });
     assert.ok(colorContrast(gradient.roles.text, SCHEME.dark1) >= 4.5 && colorContrast(gradient.roles.text, SCHEME.dark2) >= 4.5);
   });
@@ -168,10 +188,15 @@ describe('contrast check', () => {
     assert.ok(contrast(deck({ fill: 'dark1', opacity: 0.08 }, 'light1')).length > 0);
     assert.deepEqual(contrast(deck({ fill: 'dark1', opacity: 0.08 }, 'dark1')), []);
   });
-  test('a weak scrim fails at its worst case; a picture without a whole-frame scrim, with a fill under it, is not measured', () => {
+  test('a weak scrim fails at its worst case; a picture without a whole-frame scrim is measured on its fill only where the fill shows (contain)', () => {
     assert.ok(contrast(deck({ image: 'https://example.com/field.png', overlay: { color: 'dark1', opacity: 0.2 } }, 'light1')).length > 0);
     assert.deepEqual(contrast(deck({ image: 'https://example.com/field.png', overlay: { color: 'dark1', opacity: 0.85 } }, 'light1')), []);
-    assert.deepEqual(contrast(deck({ image: 'https://example.com/field.png', fill: 'light1' }, 'light1')), [], 'the hidden fill is not measured');
+    assert.deepEqual(contrast(deck({ image: 'https://example.com/field.png', fill: 'light1' }, 'light1')), [], 'the fill a covering picture hides is not measured');
+    assert.ok(contrast(deck({ image: 'https://example.com/field.png', fit: 'contain', fill: 'light2' }, 'light1')).length > 0, 'white text on the light fill around a contained picture is reported');
+    assert.deepEqual(contrast(deck({ image: 'https://example.com/field.png', fit: 'contain', fill: 'light2' }, 'dark1')), []);
+    // The drawn colors (no color written): the slide is dark, the contained picture's fill light; its text is dark and passes.
+    const darkSlide = { name: 'Contain', design: { colorScheme: SCHEME, variant: 'dark1' }, slides: [pair({ surface: { image: 'https://example.com/field.png', fit: 'contain', fill: 'light2' }, text: 'Contain' })] };
+    assert.deepEqual(contrast(darkSlide), []);
   });
   test('text on a gradient is measured on every stop, and not at all when a stop does not resolve', () => {
     const gradient = (second) => ({ fill: { gradient: { stops: [{ color: 'dark1', position: 0 }, { color: second, position: 1 }] } } });

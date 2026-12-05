@@ -57,7 +57,7 @@
           "surface": {
             "shape": "rect",
             "stroke": {
-              "color": "accent2",
+              "color": "accent1",
               "width": 2,
               "dash": "dash"
             },
@@ -195,7 +195,7 @@
             "variant": {
               "background": "light2"
             },
-            "padding": 24
+            "padding": 44
           },
           "blocks": [
             {

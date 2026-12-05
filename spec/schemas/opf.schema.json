@@ -2482,7 +2482,7 @@
             { "$ref": "#/$defs/ImagePayload" },
             { "not": { "type": "object", "required": ["callouts"] } }
           ],
-          "description": "A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's color (a light text on a dark scrim); without a whole-frame overlay the slide's colors (or the variant's), and the contrast check cannot measure it."
+          "description": "A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's color (a light text on a dark scrim); without a whole-frame overlay the fill's (else the variant's or the slide's), and the contrast check measures it on the fill only with fit 'contain', where the fill shows around the picture."
         },
         "fit": {
           "type": "string",

@@ -194,8 +194,9 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	const emphasisBackdrop: BackdropSample | undefined = emphasis ? { colors: [emphasis.fill], unknown: false } : undefined;
 	// FR-14 (study V1): text on an authored block, group or region surface is judged in the surface's roles (core blockSurfaceColors, as the
 	// engines draw it) on every color it may sit on (core blockSurfaceBackdrop: a translucent fill blended over the slide, every stop of a
-	// gradient, a picture's scrim over white and over black); a surface with no fill leaves the slide behind it, and a picture with no
-	// whole-frame scrim (or a fill that does not resolve) is an unmeasurable backdrop (DD-26's UNMEASURABLE: its samples are dropped).
+	// gradient, a picture's scrim over white and over black, a contained picture's fill); a surface with no fill leaves the slide behind it,
+	// and a picture with no whole-frame scrim that covers its fill (or a fill that does not resolve) is an unmeasurable backdrop (DD-26's
+	// UNMEASURABLE: its samples are dropped).
 	const surfaceRoles = composition.blockSurfaces?.length ? resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }) : undefined;
 	const blockSurfaces = (composition.blockSurfaces ?? []).map((entry) => {
 		if (!surfaceRoles) return undefined;
