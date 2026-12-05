@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chartColorForFill } from '@openpresentation/opf/composition';
 import { toSvg } from './catalog-harness.mjs';
+import { FORMER_DESIGN } from './helpers/former-default.mjs';
 
 // FR-20: chart colors in the preview. Authored colors are drawn as written unless colorContrast is "adjust"; colorBy: category gives each
 // bar of a one-series chart its own color; highlight.color and highlight.mutedColor are the two highlight fills; E5 defects are fixed.
@@ -23,7 +24,8 @@ let checks = 0;
 {
   const written = barFills(render({ colors: [PASTELS[0]] }));
   assert.deepEqual([...new Set(written)], [PASTELS[0]], 'a pastel series is drawn as written');
-  const adjusted = barFills(render({ colors: [PASTELS[0]], colorContrast: 'adjust' }));
+  // DD-07b: on the former default (a white ground under its colors), as written, so this checks the shade rule and not the default ground.
+  const adjusted = barFills(render({ colors: [PASTELS[0]], colorContrast: 'adjust' }, { ...FORMER_DESIGN, ...WHITE }));
   assert.deepEqual([...new Set(adjusted)], [chartColorForFill('#FFFFFF', PASTELS[0]).toUpperCase()], 'adjust draws the 3:1 shade');
   checks += 2;
 }
