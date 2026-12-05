@@ -4,6 +4,7 @@
 // - A variant the source stated returns as written (the document and slide records keep it as a top-level `variant` key) while the
 //   package's color map is still the one in force, also where the design implies the same map.
 // - A color map changed in PowerPoint is imported as observed, and a deck that stated no variant gains none.
+// - The records keep a variant only where the written color maps would not give it back (the map alone carries the rest).
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {fromPptx, toPptx} from '../dist/index.js';
@@ -71,4 +72,35 @@ const roundTrip = async (document, options = {}) => {
   assert.equal(imported.design.variant, 'light1', 'the observed map still gives light1');
 }
 
-console.log('import-variants passed: light decks stay light, stated variants return, edited maps win, invalid records are reported.');
+// 6. A variant is recorded only where the package's color maps cannot carry it, and that record brings it back.
+{
+  const records = files => {
+    const found = {document: [], slides: []};
+    for (const [name, bytes] of Object.entries(files)) {
+      if (!/^ppt\/tags\/.+\.xml$/.test(name)) continue;
+      for (const [, tag, hex] of strFromU8(bytes).matchAll(/<p:tag name="(OPF_DOCUMENT_V1|OPF_SLIDE_V1)" val="([0-9A-F]+)"/g)) {
+        found[tag === 'OPF_DOCUMENT_V1' ? 'document' : 'slides'].push(JSON.parse(Buffer.from(hex, 'hex').toString('utf8')));
+      }
+    }
+    return found;
+  };
+  // The default map is light1 and this scheme does not imply it: the master's map carries the deck variant, as do the slides' own overrides.
+  const carried = records(unzipSync(await toPptx(deck('light1', slides.slice(0, 3)))));
+  assert.equal(carried.document.length, 1);
+  assert.equal(carried.document[0].variant, undefined, 'a deck variant the master map gives back is not recorded');
+  assert.ok(carried.slides.every(record => record.variant === undefined), 'slide variants their overrides give back are not recorded');
+  // dark2 is implied by the design (import would drop it as the engine default), and a slide repeating the deck's variant writes no override:
+  // neither map can say they were stated, so the records do.
+  const statedDark2 = deck('dark2', [slides[0], {title: 'Same as the deck', design: {variant: 'dark2'}, text: 'Stated again on the slide.'}]);
+  const files = unzipSync(await toPptx(statedDark2));
+  const needed = records(files);
+  assert.equal(needed.document[0].variant, 'dark2', 'an implied deck variant is recorded');
+  assert.deepEqual(needed.slides.map(record => record.variant).filter(Boolean), ['dark2'], 'a slide variant equal to the deck variant is recorded');
+  const imported = await fromPptx(zipSync(files));
+  assert.equal(imported.design.variant, 'dark2', 'the recorded deck variant returns');
+  assert.deepEqual(imported.slides.map(slide => slide.design?.variant), [undefined, 'dark2'], 'the recorded slide variant returns');
+  const bare = await fromPptx(await toPptx(statedDark2, {provenance: false}));
+  assert.equal(bare.design?.variant, undefined, 'without the record the maps alone lose the stated dark2');
+}
+
+console.log('import-variants passed: light decks stay light, stated variants return, edited maps win, invalid records are reported, records only where maps cannot carry a variant.');

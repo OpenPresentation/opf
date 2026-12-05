@@ -563,8 +563,24 @@ export function documentProvenance(presentation, {mode = 'full', layoutOf = () =
   if (catalogRecords) document.catalogs = catalogRecords;
   // Slide content topology is added per slide by the exporter (recordContentTopology). In 'full' mode every document states
   // something: the defaults it leaves to the engine (`absent`) are worth the tags, so import can leave them absent.
-  const stated = !referencesOnly || Object.keys(design).length || Object.keys(metadata).length || document.assets !== undefined || slides.some(record => Object.keys(record).length > 2);
-  return {mode, document, slides, report, stated: Boolean(stated)};
+  // I1: a stated variant counts while it is recorded (omitRecoveredVariants may drop it once the color maps are written).
+  const otherwise = !referencesOnly || Object.keys(design).length || Object.keys(metadata).length || document.assets !== undefined
+    || slides.some(record => Object.keys(record).filter(key => key !== 'variant').length > 2);
+  return {mode, document, slides, report, stated: Boolean(otherwise) || statesVariant(document, slides), statedWithoutVariants: Boolean(otherwise)};
+}
+
+const statesVariant = (document, slides) => document.variant !== undefined || slides.some(record => record.variant !== undefined);
+
+/**
+ * I1: a stated variant is recorded only where the import would not get it back from the color maps the package writes.
+ * `recovered(index)` is what the import reads from those maps for the deck (index undefined) or slide `index`.
+ */
+export function omitRecoveredVariants(provenance, recovered) {
+  if (!provenance) return;
+  const same = (stated, index) => JSON.stringify(stated) === JSON.stringify(recovered(index));
+  if (provenance.document.variant !== undefined && same(provenance.document.variant, undefined)) delete provenance.document.variant;
+  for (const [index, record] of provenance.slides.entries()) if (record.variant !== undefined && same(record.variant, index)) delete record.variant;
+  provenance.stated = provenance.statedWithoutVariants || statesVariant(provenance.document, provenance.slides);
 }
 
 /**

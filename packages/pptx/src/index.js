@@ -55,7 +55,7 @@ import {importNativeShape, importNativeConnectors, loadShapeGeometry, nativeColo
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
-import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
+import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
 import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './sections.js';
 import {DEFAULT_DATE_FORMAT, attachFurnitureFields, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
@@ -513,6 +513,8 @@ export async function toPptx(input, options = {}) {
   // and the registered catalogs its groups name (core catalogRecords).
   context.fontPitch = fontPitchFamilies(presentation.slides.map((slide, index) => exportSlideContext(presentation, index, context, options).fonts),
     catalogRecords(presentation, "fontSchemes", {catalogs: options.catalogs}).map(entry => entry.record));
+  // I1: a stated variant the written color maps give back on import needs no record.
+  omitRecoveredVariants(context.documentProvenance, index => recoveredVariant(presentation, index, context, options));
 
   let raw;
   try {
@@ -847,6 +849,27 @@ function applyShapes(imported, furnitureContexts, restoredGroups, slideProvenanc
 function settleShapes(imported, furnitureContexts, options) {
   const fallback = colorResolver(imported, options);
   restoreShapes(imported, (slide, index) => furnitureContexts[index]?.shapeImport?.resolve ?? (name => fallback(slide, name)));
+}
+
+// I1: the variant the import reads from the color maps this export writes when no record states one: the master's map for the deck and a
+// slide's own override for the slide, each dropped where the design gives that map anyway (the rule of dropImpliedVariants below).
+function recoveredVariant(presentation, index, context, options) {
+  const withoutVariant = design => { const {variant, ...rest} = design ?? {}; return rest; };
+  const implied = (variant, design, slides, at) => {
+    try {
+      return JSON.stringify(coreContext({...presentation, design, slides}, at, {...options, textMeasurement: undefined}).resolved.roles?.variant) === JSON.stringify(normalizeColorVariant(variant));
+    } catch { return false; }
+  };
+  if (index === undefined) {
+    const variant = context.clrMap ? variantFromColorMap(context.clrMap, {explicit: true}).variant : undefined;
+    return variant === undefined || implied(variant, withoutVariant(presentation.design), [{}], 0) ? undefined : variant;
+  }
+  const override = context.clrMapOverrides.get(`ppt/slides/slide${index + 1}.xml`);
+  const variant = override ? variantFromColorMap(override, {explicit: true}).variant : undefined;
+  const tone = presentation.slides[index].design?.background?.appearance;
+  if (variant === undefined || (tone && variant === (tone === 'dark' ? 'dark1' : 'light1'))) return undefined;
+  const slides = presentation.slides.map((slide, at) => at === index ? {...slide, design: withoutVariant(slide.design)} : slide);
+  return implied(variant, presentation.design, slides, index) ? undefined : variant;
 }
 
 // RR-96: the variant a color map imports as is dropped where the document's own design already gives that map: core picks light1 or dark1 from the
