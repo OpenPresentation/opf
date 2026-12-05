@@ -4,12 +4,13 @@
 // touching a session. The catalog (gallery groups, search) is core's `@openpresentation/opf/shape-catalog`; the geometry that pins an
 // adjust value to its handle's range loads on demand (`loadShapeEngine`): until it has loaded a value is only checked as a number and by the
 // validator. Plain JS with no DOM and no Node imports, so it runs in a browser, a Worker or Node.
-import { SHAPE_PRESETS, isShapeBlock, presetAspect } from "@openpresentation/opf/composition";
+import { BLOCK_SIZE_KEY, SHAPE_PRESETS, isShapeBlock, presetAspect } from "@openpresentation/opf/composition";
 import { SHAPE_CATALOG, SHAPE_CATEGORIES, searchShapeCatalog, shapeCatalogEntry, shapesInCategory } from "@openpresentation/opf/shape-catalog";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
 import { prepareBlockInsert } from "./blocks.js";
+import { normalizeBlockSize } from "./image-options.js";
 import { loadShapeEngine, shapeEngine } from "./shape-engine.js";
 
 export { SHAPE_CATALOG, SHAPE_CATEGORIES, loadShapeEngine, shapeEngine };
@@ -23,7 +24,7 @@ const bad = (message, details) => fail("invalid-shape", message, details);
 
 /** The keys of a shape block this module edits: the preset and its adjust values, the fill, the line, the theme style, the effects, the transform, the text and the accessibility keys. */
 export const SHAPE_PROPERTY_KEYS = Object.freeze([
-  "shape", "adjust", "aspectRatio", "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
+  "shape", "adjust", "aspectRatio", BLOCK_SIZE_KEY, "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
   "rotate", "flip", "text", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
 ]);
 
@@ -153,6 +154,9 @@ function normalize(key, value) {
       return requirePreset(value);
     case "adjust":
       return clean(value);
+    case BLOCK_SIZE_KEY:
+      // FR-21: the block's size in its cell; an empty size removes the key.
+      return normalizeBlockSize(value, bad);
     case "text":
       if (typeof value === "string") return value === "" ? null : value;
       return clean(value);
