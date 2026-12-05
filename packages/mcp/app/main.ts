@@ -27,7 +27,7 @@ import { createOpfEditor, layoutOptionsFor, type OpfEditor } from "@openpresenta
 import { type BrowserFontsHandle, loadFonts } from "@openpresentation/opf-render/fonts-browser";
 import { z } from "zod";
 import { FONT_BASE, bytesOf, extraFaces, fontFetch, startupFaces } from "./fonts.js";
-import { exampleImages } from "./example-files.js";
+import { type ExampleImages, exampleImageHistory, exampleImages } from "./example-files.js";
 import { hostAbilities, hostProduct, hostReport } from "./hosts.js";
 import { type IconBatch, serverIconSets } from "./icons.js";
 
@@ -94,15 +94,19 @@ const catalogs = [gallery, serverIconSets(readIcons, () => offeredIconSets)];
  * The images the bundled example decks name (./assets/logo.svg), read through the app-only read_example_files: only the files the
  * examples ship, as data URIs, so the preview and every export draw them; any other path keeps the placeholder (./example-files.ts).
  */
-const examplePictures = exampleImages(async (names) => {
+const picturesFor = (example: string) => exampleImages(async (names) => {
 	if (!app.getHostCapabilities()?.serverTools) throw new Error("this host does not let the viewer ask its server for files.");
-	const result = await app.callServerTool({ name: "read_example_files", arguments: { names: [...names] } });
+	const result = await app.callServerTool({ name: "read_example_files", arguments: { example, names: [...names] } });
 	if (result.isError) throw new Error("read_example_files failed.");
 	return result.structuredContent as { files?: Record<string, unknown> } | undefined;
 });
+let exampleHistory = exampleImageHistory();
+let openingExample: { images?: ExampleImages } | undefined;
+let stopExampleHistory: (() => void) | undefined;
 /** Reads the example images the deck names that the view has not asked for yet, and redraws the slides when it got one. */
 const loadExamplePictures = async (deck: unknown): Promise<void> => {
-	if ((await examplePictures.load(deck)) && editor) await editor.refresh();
+	const images = exampleHistory.current();
+	if ((await images?.load(deck)) && images === exampleHistory.current() && editor) await editor.refresh({ images: true });
 };
 
 const root = document.documentElement;
@@ -962,7 +966,7 @@ async function saveFile(name: string, type: string, data: Blob | string): Promis
  * preview's fonts and catalogs so the file matches the slides. The exporter loads only when this runs. It makes no request: a
  * remote picture stays a labeled placeholder, and an SVG picture's PNG fallback is drawn by the renderer's browser rasterizer.
  */
-async function exportPptx(deck: unknown, request: { signal: AbortSignal; onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void }): Promise<{ bytes: Uint8Array; warnings: string[] }> {
+async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageResolver?: ExampleImages["resolve"]; onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void }): Promise<{ bytes: Uint8Array; warnings: string[] }> {
 	const check = () => request.signal.throwIfAborted();
 	// An export is a saved copy: every record the deck references is embedded first, so the file is built from the document itself.
 	const whole = embed(structuredClone(deck) as never, { catalogs }).document as unknown as { slides?: unknown[] };
@@ -979,7 +983,7 @@ async function exportPptx(deck: unknown, request: { signal: AbortSignal; onProgr
 		catalogs,
 		// The example images the preview draws (read_example_files). Any other file path is refused here, so the exporter does not try
 		// to read it (in a browser that is a request to the view's own origin): it exports the placeholder and notes why.
-		imageResolver: (src: string) => examplePictures.resolve(src) ?? refuseFilePath(src),
+		imageResolver: (src: string) => request.imageResolver?.(src) ?? refuseFilePath(src),
 		onDiagnostic: (item: { code: string; message: string }) => {
 			if (PPTX_NOTES.has(item.code)) notes.add(item.message);
 		},
@@ -1048,11 +1052,14 @@ async function openDeck(source: File | string): Promise<void> {
 	const current = () => sequence === openSequence && !silent();
 	try {
 		let deck: unknown;
+		let images: ExampleImages | undefined;
 		let options: Parameters<OpfEditor["setDocument"]>[1];
 		if (typeof source === "string") {
 			const result = await app.callServerTool({ name: "get_catalog_record", arguments: { kind: "examples", id: source } });
 			deck = (result.structuredContent as { record?: unknown } | undefined)?.record;
 			if (result.isError || !deck) throw new Error("The example was unavailable.");
+			images = picturesFor(source);
+			await images.load(deck);
 		} else {
 			let text = "";
 			const read = await readDeckFile({
@@ -1070,7 +1077,12 @@ async function openDeck(source: File | string): Promise<void> {
 		}
 		if (!current()) return;
 		if (ed.session.documentHash() !== revision || paneText() !== initialText || userTyping()) throw new Error("The current deck changed. Open the file or example again.");
-		if (!ed.setDocument(deck, options)) throw new Error("The deck could not be opened.");
+		openingExample = { images };
+		try {
+			if (!ed.setDocument(deck, options)) throw new Error("The deck could not be opened.");
+		} finally {
+			openingExample = undefined;
+		}
 		ed.setSlide(0);
 		setView("preview");
 		status(typeof source === "string" ? `Opened the example ${source}` : `Opened ${source.name}`, true);
@@ -1085,20 +1097,15 @@ async function openDeck(source: File | string): Promise<void> {
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
-async function start(args: ShowDeckArguments): Promise<void> {
+async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 	if (started) return;
 	started = true;
 	const format: Format = args.format ?? (isText(args.document) && !/^[\s﻿]*[[{]/.test(args.document) ? "yaml" : "json");
 	status("Drawing the slides…");
 	fonts = await fontsReady;
-	// A JSON deck's example images are read before the first draw, so its pictures do not start as placeholders.
-	if (!isText(args.document) || format === "json") {
-		try {
-			await loadExamplePictures(isText(args.document) ? JSON.parse(args.document) : args.document);
-		} catch {
-			// Text that is not JSON: the editor reports it; the images are read once it is a deck.
-		}
-	}
+	const initialImages = example ? picturesFor(example) : undefined;
+	exampleHistory = exampleImageHistory(initialImages);
+	await initialImages?.load(args.document);
 	const textForm = isText(args.document) && format !== "json";
 	// Export is offered where the host saves files (ui/download-file): the sandbox cannot, and a menu that makes a file nobody gets
 	// would be worse than none.
@@ -1107,18 +1114,31 @@ async function start(args: ShowDeckArguments): Promise<void> {
 	exportSlot.hidden = !canSave;
 	// Edits count from the moment the deck is on screen; the first load is not one.
 	let ready = false;
+	const initialDocument = textForm ? { name: "Untitled", slides: [{ title: " " }] } : args.document;
+	const session = createEditorSession(initialDocument, { nameFromOpeningTitle: args.nameFromOpeningTitle, catalogs, rejectInvalid: true });
+	let scopeChanged = false;
+	// Select the new scope before the canvas reacts to a patch and reads image paths.
+	stopExampleHistory = session.subscribe(change => {
+		if (change.type === "catalogs") return;
+		const previous = exampleHistory.current();
+		const replacedByTool = byTool && change.patches.some(patch => patch.path === "" && patch.op !== "test");
+		const replacement = change.meta?.replaceDocument ? openingExample ?? {}
+			: change.meta?.source === "source-pane" || replacedByTool ? {} : undefined;
+		exampleHistory.change(change.snapshot.undoDepth, change.type, replacement);
+		scopeChanged = exampleHistory.current() !== previous;
+	});
 	// The editor is given the whole view, so its theme covers the viewer's own bar and footer as well as its parts.
 	editor = createOpfEditor(shell, {
 		// JSON (an object or its text) opens as the document; YAML and Markdown open as source text once the editor is ready.
-		...(args.nameFromOpeningTitle ? { session: createEditorSession(args.document, { nameFromOpeningTitle: true, catalogs, rejectInvalid: true }) } : {}),
-		document: textForm ? { name: "Untitled", slides: [{ title: " " }] } : args.document,
+		session,
+		document: initialDocument,
 		fonts,
 		catalogs,
 		fit: "contain",
 		// A link in a slide: a slide link shows that slide; Ctrl or Cmd with a click (or a click once a newer viewer replaced this one) opens the others.
 		onOpenLink: openHostLink,
 		// The example images read through read_example_files, for the slides and the PNG, PDF and SVG exports.
-		imageResolver: (src) => examplePictures.resolve(src),
+		imageResolver: (src) => exampleHistory.current()?.resolve(src),
 		slideActions: "starters",
 		canvas: {
 			titleEnterCommits: true,
@@ -1145,7 +1165,7 @@ async function start(args: ShowDeckArguments): Promise<void> {
 			onDownload: (file) => saveFile(file.filename, file.mime, file.text),
 		},
 		// The agent handoff is left out of the menu: the deck is already in a conversation with one.
-		...(canSave ? { export: { exportPptx, onDownload: (file: { blob: Blob; fileName: string }) => saveFile(file.fileName, file.blob.type || "application/octet-stream", file.blob), convertOptions: { converters }, items: { agent: false } } as never } : {}),
+		...(canSave ? { export: { exportPptx, getImageResolver: () => exampleHistory.current()?.resolve ?? (() => undefined), onDownload: (file: { blob: Blob; fileName: string }) => saveFile(file.fileName, file.blob.type || "application/octet-stream", file.blob), convertOptions: { converters }, items: { agent: false } } as never } : {}),
 		// The editor's own parts, each in the viewer's element: the deck's name, the review pill (the footer's verdict) and the Review
 		// panel (in a drawer the verdict opens), the Design quick menu (theme, colors, fonts and this slide's layout) and Find and
 		// replace (Ctrl/Cmd F). Undo and Redo are the viewer's icon buttons over the editor's undo() and redo(). The slide navigator
@@ -1172,7 +1192,9 @@ async function start(args: ShowDeckArguments): Promise<void> {
 	editor.on("change", (event) => {
 		// The parts heard the change first: the source pane already shows the deck as it now is.
 		sourceBaseline = paneText();
-		depth = (event.event as { snapshot?: { undoDepth?: number } } | undefined)?.snapshot?.undoDepth ?? (event.canUndo ? openedAt + 1 : 0);
+		const change = event.event;
+		depth = change?.snapshot?.undoDepth ?? (event.canUndo ? openedAt + 1 : 0);
+		if (scopeChanged) void editor?.refresh({ images: true }).catch(() => {});
 		undoButton.disabled = !ready || superseded || depth <= openedAt;
 		redoButton.disabled = !ready || superseded || !event.canRedo;
 		if (!editUndo.hidden) status("");
@@ -1227,7 +1249,7 @@ async function start(args: ShowDeckArguments): Promise<void> {
 	await sendContext();
 }
 
-const startOrFail = (args: ShowDeckArguments) => void start(args).catch((error: unknown) => fail(`The deck could not open: ${error instanceof Error ? error.message : String(error)}`));
+const startOrFail = (args: ShowDeckArguments, example?: string) => void start(args, example).catch((error: unknown) => fail(`The deck could not open: ${error instanceof Error ? error.message : String(error)}`));
 
 // -------------------------------------------------------------------------------------------------------------------
 // Wiring.
@@ -1404,7 +1426,7 @@ app.addEventListener("toolresult", (result) => {
 		const editorEntry = data.editor === true;
 		if (editorEntry) openedWith = { example: textOf(data.example), name: textOf(data.name) };
 		if (editorEntry && Array.isArray(data.examples)) examples = (data.examples as ExampleEntry[]).filter((item) => typeof item?.slug === "string");
-		startOrFail({ document: data.document, nameFromOpeningTitle: editorEntry && data.nameFromOpeningTitle === true });
+		startOrFail({ document: data.document, nameFromOpeningTitle: editorEntry && data.nameFromOpeningTitle === true }, editorEntry ? textOf(data.example) ?? undefined : undefined);
 	} else if (inputWithoutDeck) fail(`${sentence(assistant())} sent no deck.`);
 	else resultWithoutDeck = true;
 });
@@ -1415,6 +1437,7 @@ app.addEventListener("hostcontextchanged", (update) => applyContext(update));
 app.onteardown = async () => {
 	if (contextTimer) await sendContext();
 	tornDown = true;
+	stopExampleHistory?.();
 	channel?.close();
 	syncSend();
 	return {};

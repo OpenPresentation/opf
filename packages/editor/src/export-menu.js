@@ -268,10 +268,12 @@ export function createExportMenu(container, options = {}) {
   }
   async function exportSlides(deck, format, signal, label) {
     const progress = reporter(label, signal);
+    const imageResolver = options.getImageResolver?.();
+    const renderOptions = imageResolver ? { ...options.renderOptions, imageResolver } : options.renderOptions;
     if (format === "pptx") {
       // LH-145: the same picture measurements the preview and the other exports use, so the PPTX draws the same scrim (pass it to `toPptx` as `pictureLuminance`).
-      const pictureLuminance = await abortable(measureDeck(deck, { ...(options.renderOptions ?? {}), catalogs: catalogsNow() }), signal);
-      const out = await abortable(Promise.resolve().then(() => options.exportPptx(deck, { signal, onProgress: progress, ...(pictureLuminance ? { pictureLuminance } : {}) })), signal);
+      const pictureLuminance = await abortable(measureDeck(deck, { ...renderOptions, catalogs: catalogsNow() }), signal);
+      const out = await abortable(Promise.resolve().then(() => options.exportPptx(deck, { signal, onProgress: progress, ...(imageResolver ? { imageResolver } : {}), ...(pictureLuminance ? { pictureLuminance } : {}) })), signal);
       const raw = out instanceof Blob || out instanceof ArrayBuffer || ArrayBuffer.isView(out) ? { bytes: out } : out;
       if (!raw || raw.bytes === undefined) throw new Error("The PowerPoint export returned no data.");
       const blob = raw.bytes instanceof Blob ? raw.bytes : new Blob([raw.bytes], { type: PPTX_TYPE });
@@ -282,7 +284,7 @@ export function createExportMenu(container, options = {}) {
     const zip = format !== "pdf" && slidesToConvert(deck, convertOptions).length > 1;
     const made = await convert(deck, {
       ...convertOptions, format, ...(zip ? { zip: true } : {}),
-      fonts: options.fonts, catalogs: catalogsNow(), renderOptions: options.renderOptions,
+      fonts: options.fonts, catalogs: catalogsNow(), renderOptions,
       signal, onProgress: progress,
     });
     const [file] = made.files;

@@ -1030,10 +1030,21 @@ try {
 		};
 		await open({ document: pictures }, "light", { download: true });
 		await view().locator("#deck-canvas svg").first().waitFor({ timeout: 60000 });
-		assert.ok((await hostState()).toolCalls.includes("read_example_files"), `the pictures come from the server (calls: ${(await hostState()).toolCalls.join(", ")})`);
 		const drawn = async () => view().locator("#deck-canvas").evaluate((node) => ({ unresolved: node.querySelectorAll('[data-opf-asset-status="unresolved"]').length, images: [...node.querySelectorAll("image")].map((image) => (image.getAttribute("href") ?? "").slice(0, 30)) }));
+		assert.equal((await drawn()).unresolved, 4, "an arbitrary deck cannot borrow a bundled example's pictures");
+		assert.ok(!(await hostState()).toolCalls.includes("read_example_files"));
+		const args = { example: "asset-source-forms" };
+		const result = await client.callTool({ name: "open_editor", arguments: args });
+		assert.equal(result.structuredContent.example, args.example);
+		// Use a one-slide fixture with the same relative paths to keep export assertions local to this slide.
+		result.structuredContent.document = pictures;
+		await page.evaluate((setup) => {
+			window.host = { requests: [], context: [], messages: [], toolCalls: [], displayModes: [], downloads: [] };
+			window.startView(setup);
+		}, { viewUrl, arguments: args, result, theme: "light", download: true });
 		// The pictures are read before the first draw; a redraw after a late answer counts the same.
-		await page.frame({ url: /\/view$/ }).waitForFunction(() => document.querySelectorAll('#deck-canvas [data-opf-asset-status="unresolved"]').length === 2, null, { timeout: 30000 }).catch(() => {});
+		await page.frame({ url: /\/view$/ }).waitForFunction(() => document.querySelectorAll('#deck-canvas [data-opf-asset-status="unresolved"]').length === 2, null, { timeout: 30000 });
+		assert.ok((await hostState()).toolCalls.includes("read_example_files"));
 		const shown = await drawn();
 		assert.equal(shown.unresolved, 2, "the two paths the examples do not ship keep the placeholder");
 		assert.ok(shown.images.some((href) => href.startsWith("data:image/png;base64,")), `the PNG draws (${shown.images.join(", ")})`);
@@ -1053,6 +1064,32 @@ try {
 		const pptx = await exported("pptx");
 		const media = pptx.toString("latin1").match(/ppt\/media\/[\w.-]+\.(?:png|svg)/g) ?? [];
 		assert.ok(media.some((name) => name.endsWith(".png")) && media.some((name) => name.endsWith(".svg")), `the PowerPoint file embeds the pictures (${[...new Set(media)].join(", ")})`);
+
+		await view().locator("#deck-file").setInputFiles({ name: "local.opf.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pictures)) });
+		const waitForPlaceholders = count => page.frame({ url: /\/view$/ }).waitForFunction((wanted) => document.querySelectorAll('#deck-canvas [data-opf-asset-status="unresolved"]').length === wanted, count);
+		await waitForPlaceholders(4);
+		await page.frame({ url: /\/view$/ }).waitForFunction(() => document.querySelectorAll('#deck-thumbs [data-opf-asset-status="unresolved"]').length === 4);
+		const localSvg = (await exported("svg")).toString("latin1");
+		assert.equal((localSvg.match(/data-opf-asset-status="unresolved"/g) ?? []).length, 4, "local export excludes example images");
+		await view().locator("#deck-undo").click();
+		await waitForPlaceholders(2);
+		await view().locator("#deck-redo").click();
+		await waitForPlaceholders(4);
+
+		const beforePicker = (await hostState()).toolCalls.filter(name => name === "read_example_files").length;
+		await view().locator("#deck-open").click();
+		await view().locator("#deck-example").selectOption(args.example);
+		await page.waitForFunction(count => window.host.toolCalls.filter(name => name === "read_example_files").length > count, beforePicker);
+		await page.frame({ url: /\/view$/ }).waitForFunction(() => document.querySelector('#deck-canvas image[href^="data:image/png;base64,"]'));
+
+		await view().locator("#deck-open").click();
+		await view().locator("#deck-paste").click();
+		const source = view().locator("#deck-source .cm-content");
+		await source.press("ControlOrMeta+A");
+		await page.keyboard.insertText(JSON.stringify(pictures, null, 2));
+		await page.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.name === "Example pictures");
+		await view().locator("#tab-preview").click();
+		await waitForPlaceholders(4);
 	});
 
 	await run("runs without a CSP violation or a page error", async () => {
