@@ -1,4 +1,4 @@
-import { CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors } from './color.js';
+import { CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors, tableHeaderColor } from './color.js';
 import { type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -106,11 +106,13 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const label = item.field === 'title' ? 'Title' : item.field === 'subtitle' ? 'Subtitle' : item.field === 'tag' ? 'Tag' : 'Text';
 		if (item.field === 'table') {
 			const grid = tableGrid(item.value, item.path);
+			// DD-23: a header cell is drawn on the ground mixed toward the text (core tableHeaderColor), a body cell with no fill of its own on
+			// the ground itself: the card's fill in a card, else the slide (or surface) backdrop.
+			const header = tableHeaderColor(item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text);
 			for (const row of grid.rows)
 				for (const cell of row) {
 					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
-					const fill = fillRef || (cell.header ? itemDesign.colors.primary : itemDesign.colors.surface);
-					const cellBackdrop: BackdropSample = { colors: [fill], unknown: false };
+					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header ? { colors: [header], unknown: false } : backdrop;
 					const cellPath = pointerOfDotted(cell.valuePath);
 					const stylePath = pointerOfDotted(cell.path) + '/style/color';
 					if (cell.style.color != null) {

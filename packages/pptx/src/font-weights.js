@@ -39,10 +39,12 @@ function styleWords(suffix) {
 export const isFaceStyleSuffix = suffix => styleWords(suffix) !== undefined;
 
 // Families whose weight faces the exporter itself writes under native style-link
-// names: the bundled families a provider resolves by legacy weight name. Other
+// names: the bundled families (opf-render's manifest) with a face at a weight
+// other than 400 and 700, such as Roboto Medium or Montserrat SemiBold (DD-03).
+// test/bundled-weight-faces.mjs keeps this list equal to the manifest. Other
 // families ("Aptos Light", a theme font that is itself "Roboto Light") are
 // authored typefaces and are never split.
-export const KNOWN_WEIGHT_FACE_FAMILIES = Object.freeze(['Roboto']);
+export const KNOWN_WEIGHT_FACE_FAMILIES = Object.freeze(['Roboto', 'Montserrat', 'Red Hat Display', 'Figtree', 'Work Sans', 'Raleway', 'Source Sans 3', 'Playfair Display']);
 
 // Split "<family> <weight words>" into the family and its CSS weight. Returns
 // undefined for any other name, so authored families are never altered.

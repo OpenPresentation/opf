@@ -8,7 +8,7 @@ import {overlayRecord, validateOverlayRecord} from './shape-restore.js';
 import {entryIdRecord, validateEntryIdRecord} from './entry-ids.js';
 import {validateCatalogRecord} from '@openpresentation/opf';
 import {SMART_ART_URI} from './smart-art.js';
-import {parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile} from '@openpresentation/opf/composition';
+import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile} from '@openpresentation/opf/composition';
 
 // FF-32: document and slide references survive a PPTX round trip.
 //
@@ -546,6 +546,8 @@ export function documentProvenance(presentation, {mode = 'full', layoutOf = () =
       slideDesign[key] = clone(slide.design[key]);
     }
     if (Object.keys(slideDesign).length) record.design = slideDesign;
+    // I1: the slide's stated variant (a top-level key, which every published importer ignores; see STATED_VARIANT).
+    if (own(slide.design, 'variant') && normalizeColorVariant(slide.design.variant)) record.variant = clone(slide.design.variant);
     return record;
   });
   const document = {v: 1, slides: slides.length};
@@ -555,6 +557,7 @@ export function documentProvenance(presentation, {mode = 'full', layoutOf = () =
     if (absent.length) document.absent = absent;
   }
   if (Object.keys(design).length) document.design = design;
+  if (own(presentation.design, 'variant') && normalizeColorVariant(presentation.design.variant)) document.variant = clone(presentation.design.variant);
   if (Object.keys(metadata).length) document.metadata = metadata;
   // 'full' stores the whole registry, so unreferenced assets return as authored;
   // 'references-only' stores no assets at all.
@@ -564,8 +567,24 @@ export function documentProvenance(presentation, {mode = 'full', layoutOf = () =
   if (catalogRecords) document.catalogs = catalogRecords;
   // Slide content topology is added per slide by the exporter (recordContentTopology). In 'full' mode every document states
   // something: the defaults it leaves to the engine (`absent`) are worth the tags, so import can leave them absent.
-  const stated = !referencesOnly || Object.keys(design).length || Object.keys(metadata).length || document.assets !== undefined || slides.some(record => Object.keys(record).length > 2);
-  return {mode, document, slides, report, stated: Boolean(stated)};
+  // I1: a stated variant counts while it is recorded (omitRecoveredVariants may drop it once the color maps are written).
+  const otherwise = !referencesOnly || Object.keys(design).length || Object.keys(metadata).length || document.assets !== undefined
+    || slides.some(record => Object.keys(record).filter(key => key !== 'variant').length > 2);
+  return {mode, document, slides, report, stated: Boolean(otherwise) || statesVariant(document, slides), statedWithoutVariants: Boolean(otherwise)};
+}
+
+const statesVariant = (document, slides) => document.variant !== undefined || slides.some(record => record.variant !== undefined);
+
+/**
+ * I1: a stated variant is recorded only where the import would not get it back from the color maps the package writes.
+ * `recovered(index)` is what the import reads from those maps for the deck (index undefined) or slide `index`.
+ */
+export function omitRecoveredVariants(provenance, recovered) {
+  if (!provenance) return;
+  const same = (stated, index) => JSON.stringify(stated) === JSON.stringify(recovered(index));
+  if (provenance.document.variant !== undefined && same(provenance.document.variant, undefined)) delete provenance.document.variant;
+  for (const [index, record] of provenance.slides.entries()) if (record.variant !== undefined && same(record.variant, index)) delete record.variant;
+  provenance.stated = provenance.statedWithoutVariants || statesVariant(provenance.document, provenance.slides);
 }
 
 /**
@@ -691,8 +710,10 @@ function remapMedia(value, entries) {
 // A data URI whose bytes are an exported media part becomes a reference to
 // that part (no duplication). Any other data: source (an undrawn logo, a
 // speaker photo, an unused asset) stays inline; the per-field size limit then
-// decides whether the field is stored.
-function mediaExternalizer(entries) {
+// decides whether the field is stored. I4 (decks study): a relative source the
+// export resolved (`sources`: source -> data URI) is stored as the picture it
+// resolved to, because a path resolves only beside the source deck.
+function mediaExternalizer(entries, sources) {
   const media = new Map();
   for (const [path, bytes] of Object.entries(entries)) {
     if (!/^ppt\/media\/[^/]+$/.test(path)) continue;
@@ -701,7 +722,8 @@ function mediaExternalizer(entries) {
   }
   const find = bytes => (media.get(`${bytes.byteLength}:${hashBytes(bytes)}`) ?? []).find(path => sameBytes(entries[path], bytes));
   return function externalize(value) {
-    const visit = item => {
+    const visit = value => {
+      const item = typeof value === 'string' && sources?.has(value) ? sources.get(value) : value;
       if (typeof item === 'string' && /^data:/i.test(item)) {
         const match = item.match(/^data:([\w.+-]+\/[\w.+-]+)?((?:;[^;,]*)*?)(;base64)?,([\s\S]*)$/i);
         let bytes = null;
@@ -740,7 +762,7 @@ function storable(entries, provenance) {
   // Omitted paths are recorded so import knows the source stated them and keeps observed values.
   const omitted = [];
   const omit = (path, reason) => { omitted.push(path); report({code: 'document-provenance-omitted', path, message: `${path} is not stored in the PPTX because ${reason}; reimport keeps the values observed in the PPTX instead.`}); };
-  const externalize = mediaExternalizer(entries);
+  const externalize = mediaExternalizer(entries, provenance.sources);
   const prepare = (path, value, limit = MAX_FIELD_BYTES) => {
     const {value: result} = externalize(value);
     if (sizeOf(result) > limit) { omit(path, `it is larger than ${limit / 1024} KiB`); return undefined; }
@@ -749,6 +771,7 @@ function storable(entries, provenance) {
   const source = provenance.document;
   const document = {v: 1, slides: source.slides};
   if (source.absent) document.absent = [...source.absent];
+  if (source.variant !== undefined) document.variant = clone(source.variant);
   const assets = {};
   for (const [id, asset] of Object.entries(source.assets ?? {})) {
     const value = prepare(`assets.${id}`, asset);
@@ -786,7 +809,7 @@ function storable(entries, provenance) {
     const result = {v: 1, slide: index};
     if (record.omittedContent) omit(`slides.${index}.content`, record.omittedContent);
     for (const [path, reason] of record.omittedLists ?? []) omit(path, reason);
-    for (const key of ['id', 'beat', ...SLIDE_STRUCTURE, ...SLIDE_METADATA, 'content', 'colors', 'overlays', 'entryIds', 'lists', 'listRuns', 'listRoles', 'listScalars']) {
+    for (const key of ['id', 'beat', ...SLIDE_STRUCTURE, ...SLIDE_METADATA, 'variant', 'content', 'colors', 'overlays', 'entryIds', 'lists', 'listRuns', 'listRoles', 'listScalars']) {
       if (record[key] === undefined) continue;
       const value = prepare(`slides.${index}.${key}`, record[key]);
       if (value !== undefined) result[key] = value;
@@ -944,6 +967,7 @@ function validateDocument(stored) {
   // Untrusted: only a short list of strings is read, and a path this importer does not know is ignored (a newer exporter's).
   if (value.absent !== undefined && (!Array.isArray(value.absent) || value.absent.length > 64 || !value.absent.every(path => typeof path === 'string' && path.length <= 256))) throw Error('Invalid absent field list.');
   if (value.absent !== undefined) value.absent = value.absent.filter(path => DEFAULTED.includes(path));
+  if (value.variant !== undefined && !normalizeColorVariant(value.variant)) throw Error('Invalid variant record.');
   if (author !== undefined || references !== undefined || documentId !== undefined) {
     const {author: _author, references: _references, id: _id, ...rest} = value;
     return {...rest, metadata: {...rest.metadata, ...(author !== undefined ? {author} : {}), ...(references !== undefined ? {references} : {}), ...(documentId !== undefined ? {id: documentId} : {})}};
@@ -965,6 +989,7 @@ function validateSlide(stored) {
     || (layoutRecord.source !== undefined && typeof layoutRecord.source !== 'string') || Object.keys(layoutRecord).some(key => !['group', 'id', 'source', 'record'].includes(key)))) throw Error('Invalid slide layout record.');
   if (value.section !== undefined && typeof value.section !== 'string') throw Error('Invalid slide section record.');
   if (value.extensions !== undefined && !object(value.extensions)) throw Error('Invalid slide extensions record.');
+  if (value.variant !== undefined && !normalizeColorVariant(value.variant)) throw Error('Invalid slide variant record.');
   if (value.content !== undefined) validateTopology(value.content);
   if (value.colors !== undefined) validateRunColors(value.colors);
   if (value.overlays !== undefined) validateOverlayRecord(value.overlays);
@@ -1183,6 +1208,9 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       return null;
     }
   });
+  // I1: the variants the source stated. The color map is their native evidence, so the importer restores each one where the imported
+  // deck or slide still resolves to it (dropImpliedVariants in src/index.js) and otherwise keeps the observed map.
+  const variants = {deck: document?.variant, slides: slideRecords.map(entry => entry?.record.variant)};
   const groups = [];
   const group = (field, ops, contentPaths) => groups.push({field, ops, ...(contentPaths ? {contentPaths} : {})});
   const set = (path, value) => ({path, value});
@@ -1271,7 +1299,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
   if (!document) {
     const layouts = imported.slides.map((_, index) => slideRecords[index] ? intent.slide(index, slideRecords[index], (restoreContent(index, slideRecords[index]), slideRecords[index].record.content !== undefined)).entry : {structure: 'untagged'});
     if (nativeSections) imported.slides.forEach((_, index) => reconcileSection(index, undefined));
-    return {groups, slides: layouts, finalize: doc => intent.finalize(doc)};
+    return {groups, slides: layouts, variants, finalize: doc => intent.finalize(doc)};
   }
 
   // Stored assets resolve against current media parts; a missing part leaves the asset unavailable.
@@ -1477,7 +1505,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     }
     return intent.finalize(doc);
   };
-  return {groups, slides: layouts, finalize};
+  return {groups, slides: layouts, variants, finalize};
 }
 
 /**

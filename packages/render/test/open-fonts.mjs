@@ -3,6 +3,8 @@
 // draw with vendored faces in the office pack, so a strict registry no longer throws for them.
 // FF-43 adds the open replacement families the policy routes to (Barlow, Anton, Figtree, Work Sans, EB Garamond, Archivo Narrow,
 // Libre Caslon Text, and Bitter for Rockwell) and completes Red Hat Display (300 to 700 with italics, including 600) and Red Hat Text (italics).
+// DD-03 adds upright weight faces from the same pins: Figtree, Montserrat and Work Sans 500 and 600, Raleway 300, 500 and 600, Source Sans 3
+// 300, 500, 600 and 900, Red Hat Display 900 and Playfair Display 900.
 //   - Bitter reserves the name "Bitter Pro". OFL only stops a MODIFIED font from carrying its Reserved Font Name in its name, so the
 //     instanced statics (family and files named "Bitter") are allowed (test/font-licenses.mjs implements the name-contains rule).
 //   - Libre Caslon Text has no bold italic: upstream's static releases and the Google Fonts instances stop at Regular, Italic and Bold.
@@ -37,7 +39,7 @@ const open = BUNDLED_FONT_MANIFEST.packages.filter(item => item.pack === 'open')
 
 // Manifest: vendored, pinned, license read from the shipped notice, Reserved Font Names recorded.
 assert.equal(open.length, 20);
-assert.equal(open.reduce((total, item) => total + item.faces.length, 0), 78);
+assert.equal(open.reduce((total, item) => total + item.faces.length, 0), 93);
 assert.ok(rootPackage.files.includes('fonts'), 'the published package includes the vendored fonts');
 for (const item of open) {
   assert.ok(/^fonts\/[a-z0-9-]+$/.test(item.vendored), item.vendored);
@@ -64,12 +66,14 @@ assert.deepEqual(byName('source-sans-3').reservedFontNames, ['Source']);
 assert.equal(byName('source-sans-3').renamedFrom, 'Source Sans Pro');
 assert.deepEqual(byName('pt-serif').reservedFontNames, ['PT Sans', 'PT Serif', 'ParaType']);
 assert.deepEqual(byName('@expo-google-fonts/red-hat-display').reservedFontNames, []);
-assert.deepEqual(byName('@expo-google-fonts/red-hat-display').faces.map(face => [face.weight, face.italic]), [[300, false], [300, true], [400, false], [400, true], [600, false], [600, true], [700, false], [700, true]]);
-// Raleway and Playfair Display reserve their own names: only the unmodified upstream statics, four styles each with exact weights and italic flags.
+assert.deepEqual(byName('@expo-google-fonts/red-hat-display').faces.map(face => [face.weight, face.italic]), [[300, false], [300, true], [400, false], [400, true], [600, false], [600, true], [700, false], [700, true], [900, false]]);
+// Raleway and Playfair Display reserve their own names: only the unmodified upstream statics, four styles each plus the DD-03 uprights, with
+// exact weights and italic flags.
+const UPRIGHTS = {raleway: [300, 500, 600], 'playfair-display': [900]};
 for (const [name, family, repository] of [['raleway', 'Raleway', 'googlefonts/Raleway'], ['playfair-display', 'Playfair Display', 'clauseggers/Playfair']]) {
   const item = byName(name);
   assert.deepEqual(item.reservedFontNames, [family]);
-  assert.deepEqual(item.faces.map(face => [face.family, face.weight, face.italic]), [[family, 400, false], [family, 400, true], [family, 700, false], [family, 700, true]]);
+  assert.deepEqual(item.faces.map(face => [face.family, face.weight, face.italic]), [[family, 400, false], [family, 400, true], [family, 700, false], [family, 700, true], ...UPRIGHTS[name].map(weight => [family, weight, false])].sort((a, b) => a[1] - b[1] || Number(a[2]) - Number(b[2])));
   assert.ok(item.faces.every(face => face.upstreamFile.url.startsWith(`https://raw.githubusercontent.com/${repository}/${item.version}/fonts/TTF/`) && face.upstreamFile.sha256 === face.sha256), `${family}: byte-identical to the pinned upstream statics`);
 }
 
@@ -176,9 +180,9 @@ assert.throws(() => without.resolveFont({fontFamily: 'Source Sans Pro', fontWeig
 assert.equal(strict.embeddedFonts.length, 33);
 assert.ok(strict.embeddedFonts.every(font => font.embed === undefined));
 const defaults = await loadFonts({pack: 'office'});
-assert.equal(defaults.embeddedFonts.length, 131, 'loadFonts supplies every face (111 office, base, open and Intos faces, plus the four Noto Sans fallback faces); the SVG picks the ones its text uses');
-assert.equal(defaults.embeddedFonts.filter(font => font.embed === 'used').length, 78 + 16 + 4, 'the 78 open faces, the 16 Intos faces and the 4 Noto Sans fallback faces');
-assert.equal(defaults.fontFiles.length, 131);
+assert.equal(defaults.embeddedFonts.length, 146, 'loadFonts supplies every face (126 office, base, open and Intos faces, plus the four Noto Sans fallback faces); the SVG picks the ones its text uses');
+assert.equal(defaults.embeddedFonts.filter(font => font.embed === 'used').length, 93 + 16 + 4, 'the 93 open faces, the 16 Intos faces and the 4 Noto Sans fallback faces');
+assert.equal(defaults.fontFiles.length, 146);
 assert.equal((await loadFonts({pack: 'base'})).embeddedFonts.length, 9);
 const schemeDocument = family => ({
   design: {fontScheme: 'x-open'},
@@ -190,7 +194,7 @@ const montserrat = toSvg(schemeDocument('Montserrat'), 1, {fonts: defaults});
 assert.deepEqual(embeddedFamilies(montserrat), ['Montserrat'].concat(embeddedFamilies(montserrat).filter(family => family !== 'Montserrat' && !open.some(item => item.faces.some(face => face.family === family)))).sort(), 'only Montserrat of the open families is embedded');
 const roboto = toSvg({design: {fontScheme: 'roboto'}, slides: [{title: 'Quarterly review'}]}, 1, {fonts: defaults});
 assert.deepEqual(embeddedFamilies(roboto).filter(family => open.some(item => item.faces.some(face => face.family === family))), [], 'a slide that names no open family embeds none of them');
-assert.ok(montserrat.length - roboto.length < 3 * 1024 * 1024, `Montserrat adds only its own five faces (${((montserrat.length - roboto.length) / 1048576).toFixed(1)} MiB), not the whole open pack (about 9 MiB)`);
+assert.ok(montserrat.length - roboto.length < 3 * 1024 * 1024, `Montserrat adds only its own faces (${((montserrat.length - roboto.length) / 1048576).toFixed(1)} MiB), not the whole open pack (about 9 MiB)`);
 const allFaces = toSvg(schemeDocument('Open Sans'), 1, { fonts: {...defaults, embeddedFonts: defaults.registry.selectEmbeddedFonts(() => true)}});
 assert.equal(embeddedFamilies(allFaces).filter(family => family === 'Open Sans').length, 1);
 
@@ -233,4 +237,4 @@ for (const family of [...SCHEME_FAMILIES, 'Red Hat Display', 'Red Hat Text', ...
   assert.ok(!hashes.has(digest), `${family} differs from ${hashes.get(digest)}`);
   hashes.set(digest, family);
 }
-console.log('Open families passed: 20 vendored packs and 78 pinned faces (RFN families byte-identical to pinned upstream), notices verified, strict mode does not throw, every face paints as itself and distinctly in resvg, open faces embed only when named, Red Hat (300 to 700 with italics) used for Segoe UI and Tahoma.');
+console.log('Open families passed: '+open.length+' vendored packs and '+open.reduce((total, item) => total + item.faces.length, 0)+' pinned faces (RFN families byte-identical to pinned upstream), notices verified, strict mode does not throw, every face paints as itself and distinctly in resvg, open faces embed only when named, Red Hat (300 to 700 with italics) used for Segoe UI and Tahoma.');
