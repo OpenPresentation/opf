@@ -65,6 +65,13 @@ export const REVIEWED_FONT_SETS = Object.freeze({
     versions: Object.freeze(['unreleased after 0.34.1']),
     note: 'opf#1339, reviewed 2026-11-16: only dist/font-manifest.js changed, for the npm script faces Noto Sans Mongolian 0.4.2 (Google Fonts v24: re-spaced advances, sample lines 0.1% to 4% narrower and equal to HarfBuzz; LICENSE_FONT is still the SIL Open Font License 1.1, its only change the license URL line, scripts.sil.org/OFL to openfontlicense.org) and Noto Color Emoji 0.4.8 (license file unchanged). No file under fonts/ changed, so the vendored faces still list as 94 lazy fonts.',
   }),
+  '6326c100bff16f3830407ec483584dbe4dbaa622d23b65f1b5d5d1be8c60329a': Object.freeze({
+    manifestSha256: 'aada5e598da2d96371ae3d6bf68e7ba36308faa2e6c30ecd6488ab721c177996',
+    files: 158,
+    count: 109,
+    versions: Object.freeze(['unreleased after 0.37.1']),
+    note: 'DD-03, reviewed 2026-12-04: 15 upright weight faces added to the open pack from the pins each family already had (Figtree, Montserrat and Work Sans 500 and 600 and Red Hat Display 900 from their @expo-google-fonts versions; Raleway 300, 500 and 600, Source Sans 3 300, 500, 600 and 900 and Playfair Display 900 as the unmodified upstream files at the recorded commits), with their PROVENANCE.json rows; licenses unchanged. 94 + 15 = 109 lazy fonts.',
+  }),
 });
 
 /**
