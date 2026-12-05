@@ -101,7 +101,7 @@ describe("resolveSlideContext", () => {
     assert.deepEqual(scheme.diagnostics, []);
     // An object with an id keeps the record of that id as its base.
     const named = context({ design: { colorScheme: { id: "cool-horizon", accent1: "#123456" } }, slides: [{}] }, 0);
-    assert.equal(named.resolved.colorScheme.light2, base.colorScheme.light2);
+    assert.equal(named.resolved.colorScheme.light2, gallery.colorSchemes["cool-horizon"].light2);
   });
 
   test("an unknown theme paints the engine default background (minimal's); darkBackground follows the resolved background", () => {

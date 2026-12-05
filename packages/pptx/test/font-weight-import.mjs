@@ -55,11 +55,11 @@ assert.ok(!diagnostics.some(item => item.code === 'approximate-body-font-weight'
   assert.equal(between.diagnostics.filter(item => item.code === 'approximate-body-font-weight').length, 2);
 }
 
-// 3. Only faces the exporter itself can emit (bundled Roboto) are split. Authored theme families are not,
+// 3. Only faces the exporter itself can emit (bundled weight faces, KNOWN_WEIGHT_FACE_FAMILIES) are split; Nunito is not bundled. Authored theme families are not,
 // including a theme font that is itself a weight-named Roboto face.
 {
-  const other = await nativeRuns(['Inter SemiBold', 'Inter Medium'], {headFontFace: 'Inter', bodyFontFace: 'Inter'});
-  assert.deepEqual(other.runs.map(family), ['Inter SemiBold', 'Inter Medium']);
+  const other = await nativeRuns(['Nunito SemiBold', 'Nunito Medium'], {headFontFace: 'Nunito', bodyFontFace: 'Nunito'});
+  assert.deepEqual(other.runs.map(family), ['Nunito SemiBold', 'Nunito Medium']);
   assert.deepEqual(other.runs.map(run => run.bold), [undefined, undefined]);
   const aptos = await nativeRuns(['Aptos Light', 'Aptos SemiBold', 'Aptos Black'], {headFontFace: 'Aptos Display', bodyFontFace: 'Aptos'});
   assert.deepEqual(aptos.runs.map(family), ['Aptos Light', 'Aptos SemiBold', 'Aptos Black']);

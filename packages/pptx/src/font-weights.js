@@ -44,7 +44,7 @@ export const isFaceStyleSuffix = suffix => styleWords(suffix) !== undefined;
 // test/bundled-weight-faces.mjs keeps this list equal to the manifest. Other
 // families ("Aptos Light", a theme font that is itself "Roboto Light") are
 // authored typefaces and are never split.
-export const KNOWN_WEIGHT_FACE_FAMILIES = Object.freeze(['Roboto', 'Montserrat', 'Red Hat Display', 'Figtree', 'Work Sans', 'Raleway', 'Source Sans 3', 'Playfair Display']);
+export const KNOWN_WEIGHT_FACE_FAMILIES = Object.freeze(['Roboto', 'Montserrat', 'Red Hat Display', 'Figtree', 'Work Sans', 'Raleway', 'Source Sans 3', 'Playfair Display', 'Inter', 'DM Sans', 'Lato']);
 
 // Split "<family> <weight words>" into the family and its CSS weight. Returns
 // undefined for any other name, so authored families are never altered.

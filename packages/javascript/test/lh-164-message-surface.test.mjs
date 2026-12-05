@@ -102,7 +102,7 @@ for (const [direction, text, language] of [['ltr', words.en, 'en-US'], ['rtl', w
   });
 
   test(`LH-164 (${direction}): an accent too bright or too saturated to fill a slide keeps the plain surface`, () => {
-    const verdicts = { 'cool-horizon': true, 'forest-green': true, 'steel-blue': true, luxury: true, 'bold-red': true, 'deep-purple': true, boost: false, 'corporate-blue': false, vibes: false, 'burnt-orange': false, 'golden-yellow': false, 'pastel-red': false, 'slate-gray': false };
+    const verdicts = { 'cool-horizon': true, 'forest-green': true, 'steel-blue': true, luxury: true, 'bold-red': true, 'deep-purple': true, boost: true, 'corporate-blue': true, vibes: false, 'burnt-orange': true, 'golden-yellow': true, 'pastel-red': true, 'slate-gray': true, studio: true, gazette: true, night: false };
     for (const [colorScheme, takes] of Object.entries(verdicts)) assert.equal(surface(deckOf([message], { background: 'light1', colorScheme }, language), 0) !== undefined, takes, colorScheme);
   });
 
