@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartColorsAsWritten, funnelPointColorCount, chartHighlightMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
+import { chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -675,13 +675,16 @@ const ELLIPSIS = "…";
 // Whitespace that may split a label; no-break spaces stay inside their word.
 const BREAKABLE = /[^\S  ﻿]+/u;
 
-// Labels lay out as one line of text; authored line breaks read as spaces.
-const flatLabel = (name) => String(name ?? "").replace(/[\r\n]+/g, " ");
+// A label laid out as one line (turned labels, ellipsized ones): authored line breaks read as spaces.
+const flatLabel = (name) => categoryLabelLines(name).join(" ");
+// FR-20 (E5): the width a label takes: its widest authored line (core categoryLabelWidth, as core lays out the plot).
+const categoryWidthOf = (c, name) => categoryLabelWidth(name, (line) => c.width(line));
 
 function labelCandidates(c, entries) {
   return entries.map((entry) => {
-    const text = flatLabel(entry.name);
-    return { ...entry, text, width: text ? c.width(text) : 0 };
+    const text = flatLabel(entry.name), lines = categoryLabelLines(entry.name);
+    // A label with line breaks of its own is set on those lines (`authored`), never split again.
+    return { ...entry, text, width: text ? c.width(text) : 0, ...(lines.length > 1 ? { authored: { text: lines.join("\n"), width: categoryWidthOf(c, entry.name), lines: lines.length } } : {}) };
   });
 }
 
@@ -736,7 +739,8 @@ function planBottomLabels(c, entries, plot, maxReserve, { minX, maxX, rotatedMin
     for (let i = 0; i < count; i += n) {
       const label = labels[i];
       let { text, width } = label, lines = 1, truncated = false;
-      if (width > slot && allowTwo) {
+      if (label.authored) ({ text, width, lines } = label.authored);
+      else if (width > slot && allowTwo) {
         const two = twoLines(c, label);
         if (two && two.width <= slot) ({ text, width } = two), lines = 2;
       }
@@ -828,7 +832,8 @@ function planRowLabels(c, entries, band, gutter) {
   for (let i = 0; i < labels.length; i += n) {
     const label = labels[i];
     let text = label.text, truncated = false;
-    if (label.width > gutter + 0.01) {
+    if (label.authored && label.authored.width <= gutter + 0.01) text = label.authored.text;
+    else if (label.width > gutter + 0.01) {
       const two = canWrap ? twoLines(c, label) : null;
       if (two && two.width <= gutter + 0.01) text = two.text;
       else ({ text } = ellipsize(c, label.text, gutter)), truncated = true;
@@ -894,8 +899,8 @@ function renderCategoryChart(c, spec) {
   if (horizontal) {
     // LH-120: the label gutter is at most 30% of the chart, or up to 40% for a word that does not break (a label's longest word fits
     // before a label is ellipsized; longer labels wrap onto two lines, planRowLabels).
-    const longestWord = Math.max(0, ...categories.flatMap((name) => flatLabel(name).split(BREAKABLE).map((word) => c.width(word)))) + fontPx * 0.5;
-    const categoryWidth = Math.min(Math.max(box.width * 0.3, Math.min(box.width * 0.4, longestWord)), Math.max(0, ...categories.map((name) => c.width(flatLabel(name)))) + fontPx * 0.5);
+    const longestWord = Math.max(0, ...categories.flatMap((name) => categoryLabelLines(name).flatMap((line) => line.split(BREAKABLE)).map((word) => c.width(word)))) + fontPx * 0.5;
+    const categoryWidth = Math.min(Math.max(box.width * 0.3, Math.min(box.width * 0.4, longestWord)), Math.max(0, ...categories.map((name) => categoryWidthOf(c, name))) + fontPx * 0.5);
     let x = box.x + pad + categoryWidth + c.pad / 2;
     const bottom = box.y + box.height - pad - (hidden ? 0 : c.lineHeight);
     let width = Math.max(1, right - x - fontPx - labelRoom);
@@ -1179,8 +1184,8 @@ function renderBulletChart(c) {
   const extents = [...measure.values, ...targets].filter((value) => value !== null);
   const dataMin = Math.min(0, ...extents), dataMax = Math.max(0, ...extents, ...chartBands(c.item.value).map((band) => band.to));
   const tickGroup = format === undefined && c.valueAxis && groupsAxisTicks(c.valueAxis) ? { language: typeof c.language === "string" ? c.language : undefined } : undefined;
-  const longestWord = Math.max(0, ...categories.flatMap((name) => flatLabel(name).split(BREAKABLE).map((word) => c.width(word)))) + fontPx * 0.5;
-  const categoryWidth = Math.min(Math.max(box.width * 0.3, Math.min(box.width * 0.4, longestWord)), Math.max(0, ...categories.map((name) => c.width(flatLabel(name)))) + fontPx * 0.5);
+  const longestWord = Math.max(0, ...categories.flatMap((name) => categoryLabelLines(name).flatMap((line) => line.split(BREAKABLE)).map((word) => c.width(word)))) + fontPx * 0.5;
+  const categoryWidth = Math.min(Math.max(box.width * 0.3, Math.min(box.width * 0.4, longestWord)), Math.max(0, ...categories.map((name) => categoryWidthOf(c, name))) + fontPx * 0.5);
   const top = box.y + pad + c.lineHeight / 2, bottom = box.y + box.height - pad - c.lineHeight;
   const gutterX = right2left ? box.x + box.width - pad - categoryWidth : box.x + pad;
   const x = right2left ? box.x + pad + fontPx : box.x + pad + categoryWidth + c.pad / 2;
@@ -1514,7 +1519,7 @@ function renderRadarChart(c, spec) {
   const count = categories.length;
   const values = series.flatMap((s) => s.values).filter((v) => v !== null);
   const legendWidth = seriesLegend(c, series, spec.style === "filled" ? undefined : "line", spec.markers);
-  const labelWidth = Math.min(box.width * 0.2, Math.max(0, ...categories.map((name) => c.width(flatLabel(name)))) + fontPx * 0.5);
+  const labelWidth = Math.min(box.width * 0.2, Math.max(0, ...categories.map((name) => categoryWidthOf(c, name))) + fontPx * 0.5);
   // Spoke labels follow the same rules as other category labels (never broken
   // inside a word; one line, two lines at spaces, or an ellipsis). A chart with
   // two-line spoke labels keeps room for the second line above and below.
@@ -1761,7 +1766,7 @@ function renderFunnelChart(c) {
   // LH-153: the bar values group their thousands by the deck language (no format, whole numbers, one of four digits).
   const group = c.group(column), grouping = group ? { language: typeof c.language === "string" ? c.language : undefined } : undefined;
   const max = Math.max(0, ...values.filter((value) => value !== null));
-  const labelWidth = Math.min(box.width * 0.3, Math.max(0, ...categories.map((name) => c.width(flatLabel(name)))) + fontPx * 0.5);
+  const labelWidth = Math.min(box.width * 0.3, Math.max(0, ...categories.map((name) => categoryWidthOf(c, name))) + fontPx * 0.5);
   const plot = { x: box.x + pad + labelWidth + pad / 2, y: box.y + pad, width: Math.max(1, box.width - 2 * pad - labelWidth - pad / 2), height: Math.max(1, box.height - 2 * pad) };
   c.plotArea = plot;
   const band = plot.height / count, height = band / 1.06, offset = (band - height) / 2;

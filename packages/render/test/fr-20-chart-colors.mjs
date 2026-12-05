@@ -66,4 +66,17 @@ let checks = 0;
   checks += 4;
 }
 
+// 6. E5: a line break the author wrote in a category label starts a new line, under columns and beside bars.
+{
+  const rows = [['Atlases\nand maps', 14], ['Poetry', 22], ['Cook\r\nbooks', 30]];
+  for (const type of ['column', 'bar']) {
+    const svg = toSvg(deck({ type, data: { columns: ['Shelf', 'Loans'], rows } }), 1, { trace: true });
+    const lines = (row) => [...svg.matchAll(new RegExp(`<text\\b[^>]*data-opf-path="slides\\.0\\.chart\\.data\\.rows\\.${row}\\.0"[^>]*>([\\s\\S]*?)</text>`, 'g'))].map((match) => match[1].replace(/<[^>]+>/g, ''));
+    assert.deepEqual(lines(0), ['Atlases', 'and maps'], `${type}: two lines`);
+    assert.deepEqual(lines(2), ['Cook', 'books'], `${type}: a CRLF break too`);
+    assert.deepEqual(lines(1), ['Poetry'], `${type}: a label without a break stays one line`);
+  }
+  checks += 2;
+}
+
 console.log(`fr-20 chart colors (preview): ${checks} checks passed`);

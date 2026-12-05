@@ -24,7 +24,7 @@ import type {ChartLayerFocus} from './chart-focus.js';
 import type {ChartLayerRows} from './chart-rows.js';
 import {chartBarGeometry, chartValueAxisHidden, columnGroups, columnValueLabel, valueLabel, type ChartLayer, type ChartLayerGeometry, type ChartLayerHeader, type ChartLayerSlices, type ChartPlotInset} from './chart-layer.js';
 import {chartLabelText, chartOptionTarget, formatChartLabelPercent, resolveChartOptions, type ChartLabelContent} from './chart-options.js';
-import {BREAKABLE, chartPlotInset, tickLabel, type ChartPlotGeometry} from './chart-plot.js';
+import {BREAKABLE, categoryLabelLines, categoryLabelWidth, chartPlotInset, tickLabel, type ChartPlotGeometry} from './chart-plot.js';
 
 interface Box { x: number; y: number; width: number; height: number }
 
@@ -597,12 +597,12 @@ function horizontalStackPlot(chart: Record<string, unknown>, data: ResolvedChart
   if (!data.ok || !axisScale) return undefined;
   const {fontPx, pad, lineHeight} = metrics(box, geometry.scale, geometry.minFontSizePx);
   const width = (text: string) => geometry.measure(text, fontPx);
-  const categories = data.rows.map(row => label(row[0]));
+  const categories = data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]).trim());
   const options = resolveChartOptions(chart, chartOptionTarget(typeOf(chart)));
   const titles = options.active ? options.axisTitles : {category: undefined, value: undefined};
   const start = titles.category ? lineHeight : 0, titleBand = titles.value ? lineHeight : 0, span = box.width - start;
-  const longestWord = Math.max(0, ...categories.flatMap(name => name.split(BREAKABLE).map(width))) + fontPx * 0.5;
-  const gutter = Math.min(Math.max(span * 0.3, Math.min(span * 0.4, longestWord)), Math.max(0, ...categories.map(width)) + fontPx * 0.5);
+  const longestWord = Math.max(0, ...categories.flatMap(name => categoryLabelLines(name).flatMap(line => line.split(BREAKABLE)).map(width))) + fontPx * 0.5;
+  const gutter = Math.min(Math.max(span * 0.3, Math.min(span * 0.4, longestWord)), Math.max(0, ...categories.map(name => categoryLabelWidth(name, width))) + fontPx * 0.5);
   // A chart whose legend is neither in the header nor replaced by names keeps the side legend (up to 45% of the chart), which the plot leaves room for.
   const side = namesRow || header?.legend || extra.legend === false ? 0 : Math.min(span * 0.45, fontPx * 1.0 + Math.max(0, ...data.columns.slice(1).map(name => width(label(name)))) + fontPx * 0.5) + pad;
   let x = box.x + start + pad + gutter + pad / 2, plotWidth = Math.max(1, box.x + box.width - pad - side - x - fontPx - (extra.labelRoom ?? 0));

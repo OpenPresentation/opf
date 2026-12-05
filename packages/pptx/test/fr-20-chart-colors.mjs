@@ -167,4 +167,13 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 2;
 }
 
-console.log(`fr-20 chart colors:${checks} checks passed`);
+// 11. E5: a line break in a category label is written into the category text (PowerPoint shows it) and imports back.
+{
+  const broken = {columns: ['Shelf', 'Loans'], rows: [['Atlases\nand maps', 14], ['Poetry', 22]]};
+  const {chart, bytes} = await exportDeck(deckOf({type: 'column', data: broken}));
+  assert.match(chart, /<c:pt idx="0"><c:v>Atlases\nand maps<\/c:v><\/c:pt>/, 'the category cache keeps the break');
+  assert.equal(chartOf(await fromPptx(bytes)).data.rows[0][0], 'Atlases\nand maps', 'the break imports back');
+  checks += 2;
+}
+
+console.log(`fr-20 chart colors: ${checks} checks passed`);
