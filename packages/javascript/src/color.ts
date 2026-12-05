@@ -720,13 +720,15 @@ export function colorContrast(foreground: string, background: string): number | 
   return a === undefined || b === undefined ? undefined : (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
 
-/** Keep an inherited text color at >=4.5:1; otherwise select black or white.
- * Callers must preserve explicit text-color overrides before using this fallback.
+/** Keep an inherited text color at >=4.5:1; otherwise the first `fallback` color that reaches 4.5:1 (DD-01: the scheme's own text colors,
+ * such as the primary text for its ground, so a soft chart-text neutral that misses 4.5:1 gives way to the scheme's text rather than to pure
+ * black); otherwise black or white. Callers must preserve explicit text-color overrides before using this fallback.
  * An unresolved/translucent fill preserves the preferred color, without a contrast claim.
  */
-export function textColorForFill(fill: string, preferred: string): string {
+export function textColorForFill(fill: string, preferred: string, fallback?: string | readonly (string | undefined)[]): string {
   const background = luminance(fill), contrast = colorContrast(preferred, fill);
   if (background === undefined || contrast === undefined || contrast >= 4.5) return preferred;
+  for (const color of typeof fallback === 'string' ? [fallback] : fallback ?? []) if (color !== undefined && (colorContrast(color, fill) ?? 0) >= 4.5) return color;
   return (background + .05) / .05 >= 1.05 / (background + .05) ? '#000000' : '#FFFFFF';
 }
 
