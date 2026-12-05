@@ -1082,7 +1082,7 @@ export interface SlideComposition {
   titleRule?: ComposedTitleRule;
   /**
    * FR-18: the hairlines of the blocks and groups that set `rule`, in reading order: `box` is the filled rule in canvas pixels, as wide as
-   * the block and as thick as the rule (LIST_RULE_WIDTH unless it sets one), centered in the space between the block and its neighbor
+   * the block's cell (its column, never narrower than the block) and as thick as the rule (LIST_RULE_WIDTH unless it sets one), centered in the space between the block and its neighbor
    * before (`above`) or after it (`below`), never farther than half the slide's gap from the block. `color`: the rule's own ColorRef,
    * absent for the default (the scheme's border neutral, as list rows draw). Absent when no block sets one.
    */
@@ -5920,7 +5920,9 @@ export function composeSlide(input: unknown, options: ComposeSlideOptions = {}):
 }
 /**
  * FR-18: the hairlines of the blocks and groups that set `rule` (SlideComposition.blockRules), read from the slide's final geometry: as wide
- * as the block (a group's cell, else the union of its items' boxes or cards), LIST_RULE_WIDTH reference pixels thick unless the rule sets
+ * as the room the block has across (blockLane: its column in its parent's flow, else its region or the content box up to its neighbors
+ * beside it), never narrower than the block itself, so a paragraph set to a reading measure (WI-4) or a fitted text box does not shorten
+ * its rule; LIST_RULE_WIDTH reference pixels thick unless the rule sets
  * its thickness, centered in the space between the block and the nearest item before it (`above`) or after it (`below`) that overlaps
  * it across, never farther from the block than half the slide's gap (half the gap where nothing is there). It takes no room: composition
  * already leaves the gap between blocks.
@@ -5946,8 +5948,8 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     const boxes = group ? [group.box] : result.items.filter(item => under(item, blockPath)).map(item => item.frameBox ?? item.box);
     // FR-18: a block composition placed nowhere (hidden, or moved to another page) draws no rule; the author asked for one, so it is reported.
     if (!boxes.length) { result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: the block is not drawn on this slide." }); continue; }
-    const left = Math.min(...boxes.map(box => box.x)), right = Math.max(...boxes.map(box => box.x + box.width));
     const top = Math.min(...boxes.map(box => box.y)), bottom = Math.max(...boxes.map(box => box.y + box.height));
+    const [left, right] = blockLane(result, blockPath, Math.min(...boxes.map(box => box.x)), Math.max(...boxes.map(box => box.x + box.width)), top, bottom, gap);
     const others = result.items.filter(item => !under(item, blockPath)).map(item => item.frameBox ?? item.box).filter(box => Math.min(right, box.x + box.width) - Math.max(left, box.x) > 1);
     const thickness = (spec.thickness ?? LIST_RULE_WIDTH) * scale;
     let center: number;
@@ -5961,6 +5963,33 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     rules.push({ path: blockPath, box: roundBox({ x: left, y: center - thickness / 2, width: right - left, height: thickness }), position: spec.position, ...(spec.color !== undefined ? { color: spec.color } : {}) });
   }
   if (rules.length) result.blockRules = rules;
+}
+/**
+ * FR-18: the room a block has across, from `from` to `to` (its own extent) widened to its cell: the column tracks of its parent's flow
+ * (SlideComposition.flows) that it lies in; where its parent has no flow (a layout region), its region's box, or the content box, up to
+ * the gap before the nearest block beside it. A paragraph set to its reading measure (WI-4) or a text box fitted to its lines is
+ * narrower than its cell; its rule still spans the cell, as rules between list rows span the list.
+ */
+function blockLane(result: SlideComposition, blockPath: string, from: number, to: number, top: number, bottom: number, gap: number): [number, number] {
+  const parent = blockPath.replace(/\.blocks\.\d+$/, '');
+  const flow = result.flows.find(entry => entry.path === parent);
+  if (flow) {
+    const tracks = flow.columns.map(track => [flow.box.x + track.offset, flow.box.x + track.offset + track.size] as const).filter(([start, end]) => Math.min(end, to) - Math.max(start, from) > .5);
+    if (tracks.length) return [Math.min(from, ...tracks.map(([start]) => start)), Math.max(to, ...tracks.map(([, end]) => end))];
+  }
+  const under = (path: string) => path === blockPath || path.startsWith(`${blockPath}.`);
+  const own = result.items.filter(item => under(item.path));
+  const region = own.find(item => item.region !== undefined)?.region;
+  const area = result.regions?.find(entry => entry.name === region)?.box ?? result.groups.find(entry => entry.path === parent)?.box ?? result.contentBox;
+  let start = Math.min(from, area.x), end = Math.max(to, area.x + area.width);
+  for (const item of result.items) {
+    if (under(item.path) || !item.path.startsWith(`${parent}.blocks.`)) continue;
+    const box = item.frameBox ?? item.box;
+    if (Math.min(bottom, box.y + box.height) - Math.max(top, box.y) <= .5) continue;
+    if (box.x + box.width <= from + .5) start = Math.max(start, Math.min(from, box.x + box.width + gap));
+    else if (box.x >= to - .5) end = Math.min(end, Math.max(to, box.x - gap));
+  }
+  return [start, end];
 }
 function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if (options.textMeasurement) options = { ...options, textMeasurement: memoizedMeasurement(options.textMeasurement) };

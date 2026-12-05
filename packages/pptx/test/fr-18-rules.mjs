@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
+import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {fromPptx, resolvePresentation, toPptx} from './helpers/default-catalog.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -47,6 +48,23 @@ for (const [index, slide] of geometry.entries()) {
 const [, accentLine] = named(shapesOf(0), 'OPF block rule ');
 assert.equal(accentLine['p:spPr']['a:ln']['a:solidFill']['a:schemeClr']?.val, 'accent1');
 assert.deepEqual(geometry[1].blockRules.map(rule => [rule.path, rule.position]), [['slides.1.blocks.0', 'above']], 'the group\'s rule spans the group');
+
+// With measured fonts a wrapped paragraph takes its reading measure, narrower than its column; the exported line still spans the column.
+const wrapped = {slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
+  {text: 'The north span closed a week ahead of plan; the crane leaves on Friday.', rule: 'below'},
+  {text: 'The south ramp waits on one drainage permit, expected by the 14th.', rule: 'below'},
+  {text: 'Lighting fixtures arrive next week and go in before the deck is sealed.'},
+]}]};
+const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
+const measured = resolvePresentation(wrapped, {fonts}).slides[0].geometry, column = measured.contentBox;
+assert.ok(measured.items.some(item => item.path === 'slides.0.blocks.0.text' && item.box.width < column.width - 1), 'the first note is narrower than its column');
+const measuredZip = unzipSync(await toPptx(wrapped, {fonts}));
+const measuredLines = list(parser.parse(new TextDecoder().decode(measuredZip['ppt/slides/slide1.xml']))['p:sld']['p:cSld']['p:spTree']['p:sp']).filter(shape => shape['p:nvSpPr']['p:cNvPr'].name.startsWith('OPF block rule '));
+assert.equal(measuredLines.length, 2);
+for (const line of measuredLines) {
+  const frame = line['p:spPr']['a:xfrm'];
+  assert.ok(Math.abs(emu(frame['a:off'].x) - column.x) < .02 && Math.abs(emu(frame['a:ext'].cx) - column.width) < .02, `${line['p:nvSpPr']['p:cNvPr'].name} spans the column`);
+}
 
 // Import: no rule comes back as content, and the authored keys return.
 const imported = await fromPptx(bytes);

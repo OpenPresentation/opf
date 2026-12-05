@@ -145,6 +145,18 @@ describe('composition', () => {
     const left = Math.min(...members.map((item) => item.box.x)), right = Math.max(...members.map((item) => item.box.x + item.box.width));
     assert.ok(byPath['slides.0.blocks.0'].box.x <= left + 1 && byPath['slides.0.blocks.0'].box.x + byPath['slides.0.blocks.0'].box.width >= right - 1, 'the group\'s width');
   });
+
+  test('a block narrower than its cell (a reading measure, a fitted box) still has a rule across the cell; side by side, each its column', () => {
+    const long = 'The north span closed a week ahead of plan and the crane leaves on Friday, after the last inspection of the deck joints and the drainage channels on both sides of the bridge.';
+    const result = compose({ slides: [{ title: 'Notes', blocks: [{ text: long, rule: 'below' }, { text: 'Short note.', rule: 'above' }] }] });
+    const [flow] = result.flows, short = result.items.find((item) => item.path === 'slides.0.blocks.1.text').box;
+    assert.ok(short.width < flow.box.width - 1, 'the short note is narrower than its cell');
+    for (const rule of result.blockRules) assert.deepEqual([rule.box.x, rule.box.width], [flow.box.x, flow.box.width], rule.path);
+    const row = compose({ slides: [{ title: 'Notes', composition: { mode: 'row' }, blocks: [{ text: 'Budget holds.', rule: 'below' }, { text: long, rule: 'below' }] }] });
+    const tracks = row.flows.find((entry) => entry.path === 'slides.0').columns;
+    assert.equal(tracks.length, 2);
+    for (const [index, rule] of row.blockRules.entries()) assert.deepEqual([rule.box.x, rule.box.width].map((value) => Math.round(value * 100) / 100), [row.flows[0].box.x + tracks[index].offset, tracks[index].size].map((value) => Math.round(value * 100) / 100), rule.path);
+  });
 });
 
 describe('opf/rule-not-drawn', () => {

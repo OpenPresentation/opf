@@ -2,6 +2,7 @@
 // hairlines of blocks that ask for a rule (geometry.blockRules) as one filled rectangle each at core's box: the block rule in its own color
 // or the scheme's border neutral (the color of list rows' rules). A deck without the keys draws no new rectangle.
 import assert from 'node:assert/strict';
+import {loadFonts} from '../dist/fonts-node.js';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
 const deck = {design: {background: 'light1', titleRule: {position: 'below', length: 64, color: 'accent2'}}, slides: [
@@ -43,4 +44,20 @@ assert.equal(rects(svgs[1], 'data-opf-block-rule').length, 0);
 // Without the keys the drawing is the same as before: no title or block rule on an automatic slide.
 const plain = toSvg({design: {background: 'light1'}, slides: deck.slides.map(({design, ...slide}) => ({...slide, blocks: slide.blocks.map(({rule, ...block}) => block)}))}, {trace: true});
 for (const svg of plain) assert.equal(rects(svg, 'data-opf-title-rule').length + rects(svg, 'data-opf-block-rule').length, 0);
+// With measured fonts a wrapped paragraph takes its reading measure, a box narrower than its column; its rule still spans the column, so
+// the rules between the notes are all as long.
+const wrapped = {slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
+  {text: 'The north span closed a week ahead of plan; the crane leaves on Friday.', rule: 'below'},
+  {text: 'The south ramp waits on one drainage permit, expected by the 14th.', rule: 'below'},
+  {text: 'Lighting fixtures arrive next week and go in before the deck is sealed.'},
+]}]};
+const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
+const measured = resolvePresentation(wrapped, {fonts}).slides[0].geometry, column = measured.contentBox;
+assert.ok(measured.items.some(item => item.path === 'slides.0.blocks.0.text' && item.box.width < column.width - 1), 'the first note is narrower than its column');
+const measuredRules = rects(toSvg(wrapped, {fonts, trace: true})[0], 'data-opf-block-rule');
+assert.equal(measuredRules.length, 2);
+for (const [index, rule] of measured.blockRules.entries()) {
+  assert.ok(Math.abs(rule.box.x - column.x) < .01 && Math.abs(rule.box.width - column.width) < .01, `${rule.path} spans the column`);
+  near(measuredRules[index], rule.box, `${rule.path} with fonts`);
+}
 console.log('fr-18-rules: ok');
