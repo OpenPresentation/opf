@@ -12,6 +12,10 @@
 // catalog as a native slide layout (RR-81), so six more slideLayout and opfLayout tag parts are written and the later ones renumber. The
 // export with those six records removed from the gallery reproduces the previous digests byte for byte (metrics 63e06919..., rtl
 // 16b1ce67...); the exports without a catalog and the SVGs are unchanged.
+// FR-14 re-pinned the same two digests (coordinator decision 2026-12-04, vetoable by the owner): the gallery layout records write
+// design.surface for design.contentBox, so only the ppt/tags/opfLayout*.xml parts of the nine renamed layouts differ, in their stored record
+// hash (compared part by part with the export of origin/main 24dc18a9b: metrics 79d790cf..., rtl c6ebb0c2...); the exports without a
+// catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -20,10 +24,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '79d790cf82d10301534e81979344cb2a163f1a412a8701b85d7bb27ea3c6cff5',
+  'metrics.pptx': '38427ff39e1d1699bdaa8bcdd3b7273dd607e9da909554cc3bfb0cbc41f303cb',
   'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
   'metrics.svg': 'e435bda920a9a62937b30070fb9b2a56efd09dcb89b5659df1f4ac38d67b51a7',
-  'rtl.pptx': 'c6ebb0c21029de710c7d3d1751a0276694689d050ee925491146ccbb60557e73',
+  'rtl.pptx': '4c8ba401b544e1b0eb0f510265cfa03069a5ce0ac45ed88e9b6dfc439baab94e',
   'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
   'rtl.svg': '88e7fc944a9266d0364370c357aa90454cfc7e5fd85beb4fc575ee38f724c12f',
 };
