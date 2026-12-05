@@ -935,6 +935,7 @@ _No named properties._
 | `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
 | `text` | no | `ref:text` | Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it. |
+| `align` | no | `enum:start \| center \| end` | Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is... |
 | `anchor` | no | `enum:top \| middle \| bottom` | Vertical placement of the text in the text rectangle (a:bodyPr anchor). Default middle. |
 | `padding` | no | `ref:ShapePadding` | Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert). Default horizontal. |
@@ -1039,6 +1040,16 @@ _No named properties._
 _No named properties._
 
 
+### TextAlignBlockOption
+
+- Type: `anyOf:schema / schema / ref:ShapeBlockOption`
+- Required fields: none
+- Purpose: An option of text, metric and shape blocks (align): the block must hold 'text', a 'metric', or be a shape block (a 'shape' with no 'image', or a 'path'). A list, a block of bullets and a quote do not support it yet; they follow design.contentAlignment.
+- Conditional requirement: `text` or `metric`
+
+_No named properties._
+
+
 ### ShapeBlockOption
 
 - Type: `anyOf:schema / schema`
@@ -1077,6 +1088,7 @@ _No named properties._
 | `style` | no | `enum:none \| subtle \| moderate \| intense` | Shape blocks only. The theme shape style, as PowerPoint's shape styles (p:style with a:lnRef, a:fillRef, a:effectRef and a:fontRef): subtle is a light tint of accent1 with an accent1 line and dark text, moderate (the... |
 | `rotate` | no | `number` | Shape blocks only. Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
+| `align` | no | `enum:start \| center \| end` | Text, metric and shape blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the op... |
 | `anchor` | no | `enum:top \| middle \| bottom` | Shape blocks only. Vertical placement of the text in the text rectangle (a:bodyPr anchor t, ctr, b). Default middle. |
 | `padding` | no | `ref:ShapePadding` | Shape blocks only. Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Shape blocks only. Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |

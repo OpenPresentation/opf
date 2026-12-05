@@ -327,11 +327,14 @@ function validateContentPayload(
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
+  // FR-17: `align` aligns the text of a text, metric or shape block; a list, bullets and a quote do not support it yet (they follow design.contentAlignment), and a picture or a group has no text of its own to align.
+  const alignIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "align"), `align is only valid on a text, metric or shape block; ${reason}`, { code: "align-unsupported-payload", ...params });
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
   }
   if (hasBlocks || explicitType === "group") {
     if (hasOwn(value, "caption")) issues.push(captionIssue("a group cannot carry one"));
+    if (hasOwn(value, "align")) issues.push(alignIssue("a group cannot carry one; set it on each block"));
     imageOptionIssues("a group cannot carry them");
     shapeOptionIssues("a group cannot carry them");
     if (explicitType !== undefined && explicitType !== "group") issues.push(semanticIssue(path, "a group must use type 'group' or omit type"));
@@ -389,6 +392,7 @@ function validateContentPayload(
     return issues;
   }
   const spec = contentKindSpecs[resolvedKind];
+  if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "shape" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || (resolvedKind === "text") ? "align is not supported on a list, bullets or a quote block yet; they follow design.contentAlignment" : `this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
@@ -928,6 +932,74 @@ function variableReferenceWarnings(value: Record<string, unknown>): ValidationIs
   return issues;
 }
 
+// FR-17: a run's `align` aligns its paragraph in the text of a text block, a shape block and an overlay shape. Anywhere else a run
+// array sits (a list entry, a title, a table cell, a quote, a caption) it is ignored, and two runs of one paragraph that set different
+// alignments leave the later one ignored: both are warnings at the run's `align`.
+const RUN_ALIGN_TEXT_PATH = /^[/]slides[/][0-9]+([/]blocks[/][0-9]+)*[/]text$|^[/]slides[/][0-9]+[/]shapes[/][0-9]+[/]text$/u;
+const isAlignedRun = (entry: unknown): entry is Record<string, unknown> => isRecord(entry) && typeof entry.text === "string";
+function hardBreaks(text: string): { at: number; end: number }[] {
+  const found: { at: number; end: number }[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code === 13 && text.charCodeAt(index + 1) === 10) { found.push({ at: index, end: index + 2 }); index += 1; }
+    else if (code === 13 || code === 10) found.push({ at: index, end: index + 1 });
+  }
+  return found;
+}
+function runAlignWarnings(root: unknown): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const visit = (node: unknown, path: string, depth = 0): void => {
+    if (depth > 40) return; // a deeper value is data, not a slide; it never holds a run
+    if (Array.isArray(node)) {
+      const entries = /[/](shapes|blocks|slides)$/u.test(path) ? [] : node; // blocks and overlay shapes carry `text` and `align` too, but are not runs
+      const runs = entries.filter(isAlignedRun);
+      if (runs.length > 0 && runs.some((run) => hasOwn(run, "align"))) {
+        if (RUN_ALIGN_TEXT_PATH.test(path)) {
+          // The paragraphs are the text between two line breaks; a run's text can span several, and it counts in each.
+          const whole = node.map((entry) => (typeof entry === "string" ? entry : isAlignedRun(entry) ? entry.text : "") as string).join("");
+          const breaks = hardBreaks(whole);
+          const paragraphs: { from: number; to: number }[] = [];
+          let from = 0;
+          for (const hard of breaks) { paragraphs.push({ from, to: hard.at }); from = hard.end; }
+          paragraphs.push({ from, to: whole.length });
+          let offset = 0;
+          const spans = node.map((entry, index) => {
+            const text = (typeof entry === "string" ? entry : isAlignedRun(entry) ? entry.text : "") as string;
+            const span = { index, start: offset, end: offset + text.length, align: isAlignedRun(entry) && typeof entry.align === "string" ? entry.align : undefined };
+            offset += text.length;
+            return span;
+          });
+          const reported = new Set<number>();
+          for (const paragraph of paragraphs) {
+            const aligned = spans.filter((span) => span.align !== undefined && span.end > span.start && Math.max(span.start, paragraph.from) < Math.min(span.end, paragraph.to));
+            const first = aligned[0];
+            if (!first) continue;
+            for (const span of aligned.slice(1)) {
+              if (span.align !== first.align && !reported.has(span.index)) {
+                reported.add(span.index);
+                issues.push(semanticIssue(`${path}/${span.index}/align`, `a paragraph takes the align of its first aligned run; this run's '${span.align}' differs from '${first.align}' and is ignored`, { code: "run-align-conflict", align: span.align, firstAlign: first.align }));
+              }
+            }
+          }
+        } else {
+          const container = /[/]table[/]/u.test(path) ? "table cell" : /[/]title([/]|$)/u.test(path) ? "title" : /[/](items|bullets)([/]|$)/u.test(path) ? "list" : /[/]quote([/]|$)/u.test(path) ? "quote" : "text";
+          node.forEach((entry, index) => {
+            if (isAlignedRun(entry) && hasOwn(entry, "align")) issues.push(semanticIssue(`${path}/${index}/align`, `a run's align is only used in the text of a text block, a shape block or an overlay shape; it is ignored in a ${container}`, { code: "run-align-ignored", container }));
+          });
+        }
+      }
+      node.forEach((entry, index) => {
+        visit(entry, `${path}/${index}`, depth + 1);
+      });
+      return;
+    }
+    if (!isRecord(node)) return;
+    for (const [key, child] of Object.entries(node)) visit(child, `${path}/${key}`, depth + 1);
+  };
+  visit(root, "");
+  return issues;
+}
+
 function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalog[] | undefined): ValidationIssue[] {
   if (!isRecord(value) || !Array.isArray(value.slides)) {
     return [];
@@ -937,6 +1009,8 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
 
   issues.push(...variableReferenceWarnings(value));
   issues.push(...slideSizeRangeWarnings(value, catalogs));
+
+  issues.push(...runAlignWarnings(value));
 
   value.slides.forEach((slide, index) => {
     if (!isRecord(slide)) {

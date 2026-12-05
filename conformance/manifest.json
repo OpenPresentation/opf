@@ -173,6 +173,14 @@
       "basis": "opf.schema.json#/$defs/MetricGauge; opf.schema.json#/$defs/Metric/properties/gauge"
     },
     {
+      "id": "core.valid.text-align",
+      "file": "core/valid/text-align.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Horizontal text alignment: a text block aligned at the end, a metric and a shape block aligned at the start with a padding, a shape whose paragraphs are aligned by their runs, and an overlay shape with start-aligned text.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/OverlayShape/properties/align; opf.schema.json#/$defs/TextRun"
+    },
+    {
       "id": "core.valid.table-color-scale",
       "file": "core/valid/table-color-scale.opf.json",
       "levels": ["reader", "writer"],
@@ -675,6 +683,22 @@
       "expect": { "valid": false, "errorAt": "/slides/0/metric/gauge" },
       "description": "A metric's gauge has no max.",
       "basis": "opf.schema.json#/$defs/MetricGauge"
+    },
+    {
+      "id": "core.invalid.align-on-list",
+      "file": "core/invalid/align-on-list.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
+      "description": "A list carries align: align is not supported on a list, bullets or a quote block yet; they follow design.contentAlignment.",
+      "basis": "opf.schema.json#/$defs/TextAlignBlockOption"
+    },
+    {
+      "id": "core.invalid.align-value-unknown",
+      "file": "core/invalid/align-value-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
+      "description": "A text block's align is not start, center or end.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/align"
     },
     {
       "id": "core.invalid.table-color-scale-unknown-column",

@@ -16,7 +16,7 @@
     "pagination": 580304,
     "patch": 575132,
     "precompiled": 216762,
-    "schema": 105390,
+    "schema": 108606,
     "schema-engine-ajv": 146885,
     "schema-engine-precompiled": 216792,
     "schemas": 101539,
@@ -105,8 +105,8 @@
       "gzip": 7158
     },
     "schema": {
-      "minified": 371575,
-      "gzip": 102320
+      "minified": 382263,
+      "gzip": 105442
     },
     "schema-engine-ajv": {
       "minified": 511582,

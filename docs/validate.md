@@ -243,6 +243,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
+| [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
@@ -269,6 +270,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-format`](#opfvariable-format) | Format | error | structure | A variable cannot be formatted. |
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
+| [`opf/run-align-ignored`](#opfrun-align-ignored) | Format | warning | structure | A run sets align where no paragraph is aligned by a run. |
+| [`opf/run-align-conflict`](#opfrun-align-conflict) | Format | warning | structure | Two runs of one paragraph set different align values. |
 | [`opf/numbering-start-ignored`](#opfnumbering-start-ignored) | Format | warning | structure | A list entry sets `start` where nothing is numbered. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
@@ -436,6 +439,14 @@ Default severity: **error**. Cost: structure. A caption is on a payload that can
 Default severity: **error**. Cost: structure. An image option is on a payload that is not an image.
 
 **Why.** `fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio` too.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/align-unsupported-payload`
+
+Default severity: **error**. Cost: structure. An align option is on a block that has no text alignment.
+
+**Why.** `align` sets the horizontal alignment of the text of a text, metric or shape block. It is not supported on a list, bullets or a quote block yet (they follow design.contentAlignment); a picture, chart, table or code block has no paragraph to align, and a group takes the alignment of each of its blocks.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -648,6 +659,22 @@ Default severity: **error**. Cost: structure. A required template variable has n
 Default severity: **warning**. Cost: structure. A text run color is none of the documented forms.
 
 **Why.** Run colors are open strings so imported decks stay valid, but a value that is not a hex color, a color-scheme name or a `var:` reference falls back to the theme color.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/run-align-ignored`
+
+Default severity: **warning**. Cost: structure. A run sets align where no paragraph is aligned by a run.
+
+**Why.** A run's `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/run-align-conflict`
+
+Default severity: **warning**. Cost: structure. Two runs of one paragraph set different align values.
+
+**Why.** Alignment belongs to a paragraph, and the first run in it that sets `align` decides; a later run of the same paragraph with another value is ignored. Set it on the first run of the paragraph.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

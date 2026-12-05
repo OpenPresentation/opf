@@ -64,6 +64,10 @@ Verification: `node packages/javascript/test/rich-text.mjs`, composition/paginat
 { "title": ["Revenue grew ", { "text": "28%", "color": "accent1", "cite": "annual-report" }], "quote": { "text": ["Cut review time by ", { "text": "40%", "bold": true }, " in a quarter"], "attribution": "VP Operations" } }
 ```
 
+## Paragraph alignment
+
+A run's `align` (`start`, `center` or `end`) aligns the paragraph it is in: the text between two line breaks. The first run in a paragraph that sets `align` decides for the whole paragraph; paragraphs without one follow the block's `align` or the design. It applies to the text of a text block, a shape block and an overlay shape. In a list entry, a title, a quote or a table cell it has no effect and is the warning `opf/run-align-ignored` (a table cell is aligned with `style.align`). Two runs of one paragraph that set different values are the warning `opf/run-align-conflict` at the later run, which is ignored: set `align` on the first run of the paragraph. In a right-to-left deck `start` is the right edge.
+
 ## Headless range editing
 
 Any agent or application can use the same immutable helpers, without a browser or AI service:

@@ -898,7 +898,7 @@ function shapeHelpers(item, bound, options) {
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
     drawText: (shapeItem, area, fill) => {
       const value = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
-      const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
+      const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: shapeItem.alignment ?? "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
       return Array.isArray(value) ? renderRichTextBox(value, area, bound, config) : renderTextBox(flattenText(value), area, bound, config);
     },
   };
@@ -2417,7 +2417,7 @@ function trimRichLineEdges(line,textMeasurement) {
 function richLineContext(value,fit,bound,config) {
   const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.contentAlignment);
   // Each line takes its paragraph's direction from core (every wrapped line shares it) and its physical edge from that.
-  const lineAlignment=index=>fit.placement?.lines[index]?.alignment??physicalAlignment(logicalAlignment,fit.directions?.[index]);
+  const lineAlignment=index=>fit.placement?.lines[index]?.alignment??physicalAlignment(fit.alignments?.[index]??logicalAlignment,fit.directions?.[index]);
   // A rich quote body draws its quotation marks inside the first and last run; config.textOffset (-1) keeps every traced offset on the authored text.
   let textOffset=config.textOffset??0;
   const runOffsets=value.map(run=>{const start=textOffset;textOffset+=(typeof run==='string'?run:run.text).length;return start;});
@@ -2577,7 +2577,7 @@ function renderTextBox(text, box, bound, config) {
   let cursor = 0;
   const lines = fit.lines.map((line, index) => {
     // Logical alignment (RR-05): a right-to-left line starts at the right edge.
-    const alignment=fit.placement?.lines[index]?.alignment??physicalAlignment(logicalAlignment,fit.directions?.[index]);
+    const alignment=fit.placement?.lines[index]?.alignment??physicalAlignment(fit.alignments?.[index]??logicalAlignment,fit.directions?.[index]);
     const anchor = alignment === "center" ? "middle" : alignment === "right" ? "end" : "start";
     const x = alignment === "center" ? box.x + box.width / 2 : alignment === "right" ? box.x + box.width : box.x;
     const sourceLine=fit.sourceLines?.[index],placed=fit.placement?.lines[index],factor=alignment==='right'?1:alignment==='center'?.5:0;

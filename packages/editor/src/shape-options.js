@@ -24,7 +24,7 @@ const bad = (message, details) => fail("invalid-shape", message, details);
 /** The keys of a shape block this module edits: the preset and its adjust values, the fill, the line, the theme style, the effects, the transform, the text and the accessibility keys. */
 export const SHAPE_PROPERTY_KEYS = Object.freeze([
   "shape", "adjust", "aspectRatio", "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
-  "rotate", "flip", "text", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
+  "rotate", "flip", "text", "align", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
 ]);
 
 // --- the catalog ------------------------------------------------------------------------------------------------------------------
