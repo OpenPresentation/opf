@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Display titles",
   "language": "en-US",
-  "description": "Headings drawn at the size they ask for (OPF 0.38): a cover title run at 96 pt on two lines, a statement at display size through design.titleSize, a section title at 110 pt, a content slide whose title asks 48 pt, a title beside its list at 54 pt, a lone big numeral and a row of sized figures. Fictional studio.",
+  "description": "Headings drawn at the size they request (OPF 0.38): a cover title run at 96 pt on two lines, a statement at display size through design.titleSize, a section title at 110 pt, a content slide whose title requests 48 pt, a title beside its list at 54 pt, a lone big numeral and a row of sized figures. Fictional studio.",
   "slides": [
     {
       "id": "cover",

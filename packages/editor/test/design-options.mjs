@@ -193,7 +193,7 @@ for (const entry of cases) {
   assert.throws(() => setDesignOption(editor, "titlePosition", "left"), (error) => error.code === "invalid-design-value");
 }
 
-// FR-19 titleSize: a keyword or points, per deck or slide; the slide's title is drawn at the asked size, and bad values are refused.
+// FR-19 titleSize: a keyword or points, per deck or slide; the slide's title is drawn at the requested size, and bad values are refused.
 {
   const editor = session();
   const data = svg(editor.presentation, 2);

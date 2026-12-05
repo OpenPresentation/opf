@@ -21,11 +21,12 @@ export type DesignTitlePosition = 'top' | 'start';
 export const TITLE_POSITIONS = ['top', 'start'] as const;
 
 /**
- * FR-19 (OPF 0.38) design.titleSize: the size a slide title asks for when no run of it sets one. `auto`: the engine's (the role size, a
- * content title stepped down to one line, a cover's grown by the type scale); `display`: the display size of a slide whose headings are its
- * message (HEADING_DISPLAY_SIZES.title on a cover, section, closing or statement title; a slide with a body keeps `auto`); a number: that
- * many points on every slide. An asked size is honored: the heading box grows to hold it and the fit sets it smaller only when the slide
- * cannot hold it (opf/text-shrunk names both sizes).
+ * FR-19 (OPF 0.38) design.titleSize: the size a slide title requests when no run of it sets one. `auto`: the engine's (the role size, a
+ * content title stepped down to one line, the title of a slide without body content grown by the type scale while it keeps its line
+ * count); `display`: the display size (HEADING_DISPLAY_SIZES.title, 56.25 pt) on a slide without body content (a cover, a section, a
+ * closing) and on a statement layout's title, even when it takes more lines; every other slide keeps `auto` (opf/title-size-display-ignored
+ * reports the slide's own key there); a number: that many points on every slide. A requested size is honored: the heading box grows to
+ * hold it and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes).
  */
 export type DesignTitleSize = 'auto' | 'display' | number;
 /** The keywords of design.titleSize; a number of points is the other form. */
@@ -50,7 +51,7 @@ export interface DesignHints {
    * body in a column of two fifths of the content width on the reading side (titleBesideTemplate, TITLE_BESIDE_SHARE).
    */
   titlePosition?: DesignTitlePosition;
-  /** FR-19: the size a slide title asks for when no run of it sets one (DesignTitleSize). */
+  /** FR-19: the size a slide title requests when no run of it sets one (DesignTitleSize). */
   titleSize?: DesignTitleSize;
   contentAlignment?: DesignAlignment;
   contentBox?: boolean;

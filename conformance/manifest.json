@@ -305,7 +305,7 @@
       "file": "core/valid/key-design-title-size.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A deck asks display-size titles with `design.titleSize`, a slide asks 40 pt and a title run asks 96 pt.",
+      "description": "A deck requests display-size titles with `design.titleSize`, a slide requests 40 pt and a title run requests 96 pt.",
       "basis": "opf.schema.json#/$defs/Design/properties/titleSize"
     },
     {
@@ -923,6 +923,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/design/titleSize" },
       "description": "The keywords of `design.titleSize` are `auto` and `display`.",
       "basis": "opf.schema.json#/$defs/Design/properties/titleSize"
+    },
+    {
+      "id": "core.invalid.key-text-run-font-size-over-maximum",
+      "file": "core/invalid/key-text-run-font-size-over-maximum.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/title/0/fontSize" },
+      "description": "A run's `fontSize` is at most 4000 points, PowerPoint's largest run size.",
+      "basis": "opf.schema.json#/$defs/TextRun/properties/fontSize/maximum"
     }
   ]
 }

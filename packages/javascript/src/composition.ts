@@ -531,11 +531,12 @@ export interface ComposedItem {
    */
   titleSplit?: { part: 'topic' | 'qualifier'; start: number; end: number };
   /**
-   * FR-19: the size, in points, the author asked for this heading (the largest run `fontSize` of a title, subtitle or tag, or a title's
-   * `design.titleSize`), the size it is drawn at (`drawn`, smaller only when the slide cannot hold the asked size), and the path that asked
-   * it (the run, or the design key that supplied the size). The heading box grew to hold it. Absent on every heading that asks no size.
+   * FR-19: the size, in points, the author requested for this heading (the largest run `fontSize` of a title, subtitle or tag, or a
+   * title's `design.titleSize`), the size it is drawn at (`drawn`, smaller only when the slide cannot hold the requested size), and the
+   * path that requested it (the run, or the design key that supplied the size). The heading box grew to hold it. Absent on every heading
+   * that requests no size.
    */
-  askedSize?: { size: number; drawn: number; path: string };
+  requestedSize?: { size: number; drawn: number; path: string };
   /**
    * LH-06: this item is drawn on the slide's emphasis surface (`SlideComposition.emphasis`): engines color it with the surface's roles
    * (core `emphasisSurface`), not the slide's. Absent on every other item.
@@ -2340,7 +2341,7 @@ export const HEADING_DISPLAY_SIZES = { title: 75, subtitle: 37, tag: EYEBROW_TAG
  * FR-19: the largest `fontSize` (points) a run of `value` with visible text sets, and that run's index; undefined for a string or runs
  * without a size. A heading, a group's row or a metric value whose run sets a size keeps it: the box that holds it grows instead.
  */
-export function askedRunSize(value: unknown): { size: number; index: number } | undefined {
+export function requestedRunSize(value: unknown): { size: number; index: number } | undefined {
   if (!Array.isArray(value)) return undefined;
   let found: { size: number; index: number } | undefined;
   value.forEach((run, index) => {
@@ -5963,16 +5964,16 @@ function tightened(input: unknown, options: ComposeSlideOptions, normal: SlideCo
   // opf#1321: nothing in the normal composition would have come out differently in the tight mode, so the tight composition is this one.
   if (probe && !probe.differs) return normal;
   const near = displayFrom(Math.min(normal.width, normal.height) / 720) / TYPE_SCALE_RATIO - FONT_GRID_EPSILON;
-  const candidate = normal.items.some(item => (item.field === 'title' || item.field === 'subtitle' || item.field === 'text') && item.text && !('listEntries' in item.text) && item.text.fontSize >= near && fitLines(item.text) <= (item.askedSize ? 3 : 2)
+  const candidate = normal.items.some(item => (item.field === 'title' || item.field === 'subtitle' || item.field === 'text') && item.text && !('listEntries' in item.text) && item.text.fontSize >= near && fitLines(item.text) <= (item.requestedSize ? 3 : 2)
     || item.quoteLayout?.parts.some(part => part.role === 'body' && part.fit && part.fit.fontSize >= near && fitLines(part.fit) <= 2));
   if (!candidate) return normal;
   const tight = composeSlideOnce(input, { ...options, [TIGHT_DISPLAY]: true } as ComposeSlideOptions);
   if (overflowCount(tight) > overflowCount(normal)) return normal;
   const before = drawnSizes(normal), after = drawnSizes(tight);
   if ([...before].some(([key, size]) => (after.get(key) ?? 0) < size - FONT_GRID_EPSILON)) return normal;
-  // FR-19: a heading at the size its author asked (askedSize) has no larger size to reach; the tight composition pays where it sets that
+  // FR-19: a heading at the size its author requested (requestedSize) has no larger size to reach; the tight composition pays where it sets that
   // heading on fewer lines at the same size.
-  const fewer = normal.items.some(item => item.askedSize && item.text && tight.items.some(other => other.path === item.path && other.field === item.field && other.askedSize && other.text && fitLines(other.text) < fitLines(item.text!)));
+  const fewer = normal.items.some(item => item.requestedSize && item.text && tight.items.some(other => other.path === item.path && other.field === item.field && other.requestedSize && other.text && fitLines(other.text) < fitLines(item.text!)));
   return fewer || [...after].some(([key, size]) => size > (before.get(key) ?? Infinity) + FONT_GRID_EPSILON) ? tight : normal;
 }
 function composeSlideBody(input: unknown, options: ComposeSlideOptions): SlideComposition {
@@ -7334,18 +7335,19 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let pictureText: PictureText | undefined;
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
   let stackPlace: { room: number; alignment: PictureTextAlignment; input: Omit<PictureTextInput, 'places' | 'panel'>; keyed: boolean; explicit?: PictureTextAnchor } | undefined;
-  // FR-19: the size a heading asks (askedRunSize, or the title's design.titleSize), in points, with the size its fit starts from: the role size
-  // for a heading whose runs carry their sizes (a run without one draws at the role size beside them), the asked size for design.titleSize.
-  const askedHeading = (field: string, value: unknown, fieldPath: string, role: number, message: boolean): { size: number; requested: number; path: string } | undefined => {
+  // FR-19: the size a heading requests (requestedRunSize, or the title's design.titleSize), in points, with the size its fit starts from: the
+  // role size for a heading whose runs carry their sizes (a run without one draws at the role size beside them), the requested size for
+  // design.titleSize. `display` applies only to a title without body content (`message`): every other title keeps `auto`.
+  const requestedHeading = (field: string, value: unknown, fieldPath: string, role: number, message: boolean): { size: number; requested: number; path: string } | undefined => {
     if (field !== 'title' && field !== 'subtitle' && field !== 'tag') return undefined;
-    const run = askedRunSize(value);
+    const run = requestedRunSize(value);
     if (run) return { size: run.size, requested: role, path: `${fieldPath}.${run.index}` };
     if (field !== 'title' || hints.titleSize === undefined || hints.titleSize === 'auto') return undefined;
     if (hints.titleSize === 'display') return message ? { size: HEADING_DISPLAY_SIZES.title * .75, requested: HEADING_DISPLAY_SIZES.title * scale, path: hints.paths.titleSize! } : undefined;
     return { size: hints.titleSize, requested: hints.titleSize * 4 / 3 * scale, path: hints.paths.titleSize! };
   };
   // FR-19: `frame`, the most height the group may take (`room`: the slide's content height, half of it over a body) and whether its headings
-  // are the slide's message (a cover, a section, a statement's title), where design.titleSize `display` applies.
+  // stand without body content (a cover, a section, a closing) or are a statement layout's title, where design.titleSize `display` applies.
   const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rule = false, frame?: { room: number; message: boolean }): ComposedItem[] => {
     const list: ComposedItem[] = [];
     let top = y;
@@ -7358,24 +7360,24 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       top += ruleHeight + gap * 0.5;
     }
     const boxFor = (field: string) => ({ x, y: top, width: areaWidth, height: Math.max(height * (field === 'title' ? 0.26 : field === 'subtitle' ? 0.12 : 0.045), minSize * 1.22 + 2 * rasterPadding) });
-    const push = (field: string, value: unknown, itemPath: string, box: LayoutBox, text: TextFit | RichTextFit, titleSplit?: ComposedItem['titleSplit'], askedSize?: ComposedItem['askedSize']) => {
+    const push = (field: string, value: unknown, itemPath: string, box: LayoutBox, text: TextFit | RichTextFit, titleSplit?: ComposedItem['titleSplit'], requestedSize?: ComposedItem['requestedSize']) => {
       box.height = Math.min(box.height, Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0));
-      list.push({ path: itemPath, field, type: 'text', value, payload: { text: value }, box, text, textStyle: styleFor(field, itemPath), composition, alignment: alignmentFor(field), ...(titleSplit ? { titleSplit } : {}), ...(askedSize ? { askedSize } : {}) });
+      list.push({ path: itemPath, field, type: 'text', value, payload: { text: value }, box, text, textStyle: styleFor(field, itemPath), composition, alignment: alignmentFor(field), ...(titleSplit ? { titleSplit } : {}), ...(requestedSize ? { requestedSize } : {}) });
       // LH-189: what follows a display heading (a one em line box) starts below its descenders too.
       top += box.height + displayDepth(text) + gap * 0.5;
     };
     for (const field of fields) {
       const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
       const role = (field === 'title' ? 54 : field === 'tag' ? EYEBROW_TAG_SIZE : PROSE_NOMINAL_SIZE) * scale;
-      // FR-19: a heading that asks a size (a run's fontSize, or the title's design.titleSize) keeps it: its box grows to the group's room, it
+      // FR-19: a heading that requests a size (a run's fontSize, or the title's design.titleSize) keeps it: its box grows to the group's room, it
       // takes as many lines as its words need at that size, and it is set smaller only when the room cannot hold it. It takes no type-scale
       // growth (LH-129) and no one-line step-down (LH-51): the author chose its size.
-      const asked = askedHeading(field, value, fieldPath, role, frame?.message === true);
-      if (asked) {
+      const sized = requestedHeading(field, value, fieldPath, role, frame?.message === true);
+      if (sized) {
         box.height = Math.max(box.height, (frame?.room ?? height - 2 * padding) - (top - y));
-        const fit = fitPlacedText(field, value, text, box, asked.requested, minSize, fieldPath);
-        const ratio = fit.fontSize >= asked.requested - FONT_GRID_EPSILON ? 1 : fit.fontSize / asked.requested;
-        push(field, value, fieldPath, box, fit, undefined, { size: asked.size, drawn: round(Math.round(asked.size * ratio * 100) / 100), path: asked.path });
+        const fit = fitPlacedText(field, value, text, box, sized.requested, minSize, fieldPath);
+        const ratio = fit.fontSize >= sized.requested - FONT_GRID_EPSILON ? 1 : fit.fontSize / sized.requested;
+        push(field, value, fieldPath, box, fit, undefined, { size: sized.size, drawn: round(Math.round(sized.size * ratio * 100) / 100), path: sized.path });
         continue;
       }
       // LH-129: headings that are the slide's message (growTemplate) grow by its steps of the type scale, each up to its display size.
@@ -7760,7 +7762,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     besideTitle = { x: right ? area.right - padding - titleWidth : area.left + padding, y, width: titleWidth, height: Math.max(scale, bodyBottom - y) };
     if (right) area.right -= titleWidth + gap; else area.left += titleWidth + gap;
   }
-  // FR-19: a heading that asks a size may take the column beside the body, half the height down to the body's foot over a body, or all of it.
+  // FR-19: a heading that requests a size may take the column beside the body, half the height down to the body's foot over a body, or all of it.
   const headingItems: ComposedItem[] = useTemplate ? [] : besideTitle ? headingGroup(headingFields, besideTitle.x, y, besideTitle.width, undefined, false, { room: besideTitle.height, message: false })
     : headingGroup(headingFields, headingArea.left + padding, y, headingArea.right - headingArea.left - padding * 2, hasBodyPayload ? 'split' : undefined, false, { room: Math.max(scale, bodyBottom - y) * (hasBodyPayload ? .5 : 1), message: isCover });
   for (const item of headingItems) {
@@ -10763,8 +10765,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // always alone; a record with a primary region (the statement) is laid out there as the filled slide draws it, without the rule
     // (a statement's placeholders then sit where its slides put the message). A cover, a section and a closing keep it.
     const masterRule = (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true ? !plan.regions.some(region => region.role === 'primary') : undefined;
-    // FR-19: a heading that asks a size may take the whole content box when the headings are alone, half of it over a body (allocateRows'
-    // cap on a heading row); design.titleSize `display` applies where the headings are the slide's message.
+    // FR-19: a heading that requests a size may take the whole content box when the headings are alone, half of it over a body (allocateRows'
+    // cap on a heading row); design.titleSize `display` applies where the headings stand without body content and to a statement's title.
     const headingItemsAt = (fields: string[], x: number, y: number, areaWidth: number): ComposedItem[] => headingGroup(fields, x, y, areaWidth, fields.includes('title') ? titleMode : undefined, plan.titleRule === true && (masterRule ?? (headingsAlone() || statement === 'title')) && ruleOn('title-rule'),
       { room: frame.height * (headingsAlone() ? 1 : .5), message: masterRule ?? (headingsAlone() || statement === 'title') });
     const groupHeight = (list: ComposedItem[]) => list.length ? list.at(-1)!.box.y + list.at(-1)!.box.height - (groupRules.get(list)?.y ?? list[0]!.box.y) : 0;
@@ -10929,8 +10931,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (size === 'auto' && name !== 'title' && name !== 'subtitle') floor = Math.max(floor, regionNeed(name, spanWidth(rect), true));
         if (value > need) { need = value; heading = name === 'title' || name === 'subtitle'; below = name === BELOW; }
       }
-      // FR-19: a heading row whose headings stand alone and ask a size of their own may take the whole content box.
-      const whole = heading && headingsAlone() && [...rects.keys()].some(name => (name === 'title' ? titleFields : name === 'subtitle' ? subtitleFields : []).some(field => askedRunSize(slide[field]) !== undefined || (field === 'title' && hints.titleSize !== undefined && hints.titleSize !== 'auto')));
+      // FR-19: a heading row whose headings stand alone and request a size of their own may take the whole content box.
+      const whole = heading && headingsAlone() && [...rects.keys()].some(name => (name === 'title' ? titleFields : name === 'subtitle' ? subtitleFields : []).some(field => requestedRunSize(slide[field]) !== undefined || (field === 'title' && hints.titleSize !== undefined && hints.titleSize !== 'auto')));
       return { size, need, ...(size === 'auto' && !heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body', ...(whole ? { whole: true as const } : {}) };
     });
     let heights = allocateRows(demandsAt(), frame.height, gap);

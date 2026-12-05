@@ -211,7 +211,7 @@ export interface RowDemand {
   floor?: number;
   /** `heading`: an auto row sized by a heading area; `below`: the implicit row of content no region took; `body`: anything else. */
   kind: 'heading' | 'body' | 'below';
-  /** FR-19: a heading row whose headings stand alone and ask a size of their own takes what they need up to the whole content box. */
+  /** FR-19: a heading row whose headings stand alone and request a size of their own takes what they need up to the whole content box. */
   whole?: true;
 }
 

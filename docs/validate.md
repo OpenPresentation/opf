@@ -322,6 +322,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
+| [`opf/title-size-display-ignored`](#opftitle-size-display-ignored) | Layout | info | composition | A slide sets `design.titleSize: "display"` but has body content, so its title keeps `auto`. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
 | [`opf/layout-monotony`](#opflayout-monotony) | Layout | info | structure | 4 or more content slides in a row use the same layout record. |
@@ -1121,7 +1122,17 @@ Default severity: **info**. Cost: composition. Text is fitted far below its role
 
 **Basis.** The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with 0.7 of the role size.
 
-**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that ask no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. One finding per slide, at the block shrunk the most; `measured.blocks` counts the shrunk blocks. FR-19: a title, subtitle or tag that asks a size (a run's `fontSize`, or the title's `design.titleSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is reported on its own, at the run or the design key that asked, with `measured.askedPt` and `measured.drawnPt`.
+**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or the title's `design.titleSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
+
+### `opf/title-size-display-ignored`
+
+Default severity: **info**. Cost: composition. A slide sets `design.titleSize: "display"` but has body content, so its title keeps `auto`.
+
+**Why.** `display` sets the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout's title. On a slide with a body the title stays a running head at `auto`, so the key set on that slide changes nothing; a number of points sizes the title there.
+
+**Basis.** FR-19 (docs/dynamic-composition.md): the title composeSlide placed has no requested size although the slide's own `design.titleSize` is `display`.
+
+**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `display` is meant to apply to only some slides, and it stays silent there.
 
 ### `opf/centered-body`
 

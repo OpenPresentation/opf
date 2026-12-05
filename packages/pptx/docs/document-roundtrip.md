@@ -326,7 +326,7 @@ Each wrapped line of a text block, a heading or a caption is its own native text
 
 ## Headings at the size they ask for (FR-19)
 
-A heading that asks a size (a run `fontSize` on `title`, `subtitle` or `tag`, or `design.titleSize`) is exported at the size core draws it: the run properties of its line boxes (or its title placeholder) carry that `sz`, the boxes do not wrap (`wrap="none"`) and no autofit is written, so PowerPoint never sets it smaller. Where the slide cannot hold the asked size, `sz` is the smaller size core drew and `opf/text-shrunk` names both. Re-import of an OPF-tagged file restores the run sizes (a multi-line run comes back as one run per line with a line break between them, the same text at the same size) and `design.titleSize` from the slide record's composition hints. A foreign file's uniform title size is not read as a run size.
+A heading that requests a size (a run `fontSize` on `title`, `subtitle` or `tag`, or `design.titleSize`) is exported at the size core draws it: the run properties of its line boxes (or its title placeholder) carry that `sz`, the boxes do not wrap (`wrap="none"`) and no autofit is written, so PowerPoint never sets it smaller. Where the slide cannot hold the asked size, `sz` is the smaller size core drew and `opf/text-shrunk` names both. Re-import of an OPF-tagged file restores the run sizes (a multi-line run comes back as one run per line with a line break between them, the same text at the same size) and `design.titleSize` from the slide record's composition hints. A foreign file's uniform title size is not read as a run size.
 
 ## Media caption boundaries (FF-29)
 

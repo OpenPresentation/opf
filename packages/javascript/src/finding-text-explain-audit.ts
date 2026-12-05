@@ -173,6 +173,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
+  "opf/title-size-display-ignored": ex(
+    "Set `design.titleSize` on this slide to a number of points (for example 44), or remove it: `display` sizes only a title without body content, such as a cover, a section, a closing or a statement layout's title.",
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSize: "display" } },
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSize: 44 } },
+  ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
     { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "center" } },

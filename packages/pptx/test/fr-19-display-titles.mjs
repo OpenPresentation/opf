@@ -1,4 +1,4 @@
-// FR-19: a heading that asks a size (a run fontSize on the title, subtitle or tag, or design.titleSize) is exported at the size
+// FR-19: a heading that requests a size (a run fontSize on the title, subtitle or tag, or design.titleSize) is exported at the size
 // it is drawn: the title's runs carry that sz (the measured line boxes of a rich title, the title placeholder of a plain one) and no autofit shrinks them, and an OPF-tagged file reads the
 // run sizes and design.titleSize back.
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ for (const [index, size] of [[0, 96], [1, 40]]) {
   for (const sz of sizes) assert.equal(sz, size, `slide ${index + 1}: ${sizes}`);
   for (const shape of shapes) assert.doesNotMatch(shape, /<a:normAutofit\b/, `slide ${index + 1}: no autofit shrinks the title`);
 }
-// A title the slide cannot hold is written at the size it is drawn, smaller than it asks.
+// A title the slide cannot hold is written at the size it is drawn, smaller than it requests.
 const shrunk = runSizes(titleShapes(slideXml(2), 2));
 assert.ok(shrunk.length > 0 && shrunk.every(sz => sz < 120), `slide 3: ${shrunk}`);
 

@@ -875,7 +875,7 @@
             { "type": "string", "enum": ["auto", "display"] },
             { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
           ],
-          "description": "The size a slide title asks for when no run of it sets one (OPF 0.38). 'auto' (the default) is the engine's: the role size (54 reference pixels), a content slide's title stepped down to one line when that keeps it at least three quarters of it, and the title of a slide whose headings are its message (a cover, a section, a closing, a statement's title) grown up the type scale to the display size while it keeps its lines. 'display' asks for that display size (75 reference pixels, 56.25 pt) on a slide whose headings are its message; a slide with a body keeps 'auto'. A number asks for that many points on every slide. An asked size is honored as a run's fontSize on the title is: the heading box grows to hold it on as many lines as its words take (on a slide with a body, up to half the content height; beside the body, the title column; alone, the whole content box), the body composes in the rest, and the fit sets it smaller only when that room cannot hold it, which validate reports as opf/text-shrunk with the asked and the drawn size. A title run that sets its own fontSize wins over this. Effective value: the slide's design, then the deck's design, then the theme's design.titleSize, then the layout record's design.titleSize, then 'auto'. PPTX export writes the drawn size into the title placeholder.",
+          "description": "The size of a slide title that sets no run fontSize (OPF 0.38). 'auto' (the default): the engine's size. 'display': the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout's title; every other slide keeps 'auto'. 'auto' grows such a title to the display size only while it keeps its line count; 'display' sets that size even when it takes more lines. A number: that many points on every slide. A title run's own fontSize wins over this. Effective value: the slide's design, then the deck's design, then the theme's design.titleSize, then the layout record's design.titleSize, then 'auto'. A requested size the slide cannot hold is drawn smaller and reported as opf/text-shrunk; 'display' in a slide's own design on a slide with body content is reported as opf/title-size-display-ignored. How the title box grows: docs/dynamic-composition.md.",
           "examples": ["display", 60]
         },
         "contentAlignment": {
@@ -4527,7 +4527,8 @@
             "fontSize": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "description": "Run font size in points, the unit presenters know from PowerPoint. One point is 4/3 reference pixels at a 720-pixel short edge, so 12 points corresponds to 16 reference pixels (composition.minFontSizePx: 16). Other fields state their own units, including inches, reference pixels, fractional geometry and chart data-axis values."
+              "maximum": 4000,
+              "description": "Run font size in points, the unit presenters know from PowerPoint, up to PowerPoint's largest run size of 4000 points. One point is 4/3 reference pixels at a 720-pixel short edge, so 12 points corresponds to 16 reference pixels (composition.minFontSizePx: 16). Other fields state their own units, including inches, reference pixels, fractional geometry and chart data-axis values."
             },
             "fontFamily": {
               "type": "string",

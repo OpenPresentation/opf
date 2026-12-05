@@ -393,7 +393,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `titleAlignment` | no | `enum:start \| center \| end` | Horizontal alignment of the title heading area. Logical, as design.titleAlignment of a deck: 'start' is the edge a paragraph starts on. |
 | `titlePosition` | no | `enum:top \| start` | Where the heading group sits, as design.titlePosition of a deck: 'top' above the body, or 'start' beside it in a column of two fifths of the content width on the reading side. A record writes its regions under its tit... |
-| `titleSize` | no | `oneOf:enum:auto \| display / number` | The size the slide title asks for when no run of it sets one, as design.titleSize of a deck: 'auto', 'display' (the display size where the headings are the slide's message) or a number of points. |
+| `titleSize` | no | `oneOf:enum:auto \| display / number` | As design.titleSize of a deck, for the slides that use this layout: the size of a slide title that sets no run fontSize. 'auto' (the default): the engine's size. 'display': the display size (56.25 pt) on a slide witho... |
 | `contentAlignment` | no | `enum:start \| center \| end` | Horizontal alignment of the body regions. Logical, as design.contentAlignment of a deck: 'start' is the edge a paragraph starts on. |
 | `contentBox` | no | `boolean` | Whether the body regions are drawn inside a visible card or surface. |
 | `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the pictu... |

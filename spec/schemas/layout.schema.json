@@ -462,7 +462,7 @@
             { "type": "string", "enum": ["auto", "display"] },
             { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
           ],
-          "description": "The size the slide title asks for when no run of it sets one, as design.titleSize of a deck: 'auto', 'display' (the display size where the headings are the slide's message) or a number of points."
+          "description": "As design.titleSize of a deck, for the slides that use this layout: the size of a slide title that sets no run fontSize. 'auto' (the default): the engine's size. 'display': the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout's title; every other slide keeps 'auto'. 'auto' grows such a title to the display size only while it keeps its line count; 'display' sets that size even when it takes more lines. A number: that many points."
         },
         "contentAlignment": {
           "type": "string",
