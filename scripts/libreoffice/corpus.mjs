@@ -55,11 +55,12 @@ export async function corpusCases({ tier = "release" } = {}) {
   return [...LIBREOFFICE_CASES.map(({ why, candidate, ...entry }) => entry), ...(tier === "smoke" ? [] : await sharedFixtureCases())];
 }
 
+const matchesCase = (entry, ids) => ids.some((id) => id === entry.id || id === entry.group || (id.endsWith("*") && entry.id.startsWith(id.slice(0, -1))));
+
 /** `ids`: case ids or group names, comma separated; empty keeps every case. */
 export function selectCases(cases, ids = []) {
   if (!ids.length) return cases;
-  const wanted = new Set(ids);
-  const selected = cases.filter((entry) => wanted.has(entry.id) || wanted.has(entry.group) || [...wanted].some((id) => id.endsWith("*") && entry.id.startsWith(id.slice(0, -1))));
+  const selected = cases.filter((entry) => matchesCase(entry, ids));
   if (!selected.length) throw new Error(`no case matches ${ids.join(", ")}`);
   return selected;
 }
@@ -82,23 +83,31 @@ const ADVANCED_QUALIFICATION = new Set(["smartart", "chart-type-sampler"]);
  * in `failed`. A source that is a group of manifest decks (gallery-layouts, languages) is in `decksForTier`'s list already;
  * `sources` are the tier's other named sources (native-fragments, examples), which this runner does not resolve.
  */
-export function qualificationSelection(buildDir, { tier = "release", manifest = qualificationManifest() } = {}) {
+export function qualificationSelection(buildDir, { tier = "release", manifest = qualificationManifest(), ids = [] } = {}) {
   if (!manifest) throw new Error("the qualification manifest is not in this checkout");
   const build = JSON.parse(readFileSync(path.join(buildDir, "build.json"), "utf8"));
   const built = new Map(build.decks.map((deck) => [deck.id, deck]));
   const cases = [], failed = [];
-  for (const { deck: id, variants } of decksForTier(manifest, tier)) {
-    const deck = built.get(id);
-    if (!deck) throw new Error(`tier ${tier}: deck ${id} is not in ${path.join(buildDir, "build.json")}`);
+  const planned = new Map(decksForTier(manifest, tier).map(({ deck, variants }) => [deck, new Set(variants)]));
+  // An explicit native --decks or --variants selection can name a manifest export outside this tier.
+  for (const deck of manifest.decks) for (const { name } of deck.variants ?? [{ name: "default" }]) {
+    if (!ids.includes(`q-${deck.id}${name === "default" ? "" : `~${name}`}`)) continue;
+    if (!planned.has(deck.id)) planned.set(deck.id, new Set());
+    planned.get(deck.id).add(name);
+  }
+  for (const [id, variants] of planned) {
     for (const name of variants) {
+      const caseId = `q-${id}${name === "default" ? "" : `~${name}`}`;
+      if (ids.length && !matchesCase({ id: caseId, group: "release qualification corpus" }, ids)) continue;
+      const deck = built.get(id);
+      if (!deck) throw new Error(`tier ${tier}: deck ${id} is not in ${path.join(buildDir, "build.json")}`);
       const variant = deck.variants.find((entry) => entry.name === name);
       if (!variant) throw new Error(`tier ${tier}: deck ${id} has no built variant "${name}"`);
       if (!variant.ok) { failed.push(`${id}~${name}`); continue; }
-      const suffix = name === "default" ? "" : `~${name}`;
       const previewDir = path.join(buildDir, "preview", id);
       const previews = existsSync(previewDir) ? readdirSync(previewDir).filter((file) => /^slide-\d+\.png$/.test(file)).sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0])).map((file) => path.join(previewDir, file)) : [];
       cases.push({
-        id: `q-${id}${suffix}`,
+        id: caseId,
         group: "release qualification corpus",
         scope: ADVANCED_QUALIFICATION.has(id) && name === "default" ? "advanced" : "baseline",
         pptx: path.join(buildDir, variant.pptx),
