@@ -8,7 +8,7 @@ import {XMLParser} from 'fast-xml-parser';
 import {fromPptx, resolvePresentation, toPptx} from './helpers/default-catalog.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
-const deck = {design: {background: 'light1', titleRule: {position: 'below', width: 64, color: 'accent2'}}, slides: [
+const deck = {design: {background: 'light1', titleRule: {position: 'below', length: 64, color: 'accent2'}}, slides: [
   {title: 'Three notes from the field', blocks: [
     {text: 'First note: the crews finished the north span a week early.', rule: 'below'},
     {text: 'Second note: the south ramp waits on one permit.', rule: {position: 'below', color: 'accent1', thickness: 2}},

@@ -428,6 +428,14 @@ export const arrangementAdaptedRule = rule(
 	"A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.",
 	{ cost: 'composition' },
 );
+export const ruleNotDrawnRule = rule(
+	'rule-not-drawn',
+	'layout',
+	'info',
+	'A rule the slide asks for is not drawn.',
+	"A slide's own `design.titleRule` draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A deck's, theme's or layout's title rule is a default and is not reported on a slide that does not take it.",
+	{ cost: 'composition' },
+);
 export const shapeOffSlideRule = rule(
 	'shape-off-slide',
 	'layout',
@@ -670,6 +678,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	regionFullRule,
 	unplacedRule,
 	iconDroppedRule,
+	ruleNotDrawnRule,
 	arrangementAdaptedRule,
 	chartLabelCollisionRule,
 	timelinePeriodShortRule,

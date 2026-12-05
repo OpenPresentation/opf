@@ -882,10 +882,10 @@
       "design": {
         "titleRule": {
           "position": "below",
-          "width": 96,
+          "length": 96,
           "thickness": 3,
           "color": "accent2",
-          "gap": 10
+          "gap": 0.014
         }
       },
       "composition": {
@@ -900,8 +900,8 @@
           "text": "Support tickets fell in three of the four regions.",
           "rule": {
             "position": "below",
-            "color": "accent1",
-            "thickness": 2
+            "thickness": 2,
+            "color": "accent1"
           }
         },
         {
@@ -914,8 +914,11 @@
       "design": {
         "titleRule": {
           "position": "above",
-          "width": "full"
+          "length": "full"
         }
+      },
+      "composition": {
+        "mode": "column"
       },
       "blocks": [
         {

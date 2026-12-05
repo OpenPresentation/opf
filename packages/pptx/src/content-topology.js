@@ -1,5 +1,5 @@
 import {sourceRunStyles, validateSourceRunStyles, restoreSourceRunStyles} from './source-run-styles.js';
-import {blockRule, gridCells, isGridCell} from '@openpresentation/opf/composition';
+import {gridCells, isGridCell, normalizeBlockRule} from '@openpresentation/opf/composition';
 // Content topology (spec-gap closure P1): the structure of a slide's content
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
 //
@@ -302,7 +302,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (typeof block.type === 'string') node.typed = true;
     if (pinOf(block.region)) node.pin = block.region;
     if (typeof block.emphasis === 'boolean') node.emph = block.emphasis;
-    if (blockRule(block.rule)) node.rule = clone(block.rule);
+    if (normalizeBlockRule(block.rule)) node.rule = clone(block.rule);
     if (regionOf.has(path)) node.in = regionOf.get(path);
     return node;
   };
@@ -541,7 +541,7 @@ export function validateTopology(value) {
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
-    if (item.rule !== undefined && !blockRule(item.rule)) throw Error('Invalid content node rule.');
+    if (item.rule !== undefined && !normalizeBlockRule(item.rule)) throw Error('Invalid content node rule.');
     if (item.columns !== undefined && (item.t !== 'leaf' || !(item.k === 'list' || (item.k === 'text' && item.bullets === true)) || ![1, 2, 3, 'auto'].includes(item.columns))) throw Error('Invalid list columns.');
     if (item.t === 'group') {
       if (depth >= MAX_GROUP_DEPTH) throw Error(`Content groups nest deeper than ${MAX_GROUP_DEPTH} levels.`);

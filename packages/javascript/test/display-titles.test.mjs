@@ -49,7 +49,7 @@ test('the rule never costs a body its room: a section with blocks below its grid
 });
 
 test('a heading region takes an anchor and the title a rule; anything else is still a body rule', () => {
-  for (const rule of ['above', 'below', 'none', { position: 'below', width: 'full', thickness: 1, color: 'accent1', gap: 12 }]) assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom', rule }] }), [], JSON.stringify(rule));
+  for (const rule of ['above', 'below', 'none', { position: 'below', length: 'full', thickness: 1, color: 'accent1', gap: 0.0167 }]) assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom', rule }] }), [], JSON.stringify(rule));
   const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: 'above', accepts: ['text'] }] });
   assert.deepEqual(issues.map((issue) => issue.path).sort(), ['/regions/0/anchor', '/regions/0/rule', '/regions/1/accepts', '/regions/1/rule']);
   // FR-18: OPF 0.38 replaced the boolean; the issue names the value that replaces it.
@@ -58,7 +58,7 @@ test('a heading region takes an anchor and the title a rule; anything else is st
     assert.equal(issue.path, '/regions/0/rule');
     assert.match(issue.message, new RegExp(`OPF 0\\.38 writes ${next}`));
   }
-  for (const rule of [{ width: 80 }, { position: 'left' }, { position: 'below', width: 0 }, { position: 'below', thickness: 41 }, { position: 'below', extra: 1 }]) assert.equal(layoutTemplateIssues({ regions: [{ name: 'title', rule }] }).length, 1, JSON.stringify(rule));
+  for (const rule of [{ length: 80 }, { position: 'left' }, { position: 'below', length: 0 }, { position: 'below', width: 80 }, { position: 'below', thickness: 21 }, { position: 'below', gap: 12 }, { position: 'below', extra: 1 }]) assert.equal(layoutTemplateIssues({ regions: [{ name: 'title', rule }] }).length, 1, JSON.stringify(rule));
 });
 
 test('LH-148: a grown title keeps the lines WI-4 balanced at its role size, at the largest step that keeps them', () => {

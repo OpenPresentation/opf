@@ -258,7 +258,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   if (inRegion && segments.at(-1) === "rule" && typeof readAt(document, segments) === "boolean") {
     const value = readAt(document, segments) as boolean, next = value ? "above" : "none";
     return {
-      help: `OPF 0.38 replaced the title region's boolean rule: true is "above" (the short accent rule above the title, as before), false is "none". "below" draws it under the title, and the object form { "position", "width", "thickness", "color", "gap" } sets its measures. It draws the same.`,
+      help: `OPF 0.38 replaced the title region's boolean rule: true is "above" (the short accent rule above the title, as before), false is "none". "below" draws it under the title, and the object form { "position", "length", "thickness", "color", "gap" } sets its measures. It draws the same.`,
       message: `rule is "above", "below", "none" or { "position": ... }; OPF 0.38 writes ${value} as "${next}"`,
       exclusive: true,
       dropSuggestions: true,

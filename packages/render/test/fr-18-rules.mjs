@@ -1,10 +1,10 @@
-// FR-18: the preview draws a title's rule from design.titleRule (above or below the title, in its own color, width and thickness) and the
+// FR-18: the preview draws a title's rule from design.titleRule (above or below the title, in its own color, length and thickness) and the
 // hairlines of blocks that ask for a rule (geometry.blockRules) as one filled rectangle each at core's box: the block rule in its own color
 // or the scheme's border neutral (the color of list rows' rules). A deck without the keys draws no new rectangle.
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
-const deck = {design: {background: 'light1', titleRule: {position: 'below', width: 64, color: 'accent2'}}, slides: [
+const deck = {design: {background: 'light1', titleRule: {position: 'below', length: 64, color: 'accent2'}}, slides: [
   {title: 'Three notes from the field', blocks: [
     {text: 'First note: the crews finished the north span a week early.', rule: 'below'},
     {text: 'Second note: the south ramp waits on one permit.', rule: {position: 'below', color: 'accent1', thickness: 2}},

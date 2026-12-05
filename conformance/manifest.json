@@ -370,7 +370,7 @@
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
       "description": "Title and block rules: a deck title rule in the object form, a slide's 'none', block and group rules in both forms, and a custom layout whose title region asks for a rule below the title.",
-      "basis": "opf.schema.json#/$defs/HeadingRule; opf.schema.json#/$defs/BlockRule; opf.schema.json#/$defs/Design/properties/titleRule; opf.schema.json#/$defs/ContentPayload/properties/rule"
+      "basis": "opf.schema.json#/$defs/TitleRule; opf.schema.json#/$defs/BlockRule; opf.schema.json#/$defs/Design/properties/titleRule; opf.schema.json#/$defs/ContentPayload/properties/rule"
     },
     {
       "id": "core.invalid.json-trailing-comma",
@@ -913,8 +913,8 @@
       "file": "core/invalid/title-rule-boolean.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/design/titleRule" },
-      "description": "A title rule is \"above\", \"below\", \"none\" or an object; OPF 0.38 removed the boolean.",
-      "basis": "opf.schema.json#/$defs/HeadingRule"
+      "description": "A title rule is \"above\", \"below\", \"none\" or an object, never a boolean.",
+      "basis": "opf.schema.json#/$defs/TitleRule"
     },
     {
       "id": "core.invalid.block-rule-none",
@@ -929,8 +929,8 @@
       "file": "core/invalid/title-rule-unknown-key.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/design/titleRule" },
-      "description": "A title rule object takes position, width, thickness, color and gap only.",
-      "basis": "opf.schema.json#/$defs/HeadingRule/oneOf/1/additionalProperties"
+      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
+      "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
     }
   ]
 }

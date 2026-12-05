@@ -51,7 +51,7 @@
       "design": {
         "titleRule": {
           "position": "below",
-          "width": 64,
+          "length": 64,
           "thickness": 4
         }
       }
@@ -64,11 +64,7 @@
           "composition": {
             "mode": "row"
           },
-          "rule": {
-            "position": "below",
-            "color": "accent1",
-            "thickness": 2
-          },
+          "rule": "below",
           "blocks": [
             {
               "metric": {
@@ -85,13 +81,16 @@
           ]
         },
         {
-          "text": "Both figures are within the March plan; overtime stays under 6% of hours."
+          "bullets": [
+            "Both figures are within the March plan.",
+            "Overtime stays under 6% of hours."
+          ]
         }
       ],
       "design": {
         "titleRule": {
           "position": "below",
-          "width": 64,
+          "length": 64,
           "thickness": 4
         }
       }

@@ -6,7 +6,7 @@
 import { getValueAtPath, opfPathToJsonPointer } from "./index.js";
 import { checkedDocument, designPatches, fail, same } from "./edit-helpers.js";
 import { LOGO_SHAPES, listBuiltinVariables } from "@openpresentation/opf";
-import { isHeadingRule, resolveLogo } from "@openpresentation/opf/composition";
+import { isTitleRule, resolveLogo } from "@openpresentation/opf/composition";
 import { checkFormat } from "./checks.js";
 
 // RR-71 (OPF 0.18): logos live on the organization. `organization.logo` is one image for every shape, or up to four shapes
@@ -64,7 +64,7 @@ const ENUMS = Object.freeze({
   listBullet: ["character", "image", "none"],
   imageFit: ["cover", "contain", "stretch", "auto"],
 });
-// FR-18: the words of a title rule; the option also takes the object form { position, width, thickness, color, gap }.
+// FR-18: the words of a title rule; the option also takes the object form { position, length, thickness, color, gap }.
 export const TITLE_RULES = Object.freeze(["above", "below", "none"]);
 
 /**
@@ -318,7 +318,7 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     if (value !== null && !ENUMS[option].includes(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${ENUMS[option].join(", ")}.`, { option, value });
     entries = { [option]: value };
   } else if (descriptor.type === "rule") {
-    if (value !== null && !isHeadingRule(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${TITLE_RULES.join(", ")} or { position, width, thickness, color, gap }.`, { option, value });
+    if (value !== null && !isTitleRule(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${TITLE_RULES.join(", ")} or { position, length, thickness, color, gap }.`, { option, value });
     entries = { [option]: value };
   } else if (descriptor.type === "boolean") {
     if (value !== null && typeof value !== "boolean") throw fail("invalid-design-value", `${descriptor.label} is true or false.`, { option, value });

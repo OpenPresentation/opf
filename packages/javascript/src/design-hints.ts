@@ -1,4 +1,4 @@
-import { isHeadingRule } from './heading-rule.js';
+import { isTitleRule } from './title-rule.js';
 
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
 export const DESIGN_HINT_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'mirror', 'titleRule'] as const;
@@ -49,7 +49,7 @@ export interface DesignHints {
   mirror?: boolean;
   /**
    * FR-18 (OPF 0.38): the rule drawn with the title on every slide with one, in the document's words ('above', 'below', 'none' or the object
-   * form; heading-rule.ts `headingRule` reads it). It replaces the layout's title region rule. Absent: the title region's rule, if any.
+   * form; title-rule.ts `normalizeTitleRule` reads it). It replaces the layout's title region rule. Absent: the title region's rule, if any.
    */
   titleRule?: DesignTitleRule;
 }
@@ -82,7 +82,7 @@ export interface ResolveDesignHintsOptions {
 
 const ALIGNMENTS = ['start', 'center', 'end'];
 const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' | ((value: unknown) => boolean) } = {
-  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean', titleRule: isHeadingRule,
+  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean', titleRule: isTitleRule,
 };
 const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 /** A value the schema allows for the key; anything else is skipped, so the next level answers. */

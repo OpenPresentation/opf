@@ -1,5 +1,5 @@
 import {isArrangement,isRegionArrangement,isSequenceArrangement,type Arrangement,type RegionArrangement,type SequenceArrangement} from './arrangements.js';
-import { headingRule, type HeadingRuleSpec } from './heading-rule.js';
+import { normalizeTitleRule, type TitleRuleSpec } from './title-rule.js';
 /**
  * OPF layout templates (`opf-layout/v2`, FA-33): a layout record is one ordered list of regions, nested for two
  * dimensions. `direction` says whether the record's `regions` are placed side by side (`row`) or stacked (`column`); an
@@ -118,10 +118,10 @@ export interface LayoutTemplate {
    */
   headingAnchors?: Partial<Record<'title' | 'subtitle', RegionAnchor>>;
   /**
-   * LH-130, FR-18: the rule the `title` region asks for (its `rule`, normalized by heading-rule.ts): drawn on a slide whose headings are its
+   * LH-130, FR-18: the rule the `title` region asks for (its `rule`, normalized by title-rule.ts): drawn on a slide whose headings are its
    * message; an 'above' rule only when the slide has no tag (the eyebrow takes its place). Absent for 'none' and when the region sets none.
    */
-  titleRule?: HeadingRuleSpec;
+  titleRule?: TitleRuleSpec;
 }
 
 /** A problem with a template: `layout-template` for the tree itself, `layout-region` for the regions. */
@@ -249,7 +249,7 @@ function parse(layout: unknown): Parsed {
   const regions: LayoutRegion[] = [];
   const names = new Set<string>();
   const headingAnchors: Partial<Record<'title' | 'subtitle', RegionAnchor>> = {};
-  let titleRule: HeadingRuleSpec | undefined;
+  let titleRule: TitleRuleSpec | undefined;
 
   const directionOf = (path: string, raw: unknown, fallback: 'row' | 'column'): 'row' | 'column' => {
     if (raw === undefined) return fallback;
@@ -298,8 +298,8 @@ function parse(layout: unknown): Parsed {
         for (const key of Object.keys(entry)) if (!own.includes(key)) add('layout-region', `${at}/${key}`, `'${name}' is a heading region and takes only ${name === 'title' ? 'a size, an anchor and a rule' : 'a size and an anchor'}; '${key}' belongs on a body region`);
         anchorCheck(`${at}/anchor`, entry.anchor);
         // FR-18 (OPF 0.38): the rule is 'above', 'below', 'none' or the object form; the 0.37 boolean is gone (opf fix writes true as 'above').
-        const rule = entry.rule === undefined ? undefined : headingRule(entry.rule);
-        if (entry.rule !== undefined && rule === undefined) add('layout-region', `${at}/rule`, typeof entry.rule === 'boolean' ? `rule is "above", "below", "none" or { "position": ... }; OPF 0.38 writes ${entry.rule ? '"above" for true' : '"none" for false'}` : `rule is "above", "below", "none" or { "position": "above" | "below", "width", "thickness", "color", "gap" }, not ${JSON.stringify(entry.rule)}`);
+        const rule = entry.rule === undefined ? undefined : normalizeTitleRule(entry.rule);
+        if (entry.rule !== undefined && rule === undefined) add('layout-region', `${at}/rule`, typeof entry.rule === 'boolean' ? `rule is "above", "below", "none" or { "position": ... }; OPF 0.38 writes ${entry.rule ? '"above" for true' : '"none" for false'}` : `rule is "above", "below", "none" or { "position": "above" | "below", "length", "thickness", "color", "gap" }, not ${JSON.stringify(entry.rule)}`);
         const anchor = anchorOf(entry.anchor);
         if (anchor) headingAnchors[name as 'title' | 'subtitle'] = anchor;
         if (name === 'title' && rule !== undefined && rule !== 'none') titleRule = rule;

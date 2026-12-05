@@ -899,13 +899,13 @@
           "description": "Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change. Effective value: the slide's design, then the deck's design, then the layout record's design.mirror, then false. Slides without a template layout ignore it, except that it moves a title beside the body (titlePosition 'start') to the end side."
         },
         "titleRule": {
-          "$ref": "#/$defs/HeadingRule",
-          "description": "The rule drawn with the slide's title, on every slide that has a title, with or without a layout: 'above', 'below', 'none' or the object form (HeadingRule). It replaces the rule the layout's title region asks for (layout regions[].rule, which draws only where the headings are the slide's message), so 'none' also removes that one. Effective value: the slide's design, then the deck's design, then the theme's design.titleRule, then the layout record's design.titleRule; without one, the title region's rule. PPTX export: a native rectangle at the same place, in the same color."
+          "$ref": "#/$defs/TitleRule",
+          "description": "The rule drawn with the slide's title, on every slide that has a title, with or without a layout: 'above', 'below', 'none' or the object form (TitleRule). It replaces the rule the layout's title region asks for (layout regions[].rule), and so on a cover it replaces the layout's accent bar; 'none' removes that rule too. A value replaces the lower level's value whole; measures are not merged. Effective value: the slide's design, then the deck's design, then the theme's design.titleRule, then the layout record's design.titleRule; without one, the title region's rule. A slide's own value that draws nothing (the slide has no title, or 'above' where its tag stands) is reported (opf/rule-not-drawn). PPTX export: a native rectangle at the same place, in the same color."
         }
       }
     },
-    "HeadingRule": {
-      "description": "A rule with a title (OPF 0.38). 'above': a short accent rule half a gap above the title's first line, where an eyebrow would stand, so a slide with a tag draws the tag instead. 'below': the same rule half a gap under the title's last line, before the subtitle. 'none': no rule. The object form sets the position and any of its measures. Defaults: 80 reference pixels wide and 5 thick (at a 720 px short edge), at the title's start edge as the title is aligned (centered under a centered title), in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide), half the slide's gap from the title. The rule is part of the heading group: it takes its thickness and its gap of the group's height.",
+    "TitleRule": {
+      "description": "A rule drawn with a title. 'above': a short accent rule half a gap above the title's first line, where an eyebrow would stand; a slide with a tag draws the tag there instead. 'below': the same rule half a gap under the title's last line, before the subtitle. 'none': no rule. The object form sets the position and any of its measures. Defaults: 80 reference pixels long and 5 thick (at a 720 px short edge), at the title's start edge as the title is aligned (centered under a centered title), in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide), half the slide's gap from the title. The rule is part of the heading group: it takes its thickness and its gap of the group's height. A value replaces the lower level's value whole: its measures are not merged with a deck's, theme's or layout's.",
       "oneOf": [
         {
           "type": "string",
@@ -921,18 +921,18 @@
               "enum": ["above", "below"],
               "description": "'above' the title's first line or 'below' its last line."
             },
-            "width": {
+            "length": {
               "oneOf": [
-                { "type": "number", "exclusiveMinimum": 0, "maximum": 1920 },
+                { "type": "number", "exclusiveMinimum": 0, "maximum": 1280 },
                 { "const": "full" }
               ],
-              "description": "Length in reference pixels (at a 720 px short edge), at most the heading area's width; 'full' is the heading area's whole width. Default 80."
+              "description": "How long the rule is, in reference pixels (at a 720 px short edge); a length wider than the heading area is cut to the area's width. 'full': the heading area's whole width. Default 80."
             },
             "thickness": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "maximum": 40,
-              "description": "Thickness in reference pixels. Default 5."
+              "maximum": 20,
+              "description": "How thick the rule is, in reference pixels (at a 720 px short edge). Default 5."
             },
             "color": {
               "$ref": "#/$defs/ColorRef",
@@ -941,16 +941,16 @@
             "gap": {
               "type": "number",
               "minimum": 0,
-              "maximum": 120,
-              "description": "Space between the rule and the title, in reference pixels. Default: half the slide's gap."
+              "maximum": 0.2,
+              "description": "Space between the rule and the title, as a fraction of the slide's short edge, as composition.gap is. Default: half the slide's gap."
             }
           }
         }
       ],
-      "examples": ["above", "below", "none", { "position": "below", "width": 120, "color": "accent1", "gap": 24 }, { "position": "below", "width": "full", "thickness": 1, "color": "textSecondary" }]
+      "examples": ["above", "below", "none", { "position": "below", "length": 120, "color": "accent1", "gap": 0.03 }, { "position": "below", "length": "full", "thickness": 1, "color": "textSecondary" }]
     },
     "BlockRule": {
-      "description": "A hairline with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor (half the gap from the block's edge), as wide as the block's cell. It takes no room of its own. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.listStyle 'rows'). The object form sets the position, the color (a ColorRef) and the thickness in reference pixels.",
+      "description": "A hairline drawn with a block: 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). It is always horizontal: it separates stacked blocks, and in a row it draws above or below one column. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.listStyle 'rows'). The object form sets the position, the thickness and the color, with the bounds of TitleRule.",
       "oneOf": [
         {
           "type": "string",
@@ -966,20 +966,20 @@
               "enum": ["above", "below"],
               "description": "'above' the block (the gap before it) or 'below' it (the gap after it)."
             },
-            "color": {
-              "$ref": "#/$defs/ColorRef",
-              "description": "Color of the rule. Default: the scheme's border neutral."
-            },
             "thickness": {
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 20,
-              "description": "Thickness in reference pixels (at a 720 px short edge). Default 1."
+              "description": "How thick the rule is, in reference pixels (at a 720 px short edge). Default 1."
+            },
+            "color": {
+              "$ref": "#/$defs/ColorRef",
+              "description": "Color of the rule. Default: the scheme's border neutral."
             }
           }
         }
       ],
-      "examples": ["above", "below", { "position": "above", "color": "accent1", "thickness": 2 }]
+      "examples": ["above", "below", { "position": "above", "thickness": 2, "color": "accent1" }]
     },
     "ColorScheme": {
       "type": "object",
@@ -3864,7 +3864,7 @@
         },
         "rule": {
           "$ref": "#/$defs/BlockRule",
-          "description": "A hairline in the gap before ('above') or after ('below') this block or group, as wide as the block: a separator between notes, columns or sections of a slide. Any block, leaf or group, root or nested. See BlockRule."
+          "description": "A hairline in the gap before ('above') or after ('below') this block or group, as wide as the block: a separator between stacked blocks, such as notes or sections. It is always horizontal, so in a row it draws above or below one column. Any block, leaf or group, root or nested. A block that is not drawn on the slide takes its rule with it (opf/rule-not-drawn). See BlockRule."
         }
       },
       "allOf": [

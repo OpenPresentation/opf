@@ -38,7 +38,7 @@ import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSe
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
-import {blockRule,headingRule,type BlockRuleSpec,type HeadingRuleSpec,type RulePosition} from './heading-rule.js';
+import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type TitleRuleSpec,type RulePosition} from './title-rule.js';
 import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isLabelText,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
 import {allocateRows,areaRects,collapseAreas,columnWidths,flowCells,flowShape,gridFlowShape,LIST_WHOLE_ENTRIES,listColumnBreaks,listGridShape,shareHeights,type CellRect,type FlowShape,type RowDemand} from './template-geometry.js';
 import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} from './metric-trend.js';
@@ -153,8 +153,10 @@ export interface LayoutDiagnostic {
    * period shorter than its marker (LH-16's proportions are the author's).
    * `shape-off-slide` for an overlay shape or an image callout that lies wholly outside the slide, so nothing of it is drawn (advice, not an
    * overflow: a strict composition still composes it; a hidden shape is exempt, and a rotated one is judged by the circle through its corners).
+   * FR-18: `rule-not-drawn` for a rule the author asked for on this slide that draws nothing: the slide's own design.titleRule on a slide
+   * without a title, or 'above' on a slide whose tag stands there, and a block's `rule` on a block composition placed nowhere.
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "rule-not-drawn" | "chart-band-labels-in-legend" | "metric-gauge-dropped";
   path: string;
   message: string;
   /**
@@ -5928,7 +5930,7 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
   const walk = (blocks: unknown, at: string, depth: number) => {
     if (!Array.isArray(blocks) || depth > 32) return;
     blocks.forEach((block, index) => {
-      const own = record(block), blockPath = `${at}.blocks.${index}`, spec = blockRule(own.rule);
+      const own = record(block), blockPath = `${at}.blocks.${index}`, spec = normalizeBlockRule(own.rule);
       if (spec) wanted.push({ path: blockPath, spec });
       if (Array.isArray(own.blocks)) walk(own.blocks, blockPath, depth + 1);
     });
@@ -5942,7 +5944,8 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
   for (const { path: blockPath, spec } of wanted) {
     const group = result.groups.find(entry => entry.path === blockPath);
     const boxes = group ? [group.box] : result.items.filter(item => under(item, blockPath)).map(item => item.frameBox ?? item.box);
-    if (!boxes.length) continue;
+    // FR-18: a block composition placed nowhere (hidden, or moved to another page) draws no rule; the author asked for one, so it is reported.
+    if (!boxes.length) { result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: the block is not drawn on this slide." }); continue; }
     const left = Math.min(...boxes.map(box => box.x)), right = Math.max(...boxes.map(box => box.x + box.width));
     const top = Math.min(...boxes.map(box => box.y)), bottom = Math.max(...boxes.map(box => box.y + box.height));
     const others = result.items.filter(item => !under(item, blockPath)).map(item => item.frameBox ?? item.box).filter(box => Math.min(right, box.x + box.width) - Math.max(left, box.x) > 1);
@@ -7392,24 +7395,24 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // under it) and is part of the group's height (groupHeight), and the template moves it with the group.
   const groupRules = new WeakMap<ComposedItem[], { box: LayoutBox; position: RulePosition; color?: unknown }>();
   // FR-18: the rule the effective design.titleRule names (every slide with a title), 'none', or undefined (the layout's title region decides).
-  const designTitleRule = headingRule(hints.titleRule);
+  const designTitleRule = normalizeTitleRule(hints.titleRule);
   let titleRule: SlideComposition['titleRule'];
   let pictureText: PictureText | undefined;
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
   let stackPlace: { room: number; alignment: PictureTextAlignment; input: Omit<PictureTextInput, 'places' | 'panel'>; keyed: boolean; explicit?: PictureTextAnchor } | undefined;
   // `rule`: the title's rule and whether it is LH-130's guarded rule `title-rule` (a layout's title region asks for it) or the author's
   // design.titleRule (FR-18), which is not guarded.
-  const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rule?: { spec: HeadingRuleSpec; guarded: boolean }): ComposedItem[] => {
+  const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rule?: { spec: TitleRuleSpec; guarded: boolean }): ComposedItem[] => {
     const list: ComposedItem[] = [];
     let top = y;
     // FR-18: the rule's measures in canvas pixels (TITLE_RULE_SIZE and half a gap unless the rule sets them), at the title's start edge.
-    const ruleBox = (spec: HeadingRuleSpec, at: number): LayoutBox => {
-      const width = spec.width === 'full' ? areaWidth : Math.min(areaWidth, (spec.width ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.thickness ?? TITLE_RULE_SIZE.height) * scale;
+    const ruleBox = (spec: TitleRuleSpec, at: number): LayoutBox => {
+      const width = spec.length === 'full' ? areaWidth : Math.min(areaWidth, (spec.length ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.thickness ?? TITLE_RULE_SIZE.height) * scale;
       const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(slide.title), deckDirection));
       return { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: at, width, height: ruleHeight };
     };
-    const ruleGap = (spec: HeadingRuleSpec) => spec.gap === undefined ? gap * 0.5 : spec.gap * scale;
-    const keepRule = (spec: HeadingRuleSpec, box: LayoutBox) => { if (rule!.guarded) fire('title-rule'); groupRules.set(list, { box, position: spec.position, ...(spec.color !== undefined ? { color: spec.color } : {}) }); };
+    const ruleGap = (spec: TitleRuleSpec) => spec.gap === undefined ? gap * 0.5 : spec.gap * 720 * scale;
+    const keepRule = (spec: TitleRuleSpec, box: LayoutBox) => { if (rule!.guarded) fire('title-rule'); groupRules.set(list, { box, position: spec.position, ...(spec.color !== undefined ? { color: spec.color } : {}) }); };
     // LH-130: a rule above stands where the eyebrow would: half a gap above the title, at the start edge of its first line.
     if (rule?.spec.position === 'above' && fields.includes('title') && !fields.includes('tag')) {
       const box = ruleBox(rule.spec, top);
@@ -10857,7 +10860,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // (a statement's placeholders then sit where its slides put the message). A cover, a section and a closing keep it.
     const masterRule = (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true ? !plan.regions.some(region => region.role === 'primary') : undefined;
     // FR-18: the author's design.titleRule draws on every slide with a title and replaces the region's rule ('none' removes it).
-    const titleRuleOf = (): { spec: HeadingRuleSpec; guarded: boolean } | undefined => designTitleRule === 'none' ? undefined : designTitleRule ? { spec: designTitleRule, guarded: false }
+    const titleRuleOf = (): { spec: TitleRuleSpec; guarded: boolean } | undefined => designTitleRule === 'none' ? undefined : designTitleRule ? { spec: designTitleRule, guarded: false }
       : plan.titleRule && (masterRule ?? (headingsAlone() || statement === 'title')) && ruleOn('title-rule') ? { spec: plan.titleRule, guarded: true } : undefined;
     const headingItemsAt = (fields: string[], x: number, y: number, areaWidth: number): ComposedItem[] => headingGroup(fields, x, y, areaWidth, fields.includes('title') ? titleMode : undefined, titleRuleOf());
     const groupHeight = (list: ComposedItem[]) => {
@@ -13586,6 +13589,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   }
   if (surface && pairArrow) surface = { ...surface, arrow: pairArrow };
   evenShapeText(items);
+  // FR-18: the slide's own design.titleRule that draws nothing is reported with its reason (opf/rule-not-drawn); a deck's, a theme's or a
+  // layout's rule is a default that a slide without a title or with a tag simply does not take.
+  if (hints.sources.titleRule === 'slide' && designTitleRule && designTitleRule !== 'none' && !titleRule) {
+    const reason = annotationText(slide.title).trim() === '' ? 'the slide has no title'
+      : designTitleRule.position === 'above' && annotationText(slide.tag).trim() !== '' ? "the slide's tag stands where a rule above the title would" : undefined;
+    if (reason) diagnostics.push({ code: 'rule-not-drawn', path: hints.paths.titleRule ?? `${path}.design.titleRule`, message: `The slide's title rule is not drawn: ${reason}.` });
+  }
   const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.
@@ -13703,5 +13713,5 @@ export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRan
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
 export { THEME_DESIGN_KEYS } from './design-hints.js';
-export { blockRule, headingRule, isHeadingRule, type BlockRuleSpec, type HeadingRuleSpec, type RulePosition } from './heading-rule.js';
+export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

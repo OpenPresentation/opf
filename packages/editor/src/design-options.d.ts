@@ -21,7 +21,7 @@ export interface DesignOptionDescriptor {
   path: string;
 }
 export declare const DESIGN_OPTIONS: readonly DesignOptionDescriptor[];
-/** FR-18: the words of `design.titleRule`; the option also takes `{ position, width?, thickness?, color?, gap? }`. */
+/** FR-18: the words of `design.titleRule`; the option also takes `{ position, length?, thickness?, color?, gap? }`. */
 export declare const TITLE_RULES: readonly ["above", "below", "none"];
 /** The shapes an organization's logo can have (core's `LOGO_SHAPES`). */
 export declare const LOGO_SHAPES: readonly ["full", "stacked", "icon", "wordmark"];

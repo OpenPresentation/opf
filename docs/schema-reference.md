@@ -240,14 +240,14 @@ _No named properties._
 | `listBullet` | no | `enum:character \| image \| none` | Marker style for items and bullets lists. Effective value: the slide's design, then the deck's design, then the theme's design.listBullet, then the layout record's design.listBullet, then 'character'. 'character' (the... |
 | `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
-| `titleRule` | no | `ref:HeadingRule` | The rule drawn with the slide's title, on every slide that has a title, with or without a layout: 'above', 'below', 'none' or the object form (HeadingRule). It replaces the rule the layout's title region asks for (lay... |
+| `titleRule` | no | `ref:TitleRule` | The rule drawn with the slide's title, on every slide that has a title, with or without a layout: 'above', 'below', 'none' or the object form (TitleRule). It replaces the rule the layout's title region asks for (layou... |
 
 
-### HeadingRule
+### TitleRule
 
 - Type: `oneOf:enum:above | below | none / object`
 - Required fields: none
-- Purpose: A rule with a title (OPF 0.38). 'above': a short accent rule half a gap above the title's first line, where an eyebrow would stand, so a slide with a tag draws the tag instead. 'below': the same rule half a gap under the title's last line, before the subtitle. 'none': no rule. The object form sets the position and any of its measures. Defaults: 80 reference pixels wide and 5 thick (at a 720 px short edge), at the title's start edge as the title is aligned (centered under a centered title), in...
+- Purpose: A rule drawn with a title. 'above': a short accent rule half a gap above the title's first line, where an eyebrow would stand; a slide with a tag draws the tag there instead. 'below': the same rule half a gap under the title's last line, before the subtitle. 'none': no rule. The object form sets the position and any of its measures. Defaults: 80 reference pixels long and 5 thick (at a 720 px short edge), at the title's start edge as the title is aligned (centered under a centered title), in t...
 
 _No named properties._
 
@@ -256,7 +256,7 @@ _No named properties._
 
 - Type: `oneOf:enum:above | below / object`
 - Required fields: none
-- Purpose: A hairline with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor (half the gap from the block's edge), as wide as the block's cell. It takes no room of its own. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.listStyle 'rows'). The object form sets the position, the color (a ColorRef) and the thickness in reference pix...
+- Purpose: A hairline drawn with a block: 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). It is always horizontal: it separates stacked blocks, and in a row it draws above or below one column. Defaults: the scheme's border neutral, 1...
 
 _No named properties._
 
@@ -1129,7 +1129,7 @@ _No named properties._
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
 | `emphasis` | no | `boolean` | true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on i... |
 | `icon` | no | `ref:IconReference` | Groups only: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one: "<set>:<name>" ("lucide:shield-check"), a name from the deck's icons, or an SVG source. A li... |
-| `rule` | no | `ref:BlockRule` | A hairline in the gap before ('above') or after ('below') this block or group, as wide as the block: a separator between notes, columns or sections of a slide. Any block, leaf or group, root or nested. See BlockRule. |
+| `rule` | no | `ref:BlockRule` | A hairline in the gap before ('above') or after ('below') this block or group, as wide as the block: a separator between stacked blocks, such as notes or sections. It is always horizontal, so in a row it draws above o... |
 
 
 ### Quote

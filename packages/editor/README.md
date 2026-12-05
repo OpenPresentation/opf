@@ -578,7 +578,7 @@ insertZoneLogo(editor, "header", "start");                                 // th
 | Option | Writes | Values |
 | --- | --- | --- |
 | `titleAlignment`, `contentAlignment` | `design.titleAlignment`, `design.contentAlignment` | `start`, `center`, `end` |
-| `titleRule` | `design.titleRule` | `above`, `below`, `none` (`TITLE_RULES`), or `{ position, width, thickness, color, gap }`: a short accent rule with every title, overriding the rule a layout's `title` region asks for (OPF 0.38). The layout panel's "Title rule" shows an object's position; choosing a word replaces it. A block's own `rule` (`above` or `below`, a hairline beside it) is set in the block panel's "Rule" menu and kept by moves, duplicates, replacement and conversion |
+| `titleRule` | `design.titleRule` | `above`, `below`, `none` (`TITLE_RULES`), or `{ position, length, thickness, color, gap }`: a short accent rule with every title, overriding the rule a layout's `title` region asks for (OPF 0.38). The layout panel's "Title rule" shows an object's position; choosing a word replaces it. A block's own `rule` (`above` or `below`, a hairline beside it) is set in the block panel's "Rule" menu and kept by moves, duplicates, replacement and conversion |
 | `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `contentBox` | `design.contentBox` | `true`, `false` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |

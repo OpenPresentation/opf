@@ -446,6 +446,8 @@ Acceptance:
 
 Progress log:
 
+- 2026-12-04: built in opf#1617 (branch `codex/fr-18-rules`), held for the owner. `TitleRule` is `above | below | none | { position, length, thickness, color, gap }` (`length` in reference px or `"full"`, `gap` a fraction of the short edge), on the layout's `title` region and as `design.titleRule`. `BlockRule` is `above | below | { position, thickness, color }` on a block or group. A new info finding, `opf/rule-not-drawn`. `opf fix` rewrites `true` to `"above"` and `false` to `"none"`, and the four gallery records write `"above"`. The schema review of 2026-12-04 is the working assumption; its differences from the acceptance are in [decisions.md](decisions.md#fr-18-title-rules-and-block-rules). The reference series-name reseal waits on the owner. It goes on top of main after DD-09 (stage 15), as stage 16, or 17 if FR-14 merges first. Later, if wanted: a vertical divider between blocks side by side (the block rule is always horizontal).
+
 ## FR-19: display titles keep their asked size (F3)
 
 A 109 pt title run drew at about 60 px in the study, because the heading box capped it. Covers and statements had to be text blocks for this reason.

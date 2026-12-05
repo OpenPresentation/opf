@@ -98,7 +98,7 @@ export function bestMatchErrors(engine: SchemaEngine, rootId: string, errors: Er
 
 /**
  * FR-18: the `$id` of the schema that holds a node. A union may live in another schema than the one validated (a layout record's
- * `rule` is opf.schema.json's HeadingRule), and its branches' local `$ref`s are that schema's.
+ * `rule` is opf.schema.json's TitleRule), and its branches' local `$ref`s are that schema's.
  */
 const holders = new WeakMap<object, string>();
 let indexed = false;

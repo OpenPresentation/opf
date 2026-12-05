@@ -11,7 +11,7 @@ import { DESIGN_OPTIONS, TITLE_RULES, getDesignOption, setDesignOption } from ".
 const catalogs = [defaultCatalog];
 const deck = () => ({
   name: "Rules fixture",
-  design: { titleRule: { position: "below", width: 64, color: "accent2" } },
+  design: { titleRule: { position: "below", length: 64, color: "accent2" } },
   slides: [
     {
       title: "Notes from the site walk",
@@ -32,14 +32,14 @@ const rules = (presentation) => presentation.slides[0].blocks.map((block) => blo
   const option = DESIGN_OPTIONS.find((entry) => entry.id === "titleRule");
   assert.deepEqual([option.type, [...option.values], option.path, option.scopes], ["rule", [...TITLE_RULES], "design.titleRule", ["deck", "slide"]]);
   const editor = session();
-  assert.deepEqual(getDesignOption(editor.presentation, "titleRule").value, { position: "below", width: 64, color: "accent2" });
+  assert.deepEqual(getDesignOption(editor.presentation, "titleRule").value, { position: "below", length: 64, color: "accent2" });
   setDesignOption(editor, "titleRule", "above");
   assert.equal(editor.presentation.design.titleRule, "above");
-  setDesignOption(editor, "titleRule", { position: "below", width: "full", thickness: 1 }, { slideIndex: 0 });
-  assert.deepEqual(editor.presentation.slides[0].design.titleRule, { position: "below", width: "full", thickness: 1 });
+  setDesignOption(editor, "titleRule", { position: "below", length: "full", thickness: 1 }, { slideIndex: 0 });
+  assert.deepEqual(editor.presentation.slides[0].design.titleRule, { position: "below", length: "full", thickness: 1 });
   setDesignOption(editor, "titleRule", null, { slideIndex: 1 });
   assert.equal(editor.presentation.slides[1].design?.titleRule, undefined, "null removes the slide's value");
-  for (const value of [true, "left", { width: 80 }]) assert.throws(() => setDesignOption(editor, "titleRule", value), /Title rule is one of above, below, none/);
+  for (const value of [true, "left", { position: "below", width: 80 }]) assert.throws(() => setDesignOption(editor, "titleRule", value), /Title rule is one of above, below, none/);
   editor.undo();
   assert.equal(editor.presentation.slides[1].design.titleRule, "none", "one undo step");
   // The preview follows the document: a slide's "none" draws no title rule, the deck's object form draws one.
@@ -71,6 +71,6 @@ const rules = (presentation) => presentation.slides[0].blocks.map((block) => blo
   editor.undo();
   assert.deepEqual(rules(editor.presentation).slice(1, 3), ["above", "below"], "undo restores both");
   assert.throws(() => editor.applyPatch([{ op: "replace", path: "/slides/0/blocks/1/rule", value: "none" }], { rejectInvalid: true }), "none is not a block rule");
-  assert.deepEqual(editor.presentation.design.titleRule, { position: "below", width: 64, color: "accent2" }, "the deck rule is untouched throughout");
+  assert.deepEqual(editor.presentation.design.titleRule, { position: "below", length: 64, color: "accent2" }, "the deck rule is untouched throughout");
 }
 console.log("fr-18-rules: ok");
