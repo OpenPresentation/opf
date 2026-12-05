@@ -5848,7 +5848,7 @@
         "center",
         "end"
       ],
-      "description": "A block's place in its cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. stretch fills the cell; start, center and end take the height the block draws at the start, middle or end of the cell. Up and down, start is the top, center the middle and end the bottom, as a region's anchor names them; side to side, start and end are logical and mirror right to left. In a column only a block of fixed proportions (a picture or a shape) moves; text keeps the whole line. place moves the block's box; the text's alignment and a shape's anchor move the text inside it."
+      "description": "A block's place in its cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. stretch fills the cell; start, center and end take the height the block draws at the start, middle or end of the cell. Up and down, start is the top, center the middle and end the bottom, as a region's anchor names them; side to side, start and end are logical and mirror right to left. In a column only a block of fixed proportions (a picture or a shape) moves, to start, center or end; text keeps the whole line. In a column stretch changes nothing: a picture or shape keeps its proportions in the middle of its line, as without place, and text keeps the whole line. place moves the block's box; the text's alignment and a shape's anchor move the text inside it."
     },
     "BlockDistribute": {
       "type": "string",

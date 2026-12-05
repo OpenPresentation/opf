@@ -158,3 +158,14 @@ test('validate warns where a key has no effect and names the key that would work
   assert.deepEqual(warnings({ composition: { mode: 'column', place: 'start' }, blocks: [circle, text('a')] }), [], 'the circle moves, so the container place works');
   assert.deepEqual(warnings({ composition: { mode: 'column', distribute: 'between' }, blocks: [text('a'), text('b')] }), []);
 });
+
+test('stretch makes a card the height of the row where its siblings hug their text, at the type size the row has without it', () => {
+  const row = (place) => ({ title: 'Cards', design: { contentBox: true }, composition: { mode: 'row', ...(place ? { place } : {}) }, blocks: [{ text: 'Ten seats, shared folders, chat support and a named contact for the first month.' }, { text: 'Two seats.' }] });
+  const stretched = (slide) => ({ ...slide, blocks: [slide.blocks[0], { ...slide.blocks[1], place: 'stretch' }] });
+  const hugging = compose(row('start')), placed = compose(stretched(row('start')));
+  const frame = (result, index) => item(result, `slides.0.blocks.${index}.text`).frameBox;
+  assert.ok(frame(hugging, 1).height < frame(hugging, 0).height, 'start: the short card hugs its text');
+  assert.ok(near(frame(placed, 1).height, placed.contentBox.height, 2), 'stretch: the short card fills the row');
+  assert.ok(frame(placed, 1).height > frame(placed, 0).height, 'its sibling still hugs its text');
+  for (const place of [undefined, 'start']) assert.equal(sizes(compose(stretched(row(place)))), sizes(compose(row(place))), `row place ${place ?? 'automatic'}`);
+});

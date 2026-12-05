@@ -397,10 +397,28 @@
           "aspectRatio": 1,
           "fill": "accent3",
           "place": "end"
+        }
+      ]
+    },
+    {
+      "id": "block-stretch",
+      "title": "Two cards hug their text, one stretched to the row",
+      "design": {
+        "contentBox": true
+      },
+      "composition": {
+        "mode": "row",
+        "place": "start"
+      },
+      "blocks": [
+        {
+          "text": "Short note."
         },
         {
-          "shape": "rect",
-          "fill": "accent4",
+          "text": "A longer note that runs onto a second line."
+        },
+        {
+          "text": "Stretched.",
           "place": "stretch"
         }
       ]

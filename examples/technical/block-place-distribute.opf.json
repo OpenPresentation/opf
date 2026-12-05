@@ -101,6 +101,7 @@
       "title": "Plans on shared tracks",
       "composition": {
         "mode": "row",
+        "place": "center",
         "tracks": "shared"
       },
       "blocks": [

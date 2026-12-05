@@ -5605,11 +5605,19 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   if (body.length < 2 || !(prose || metrics || tableNote || codeAside)) return undefined;
   const height = (fit: TextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
   const scale = Math.min(result.width, result.height) / 720, metricRows = metrics ? new Set(body.map(item => Math.round(item.box.y))).size : 0;
+  // FR-15: a block placed up or down in its cell counts with its height, not its place: centered on the blocks the slide places
+  // automatically (where they are), else at its cell's top, so a place never changes how far the body grows.
+  let unplacedMiddle: number | undefined | null = null;
   const extentOf = (item: ComposedItem): readonly [number, number] => {
     const placed = PLACED_CELLS.get(item);
     if (!placed) return ownExtent(item);
-    const own = ownExtent(item), from = Math.min(...placed.block.map(entry => ownExtent(entry)[0]));
-    const shift = placed.cell.y - from;
+    if (unplacedMiddle === null) {
+      const free = body.filter(entry => !PLACED_CELLS.has(entry)).map(ownExtent);
+      unplacedMiddle = free.length ? (Math.min(...free.map(extent => extent[0])) + Math.max(...free.map(extent => extent[1]))) / 2 : undefined;
+    }
+    const own = ownExtent(item), block = placed.block.map(ownExtent);
+    const from = Math.min(...block.map(extent => extent[0])), to = Math.max(...block.map(extent => extent[1]));
+    const shift = unplacedMiddle !== undefined ? unplacedMiddle - (from + to) / 2 : placed.cell.y - from;
     return [own[0] + shift, own[1] + shift];
   };
   const ownExtent = (item: ComposedItem): readonly [number, number] => {
