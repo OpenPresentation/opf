@@ -48,10 +48,14 @@ describe('engine defaults', () => {
     assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, defaults.fontScheme);
   });
 
-  test('they are the drawing fields of the gallery records minimal, cool-horizon and aptos', () => {
+  // DD-01 reworked the gallery's color schemes and left the engine default as it was: the engine default color scheme moves
+  // with the default theme (studio) in a later design-defaults step, which ties it to a gallery record again. Until then it
+  // keeps cool-horizon's slots from before DD-01, and only the theme and the font scheme are the gallery's drawing fields.
+  test('they are the drawing fields of the gallery records minimal and aptos, and a full twelve-slot scheme', () => {
     assert.deepEqual(ENGINE_DEFAULT_THEME, drawn(gallery.themes.minimal, ['background', 'dimensions']));
     const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
-    assert.deepEqual(ENGINE_DEFAULT_COLOR_SCHEME, drawn(gallery.colorSchemes['cool-horizon'], slots));
+    assert.deepEqual(Object.keys(ENGINE_DEFAULT_COLOR_SCHEME).sort(), [...slots].sort());
+    assert.deepEqual(Object.keys(drawn(gallery.colorSchemes['cool-horizon'], slots)).sort(), [...slots].sort());
     assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, drawn(gallery.fontSchemes.aptos, ['major', 'minor', 'scriptGroup']));
   });
 
@@ -61,7 +65,11 @@ describe('engine defaults', () => {
     assert.deepEqual(alone.options.fontFamilies, hosted.options.fontFamilies);
     assert.equal(alone.options.darkBackground, hosted.options.darkBackground);
     assert.deepEqual([alone.options.width, alone.options.height], [hosted.options.width, hosted.options.height]);
-    for (const slot of ['accent1', 'dark2', 'light1']) assert.equal(alone.resolved.colorScheme[slot], hosted.resolved.colorScheme[slot], slot);
+    // the colors are the engine default's and cool-horizon's, apart until the engine default follows the default theme (DD-01)
+    for (const slot of ['accent1', 'dark2', 'light1']) {
+      assert.equal(alone.resolved.colorScheme[slot], ENGINE_DEFAULT_COLOR_SCHEME[slot], slot);
+      assert.equal(hosted.resolved.colorScheme[slot], gallery.colorSchemes['cool-horizon'][slot], slot);
+    }
   });
 });
 

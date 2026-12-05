@@ -13,7 +13,7 @@
 // the transforms of the groups a shape sits in are known; a color is read with its transforms in document order.
 import {XMLParser} from 'fast-xml-parser';
 import {applyColorTransform, colorTransform, presetAspect} from '@openpresentation/opf/composition';
-import {drawingObject} from './background-import.js';
+import {drawingObject, pathCommands} from './background-import.js';
 import {colorTransforms, presetPatterns, readBackgroundColor} from './background.js';
 import {SHADOW_PRESETS} from './effects.js';
 import {readFrameAlt} from './frame-alt.js';
@@ -232,8 +232,10 @@ function arcCommands(start, wR, hR, stAng, swAng) {
 
 /**
  * An a:custGeom as an OPF path: SVG path data in a 0 to 1 box (each a:path scaled by its own w and h, so the outline stretches to the
- * frame as the format says). Guide coordinates are evaluated from the shape's gdLst; arcs become cubic Béziers. `modes` is true when
- * a path has a fill mode or a stroke flag OPF's single path has no form for. Undefined when no outline is readable.
+ * frame as the format says). Guide coordinates are evaluated from the shape's gdLst; arcs become cubic Béziers. I7: the commands are read
+ * in document order (moves, lines and curves interleaved, every subpath), and `parts` lists each a:path's data with whether it is filled
+ * (`fill` other than "none") and stroked (`stroke` not "0"), so readShape can keep the paths that draw. `modes` is true when a path has
+ * a shading fill mode (darken, lighten, ...) or could not be read. Undefined when no outline is readable.
  */
 export function readCustomGeometry(custom, frame) {
   const guides = new Map([['l', 0], ['t', 0], ['r', frame.cx], ['b', frame.cy], ['w', frame.cx], ['h', frame.cy], ['hc', frame.cx / 2], ['vc', frame.cy / 2]]);
@@ -245,41 +247,42 @@ export function readCustomGeometry(custom, frame) {
   for (const path of array(custom['a:pathLst']?.['a:path'])) {
     const w = number(path.w) || frame.cx, h = number(path.h) || frame.cy;
     if (!(w > 0) || !(h > 0)) continue;
-    if ((path.fill && path.fill !== 'norm') || path.stroke === '0' || path.stroke === 'false' || path.extrusionOk === '1') modes = true;
+    const filled = path.fill !== 'none', stroked = path.stroke !== '0' && path.stroke !== 'false';
+    if ((path.fill && path.fill !== 'norm' && path.fill !== 'none') || path.extrusionOk === '1') modes = true;
     const point = node => { const x = guessNumber(node?.x, guides), y = guessNumber(node?.y, guides); return x === undefined || y === undefined ? undefined : [x / w, y / h]; };
     const fmt = value => String(round(value, 5));
-    let d = '', current = [0, 0], failed = false;
-    for (const [name, nodes] of Object.entries(path)) {
-      for (const node of array(nodes)) {
-        if (name === 'a:close') { d += 'Z '; continue; }
-        const points = array(node?.['a:pt']).map(point);
-        if (name === 'a:moveTo' || name === 'a:lnTo') {
-          if (!points[0]) { failed = true; continue; }
-          d += `${name === 'a:moveTo' ? 'M' : 'L'}${fmt(points[0][0])} ${fmt(points[0][1])} `;
-          current = points[0];
-        } else if (name === 'a:cubicBezTo') {
-          if (points.length !== 3 || points.some(item => !item)) { failed = true; continue; }
-          d += `C${points.map(item => `${fmt(item[0])} ${fmt(item[1])}`).join(' ')} `;
-          current = points[2];
-        } else if (name === 'a:quadBezTo') {
-          if (points.length !== 2 || points.some(item => !item)) { failed = true; continue; }
-          d += `Q${points.map(item => `${fmt(item[0])} ${fmt(item[1])}`).join(' ')} `;
-          current = points[1];
-        } else if (name === 'a:arcTo') {
-          const wR = guessNumber(node.wR, guides), hR = guessNumber(node.hR, guides), st = guessNumber(node.stAng, guides), sw = guessNumber(node.swAng, guides);
-          if ([wR, hR, st, sw].some(value => value === undefined)) { failed = true; continue; }
-          // Work in the path's own units so a non-uniform w and h keep their ellipse; the result is scaled to the box afterwards.
-          const arc = arcCommands([current[0] * w, current[1] * h], wR, hR, st, sw);
-          for (const [, ...values] of arc.commands) d += `C${values.map((value, index) => fmt(index % 2 ? value / h : value / w)).join(' ')} `;
-          current = [arc.end[0] / w, arc.end[1] / h];
-        }
+    let d = '', current = [0, 0], start = [0, 0], failed = false;
+    const commands = path[pathCommands] ?? Object.entries(path).flatMap(([name, nodes]) => /^a:/.test(name) ? array(nodes).map(node => [name, node]) : []);
+    for (const [name, node] of commands) {
+      if (name === 'a:close') { d += 'Z '; current = start; continue; }
+      const points = array(node?.['a:pt']).map(point);
+      if (name === 'a:moveTo' || name === 'a:lnTo') {
+        if (!points[0]) { failed = true; continue; }
+        d += `${name === 'a:moveTo' ? 'M' : 'L'}${fmt(points[0][0])} ${fmt(points[0][1])} `;
+        current = points[0];
+        if (name === 'a:moveTo') start = points[0];
+      } else if (name === 'a:cubicBezTo') {
+        if (points.length !== 3 || points.some(item => !item)) { failed = true; continue; }
+        d += `C${points.map(item => `${fmt(item[0])} ${fmt(item[1])}`).join(' ')} `;
+        current = points[2];
+      } else if (name === 'a:quadBezTo') {
+        if (points.length !== 2 || points.some(item => !item)) { failed = true; continue; }
+        d += `Q${points.map(item => `${fmt(item[0])} ${fmt(item[1])}`).join(' ')} `;
+        current = points[1];
+      } else if (name === 'a:arcTo') {
+        const wR = guessNumber(node.wR, guides), hR = guessNumber(node.hR, guides), st = guessNumber(node.stAng, guides), sw = guessNumber(node.swAng, guides);
+        if ([wR, hR, st, sw].some(value => value === undefined)) { failed = true; continue; }
+        // Work in the path's own units so a non-uniform w and h keep their ellipse; the result is scaled to the box afterwards.
+        const arc = arcCommands([current[0] * w, current[1] * h], wR, hR, st, sw);
+        for (const [, ...values] of arc.commands) d += `C${values.map((value, index) => fmt(index % 2 ? value / h : value / w)).join(' ')} `;
+        current = [arc.end[0] / w, arc.end[1] / h];
       }
     }
-    if (!failed && d.trim()) parts.push(d.trim());
+    if (!failed && d.trim()) parts.push({d: d.trim(), fill: filled, stroke: stroked});
     else if (failed) modes = true;
   }
   if (!parts.length) return undefined;
-  return {path: parts.join(' '), modes};
+  return {path: parts.map(part => part.d).join(' '), parts, modes};
 }
 
 // ---------------------------------------------------------------------------
@@ -439,6 +442,21 @@ function readEffects(list, context, drop, scale) {
   return out;
 }
 
+// I7: OPF's path is filled and stroked as one. A path PowerPoint does not fill (fill="none") or stroke (stroke="0") draws nothing of that
+// paint, so the paths that draw nothing under the shape's own fill and line are left out, and where every remaining path draws the same
+// paints the shape takes that look: no fill (an outline icon's paths) or no line. Paths that draw different paints keep their union, reported.
+function customPathModes(fields, parts, drop) {
+  const fillOff = fields.fill === 'none', strokeOff = fields.stroke === 'none';
+  const paints = part => [part.fill && !fillOff, part.stroke && !strokeOff];
+  const drawing = parts.filter(part => paints(part).some(Boolean));
+  const used = drawing.length ? drawing : parts;
+  fields.path = used.map(part => part.d).join(' ');
+  if (new Set(used.map(part => paints(part).join('/'))).size > 1) { drop('custom path fill or stroke mode'); return; }
+  const [filled, stroked] = paints(used[0]);
+  if (!filled && !fillOff) { fields.fill = 'none'; delete fields.opacity; }
+  if (!stroked && !strokeOff) fields.stroke = 'none';
+}
+
 // ---------------------------------------------------------------------------
 // The theme style
 
@@ -477,8 +495,9 @@ export function readShape(drawn, context) {
   const fields = {};
   // Geometry.
   const preset = spPr['a:prstGeom']?.prst;
+  let custom;
   if (object(spPr['a:custGeom'])) {
-    const custom = frame ? readCustomGeometry(spPr['a:custGeom'], frame) : undefined;
+    custom = frame ? readCustomGeometry(spPr['a:custGeom'], frame) : undefined;
     if (custom) { fields.path = custom.path; if (custom.modes) drop('custom path fill or stroke mode'); }
     else { drop('custom geometry'); fields.shape = 'rect'; }
   } else if (preset) {
@@ -515,6 +534,7 @@ export function readShape(drawn, context) {
   if (stroke !== undefined) fields.stroke = stroke;
   if (style.name === undefined) fields.style = 'none';
   else if (style.name !== 'moderate') fields.style = style.name;
+  if (custom) customPathModes(fields, custom.parts, drop);
   Object.assign(fields, readEffects(spPr['a:effectLst'], colors, drop, scale));
   if (object(spPr['a:effectDag'])) drop('effect graph');
   // Transform.

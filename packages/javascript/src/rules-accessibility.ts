@@ -1,5 +1,5 @@
-import { CHART_SERIES_MIN_LIGHTNESS_STEP, chartColorsAsWritten, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors } from './color.js';
-import { type LayoutBox, textInkBox } from './composition.js';
+import { colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartColorsAsWritten, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors, tableHeaderColor } from './color.js';
+import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
@@ -25,6 +25,7 @@ import {
 	type BackdropSample,
 	type Rec,
 	backdropColors,
+	blend,
 	colorDifference,
 	contrastRatio,
 	lightnessDifference,
@@ -82,6 +83,86 @@ function slideBackdrop(context: RuleSlide, box?: { x: number; y: number; width: 
 	return backdropColors(design.backdrop, box, design.dimensions);
 }
 
+/**
+ * DD-26: where a text's backdrop comes from. A source answers for the text's ink box with the colors under it, or `undefined` when it
+ * does not apply there; `undefined` from every source never happens (the slide source always answers). Sources are tried in order,
+ * the first answer wins: the emphasis surface, the card fill, a back-layer shape, the slide.
+ * FR-14's `surface` on a block plugs in here as one more source (before the back-layer shape source, after the card), without
+ * touching the rest of collectSamples.
+ */
+type BackdropSource = (box: LayoutBox | undefined) => BackdropSample | undefined;
+/** The result of a source that knows the backdrop cannot be measured (a picture under the text): the sample is dropped, nothing is reported. */
+const UNMEASURABLE: BackdropSample = { colors: [], unknown: true };
+
+function resolveBackdrop(sources: readonly BackdropSource[], box?: LayoutBox): BackdropSample | undefined {
+	for (const source of sources) {
+		const found = source(box);
+		if (found === UNMEASURABLE) return undefined;
+		if (found) return found;
+	}
+	return undefined;
+}
+
+/** The alpha (0..1) a ColorRef carries: an eight-digit hex literal's alpha byte (also through a lighter or darker object, and a scheme slot). */
+function colorAlpha(reference: unknown, design: ResolvedDesign): number {
+	const transform = colorTransform(reference);
+	if (transform) return colorAlpha(transform.color, design);
+	if (typeof reference !== 'string') return 1;
+	const text = /^#[0-9a-f]{8}$/i.test(reference.trim()) ? reference.trim() : /^#[0-9a-f]{8}$/i.test(String(design.colorScheme[reference.trim()] ?? '')) ? String(design.colorScheme[reference.trim()]) : '';
+	return text ? Number.parseInt(text.slice(7), 16) / 255 : 1;
+}
+
+/**
+ * DD-26: the colors a back-layer shape paints, each as [color, opacity]: a solid fill's color, a gradient's stops, a pattern's two colors.
+ * `undefined` when the fill cannot be read (a picture, an unresolvable color): the backdrop is then unknown. `[]` for no fill.
+ */
+function shapePaint(entry: ComposedOverlayShape, design: ResolvedDesign): [string, number][] | undefined {
+	const fill = entry.shape.fill, opacity = (fill as { opacity?: number }).opacity ?? 1;
+	const paint = (reference: unknown): [string, number] | undefined => {
+		const color = resolveTextColor(reference, design, '');
+		return color ? [color, colorAlpha(reference, design) * opacity] : undefined;
+	};
+	let refs: unknown[];
+	if (fill.type === 'none') return [];
+	if (fill.type === 'solid') refs = [fill.color];
+	else if (fill.type === 'gradient') refs = fill.gradient.stops.map((stop) => stop.color);
+	else if (fill.type === 'pattern') refs = [fill.foreground ?? 'text', fill.background ?? 'background'];
+	else return undefined;
+	const painted = refs.map(paint);
+	return painted.every((entry): entry is [string, number] => entry !== undefined) ? painted : undefined;
+}
+
+/** A shape whose frame is its outline: only then does the frame containing the text mean the text sits on the fill. */
+const FILLS_ITS_FRAME = new Set(['rect', 'roundRect', 'round1Rect', 'round2SameRect', 'snip1Rect', 'snip2SameRect']);
+
+/**
+ * DD-26: the back-layer shape source. The shapes of `layer: "back"` are painted after the slide background and before the content, so each
+ * one over the ink box is a layer of the backdrop, in drawing order (the topmost is the last). Over the colors beneath it (the slide's,
+ * or a shape's below), a shape that contains the ink box gives its fill composited by its alpha and opacity; one that only overlaps
+ * gives both (the worst case, as an edge band does). A picture or unreadable fill makes the backdrop unmeasurable.
+ */
+function backLayerSource(context: RuleSlide, under: BackdropSource): BackdropSource {
+	const shapes = (context.composition?.overlayShapes ?? []).filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape' && entry.layer === 'back' && !entry.shape.hidden);
+	return (box) => {
+		const base = under(box);
+		if (!shapes.length || !box || !base) return base;
+		let colors = base.colors, unknown = base.unknown, touched = false;
+		for (const entry of shapes) {
+			const frame = entry.shape.box;
+			if (!overlaps(box, frame)) continue;
+			const painted = shapePaint(entry, context.design);
+			if (painted === undefined) return UNMEASURABLE;
+			if (!painted.length) continue;
+			touched = true;
+			const covers = within(box, frame) && FILLS_ITS_FRAME.has(entry.shape.preset ?? '') && !entry.shape.rotate;
+			const composited = painted.flatMap(([color, alpha]) => (colors.length ? colors : [color]).map((beneath) => (alpha >= 1 ? color : blend(color, beneath, alpha))));
+			colors = [...new Set(covers ? composited : [...colors, ...composited])];
+			if (covers && painted.every(([, alpha]) => alpha >= 1)) unknown = false;
+		}
+		return touched ? { colors, unknown } : base;
+	};
+}
+
 function collectSamples(context: RuleSlide): TextSample[] {
 	const measurement = context.measurement;
 	const { design, composition } = context;
@@ -94,11 +175,15 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	const surfaceDesign: ResolvedDesign | undefined = emphasis ? { ...design, colors: { ...design.colors, background: emphasis.fill, surface: emphasis.roles.surface, text: emphasis.roles.text, mutedText: emphasis.roles.textSecondary, primary: emphasis.roles.primary, secondary: emphasis.roles.secondary, accent: emphasis.roles.accent } } : undefined;
 	const emphasisBackdrop: BackdropSample | undefined = emphasis ? { colors: [emphasis.fill], unknown: false } : undefined;
 	const scale = Math.min(design.dimensions.width, design.dimensions.height) / 720;
+	const panels = backLayerSource(context, (box) => slideBackdrop(context, box));
 	for (const item of composition.items) {
 		// LH-06: an item on the emphasis surface is drawn in the surface's roles on its fill.
 		const itemDesign = item.emphasis && surfaceDesign ? surfaceDesign : design;
 		if (['chart', 'image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'chart' || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
-		const backdrop = item.emphasis && emphasisBackdrop ? emphasisBackdrop : item.frameBox ? surface : slideBackdrop(context, textInkBox(item, measurement));
+		// DD-26: one list of backdrop sources (see BackdropSource); an unmeasurable backdrop (a picture panel) drops the item's samples.
+		const sources: BackdropSource[] = [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
+		const backdrop = resolveBackdrop(sources, textInkBox(item, measurement));
+		if (!backdrop) continue;
 		const itemPath = pointerOfDotted(item.path);
 		const heading = item.field === 'title' || item.field === 'subtitle' || item.field === 'tag';
 		const baseSize = (item.text?.fontSize ?? 25 * scale) / scale;
@@ -106,11 +191,13 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const label = item.field === 'title' ? 'Title' : item.field === 'subtitle' ? 'Subtitle' : item.field === 'tag' ? 'Tag' : 'Text';
 		if (item.field === 'table') {
 			const grid = tableGrid(item.value, item.path);
+			// DD-23: a header cell is drawn on the ground mixed toward the text (core tableHeaderColor), a body cell with no fill of its own on
+			// the ground itself: the card's fill in a card, else the slide (or surface) backdrop.
+			const header = tableHeaderColor(item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text);
 			for (const row of grid.rows)
 				for (const cell of row) {
 					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
-					const fill = fillRef || (cell.header ? itemDesign.colors.primary : itemDesign.colors.surface);
-					const cellBackdrop: BackdropSample = { colors: [fill], unknown: false };
+					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header ? { colors: [header], unknown: false } : backdrop;
 					const cellPath = pointerOfDotted(cell.valuePath);
 					const stylePath = pointerOfDotted(cell.path) + '/style/color';
 					if (cell.style.color != null) {
@@ -162,10 +249,21 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			}
 		}
 	}
+	// DD-26: the numeral of a step badge is drawn in the color readable on the primary, on a circle in the primary (renderSteps). A badge
+	// with a check mark has no numeral; a ruled row's numeral (`numeral`) is text on the slide in the tag color, and is not a circle.
+	const numeralColor = readableSchemeColor(design.colors.primary, { neutrals: design.neutrals, text: design.colors.text, background: design.colors.background }).hex;
+	for (const step of composition.steps ?? [])
+		for (const badge of step.badges)
+			if (badge.label && !badge.check && !badge.numeral)
+				samples.push({ path: pointerOfDotted(badge.path), color: numeralColor, sizePx: badge.fontSize / scale, bold: true, backdrop: { colors: [design.colors.primary], unknown: false }, source: 'default', label: 'Step number' });
 	// Header and footer text is drawn in the muted text color at the slide edge.
-	for (const part of composition.furniture?.parts ?? [])
-		if (part.type === 'text')
-			samples.push({ path: pointerOfDotted(part.sourcePath ?? part.path), color: design.colors.mutedText, sizePx: ((part as { fit?: { fontSize: number } }).fit?.fontSize ?? 13 * scale) / scale, bold: false, backdrop: slideBackdrop(context, part.box), source: 'default', label: part.kind === 'header' ? 'Header text' : 'Footer text' });
+	// DD-26: furniture over a picture panel is unmeasurable and dropped, as body text is (no fallback to the slide's colors).
+	for (const part of composition.furniture?.parts ?? []) {
+		if (part.type !== 'text') continue;
+		const backdrop = resolveBackdrop([panels], part.box);
+		if (backdrop)
+			samples.push({ path: pointerOfDotted(part.sourcePath ?? part.path), color: design.colors.mutedText, sizePx: ((part as { fit?: { fontSize: number } }).fit?.fontSize ?? 13 * scale) / scale, bold: false, backdrop, source: 'default', label: part.kind === 'header' ? 'Header text' : 'Footer text' });
+	}
 	return samples;
 }
 

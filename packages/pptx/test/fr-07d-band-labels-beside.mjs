@@ -32,12 +32,14 @@ const bandLabels = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].flatMap
 });
 
 // The chart parts of the round-3 decks as main exported them before FR-07d (every part and the preview SVG were compared byte for byte
-// with main b842f86ea when FR-07d was built; these pin the chart parts).
+// with main b842f86ea when FR-07d was built; these pin the chart parts). DD-01 re-pinned all four: the decks draw with gallery color schemes,
+// whose colors it changed, and again for the chart-text fallback to the primary text (the soft neutral misses 4.5:1 on the reworked grounds);
+// a token diff against main 67ba23113 showed only color values changed, the reference receipt's written color included.
 const INSIDE = {
-  'bands-column': '6decd68dae8992e17068be0563b7f02b175e62b90b7334856d0b5fa3f09ddf22',
-  'bands-line-reference': '9f10cca4e8da34b6b9f7339f17e77c67db72696d123d9340b573312acb56751c',
-  'bullet-kpis': '264042e86998ffff15e56e4bc5c3ba4a235a2d9dee8353991c4b582bbef95404',
-  'bullet-rtl': '2273bc39df5bb307031577e1906c6228f9cd749ac3dcaee62143b6e27b868dfb',
+  'bands-column': 'a9ab795eaa0b893c5a2902492a6d9701f82e729bb6cfd396cefa3e6bd8bbfe46',
+  'bands-line-reference': '7c40220543069a754417aa26e0c484ab540518a450b40951497d29a78a1c8822',
+  'bullet-kpis': '9704a30a1adf28ec4d3c409dcc0f1847d2c8f3f5874ecb0f590fe415bc03407b',
+  'bullet-rtl': 'a3bd8b19c3d5a20ab7004307f0ce1143b8367a020a56411ebcab3ded7f340938',
 };
 
 test('labels that fit inside their bands export as before FR-07d', async () => {

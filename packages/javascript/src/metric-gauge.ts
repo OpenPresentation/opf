@@ -8,13 +8,14 @@
 // definition (shape-geometry.ts) and the PowerPoint export writes as native shapes. No engine computes a gauge on its own.
 //
 // Browser-safe and synchronous: no fonts, DOM or network.
-import { chartBandFill, chartBandRanges, chartBandOrderDiagnostic, readChartBands, type ChartBandColors, type ChartBandRange, type ChartBandSpec } from './chart-bands.js';
+import { CHART_BAND_NEUTRAL_CONTRASTS, chartBandFill, chartBandRanges, chartBandOrderDiagnostic, neutralFill, readChartBands, type ChartBandColors, type ChartBandRange, type ChartBandSpec } from './chart-bands.js';
+import { colorContrast } from './color.js';
 import { formatDataNumber } from './chart-data.js';
 import type { LayoutBox, TextStyle } from './composition.js';
 import type { MetricDataDiagnostic, ResolvedMetric } from './metric-data.js';
 import { NUMBER_GROUPING_MIN } from './number-grouping.js';
 import { formatNumber } from './numerals.js';
-import { mixOklab } from './oklab.js';
+import { mixOklab, srgbToOklab } from './oklab.js';
 import { SCHEME_COLOR_NAMES, type SchemeColorName } from './table-color-scale-range.js';
 
 /** The track's (and each band's) thickness as a share of the arc's outer radius. */
@@ -27,6 +28,10 @@ export const METRIC_GAUGE_TARGET_LENGTH = 1.4;
 export const METRIC_GAUGE_TARGET_WIDTH_PX = 2;
 /** The track's neutral: the scheme's text mixed into the surface (OKLab) at this share. */
 export const METRIC_GAUGE_TRACK_SHARE = 0.12;
+/** DD-01 (supervisor, 2026-12-04): the OKLab distance the value arc keeps from the track and from every neutral band. */
+export const METRIC_GAUGE_VALUE_DISTANCE = 0.08;
+/** The least contrast between neighboring neutral bands, and of the faintest band (or the track) against the surface, when they step away from the value arc. */
+export const METRIC_GAUGE_NEUTRAL_STEP = 1.1;
 /** The narrowest arc drawn, in reference pixels (its outer width); a region that cannot hold it draws the metric without its gauge. */
 export const METRIC_GAUGE_MIN_WIDTH_PX = 96;
 /** The widest arc drawn, in reference pixels (twice its outer radius). */
@@ -198,6 +203,67 @@ export function metricGaugeTrackFill(colors: Pick<MetricGaugeColors, 'surface' |
   return mixOklab(colors.surface, colors.text, METRIC_GAUGE_TRACK_SHARE);
 }
 
+const oklabDistance = (a: string, b: string): number => {
+  const [x, y] = [srgbToOklab(a), srgbToOklab(b)];
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+};
+const CONTRAST_STEP = 0.01;
+
+/**
+ * DD-01 (supervisor, 2026-12-04): the contrasts (against the surface) the neutral bands' ladder ({@link CHART_BAND_NEUTRAL_CONTRASTS}) is
+ * drawn at under a value arc of color `value`, so that every rung stays {@link METRIC_GAUGE_VALUE_DISTANCE} from it. A rung that is far
+ * enough keeps its contrast. Otherwise the rungs first step toward the surface (lighter on a light ground, darker on a dark one), strongest
+ * first, each at least {@link METRIC_GAUGE_NEUTRAL_STEP} below the one before it and the faintest at least that much above the surface; when
+ * that leaves no room, they step away from the surface instead, faintest first, each at least that step above the one after it, up to the
+ * text itself. The order of the rungs is kept either way. The ladder unchanged when neither way gets every rung far enough.
+ */
+export function metricGaugeNeutralContrasts(colors: Pick<MetricGaugeColors, 'surface' | 'text'>, value: string, rungs: readonly number[] = CHART_BAND_NEUTRAL_CONTRASTS): number[] {
+  const near = (ratio: number) => oklabDistance(neutralFill(colors.surface, colors.text, ratio), value) < METRIC_GAUGE_VALUE_DISTANCE;
+  if (!rungs.some(near)) return [...rungs];
+  const order = rungs.map((ratio, index) => ({ ratio, index })).sort((a, b) => b.ratio - a.ratio);
+  const top = colorContrast(colors.text, colors.surface) ?? 1;
+  const toward = (): number[] | undefined => {
+    const out: number[] = [];
+    for (const [position, rung] of order.entries()) {
+      let ratio = position ? Math.min(rung.ratio, out[position - 1]! / METRIC_GAUGE_NEUTRAL_STEP) : rung.ratio;
+      while (near(ratio) && ratio >= METRIC_GAUGE_NEUTRAL_STEP) ratio -= CONTRAST_STEP;
+      if (ratio < METRIC_GAUGE_NEUTRAL_STEP || near(ratio)) return undefined;
+      out.push(ratio);
+    }
+    return out;
+  };
+  const away = (): number[] | undefined => {
+    const out: number[] = new Array(order.length);
+    for (let position = order.length - 1; position >= 0; position--) {
+      let ratio = position < order.length - 1 ? Math.max(order[position]!.ratio, out[position + 1]! * METRIC_GAUGE_NEUTRAL_STEP) : order[position]!.ratio;
+      while (near(ratio) && ratio <= top) ratio += CONTRAST_STEP;
+      if (ratio > top || near(ratio)) return undefined;
+      out[position] = ratio;
+    }
+    return out;
+  };
+  const sorted = toward() ?? away();
+  if (!sorted) return [...rungs];
+  const result = [...rungs];
+  for (const [position, rung] of order.entries()) result[rung.index] = Math.round(sorted[position]! * 1000) / 1000;
+  return result;
+}
+
+/**
+ * DD-01: the track's fill under a value arc of color `value` ({@link metricGaugeTrackFill} when it stays {@link METRIC_GAUGE_VALUE_DISTANCE}
+ * from it): otherwise the neutral whose contrast against the surface steps toward the surface until it is far enough, keeping at least
+ * {@link METRIC_GAUGE_NEUTRAL_STEP}, else away from the surface up to the text itself.
+ */
+export function metricGaugeTrackFillFor(colors: Pick<MetricGaugeColors, 'surface' | 'text'>, value: string): string {
+  const fill = metricGaugeTrackFill(colors);
+  if (oklabDistance(fill, value) >= METRIC_GAUGE_VALUE_DISTANCE) return fill;
+  const near = (ratio: number) => oklabDistance(neutralFill(colors.surface, colors.text, ratio), value) < METRIC_GAUGE_VALUE_DISTANCE;
+  const start = colorContrast(fill, colors.surface) ?? 1, top = colorContrast(colors.text, colors.surface) ?? 1;
+  for (let ratio = start; ratio >= METRIC_GAUGE_NEUTRAL_STEP; ratio -= CONTRAST_STEP) if (!near(ratio)) return neutralFill(colors.surface, colors.text, ratio);
+  for (let ratio = start; ratio <= top; ratio += CONTRAST_STEP) if (!near(ratio)) return neutralFill(colors.surface, colors.text, ratio);
+  return fill;
+}
+
 /** The value arc's color: the full scheme color of the band the value falls in when that band names one, else the primary. */
 export function metricGaugeValueFill(gauge: Pick<MetricGaugeLayout, 'bands' | 'valueBand'>, colors: Pick<MetricGaugeColors, 'primary' | 'resolve'>): string {
   const band = gauge.valueBand === undefined ? undefined : gauge.bands.find((entry) => entry.index === gauge.valueBand);
@@ -231,11 +297,14 @@ export function metricGaugeDrawing(gauge: MetricGaugeLayout, colors: MetricGauge
   const arcs: Omit<MetricGaugeArc, 'd'>[] = [];
   // The bands run from `min` (chartBandRanges starts the first drawn band there) to their last end; the track draws the rest of the arc.
   const last = gauge.bands.length ? gauge.bands[gauge.bands.length - 1]!.end : 0;
-  for (const [position, band] of gauge.bands.entries()) arcs.push({ part: `gauge band ${position + 1}`, role: 'band', band: band.index, frame: frame(r), adjust: segment(band.start, band.end, r, t), fill: chartBandFill(band, colors).toUpperCase() });
-  if (last < 1) arcs.push({ part: 'gauge track', role: 'track', frame: frame(r), adjust: segment(last, 1, r, t), fill: metricGaugeTrackFill(colors).toUpperCase() });
+  // DD-01: the neutral bands and the track step away from the value arc's color when they would stand too near it (the ladder keeps its order).
+  const value = metricGaugeValueFill(gauge, colors), rungs = metricGaugeNeutralContrasts(colors, value);
+  const bandFill = (band: MetricGaugeBand) => band.color === undefined ? neutralFill(colors.surface, colors.text, rungs[Math.max(0, band.neutral ?? 0) % rungs.length]!) : chartBandFill(band, colors);
+  for (const [position, band] of gauge.bands.entries()) arcs.push({ part: `gauge band ${position + 1}`, role: 'band', band: band.index, frame: frame(r), adjust: segment(band.start, band.end, r, t), fill: bandFill(band).toUpperCase() });
+  if (last < 1) arcs.push({ part: 'gauge track', role: 'track', frame: frame(r), adjust: segment(last, 1, r, t), fill: metricGaugeTrackFillFor(colors, value).toUpperCase() });
   if (gauge.fill > 0) {
     const inner = t * METRIC_GAUGE_VALUE_SHARE, radius = r - (t - inner) / 2;
-    arcs.push({ part: 'gauge value', role: 'value', frame: frame(radius), adjust: segment(0, gauge.fill, radius, inner), fill: metricGaugeValueFill(gauge, colors) });
+    arcs.push({ part: 'gauge value', role: 'value', frame: frame(radius), adjust: segment(0, gauge.fill, radius, inner), fill: value });
   }
   const middle = r - t / 2, half = t * METRIC_GAUGE_TARGET_LENGTH / 2;
   const target = gauge.target ? (() => {
