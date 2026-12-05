@@ -5,6 +5,7 @@ import {XMLParser} from 'fast-xml-parser';
 import {mediaFrameRecord} from '../dist/media-provenance.js';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
+import {FORMER_DESIGN} from './helpers/former-default.mjs';
 
 // FF-29: video payloads export the preview's placeholder. The frame links to a
 // web source and every placeholder shape carries OPF_MEDIA_V1, so import
@@ -13,7 +14,8 @@ import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 // and report invalid-media-provenance.
 const enc = new TextEncoder(), dec = new TextDecoder();
 const deck = {
-  $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Media deck', design: {fontScheme: 'roboto'},
+  // The deck is on the former default navy (DD-07b: named, since studio's light ground is the default now).
+  $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Media deck', design: {fontScheme: 'roboto', ...FORMER_DESIGN},
   assets: {'demo-video': {src: 'https://cdn.example.com/private/demo.mp4', title: 'Demo'}},
   slides: [
     {title: 'Titled', blocks: [{type: 'video', video: {src: 'https://example.com/walkthrough.mp4', title: 'Walkthrough', description: 'Two minute tour'}}]},
@@ -176,7 +178,8 @@ for (const assetBacked of [false, true]) for (const provenance of ['full', 'refe
   assert.deepEqual(videos(result.doc), [[]]);
   if(provenance===false) assert.deepEqual(result.doc.slides[0].blocks,[
     ...['frame','badge','play'].map(role=>({type:'text',text:`PowerPoint shape: OPF media slides.0.video ${role}`})),
-    {type:'text',text:[{text:'Visible',bold:true,fontSize:13.5,fontFamily:'Aptos',color:'light2'}]}
+    // This deck names no theme: the engine default's minor family and its secondary text slot on the light1 ground (DD-07b: studio's).
+    {type:'text',text:[{text:'Visible',bold:true,fontSize:13.5,fontFamily:'Figtree',color:'dark2'}]}
   ]);
   else assert.ok(blockTexts(result.doc).includes('Visible'));
   checks++;
@@ -466,9 +469,10 @@ for (const video of ['file:clip.mp4', 'data:video/mp4;base64,PRIVATE']) {
     return {size: run.match(/\bsz="([^"]+)"/)?.[1], family: run.match(/<a:latin typeface="([^"]+)"/)?.[1], color: run.match(/<a:(?:srgbClr|schemeClr) val="([^"]+)"/)?.[1]};
   };
   const firstStyle = nativeLinkStyle(firstReplay);
-  // RR-96: the link colour is the text role (a:schemeClr tx1, which this dark deck's clrMap points at light1), not a literal.
+  // RR-96: the link colour is a scheme role, not a literal: the hyperlink role (a:schemeClr hlink), which reads on this deck's default light1
+  // ground (DD-07b: studio's; on the former navy default it was the text role, tx1). The family is the default minor, Figtree.
   // The four short texts are a body under half full, so LH-48 grows them from the 21 pt role size; the style is the composed one.
-  assert.deepEqual({family: firstStyle.family, color: firstStyle.color}, {family:'Aptos', color:'tx1'});
+  assert.deepEqual({family: firstStyle.family, color: firstStyle.color}, {family:'Figtree', color:'hlink'});
   assert.ok(Number(firstStyle.size) >= 2100, `the link keeps at least its role size: ${firstStyle.size}`);
   assert.deepEqual(nativeLinkStyle(await toPptx(secondImported, {seed: 1})), firstStyle);
   for (const provenance of ['references-only', false]) {

@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
-import {chartHighlightColors, textColorForFill} from '@openpresentation/opf/composition';
+import {chartHighlightColors, ENGINE_DEFAULT_COLOR_SCHEME, textColorForFill} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from '@openpresentation/opf-render';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
@@ -38,6 +38,8 @@ const points = ser => [...ser.matchAll(/<c:dPt>([\s\S]*?)<\/c:dPt>/g)].map(match
 const themeAccent1 = theme => /<a:accent1><a:srgbClr val="(\w{6})"/.exec(theme)?.[1];
 const chartOf = imported => imported.slides[0].chart ?? imported.slides[0].blocks?.find(block => block.chart)?.chart;
 const ACCENT = '<a:schemeClr val="accent1"/>';
+// The decks name no theme, so they draw on the engine defaults (DD-07b: studio's light1 ground, dark1 text and accent1).
+const TEXT = `#${ENGINE_DEFAULT_COLOR_SCHEME.dark1.replace(/^#/, '')}`, DEFAULT_ACCENT = `#${ENGINE_DEFAULT_COLOR_SCHEME.accent1.replace(/^#/, '')}`;
 
 // The preview's own accent and muted colours for the same deck, read from its SVG, and the backdrop it judges them against (LH-105: no chart
 // draws a panel; it stands on the slide background).
@@ -163,7 +165,7 @@ for (const [type, source] of [['area', data], ['scatter', scatterData], ['radar'
   const blocks = [...north.matchAll(/<c:dLbl><c:idx val="(\d+)"\/>[\s\S]*?<\/c:dLbl>/g)].map(match => [Number(match[1]), colorsInXml(match[0], themeColorsOf(theme), clrMapOf(master))[0].hex]);
   assert.equal(blocks.length, 4, 'a label entry per point');
   const muted = /<a:srgbClr val="(\w{6})"\/>/.exec(seriesFill(north))[1];
-  const text = textColorForFill(`#${muted}`, '#FFFFFF').slice(1).toUpperCase();
+  const text = textColorForFill(`#${muted}`, TEXT).slice(1).toUpperCase();
   assert.equal(blocks[0][1], text, 'a label in a muted column contrasts with the muted fill');
   assert.equal(blocks[2][1], blocks[0][1]);
   // The accent point: contrast against the accent (the theme's accent1 or the adjusted literal), whichever the preview computed.
@@ -176,8 +178,8 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
   const {svg, panel} = previewColors(chart);
   const marks = [...svg.matchAll(/<(?:rect|path|circle|polyline)\b([^>]*)\/>/g)].map(match => Object.fromEntries([...match[1].matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]))).filter(mark => mark['data-opf-path']?.startsWith('slides.0.chart.data.'));
   const colors = new Set(marks.map(mark => (mark.fill && mark.fill !== 'none' ? mark.fill : mark.stroke)?.toUpperCase()));
-  const label = textColorForFill(panel, '#FFFFFF');
-  const expected = chartHighlightColors(panel, '#2874A6', label);
+  const label = textColorForFill(panel, TEXT);
+  const expected = chartHighlightColors(panel, DEFAULT_ACCENT, label);
   const exportedXml = exported.classic;
   const mutedHexes = [...exportedXml.matchAll(/<a:srgbClr val="(\w{6})"\/>/g)].map(match => `#${match[1]}`);
   assert.ok(colors.has(expected.muted.toUpperCase()), `${type}: the preview draws the core muted colour`);

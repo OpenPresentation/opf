@@ -4,12 +4,15 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {gallery} from '@openpresentation/gallery';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx, fromPptx} from '../dist/index.js';
+import {FORMER_DESIGN} from './helpers/former-default.mjs';
 
 // FR-07 (CR 5): a table color scale exports as native cell fills and text colors (editable in PowerPoint), and the scale itself comes back on
 // import while every cell it shaded still has its exported fill.
 
+// The deck is on the former default navy (DD-07b: named, since the engine default is studio's light ground), where the shaded fills are dark.
 const deck = () => ({
   name: 'Scale',
+  design: FORMER_DESIGN,
   slides: [
     {title: 'Win rate', table: {columns: ['Region', 'Q1', 'Q2'], rows: [{id: 'r-1', cells: ['EMEA', 0.2, 0.3]}, ['APAC', 0.1, 0.4], ['AMER', 'n/a', {value: 0.25, style: {fill: '#FF00FF'}}]], colorScale: {columns: ['Q1', 'Q2'], min: 0, max: 0.4}}},
     {title: 'Change', table: {columns: ['Product', 'YoY'], rows: [['Core', 0.12], ['Add-ons', -0.08], ['Services', 0]], colorScale: {columns: ['YoY'], colors: ['accent2', 'surface', 'accent1'], center: 0}}},

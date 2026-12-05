@@ -194,7 +194,7 @@ try {
 		}
 	};
 
-	// A deck in the default font scheme (Aptos, drawn with the vendored Intos faces): the view must get them through read_font_file.
+	// A deck in the default font scheme (studio's Figtree since DD-07b, a lazy face of the renderer): the view must get it through read_font_file.
 	const deck = {
 		name: "Quarterly update",
 		language: "en-US",
@@ -233,12 +233,12 @@ try {
 		const text = await view().locator("#deck-canvas").innerText();
 		assert.match(text, /Revenue grew 18% in Q3/);
 		const state = await hostState();
-		assert.ok(state.toolCalls.includes("read_font_file"), `the deck's Intos faces come from the server (calls: ${state.toolCalls.join(", ")})`);
+		assert.ok(state.toolCalls.includes("read_font_file"), `the deck's Figtree faces come from the server (calls: ${state.toolCalls.join(", ")})`);
 		const fontsLoaded = await page.frame({ url: /\/view$/ }).evaluate(async () => {
 			await document.fonts.ready;
 			return [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family);
 		});
-		assert.ok(fontsLoaded.some((family) => /Intos/.test(family)), `Intos is registered as bytes (loaded: ${fontsLoaded.join(", ")})`);
+		assert.ok(fontsLoaded.some((family) => /Figtree/.test(family)), `Figtree is registered as bytes (loaded: ${fontsLoaded.join(", ")})`);
 		assert.ok(fontsLoaded.some((family) => /Roboto/.test(family)), "Roboto, the startup face, is registered");
 		await shoot("preview-light");
 	});
