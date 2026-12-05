@@ -113,7 +113,10 @@ test('a refilled shaded cell: every shaded cell comes back with its fill, the re
   const fills = xml => cellFills(xml);
   const second = fills(strFromU8(unzipSync(again)['ppt/slides/slide1.xml']));
   // Every shaded cell has the same color as in the first export (a color that is exactly a theme color was a theme color there and is the same sRGB color now).
-  assert.deepEqual(second, [...evidence.map(([, , fill], index) => (index === 0 ? '123456' : fill)), 'FF00FF']);
+  // DD-23: the header row's soft band (an sRGB fill on each header cell) comes first, as in the first export.
+  const header = fills(strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml'])).slice(0, 3);
+  assert.equal(new Set(header).size, 1);
+  assert.deepEqual(second, [...header, ...evidence.map(([, , fill], index) => (index === 0 ? '123456' : fill)), 'FF00FF']);
 });
 
 test('a scale that does not fit the imported table: the shaded cells come back as plain fills', async () => {

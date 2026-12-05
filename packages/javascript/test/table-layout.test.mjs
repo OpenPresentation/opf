@@ -15,7 +15,8 @@ test('short table rows preserve baseline geometry and missing cells',()=>{
  const [first,second]=geometry.columnWidths;
  assert.ok(Math.abs(first+second-box.width)<.001);
  const empty=geometry.rows[2].cells[1].textBox;
- assert.ok(Math.abs(empty.x-(box.x+first+10))<.001&&Math.abs(empty.width-(second-20))<.001&&empty.y===136&&empty.height===42);
+ // DD-23: with no anchor the text sits in the middle of the row, between even 6 px insets (TABLE_CELL_PADDING).
+ assert.ok(Math.abs(empty.x-(box.x+first+10))<.001&&Math.abs(empty.width-(second-20))<.001&&empty.y>134&&Math.abs(empty.y+empty.height-176)<.001);
  assert.equal(geometry.rows[0].cells[1].path,'slides.0.table.columns.1');
  assert.equal(geometry.rows[2].cells[1].path,'slides.0.table.rows.1.1');
 });
@@ -60,7 +61,9 @@ test('readability settings and mixed-font metrics govern row fitting',()=>{
  assert.equal(large.overflow,false);
  const constrained=layoutTable(table,{...box,height:110},{minFontSizePx:8,textMeasurement:fontMetrics});
  assert.equal(constrained.overflow,false);
- assert.ok(constrained.rows[0].cells[0].fit.fontSize<15);
+ // E3: the cell's base is its written size (36 pt, 48 px), so the shrink shows on the drawn run: below 48*15/25 px, the size the
+ // earlier base-25 measure (fit.fontSize < 15) allowed.
+ assert.ok(constrained.rows[0].cells[0].fit.richLines[0].fragments[0].fontSize<48*15/25);
  assert.equal(layoutTable(table,{...box,height:110},{minFontSizePx:15,textMeasurement:fontMetrics}).overflow,true);
 });
 

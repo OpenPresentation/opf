@@ -169,6 +169,10 @@ const CHART_TYPES_ADDED_SINCE = new Set(["bullet"]);
 const FONT_SCHEMES_ADDED_SINCE = new Set(["times-new-roman-arial", "leelawadee-ui", "ebrima", "segoe-ui-regular",
   // DD-02 pairings
   "playfair-source", "lora-figtree", "garamond-figtree", "bitter-roboto", "caslon-work", "montserrat-source", "bebas-source", "anton-work", "redhat", "raleway-source", "poppins-opensans", "figtree", "source-sans"]);
+/** Color schemes the gallery gained after the suite was designed (DD-01's theme schemes): see loadCatalogs. */
+const COLOR_SCHEMES_ADDED_SINCE = new Set(["gazette", "night", "studio"]);
+/** Retired color schemes and the scheme that takes their place in the choice (DD-01): see loadCatalogs. */
+const COLOR_SCHEMES_RETIRED = new Map([["black-and-white", "slate-gray"]]);
 
 function pick(values, index, offset = 0) {
   return values[(index + offset) % values.length];
@@ -1086,6 +1090,11 @@ async function loadCatalogs() {
   // stay out of the choice; they are script defaults, which draw no English deck anyway.
   catalogs.fontSchemes = catalogs.fontSchemes.filter((id) => !FONT_SCHEMES_ADDED_SINCE.has(id));
   catalogs.chartTypes = catalogs.chartTypes.filter((id) => !CHART_TYPES_ADDED_SINCE.has(id));
+  // The same holds for color schemes: new ones stay out of the choice, and a retired one keeps its place in the list under the
+  // id that replaced it, so no other deck moves to another scheme.
+  catalogs.colorSchemes = [...catalogs.colorSchemes.filter((id) => !COLOR_SCHEMES_ADDED_SINCE.has(id)), ...COLOR_SCHEMES_RETIRED.keys()]
+    .sort((a, b) => a.localeCompare(b))
+    .map((id) => COLOR_SCHEMES_RETIRED.get(id) ?? id);
   // RR-97: the decks are English, so the font scheme they draw with must be one the bundled Latin faces cover. A complex
   // script or East Asian scheme names proprietary faces (Aparajita, Meiryo) whose open replacements are optional
   // @expo-google-fonts packages, so `opf convert` of such a deck fails with render/font-unavailable on a plain install.

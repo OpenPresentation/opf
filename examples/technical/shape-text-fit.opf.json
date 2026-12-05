@@ -1,0 +1,549 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Shape text fit",
+  "description": "Technical fixture for text in shapes, overlay shapes and table cells (E3): 12 pt labels in thin overlay pills and 14 pt notes in borderless boxes drawn at their written size without an overflow, an 11 pt caption under the 12 pt floor drawn as written, a row of like overlay chevrons whose engine-sized text shares one size (on the timeline layout, which keeps the heading at the top of a slide whose content is overlay shapes only; with no layout such a slide is composed as a cover and its title centered behind the shapes), shapes with a written 18 pt label drawn at 18 pt beside a note, and a table whose written 15 pt runs keep their size in tall padded cells.",
+  "language": "en-US",
+  "slides": [
+    {
+      "title": "Release milestones",
+      "shapes": [
+        {
+          "shape": "roundRect",
+          "x": 0.06,
+          "y": 0.36,
+          "width": 0.18,
+          "height": 0.035,
+          "text": [
+            {
+              "text": "Discovery",
+              "fontSize": 12
+            }
+          ]
+        },
+        {
+          "shape": "roundRect",
+          "x": 0.29,
+          "y": 0.36,
+          "width": 0.18,
+          "height": 0.035,
+          "text": [
+            {
+              "text": "Design review",
+              "fontSize": 12
+            }
+          ]
+        },
+        {
+          "shape": "roundRect",
+          "x": 0.52,
+          "y": 0.36,
+          "width": 0.18,
+          "height": 0.035,
+          "text": [
+            {
+              "text": "Private beta",
+              "fontSize": 12
+            }
+          ]
+        },
+        {
+          "shape": "roundRect",
+          "x": 0.75,
+          "y": 0.36,
+          "width": 0.18,
+          "height": 0.035,
+          "text": [
+            {
+              "text": "Launch",
+              "fontSize": 12
+            }
+          ],
+          "fill": "accent2"
+        },
+        {
+          "shape": "rect",
+          "x": 0.06,
+          "y": 0.42,
+          "width": 0.18,
+          "height": 0.045,
+          "style": "none",
+          "fill": "none",
+          "stroke": "none",
+          "padding": 0,
+          "text": [
+            {
+              "text": "Six weeks",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "shape": "rect",
+          "x": 0.29,
+          "y": 0.42,
+          "width": 0.18,
+          "height": 0.045,
+          "style": "none",
+          "fill": "none",
+          "stroke": "none",
+          "padding": 0,
+          "text": [
+            {
+              "text": "Two weeks",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "shape": "rect",
+          "x": 0.52,
+          "y": 0.42,
+          "width": 0.18,
+          "height": 0.045,
+          "style": "none",
+          "fill": "none",
+          "stroke": "none",
+          "padding": 0,
+          "text": [
+            {
+              "text": "Four weeks",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "shape": "rect",
+          "x": 0.75,
+          "y": 0.42,
+          "width": 0.18,
+          "height": 0.045,
+          "style": "none",
+          "fill": "none",
+          "stroke": "none",
+          "padding": 0,
+          "text": [
+            {
+              "text": "One day",
+              "fontSize": 14
+            }
+          ]
+        },
+        {
+          "shape": "rect",
+          "x": 0.06,
+          "y": 0.86,
+          "width": 0.87,
+          "height": 0.04,
+          "style": "none",
+          "fill": "none",
+          "stroke": "none",
+          "padding": 0,
+          "text": [
+            {
+              "text": "Dates are planning estimates and move with what the beta teaches us.",
+              "fontSize": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "From idea to release",
+      "layout": "timeline",
+      "shapes": [
+        {
+          "shape": "chevron",
+          "x": 0.06,
+          "y": 0.4,
+          "width": 0.22,
+          "height": 0.16,
+          "text": "Idea"
+        },
+        {
+          "shape": "chevron",
+          "x": 0.28,
+          "y": 0.4,
+          "width": 0.22,
+          "height": 0.16,
+          "text": "Prototype"
+        },
+        {
+          "shape": "chevron",
+          "x": 0.5,
+          "y": 0.4,
+          "width": 0.22,
+          "height": 0.16,
+          "text": "Test with five customers before the build starts"
+        },
+        {
+          "shape": "chevron",
+          "x": 0.72,
+          "y": 0.4,
+          "width": 0.22,
+          "height": 0.16,
+          "text": "Release"
+        }
+      ]
+    },
+    {
+      "title": "Market size by step",
+      "blocks": [
+        {
+          "blocks": [
+            {
+              "shape": "rect",
+              "text": [
+                {
+                  "text": "Total market",
+                  "fontSize": 18
+                }
+              ]
+            },
+            {
+              "text": "Every team that plans releases."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "shape": "rect",
+              "text": [
+                {
+                  "text": "Addressable market",
+                  "fontSize": 18
+                }
+              ]
+            },
+            {
+              "text": "Teams already on a release tool."
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "shape": "rect",
+              "text": [
+                {
+                  "text": "Serviceable market",
+                  "fontSize": 18
+                }
+              ]
+            },
+            {
+              "text": "Teams we can reach this year."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vendor scorecard",
+      "blocks": [
+        {
+          "table": {
+            "columns": [
+              "Area",
+              "Rating"
+            ],
+            "rows": [
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Reliability",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Strong",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Support",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Fair",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Pricing",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Good",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Onboarding",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Strong",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Security",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Good",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Reporting",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Fair",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Integrations",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Strong",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": [
+                    {
+                      "text": "Mobile app",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                },
+                {
+                  "value": [
+                    {
+                      "text": "Good",
+                      "fontSize": 15
+                    }
+                  ],
+                  "style": {
+                    "padding": {
+                      "top": 16,
+                      "bottom": 16
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@ const fill = '#12345680', border = {color:'#aabbcc80', width:2, dash:'dot'};
 for(const [fill,headerColor,bodyColor,explicit] of [
   ['#F8FAFC','000000','000000'],['#0F172A','FFFFFF','FFFFFF'],
   ['#777777','000000','000000'],['#767676','000000','000000'],
-  ['#FFFFFF80','FFFFFF','000000'],['#F8FAFC','FFFFFF','FFFFFF','#FFFFFF'],
+  ['#FFFFFF80','000000','000000'], // DD-23: the translucent header fill sits over the soft header band, no longer the primary band['#F8FAFC','FFFFFF','FFFFFF','#FFFFFF'],
 ]){
   const style={fill,...(explicit?{color:explicit}:{})};
   const input={design:{background:'#FFFFFF',colorScheme:{id:'cool-horizon',dark1:'#000000'}},slides:[{table:{columns:[{value:'Header',style},{value:['Inherited',{text:'Explicit',color:'#FF0000'}],style}],rows:[[{value:'Body',style},{value:['BodyInherited',{text:'BodyExplicit',color:'#FF0000'}],style}]]}}]};
@@ -75,7 +75,8 @@ for (const scale of [1,.5]) {
   assert.ok(find(cells[1][2],'a:pPr').every(p => p.algn === 'ctr'));
   const item = composeSlide(deck.slides[0],{width:1280*scale,height:720*scale}).items.find(item => item.field === 'table');
   // The composed table: a lone table that fills little of the body is laid out grown (LH-48, `tableGrowth`), as the export does.
-  const geometry = layoutTable(table,item.box,{scale,...(item.tableGrowth?{growth:item.tableGrowth}:{})});
+  // DD-23: and a main-block table under TABLE_FILL_TARGET of its cell stretches its rows (`tableRowHeight`).
+  const geometry = layoutTable(table,item.box,{scale,...(item.tableGrowth?{growth:item.tableGrowth}:{}),...(item.tableRowHeight?{rowHeight:item.tableRowHeight}:{})});
   rows.forEach((row,i) => assert.ok(Math.abs(Number(row.h)/9525-geometry.rows[i].box.height)<.001));
   assert.deepEqual(deck,before);
 }

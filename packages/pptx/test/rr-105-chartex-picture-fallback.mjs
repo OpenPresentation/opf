@@ -113,7 +113,23 @@ for (const [id, {source, importSha256, identity}] of Object.entries(fixture.deck
     scatter.data.columns[0] = 'Point';
     scatter.data.rows.forEach((row, index) => { row[0] = String(index + 1); });
   }
-  assert.equal(sha256(JSON.stringify(imported)), importSha256, `${id}: all other imported content matches the recorded document`);
+  // I4 (decks study): a picture authored from a relative path imports as its bytes (a data: URI), not the path, which resolves only
+  // beside the source deck. Where the authored deck names a relative picture, the import holds a data: image URI at the same place;
+  // with those paths put back the import is the recorded one.
+  let restored = 0;
+  const restorePaths = (value, authored) => {
+    if (Array.isArray(value)) return value.map((item, index) => restorePaths(item, authored?.[index]));
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, restorePaths(item, authored?.[key])]));
+    if (typeof authored === 'string' && /\.(?:png|jpe?g|gif|svg|webp)$/i.test(authored) && !/^[a-z]+:/i.test(authored)) {
+      assert.match(String(value), /^data:image\/[\w.+-]+;base64,/, `${id}: ${authored} imports as its bytes`);
+      restored += 1;
+      return authored;
+    }
+    return value;
+  };
+  const withPaths = restorePaths(imported, deck);
+  if (id === 'layout-harvest') assert.equal(restored, 6, `${id}: the two backgrounds and four portraits import as their bytes`);
+  assert.equal(sha256(JSON.stringify(withPaths)), importSha256, `${id}: all other imported content matches the recorded document`);
   assert.equal(assertPictureFallbacks(entries, id), identity.length, `${id}: every chartex chart has its picture`);
   checks += 3;
 }
