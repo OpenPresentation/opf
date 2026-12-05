@@ -1,4 +1,5 @@
 // RR-114: Node face-level preparation. The complete allowed metadata decides selection; only selected bytes are read.
+import { ENGINE_DEFAULT_FONT_SCHEME } from '@openpresentation/opf/composition';
 import { BUNDLED_FONT_MANIFEST } from './font-manifest.js';
 import { FONT_SELECTION_METADATA } from './font-selection-metadata.js';
 import { createFontRegistry, pickFace, OPFFontError } from './font-registry.js';
@@ -13,6 +14,19 @@ import {
   scriptSelectionOf,
   uncoveredCjkCharacters,
 } from './script-font-pack.js';
+
+/**
+ * DD-29: the packages of a font pack. The base pack is Roboto and Roboto Mono plus the vendored faces of the engine default font
+ * scheme (`ENGINE_DEFAULT_FONT_SCHEME`: Figtree since DD-07b), so a deck that names no font scheme draws its own faces with
+ * `loadFonts()` under every substitution policy. A proprietary default (Aptos) has no vendored face and adds nothing. The office
+ * pack holds those faces through the open pack.
+ */
+export function packPackages(pack) {
+  const own = BUNDLED_FONT_MANIFEST.packages.filter((pkg) => pkg.pack === pack);
+  if (pack !== 'base') return own;
+  const families = new Set([ENGINE_DEFAULT_FONT_SCHEME.major, ENGINE_DEFAULT_FONT_SCHEME.minor].filter((family) => typeof family === 'string').map((family) => family.toLowerCase()));
+  return [...own, ...BUNDLED_FONT_MANIFEST.packages.filter((pkg) => pkg.vendored && pkg.pack === 'open' && pkg.faces.some((face) => families.has(face.family.toLowerCase())))];
+}
 
 // Font loading, script fallback packages and real-metrics passes each take a round; a deck settles in a few.
 const MAX_ENSURE_ROUNDS = 64;
@@ -249,9 +263,7 @@ export async function createNodeDemand(
         : pack === 'base'
           ? ['base']
           : [];
-    const packages = packs.flatMap((name) =>
-      BUNDLED_FONT_MANIFEST.packages.filter((pkg) => pkg.pack === name),
-    );
+    const packages = packs.flatMap((name) => packPackages(name));
     if (pack === 'office')
       packages.push(
         ...scriptFontPackages(['Latn']).filter(

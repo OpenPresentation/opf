@@ -3514,7 +3514,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         context.nativeTextFragments.remember(context.slideIndex,objectName,fragmentPlan);
         const number=first?entry.marker.number:undefined;
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
-        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:entry.marker.style.fontFamily,fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),picture:number?false:picture});
+        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
@@ -5914,6 +5914,14 @@ function missingFaceError(error, style, measurement, drawn) {
   return improved;
 }
 
+// DD-29 (opf#1636): the a:buFont of a character bullet. A bullet the marker's face lacks (■ in Figtree) is written in the face the
+// preview draws it in (opf-render's bulletFace: Arial, then the glyph fallback chain), so PowerPoint draws the same glyph instead of a face
+// of its own choosing. A number, a bullet its face has, and a measurement without bulletFace keep the marker's family.
+function bulletFontFamily(marker,options) {
+  if(marker.number)return marker.style.fontFamily;
+  return options.textMeasurement?.bulletFace?.(marker.text,marker.style)?.family??marker.style.fontFamily;
+}
+
 function chosenFamilyMeasurement(measurement,metadata) {
   if (!measurement || typeof measurement.resolveStyle !== 'function') return measurement;
   // An official demand handle can name an undrawn role before its actual
@@ -5960,6 +5968,8 @@ function chosenFamilyMeasurement(measurement,metadata) {
   };
   if (typeof measurement.outlineBounds === 'function') wrapped.outlineBounds = (text, size, style) => measurement.outlineBounds(text, size, style);
   if (resolveFont) wrapped.resolveFont = resolveFont;
+  // DD-29: the bullet's face (opf-render's script planner), for the list marker's a:buFont.
+  if (typeof measurement.bulletFace === 'function') wrapped.bulletFace = (text, style) => measurement.bulletFace(text, style);
   return wrapped;
 }
 

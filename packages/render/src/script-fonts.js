@@ -71,6 +71,21 @@ const mathNotation = /[\u{1D400}-\u{1D7FF}⟀-⟯⦀-⧿⨀-⫿ℂℇℊ-ℓℕ�
 export function hasMathNotation(text) {
   return typeof text === "string" && mathNotation.test(text);
 }
+/**
+ * DD-29: symbols that many text faces lack (Figtree has no U+2713, Roboto no U+2192, Intos no U+2714): arrows, mathematical
+ * operators, technical symbols, enclosed alphanumerics, box drawing, block elements, geometric shapes, miscellaneous symbols,
+ * dingbats, braille, the supplemental arrows, symbols and arrows, and the pictograph blocks of plane 1. A character with emoji
+ * presentation is the emoji face's (Zsye), and the rarer mathematical blocks are Zmth's.
+ */
+const symbolNotation = /(?!\p{Emoji_Presentation})[←-⏿①-➿⟰-⟿⠀-⥿⬀-⯿\u{1F000}-\u{1F0FF}\u{1F300}-\u{1F6FF}\u{1F780}-\u{1F8FF}\u{1FB00}-\u{1FBFF}]/u;
+/**
+ * True when the text holds a symbol a text face may lack (`symbolNotation`). Such text asks for the open symbol faces (Zsym:
+ * Noto Sans Symbols 2, Noto Sans Symbols, Noto Sans Math) under `scripts: 'auto'`, `ensure` and the lazy loaders; glyph fallback
+ * draws a symbol from them only where the run's own face and Noto Sans lack it.
+ */
+export function hasSymbolNotation(text) {
+  return typeof text === "string" && symbolNotation.test(text);
+}
 
 const replacement = (script, substitutes, requestedFamilies) => requestedFamilies.map(requestedFamily => ({
   requestedFamily, script, substitutes, compatibility: "visual",
@@ -229,7 +244,8 @@ export function scriptsOfText(text, profile) {
   const source = String(text ?? "");
   // FF-45: emoji-presentation clusters and mathematical notation are Common characters inside a Latin (or other) run; their
   // faces are needed all the same, so they are reported as the pseudo-scripts Zsye and Zmth, which the emoji and math packs serve.
-  const special = [...(hasEmojiPresentation(source) ? ["Zsye"] : []), ...(hasMathNotation(source) ? ["Zmth"] : [])];
+  // DD-29: so are the symbols of `hasSymbolNotation` (U+2713 in a Figtree run), reported as Zsym, which the symbol faces serve.
+  const special = [...(hasEmojiPresentation(source) ? ["Zsye"] : []), ...(hasMathNotation(source) ? ["Zmth"] : []), ...(hasSymbolNotation(source) ? [SYMBOL_SCRIPT] : [])];
   if (latinOnly.test(source) && !(eastAsianLanguage(profile) && eastAsianAmbiguous.test(source))) return special;
   return [...itemizeScripts(source, profile).filter(run => run.script !== "Latn").map(run => run.script), ...special];
 }
@@ -287,6 +303,12 @@ export function glyphFallbackFamilies(character, profile = {}, serif = profile?.
   // 6. the open symbol faces (FF-45), when a host loaded them: mathematical operators, arrows, dingbats and pictographs.
   return [...new Set([...new Set(keys)].flatMap(key => designatedFamilies(key, serif)).concat(SYMBOL_FALLBACK_FACES))];
 }
+/**
+ * DD-29 (opf#1636): the face a list's bullet character tries after its own face, before the glyph fallback chain: Arial, the face
+ * PowerPoint itself draws bullets in, which the preview draws with its metric replacement Arimo. A bullet the body face lacks (■ in
+ * Figtree) is then the same glyph at the same advance in the preview and in PowerPoint, which reads it from a:buFont.
+ */
+export const BULLET_FONT_FAMILY = "Arial";
 /** The symbol faces at the end of the glyph fallback chain, in order: pictographs, then the mathematical operators. */
 const SYMBOL_FALLBACK_FACES = ["Noto Sans Symbols 2", "Noto Sans Symbols", "Noto Sans Math"];
 
@@ -721,6 +743,29 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
     return out;
   };
 
+  /**
+   * DD-29 (opf#1636): the face that draws a list's bullet character. PowerPoint draws a bullet in a face of its own (a:buFont), not
+   * in the paragraph's run, so the engines pick that face and name it: the marker style's own face when it has the character, else
+   * Arial (`BULLET_FONT_FAMILY`, drawn with its replacement) when a loaded face draws it and has the character, else the first loaded
+   * face along the glyph fallback chain that has it (Noto Sans, then the symbol faces). Returns `{family, drawn}`: the family the PPTX
+   * writes as buFont and the loaded face the preview draws. Undefined when the style's own face draws the bullet, when no loaded face
+   * has it (drawing then reports missing-glyph) or without a measurement.
+   */
+  const bulletFace = (text, style) => {
+    text = String(text ?? "");
+    if (!measured || !fallbackEnabled || !text) return undefined;
+    const own = resolveName(style.fontFamily, style);
+    if (own === null || covers(own, text, style)) return undefined;
+    for (const family of [BULLET_FONT_FAMILY, ...chainFor([...text][0])]) {
+      const drawn = resolveName(family, style);
+      if (!drawn || drawn === own || !covers(drawn, text, style)) continue;
+      // Measured once in the face it is drawn in, so a recording analysis (the demand loaders) prepares that face.
+      inner.measure(text, 1, styled({...style, fontFamily: drawn}));
+      return {family, drawn};
+    }
+    return undefined;
+  };
+
   // A run drawn for another family drops the encoding: the open face's own glyphs are measured.
   const styleFor = (run, style) => styled(run.own ? style : {...style, fontFamily: run.family, symbolEncoding: null});
   /**
@@ -742,6 +787,8 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
         return runs.reduce((total, run) => total + runWidth(run, size, style), 0);
       },
       [scriptMeasurement]: {inner, profile, options},
+      // DD-29: the bullet's face for an exporter that holds only the measurement (the PPTX's buFont).
+      bulletFace,
     };
     if (typeof inner.outlineBounds === "function") {
       textMeasurement.outlineBounds = (text, size, style) => {
@@ -760,7 +807,7 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
       };
     }
   }
-  return {profile, plan, runWidths, textMeasurement, rtl: isRtlProfile(profile), get fallbacks() { return [...fallbackNotes.values()].map(note => ({...note, scripts: [...note.scripts], characters: [...note.characters]})); }};
+  return {profile, plan, runWidths, bulletFace, textMeasurement, rtl: isRtlProfile(profile), get fallbacks() { return [...fallbackNotes.values()].map(note => ({...note, scripts: [...note.scripts], characters: [...note.characters]})); }};
 }
 
 /**

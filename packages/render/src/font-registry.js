@@ -3,7 +3,7 @@ import { sha256Bytes } from "./sha256.js";
 import bidiFactory from "bidi-js";
 import { create } from "fontkit";
 import { FONT_COMPATIBILITY, disabledFeaturesFor } from "./font-compatibility.js";
-import { adjustedFontSize, createScriptFonts, openTypeLanguage, scriptFontAliases, sizeAdjustFor } from "./script-fonts.js";
+import { adjustedFontSize, createScriptFonts, hasSymbolNotation, openTypeLanguage, scriptFontAliases, sizeAdjustFor } from "./script-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { SYMBOL_SCRIPT, isSymbolEncodedFamily, symbolEncodingFamily, symbolPreviewFaces } from "./symbol-fonts.js";
@@ -278,7 +278,11 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
         if (!face.font.hasGlyphForCodePoint(code)) {
           // No loaded face has it: the script faces for this text are not loaded (glyph fallback needs a face to fall back to).
           const loadedElsewhere=faces.some(other=>other!==face&&other.font.hasGlyphForCodePoint(code));
-          throw new OPFFontError("missing-glyph", `Font '${face.family}' cannot display U+${code.toString(16).toUpperCase()}.${loadedElsewhere?"":" No loaded font has it, so glyph fallback has no face to fall back to; if it is a script character, load that script's font (loadFonts with scripts: 'auto' and the presentation, or fonts.ensure(presentation))."}`, {path:style.path,fontFamily:face.family,character,...(loadedElsewhere?{}:{loadedFaceHasGlyph:false})});
+          // DD-29: a symbol (U+2713 in Figtree) falls back to the open symbol faces; name them when none of them is loaded.
+          const symbol=hasSymbolNotation(character)&&!faces.some(other=>other.scripts?.includes(SYMBOL_SCRIPT));
+          const hint=symbol?" Glyph fallback draws a symbol from the open symbol faces, and none is loaded: load them (loadFonts with scripts: ['Zsym'], or scripts: 'auto' and the presentation, or fonts.ensure(presentation))."
+            :loadedElsewhere?"":" No loaded font has it, so glyph fallback has no face to fall back to; if it is a script character, load that script's font (loadFonts with scripts: 'auto' and the presentation, or fonts.ensure(presentation)).";
+          throw new OPFFontError("missing-glyph", `Font '${face.family}' cannot display U+${code.toString(16).toUpperCase()}.${hint}`, {path:style.path,fontFamily:face.family,character,...(loadedElsewhere?{}:{loadedFaceHasGlyph:false}),...(symbol?{scripts:[SYMBOL_SCRIPT]}:{})});
         }
       }
   };
