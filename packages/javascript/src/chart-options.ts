@@ -288,13 +288,21 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       } else kept[part] = requested;
     }
     if (kept.series.length || kept.categories.length) result.highlight = kept;
+    // FR-20: a highlight that names nothing (empty lists switch emphasis off) draws neither of its colors.
+    else if (!names(chart.highlight.series).length && !names(chart.highlight.categories).length && (chart.highlight.color !== undefined || chart.highlight.mutedColor !== undefined))
+      adapt(chart.highlight.color !== undefined ? 'highlight.color' : 'highlight.mutedColor', 'unsupported-content', 'The highlight names no series or category, so it highlights nothing and its colors are not drawn.');
   }
 
-  // FR-20: a color per category, on the column and bar charts that are not stacked.
+  // FR-20: a color per category, on the column and bar charts that are not stacked. The highlight wins over it (the engines draw
+  // highlighted marks in the highlight color and the rest muted), which is reported.
+  const byCategory = kind === 'pie' || kind === 'doughnut' || kind === 'funnel' || kind === 'treemap';
   if (chart.colorBy === 'category') {
-    if (support && !support.colorBy) adapt('colorBy', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart cannot color its marks by category${kind === 'pie' || kind === 'doughnut' || kind === 'funnel' || kind === 'treemap' ? ' (it already does)' : ''}; colorBy is ignored and each series keeps one color.`);
-    else result.colorBy = 'category';
-  }
+    if (support && !support.colorBy) adapt('colorBy', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart cannot color its marks by category${byCategory ? ' (it already does)' : ''}; colorBy is ignored and each series keeps one color.`);
+    else {
+      result.colorBy = 'category';
+      if (result.highlight) adapt('colorBy', 'unsupported-content', 'The highlight wins over colorBy: highlighted marks take the highlight color and the rest the muted color, so the colors by category are not drawn.');
+    }
+  } else if (chart.colorBy === 'series' && byCategory) adapt('colorBy', 'unsupported-type', `A '${kind}' chart colors its ${kind === 'funnel' ? 'stages' : kind === 'treemap' ? 'rectangles' : 'slices'} by category; colorBy 'series' is ignored.`);
 
   result.active = result.legend !== undefined || result.dataLabels !== undefined || result.dataLabelsOff === true || result.axisTitles.category !== undefined || result.axisTitles.value !== undefined || result.axisTitles.secondary !== undefined;
   return result;

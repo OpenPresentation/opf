@@ -15,7 +15,7 @@ import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSl
 // `colors` entry keeps the 3:1 floor).
 // LH-105: `soften` mixes each scheme series a quarter of the way towards the backdrop (core softenChartPalette), keeping its contrast and its
 // lightness step from its neighbors: ordinary data in soft colors, the full-strength color left for emphasis.
-// FR-20: `asWritten` (the chart's colorContrast: keep, the default) draws the authored entries exactly as written.
+// FR-20: `asWritten` (the chart's colorContrast: as-written, the default) draws the authored entries exactly as written.
 export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false, asWritten = false } = {}) {
   return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften, asWritten });
 }

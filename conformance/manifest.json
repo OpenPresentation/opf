@@ -681,7 +681,7 @@
       "file": "core/invalid/chart-color-contrast-unknown.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/chart/colorContrast" },
-      "description": "A chart asks for a colorContrast that is neither keep nor adjust.",
+      "description": "A chart asks for a colorContrast that is neither as-written nor adjust.",
       "basis": "opf.schema.json#/$defs/Chart/properties/colorContrast"
     },
     {
@@ -691,6 +691,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight/color" },
       "description": "A chart highlight color is a number, not a ColorRef.",
       "basis": "opf.schema.json#/$defs/ChartHighlight/properties/color"
+    },
+    {
+      "id": "core.invalid.chart-highlight-colors-only",
+      "file": "core/invalid/chart-highlight-colors-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight" },
+      "description": "A chart highlight carries colors but names no series and no category.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight"
     },
     {
       "id": "core.invalid.number-format-unclosed-quote",

@@ -79,7 +79,7 @@
             "Summer"
           ],
           "color": "accent2",
-          "mutedColor": "#D9D4CC"
+          "mutedColor": "#C4C0BC"
         }
       }
     },
@@ -135,23 +135,23 @@
           "rows": [
             [
               "Mar",
-              18,
-              9
+              34,
+              8
             ],
             [
               "Apr",
-              31,
-              17
+              48,
+              14
             ],
             [
               "May",
-              52,
-              33
+              63,
+              27
             ],
             [
               "Jun",
-              77,
-              50
+              80,
+              45
             ],
             [
               "Jul",
@@ -161,7 +161,7 @@
           ]
         },
         "legend": "bottom",
-        "alt": "Hikers per month on two trails, March to July: the ridge trail climbs from 18 to 96, the lake trail from 9 to 71.",
+        "alt": "Hikers per month on two trails, March to July: the ridge trail climbs from 34 to 96, the lake trail from 8 to 71.",
         "colors": [
           "#F7B267",
           "#8FD3E8"
@@ -178,11 +178,11 @@
                 "position": 0
               },
               {
-                "color": "#52606D",
+                "color": "#323F4B",
                 "position": 0.5
               },
               {
-                "color": "#7B8794",
+                "color": "#46525E",
                 "position": 1
               }
             ]

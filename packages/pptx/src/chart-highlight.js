@@ -18,7 +18,11 @@
 // an sRGB literal. A chart without a highlight never reaches this module, so its parts are unchanged.
 import {chartHighlightColors, chartHighlightMarks} from '@openpresentation/opf/composition';
 
-const srgb = hex => `<a:srgbClr val="${String(hex).replace(/^#/, '').toUpperCase()}"/>`;
+// FR-20: an authored highlight color with alpha (#RRGGBBAA) keeps it, as a chart.colors entry does (a:alpha in 1/1000 percent).
+const srgb = hex => {
+  const value = String(hex).replace(/^#/, '').toUpperCase();
+  return value.length === 8 ? `<a:srgbClr val="${value.slice(0, 6)}"><a:alpha val="${Math.round(Number.parseInt(value.slice(6), 16) / 255 * 100000)}"/></a:srgbClr>` : `<a:srgbClr val="${value}"/>`;
+};
 
 /**
  * The highlight of an exported chart: `{kind, marks, accent, muted, seriesFills, pointFills}` or undefined.
@@ -35,11 +39,11 @@ export function chartHighlightPlan({options, data, kind, panelFill, labelColor, 
   // FR-20: `authored` is core's chartHighlightAuthored (highlight.color and highlight.mutedColor, as written).
   const colors = chartHighlightColors(panelFill, primary, `#${labelColor}`, authored);
   const accentHex = colors.accent.replace(/^#/, '').toUpperCase();
-  const scheme = schemeFor?.(colors.accent);
-  const accent = {hex: accentHex, xml: scheme ? `<a:schemeClr val="${scheme}"/>` : srgb(accentHex)};
+  const scheme = accentHex.length === 8 ? undefined : schemeFor?.(colors.accent);
+  const accent = {hex: accentHex.slice(0, 6), xml: scheme ? `<a:schemeClr val="${scheme}"/>` : srgb(accentHex)};
   // FR-07: a chart with bands passes its muted color (core chartBandMutedColor).
   const mutedColor = bandMuted ?? colors.muted;
-  const muted = {hex: mutedColor.replace(/^#/, '').toUpperCase(), xml: srgb(mutedColor)};
+  const muted = {hex: mutedColor.replace(/^#/, '').toUpperCase().slice(0, 6), xml: srgb(mutedColor)};
   const seriesColor = index => marks.series[index] ? accent : muted;
   const markColor = (series, row) => marks.series[series] || marks.categories[row] ? accent : muted;
   const circular = kind === 'pie' || kind === 'doughnut';

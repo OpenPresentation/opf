@@ -1669,7 +1669,7 @@
               ]
             },
             "colorBy": "category",
-            "colorContrast": "keep",
+            "colorContrast": "as-written",
             "colors": [
               "#B5473A",
               "#3E7D45",
@@ -1748,8 +1748,54 @@
             "Cookbooks"
           ],
           "color": "accent2",
-          "mutedColor": "#D6D3D1"
+          "mutedColor": "#C4C0BC"
         }
+      }
+    },
+    {
+      "id": "fr-20-combo-two-axes",
+      "title": "FR-20: a combo chart on two value axes writes the scale its preview draws",
+      "chart": {
+        "type": "combo",
+        "alt": "Revenue grows from $420K in January to $610K in April; the margin peaks at 24% in March.",
+        "data": {
+          "columns": [
+            "Month",
+            "Revenue",
+            {
+              "name": "Margin",
+              "format": "0%"
+            }
+          ],
+          "rows": [
+            [
+              "Jan",
+              420000,
+              0.18
+            ],
+            [
+              "Feb",
+              515000,
+              0.21
+            ],
+            [
+              "Mar",
+              560000,
+              0.24
+            ],
+            [
+              "Apr",
+              610000,
+              0.22
+            ]
+          ]
+        },
+        "lineSeries": [
+          "Margin"
+        ],
+        "secondaryAxis": [
+          "Margin"
+        ]
       }
     }
   ]

@@ -85,7 +85,7 @@ _No named properties._
 
 ### Audience
 
-- Type: `anyOf:schema / schema`
+- Type: `object`
 - Required fields: none
 - Purpose: Inline audience metadata for the presentation. Use 'id' to reference an audiences record (a bare id or 'name:id') and override selected fields, or use 'name' for a custom inline audience.
 - Conditional requirement: `id` or `name`
@@ -107,7 +107,7 @@ _No named properties._
 
 ### Purpose
 
-- Type: `anyOf:schema / schema`
+- Type: `object`
 - Required fields: none
 - Purpose: Inline purpose metadata for the presentation. Use 'id' to reference a purposes record (a bare id or 'name:id') and override selected fields, or use 'name' for a custom inline purpose.
 - Conditional requirement: `id` or `name`
@@ -148,7 +148,7 @@ _No named properties._
 
 ### Tone
 
-- Type: `anyOf:schema / schema`
+- Type: `object`
 - Required fields: none
 - Purpose: Inline tone metadata for the presentation. Use 'id' to reference a tones record (a bare id or 'name:id') and override selected fields, or use 'name' for a custom inline tone.
 - Conditional requirement: `id` or `name`
@@ -1358,7 +1358,7 @@ _No named properties._
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
 | `colors` | no | `array<ref:ColorRef>` | Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a... |
 | `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |
-| `colorContrast` | no | `enum:keep \| adjust` | What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against the background the chart stands on. 'keep' (the default): draw it as written, and the validator warns (opf/c... |
+| `colorContrast` | no | `enum:as-written \| adjust` | What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default... |
 | `highlight` | no | `ref:ChartHighlight` | Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a lig... |
 
 
@@ -1377,7 +1377,7 @@ _No named properties._
 
 ### ChartHighlight
 
-- Type: `anyOf:schema / schema`
+- Type: `object`
 - Required fields: none
 - Purpose: Which series and categories a chart emphasizes, and optionally in which colors. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { "categories": [] }) highlight nothing, which switches derived emphasis off as table.highlight { "rows": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.catego...
 - Conditional requirement: `series` or `categories`
@@ -1386,8 +1386,8 @@ _No named properties._
 | --- | --- | --- | --- |
 | `series` | no | `array<string>` | Series (value columns) to highlight: all marks of each named series. A name that is not a column is a 'chart-highlight-unknown-name' error; a column that is not plotted as a series (the category or X column, or one ma... |
 | `categories` | no | `array<string>` | Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error. |
-| `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'). Absent: the deck's primary color, kept at 3:1 against the background the chart stands on. |
-| `mutedColor` | no | `ref:ColorRef` | The color of every mark that is not highlighted, drawn as written. Absent: a neutral the engines mix from the background and the text color (at least 1.6:1 against the background). |
+| `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the deck's primary color, kept at 3:1 ag... |
+| `mutedColor` | no | `ref:ColorRef` | The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolv... |
 
 
 ### ChartDataLabels

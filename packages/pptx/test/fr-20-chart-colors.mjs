@@ -97,7 +97,14 @@ const hex = color => color.slice(1).toUpperCase();
   // A scheme name stays a theme color.
   const themed = await exportDeck(deckOf({type: 'column', data, highlight: {categories: ['Cookbooks'], color: 'accent2'}}));
   assert.deepEqual(pointFills(seriesOf(themed.chart)[0]), ['accent2'], 'accent2 is written as the theme color');
-  checks += 2;
+  // A highlight color with alpha keeps it, as a chart.colors entry does, and adjust leaves it as written.
+  for (const colorContrast of [undefined, 'adjust']) {
+    const translucent = await exportDeck(deckOf({type: 'column', data, highlight: {categories: ['Cookbooks'], color: '#C2410C80', mutedColor: '#D6D3D140'}, ...(colorContrast ? {colorContrast} : {})}));
+    const [bars] = seriesOf(translucent.chart);
+    assert.match(bars, /<c:dPt>[\s\S]*?<a:srgbClr val="C2410C"><a:alpha val="50196"\/><\/a:srgbClr>[\s\S]*?<\/c:dPt>/, `the highlight alpha is written (${colorContrast ?? 'as-written'})`);
+    assert.match(bars.replace(/<c:dPt>[\s\S]*?<\/c:dPt>/g, ''), /<c:spPr>\s*<a:solidFill><a:srgbClr val="D6D3D1"><a:alpha val="25098"\/><\/a:srgbClr>/, 'the muted alpha is written');
+  }
+  checks += 3;
 }
 
 // 6. A chart on a dark gradient: the authored colors as written and the chart text in the light text color the preview draws.

@@ -181,7 +181,7 @@ const policyRules: ValidationRuleInfo[] = [
 ];
 
 const dataRules: ValidationRuleInfo[] = [
-	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title, legend or data label option the chart type does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
+	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
 	rule(
 		'chart-value-not-numeric',
 		'content',
@@ -323,15 +323,24 @@ export const chartAltRule = rule(
 	{ standard: 'WCAG 2.2 SC 1.1.1 Non-text Content, level A', approximations: 'A chart passes when chart.alt has text. Without alt, it passes when the slide has any other text, list, table, quote or metric content besides title and tag, or a subtitle. It does not judge whether alt or that text states the chart\'s point (see opf/poor-alt-text for generic alt text). alt: "" is reported as a decorative chart, whatever else is on the slide.' },
 );
 export const chartColorsRule = rule(
-	'chart-colors-adjusted',
+	'chart-color-contrast',
 	'accessibility',
 	'warning',
-	'A chart color cannot be resolved, or is drawn with little contrast.',
-	'`chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored and the deck palette color of that position (or the primary color) is used. A color with under 3:1 contrast against the slide background the chart stands on is drawn as written (FR-20), so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1, so the chart does not show the color that was written. The finding names the contrast either way.',
+	'An authored chart color has little contrast against what the chart stands on.',
+	'`chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color with under 3:1 contrast against what the chart stands on is drawn as written, so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1, so the chart does not show the color that was written. The finding names the contrast either way. `chart.highlight.mutedColor` is meant to be quiet, so it is held to the 1.6:1 the default muted color keeps, not to 3:1.',
 	{
 		standard: 'WCAG 2.2 SC 1.4.11 Non-text Contrast, level AA',
-		approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide\'s scheme and compares it with the slide background (no chart has a panel, LH-105; a chart in a card stands on the card, which is not measured) by WCAG contrast; 3:1 is the threshold of a graphical object, which the engines enforce only with `colorContrast: "adjust"`. `highlight.mutedColor` is not measured (muted marks are meant to be quiet). Translucent colors and unresolved backgrounds are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.',
+		cost: 'composition',
+		approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide\'s scheme and compares it by WCAG contrast with the backdrop of the chart box, as opf/text-contrast finds it: the card fill for a chart in a card, else the slide background under the chart (every color a gradient takes under the box, sampled on a 5x5 grid, the worst one counting) with the back-layer shapes over it. No chart has a panel. 3:1 is the threshold of a graphical object, which the engines enforce only with `colorContrast: "adjust"`; they shade against one color, the card or the slide background (on a gradient, the background of the slide\'s variant). Translucent colors, a picture background and an unreadable back-layer fill are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.',
 	},
+);
+export const chartColorUnresolvedRule = rule(
+	'chart-color-unresolved',
+	'content',
+	'warning',
+	'An authored chart color cannot be resolved.',
+	'`chart.colors`, `chart.highlight.color` and `chart.highlight.mutedColor` take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color or the default muted color is drawn instead of what was written.',
+	{ approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable, a lighter or darker transform) against the slide\'s scheme and variables.' },
 );
 export const languageRule = rule(
 	'missing-language',
@@ -659,6 +668,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	linkRule,
 	chartColorRule,
 	chartColorsRule,
+	chartColorUnresolvedRule,
 	chartAltRule,
 	languageRule,
 	overflowRule,

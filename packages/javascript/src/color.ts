@@ -840,7 +840,7 @@ export interface ChartPaletteOptions {
   soften?: boolean;
   /**
    * FR-20: draw the series `legible` does not list (the authored `chart.colors` entries) exactly as written, whatever their contrast against
-   * `fill` (the chart's `colorContrast: keep`, the default); the series from the scheme are placed around them. Without it an authored
+   * `fill` (the chart's `colorContrast: as-written`, the default); the series from the scheme are placed around them. Without it an authored
    * color is drawn lighter or darker until it reaches 3:1 (`colorContrast: adjust`, OPF 0.37's behavior). Needs `legible`.
    */
   asWritten?: boolean;
@@ -886,7 +886,7 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const darkFill = opaqueFill && isDarkColor(fill), surface = normalizeHexColor(fill)!;
   const legibleAt = (index: number) => darkFill && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   const floorOf = (index: number) => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3;
-  // FR-20: an authored color is kept as written (colorContrast: keep).
+  // FR-20: an authored color is kept as written (colorContrast: as-written).
   const writtenAt = (index: number) => options.asWritten === true && options.legible !== undefined && options.legible[index] !== true;
   // Series 1 is lifted first and kept; the other series are placed around it.
   if (legibleAt(0)) palette = [legible(normalizeHexColor(palette[0])!, surface, CHART_DARK_SERIES_MIN_CONTRAST), ...palette.slice(1)];
@@ -1196,8 +1196,8 @@ export function funnelPointColorCount(chart: unknown): number {
 }
 
 /**
- * FR-20: whether a chart draws its authored colors (`chart.colors`, `highlight.color`) as written: true unless `colorContrast` is
- * `adjust`, which keeps OPF 0.37's lighter or darker shade at 3:1 against the background.
+ * FR-20: whether a chart draws its authored colors (`chart.colors`, `highlight.color`) as written (`colorContrast: as-written`, the
+ * default): true unless `colorContrast` is `adjust`, which draws such a color lighter or darker until it has 3:1 against the background.
  */
 export function chartColorsAsWritten(chart: unknown): boolean {
   return !(chart !== null && typeof chart === 'object' && (chart as { colorContrast?: unknown }).colorContrast === 'adjust');
@@ -1356,14 +1356,16 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  * color, so they draw and write the same two colors. An unresolved color is replaced by white (surface), the surface's own
  * best contrast partner (text) or black (primary).
  *
- * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB). An authored accent is returned as written
- * unless `adjust` (the chart's `colorContrast: adjust`) asks for 3:1; an authored muted color is always returned as written.
+ * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB, or #RRGGBBAA with alpha, which is kept as
+ * a `chart.colors` entry keeps it). An authored accent is returned as written unless `adjust` (the chart's `colorContrast: adjust`) asks
+ * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written.
  */
 export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
-  const written = normalizeHexColor(authored.color);
-  const accent = written && !authored.adjust ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
-  const mutedWritten = normalizeHexColor(authored.mutedColor);
+  const asWritten = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{8}$/i.test(value.trim()) ? value.trim().toUpperCase() : normalizeHexColor(value));
+  const written = asWritten(authored.color);
+  const accent = written && (!authored.adjust || written.length === 9) ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
+  const mutedWritten = asWritten(authored.mutedColor);
   if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
   const from = opaqueChannels(fill)!, to = opaqueChannels(ink)!;

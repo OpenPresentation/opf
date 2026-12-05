@@ -4791,19 +4791,19 @@
           "items": { "$ref": "#/$defs/ColorRef" },
           "minItems": 1,
           "maxItems": 24,
-          "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color: with two or more entries bar i takes entry i and the bars past the last entry the first, with one entry every bar takes it (the PowerPoint export writes a cx:dataPt per colored bar). An authored color is drawn as written, even under 3:1 contrast against the background the chart stands on (the validator's opf/chart-colors-adjusted warning names the contrast); 'colorContrast': 'adjust' draws it lighter or darker until it reaches 3:1 instead. The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position. Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
+          "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color. On a funnel with two or more entries, bar i takes entry i and the bars past the last entry take the first; with one entry, every bar takes it. An authored color is drawn as written, even under 3:1 contrast against what the chart stands on (the validator's opf/chart-color-contrast warning names the contrast); 'colorContrast': 'adjust' draws it lighter or darker until it reaches 3:1 instead. The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position (opf/chart-color-unresolved). Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
           "examples": [["accent3", "#7B241C"], ["#E3AFA7", "#E3AFA7", "#E3AFA7", "accent2"]]
         },
         "colorBy": {
           "type": "string",
           "enum": ["series", "category"],
-          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices; the PowerPoint export writes c:varyColors with one c:dPt per bar. Supported on the column and bar types (not stacked) with one plotted series; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. Pie, doughnut, funnel and treemap charts always color by category.",
+          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices. Supported on the column and bar types (not stacked) with one plotted series; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. 'highlight' wins over it: with a highlight, the highlighted marks take the highlight color and the rest the muted color (a 'chart-option-adapted' warning). Pie, doughnut, funnel and treemap charts always color by category; 'series' on them is ignored with a 'chart-option-adapted' warning.",
           "examples": ["category"]
         },
         "colorContrast": {
           "type": "string",
-          "enum": ["keep", "adjust"],
-          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against the background the chart stands on. 'keep' (the default): draw it as written, and the validator warns (opf/chart-colors-adjusted). 'adjust': draw it lighter or darker until it reaches 3:1, as OPF 0.37 did. The colors the engines pick (the deck palette, the default highlight) always keep 3:1.",
+          "enum": ["as-written", "adjust"],
+          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default): draw it as written, and the validator warns (opf/chart-color-contrast). 'adjust': draw it lighter or darker until it reaches 3:1 against the card it sits in, else the slide's background color (on a gradient, the one color the slide's variant or scheme names). The colors the engines pick (the deck palette, the default highlight) always keep 3:1.",
           "examples": ["adjust"]
         },
         "highlight": {
@@ -4837,7 +4837,6 @@
     "ChartHighlight": {
       "type": "object",
       "additionalProperties": false,
-      "minProperties": 1,
       "anyOf": [{ "required": ["series"] }, { "required": ["categories"] }],
       "description": "Which series and categories a chart emphasizes, and optionally in which colors. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { \"categories\": [] }) highlight nothing, which switches derived emphasis off as table.highlight { \"rows\": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.category), as text. A category label shared by several rows highlights each of them.",
       "properties": {
@@ -4857,16 +4856,16 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'). Absent: the deck's primary color, kept at 3:1 against the background the chart stands on.",
+          "description": "The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the deck's primary color, kept at 3:1 against the background the chart stands on.",
           "examples": ["accent2", "#C2410C"]
         },
         "mutedColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of every mark that is not highlighted, drawn as written. Absent: a neutral the engines mix from the background and the text color (at least 1.6:1 against the background).",
-          "examples": ["#D6D3D1", "light2"]
+          "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): a neutral the engines mix from the background and the text color (at least 1.6:1 against the background).",
+          "examples": ["#C4C0BC", "light2"]
         }
       },
-      "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#D6D3D1" }]
+      "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" }]
     },
     "ChartDataLabels": {
       "type": "object",

@@ -182,6 +182,30 @@ export function numberFormatError(format: unknown): string | undefined {
 }
 
 /**
+ * FR-20: the repair of a number format that a quote no longer reads: each quote that is not closed becomes `\"` and a backslash at the
+ * end becomes `\\`, so the pattern prints that character as it did before quotes were read (`0.0"` prints `12.0"` again). Undefined when
+ * the format has no such quote or backslash, or when the repaired pattern is still invalid.
+ */
+export function repairNumberFormatQuotes(format: unknown): string | undefined {
+  if (typeof format !== 'string' || !numberFormatError(format)) return undefined;
+  let out = '';
+  for (let index = 0; index < format.length; index++) {
+    const char = format[index]!;
+    if (char === '"') {
+      const end = format.indexOf('"', index + 1);
+      if (end < 0) { out += '\\"'; continue; }
+      out += format.slice(index, end + 1);
+      index = end;
+    } else if (char === '\\') {
+      if (index + 1 >= format.length) { out += '\\\\'; continue; }
+      out += format.slice(index, index + 2);
+      index++;
+    } else out += char;
+  }
+  return out !== format && !numberFormatError(out) ? out : undefined;
+}
+
+/**
  * Format a number with a NumberFormat; an absent or invalid format prints the General form (String(value)). LH-106: with `language`
  * the text is in that language's numbering system (see `formatVariableNumber`); without it, Latin.
  */

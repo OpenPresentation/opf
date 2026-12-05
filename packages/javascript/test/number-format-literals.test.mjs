@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { formatDataNumber, fromExcelNumberFormat, numberFormatError, toExcelNumberFormat } from "../dist/index.js";
+import { fix, formatDataNumber, fromExcelNumberFormat, numberFormatError, toExcelNumberFormat, validate } from "../dist/index.js";
 
 describe("number format literals print without their quotes or backslash", () => {
   test("a quoted suffix and an escaped suffix", () => {
@@ -57,6 +57,24 @@ describe("the export writes the same literal text into the Excel code", () => {
     assert.equal(toExcelNumberFormat("#,##0.0M"), '#,##0.0"M"');
     assert.equal(toExcelNumberFormat("0%"), "0%");
     assert.equal(toExcelNumberFormat("$#,##0"), "$#,##0");
+  });
+  test("an unclosed quote is number-format-invalid, and opf fix escapes it safely", () => {
+    const deck = (format) => ({ name: "Formats", language: "en-US", slides: [{ title: "T", chart: { type: "column", alt: "Loans.", data: { columns: ["Q", { name: "Loans", format }], rows: [["Q1", 12], ["Q2", 30]] } } }] });
+    const finding = validate(deck('0"m')).findings.find((entry) => entry.ruleId === "opf/number-format-invalid");
+    assert.ok(finding, "the unclosed quote is reported");
+    assert.match(finding.help, /backslash before it/);
+    const repair = finding.fixes?.find((entry) => entry.id === "escape-format-quote");
+    assert.ok(repair, "the finding carries the escape fix");
+    assert.equal(repair.safe, true);
+    assert.deepEqual(repair.patch, [{ op: "replace", path: finding.path, value: '0\\"m' }]);
+    const fixed = fix(deck('0"m'));
+    assert.equal(fixed.document.slides[0].chart.data.columns[1].format, '0\\"m');
+    assert.equal(formatDataNumber(12, '0\\"m'), '12"m');
+    assert.ok(!fixed.findings.some((entry) => entry.ruleId === "opf/number-format-invalid"));
+    for (const [broken, repaired] of [['"Total: 0', '\\"Total: 0'], ['0" a"b"', '0" a"b\\"'], ["0\\", "0\\\\"]]) {
+      const found = validate(deck(broken)).findings.find((entry) => entry.ruleId === "opf/number-format-invalid");
+      assert.equal(found?.fixes?.[0]?.patch[0].value, repaired, broken);
+    }
   });
   test("import reads Excel literals back into a format that prints the same text", () => {
     assert.equal(fromExcelNumberFormat('0" items"'), "0 items");
