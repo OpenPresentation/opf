@@ -5,15 +5,15 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkDirectory, checkScheme, contrast, loadKnownFailures, markdownSummary, oklch } from "./check-palette.mjs";
+import { checkDirectory, checkScheme, contrast, DARK_GROUND_SCHEMES, loadKnownFailures, markdownSummary, oklch } from "./check-palette.mjs";
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "check-palette.mjs");
 
-// A scheme that passes every rule: toned neutrals, accents that differ in lightness, no red/green pair.
+// A scheme that passes every rule: toned neutrals, a body pair inside 7-13:1, accents that differ in lightness, no red/green pair.
 const good = {
   id: "good",
   accent1: "#0B3C5D", accent2: "#E0A030", accent3: "#7A3B3B", accent4: "#2E8B57", accent5: "#D9D9D9", accent6: "#9A7BD0",
-  dark1: "#111418", dark2: "#1B2A41", light1: "#FAFAF7", light2: "#E8EDF3",
+  dark1: "#2A2F34", dark2: "#1B2A41", light1: "#FAFAF7", light2: "#E8EDF3",
 };
 const rules = (record) => checkScheme({ ...good, ...record }).map((f) => `${f.level}:${f.rule}`);
 
@@ -49,11 +49,24 @@ test("accent-close only reports (any accent pair within 0.05 of lightness)", () 
   assert.match(found[0].message, /accent3\/accent4/);
 });
 
-test("pure-neutral only reports pure white light1 and pure black dark1", () => {
-  assert.deepEqual(rules({ light1: "#FFFFFF" }), ["report:pure-neutral"]);
-  const both = checkScheme({ ...good, light1: "#FFFFFF", dark1: "#000000" });
+test("pure-neutral fails for any slot that is pure white or pure black (DD-01, decision P0.6)", () => {
+  assert.deepEqual(rules({ light2: "#FFFFFF" }), ["fail:pure-neutral"]);
+  assert.deepEqual(rules({ hyperlink: "#000000" }), ["fail:pure-neutral"]);
+  const both = checkScheme({ ...good, light1: "#ffffff", dark1: "#000000" }).filter((f) => f.rule === "pure-neutral");
   assert.equal(both.length, 1);
-  assert.match(both[0].message, /pure white.*pure black/);
+  assert.equal(both[0].level, "fail");
+  assert.match(both[0].message, /dark1 is pure black.*light1 is pure white/);
+});
+
+test("contrast-band fails a body pair outside 7-13:1 on a light ground and 11-15:1 on a dark one (DD-01, decision P0.6)", () => {
+  assert.deepEqual(rules({ dark1: "#111418" }), ["fail:contrast-band"]);
+  assert.ok(rules({ dark1: "#777777" }).includes("fail:contrast-band"));
+  // night draws on dark1: a pair that is soft on a light ground is too weak there
+  const night = (record) => checkScheme({ ...good, id: "night", ...record }).map((f) => `${f.level}:${f.rule}`);
+  assert.ok(DARK_GROUND_SCHEMES.has("night"));
+  assert.deepEqual(night({ dark1: "#3A4046" }), ["fail:contrast-band"]);
+  assert.deepEqual(night({ dark1: "#1F2429" }), []);
+  assert.deepEqual(night({ dark1: "#111418" }), ["fail:contrast-band"]);
 });
 
 test("red-green reports a red and green accent1/accent2 of similar lightness, either order", () => {
@@ -109,11 +122,11 @@ test("a known failure is accepted, and a stale entry fails", () => {
 });
 
 test("report-only findings do not fail and appear in the markdown summary", () => {
-  const dir = catalogWith([{ ...good, id: "plain", light1: "#FFFFFF" }]);
+  const dir = catalogWith([{ ...good, id: "plain", accent3: "#4A8F6B", accent4: "#4A8F6A" }]);
   try {
     const result = checkDirectory(dir, []);
     assert.equal(result.ok, true);
-    assert.match(markdownSummary(result), /\| plain \| pure-neutral \|/);
+    assert.match(markdownSummary(result), /\| plain \| accent-close \|/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

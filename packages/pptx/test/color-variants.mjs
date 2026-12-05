@@ -80,11 +80,15 @@ const open = async (document) => {
 {
   for (const variant of ['dark1', 'dark2', 'light2', {background: 'dark1', accents: ACCENTS}]) {
     const imported = await fromPptx(await toPptx(deck(variant, slides)));
-    // dark2 is the default deck background: core implies it, so the import states nothing.
-    assert.deepEqual(normalizeColorVariant(imported.design.variant ?? 'dark2'), normalizeColorVariant(variant), `the ${JSON.stringify(variant)} deck variant returns`);
-    if (variant === 'dark2') assert.equal(imported.design.variant, undefined);
+    // I1: the stated variant returns as written, also dark2, which core implies for this deck (the default deck background is dark2).
+    assert.deepEqual(imported.design.variant, variant, `the ${JSON.stringify(variant)} deck variant returns`);
     assert.equal(imported.slides[2].design?.variant, 'light1', 'a slide variant returns');
-    assert.equal(imported.slides[3].design?.variant, variant === 'light2' ? undefined : 'light2', 'a slide variant equal to the deck variant is not repeated');
+    assert.equal(imported.slides[3].design?.variant, 'light2', 'a stated slide variant returns, also where it equals the deck variant');
+    // Without the stored records the color map is the only evidence: an implied variant is not stated, and a slide repeats no deck variant.
+    const bare = await fromPptx(await toPptx(deck(variant, slides), {provenance: false}));
+    assert.deepEqual(normalizeColorVariant(bare.design?.variant ?? 'dark2'), normalizeColorVariant(variant), `the ${JSON.stringify(variant)} map returns without records`);
+    if (variant === 'dark2') assert.equal(bare.design?.variant, undefined, 'dark2 is implied, so the bare import states nothing');
+    assert.equal(bare.slides[3].design?.variant, variant === 'light2' ? undefined : 'light2', 'without records a slide variant equal to the deck variant is not repeated');
     assert.equal(imported.slides[0].design?.variant, undefined, 'a slide with the deck variant carries none');
     assert.deepEqual(imported.slides[4].design?.variant, {background: 'light1', accents: ['accent3', 'accent2', 'accent1', 'accent4', 'accent5', 'accent6']}, 'a slide variant with accents returns whole');
   }

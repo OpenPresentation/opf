@@ -65,6 +65,20 @@ export const REVIEWED_FONT_SETS = Object.freeze({
     versions: Object.freeze(['unreleased after 0.34.1']),
     note: 'opf#1339, reviewed 2026-11-16: only dist/font-manifest.js changed, for the npm script faces Noto Sans Mongolian 0.4.2 (Google Fonts v24: re-spaced advances, sample lines 0.1% to 4% narrower and equal to HarfBuzz; LICENSE_FONT is still the SIL Open Font License 1.1, its only change the license URL line, scripts.sil.org/OFL to openfontlicense.org) and Noto Color Emoji 0.4.8 (license file unchanged). No file under fonts/ changed, so the vendored faces still list as 94 lazy fonts.',
   }),
+  '6326c100bff16f3830407ec483584dbe4dbaa622d23b65f1b5d5d1be8c60329a': Object.freeze({
+    manifestSha256: 'aada5e598da2d96371ae3d6bf68e7ba36308faa2e6c30ecd6488ab721c177996',
+    files: 158,
+    count: 109,
+    versions: Object.freeze(['unreleased after 0.37.1']),
+    note: 'DD-03, reviewed 2026-12-04: 15 upright weight faces added to the open pack from the pins each family already had (Figtree, Montserrat and Work Sans 500 and 600 and Red Hat Display 900 from their @expo-google-fonts versions; Raleway 300, 500 and 600, Source Sans 3 300, 500, 600 and 900 and Playfair Display 900 as the unmodified upstream files at the recorded commits), with their PROVENANCE.json rows; licenses unchanged. 94 + 15 = 109 lazy fonts.',
+  }),
+  '7b206e0cb570447fdaee2d0eeded045bf59f6a8c4254867f999d9256048cbe49': Object.freeze({
+    manifestSha256: '791ef6e2fc80f296215065b754db609720523373884f22b02c4e6d9c1779be29',
+    files: 182,
+    count: 127,
+    versions: Object.freeze(['unreleased after 0.37.1']),
+    note: 'DD-03 part 2, reviewed 2026-12-04: on top of the set above, three open families with their OFL notices and PROVENANCE.json: Inter (@expo-google-fonts/inter 0.4.2; rsms/inter v4.1 reserves no name) and DM Sans (@expo-google-fonts/dm-sans 0.4.2) at 400, 500, 600 and 700 with the 400 and 700 italics, and Lato (google/fonts ofl/lato at 23e54b51ddff, unmodified, Reserved Font Name "Lato") at 300, 400, 700 and 900 with the 400 and 700 italics. 109 + 18 = 127 lazy fonts.',
+  }),
 });
 
 /**

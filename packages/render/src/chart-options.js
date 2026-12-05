@@ -112,7 +112,8 @@ function drawLabel(c, text, rect, path, fill, weight = 400) {
 
 /** The text color for a label placed inside a mark of color `fill`: the contrasting one; outside marks keep the chart text color. */
 export function labelFill(c, position, fill) {
-  return INSIDE.has(position) && fill ? textColorForFill(fill, c.labelColor) : c.labelColor;
+  // DD-01: a label inside a mark takes the text color, else the slide's background color (the scheme's own light or dark), else black or white.
+  return INSIDE.has(position) && fill ? textColorForFill(fill, c.labelColor, c.bound.design.colors.background) : c.labelColor;
 }
 
 /**

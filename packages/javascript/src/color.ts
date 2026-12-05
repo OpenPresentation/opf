@@ -769,13 +769,15 @@ export function colorContrast(foreground: string, background: string): number | 
   return a === undefined || b === undefined ? undefined : (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 }
 
-/** Keep an inherited text color at >=4.5:1; otherwise select black or white.
- * Callers must preserve explicit text-color overrides before using this fallback.
+/** Keep an inherited text color at >=4.5:1; otherwise the first `fallback` color that reaches 4.5:1 (DD-01: the scheme's own text colors,
+ * such as the primary text for its ground, so a soft chart-text neutral that misses 4.5:1 gives way to the scheme's text rather than to pure
+ * black); otherwise black or white. Callers must preserve explicit text-color overrides before using this fallback.
  * An unresolved/translucent fill preserves the preferred color, without a contrast claim.
  */
-export function textColorForFill(fill: string, preferred: string): string {
+export function textColorForFill(fill: string, preferred: string, fallback?: string | readonly (string | undefined)[]): string {
   const background = luminance(fill), contrast = colorContrast(preferred, fill);
   if (background === undefined || contrast === undefined || contrast >= 4.5) return preferred;
+  for (const color of typeof fallback === 'string' ? [fallback] : fallback ?? []) if (color !== undefined && (colorContrast(color, fill) ?? 0) >= 4.5) return color;
   return (background + .05) / .05 >= 1.05 / (background + .05) ? '#000000' : '#FFFFFF';
 }
 
@@ -987,7 +989,7 @@ const NEIGHBOR_STEP_MARGIN = 0.4;
 
 /**
  * LH-94: every series from the scheme (`legible`) stands at least {@link CHART_SERIES_MIN_LIGHTNESS_STEP} CIE L* from the series before it,
- * whatever the scheme's own accents were (steel-blue's fifth and sixth accent differ by 0.2 L*, black-and-white's third and fourth by 8): a
+ * whatever the scheme's own accents are (two accents of a scheme may sit at one lightness): a
  * series that is closer is moved along the lightness axis (its hue and as much of its chroma as sRGB allows kept) to the nearest lightness
  * that keeps its contrast floor, the step from both neighbors and, as a cost, a color difference of at least
  * {@link CHART_SERIES_MIN_DIFFERENCE} from every other series. In series order, so a move is judged against the neighbor already settled;
@@ -1450,6 +1452,23 @@ export function surfaceAltColor(surface: string, text: string): string {
     if (step(band)) return band;
   }
   return mixChannels(from, toText, SURFACE_ALT_MIX);
+}
+
+// --------------------------------------------------------------- table header row (DD-23)
+
+/** DD-23: share of the text color mixed into the ground for a table's header row. */
+export const TABLE_HEADER_MIX = 0.08;
+
+/**
+ * DD-23: the fill of a table's header row: the ground the table sits on (a card's fill inside a card, else the slide or surface
+ * background) mixed {@link TABLE_HEADER_MIX} of the way toward the text color, a soft neutral band on a light or a dark ground. The
+ * header text keeps the text color. Pure arithmetic on opaque colors, so the preview, the PPTX export and the contrast check compute the
+ * same color. An unresolved ground is white, an unresolved text color the ground's best contrast partner.
+ */
+export function tableHeaderColor(ground: string, text: string): string {
+  const fill = (normalizeHexColor(ground) ?? '#FFFFFF').slice(0, 7);
+  const ink = (normalizeHexColor(text) ?? textColorForFill(fill, '#000000')).slice(0, 7);
+  return mixChannels(opaqueChannels(fill)!, opaqueChannels(ink) ?? [0, 0, 0], TABLE_HEADER_MIX);
 }
 
 // --------------------------------------------------------------- highlighted table rows (LH-113)

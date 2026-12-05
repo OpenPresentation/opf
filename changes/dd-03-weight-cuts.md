@@ -1,0 +1,5 @@
+---
+type: added
+packages: [render, pptx]
+---
+DD-03 (output-changing for decks that draw these families at those weights): 15 upright weight faces in the open font pack, each from the pin its family already had. Figtree, Montserrat and Work Sans gain Medium (500) and SemiBold (600), Red Hat Display gains Black (900) (`@expo-google-fonts` statics), Raleway gains Light (300), Medium and SemiBold, Source Sans 3 gains Light, Medium, Semibold and Black, and Playfair Display gains Black, as the unmodified upstream files their Reserved Font Names require. The engine's own weights now draw with these faces where it asks for them (metric labels and timeline text at 500, quote bodies and captions at 600, 900 where a policy row asks for it), in the preview and in the PPTX, which names the face by its style-link name (`Montserrat SemiBold`); the PPTX importer maps those names of every bundled family back to the family with bold from 600, as it did for Roboto. A document cannot yet choose a weight itself: runs carry bold only. The office registry lists 109 lazy faces (94 before).
