@@ -20,7 +20,10 @@ test('plain, rich, list description, marker and table glyphs honor selected floo
     const list=fitList(items,box,25,floor,{style,textMeasurement:measurement});assert.equal(list.overflow,false);
     for(const entry of list.listEntries){readable(entry.marker.fontSize,floor);for(const fit of [entry.text,entry.description])for(const part of glyphs(fit))readable(part.fontSize,floor);}
     const cells=layoutTable(table,box,{minFontSizePx:floor,textMeasurement:measurement});assert.equal(cells.overflow,false);
-    for(const cell of cells.rows.flatMap(row=>row.cells))if(cell.rich){for(const part of glyphs(cell.fit))readable(part.fontSize,floor);}else readable(cell.fit.fontSize,floor);
+    // E3: a size written on a table run is drawn as written, under the floor too (opf/min-font-size reports it), and the cell's other
+    // glyphs honor the floor. When the floor lifts the cell's base above the table size (here a superscript under floors of 24 and 32),
+    // a written run keeps its ratio to the base, so it is never drawn below its written size.
+    for(const cell of cells.rows.flatMap(row=>row.cells))if(cell.rich){for(const part of glyphs(cell.fit))if(part.run.fontSize===9)assert.ok(floor<=16?Math.abs(part.fontSize-12)<1e-9:part.fontSize>=12-1e-9,`written 9 pt drawn at ${part.fontSize} (floor ${floor})`);else readable(part.fontSize,floor);}else readable(cell.fit.fontSize,floor);
     const scripts=glyphs(formatted);assert.ok(scripts.find(p=>p.run.superscript).baselineShift<0);
     const normal=scripts.find(p=>p.text==='Normal '),small=scripts.find(p=>p.run.fontSize===9);
     assert.ok(Math.abs(small.fontSize/normal.fontSize-12/25)<1e-12,'Fitting preserves authored size ratios');
