@@ -1,0 +1,21 @@
+{
+  "deck": "technical/shape-text-fit.opf.json",
+  "entries": {
+    "technical/shape-text-fit.opf.json#0": {
+      "sha256": "3647c5b13a9320df8ebe9f6f82d958c169036f88861313eaebfd95be533d2969",
+      "bytes": 4694
+    },
+    "technical/shape-text-fit.opf.json#1": {
+      "sha256": "6dd58773ee2c56b677751d06e283b0ac550ba286d5c1e7757d1ef0e7a328c863",
+      "bytes": 4434
+    },
+    "technical/shape-text-fit.opf.json#2": {
+      "sha256": "aa3cba729942a88dedfb319f749781eb9c5f384c60ed84ac7758833ee0160aa2",
+      "bytes": 6523
+    },
+    "technical/shape-text-fit.opf.json#3": {
+      "sha256": "05f29cb172339c85588e0dcb3111baece0cba468eed806d72283e7b26a749de8",
+      "bytes": 5711
+    }
+  }
+}
