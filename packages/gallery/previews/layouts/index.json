@@ -9,14 +9,29 @@
       "bytes": 1997
     },
     {
+      "id": "cover-split",
+      "file": "cover-split.svg",
+      "bytes": 2020
+    },
+    {
       "id": "section",
       "file": "section.svg",
       "bytes": 1035
     },
     {
+      "id": "section-picture",
+      "file": "section-picture.svg",
+      "bytes": 1804
+    },
+    {
       "id": "agenda",
       "file": "agenda.svg",
       "bytes": 2532
+    },
+    {
+      "id": "agenda-beside",
+      "file": "agenda-beside.svg",
+      "bytes": 3203
     },
     {
       "id": "statement",
@@ -37,6 +52,11 @@
       "id": "list",
       "file": "list.svg",
       "bytes": 5943
+    },
+    {
+      "id": "list-beside",
+      "file": "list-beside.svg",
+      "bytes": 4067
     },
     {
       "id": "quote",
@@ -127,6 +147,16 @@
       "id": "metrics",
       "file": "metrics.svg",
       "bytes": 3888
+    },
+    {
+      "id": "metrics-beside",
+      "file": "metrics-beside.svg",
+      "bytes": 3964
+    },
+    {
+      "id": "numbers",
+      "file": "numbers.svg",
+      "bytes": 3858
     },
     {
       "id": "scorecard",

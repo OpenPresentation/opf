@@ -1,0 +1,51 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "agenda-beside",
+  "name": "Agenda beside",
+  "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
+  "tags": [
+    "Openers and closers"
+  ],
+  "design": {
+    "titleAlignment": "start",
+    "contentAlignment": "start",
+    "imageFit": "cover"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "direction": "column",
+      "size": 3,
+      "regions": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "body",
+          "accepts": [
+            "list",
+            "text"
+          ],
+          "flow": "column",
+          "arrangement": "numbered",
+          "anchor": "middle"
+        }
+      ]
+    },
+    {
+      "name": "media",
+      "size": 2,
+      "accepts": [
+        "image",
+        "video"
+      ],
+      "role": "media",
+      "max": 1,
+      "bleed": true
+    }
+  ],
+  "description": "List the parts of a talk beside a picture that fills its side of the slide to the edges. Keep the agenda to one short list; a long agenda reads better on the agenda layout, which flows into columns.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda-beside.svg"
+  }
+}
