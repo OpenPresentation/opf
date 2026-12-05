@@ -2,7 +2,7 @@
   "schema": "opf-font-tracker/v1",
   "asOf": "2026-10-02",
   "generatedBy": "scripts/build-font-tracker.mjs",
-  "description": "One record per font family: every font-policy family (169: the 153 the owner reviewed on 2026-09-29 plus the rows added since for Intos, the emoji and math faces and the script-font dependencies). Derived fields come from the policy, the measurement report, the pinned opf-render manifest and symbol-font snapshots, the pinned pptx.gallery card-font snapshot, the committed native PowerPoint comparison output and the committed parity results; next actions and evidence come from font-tracker.overrides.json. The summary's licensing block answers how many fonts there are, how many are open, how many need a replacement and how many have one.",
+  "description": "One record per font family: every font-policy family (172: the 153 the owner reviewed on 2026-09-29 plus the rows added since for Intos, the emoji and math faces and the script-font dependencies). Derived fields come from the policy, the measurement report, the pinned opf-render manifest and symbol-font snapshots, the pinned pptx.gallery card-font snapshot, the committed native PowerPoint comparison output and the committed parity results; next actions and evidence come from font-tracker.overrides.json. The summary's licensing block answers how many fonts there are, how many are open, how many need a replacement and how many have one.",
   "inputs": {
     "galleryPreviewFonts": {
       "file": "docs/programs/font-fidelity-everywhere/font-tracker.gallery-preview-fonts.json",
@@ -16,7 +16,7 @@
     "policy": {
       "file": "spec/reference/font-policy.json",
       "version": 1,
-      "families": 169
+      "families": 172
     },
     "measurementReport": {
       "file": "docs/programs/font-fidelity-everywhere/tracker-inputs/font-replacements-20260923/report.json",
@@ -496,15 +496,15 @@
   },
   "priorityFormula": "score = severity x (valuesOpen x hostFactor + 1). severity is the status severity, plus 0.5 for a visual Latin route whose measured maximum width delta exceeds 5%. valuesOpen counts parity values whose preview uses the family and whose fontResolution is not already pass (real face or metric replacement with the selected name kept). hostFactor is the share of applicable hosts without per-family verification, never below 0.25.",
   "summary": {
-    "records": 169,
-    "inPolicy": 169,
+    "records": 172,
+    "inPolicy": 172,
     "licensing": {
-      "totalFamilies": 169,
+      "totalFamilies": 172,
       "openDirectlyUsable": {
-        "total": 71,
+        "total": 74,
         "drawnAsItself": 67,
         "openAlias": 4,
-        "notBundled": 0,
+        "notBundled": 3,
         "aliases": [
           "Liberation Mono",
           "Liberation Sans",
@@ -512,7 +512,7 @@
           "Source Sans Pro"
         ],
         "byLicense": {
-          "OFL-1.1": 71
+          "OFL-1.1": 74
         }
       },
       "needsReplacement": {
@@ -558,11 +558,11 @@
     "byClass": {
       "proprietary-latin": 53,
       "proprietary-script": 42,
-      "open": 71,
+      "open": 74,
       "special": 3
     },
     "byStatus": {
-      "loading-gap": 0,
+      "loading-gap": 3,
       "style-gap": 0,
       "policy-gap": 0,
       "needs-special-path": 0,
@@ -576,7 +576,7 @@
     },
     "byPhase": {
       "1": 1,
-      "2": 0,
+      "2": 3,
       "3": 0,
       "4": 25,
       "5": 143
@@ -585,34 +585,34 @@
       "node": {
         "verified": 145,
         "unverified": 24,
-        "NA": 0
+        "NA": 3
       },
       "browser": {
         "verified": 144,
         "unverified": 25,
-        "NA": 0
+        "NA": 3
       },
       "editor": {
         "verified": 145,
         "unverified": 24,
-        "NA": 0
+        "NA": 3
       },
       "galleryEditor": {
         "verified": 145,
         "unverified": 24,
-        "NA": 0
+        "NA": 3
       },
       "galleryCards": {
         "verified": 100,
         "unverified": 44,
-        "NA": 25
+        "NA": 28
       }
     },
     "nativeVerification": {
       "verified": 169,
       "partial": 0,
       "failed": 0,
-      "unverified": 0,
+      "unverified": 3,
       "NA": 0
     },
     "nativeVerifiedFamilies": [
@@ -790,7 +790,7 @@
     "nativeFailedFamilies": [],
     "bundled": {
       "yes": 169,
-      "no": 0
+      "no": 3
     },
     "parityRerunNeeded": 7
   },
@@ -1334,7 +1334,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 92
+        "rank": 95
       }
     },
     {
@@ -1669,7 +1669,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 68
+        "rank": 71
       }
     },
     {
@@ -2256,7 +2256,7 @@
         "valuesAffected": 704,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 93
+        "rank": 96
       }
     },
     {
@@ -2830,7 +2830,7 @@
         "valuesAffected": 704,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 94
+        "rank": 97
       }
     },
     {
@@ -3068,7 +3068,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 79
+        "rank": 82
       }
     },
     {
@@ -3406,7 +3406,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 95
+        "rank": 98
       }
     },
     {
@@ -3744,7 +3744,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 96
+        "rank": 99
       }
     },
     {
@@ -4143,7 +4143,7 @@
         "valuesAffected": 4,
         "valuesOpen": 4,
         "hostFactor": 0.25,
-        "rank": 46
+        "rank": 49
       }
     },
     {
@@ -4357,7 +4357,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 97
+        "rank": 100
       }
     },
     {
@@ -4638,7 +4638,7 @@
         "valuesAffected": 3,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 98
+        "rank": 101
       }
     },
     {
@@ -4912,7 +4912,7 @@
         "valuesAffected": 3,
         "valuesOpen": 3,
         "hostFactor": 0.25,
-        "rank": 59
+        "rank": 62
       }
     },
     {
@@ -5186,7 +5186,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 80
+        "rank": 83
       }
     },
     {
@@ -5393,7 +5393,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 99
+        "rank": 102
       }
     },
     {
@@ -5615,7 +5615,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 100
+        "rank": 103
       }
     },
     {
@@ -5854,7 +5854,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 47
+        "rank": 50
       }
     },
     {
@@ -6609,7 +6609,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 101
+        "rank": 104
       }
     },
     {
@@ -6829,7 +6829,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 102
+        "rank": 105
       }
     },
     {
@@ -7112,7 +7112,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 48
+        "rank": 51
       }
     },
     {
@@ -7390,7 +7390,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 49
+        "rank": 52
       }
     },
     {
@@ -7672,7 +7672,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 35
+        "rank": 38
       }
     },
     {
@@ -7874,7 +7874,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 103
+        "rank": 106
       }
     },
     {
@@ -8296,7 +8296,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 104
+        "rank": 107
       }
     },
     {
@@ -8547,7 +8547,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 81
+        "rank": 84
       }
     },
     {
@@ -8817,7 +8817,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 50
+        "rank": 53
       }
     },
     {
@@ -9095,7 +9095,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 82
+        "rank": 85
       }
     },
     {
@@ -9395,7 +9395,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 51
+        "rank": 54
       }
     },
     {
@@ -9609,7 +9609,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 105
+        "rank": 108
       }
     },
     {
@@ -9895,7 +9895,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 52
+        "rank": 55
       }
     },
     {
@@ -10171,7 +10171,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 36
+        "rank": 39
       }
     },
     {
@@ -10452,7 +10452,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 37
+        "rank": 40
       }
     },
     {
@@ -10740,7 +10740,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 38
+        "rank": 41
       }
     },
     {
@@ -11044,7 +11044,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 53
+        "rank": 56
       }
     },
     {
@@ -11325,7 +11325,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 106
+        "rank": 109
       }
     },
     {
@@ -11540,7 +11540,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 107
+        "rank": 110
       }
     },
     {
@@ -12227,7 +12227,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 61
+        "rank": 64
       }
     },
     {
@@ -12456,7 +12456,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 83
+        "rank": 86
       }
     },
     {
@@ -12790,6 +12790,116 @@
       }
     },
     {
+      "family": "DM Sans",
+      "class": "open",
+      "inPolicy": true,
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "selectedNamePreservedInPptx": true,
+      "pptxNameBasis": "Policy invariant: exporters write the selected family and never a replacement name; the parity typefaces and fontResolution checks read it back",
+      "previewRoute": {
+        "family": "DM Sans",
+        "tier": "real",
+        "kind": "self",
+        "alternates": [],
+        "alternatesBundled": {},
+        "disabledFeatures": [],
+        "decision": null,
+        "source": null,
+        "pendingBundle": null
+      },
+      "bundled": {
+        "yes": false,
+        "applies": "self",
+        "family": "DM Sans",
+        "packages": [],
+        "faces": [],
+        "stylesAvailable": [],
+        "pack": null
+      },
+      "stylesRequired": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "replacementStylesRequired": null,
+      "stylesRequiredByRole": {},
+      "stylesMissing": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "stylesExplicitGaps": [],
+      "approximateStyles": [],
+      "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
+      "scripts": [
+        "Latin"
+      ],
+      "measurements": null,
+      "candidates": [],
+      "hostVerification": {
+        "node": "NA",
+        "browser": "NA",
+        "editor": "NA",
+        "galleryEditor": "NA",
+        "galleryCards": "NA"
+      },
+      "hostLoading": {
+        "node": "not bundled",
+        "browser": "not bundled",
+        "editor": "not bundled",
+        "galleryEditor": "not bundled",
+        "galleryCards": "no self-hosted card preview"
+      },
+      "nativeVerification": {
+        "status": "unverified",
+        "note": "No native PowerPoint check recorded for this family in docs/evidence."
+      },
+      "acceptance": {
+        "fixture": "pending",
+        "accepted": false,
+        "date": null,
+        "evidence": [],
+        "note": "Own fixture and acceptance record required; grouped work does not transfer acceptance."
+      },
+      "paritySignals": {
+        "source": "parity-results-2026-10-02-published-0.12.json",
+        "totalValues": 850,
+        "valuesAffected": 0,
+        "fontResolution": {
+          "pass": 0,
+          "near": 0,
+          "fail": 0
+        },
+        "statusAtRun": {},
+        "resolvedAtRun": [],
+        "pptxNamedValues": 0,
+        "byDimension": {},
+        "expectedStatusOnMain": "missing",
+        "rerunNeeded": false
+      },
+      "phase": 2,
+      "status": "loading-gap",
+      "statusReason": "route face DM Sans is not bundled by opf-render",
+      "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/dm-sans@0.4.2 instances (no Reserved Font Name; googlefonts/dm-fonts Sans/OFL.txt). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        {
+          "label": "opf-render#50 (open families bundled)",
+          "url": "https://github.com/OpenPresentation/opf-render/pull/50"
+        }
+      ],
+      "priority": {
+        "score": 3,
+        "severity": 3,
+        "valuesAffected": 0,
+        "valuesOpen": 0,
+        "hostFactor": 1,
+        "rank": 22
+      }
+    },
+    {
       "family": "EB Garamond",
       "class": "open",
       "inPolicy": true,
@@ -12997,7 +13107,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 108
+        "rank": 111
       }
     },
     {
@@ -13272,7 +13382,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 26
+        "rank": 29
       }
     },
     {
@@ -13614,7 +13724,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 69
+        "rank": 72
       }
     },
     {
@@ -13848,7 +13958,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 109
+        "rank": 112
       }
     },
     {
@@ -14102,7 +14212,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 54
+        "rank": 57
       }
     },
     {
@@ -14356,7 +14466,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 55
+        "rank": 58
       }
     },
     {
@@ -14631,7 +14741,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 39
+        "rank": 42
       }
     },
     {
@@ -14973,7 +15083,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 62
+        "rank": 65
       }
     },
     {
@@ -15183,7 +15293,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 110
+        "rank": 113
       }
     },
     {
@@ -15472,7 +15582,7 @@
         "valuesAffected": 6,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 111
+        "rank": 114
       }
     },
     {
@@ -15777,7 +15887,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 56
+        "rank": 59
       }
     },
     {
@@ -16125,7 +16235,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 70
+        "rank": 73
       }
     },
     {
@@ -16379,7 +16489,7 @@
         "valuesAffected": 5,
         "valuesOpen": 5,
         "hostFactor": 0.25,
-        "rank": 25
+        "rank": 28
       }
     },
     {
@@ -16631,7 +16741,7 @@
         "valuesAffected": 3,
         "valuesOpen": 3,
         "hostFactor": 0.25,
-        "rank": 29
+        "rank": 32
       }
     },
     {
@@ -17432,7 +17542,117 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 30
+        "rank": 33
+      }
+    },
+    {
+      "family": "Inter",
+      "class": "open",
+      "inPolicy": true,
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "selectedNamePreservedInPptx": true,
+      "pptxNameBasis": "Policy invariant: exporters write the selected family and never a replacement name; the parity typefaces and fontResolution checks read it back",
+      "previewRoute": {
+        "family": "Inter",
+        "tier": "real",
+        "kind": "self",
+        "alternates": [],
+        "alternatesBundled": {},
+        "disabledFeatures": [],
+        "decision": null,
+        "source": null,
+        "pendingBundle": null
+      },
+      "bundled": {
+        "yes": false,
+        "applies": "self",
+        "family": "Inter",
+        "packages": [],
+        "faces": [],
+        "stylesAvailable": [],
+        "pack": null
+      },
+      "stylesRequired": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "replacementStylesRequired": null,
+      "stylesRequiredByRole": {},
+      "stylesMissing": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "stylesExplicitGaps": [],
+      "approximateStyles": [],
+      "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
+      "scripts": [
+        "Latin"
+      ],
+      "measurements": null,
+      "candidates": [],
+      "hostVerification": {
+        "node": "NA",
+        "browser": "NA",
+        "editor": "NA",
+        "galleryEditor": "NA",
+        "galleryCards": "NA"
+      },
+      "hostLoading": {
+        "node": "not bundled",
+        "browser": "not bundled",
+        "editor": "not bundled",
+        "galleryEditor": "not bundled",
+        "galleryCards": "no self-hosted card preview"
+      },
+      "nativeVerification": {
+        "status": "unverified",
+        "note": "No native PowerPoint check recorded for this family in docs/evidence."
+      },
+      "acceptance": {
+        "fixture": "pending",
+        "accepted": false,
+        "date": null,
+        "evidence": [],
+        "note": "Own fixture and acceptance record required; grouped work does not transfer acceptance."
+      },
+      "paritySignals": {
+        "source": "parity-results-2026-10-02-published-0.12.json",
+        "totalValues": 850,
+        "valuesAffected": 0,
+        "fontResolution": {
+          "pass": 0,
+          "near": 0,
+          "fail": 0
+        },
+        "statusAtRun": {},
+        "resolvedAtRun": [],
+        "pptxNamedValues": 0,
+        "byDimension": {},
+        "expectedStatusOnMain": "missing",
+        "rerunNeeded": false
+      },
+      "phase": 2,
+      "status": "loading-gap",
+      "statusReason": "route face Inter is not bundled by opf-render",
+      "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/inter@0.4.2 instances (rsms/inter v4.1 LICENSE.txt declares no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        {
+          "label": "opf-render#50 (open families bundled)",
+          "url": "https://github.com/OpenPresentation/opf-render/pull/50"
+        }
+      ],
+      "priority": {
+        "score": 3,
+        "severity": 3,
+        "valuesAffected": 0,
+        "valuesOpen": 0,
+        "hostFactor": 1,
+        "rank": 23
       }
     },
     {
@@ -17662,7 +17882,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 112
+        "rank": 115
       }
     },
     {
@@ -17892,7 +18112,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 113
+        "rank": 116
       }
     },
     {
@@ -18118,7 +18338,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 114
+        "rank": 117
       }
     },
     {
@@ -18344,7 +18564,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 115
+        "rank": 118
       }
     },
     {
@@ -18686,7 +18906,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 63
+        "rank": 66
       }
     },
     {
@@ -19579,6 +19799,116 @@
       }
     },
     {
+      "family": "Lato",
+      "class": "open",
+      "inPolicy": true,
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "selectedNamePreservedInPptx": true,
+      "pptxNameBasis": "Policy invariant: exporters write the selected family and never a replacement name; the parity typefaces and fontResolution checks read it back",
+      "previewRoute": {
+        "family": "Lato",
+        "tier": "real",
+        "kind": "self",
+        "alternates": [],
+        "alternatesBundled": {},
+        "disabledFeatures": [],
+        "decision": null,
+        "source": null,
+        "pendingBundle": null
+      },
+      "bundled": {
+        "yes": false,
+        "applies": "self",
+        "family": "Lato",
+        "packages": [],
+        "faces": [],
+        "stylesAvailable": [],
+        "pack": null
+      },
+      "stylesRequired": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "replacementStylesRequired": null,
+      "stylesRequiredByRole": {},
+      "stylesMissing": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "stylesExplicitGaps": [],
+      "approximateStyles": [],
+      "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
+      "scripts": [
+        "Latin"
+      ],
+      "measurements": null,
+      "candidates": [],
+      "hostVerification": {
+        "node": "NA",
+        "browser": "NA",
+        "editor": "NA",
+        "galleryEditor": "NA",
+        "galleryCards": "NA"
+      },
+      "hostLoading": {
+        "node": "not bundled",
+        "browser": "not bundled",
+        "editor": "not bundled",
+        "galleryEditor": "not bundled",
+        "galleryCards": "no self-hosted card preview"
+      },
+      "nativeVerification": {
+        "status": "unverified",
+        "note": "No native PowerPoint check recorded for this family in docs/evidence."
+      },
+      "acceptance": {
+        "fixture": "pending",
+        "accepted": false,
+        "date": null,
+        "evidence": [],
+        "note": "Own fixture and acceptance record required; grouped work does not transfer acceptance."
+      },
+      "paritySignals": {
+        "source": "parity-results-2026-10-02-published-0.12.json",
+        "totalValues": 850,
+        "valuesAffected": 0,
+        "fontResolution": {
+          "pass": 0,
+          "near": 0,
+          "fail": 0
+        },
+        "statusAtRun": {},
+        "resolvedAtRun": [],
+        "pptxNamedValues": 0,
+        "byDimension": {},
+        "expectedStatusOnMain": "missing",
+        "rerunNeeded": false
+      },
+      "phase": 2,
+      "status": "loading-gap",
+      "statusReason": "route face Lato is not bundled by opf-render",
+      "nextAction": "Bundled (DD-03): 300, 400, 700, 900 and the 400 and 700 italics, the unmodified google/fonts ofl/lato statics at 23e54b51ddff (Reserved Font Name \"Lato\"; that release has no 500 or 600). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        {
+          "label": "opf-render#50 (open families bundled)",
+          "url": "https://github.com/OpenPresentation/opf-render/pull/50"
+        }
+      ],
+      "priority": {
+        "score": 3,
+        "severity": 3,
+        "valuesAffected": 0,
+        "valuesOpen": 0,
+        "hostFactor": 1,
+        "rank": 24
+      }
+    },
+    {
       "family": "Leelawadee UI",
       "class": "proprietary-script",
       "inPolicy": true,
@@ -19794,7 +20124,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 27
+        "rank": 30
       }
     },
     {
@@ -20031,7 +20361,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 116
+        "rank": 119
       }
     },
     {
@@ -20268,7 +20598,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 117
+        "rank": 120
       }
     },
     {
@@ -20505,7 +20835,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 118
+        "rank": 121
       }
     },
     {
@@ -20716,7 +21046,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 119
+        "rank": 122
       }
     },
     {
@@ -20917,7 +21247,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 120
+        "rank": 123
       }
     },
     {
@@ -21157,7 +21487,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 84
+        "rank": 87
       }
     },
     {
@@ -21433,7 +21763,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 71
+        "rank": 74
       }
     },
     {
@@ -21689,7 +22019,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 85
+        "rank": 88
       }
     },
     {
@@ -22946,7 +23276,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 121
+        "rank": 124
       }
     },
     {
@@ -23365,7 +23695,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 64
+        "rank": 67
       }
     },
     {
@@ -23601,7 +23931,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 86
+        "rank": 89
       }
     },
     {
@@ -24020,7 +24350,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 65
+        "rank": 68
       }
     },
     {
@@ -24362,7 +24692,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 72
+        "rank": 75
       }
     },
     {
@@ -24697,7 +25027,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 73
+        "rank": 76
       }
     },
     {
@@ -24933,7 +25263,7 @@
         "valuesAffected": 5,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 122
+        "rank": 125
       }
     },
     {
@@ -25250,7 +25580,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 28
+        "rank": 31
       }
     },
     {
@@ -26063,7 +26393,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 123
+        "rank": 126
       }
     },
     {
@@ -26216,7 +26546,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 57
+        "rank": 60
       }
     },
     {
@@ -26444,7 +26774,7 @@
         "valuesAffected": 2,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 124
+        "rank": 127
       }
     },
     {
@@ -26662,7 +26992,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 125
+        "rank": 128
       }
     },
     {
@@ -26906,7 +27236,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 126
+        "rank": 129
       }
     },
     {
@@ -27114,7 +27444,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 127
+        "rank": 130
       }
     },
     {
@@ -27332,7 +27662,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 128
+        "rank": 131
       }
     },
     {
@@ -27559,7 +27889,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 129
+        "rank": 132
       }
     },
     {
@@ -27788,7 +28118,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 130
+        "rank": 133
       }
     },
     {
@@ -28017,7 +28347,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 131
+        "rank": 134
       }
     },
     {
@@ -28235,7 +28565,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 132
+        "rank": 135
       }
     },
     {
@@ -28460,7 +28790,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 133
+        "rank": 136
       }
     },
     {
@@ -28685,7 +29015,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 134
+        "rank": 137
       }
     },
     {
@@ -28912,7 +29242,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 135
+        "rank": 138
       }
     },
     {
@@ -29149,7 +29479,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 136
+        "rank": 139
       }
     },
     {
@@ -29374,7 +29704,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 137
+        "rank": 140
       }
     },
     {
@@ -29601,7 +29931,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 138
+        "rank": 141
       }
     },
     {
@@ -29841,7 +30171,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 139
+        "rank": 142
       }
     },
     {
@@ -30049,7 +30379,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 140
+        "rank": 143
       }
     },
     {
@@ -30274,7 +30604,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 141
+        "rank": 144
       }
     },
     {
@@ -30447,7 +30777,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 142
+        "rank": 145
       }
     },
     {
@@ -30657,7 +30987,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 143
+        "rank": 146
       }
     },
     {
@@ -30869,7 +31199,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 144
+        "rank": 147
       }
     },
     {
@@ -31094,7 +31424,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 145
+        "rank": 148
       }
     },
     {
@@ -31331,7 +31661,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 146
+        "rank": 149
       }
     },
     {
@@ -31539,7 +31869,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 147
+        "rank": 150
       }
     },
     {
@@ -31747,7 +32077,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 148
+        "rank": 151
       }
     },
     {
@@ -31972,7 +32302,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 149
+        "rank": 152
       }
     },
     {
@@ -32208,7 +32538,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 150
+        "rank": 153
       }
     },
     {
@@ -32433,7 +32763,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 151
+        "rank": 154
       }
     },
     {
@@ -32641,7 +32971,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 152
+        "rank": 155
       }
     },
     {
@@ -32870,7 +33200,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 153
+        "rank": 156
       }
     },
     {
@@ -33085,7 +33415,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 154
+        "rank": 157
       }
     },
     {
@@ -33293,7 +33623,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 155
+        "rank": 158
       }
     },
     {
@@ -33635,7 +33965,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 66
+        "rank": 69
       }
     },
     {
@@ -33866,7 +34196,7 @@
         "valuesAffected": 7,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 156
+        "rank": 159
       }
     },
     {
@@ -34144,7 +34474,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 58
+        "rank": 61
       }
     },
     {
@@ -34372,7 +34702,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 157
+        "rank": 160
       }
     },
     {
@@ -34714,7 +35044,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 74
+        "rank": 77
       }
     },
     {
@@ -34914,7 +35244,7 @@
         "valuesAffected": 3,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 158
+        "rank": 161
       }
     },
     {
@@ -35146,7 +35476,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 159
+        "rank": 162
       }
     },
     {
@@ -35671,7 +36001,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 160
+        "rank": 163
       }
     },
     {
@@ -35929,7 +36259,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 161
+        "rank": 164
       }
     },
     {
@@ -36137,7 +36467,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 162
+        "rank": 165
       }
     },
     {
@@ -36360,7 +36690,7 @@
         "valuesAffected": 3,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 163
+        "rank": 166
       }
     },
     {
@@ -36566,7 +36896,7 @@
         "valuesAffected": 848,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 164
+        "rank": 167
       }
     },
     {
@@ -36852,7 +37182,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 40
+        "rank": 43
       }
     },
     {
@@ -37550,7 +37880,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 31
+        "rank": 34
       }
     },
     {
@@ -37828,7 +38158,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 32
+        "rank": 35
       }
     },
     {
@@ -38202,7 +38532,7 @@
         "valuesAffected": 7,
         "valuesOpen": 7,
         "hostFactor": 0.25,
-        "rank": 22
+        "rank": 25
       }
     },
     {
@@ -38506,7 +38836,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 87
+        "rank": 90
       }
     },
     {
@@ -38795,7 +39125,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 75
+        "rank": 78
       }
     },
     {
@@ -39119,7 +39449,7 @@
         "valuesAffected": 7,
         "valuesOpen": 7,
         "hostFactor": 0.25,
-        "rank": 23
+        "rank": 26
       }
     },
     {
@@ -39405,7 +39735,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 76
+        "rank": 79
       }
     },
     {
@@ -40329,7 +40659,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 88
+        "rank": 91
       }
     },
     {
@@ -40699,7 +41029,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 77
+        "rank": 80
       }
     },
     {
@@ -40951,7 +41281,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 41
+        "rank": 44
       }
     },
     {
@@ -41203,7 +41533,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 42
+        "rank": 45
       }
     },
     {
@@ -41451,7 +41781,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 165
+        "rank": 168
       }
     },
     {
@@ -41716,7 +42046,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 78
+        "rank": 81
       }
     },
     {
@@ -41895,7 +42225,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 166
+        "rank": 169
       }
     },
     {
@@ -42340,7 +42670,7 @@
         "valuesAffected": 3,
         "valuesOpen": 3,
         "hostFactor": 0.25,
-        "rank": 60
+        "rank": 63
       }
     },
     {
@@ -42718,7 +43048,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 89
+        "rank": 92
       }
     },
     {
@@ -42993,7 +43323,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 43
+        "rank": 46
       }
     },
     {
@@ -43258,7 +43588,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 33
+        "rank": 36
       }
     },
     {
@@ -43523,7 +43853,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 34
+        "rank": 37
       }
     },
     {
@@ -43803,7 +44133,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 167
+        "rank": 170
       }
     },
     {
@@ -44009,7 +44339,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 168
+        "rank": 171
       }
     },
     {
@@ -44647,7 +44977,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 44
+        "rank": 47
       }
     },
     {
@@ -44989,7 +45319,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 67
+        "rank": 70
       }
     },
     {
@@ -45291,7 +45621,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 45
+        "rank": 48
       }
     },
     {
@@ -45967,7 +46297,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 90
+        "rank": 93
       }
     },
     {
@@ -46345,7 +46675,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 91
+        "rank": 94
       }
     },
     {
@@ -46574,7 +46904,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 169
+        "rank": 172
       }
     },
     {
@@ -46940,7 +47270,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 24
+        "rank": 27
       }
     }
   ]

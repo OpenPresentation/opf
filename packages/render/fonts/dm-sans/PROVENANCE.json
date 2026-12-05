@@ -1,0 +1,63 @@
+{
+  "upstream": {
+    "package": "@expo-google-fonts/dm-sans",
+    "version": "0.4.2",
+    "source": "https://www.npmjs.com/package/@expo-google-fonts/dm-sans/v/0.4.2",
+    "integrity": "sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA=="
+  },
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseSha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1",
+  "reservedFontNames": [],
+  "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)",
+  "faces": [
+    {
+      "file": "DMSans_400Regular.ttf",
+      "family": "DM Sans",
+      "weight": 400,
+      "italic": false,
+      "sha256": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec",
+      "npmFile": "400Regular/DMSans_400Regular.ttf"
+    },
+    {
+      "file": "DMSans_400Regular_Italic.ttf",
+      "family": "DM Sans",
+      "weight": 400,
+      "italic": true,
+      "sha256": "2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a",
+      "npmFile": "400Regular_Italic/DMSans_400Regular_Italic.ttf"
+    },
+    {
+      "file": "DMSans_500Medium.ttf",
+      "family": "DM Sans",
+      "weight": 500,
+      "italic": false,
+      "sha256": "568dafd2db3728534b42c064e63ed1ff45ec97739bc21e407123dfddcb2ad255",
+      "npmFile": "500Medium/DMSans_500Medium.ttf"
+    },
+    {
+      "file": "DMSans_600SemiBold.ttf",
+      "family": "DM Sans",
+      "weight": 600,
+      "italic": false,
+      "sha256": "b3ee9c6f271318066adae56c3033e6e4192f88f5d127cb507686d89a0a269168",
+      "npmFile": "600SemiBold/DMSans_600SemiBold.ttf"
+    },
+    {
+      "file": "DMSans_700Bold.ttf",
+      "family": "DM Sans",
+      "weight": 700,
+      "italic": false,
+      "sha256": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc",
+      "npmFile": "700Bold/DMSans_700Bold.ttf"
+    },
+    {
+      "file": "DMSans_700Bold_Italic.ttf",
+      "family": "DM Sans",
+      "weight": 700,
+      "italic": true,
+      "sha256": "4fc78e9e6c6f77055d07cc5d382f449e764083019aae4246bd29df8a9ad7409d",
+      "npmFile": "700Bold_Italic/DMSans_700Bold_Italic.ttf"
+    }
+  ]
+}
