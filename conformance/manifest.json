@@ -931,6 +931,22 @@
       "expect": { "valid": false, "errorAt": "/slides/0/composition/headingGap" },
       "description": "A composition's heading gap is a share of the slide's shorter side from 0 to 0.2.",
       "basis": "opf.schema.json#/$defs/Composition/properties/headingGap/maximum"
+    },
+    {
+      "id": "core.invalid.icon-var-reference",
+      "file": "core/invalid/icon-var-reference.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "description": "An icon `var:organization` is not an icon of a set named `var`: the set ids `var` and `asset` are reserved, and only a slide's icon takes an organization logo (`var:organization.logo.icon`).",
+      "basis": "opf.schema.json#/$defs/IconReference"
+    },
+    {
+      "id": "core.invalid.icon-set-reserved-id",
+      "file": "core/invalid/icon-set-reserved-id.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/iconSets" },
+      "description": "An embedded icon set cannot take the reserved set id `var` (nor `asset`).",
+      "basis": "opf.schema.json#/$defs/CatalogGroup/properties/iconSets/propertyNames"
     }
   ]
 }

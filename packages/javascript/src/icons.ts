@@ -22,6 +22,8 @@ export const ICON_VIEWBOX = 24;
 export const ICON_SVG_LIMIT = 200_000;
 /** A set id, an icon name and a deck-local icon name. */
 export const ICON_SET_PATTERN = /^[a-z][a-z0-9-]*$/, ICON_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+/** Set ids the schema reserves: `var:` is a variable (an organization logo) and `asset:` an SVG source, never a set. */
+const RESERVED_ICON_SETS: ReadonlySet<string> = new Set(['var', 'asset']);
 const SOURCE_PATTERN = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 /** FR-16: an organization logo reference (`var:organization.logo.icon`, `var:organization.beta.logo`), which a slide's heading mark accepts. */
 const LOGO_PATTERN = /^var:organization(?:\.[A-Za-z0-9_-]+)?\.logo(?:\.(?:full|stacked|icon|wordmark))?$/;
@@ -40,7 +42,7 @@ export function parseIconReference(value: unknown): IconReference | undefined {
   const colon = text.indexOf(':');
   if (colon > 0) {
     const set = text.slice(0, colon), name = text.slice(colon + 1);
-    return ICON_SET_PATTERN.test(set) && ICON_NAME_PATTERN.test(name) ? { kind: 'set', set, name } : undefined;
+    return ICON_SET_PATTERN.test(set) && !RESERVED_ICON_SETS.has(set) && ICON_NAME_PATTERN.test(name) ? { kind: 'set', set, name } : undefined;
   }
   return ICON_SET_PATTERN.test(text) ? { kind: 'deck', name: text } : undefined;
 }

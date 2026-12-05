@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { composeSlide, HEADING_MARK_SIZE } from '../dist/composition.js';
-import { validate } from '../dist/index.js';
+import { parseIconReference, validate } from '../dist/index.js';
 import { fromMarkdown, toMarkdown } from '../dist/markdown.js';
 import { fromYaml, toYaml } from '../dist/yaml.js';
 
@@ -211,4 +211,19 @@ test("a slide's mark can be the organization's logo, its file chosen for the bac
   assert.deepEqual(report.findings.filter((finding) => /icon|variable/.test(finding.ruleId)), [], 'no icon or variable finding');
   const raster = validate(deck({ icon: './assets/mark.png' }));
   assert.ok(raster.findings.some((finding) => finding.ruleId === 'opf/icon-invalid' && /raster/.test(finding.message)), 'a raster logo is not a mark');
+});
+
+test('the set ids var and asset are reserved: the logo stays a slide icon, var:<name> is never an icon of a set', () => {
+  const svg = `data:image/svg+xml,${encodeURIComponent(DOT)}`;
+  const deck = (slide, extra = {}) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', organization: { id: 'transit-lab', name: 'Transit Lab', logo: { icon: { onLight: svg } } }, ...extra, slides: [slide] });
+  const logo = validate(deck({ icon: 'var:organization.logo.icon', title: 'Rider research' }));
+  assert.equal(logo.valid, true, 'var:organization.logo.icon is valid on slide.icon');
+  assert.equal(validate(deck({ icon: 'var:organization', title: 'Rider research' })).valid, false, 'var:organization is not an icon of a set named var');
+  assert.equal(validate(deck({ title: 'Partners', items: [{ text: 'Our network', icon: 'var:organization' }] })).valid, false);
+  assert.equal(validate(deck({ title: 'Partners', items: [{ text: 'Our network', icon: 'asset:mark' }] }, { assets: { mark: svg } })).valid, true, 'asset: stays an SVG source');
+  assert.equal(parseIconReference('var:organization'), undefined);
+  assert.equal(parseIconReference('var:star'), undefined);
+  assert.deepEqual(parseIconReference('asset:mark'), { kind: 'source', src: 'asset:mark' });
+  const set = { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'stroke', icons: { star: 'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z' } };
+  for (const id of ['var', 'asset']) assert.equal(validate(deck({ title: 'Steps' }, { catalogs: { custom: { iconSets: { [id]: set } } } })).valid, false, `an embedded set named ${id}`);
 });
