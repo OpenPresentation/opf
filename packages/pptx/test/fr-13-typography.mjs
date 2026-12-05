@@ -130,4 +130,17 @@ const xml = slideXml(bytes);
   assert.deepEqual(found.filter(item => item.code === 'export-lossy'), [], 'a named face of a bundled family keeps its weight');
 }
 
+// 7. Author tracking survives a line break and an arrow (only a joining script drops it): every run of both texts writes spc.
+{
+  const spaced = {name: 'Spaced', language: 'en-US', design: {fontScheme: 'aptos'}, slides: [
+    {title: 'T', blocks: [{text: 'OVERVIEW\nSecond paragraph', tracking: 0.12}, {text: 'PLAN → BUILD', tracking: 0.12}]},
+  ]};
+  const out = slideXml(await toPptx(structuredClone(spaced), {fonts}));
+  for (const line of ['OVERVIEW', 'Second paragraph', 'PLAN → BUILD']) {
+    const runs = [...out.matchAll(/<a:r><a:rPr\b([^>]*)>(?:(?!<\/a:r>)[^])*?<a:t>([^<]*)<\/a:t><\/a:r>/g)].filter(([, , text]) => text.length && line.includes(text.trim()) && text.trim());
+    assert.ok(runs.length > 0, `${line} is written`);
+    for (const [, attributes, text] of runs) assert.match(attributes, /\bspc="[1-9]\d*"/, `${JSON.stringify(text)} writes spc`);
+  }
+}
+
 console.log(JSON.stringify({test: 'fr-13-typography', passed: true}));

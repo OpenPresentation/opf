@@ -23,7 +23,7 @@ test('a default slide tag keeps its look: 22 px, bold, capitals with 0.08 em tra
 test('design.tag: each field takes the first level that sets it (slide, deck, theme, layout record), and the engine default fills the rest', () => {
   assert.deepEqual(resolveTagStyle([{ fontWeight: 500 }, { fontWeight: 700, caps: 'none' }, { color: 'accent2', fontSize: 13.5 }, { tracking: 0.1 }]), { fontWeight: 500, caps: 'none', color: 'accent2', fontSize: 13.5, tracking: 0.1 });
   assert.equal(resolveTagStyle([undefined, undefined, undefined, undefined]), undefined);
-  assert.deepEqual(resolveTagStyle([{ fontWeight: 450, fontSize: 500 }, { fontWeight: 600 }]), { fontWeight: 600 }, 'an invalid value falls through to the next level');
+  assert.deepEqual(resolveTagStyle([{ fontWeight: 450, fontSize: -4 }, { fontWeight: 600 }]), { fontWeight: 600 }, 'an invalid value falls through to the next level');
   const geometry = compose({ tag: 'Quarterly review', title: 'A quiet title', design: { tag: { fontWeight: 500, caps: 'none', fontSize: 13.5 } } }, { presentation: { design: { tag: { color: 'textSecondary', caps: 'all', tracking: 0.12 } } }, themeDesign: { tag: { fontWeight: 800 } } });
   assert.deepEqual(geometry.design.tag, { fontWeight: 500, caps: 'none', fontSize: 13.5, color: 'textSecondary', tracking: 0.12 });
   const tag = item(geometry, 'slides.0.tag');
@@ -162,6 +162,27 @@ test('author tracking is dropped on a joined script and on stacked text; an expl
   assert.equal(item(geometry, 'slides.0.blocks.0.text').textStyle.tracking, undefined, "an Arabic block's tracking is dropped");
   assert.equal(item(geometry, 'slides.0.blocks.1.shape').textStyle.tracking, undefined, "stacked text's tracking is dropped");
   assert.equal(item(geometry, 'slides.0.blocks.2.text').textStyle.tracking, 0, 'an explicit 0 stays');
+});
+
+test('author tracking is kept on everything but a joining script: line breaks, arrows, symbols and scripts that do not join', () => {
+  const kept = ['OVERVIEW\nSecond paragraph', 'PLAN → BUILD', 'Brand™ ©\tTab', 'שלום עולם', '概要と計画', 'ภาพรวม', 'Results 🚀'];
+  const geometry = compose({ title: 'T', blocks: kept.map((text) => ({ text, tracking: 0.12 })) });
+  kept.forEach((text, index) => assert.equal(item(geometry, `slides.0.blocks.${index}.text`).textStyle.tracking, 0.12, `${JSON.stringify(text)} keeps its tracking`));
+  const runs = compose({ title: 'T', text: [{ text: 'PLAN → BUILD', tracking: 0.12 }, ' and ', { text: 'OVERVIEW\nSecond', tracking: 0.12 }] });
+  const fragments = item(runs, 'slides.0.text').text.richLines.flatMap((line) => line.fragments).filter((fragment) => /PLAN|OVERVIEW|Second/.test(fragment.text));
+  assert.ok(fragments.length >= 2 && fragments.every((fragment) => fragment.style.tracking === 0.12), 'the runs keep their tracking');
+  const findings = validate({ name: 'D', language: 'en-US', slides: [{ title: 'T', blocks: kept.map((text) => ({ text, tracking: 0.12 })) }] }).findings.filter((finding) => finding.ruleId === 'opf/text-option-ignored');
+  assert.deepEqual(findings, [], 'no warning for text that keeps its tracking');
+});
+
+test("design.tag's tracking over a tag in a joining script is dropped and reported", () => {
+  const design = { tag: { tracking: 0.1, caps: 'none' } };
+  const tagStyle = (geometry) => { const tag = item(geometry, 'slides.0.tag'); return tag.textStyle ?? tag.text.richLines?.[0]?.fragments?.[0]?.style; };
+  assert.equal(tagStyle(compose({ tag: 'مراجعة ربع سنوية', title: 'T', design })).tracking, undefined, 'the Arabic tag is not tracked');
+  assert.equal(tagStyle(compose({ tag: 'Quarterly review', title: 'T', design })).tracking, 0.1, 'a Latin tag keeps the tracking');
+  const findings = (deck) => validate({ name: 'D', language: 'en-US', ...deck }).findings.filter((finding) => finding.ruleId === 'opf/text-option-ignored').map((finding) => finding.path);
+  assert.deepEqual(findings({ design, slides: [{ tag: 'مراجعة', title: 'T' }, { tag: 'Review', title: 'T' }] }), ['/slides/0/tag']);
+  assert.deepEqual(findings({ slides: [{ tag: 'مراجعة', title: 'T', design: { tag: { tracking: 0.1 } } }] }), ['/slides/0/design/tag/tracking']);
 });
 
 test('design.tag.fontSize is in points; a size under the floor is drawn at the floor and warns', () => {

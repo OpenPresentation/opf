@@ -120,4 +120,18 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   assert.ok(whole.some(text => text.includes('NORTH COAST')), "a variable used whole keeps its runs' capitals");
 }
 
+// Author tracking is kept on a line break and on an arrow (only a joining script drops it): every line of both texts carries letter spacing.
+{
+  const svg = render({design: {background: white}, slides: [{title: 'T', blocks: [{text: 'OVERVIEW\nSecond paragraph', tracking: 0.12}, {text: 'PLAN → BUILD', tracking: 0.12}]}]});
+  const elements = [...svg.matchAll(/<text\b[^>]*>(?:(?!<\/text>)[\s\S])*?<\/text>/g)].map(([element]) => element);
+  for (const line of ['OVERVIEW', 'Second paragraph', 'PLAN → BUILD']) {
+    const drawn = elements.filter(element => element.replace(/<[^>]*>/g, '').includes(line));
+    assert.ok(drawn.length > 0, `${JSON.stringify(line)} is drawn`);
+    for (const element of drawn) {
+      const spacing = [...element.matchAll(/letter-spacing="([\d.]+)"/g)].map(([, value]) => Number(value));
+      assert.ok(spacing[0] > 0, `${JSON.stringify(line)} keeps its letter spacing`);
+    }
+  }
+}
+
 console.log('FR-13: small capitals, tracking, spacing, design.tag and weight substitution draw as core lays them out.');

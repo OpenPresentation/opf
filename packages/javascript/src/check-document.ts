@@ -1379,7 +1379,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 			if (record.textDirection === 'stacked' && !empty(record.text))
 				issues.push({ path: `${path}/tracking`, message: 'Stacked text sets one letter a line, so its tracking has nothing to space and is dropped.', help: 'Remove tracking from the stacked text, or set the text horizontal.' });
 			else if (trackingDropped(text))
-				issues.push({ path: `${path}/tracking`, message: "This text's script is not tracked (tracking would break the joining of a joined script or the rhythm of full-width text), so its tracking is dropped.", help: 'Remove tracking from this text; the engines draw it with its own spacing.' });
+				issues.push({ path: `${path}/tracking`, message: 'This text holds a joining script (Arabic and the like), whose joined letters tracking would pull apart, so its tracking is dropped.', help: 'Remove tracking from this text; the engines draw it with its own spacing.' });
 		}
 		for (const [key, entry] of Object.entries(record)) if (key !== 'extensions') visit(entry, `${path}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, depth + 1);
 	};
@@ -1387,6 +1387,12 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		if (!slide || typeof slide !== 'object' || Array.isArray(slide)) return;
 		const own = slide as Record<string, unknown>, at = `/slides/${index}`;
 		const design = own.design && typeof own.design === 'object' && !Array.isArray(own.design) ? (own.design as Record<string, unknown>) : undefined;
+		// design.tag.tracking (the slide's, else the deck's) over a tag in a joining script is dropped, as a run's is.
+		const tagLook = (level: unknown) => (level && typeof level === 'object' && !Array.isArray(level) ? ((level as Record<string, unknown>).tag as Record<string, unknown> | undefined) : undefined);
+		const slideTracking = tagLook(design)?.tracking, deckTracking = tagLook((document as Record<string, unknown>).design)?.tracking;
+		const tagTracking = typeof slideTracking === 'number' ? slideTracking : deckTracking;
+		if (typeof tagTracking === 'number' && tagTracking !== 0 && !empty(own.tag) && trackingDropped(plainText(own.tag)))
+			issues.push({ path: typeof slideTracking === 'number' ? `${at}/design/tag/tracking` : `${at}/tag`, message: "This slide's tag is in a joining script (Arabic and the like), whose joined letters tracking would pull apart, so design.tag's tracking is dropped on it.", help: "Set design.tag's tracking to 0 on this slide; the engines draw this tag without it." });
 		if (design?.tag !== undefined && empty(own.tag))
 			issues.push({ path: `${at}/design/tag`, message: "This slide sets design.tag but has no tag, so the tag's look has nothing to apply to.", help: 'Add a tag to the slide, or remove its design.tag (set the deck-wide look in the deck\'s design.tag).' });
 		if (Array.isArray(own.shapes))

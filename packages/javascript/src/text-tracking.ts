@@ -9,9 +9,13 @@
  */
 export function displayTracks(text: string): boolean { return /[\p{L}\p{N}]/u.test(text) && !UNTRACKED_TEXT.test(text); }
 /**
- * FR-13: whether an author's tracking on `text` is dropped: the text has a letter or digit the engine's own tracking leaves alone
- * (displayTracks), such as a joined script, whose joining tracking would break. Whitespace alone is not dropped.
+ * FR-13: whether an author's tracking on `text` is dropped: only when the text holds a letter of a joining script (Arabic, Syriac, N'Ko,
+ * Mongolian and the others whose letters connect), where letter spacing would pull the joined letters apart. Everything else keeps the
+ * author's tracking: line breaks, tabs, arrows, symbols, emoji, and scripts that do not join (Hebrew, CJK, Thai, Devanagari). This is
+ * narrower than the engine's own display tracking (displayTracks), which an author's choice overrides.
  */
-export function trackingDropped(text: string): boolean { return /[\p{L}\p{N}]/u.test(text) && UNTRACKED_TEXT.test(text); }
+export function trackingDropped(text: string): boolean { return JOINING_TEXT.test(text); }
+/** A letter or mark of a script whose letters join (cursive connection): tracking breaks the joins. */
+export const JOINING_TEXT = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Nko}\p{Script=Mongolian}\p{Script=Mandaic}\p{Script=Manichaean}\p{Script=Psalter_Pahlavi}\p{Script=Hanifi_Rohingya}\p{Script=Sogdian}\p{Script=Old_Uyghur}\p{Script=Adlam}\p{Script=Phags_Pa}]/u;
 const TRACKED_SYMBOLS = '$€£¥%+\\-−±×÷=<>&@#*/\\\\|~^°';
 export const UNTRACKED_TEXT = new RegExp(`[^\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Mn}\\p{Me}0-9\\p{P}\\p{Zs}${TRACKED_SYMBOLS}]`, 'u');

@@ -4554,15 +4554,15 @@
             },
             "fontWeight": {
               "$ref": "#/$defs/FontWeight",
-              "description": "The run's font weight, 100 (thin) to 900 (black) in steps of 100: 300 light, 400 regular, 500 medium, 600 semibold, 700 bold, 800 extra bold. It wins over 'bold' and over the block's fontWeight. See FontWeight for the face engines draw and what PowerPoint export writes. Supported in every TextRun: the tag, title and subtitle, slide and block text, list entries and their descriptions, bullets, quotes, footnotes, references, captions, table headers and cells, and a text variable used whole; preview and PowerPoint export both apply it."
+              "description": "The run's font weight, 100 (thin) to 900 (black) in steps of 100: 300 light, 400 regular, 500 medium, 600 semibold, 700 bold, 800 extra bold. It wins over 'bold' and over the block's fontWeight. See FontWeight for the face engines draw and what PowerPoint export writes. Works in every TextRun, in the preview and in PowerPoint export."
             },
             "tracking": {
               "$ref": "#/$defs/TextTracking",
-              "description": "Letter spacing of the run in em, between every two characters; the fit also reserves the space PowerPoint adds after the last. It wins over the block's tracking. It is dropped, with the warning opf/text-option-ignored, on a script whose letters join (Arabic and the like) and on stacked text. Supported in every TextRun: the tag, title and subtitle, slide and block text, list entries and their descriptions, bullets, quotes, footnotes, references, captions, table headers and cells, and a text variable used whole; preview and PowerPoint export both apply it."
+              "description": "Letter spacing of the run in em, between every two characters; the fit also reserves the space PowerPoint adds after the last. It wins over the block's tracking. It is dropped, with the warning opf/text-option-ignored, on text in a joining script (Arabic and the like) and on stacked text. Works in every TextRun, in the preview and in PowerPoint export."
             },
             "caps": {
               "$ref": "#/$defs/TextCaps",
-              "description": "Capitals for the run: 'all' draws its letters as capitals, 'small' as small capitals, 'none' as authored (it also turns off the capitals a slide tag's design draws). The text stays as authored. It wins over the block's caps. Supported in every TextRun: the tag, title and subtitle, slide and block text, list entries and their descriptions, bullets, quotes, footnotes, references, captions, table headers and cells, and a text variable used whole; preview and PowerPoint export both apply it."
+              "description": "Capitals for the run: 'all' draws its letters as capitals, 'small' as small capitals, 'none' as authored (it also turns off the capitals a slide tag's design draws). The text stays as authored. It wins over the block's caps. Works in every TextRun, in the preview and in PowerPoint export."
             },
             "italic": {
               "type": "boolean",
@@ -4691,9 +4691,8 @@
       "properties": {
         "fontSize": {
           "type": "number",
-          "minimum": 6,
-          "maximum": 90,
-          "description": "The tag's size in points, as a run's fontSize (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
+          "exclusiveMinimum": 0,
+          "description": "The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
         },
         "fontWeight": {
           "$ref": "#/$defs/FontWeight",

@@ -7238,9 +7238,10 @@ export function blockTypography(owner: Record<string, unknown>, field: string): 
  * tag's script has case, `cased`, by default; 'small' and 'all' apply only there) and its tracking (EYEBROW_TRACKING while it is drawn in
  * capitals, else none).
  */
-function tagTypography(look: ResolvedDesignHints['tag'], cased: boolean): BlockTypography {
+function tagTypography(look: ResolvedDesignHints['tag'], cased: boolean, joined = false): BlockTypography {
   const caps = look?.caps === 'none' || !cased ? 'none' : look?.caps === 'small' ? 'small' : 'all';
-  const tracking = look?.tracking !== undefined && validTracking(look.tracking) ? look.tracking : caps === 'none' ? undefined : EYEBROW_TRACKING;
+  // An author's tracking over a joining script (an Arabic tag) is dropped, as a run's is (trackingDropped); validation warns.
+  const tracking = look?.tracking !== undefined && validTracking(look.tracking) && (look.tracking === 0 || !joined) ? look.tracking : caps === 'none' ? undefined : EYEBROW_TRACKING;
   return { fontWeight: look?.fontWeight ?? 700, caps, ...(tracking !== undefined ? { tracking } : {}) };
 }
 /**
@@ -7367,7 +7368,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     // FR-13: the tag takes design.tag (hints.tag); a text, list or shape's text takes its block's typography. Capitals the engine set
     // (an eyebrow's) carry their tracking: an author's caps 'none' drops both unless the author's tracking says otherwise.
-    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps) : typographyOf(path);
+    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps, trackingDropped(annotationText(slide.tag))) : typographyOf(path);
     return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
   const listBullet = hints.listBullet !== undefined ? { value: hints.listBullet, path: hints.paths.listBullet! } : undefined;

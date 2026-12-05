@@ -1343,7 +1343,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and valida... |
+| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at t... |
 | `fontWeight` | no | `ref:FontWeight` | The tag's weight (engine default 700). |
 | `color` | no | `ref:ColorRef` | The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide). |
 | `tracking` | no | `ref:TextTracking` | The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0). |
