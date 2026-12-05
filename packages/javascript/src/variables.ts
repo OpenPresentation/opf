@@ -1252,6 +1252,21 @@ export function instantiateForValidation(presentation: Record<string, unknown>, 
   return finish(presentation, plan(presentation, values, options), options);
 }
 
+/** The projection used to measure a text variable, with the same language selection as the composed slide. */
+export function variableMeasurementView(presentation: Record<string, unknown>, values: VariableValues, template: boolean) {
+  const options = { template, shape: true, partial: true };
+  const built = plan(presentation, values, options);
+  return {
+    presentation: finish(presentation, built, options).presentation,
+    valueAt(id: string, path: string): unknown {
+      const entry = built.context.effective.get(id);
+      if (!entry) return undefined;
+      const resolved = atPlace(entry, path, built.context);
+      return resolved.status === "unfilled" ? resolved.declaration.example : resolved.value;
+    },
+  };
+}
+
 export interface VariableInfo extends VariableDeclaration {
   /** True when the declaration (or the supplied values) gives the variable a value. */
   filled: boolean;
