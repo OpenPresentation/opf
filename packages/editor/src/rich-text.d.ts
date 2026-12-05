@@ -1,10 +1,10 @@
-export type TextRun = string | {text:string; bold?:boolean; italic?:boolean; underline?:boolean; strikethrough?:boolean; color?:string; fontFamily?:string; fontSize?:number; link?:string; superscript?:boolean; subscript?:boolean; weight?:number; tracking?:number; caps?:'all'|'small'|'none'; [key:string]:unknown};
+export type TextRun = string | {text:string; bold?:boolean; italic?:boolean; underline?:boolean; strikethrough?:boolean; color?:string; fontFamily?:string; fontSize?:number; link?:string; superscript?:boolean; subscript?:boolean; fontWeight?:number; tracking?:number; caps?:'all'|'small'|'none'; [key:string]:unknown};
 export interface TextRunFormat {
   bold?:boolean|null; italic?:boolean|null; underline?:boolean|null; strikethrough?:boolean|null;
   superscript?:boolean|null; subscript?:boolean|null; color?:string|null; fontFamily?:string|null;
   fontSize?:number|null; link?:string|null;
   /** FR-13: 100 to 900 in steps of 100; wins over bold. */
-  weight?:number|null;
+  fontWeight?:number|null;
   /** FR-13: letter spacing in em, -0.1 to 0.5. */
   tracking?:number|null;
   caps?:'all'|'small'|'none'|null;

@@ -495,8 +495,8 @@
       "title": "Typography: weight, capitals, tracking and spacing (FR-13)",
       "design": {
         "tag": {
-          "size": 20,
-          "weight": 500,
+          "fontSize": 15,
+          "fontWeight": 500,
           "color": "textSecondary",
           "tracking": 0,
           "caps": "none"
@@ -507,12 +507,12 @@
           "text": [
             {
               "text": "Light 300",
-              "weight": 300
+              "fontWeight": 300
             },
             ", ",
             {
               "text": "semibold 600",
-              "weight": 600
+              "fontWeight": 600
             },
             ", ",
             {
@@ -542,7 +542,7 @@
           "text": "Orders held steady through the quarter.\nMargins rose by two points as the mix moved to service work.",
           "lineSpacing": 1.3,
           "paragraphSpacing": 0.6,
-          "weight": 300,
+          "fontWeight": 300,
           "tracking": 0.01,
           "caps": "none"
         },
@@ -554,7 +554,7 @@
           ],
           "caps": "small",
           "tracking": 0.06,
-          "weight": 600
+          "fontWeight": 600
         }
       ]
     }

@@ -21,25 +21,25 @@ test('a default slide tag keeps its look: 22 px, bold, capitals with 0.08 em tra
 });
 
 test('design.tag: each field takes the first level that sets it (slide, deck, theme, layout record), and the engine default fills the rest', () => {
-  assert.deepEqual(resolveTagStyle([{ weight: 500 }, { weight: 700, caps: 'none' }, { color: 'accent2', size: 18 }, { tracking: 0.1 }]), { weight: 500, caps: 'none', color: 'accent2', size: 18, tracking: 0.1 });
+  assert.deepEqual(resolveTagStyle([{ fontWeight: 500 }, { fontWeight: 700, caps: 'none' }, { color: 'accent2', fontSize: 13.5 }, { tracking: 0.1 }]), { fontWeight: 500, caps: 'none', color: 'accent2', fontSize: 13.5, tracking: 0.1 });
   assert.equal(resolveTagStyle([undefined, undefined, undefined, undefined]), undefined);
-  assert.deepEqual(resolveTagStyle([{ weight: 450, size: 500 }, { weight: 600 }]), { weight: 600 }, 'an invalid value falls through to the next level');
-  const geometry = compose({ tag: 'Quarterly review', title: 'A quiet title', design: { tag: { weight: 500, caps: 'none', size: 18 } } }, { presentation: { design: { tag: { color: 'textSecondary', caps: 'all', tracking: 0.12 } } }, themeDesign: { tag: { weight: 800 } } });
-  assert.deepEqual(geometry.design.tag, { weight: 500, caps: 'none', size: 18, color: 'textSecondary', tracking: 0.12 });
+  assert.deepEqual(resolveTagStyle([{ fontWeight: 450, fontSize: 500 }, { fontWeight: 600 }]), { fontWeight: 600 }, 'an invalid value falls through to the next level');
+  const geometry = compose({ tag: 'Quarterly review', title: 'A quiet title', design: { tag: { fontWeight: 500, caps: 'none', fontSize: 13.5 } } }, { presentation: { design: { tag: { color: 'textSecondary', caps: 'all', tracking: 0.12 } } }, themeDesign: { tag: { fontWeight: 800 } } });
+  assert.deepEqual(geometry.design.tag, { fontWeight: 500, caps: 'none', fontSize: 13.5, color: 'textSecondary', tracking: 0.12 });
   const tag = item(geometry, 'slides.0.tag');
   assert.equal(tag.textStyle.requestedWeight, 500);
   assert.equal(tag.textStyle.caps, undefined, 'caps none draws the tag as written');
   assert.equal(tag.textStyle.tracking, 0.12);
   assert.ok(tag.text.fontSize <= 18);
   // Capitals keep the eyebrow tracking unless the tag sets its own.
-  const capitals = item(compose({ tag: 'Quarterly review', title: 'T', design: { tag: { weight: 400 } } }), 'slides.0.tag');
+  const capitals = item(compose({ tag: 'Quarterly review', title: 'T', design: { tag: { fontWeight: 400 } } }), 'slides.0.tag');
   assert.equal(capitals.textStyle.caps, true);
   assert.equal(capitals.textStyle.tracking, EYEBROW_TRACKING);
   assert.equal(capitals.textStyle.requestedWeight, 400);
 });
 
 test('a tag run keeps its own keys over design.tag', () => {
-  const geometry = compose({ tag: [{ text: 'Draft', weight: 800, caps: 'small' }], title: 'T', design: { tag: { weight: 500, caps: 'none' } } });
+  const geometry = compose({ tag: [{ text: 'Draft', fontWeight: 800, caps: 'small' }], title: 'T', design: { tag: { fontWeight: 500, caps: 'none' } } });
   const fragment = item(geometry, 'slides.0.tag').text.richLines[0].fragments[0];
   assert.equal(fragment.style.requestedWeight, 800);
   assert.equal(fragment.style.smallCaps, true);
@@ -48,9 +48,9 @@ test('a tag run keeps its own keys over design.tag', () => {
 test('weight wins over bold, bold true is 700 and false 400', () => {
   assert.equal(runWeight({ text: 'a', bold: true }), 700);
   assert.equal(runWeight({ text: 'a', bold: false }), 400);
-  assert.equal(runWeight({ text: 'a', weight: 300, bold: true }), 300);
+  assert.equal(runWeight({ text: 'a', fontWeight: 300, bold: true }), 300);
   assert.equal(runWeight({ text: 'a' }), undefined);
-  assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', weight: 300, bold: true }, { text: 'b', weight: 600, bold: true }, { text: 'c', weight: 700, bold: false }] }] }).filter((rule) => rule.startsWith('opf/run-weight-bold')),
+  assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', fontWeight: 300, bold: true }, { text: 'b', fontWeight: 600, bold: true }, { text: 'c', fontWeight: 700, bold: false }] }] }).filter((rule) => rule.startsWith('opf/run-weight-bold')),
     ['opf/run-weight-bold /slides/0/text/0', 'opf/run-weight-bold /slides/0/text/2']);
 });
 
@@ -71,8 +71,8 @@ test('tracking widens or tightens the measured text; an explicit 0 keeps it untr
 });
 
 test('a block weight, tracking and caps reach its text, a list and a shape; an overlay too', () => {
-  const geometry = compose({ title: 'T', blocks: [{ text: 'Body copy', weight: 300, tracking: 0.05, caps: 'small' }, { items: ['One', 'Two'], caps: 'all', weight: 600 }, { shape: 'roundRect', text: 'Shape', caps: 'all', tracking: 0.1 }],
-    shapes: [{ shape: 'rect', x: 0.1, y: 0.85, width: 0.3, height: 0.1, text: 'Overlay', weight: 300, caps: 'small' }] });
+  const geometry = compose({ title: 'T', blocks: [{ text: 'Body copy', fontWeight: 300, tracking: 0.05, caps: 'small' }, { items: ['One', 'Two'], caps: 'all', fontWeight: 600 }, { shape: 'roundRect', text: 'Shape', caps: 'all', tracking: 0.1 }],
+    shapes: [{ shape: 'rect', x: 0.1, y: 0.85, width: 0.3, height: 0.1, text: 'Overlay', fontWeight: 300, caps: 'small' }] });
   const text = item(geometry, 'slides.0.blocks.0.text');
   assert.deepEqual([text.textStyle.requestedWeight, text.textStyle.tracking, text.textStyle.smallCaps], [300, 0.05, true]);
   const list = item(geometry, 'slides.0.blocks.1.items');
@@ -97,21 +97,21 @@ test('lineSpacing sets the pitch and paragraphSpacing adds space before each lat
 });
 
 test('the schema: ranges, the bold and weight warning, and where the keys go', () => {
-  assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', weight: 450 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/weight']);
+  assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', fontWeight: 450 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/fontWeight']);
   assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', tracking: 0.6 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/tracking']);
   assert.deepEqual(rules({ slides: [{ title: 'T', blocks: [{ items: ['a'], lineSpacing: 1.3 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/text-option-unsupported-payload /slides/0/blocks/0/lineSpacing']);
-  assert.deepEqual(rules({ design: { tag: { size: 20, weight: 500, color: 'textSecondary', tracking: 0, caps: 'none' } }, slides: [{ title: 'T', tag: 'Eyebrow' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), []);
+  assert.deepEqual(rules({ design: { tag: { fontSize: 15, fontWeight: 500, color: 'textSecondary', tracking: 0, caps: 'none' } }, slides: [{ title: 'T', tag: 'Eyebrow' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), []);
   assert.deepEqual(rules({ design: { tag: { chip: true } }, slides: [{ title: 'T' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /design/tag/chip']);
 });
 
 test('Markdown and YAML: run, block and overlay typography and design.tag round-trip', async () => {
   const { fromMarkdown, toMarkdown } = await import('../dist/markdown.js');
   const { fromYaml, toYaml } = await import('../dist/yaml.js');
-  const deck = { name: 'Typography', language: 'en-US', design: { tag: { size: 20, weight: 500, color: 'textSecondary', tracking: 0, caps: 'none' } },
+  const deck = { name: 'Typography', language: 'en-US', design: { tag: { fontSize: 15, fontWeight: 500, color: 'textSecondary', tracking: 0, caps: 'none' } },
     slides: [
-      { tag: 'Quarterly review', title: [{ text: 'A quiet title', weight: 300 }], text: [{ text: 'Section label', caps: 'all', tracking: 0.12 }, ' and ', { text: 'Small Caps', caps: 'small', weight: 600 }] },
-      { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineSpacing: 1.3, paragraphSpacing: 0.6, weight: 300 }, { items: ['North', 'South'], caps: 'small' }],
-        shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', weight: 500, tracking: 0.1 }] },
+      { tag: 'Quarterly review', title: [{ text: 'A quiet title', fontWeight: 300 }], text: [{ text: 'Section label', caps: 'all', tracking: 0.12 }, ' and ', { text: 'Small Caps', caps: 'small', fontWeight: 600 }] },
+      { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineSpacing: 1.3, paragraphSpacing: 0.6, fontWeight: 300 }, { items: ['North', 'South'], caps: 'small' }],
+        shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', fontWeight: 500, tracking: 0.1 }] },
     ] };
   const markdown = toMarkdown(deck).markdown;
   assert.match(markdown, /\{caps=all tracking=0\.12\}|\{tracking=0\.12 caps=all\}/);
@@ -123,4 +123,58 @@ test('Markdown and YAML: run, block and overlay typography and design.tag round-
   }
   const bad = fromMarkdown('# T\n\n[x]{weight=450 caps=upper}\n', {});
   assert.equal(bad.findings.filter((finding) => finding.code === 'markdown/span-attributes' || finding.ruleId === 'markdown/span-attributes').length, 2);
+});
+
+test('a tracked shape text is fitted with the spacing PowerPoint adds after its last character, so it wraps where PowerPoint does', () => {
+  // A host measurement of half an em per character: "Overlay label" at 32 px is 13 x 16 px plus 12 gaps of 0.1 em, 246.4 px, and PowerPoint
+  // adds the 13th spacing after the last character, 249.6 px.
+  const textMeasurement = { measure: (text, px) => [...text].length * px * 0.5 };
+  const lines = (textWidth, tracking) => {
+    const geometry = compose({ title: 'T', shapes: [{ shape: 'rect', x: 0.1, y: 0.6, width: (textWidth + 19.2) / 1280, height: 0.2, text: 'Overlay label', ...(tracking === undefined ? {} : { tracking }) }] }, { textMeasurement });
+    const overlay = geometry.overlayShapes.find((entry) => entry.kind === 'shape');
+    assert.equal(overlay.shape.textBox.width, textWidth);
+    if (tracking !== undefined) assert.equal(overlay.text.fontSize, 32);
+    return overlay.text.lines;
+  };
+  assert.deepEqual(lines(248, 0.1), ['Overlay ', 'label'], 'room for the spacing between characters but not after the last wraps');
+  assert.deepEqual(lines(250, 0.1), ['Overlay label']);
+  assert.deepEqual(lines(248), ['Overlay label'], 'untracked text keeps its fit (one line, grown)');
+});
+
+test('a connector takes none of the text keys; an overlay shape without text, a slide design.tag without a tag and dropped tracking warn', () => {
+  const findings = (deck) => validate({ name: 'D', language: 'en-US', ...deck }).findings.map((finding) => `${finding.ruleId} ${finding.path}`);
+  const connector = findings({ slides: [{ title: 'T', blocks: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], shapes: [{ connector: { from: 'a', to: 'b' }, fontWeight: 300, lineSpacing: 1.4 }] }] });
+  assert.ok(connector.includes('opf/schema /slides/0/shapes/0/fontWeight') && connector.includes('opf/schema /slides/0/shapes/0/lineSpacing'), connector.join('\n'));
+  const empty = validate({ name: 'D', language: 'en-US', slides: [{ title: 'T', shapes: [{ shape: 'rect', x: 0.1, y: 0.7, width: 0.2, height: 0.1, anchor: 'top', caps: 'all' }] }] }).findings.filter((finding) => finding.ruleId === 'opf/text-option-ignored');
+  assert.deepEqual(empty.map((finding) => [finding.path, finding.severity]), [['/slides/0/shapes/0/anchor', 'warning']]);
+  assert.match(empty[0].message, /no text, so anchor, caps do nothing/);
+  assert.deepEqual(findings({ slides: [{ title: 'T', design: { tag: { caps: 'none' } } }, { tag: 'Tagged', title: 'T', design: { tag: { caps: 'none' } } }] }).filter((rule) => rule.startsWith('opf/text-option-ignored')), ['opf/text-option-ignored /slides/0/design/tag']);
+  const joined = findings({ slides: [{ title: 'T', text: [{ text: 'مرحبا بكم', tracking: 0.12 }, ' ', { text: 'Latin', tracking: 0.12 }], blocks: [{ shape: 'rect', text: 'Stacked', textDirection: 'stacked', tracking: 0.1 }] }] }).filter((rule) => rule.startsWith('opf/text-option-ignored'));
+  assert.deepEqual(joined, ['opf/text-option-ignored /slides/0/blocks/0/tracking', 'opf/text-option-ignored /slides/0/text/0/tracking']);
+});
+
+test('author tracking is dropped on a joined script and on stacked text; an explicit 0 is kept', () => {
+  const runs = compose({ title: 'T', text: [{ text: 'مرحبا بكم', tracking: 0.12 }, ' and ', { text: 'Latin', tracking: 0.12 }] });
+  const geometry = compose({ title: 'T', blocks: [{ text: 'نص عربي', tracking: 0.1 }, { shape: 'rect', text: 'Stacked', textDirection: 'stacked', tracking: 0.1 }, { text: 'Kept', tracking: 0 }] });
+  const fragments = item(runs, 'slides.0.text').text.richLines.flatMap((line) => line.fragments);
+  assert.equal(fragments.find((fragment) => fragment.text.includes('مرحبا')).style.tracking, undefined, 'the Arabic run is not tracked');
+  assert.equal(fragments.find((fragment) => fragment.text.includes('Latin')).style.tracking, 0.12, 'the Latin run keeps its tracking');
+  assert.equal(item(geometry, 'slides.0.blocks.0.text').textStyle.tracking, undefined, "an Arabic block's tracking is dropped");
+  assert.equal(item(geometry, 'slides.0.blocks.1.shape').textStyle.tracking, undefined, "stacked text's tracking is dropped");
+  assert.equal(item(geometry, 'slides.0.blocks.2.text').textStyle.tracking, 0, 'an explicit 0 stays');
+});
+
+test('design.tag.fontSize is in points; a size under the floor is drawn at the floor and warns', () => {
+  const sized = item(compose({ tag: 'Quarterly review', title: 'T', design: { tag: { fontSize: 15 } } }), 'slides.0.tag');
+  assert.ok(Math.abs(sized.text.fontSize - 20) < 0.01, `15 points is 20 reference pixels: ${sized.text.fontSize}`);
+  const raised = item(compose({ tag: 'Quarterly review', title: 'T', design: { tag: { fontSize: 9 } } }), 'slides.0.tag');
+  assert.equal(raised.text.fontSize, 16, 'drawn at the 16 px floor');
+  assert.deepEqual(rules({ name: 'D', language: 'en-US', design: { tag: { fontSize: 9 } }, slides: [{ tag: 'A', title: 'T' }, { tag: 'B', title: 'U' }, { title: 'No tag' }] }).filter((rule) => rule.startsWith('opf/tag-size-raised')), ['opf/tag-size-raised /design/tag/fontSize']);
+  assert.deepEqual(rules({ name: 'D', language: 'en-US', design: { tag: { fontSize: 12 } }, slides: [{ tag: 'A', title: 'T' }] }).filter((rule) => rule.startsWith('opf/tag-size-raised')), []);
+});
+
+test('opf/run-weight-bold also checks the runs outside the slides (a reference)', () => {
+  const deck = { name: 'D', language: 'en-US', references: [{ id: 'a', text: [{ text: 'Source', fontWeight: 300, bold: true }] }], slides: [{ title: 'T', text: [{ text: 'Cited', cite: 'a' }] }] };
+  assert.equal(validate(deck).valid, true);
+  assert.deepEqual(rules(deck).filter((rule) => rule.startsWith('opf/run-weight-bold')), ['opf/run-weight-bold /references/0/text/0']);
 });

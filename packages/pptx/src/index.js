@@ -2,7 +2,7 @@ import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
 import {addNativeBody, nativeBodyDefaults, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
 import {autoNumScheme, deriveListNumbering, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
-import {isFaceStyleSuffix, policyWeightFace, weightFace} from './font-weights.js';
+import {isFaceStyleSuffix, policyWeightFace, splitWeightFace, weightFace} from './font-weights.js';
 import {importTableFrames} from './table-import.js';
 import {applyChartFonts, applyPitchFamilies, finalizeFontsUsed, fontPitchFamilies} from './package-fonts.js';
 import {createNativeLatinSlots} from './native-latin-slots.js';
@@ -3035,6 +3035,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   slide.color = slideContext.textColor;
   // FR-13: design.tag as core resolved it (slide, deck, theme, layout record); its color is the tag's, the other fields are in the tag's textStyle.
   slideContext.tagLook = geometry.design?.tag;
+  reportWeightLoss(geometry, context, options);
   if (opfSlide.hidden === true) slide.hidden = true;
 
   for (const diagnostic of geometry.diagnostics) options.onDiagnostic?.(diagnostic);
@@ -3112,7 +3113,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       message: `This wrapped title cannot be one title box (${fixedPlan.reject.replaceAll('-', ' ')}${softReason && softReason !== fixedPlan.reject ? `; native wrap: ${softReason.replaceAll('-', ' ')}` : ''}); its measured lines were exported as separate text boxes, so it is not the slide's Title placeholder.`});
     // A one-line title, plain or rich, is its one measured line; the line binds as the whole title.
     if (titleSlide && item.field === 'title' && !item.text?.overflow && (nativeTitle || fixedTitle || (item.text?.richLines ?? item.text?.lines)?.length === 1 && (typeof item.value === 'string' || item.text.richLines && !item.runs))) {
-      context.placeholderBindings.set(`OPF heading ${item.path} line 0`, {slide: slideIndex, region: 'Title', object: 'title'});
+      // FR-13: a title with an author's weight writes b="0" on its unbolded runs once bound, as the Title placeholder's level style is bold.
+      context.placeholderBindings.set(`OPF heading ${item.path} line 0`, {slide: slideIndex, region: 'Title', object: 'title',
+        ...(Array.isArray(item.value) && item.value.some(run => run && typeof run === 'object' && Number.isInteger(run.fontWeight)) ? {explicitWeight: true} : {})});
       // RR-105 (opf#1291, PowerPoint probe 4): the end-of-paragraph mark's face sets where a bound title's first line sits. A title 0.33.0
       // wrote as free text boxes (wrapped, or rich on one line) inherited the body face there; written with it, each lands where its old
       // box did. A plain one-line title, bound in 0.33.0 with a faceless mark (the title style's heading face), stays as it was.
@@ -3712,7 +3715,7 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   const push = (text, run = {}, at = -1) => {
     const lines = String(text).split(/\r\n|\r|\n/);
     lines.forEach((line, index) => {
-      const own = {...base, ...runTypography(run, style, fit?.fontSize ?? 24), ...(run.bold !== undefined && run.weight === undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
+      const own = {...base, ...runTypography(run, style, fit?.fontSize ?? 24), ...(run.bold !== undefined && run.fontWeight === undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
         ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
         ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
         ...(index < lines.length - 1 ? {breakLine: true} : {}), ...(paragraphStart && paragraphGap ? {paraSpaceBefore: paragraphGap} : {})};
@@ -4725,7 +4728,8 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       const rawColor = run.color !== undefined && run.color !== '' ? exportColor(run.color, context, baseColor) : baseColor;
       const color = nativeColor(run.color !== undefined && run.color !== '' ? run.color : textReference, rawColor, context, defaultText), transparency = rawColor.length === 8 ? (1 - parseInt(rawColor.slice(6), 16) / 255) * 100 : 0;
       const runOptions = {
-        ...nativeFontOptions(runStyle),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
+        // FR-13: a run's capitals and tracking (core's fragment style) as cap and spc, as every other text path writes them.
+        ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
         underline:run.underline ? {style:'sng',color:linkColor(run,color,context)} : undefined,strike:run.strikethrough ? 'sngStrike' : undefined,
         color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / fragment.fontSize * 2000 : undefined,
         hyperlink:exportHyperlink(run.link, context),
@@ -5998,11 +6002,39 @@ function eyebrowOptions(style, fontSize) {
   return caps || style?.tracking ? {...(caps ? {caps} : {}), ...(style.tracking ? {charSpacing: Math.round(style.tracking * fontSize * .75 * 100) / 100} : {})} : {};
 }
 
+// FR-13: a weight the author asked for (a composed style's requestedWeight, at any depth of the slide's geometry: its items, their rich
+// fragments and list entries, its overlay shapes) that the PPTX cannot keep: no face of that weight is in OPF's font policy, so the family
+// is written regular (under 600) or bold (from 600) and PowerPoint draws 400 or 700. Reported once per deck, family and weight.
+function reportWeightLoss(geometry, context, options) {
+  const reported = context.weightLoss ??= new Set(), seen = new Set();
+  const visit = (value, depth) => {
+    if (!value || typeof value !== 'object' || depth > 24 || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) { for (const entry of value) visit(entry, depth + 1); return; }
+    const weight = value.requestedWeight;
+    if (Number.isInteger(weight) && weight !== 400 && weight !== 700 && typeof value.fontFamily === 'string') {
+      const family = typeof value.fontFace?.family === 'string' ? value.fontFace.family : value.fontFamily;
+      // A named face the policy or the font provider chose ("Segoe UI Light", "Raleway Light" of a bundled family) carries the weight.
+      const kept = weightFace(family, weight) || policyWeightFace(family)?.weight === weight || splitWeightFace(family)?.weight === weight;
+      const key = `${family.toLowerCase()}\u0000${weight}`;
+      if (!kept && !reported.has(key)) {
+        reported.add(key);
+        const drawn = weight >= 600 ? 700 : 400;
+        options.onDiagnostic?.({code: 'export-lossy', feature: 'font-weight', ...(typeof value.path === 'string' ? {path: value.path} : {}), fontFamily: family, weight, drawnWeight: drawn,
+          message: `OPF's font policy names no ${family} face of weight ${weight}, so the PPTX writes ${family} ${drawn === 700 ? 'bold' : 'regular'} and PowerPoint draws it at weight ${drawn}; the preview draws weight ${weight} (or its nearest face). Line widths can differ where the two faces are not metric-compatible.`});
+      }
+    }
+    for (const entry of Object.values(value)) visit(entry, depth + 1);
+  };
+  visit(geometry.items, 0);
+  visit(geometry.overlayShapes, 0);
+}
+
 // FR-13: a shape text run's own weight, tracking and caps over the text's style (the block's or overlay's defaults, core's textStyle).
 function runTypography(run, style, fontSize) {
-  const caps = run.caps, weighted = Number.isInteger(run.weight), tracked = typeof run.tracking === 'number';
+  const caps = run.caps, weighted = Number.isInteger(run.fontWeight), tracked = typeof run.tracking === 'number';
   if (!weighted && caps === undefined && !tracked) return {};
-  const own = {...style, ...(weighted ? {requestedWeight: run.weight, fontWeight: run.weight} : {}),
+  const own = {...style, ...(weighted ? {requestedWeight: run.fontWeight, fontWeight: run.fontWeight} : {}),
     ...(typeof run.fontFamily === 'string' ? {fontFamily: run.fontFamily} : {}),
     ...(caps !== undefined ? {caps: caps === 'all', smallCaps: caps === 'small'} : {}), ...(tracked ? {tracking: run.tracking} : {})};
   const font = nativeFontOptions(own);
@@ -6054,7 +6086,7 @@ function textBoxOptions(region, context, fontSize) {
 }
 
 // The private text helpers annotation-export.js writes captions and footnote lines with (RR-34).
-const exportHelpers = {textBoxOptions, nativeFontOptions, exportColor, nativeColor};
+const exportHelpers = {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor};
 
 function textRuns(value, context, fallbackFontSize, path) {
   const runs = Array.isArray(value) ? value : [value];

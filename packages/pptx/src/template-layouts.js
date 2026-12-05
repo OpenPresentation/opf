@@ -437,6 +437,8 @@ export function writeTemplateLayouts(output, slides, templates, bindings = new M
           next = /<a:picLocks\b[^>]*\/>/.test(next) ? next.replace(/<a:picLocks\b([^>]*?)\s*\/>/, (match, rest) => /noGrp=/.test(rest) ? match : `<a:picLocks noGrp="1"${rest}/>`)
             : next.replace(/<p:cNvPicPr\s*\/>/, '<p:cNvPicPr><a:picLocks noGrp="1"/></p:cNvPicPr>').replace(/<p:cNvPicPr>(?!<a:picLocks)/, '<p:cNvPicPr><a:picLocks noGrp="1"/>');
         } else if (element === 'sp') {
+          // FR-13: a run the author unbolded (a weight below 600) says so, or it inherits the bold of the Title placeholder's level style.
+          if (binding.explicitWeight) next = next.replace(/<a:rPr\b(?![^>]*\sb=")/g, '<a:rPr b="0"');
           // A placeholder is not a text box (LH-12): its text-box flag goes with the binding.
           next = next.replace(/<p:cNvSpPr\b([^>]*)\/>/, (match, attributes) => `<p:cNvSpPr${attributes.replace(/\s+txBox="1"/, '')}><a:spLocks noGrp="1"/></p:cNvSpPr>`);
         } else if (element === 'graphicFrame') {

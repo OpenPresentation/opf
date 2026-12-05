@@ -442,7 +442,8 @@ function scriptProfile(presentation, index, design, context, language) {
 /**
  * FR-13: a weight the author asked for (a run's, a block's or an overlay's `weight`, design.tag.weight: core's TextStyle.requestedWeight)
  * that the loaded faces do not hold is drawn with the nearest face they do; reported once per resolvePresentation call, family and weight.
- * The PPTX still writes the asked weight. Engine-chosen weights are not reported.
+ * The PPTX writes the named face of that weight where OPF's font policy knows one, else the family regular (under 600) or bold (from 600),
+ * which the PPTX export reports (export-lossy). Engine-chosen weights are not reported.
  */
 function reportWeightSubstitutions(context, geometry, textMeasurement) {
   if (typeof textMeasurement?.resolveFont !== "function") return;
@@ -463,7 +464,7 @@ function reportWeightSubstitutions(context, geometry, textMeasurement) {
     context.weightDiagnostics.add(key);
     context.options.onDiagnostic?.({
       code: "font-weight-substituted", ...(style.path ? { path: style.path } : {}), fontFamily: family, weight, drawnWeight: resolution.resolvedWeight,
-      message: `No loaded face of '${family}' has weight ${weight}; the preview draws its ${resolution.resolvedWeight} face (${resolution.resolvedFamily}). The PPTX keeps weight ${weight}.`
+      message: `No loaded face of '${family}' has weight ${weight}; the preview draws its ${resolution.resolvedWeight} face (${resolution.resolvedFamily}). The PPTX writes the family's named face of weight ${weight} where OPF's font policy knows one (such as Segoe UI Light), else the family ${weight >= 600 ? 'bold' : 'regular'}, so PowerPoint can draw it heavier or lighter than the preview, and its line widths can differ where no metric-compatible face of that weight exists.`
     });
   }
 }
@@ -2579,6 +2580,7 @@ function renderRichLines(value,fit,box,bound,config) {
     // LH-32: a tracked run (an eyebrow) keeps its natural advance: its letter spacing is in core's width, and a textLength would leave the
     // trailing spacing to each rasterizer's own reading.
     const tracked=fragment.kind!=='tab'&&!!fragment.style.tracking;
+    // FR-13: nor does a run in small capitals: its smaller letters are tspans of another size, and resvg garbles a textLength over them.
     const sourceText=trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text;
     const drawnText=styledText(sourceText,fragment.style),drawnWidth=fragment.width-gap-endGap;
     // FA-13: an inline code run falls back to a monospace face, and a run with its own language declares it.
@@ -2593,7 +2595,7 @@ function renderRichLines(value,fit,box,bound,config) {
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
-    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.tracking?stableNumber(fragment.style.tracking*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
+    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked&&!fragment.style.smallCaps?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked&&!fragment.style.smallCaps?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.tracking?stableNumber(fragment.style.tracking*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
     // RR-105 (2026-11-13): with a trace, the white space cut from a decorated fragment at a line end keeps a node of its own, undecorated
     // and outside the link, so every source offset still has a traced node whose text is its source text (an editor selects by offset;
     // a selection ending after that space found no node). Without a trace the output is unchanged.
@@ -2730,7 +2732,8 @@ function renderTextBox(text, box, bound, config) {
     // natural advance (no textLength: rasterizers differ on whether the spacing after the last letter counts toward it).
     "letter-spacing": style.tracking ? stableNumber(style.tracking * size) : undefined,
     'xml:space':'preserve',style:'white-space:pre','text-rendering':config.options.textMeasurement?.measure?'geometricPrecision':undefined,
-    textLength:!start&&placed?.width>0&&!style.tracking?stableNumber(placed.width-trimWidth):undefined,lengthAdjust:!start&&placed?.width>0&&!style.tracking?'spacingAndGlyphs':undefined,
+    // FR-13: nor does a line in small capitals: its smaller letters are tspans of another size, and resvg garbles a textLength over them.
+    textLength:!start&&placed?.width>0&&!style.tracking&&!style.smallCaps?stableNumber(placed.width-trimWidth):undefined,lengthAdjust:!start&&placed?.width>0&&!style.tracking&&!style.smallCaps?'spacingAndGlyphs':undefined,
     ...traceAttrs(config.options, config.path),
     ...(config.options.trace&&sourceLine?{'data-opf-source-start':sourceOffset+sourceLine.start,'data-opf-source-end':sourceOffset+sourceLine.end,'data-opf-source-next-start':sourceOffset+sourceLine.nextStart,'data-opf-line-boundary':sourceLine.boundary}:{}),
     // opf#1322: a line that starts at core's x still says how it is aligned and where its anchor point is (text-anchor no longer does):

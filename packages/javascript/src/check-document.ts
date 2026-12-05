@@ -37,6 +37,7 @@ import { documentIcons, iconIssue } from './icons.js';
 import type { Finding, FindingSeverity, FindingSuggestion } from './generated/types/finding.js';
 import { OPF_CORE_VERSION } from './generated/version.js';
 import { renamedKeyAt } from './renamed-keys.js';
+import { trackingDropped } from './text-tracking.js';
 import type { Contract, ValidateOptions } from './validation-types.js';
 
 /**
@@ -1147,15 +1148,37 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				validation: issue,
 			}),
 		);
-	// FR-13: a run whose bold and weight say two weights (bold true under 600, false from 600); the weight wins.
+	// FR-13: a run whose bold and fontWeight say two weights (bold true under 600, false from 600); the weight wins.
 	for (const issue of runWeightBoldIssues(document))
 		findings.push(
 			finding('opf/run-weight-bold', {
 				path: issue.path,
-				message: `This run sets weight ${issue.weight} and bold ${issue.bold}; the weight wins and draws it ${issue.weight >= 600 ? 'bold' : 'not bold'}. Remove "bold", or set the weight you want.`,
-				help: "A run's weight decides its face (bold true is weight 700). Remove bold, or set weight alone.",
+				message: `This run sets fontWeight ${issue.weight} and bold ${issue.bold}; the fontWeight wins and draws it ${issue.weight >= 600 ? 'bold' : 'not bold'}. Remove "bold", or set the fontWeight you want.`,
+				help: "A run's fontWeight decides its face (bold true is weight 700). Remove bold, or set fontWeight alone.",
 				definition: schemas.presentation.$id + '#/$defs/TextRun',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TextRun'],
+			}),
+		);
+	// FR-13: a text option with nothing to act on, and author tracking the engines drop.
+	for (const issue of textOptionIgnoredIssues(document))
+		findings.push(
+			finding('opf/text-option-ignored', {
+				path: issue.path,
+				message: issue.message,
+				help: issue.help,
+				definition: schemas.presentation.$id + '#/$defs/TextTracking',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/TextTracking'],
+			}),
+		);
+	// FR-13: a design.tag size under the readability floor is drawn at the floor.
+	for (const issue of tagSizeRaisedIssues(document))
+		findings.push(
+			finding('opf/tag-size-raised', {
+				path: issue.path,
+				message: `The tag's fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the tag is drawn at the floor.`,
+				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				definition: schemas.presentation.$id + '#/$defs/TagStyle',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/TagStyle'],
 			}),
 		);
 	// RR-54: a dataset no chart or table references is advisory; reference it or remove it.
@@ -1321,8 +1344,100 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 	return latest !== undefined && latest.length === last.length && latest.every((key, at) => key === last[at]);
 }
 
-/** FR-13: every run under the slides (and the deck furniture) that sets both `bold` and `weight` and says two weights: bold true with a
- * weight under 600, or bold false with a weight from 600. Path is a JSON pointer. */
+/** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
+const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'tracking', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
+/** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of tracking. */
+function plainText(value: unknown, depth = 0): string {
+	if (typeof value === 'string') return value;
+	if (depth > 8 || value === null || typeof value !== 'object') return '';
+	if (Array.isArray(value)) return value.map((entry) => plainText(entry, depth + 1)).join(' ');
+	const record = value as Record<string, unknown>;
+	return `${plainText(record.text, depth + 1)} ${plainText(record.description, depth + 1)}`;
+}
+/**
+ * FR-13: a text option with nothing to act on (opf/text-option-ignored): an overlay shape's text keys without `text`; a slide's own
+ * design.tag on a slide without a tag; and author tracking the engines drop, on stacked text (one letter a line) or on text of a script the
+ * engine's own tracking leaves alone (a joined script, whose joining it would break). Paths are JSON pointers.
+ */
+function textOptionIgnoredIssues(document: unknown): { path: string; message: string; help: string }[] {
+	const issues: { path: string; message: string; help: string }[] = [];
+	if (!document || typeof document !== 'object' || Array.isArray(document)) return issues;
+	const slides = (document as Record<string, unknown>).slides;
+	if (!Array.isArray(slides)) return issues;
+	const empty = (value: unknown) => value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
+	const visit = (value: unknown, path: string, depth: number): void => {
+		if (depth > 64 || value === null || typeof value !== 'object') return;
+		if (Array.isArray(value)) {
+			value.forEach((entry, index) => {
+				visit(entry, `${path}/${index}`, depth + 1);
+			});
+			return;
+		}
+		const record = value as Record<string, unknown>;
+		if (typeof record.tracking === 'number' && record.tracking !== 0) {
+			const text = plainText(record.text ?? record.items ?? record.bullets);
+			if (record.textDirection === 'stacked' && !empty(record.text))
+				issues.push({ path: `${path}/tracking`, message: 'Stacked text sets one letter a line, so its tracking has nothing to space and is dropped.', help: 'Remove tracking from the stacked text, or set the text horizontal.' });
+			else if (trackingDropped(text))
+				issues.push({ path: `${path}/tracking`, message: "This text's script is not tracked (tracking would break the joining of a joined script or the rhythm of full-width text), so its tracking is dropped.", help: 'Remove tracking from this text; the engines draw it with its own spacing.' });
+		}
+		for (const [key, entry] of Object.entries(record)) if (key !== 'extensions') visit(entry, `${path}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, depth + 1);
+	};
+	slides.forEach((slide, index) => {
+		if (!slide || typeof slide !== 'object' || Array.isArray(slide)) return;
+		const own = slide as Record<string, unknown>, at = `/slides/${index}`;
+		const design = own.design && typeof own.design === 'object' && !Array.isArray(own.design) ? (own.design as Record<string, unknown>) : undefined;
+		if (design?.tag !== undefined && empty(own.tag))
+			issues.push({ path: `${at}/design/tag`, message: "This slide sets design.tag but has no tag, so the tag's look has nothing to apply to.", help: 'Add a tag to the slide, or remove its design.tag (set the deck-wide look in the deck\'s design.tag).' });
+		if (Array.isArray(own.shapes))
+			own.shapes.forEach((shape, shapeIndex) => {
+				if (!shape || typeof shape !== 'object' || Array.isArray(shape)) return;
+				const host = shape as Record<string, unknown>;
+				if (host.connector !== undefined || !empty(host.text)) return;
+				const keys = OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined);
+				if (keys.length)
+					issues.push({ path: `${at}/shapes/${shapeIndex}/${keys[0]}`, message: `This overlay shape has no text, so ${keys.join(', ')} ${keys.length === 1 ? 'does' : 'do'} nothing.`, help: `Give the shape text, or remove ${keys.join(', ')}.` });
+			});
+		visit(own.blocks, `${at}/blocks`, 0);
+		visit(own.shapes, `${at}/shapes`, 0);
+		for (const field of ['title', 'subtitle', 'tag', 'text', 'items', 'bullets', 'quote']) visit(own[field], `${at}/${field}`, 0);
+	});
+	return issues;
+}
+/**
+ * FR-13: a tag drawn larger than its design.tag.fontSize (opf/tag-size-raised): the slide's or the deck's size, in points, under the
+ * readability floor (the slide's composition.minFontSizePx, 16 reference pixels by default) is drawn at the floor. Reported once per
+ * design.tag that sets the size.
+ */
+function tagSizeRaisedIssues(document: unknown): { path: string; size: number; floor: number }[] {
+	const issues: { path: string; size: number; floor: number }[] = [];
+	if (!document || typeof document !== 'object' || Array.isArray(document)) return issues;
+	const root = document as Record<string, unknown>, reported = new Set<string>();
+	const sizeOf = (design: unknown): number | undefined => {
+		const tag = design && typeof design === 'object' && !Array.isArray(design) ? (design as Record<string, unknown>).tag : undefined;
+		const size = tag && typeof tag === 'object' && !Array.isArray(tag) ? (tag as Record<string, unknown>).fontSize : undefined;
+		return typeof size === 'number' && Number.isFinite(size) ? size : undefined;
+	};
+	if (!Array.isArray(root.slides)) return issues;
+	root.slides.forEach((slide, index) => {
+		if (!slide || typeof slide !== 'object' || Array.isArray(slide)) return;
+		const own = slide as Record<string, unknown>;
+		if (own.tag === undefined || own.tag === '' || (Array.isArray(own.tag) && !own.tag.length)) return;
+		const slideSize = sizeOf(own.design), size = slideSize ?? sizeOf(root.design);
+		if (size === undefined) return;
+		const composition = own.composition && typeof own.composition === 'object' ? (own.composition as Record<string, unknown>) : {};
+		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const path = slideSize !== undefined ? `/slides/${index}/design/tag/fontSize` : '/design/tag/fontSize';
+		if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
+			reported.add(path);
+			issues.push({ path, size, floor });
+		}
+	});
+	return issues;
+}
+
+/** FR-13: every run under the slides, the deck's design, its references and its variables that sets both `bold` and `fontWeight` and says two
+ * weights: bold true with a weight under 600, or bold false with a weight from 600. Path is a JSON pointer. */
 function runWeightBoldIssues(document: unknown): { path: string; weight: number; bold: boolean }[] {
 	const issues: { path: string; weight: number; bold: boolean }[] = [];
 	const visit = (value: unknown, path: string, depth: number): void => {
@@ -1334,14 +1449,16 @@ function runWeightBoldIssues(document: unknown): { path: string; weight: number;
 			return;
 		}
 		const record = value as Record<string, unknown>;
-		if (typeof record.text === 'string' && typeof record.bold === 'boolean' && typeof record.weight === 'number' && Number.isInteger(record.weight) && record.bold !== record.weight >= 600)
-			issues.push({ path, weight: record.weight, bold: record.bold });
+		if (typeof record.text === 'string' && typeof record.bold === 'boolean' && typeof record.fontWeight === 'number' && Number.isInteger(record.fontWeight) && record.bold !== record.fontWeight >= 600)
+			issues.push({ path, weight: record.fontWeight, bold: record.bold });
 		for (const [key, entry] of Object.entries(record)) if (key !== 'catalogs' && key !== 'assets' && key !== 'datasets') visit(entry, `${path}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, depth + 1);
 	};
 	if (document && typeof document === 'object' && !Array.isArray(document)) {
 		const record = document as Record<string, unknown>;
 		visit(record.slides, '/slides', 0);
-		visit(record.footer, '/footer', 0);
+		visit(record.design, '/design', 0);
+		visit(record.references, '/references', 0);
+		visit(record.variables, '/variables', 0);
 	}
 	return issues;
 }

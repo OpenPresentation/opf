@@ -17,8 +17,8 @@ interface Style {
   fontFamily?: string;
   link?: string;
   language?: string;
-  // FR-13: the run's weight (100 to 900 in steps of 100), letter spacing in em and capitals.
-  weight?: number;
+  // FR-13: the run's fontWeight (100 to 900 in steps of 100; the span attribute `weight`), letter spacing in em and capitals.
+  fontWeight?: number;
   tracking?: number;
   caps?: "all" | "small" | "none";
 }
@@ -54,7 +54,7 @@ const SPAN_FLAGS: Record<string, keyof Style> = {
   sub: "subscript",
   subscript: "subscript",
 };
-const SPAN_VALUES: Record<string, "color" | "fontSize" | "fontFamily" | "language" | "weight" | "tracking" | "caps"> = { color: "color", size: "fontSize", fontsize: "fontSize", font: "fontFamily", fontfamily: "fontFamily", lang: "language", weight: "weight", tracking: "tracking", caps: "caps" };
+const SPAN_VALUES: Record<string, "color" | "fontSize" | "fontFamily" | "language" | "fontWeight" | "tracking" | "caps"> = { color: "color", size: "fontSize", fontsize: "fontSize", font: "fontFamily", fontfamily: "fontFamily", lang: "language", weight: "fontWeight", fontweight: "fontWeight", tracking: "tracking", caps: "caps" };
 
 /** Read `key`, `key=bare` and `key="json string"` pairs separated by spaces or commas. Returns undefined text for a syntax error. */
 export function parseAttributes(source: string): { pairs: [string, string | true][]; error?: string } {
@@ -106,9 +106,9 @@ function spanStyle(source: string, issue: InlineIssue): Style {
       const size = value === true ? Number.NaN : Number(value);
       if (Number.isFinite(size) && size > 0) style.fontSize = size;
       else issue("markdown/span-attributes", `Span size must be a positive number, not ${JSON.stringify(value)}.`);
-    } else if (field === "weight") {
+    } else if (field === "fontWeight") {
       const weight = value === true ? Number.NaN : Number(value);
-      if (Number.isInteger(weight) && weight >= 100 && weight <= 900 && weight % 100 === 0) style.weight = weight;
+      if (Number.isInteger(weight) && weight >= 100 && weight <= 900 && weight % 100 === 0) style.fontWeight = weight;
       else issue("markdown/span-attributes", `Span weight must be 100 to 900 in steps of 100, not ${JSON.stringify(value)}.`);
     } else if (field === "tracking") {
       const tracking = value === true ? Number.NaN : Number(value);
@@ -549,13 +549,13 @@ function serializeRun(run: Run, breakText: string): string | undefined {
     if (!core) return edge(text);
     out = core.split("\n").map(escapeInline).join(breakText);
   }
-  if (run.color !== undefined || run.fontSize !== undefined || run.fontFamily !== undefined || run.language !== undefined || run.weight !== undefined || run.tracking !== undefined || run.caps !== undefined) {
+  if (run.color !== undefined || run.fontSize !== undefined || run.fontFamily !== undefined || run.language !== undefined || run.fontWeight !== undefined || run.tracking !== undefined || run.caps !== undefined) {
     const attrs: string[] = [];
     if (run.color !== undefined) attrs.push(`color=${attrValue(String(run.color))}`);
     if (run.fontSize !== undefined) attrs.push(`size=${String(run.fontSize)}`);
     if (run.fontFamily !== undefined) attrs.push(`font=${attrValue(String(run.fontFamily))}`);
     if (run.language !== undefined) attrs.push(`lang=${attrValue(String(run.language))}`);
-    if (run.weight !== undefined) attrs.push(`weight=${String(run.weight)}`);
+    if (run.fontWeight !== undefined) attrs.push(`weight=${String(run.fontWeight)}`);
     if (run.tracking !== undefined) attrs.push(`tracking=${String(run.tracking)}`);
     if (run.caps !== undefined) attrs.push(`caps=${attrValue(String(run.caps))}`);
     out = `[${out}]{${attrs.join(" ")}}`;

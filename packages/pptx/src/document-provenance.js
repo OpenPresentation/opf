@@ -122,7 +122,7 @@ const authorNeedsRecord = author => Array.isArray(author) || (typeof author === 
 // from the stored value. The logo image itself lives on the organization (metadata `organization`); the cover picture
 // (`OPF_LOGO_V1`) only consumes the drawn logo.
 export const BRAND_ASSETS = Object.freeze(['logo']);
-// FR-13: `design.tag` (the slide tag's size, weight, color, tracking and caps) has no native home of its own: the tag's runs show its
+// FR-13: `design.tag` (the slide tag's fontSize, fontWeight, color, tracking and caps) has no native home of its own: the tag's runs show its
 // effect, and the value returns from the stored record (supplement, as BRAND_ASSETS).
 export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
 const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS]);

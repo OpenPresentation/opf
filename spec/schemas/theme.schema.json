@@ -157,7 +157,7 @@
         },
         "tag": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
-          "description": "As design.tag of a deck: the look of the slide tag (size, weight, color, tracking, caps), each field on its own."
+          "description": "As design.tag of a deck: the look of the slide tag (fontSize, fontWeight, color, tracking, caps), each field on its own."
         }
       },
       "examples": [

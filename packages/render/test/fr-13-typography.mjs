@@ -3,7 +3,8 @@
 // hold drawn with the nearest face and reported once per deck, family and weight.
 import assert from 'node:assert/strict';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
-import {defaultCatalog, toSvg} from './catalog-harness.mjs';
+import sharp from 'sharp';
+import {defaultCatalog, toPng, toSvg} from './catalog-harness.mjs';
 
 const fonts = await loadFonts({pack: 'office'});
 const white = {type: 'solid', color: '#FFFFFF'};
@@ -23,7 +24,7 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
 
 // design.tag: color, weight, no capitals, no tracking.
 {
-  const design = {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white, tag: {color: '#5A6472', weight: 400, caps: 'none', tracking: 0, size: 18}};
+  const design = {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white, tag: {color: '#5A6472', fontWeight: 400, caps: 'none', tracking: 0, fontSize: 13.5}};
   const svg = render({design, slides: [{tag: 'Quarterly review', title: 'A title'}]});
   const [[, , attrs]] = textAt(svg, 'slides.0.tag');
   assert.match(attrs, /fill="#5A6472"/i);
@@ -69,14 +70,14 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
 {
   const diagnostics = [];
   render({design: {fontScheme: 'aptos', background: white}, slides: [
-    {title: [{text: 'Light title', weight: 300}], text: [{text: 'Light', weight: 300}, ' and ', {text: 'semibold', weight: 600}, ' and ', {text: 'bold', weight: 700}]},
+    {title: [{text: 'Light title', fontWeight: 300}], text: [{text: 'Light', fontWeight: 300}, ' and ', {text: 'semibold', fontWeight: 600}, ' and ', {text: 'bold', fontWeight: 700}]},
   ]}, diagnostics);
   const substituted = diagnostics.filter(diagnostic => diagnostic.code === 'font-weight-substituted');
   assert.deepEqual(substituted.map(diagnostic => [diagnostic.fontFamily, diagnostic.weight, diagnostic.drawnWeight]).sort(), [['Intos Display', 300, 400], ['Intos', 300, 400], ['Intos', 600, 700]]);
   for (const diagnostic of substituted) assert.equal(typeof diagnostic.message, 'string');
   // Montserrat ships a 900 face (Arial Black's replacement): asked for, it is drawn and not reported.
   const black = [];
-  render({design: {background: white}, slides: [{title: 'T', text: [{text: 'Black', weight: 900, fontFamily: 'Montserrat'}]}]}, black);
+  render({design: {background: white}, slides: [{title: 'T', text: [{text: 'Black', fontWeight: 900, fontFamily: 'Montserrat'}]}]}, black);
   assert.deepEqual(black.filter(diagnostic => diagnostic.code === 'font-weight-substituted'), []);
 }
 
@@ -88,6 +89,35 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   assert.deepEqual([light.resolvedFamily, light.resolvedWeight, light.compatibility], ['Intos Display', 400, 'visual']);
   assert.throws(() => metric.resolveFont({fontFamily: 'Aptos Display', fontWeight: 300}), {code: 'font-unavailable'});
   assert.throws(() => metric.resolveFont({fontFamily: 'Aptos', fontWeight: 500}), {code: 'font-unavailable'});
+}
+
+// Untracked small capitals (a title and a run) carry no textLength: their smaller letters are tspans of another size, and resvg garbled a
+// textLength over them (the capitals vanished under white blobs).
+{
+  const deck = caps => ({design: {background: white}, slides: [{title: [{text: 'Small Capitals Title', caps}],
+    blocks: [{text: [{text: 'Mixed Case small caps', caps}, ' then plain']}]}]});
+  const svg = render(deck('small'));
+  const spanned = [...svg.matchAll(/<text\b([^>]*)>((?:(?!<\/text>).)*?)<\/text>/gs)].filter(([, , body]) => body.includes('<tspan font-size='));
+  assert.ok(spanned.length >= 2, 'the title and the run draw small capitals in tspans');
+  for (const [, attrs] of spanned) assert.doesNotMatch(attrs, /textLength/, 'no textLength over a small-capitals tspan');
+  // PNG coverage: the slide rasterizes exactly as the same SVG with every textLength over a small-capitals tspan removed (before the fix
+  // resvg dropped the title's capitals and smeared the rest).
+  const drawn = toSvg(deck('small'), 1, {fonts});
+  const unstretched = drawn.replace(/<text\b([^>]*)>((?:(?!<\/text>).)*?)<\/text>/gs, (whole, attrs, body) =>
+    body.includes('<tspan font-size=') ? `<text${attrs.replace(/\s(?:textLength|lengthAdjust)="[^"]*"/g, '')}>${body}</text>` : whole);
+  const pixels = async svgText => { const png = await toPng(svgText, {fonts, scale: 0.5}); return sharp(png.data ?? png).raw().toBuffer(); };
+  assert.ok((await pixels(drawn)).equals(await pixels(unstretched)), 'small capitals rasterize as drawn, with no textLength stretch');
+}
+
+// Capitals on a run that holds a {{ }} token draw the filled-in text in capitals; a rich text variable used whole (var:) keeps its runs' caps.
+{
+  const plain = svg => [...svg.matchAll(/<text\b[^>]*>((?:(?!<\/text>)[\s\S])*?)<\/text>/g)].map(([, body]) => body.replace(/<[^>]*>/g, ''));
+  const variables = {region: {type: 'text', value: [{text: 'North coast', caps: 'all'}]}};
+  const token = plain(render({name: 'Spring review', language: 'en-US', design: {background: white}, slides: [{title: 'T', text: [{text: '{{deck.name}}', caps: 'all'}, ' for {{region}}']}], variables}));
+  assert.ok(token.some(text => text.includes('SPRING REVIEW')), 'a capitals run holding a token draws its value in capitals');
+  assert.ok(token.some(text => text.includes('for North coast')), 'a token inside a plain run takes the variable as plain text');
+  const whole = plain(render({name: 'V', language: 'en-US', design: {background: white}, slides: [{title: 'T', text: 'var:region'}], variables}));
+  assert.ok(whole.some(text => text.includes('NORTH COAST')), "a variable used whole keeps its runs' capitals");
 }
 
 console.log('FR-13: small capitals, tracking, spacing, design.tag and weight substitution draw as core lays them out.');

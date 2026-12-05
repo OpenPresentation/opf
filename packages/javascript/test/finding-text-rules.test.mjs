@@ -71,7 +71,7 @@ const GOLDEN = {
   "chart-colors-adjusted-contrast": ["Chart color 2 (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`), so it is drawn lighter or darker to reach 3:1.", "pick a color with at least 3:1 contrast against `#011842`, or remove `colors` to use the palette."],
   "chart-text-alternative": ["The chart on slide 1 has no text alternative.", "write the message it carries in `alt`, or add text beside it that states what it shows."],
   "missing-language": ["The deck doesn't declare its language.", "add `\"language\": \"en-US\"` (or the language the text is written in) to the deck."],
-  "run-weight-bold": ["This run sets `weight: 300` and `bold: true`, which say two weights; the weight wins.", "remove `bold`, or set the `weight` you want (`bold: true` is weight 700)."],
+  "run-weight-bold": ["This run sets `fontWeight: 300` and `bold: true`, which say two weights; the fontWeight wins.", "remove `bold`, or set the `fontWeight` you want (`bold: true` is weight 700)."],
   "embed-credentials": ["This embed's address carries what looks like a credential (a query parameter named \"api_key\"), and anyone with the deck can read it.", "take the credential out of `src`: the host that shows the page holds it."],
   "chart-series-dropped": ["A 'treemap' chart plots one series, so \"Costs\" is not drawn; use a chart type that plots several series (column, bar, line) or one chart per series.", "use a chart type that plots every series, or one chart per series."],
   "chart-option-adapted": ["`dataLabels.position` isn't supported by a pie chart and is adapted. The type's default position is used.", "remove `dataLabels.position`, or choose a chart type that can show it."],
@@ -115,11 +115,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 126 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 128 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 126);
+	assert.equal(RULE_IDS.length, 128);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

@@ -1,0 +1,17 @@
+// The scripts tracking leaves alone (LH-189's display tracking, the eyebrow's, and FR-13's author tracking), in a module of its own so
+// validation (check-document) reads the same rule as the engine without loading the composition.
+/**
+ * LH-189: whether display text takes the display pitch and tightens its tracking: it has a letter or a digit, and every character is a
+ * letter of a script with case the deck's faces draw (Latin, Greek, Cyrillic), a combining mark, an ASCII digit, punctuation, a space or a
+ * plain symbol of figures (TRACKED_SYMBOLS). Tracking would break the joining of a cursive script or the even rhythm of full-width text,
+ * those scripts' tall marks or full-em glyphs need the body pitch between lines, and the characters script faces draw (Armenian, Arabic-Indic
+ * and Myanmar digits, emoji, mathematical letters) are pinned to measured advances, which carry no tracking.
+ */
+export function displayTracks(text: string): boolean { return /[\p{L}\p{N}]/u.test(text) && !UNTRACKED_TEXT.test(text); }
+/**
+ * FR-13: whether an author's tracking on `text` is dropped: the text has a letter or digit the engine's own tracking leaves alone
+ * (displayTracks), such as a joined script, whose joining tracking would break. Whitespace alone is not dropped.
+ */
+export function trackingDropped(text: string): boolean { return /[\p{L}\p{N}]/u.test(text) && UNTRACKED_TEXT.test(text); }
+const TRACKED_SYMBOLS = '$€£¥%+\\-−±×÷=<>&@#*/\\\\|~^°';
+export const UNTRACKED_TEXT = new RegExp(`[^\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Mn}\\p{Me}0-9\\p{P}\\p{Zs}${TRACKED_SYMBOLS}]`, 'u');

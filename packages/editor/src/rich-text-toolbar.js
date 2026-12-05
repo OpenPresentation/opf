@@ -44,7 +44,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     }
     color.value=common('color')??'';size.value=common('fontSize')??'';
     family.value=common('fontFamily')??'';link.value=common('link')??'';fillSlidePicker();
-    weight.value=String(common('weight')??'');tracking.value=common('tracking')??'';caps.value=common('caps')??'';
+    weight.value=String(common('fontWeight')??'');tracking.value=common('tracking')??'';caps.value=common('caps')??'';
     replacement.value=richTextContent(editor.get(selected.path)).slice(selected.start,selected.end);
     status.textContent=`${selected.end-selected.start} characters selected`;
   }
@@ -87,7 +87,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   const size=field('Font size (pt)','number');size.min='0.1';size.step='0.5';size.style.width='80px';
   size.onchange=()=>{try{apply({fontSize:size.value?Number(size.value):null});}catch(error){report(error);}};
   const family=field('Font family');family.onchange=()=>{try{apply({fontFamily:family.value||null});}catch(error){report(error);}};
-  // FR-13: weight, capitals and tracking of the selection.
+  // FR-13: fontWeight, capitals and tracking of the selection.
   function choice(label,options) {
     const select=doc.createElement('select');select.setAttribute('aria-label',label);
     select.style.cssText='max-width:110px;padding:4px 6px;border:1px solid #ded8e8;border-radius:4px;background:white;color:inherit;font:inherit';
@@ -95,7 +95,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     toolbar.append(select);return select;
   }
   const weight=choice('Weight',[100,200,300,400,500,600,700,800,900].map(value=>[String(value),String(value)]));
-  weight.onchange=()=>{try{apply({weight:weight.value?Number(weight.value):null});}catch(error){report(error);}};
+  weight.onchange=()=>{try{apply({fontWeight:weight.value?Number(weight.value):null});}catch(error){report(error);}};
   const caps=choice('Capitals',[['all','All capitals'],['small','Small capitals'],['none','As written']]);
   caps.onchange=()=>{try{apply({caps:caps.value||null});}catch(error){report(error);}};
   const tracking=field('Tracking (em)','number');tracking.min='-0.1';tracking.max='0.5';tracking.step='0.01';tracking.style.width='80px';
@@ -116,7 +116,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   const replacement=field('Selected text');replacement.style.width='160px';
   replacement.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();try{apply(null,replacement.value);}catch(error){report(error);}}};
   button('Replace text',()=>apply(null,replacement.value));
-  button('Reset style',()=>apply(Object.fromEntries(['bold','italic','underline','strikethrough','superscript','subscript','code','color','fontSize','fontFamily','link','language','weight','tracking','caps'].map(key=>[key,null]))));
+  button('Reset style',()=>apply(Object.fromEntries(['bold','italic','underline','strikethrough','superscript','subscript','code','color','fontSize','fontFamily','link','language','fontWeight','tracking','caps'].map(key=>[key,null]))));
   button('Edit text',()=>{const path=selected?.path;hide();if(path)onTyping?.(path);});
   button('Edit runs',()=>{const path=selected?.path;hide();if(path)onProperties?.(path);});
   button('Done',()=>{hide();win.getSelection()?.removeAllRanges();});

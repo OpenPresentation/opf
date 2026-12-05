@@ -494,7 +494,7 @@
           "width": 0.42,
           "height": 0.2,
           "text": "Draft for review\nNot for circulation",
-          "weight": 600,
+          "fontWeight": 600,
           "caps": "all",
           "tracking": 0.08,
           "lineSpacing": 1.2,

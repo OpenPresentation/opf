@@ -8,7 +8,7 @@
             "src": "https://example.com/photo.jpg",
             "alt": "A harbor at dawn"
           },
-          "weight": 300
+          "fontWeight": 300
         }
       ]
     }

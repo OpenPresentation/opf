@@ -307,7 +307,7 @@ function isImplicitBlocksComposition(
   return inferred.length > 1;
 }
 
-const TEXT_OPTION_FIELDS = ["weight", "tracking", "caps", "lineSpacing", "paragraphSpacing"] as const;
+const TEXT_OPTION_FIELDS = ["fontWeight", "tracking", "caps", "lineSpacing", "paragraphSpacing"] as const;
 
 function validateContentPayload(
   value: Record<string, unknown>,
@@ -329,7 +329,7 @@ function validateContentPayload(
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
-  // FR-13: the typography options belong to a payload with text: weight, tracking and caps to its text, a list or a shape's text;
+  // FR-13: the typography options belong to a payload with text: fontWeight, tracking and caps to its text, a list or a shape's text;
   // lineSpacing and paragraphSpacing to its text only (a list keeps its own spacing).
   const withText = hasOwn(value, "text"), withList = hasOwn(value, "items") || hasOwn(value, "bullets");
   for (const field of TEXT_OPTION_FIELDS) {

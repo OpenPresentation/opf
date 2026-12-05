@@ -1,8 +1,8 @@
 {
   "design": {
     "tag": {
-      "weight": 700,
-      "chip": true
+      "fontWeight": 700,
+      "notATagKey": true
     }
   },
   "slides": [

@@ -118,6 +118,7 @@ import {composeShape,composeStroke,isPresetShape,isShapeBlock,presetAspect,prese
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,documentIcons,iconColors,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import { displayTracks, trackingDropped } from './text-tracking.js';
 export {ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,documentIcons,embedIcons,ensureIcons,iconColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
@@ -182,7 +183,7 @@ export interface TextStyle { fontFamily: string; fontWeight: number; italic?: bo
    */
   smallCaps?: boolean;
   /**
-   * FR-13: the weight the author asked for (a run's or block's `weight`, design.tag.weight), kept when the host's resolution draws another
+   * FR-13: the weight the author asked for (a run's or block's `fontWeight`, design.tag.fontWeight), kept when the host's resolution draws another
    * face (`fontWeight` is then the face's: a 300 with only the 400 face loaded). Exporters write this weight (PowerPoint's named face and
    * bold flag), and the preview reports the face it replaced. Absent where the engine chose the weight.
    */
@@ -1263,8 +1264,8 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
   return payload;
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
-/** SH-02: the payload a composed shape item reports: the block's shape keys and its text. */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', ...SHAPE_BLOCK_KEYS] as const;
+/** SH-02: the payload a composed shape item reports: the block's shape keys and its text (FR-13: and its text's typography, as an overlay's). */
+const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', ...SHAPE_BLOCK_KEYS, 'fontWeight', 'tracking', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -2347,16 +2348,7 @@ export function stubLine(fit: TextFit | RichTextFit): boolean {
 export function displayFrom(scale: number): number { return DISPLAY_SIZE_FACTOR * PROSE_NOMINAL_SIZE * scale; }
 /** LH-189: the line pitch, in em, of text at `fontSize` canvas px when display text starts at `from` canvas px (displayFrom). */
 export function linePitch(fontSize: number, from = Infinity): number { return fontSize >= from - 1 / FONT_SIZE_GRID_PER_PX - 1e-9 ? DISPLAY_LINE_PITCH : BODY_LINE_PITCH; }
-/**
- * LH-189: whether display text takes the display pitch and tightens its tracking: it has a letter or a digit, and every character is a
- * letter of a script with case the deck's faces draw (Latin, Greek, Cyrillic), a combining mark, an ASCII digit, punctuation, a space or a
- * plain symbol of figures (TRACKED_SYMBOLS). Tracking would break the joining of a cursive script or the even rhythm of full-width text,
- * those scripts' tall marks or full-em glyphs need the body pitch between lines, and the characters script faces draw (Armenian, Arabic-Indic
- * and Myanmar digits, emoji, mathematical letters) are pinned to measured advances, which carry no tracking.
- */
-export function displayTracks(text: string): boolean { return /[\p{L}\p{N}]/u.test(text) && !UNTRACKED_TEXT.test(text); }
-const TRACKED_SYMBOLS = '$€£¥%+\\-−±×÷=<>&@#*/\\\\|~^°';
-const UNTRACKED_TEXT = new RegExp(`[^\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Mn}\\p{Me}0-9\\p{P}\\p{Zs}${TRACKED_SYMBOLS}]`, 'u');
+export { displayTracks, trackingDropped };
 /** LH-189: a measure of `text`'s substrings that adds DISPLAY_TRACKING at display sizes (from `from` canvas px) when the text tracks. */
 function displayMeasure(measure: MeasureTextWidth, text: string, from: number): MeasureTextWidth {
   if (!Number.isFinite(from) || !displayTracks(text)) return measure;
@@ -4196,7 +4188,7 @@ export function layoutCode(value:string|CodeContent,box:LayoutBox,options:CodeLa
 export interface RichTextRun {
   text: string; bold?: boolean; italic?: boolean; underline?: boolean; strikethrough?: boolean;
   /** FR-13: a CSS weight (100 to 900); it wins over `bold`. */
-  weight?: number;
+  fontWeight?: number;
   /** FR-13: letter spacing in em; it wins over the style's. */
   tracking?: number;
   /** FR-13: capitals (all, small or none); it wins over the style's. */
@@ -4269,9 +4261,9 @@ export interface RichTextOptions {
 const validWeight = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0;
 /** FR-13: a tracking the schema allows (TextTracking), else undefined. */
 const validTracking = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5;
-/** FR-13: a run's weight: its `weight` (a CSS weight, 100 to 900), else 700 or 400 for its `bold`, else undefined (the style's applies). */
-export function runWeight(run: Pick<RichTextRun, 'weight' | 'bold'>): number | undefined {
-  const weight = run.weight;
+/** FR-13: a run's weight: its `fontWeight` (a CSS weight, 100 to 900), else 700 or 400 for its `bold`, else undefined (the style's applies). */
+export function runWeight(run: Pick<RichTextRun, 'fontWeight' | 'bold'>): number | undefined {
+  const weight = run.fontWeight;
   if (validWeight(weight)) return weight;
   return run.bold === undefined ? undefined : run.bold ? 700 : 400;
 }
@@ -4342,9 +4334,10 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     const run:RichTextRun=typeof value==='string'?{text:value}:value;
     if(typeof run?.text!=='string'||(run.fontSize!==undefined&&(!Number.isFinite(run.fontSize)||run.fontSize<=0))) throw new RangeError('Rich text runs need text and a positive finite font size.');
     const start=offset;offset+=run.text.length;
-    // FR-13: a run's weight wins over its bold, and both over the style's; its tracking and caps win over the style's.
-    const weighted=runWeight(run),{requestedWeight:inherited,...cased}=runCaps(options.style,run),asked=validWeight(run.weight)?run.weight:weighted===undefined?inherited:undefined;
-    const resolvedStyle=resolveTextStyle({...cased,...(asked!==undefined?{requestedWeight:asked}:{}),fontFamily:run.fontFamily??(run.code===true?options.codeFontFamily??'monospace':weighted!==undefined?options.style.sourceFontFamily??options.style.fontFamily:options.style.fontFamily),fontWeight:weighted??options.style.fontWeight,italic:run.italic??options.style.italic,path:options.style.path?`${options.style.path}.${runIndex}`:undefined,...(validTracking(run.tracking)?{tracking:run.tracking}:{})},options.textMeasurement);
+    // FR-13: a run's weight wins over its bold, and both over the style's; its tracking and caps win over the style's. A run's tracking on a
+    // joined script is dropped (trackingDropped), as the block's is.
+    const weighted=runWeight(run),{requestedWeight:inherited,...cased}=runCaps(options.style,run),asked=validWeight(run.fontWeight)?run.fontWeight:weighted===undefined?inherited:undefined;
+    const resolvedStyle=resolveTextStyle({...cased,...(asked!==undefined?{requestedWeight:asked}:{}),fontFamily:run.fontFamily??(run.code===true?options.codeFontFamily??'monospace':weighted!==undefined?options.style.sourceFontFamily??options.style.fontFamily:options.style.fontFamily),fontWeight:weighted??options.style.fontWeight,italic:run.italic??options.style.italic,path:options.style.path?`${options.style.path}.${runIndex}`:undefined,...(validTracking(run.tracking)&&(run.tracking===0||!trackingDropped(run.text))?{tracking:run.tracking}:{})},options.textMeasurement);
     // A run language reaches the measurement and the engines as `style.lang`, after the host resolved the family (it may rebuild the style).
     const style:TextStyle=typeof run.language==='string'&&run.language?{...resolvedStyle,lang:run.language}:resolvedStyle;
     // RR-34: a citation/footnote marker belongs to the run end; it needs a path to attach to. RR-105: an empty run keeps its marker,
@@ -7221,17 +7214,17 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
   }
   return base;
 }
-/** FR-13: the typography an author set on a block or an overlay shape for its text (weight, tracking, caps, lineSpacing, paragraphSpacing). */
-export interface BlockTypography { weight?: number; tracking?: number; caps?: 'all' | 'small' | 'none'; lineSpacing?: number; paragraphSpacing?: number }
+/** FR-13: the typography an author set on a block or an overlay shape for its text (fontWeight, tracking, caps, lineSpacing, paragraphSpacing). */
+export interface BlockTypography { fontWeight?: number; tracking?: number; caps?: 'all' | 'small' | 'none'; lineSpacing?: number; paragraphSpacing?: number }
 /**
- * FR-13: the typography `owner` (a content block or an overlay shape) sets for its `field`: weight, tracking and caps for its text, items or
+ * FR-13: the typography `owner` (a content block or an overlay shape) sets for its `field`: fontWeight, tracking and caps for its text, items or
  * bullets, and lineSpacing and paragraphSpacing for its text only (a list keeps its own spacing). Values outside the schema's ranges are
  * ignored, as validation reports them. Undefined when it sets none.
  */
 export function blockTypography(owner: Record<string, unknown>, field: string): BlockTypography | undefined {
   const result: BlockTypography = {};
-  const weight = owner.weight, tracking = owner.tracking, caps = owner.caps, line = owner.lineSpacing, paragraph = owner.paragraphSpacing;
-  if (validWeight(weight)) result.weight = weight;
+  const weight = owner.fontWeight, tracking = owner.tracking, caps = owner.caps, line = owner.lineSpacing, paragraph = owner.paragraphSpacing;
+  if (validWeight(weight)) result.fontWeight = weight;
   if (validTracking(tracking)) result.tracking = tracking;
   if (caps === 'all' || caps === 'small' || caps === 'none') result.caps = caps;
   if (field === 'text') {
@@ -7248,14 +7241,14 @@ export function blockTypography(owner: Record<string, unknown>, field: string): 
 function tagTypography(look: ResolvedDesignHints['tag'], cased: boolean): BlockTypography {
   const caps = look?.caps === 'none' || !cased ? 'none' : look?.caps === 'small' ? 'small' : 'all';
   const tracking = look?.tracking !== undefined && validTracking(look.tracking) ? look.tracking : caps === 'none' ? undefined : EYEBROW_TRACKING;
-  return { weight: look?.weight ?? 700, caps, ...(tracking !== undefined ? { tracking } : {}) };
+  return { fontWeight: look?.fontWeight ?? 700, caps, ...(tracking !== undefined ? { tracking } : {}) };
 }
 /**
  * FR-13: `style` with an author's typography: its weight, its caps (runCaps), and its tracking; capitals turned off take off the tracking
  * the engine set with them (an eyebrow's) unless the typography names its own.
  */
 function withTypography(style: TextStyle, look: BlockTypography): TextStyle {
-  let result: TextStyle = look.weight !== undefined ? { ...style, fontWeight: look.weight, requestedWeight: look.weight } : style;
+  let result: TextStyle = look.fontWeight !== undefined ? { ...style, fontWeight: look.fontWeight, requestedWeight: look.fontWeight } : style;
   if (look.caps !== undefined) {
     const engineTracked = result.caps === true && result.tracking === EYEBROW_TRACKING;
     result = runCaps(result, { caps: look.caps });
@@ -7334,7 +7327,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let measuredPicture = false;
   const displayText = (field: string, path: string): boolean => (field === 'title' || field === 'subtitle') && !measuredPicture || field === 'text' && messageTexts.has(path);
   const tagCaps = eyebrowCaps(annotationText(slide.tag));
-  // FR-13: the typography an author set on the block (or overlay shape) that owns a text path: `weight`, `tracking` and `caps` as the
+  // FR-13: the typography an author set on the block (or overlay shape) that owns a text path: `fontWeight`, `tracking` and `caps` as the
   // defaults of its text, items or bullets, and `lineSpacing` and `paragraphSpacing` of its text. Found by walking the slide along the path
   // (`slides.N.blocks.1.text`, `slides.N.shapes.0.text`); a path that names no such owner has none.
   const slidePrefix = `slides.${options.slideIndex ?? 0}.`;
@@ -7347,7 +7340,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (field === 'text' || field === 'items' || field === 'bullets') {
         let node: unknown = slide;
         for (const segment of segments) { node = Array.isArray(node) ? node[Number(segment)] : record(node)[segment]; if (node === undefined || node === null) break; }
-        if (node && typeof node === 'object' && !Array.isArray(node) && node !== slide) found = blockTypography(node as Record<string, unknown>, field);
+        if (node && typeof node === 'object' && !Array.isArray(node) && node !== slide) {
+          found = blockTypography(node as Record<string, unknown>, field);
+          // Tracking that has nothing to space (stacked text, one letter a line) or that would break a joined script (trackingDropped) is
+          // dropped; validation warns (opf/text-option-ignored). An explicit 0 still turns the engine's tracking off.
+          const owner = node as Record<string, unknown>;
+          if (found?.tracking && (owner.textDirection === 'stacked' || trackingDropped(contentText(field, owner[field]) ?? ''))) {
+            const { tracking: _dropped, ...rest } = found;
+            found = Object.keys(rest).length ? rest : undefined;
+          }
+        }
       }
     }
     typographies.set(path, found);
@@ -7560,8 +7562,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     for (const field of fields) {
       const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
-      // FR-13: the tag's size is design.tag.size (EYEBROW_TAG_SIZE by default), which is its display size too.
-      const tagSize = hints.tag?.size ?? EYEBROW_TAG_SIZE;
+      // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
+      const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
       const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
       // LH-129: headings that are the slide's message (growTemplate) grow by its steps of the type scale, each up to its display size.
       const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, (field === 'tag' ? tagSize : HEADING_DISPLAY_SIZES[field]) * scale, composition.minFontSizePx ?? 16, scale) : role;
@@ -7705,7 +7707,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // floor (the start itself when it is already under the floor).
     const smallest = written ? Math.min(...written.sizes, ...(written.unsized ? [start] : [])) : start;
     const lowest = written ? Math.min(start, start * floor / smallest) : floor;
-    const room = written && horizontal ? shapeRoom(shape) : shape.textBox;
+    // FR-13: PowerPoint sets a tracked run's spacing after its last character too, so a tracked line needs that much more room there than
+    // core measures (core counts the spacing between characters). Tracked text is fitted in boxes that much narrower on their trailing side,
+    // at the size fitted from (the start size, the largest a shrinking fit reaches; a grown size its own), so a line the preview draws whole
+    // is not wrapped by PowerPoint; untracked text is fitted as before.
+    const tracking = Math.max(0, styleFor('text', textPath).tracking ?? 0, ...(Array.isArray(drawn) ? drawn.map(run => typeof run === 'object' && run !== null && validTracking((run as RichTextRun).tracking) ? (run as RichTextRun).tracking! : 0) : []));
+    const trimmed = (box: LayoutBox, size = start): LayoutBox => horizontal && tracking > 0 ? { ...box, width: Math.max(0, box.width - tracking * size) } : box;
+    const room = trimmed(written && horizontal ? shapeRoom(shape) : shape.textBox);
     // A fit at exactly the base size `size`, its written runs scaled with it (`size / start` of their size); the size the engine shrinks or grows from.
     const at = (box: LayoutBox, size: number): TextFit | RichTextFit => written
       ? fitContent('text', scaleRunSizes(drawn, size / start), plainText, box, size, smallest * size / start, textPath, undefined, 'center')
@@ -7715,7 +7723,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (written) {
       text = at(room, start);
       for (let trial = 0, size = start; trial < 64 && text.overflow && size > lowest + FONT_GRID_EPSILON; trial++) text = at(room, size = smaller(size));
-    } else text = fitContent('text', drawn, plainText, shape.textBox, start, floor, textPath, undefined, 'center');
+    } else text = fitContent('text', drawn, plainText, trimmed(shape.textBox), start, floor, textPath, undefined, 'center');
     // RR-105: text in a shape never breaks inside a word. A fit that would (a word wider than the text rectangle) is set on one line instead,
     // centered on the text rectangle and free to reach past its insets up to the shape's own edges (`textWrap: 'none'`; PowerPoint draws an
     // unwrapped line the same way), at the largest size from the start down at which the line fits there. Text that cannot be one line
@@ -7725,7 +7733,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let wide: LayoutBox | undefined;
     if ((shape.textDirection ?? 'horizontal') === 'horizontal' && splitsWord(text)) {
       const centerX = shape.textBox.x + shape.textBox.width / 2, half = Math.min(centerX - shape.box.x, shape.box.x + shape.box.width - centerX);
-      const across = { ...room, x: round(centerX - half), width: round(2 * half) };
+      const across = trimmed({ ...room, x: round(centerX - half), width: round(2 * half) });
       let settled: TextFit | RichTextFit | undefined;
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
         const oneLine = at(across, size);
@@ -7744,7 +7752,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // E3: text the engine sizes that does not fit inside the insets even at the floor is drawn whole when its lines fit the shape's room
     // (they reach into the insets, where PowerPoint draws them too), and is then not an overflow.
     if (!written && !wide && horizontal && text.overflow) {
-      const roomy = at(shapeRoom(shape), text.fontSize);
+      const roomy = at(trimmed(shapeRoom(shape), text.fontSize), text.fontSize);
       if (!roomy.overflow && !splitsWord(roomy)) text = roomy;
     }
     if (wide) shape.textWrap = 'none';
@@ -7758,7 +7766,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       for (let size = text.fontSize; ;) {
         const next = typeScaleStepsUp(size, 1, display, floorPx, scale);
         if (next <= size + FONT_GRID_EPSILON) break;
-        const grown = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, next, next, textPath, undefined, 'center');
+        const grown = fitContent('text', drawn, contentText('text', drawn) ?? '', trimmed(shape.textBox, next), next, next, textPath, undefined, 'center');
         if (grown.overflow || grown.fontSize < next - FONT_GRID_EPSILON || splitsWord(grown) || filled(grown) > LONE_TARGET * shape.textBox.height + .5) break;
         text = grown;
         size = next;

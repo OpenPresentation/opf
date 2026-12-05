@@ -54,10 +54,10 @@ export interface DesignHints {
 
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
 export interface TagStyle {
-  /** Size in reference pixels at a 720-pixel short edge. */
-  size?: number;
+  /** Size in points (4/3 reference pixels at a 720-pixel short edge), as a run's fontSize. */
+  fontSize?: number;
   /** A CSS weight, 100 to 900 in steps of 100. */
-  weight?: number;
+  fontWeight?: number;
   /** A ColorRef the engines resolve against the slide's scheme. */
   color?: unknown;
   /** Letter spacing in em. */
@@ -66,11 +66,11 @@ export interface TagStyle {
   caps?: 'all' | 'small' | 'none';
 }
 /** FR-13: the fields of design.tag. */
-export const TAG_STYLE_KEYS = ['size', 'weight', 'color', 'tracking', 'caps'] as const;
+export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'tracking', 'caps'] as const;
 const tagValue = (key: typeof TAG_STYLE_KEYS[number], value: unknown): boolean => key === 'caps' ? value === 'all' || value === 'small' || value === 'none'
   : key === 'color' ? (typeof value === 'string' && value !== '') || (!!value && typeof value === 'object' && !Array.isArray(value))
-  : key === 'weight' ? Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 900 && (value as number) % 100 === 0
-  : key === 'size' ? typeof value === 'number' && Number.isFinite(value) && value >= 8 && value <= 120
+  : key === 'fontWeight' ? Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 900 && (value as number) % 100 === 0
+  : key === 'fontSize' ? typeof value === 'number' && Number.isFinite(value) && value >= 6 && value <= 90
   : typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5;
 /**
  * FR-13: design.tag resolved per field, the slide winning: the slide's design.tag, then the deck's, then the resolved theme record's

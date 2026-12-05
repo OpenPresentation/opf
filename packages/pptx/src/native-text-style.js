@@ -63,10 +63,10 @@ export function nativeRunStyle(properties, context, relationships, report, kind 
         // FR-13: a weight OPF holds (a CSS step, 100 to 900) comes back as the run's weight alone (the weight wins over bold, and the
         // exporter writes b="0" beside a named face); a regular or bold face is bold; only a weight between steps (350, 950) is approximated.
         if (face.weight !== 400 && face.weight !== 700 && face.weight % 100 === 0 && face.weight <= 900) {
-          result.weight = face.weight;
+          result.fontWeight = face.weight;
           delete result.bold;
         } else if (face.weight >= 600) result.bold = true;
-        if (face.weight !== 400 && face.weight !== 700 && !result.weight) report(`approximate-${kind}-font-weight`, 'OPF text runs take weights in steps of 100 from 100 to 900; the native weight face was imported as its family, with bold for weights of 600 and above.');
+        if (face.weight !== 400 && face.weight !== 700 && !result.fontWeight) report(`approximate-${kind}-font-weight`, 'OPF text runs take weights in steps of 100 from 100 to 900; the native weight face was imported as its family, with bold for weights of 600 and above.');
       }
     } else report(`unsupported-${kind}-font`, 'The theme font reference could not be resolved from this archive.');
   }

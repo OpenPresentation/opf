@@ -905,15 +905,15 @@
       "file": "core/valid/key-typography.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "Typography keys: a run, block and overlay weight (100 to 900 in steps of 100), tracking (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
-      "basis": "opf.schema.json#/$defs/TextRun/properties/weight"
+      "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), tracking (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
+      "basis": "opf.schema.json#/$defs/TextRun/properties/fontWeight"
     },
     {
       "id": "core.invalid.key-typography-weight-step",
       "file": "core/invalid/key-typography-weight-step.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/text/0/weight" },
-      "description": "A weight is a CSS weight in steps of 100 from 100 to 900.",
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/fontWeight" },
+      "description": "A fontWeight is a CSS weight in steps of 100 from 100 to 900.",
       "basis": "opf.schema.json#/$defs/FontWeight/multipleOf"
     },
     {
@@ -944,16 +944,16 @@
       "id": "core.invalid.key-typography-weight-image",
       "file": "core/invalid/key-typography-weight-image.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/weight" },
-      "description": "weight, tracking and caps belong to a block with text or a list.",
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/fontWeight" },
+      "description": "fontWeight, tracking and caps belong to a block with text or a list.",
       "basis": "opf.schema.json#/$defs/TextBlockOption"
     },
     {
-      "id": "core.invalid.key-design-tag-chip",
-      "file": "core/invalid/key-design-tag-chip.opf.json",
+      "id": "core.invalid.key-design-tag-unknown-key",
+      "file": "core/invalid/key-design-tag-unknown-key.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/design/tag/chip" },
-      "description": "design.tag holds size, weight, color, tracking and caps only.",
+      "expect": { "valid": false, "errorAt": "/design/tag/notATagKey" },
+      "description": "design.tag holds a run's look only (fontSize, fontWeight, color, tracking and caps): any other key is an error.",
       "basis": "opf.schema.json#/$defs/TagStyle/additionalProperties"
     }
   ]

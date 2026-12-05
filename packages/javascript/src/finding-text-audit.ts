@@ -578,14 +578,24 @@ const chartSeriesDropped: RuleText = (finding) => ({
 });
 
 const runWeightBold: RuleText = (finding) => {
-  const parts = match(finding.message, /^This run sets weight (\d+) and bold (true|false)/);
+  const parts = match(finding.message, /^This run sets fontWeight (\d+) and bold (true|false)/);
   if (!parts) return undefined;
   const weight = Number(parts[1]);
   return {
-    message: `This run sets ${code(`weight: ${weight}`)} and ${code(`bold: ${parts[2]}`)}, which say two weights; the weight wins.`,
-    next: `remove ${code("bold")}, or set the ${code("weight")} you want (${code("bold: true")} is weight 700).`,
+    message: `This run sets ${code(`fontWeight: ${weight}`)} and ${code(`bold: ${parts[2]}`)}, which say two weights; the fontWeight wins.`,
+    next: `remove ${code("bold")}, or set the ${code("fontWeight")} you want (${code("bold: true")} is weight 700).`,
   };
 };
+
+const textOptionIgnored: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `tracking` from this text.",
+});
+
+const tagSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
+});
 
 const embedCredentials: RuleText = (finding) => {
   const part = match(finding.message, /carries what looks like a credential \((.+?)\)\./)?.[1];
@@ -802,6 +812,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
   "opf/run-weight-bold": runWeightBold,
+  "opf/text-option-ignored": textOptionIgnored,
+  "opf/tag-size-raised": tagSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,

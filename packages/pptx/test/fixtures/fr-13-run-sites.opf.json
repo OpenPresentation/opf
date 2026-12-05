@@ -1,0 +1,208 @@
+{
+  "name": "Run typography at every run site",
+  "language": "en-US",
+  "design": {
+    "fontScheme": "aptos"
+  },
+  "variables": {
+    "region": {
+      "type": "text",
+      "value": [
+        {
+          "text": "Variable",
+          "caps": "all",
+          "tracking": 0.1,
+          "fontWeight": 600
+        }
+      ]
+    }
+  },
+  "references": [
+    {
+      "id": "survey",
+      "text": [
+        {
+          "text": "Reference",
+          "caps": "all",
+          "tracking": 0.1,
+          "fontWeight": 600
+        }
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "tag": [
+        {
+          "text": "Tag",
+          "caps": "all",
+          "tracking": 0.1,
+          "fontWeight": 600
+        }
+      ],
+      "title": [
+        {
+          "text": "Heading",
+          "caps": "all",
+          "tracking": 0.1,
+          "fontWeight": 600
+        }
+      ],
+      "subtitle": [
+        {
+          "text": "Standfirst",
+          "caps": "all",
+          "tracking": 0.1,
+          "fontWeight": 600
+        }
+      ],
+      "text": [
+        {
+          "text": "Text",
+          "caps": "all",
+          "tracking": 0.1,
+          "fontWeight": 600
+        },
+        " and ",
+        {
+          "text": "Cited",
+          "cite": "survey"
+        }
+      ]
+    },
+    {
+      "title": "Lists and notes",
+      "blocks": [
+        {
+          "text": [
+            {
+              "text": "Block",
+              "caps": "all",
+              "tracking": 0.1,
+              "fontWeight": 600
+            },
+            " with a ",
+            {
+              "text": "Noted",
+              "footnote": [
+                {
+                  "text": "Footnote",
+                  "caps": "all",
+                  "tracking": 0.1,
+                  "fontWeight": 600
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "items": [
+            [
+              {
+                "text": "Item",
+                "caps": "all",
+                "tracking": 0.1,
+                "fontWeight": 600
+              }
+            ],
+            {
+              "text": [
+                {
+                  "text": "Entry",
+                  "caps": "all",
+                  "tracking": 0.1,
+                  "fontWeight": 600
+                }
+              ],
+              "description": [
+                {
+                  "text": "Description",
+                  "caps": "all",
+                  "tracking": 0.1,
+                  "fontWeight": 600
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "bullets": [
+            [
+              {
+                "text": "Bullet",
+                "caps": "all",
+                "tracking": 0.1,
+                "fontWeight": 600
+              }
+            ],
+            "Plain bullet"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A voice",
+      "quote": {
+        "text": [
+          {
+            "text": "Quote",
+            "caps": "all",
+            "tracking": 0.1,
+            "fontWeight": 600
+          },
+          " of the season"
+        ],
+        "attribution": "A guest"
+      }
+    },
+    {
+      "title": "Figures",
+      "blocks": [
+        {
+          "table": {
+            "columns": [
+              [
+                {
+                  "text": "Header",
+                  "caps": "all",
+                  "tracking": 0.1,
+                  "fontWeight": 600
+                }
+              ],
+              "Value"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "Cell",
+                    "caps": "all",
+                    "tracking": 0.1,
+                    "fontWeight": 600
+                  }
+                ],
+                "12"
+              ],
+              [
+                "Other",
+                "14"
+              ]
+            ]
+          },
+          "caption": [
+            {
+              "text": "Caption",
+              "caps": "all",
+              "tracking": 0.1,
+              "fontWeight": 600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Filled in",
+      "text": "var:region"
+    }
+  ]
+}

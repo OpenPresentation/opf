@@ -25,7 +25,7 @@ import {gridCells, isGridCell} from '@openpresentation/opf/composition';
 //            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   emph = the block's or group's authored `emphasis` (true or false, LH-06), restored onto it
-//   typo = the block's own typography (FR-13): {weight?, tracking?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
+//   typo = the block's own typography (FR-13): {fontWeight?, tracking?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
 //          native runs carry the look, so a run key equal to the block's default comes back on the block alone
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
@@ -532,7 +532,7 @@ export const rootFields = topology => topology.fields ?? [{field: topology.field
 
 // FR-13: a block's typography keys (opf.schema.json ContentPayload), each with the schema's range.
 export const TYPOGRAPHY = Object.freeze({
-  weight: value => Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0,
+  fontWeight: value => Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0,
   tracking: value => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5,
   caps: value => value === 'all' || value === 'small' || value === 'none',
   lineSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0.7 && value <= 3,
@@ -552,8 +552,8 @@ export function restoreTypography(payload, typo) {
     const runs = value.map(run => {
       if (!object(run)) return run;
       const own = {...run};
-      if (typo.weight !== undefined && own.weight === typo.weight) delete own.weight;
-      if (typo.weight !== undefined && own.weight === undefined && own.bold === (typo.weight >= 600)) delete own.bold;
+      if (typo.fontWeight !== undefined && own.fontWeight === typo.fontWeight) delete own.fontWeight;
+      if (typo.fontWeight !== undefined && own.fontWeight === undefined && own.bold === (typo.fontWeight >= 600)) delete own.bold;
       if (typo.tracking !== undefined && own.tracking === typo.tracking) delete own.tracking;
       if (typo.caps !== undefined && (own.caps === typo.caps || (typo.caps === 'none' && own.caps === undefined))) delete own.caps;
       return Object.keys(own).length === 1 && typeof own.text === 'string' ? own.text : own;

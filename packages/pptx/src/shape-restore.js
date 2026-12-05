@@ -112,7 +112,7 @@ export function overlayRecord(slide) {
     const row = {};
     if (typeof entry.id === 'string' && entry.id.length <= MAX_ID) row.id = entry.id;
     if (entry.layer === 'back') row.layer = 'back';
-    // FR-13: the overlay's own typography (weight, tracking, caps, lineSpacing, paragraphSpacing); its runs carry the look natively.
+    // FR-13: the overlay's own typography (fontWeight, tracking, caps, lineSpacing, paragraphSpacing); its runs carry the look natively.
     const typo = blockTypography(entry);
     if (typo) row.typo = typo;
     if (object(entry.connector) && object(entry.adjust) && Object.values(entry.adjust).every(Number.isFinite)) row.adjust = clone(entry.adjust);

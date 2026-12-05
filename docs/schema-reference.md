@@ -240,7 +240,7 @@ _No named properties._
 | `listBullet` | no | `enum:character \| image \| none` | Marker style for items and bullets lists. Effective value: the slide's design, then the deck's design, then the theme's design.listBullet, then the layout record's design.listBullet, then 'character'. 'character' (the... |
 | `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
-| `tag` | no | `ref:TagStyle` | The look of the slide tag (the eyebrow over the title): size, weight, color, tracking and caps. Each field is resolved on its own: the slide's design.tag, then the deck's, then the theme's design.tag, then the layout... |
+| `tag` | no | `ref:TagStyle` | The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, tracking and caps, a run's keys in a run's units. Each field is resolved on its own: the slide's design.tag, then the deck's, then t... |
 
 
 ### ColorScheme
@@ -936,7 +936,7 @@ _No named properties._
 | `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
 | `text` | no | `ref:text` | Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it. |
-| `weight` | no | `ref:FontWeight` | The weight of the shape's text; a run's own weight or bold wins. |
+| `fontWeight` | no | `ref:FontWeight` | The weight of the shape's text; a run's own fontWeight or bold wins. |
 | `tracking` | no | `ref:TextTracking` | Letter spacing of the shape's text in em; a run's own tracking wins. |
 | `caps` | no | `ref:TextCaps` | Capitals for the shape's text; a run's own caps wins. |
 | `lineSpacing` | no | `ref:LineSpacing` | Line spacing of the shape's text, as a multiple of the size. |
@@ -1049,7 +1049,7 @@ _No named properties._
 
 - Type: `anyOf:schema / schema / schema`
 - Required fields: none
-- Purpose: A typography default of blocks that hold text (weight, tracking, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).
+- Purpose: A typography default of blocks that hold text (fontWeight, tracking, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).
 - Conditional requirement: `text` or `bullets` or `items`
 
 _No named properties._
@@ -1133,7 +1133,7 @@ _No named properties._
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
-| `weight` | no | `ref:FontWeight` | Blocks that hold text (text, bullets, items, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no weight or bold of its own takes it. Without it the engine's weight for the block's... |
+| `fontWeight` | no | `ref:FontWeight` | Blocks that hold text (text, bullets, items, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the blo... |
 | `tracking` | no | `ref:TextTracking` | Blocks that hold text. Letter spacing of the block's text in em; a run's own tracking wins. |
 | `caps` | no | `ref:TextCaps` | Blocks that hold text. Capitals for the block's text ('all', 'small' or 'none'); a run's own caps wins. |
 | `lineSpacing` | no | `ref:LineSpacing` | Blocks with 'text' (a text block or a shape block's text). Distance from one baseline to the next as a multiple of the size; without it the engine's pitch applies (1.22 for body text). A list keeps its own. |
@@ -1321,7 +1321,7 @@ _No named properties._
 
 - Type: `number`
 - Required fields: none
-- Purpose: Line spacing as a multiple of the font size: the distance from one baseline to the next within a paragraph (1.22 is the engine's body text, 1 a display line, 1.3 or 1.5 airy body copy). A text fitted to its box measures its height with it. PowerPoint export places the lines where the preview draws them.
+- Purpose: Line spacing as a multiple of the font size: the distance from one baseline to the next within a paragraph (1.22 is the engine's body text, 1 a display line, 1.3 or 1.5 airy body copy). 1 is not PowerPoint's single spacing, which is about 1.2 of the size: lines at 1 nearly touch. A text fitted to its box measures its height with it. PowerPoint export places the lines where the preview draws them.
 
 _No named properties._
 
@@ -1339,12 +1339,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the deck's design.tag, then the theme's design.tag, then the layout record's design.tag, then the engine default: 22 reference pixels, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em tracking where the tag's script has case. A run of the tag that sets its own color, fontSize, weight, bold, tracking or ca...
+- Purpose: The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the deck's design.tag, then the theme's design.tag, then the layout record's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em tracking where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, tracking or caps w...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `size` | no | `number` | The tag's size in reference pixels at a 720-pixel short edge (engine default 22). A size under the readability floor (composition.minFontSizePx) is drawn at the floor. |
-| `weight` | no | `ref:FontWeight` | The tag's weight (engine default 700). |
+| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and valida... |
+| `fontWeight` | no | `ref:FontWeight` | The tag's weight (engine default 700). |
 | `color` | no | `ref:ColorRef` | The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide). |
 | `tracking` | no | `ref:TextTracking` | The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0). |
 | `caps` | no | `ref:TextCaps` | The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow. |
