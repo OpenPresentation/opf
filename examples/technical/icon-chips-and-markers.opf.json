@@ -1,0 +1,135 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Icon chips, markers and numbering per level",
+  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.chip), a list of larger glyphs with no chip (chip.shape none), square bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (icon and iconColor on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
+  "language": "en-US",
+  "design": {
+    "background": "light1",
+    "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
+    "fontScheme": "aptos"
+  },
+  "slides": [
+    {
+      "id": "feature-grid",
+      "title": "What members share",
+      "design": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } },
+      "items": [
+        { "text": "Tool library", "description": "Borrow a tiller for the weekend.", "icon": "lucide:wrench" },
+        { "text": "Seed swap", "description": "Trade the varieties that thrived.", "icon": "lucide:sprout" },
+        { "text": "Repair nights", "description": "Sharpen, oil and fix together.", "icon": "lucide:hammer" },
+        { "text": "Compost run", "description": "One pickup for the whole street.", "icon": "lucide:recycle" }
+      ]
+    },
+    {
+      "id": "glyph-list",
+      "title": "Why the cooperative works",
+      "blocks": [
+        {
+          "chip": { "shape": "none", "size": 56 },
+          "items": [
+            { "text": "Members pay one small yearly fee.", "icon": "lucide:wallet" },
+            { "text": "Every tool is checked after each loan.", "icon": "lucide:shield-check" },
+            { "text": "Volunteers keep the shed open on weekends.", "icon": "lucide:clock" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accent-bullets",
+      "title": "Before the spring season",
+      "design": {
+        "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }
+      },
+      "items": [
+        "Replace the worn mower blades",
+        "Label every shelf in the shed",
+        "Post the loan calendar online",
+        "Order two more wheelbarrows"
+      ]
+    },
+    {
+      "id": "numbered-steps",
+      "title": "How a loan works",
+      "items": [
+        "Reserve the tool",
+        { "text": "Pick a date on the calendar", "level": 1 },
+        { "text": "Add a note for the volunteer", "level": 1 },
+        "Collect it from the shed",
+        { "text": "Show your member card", "level": 1 },
+        "Return it clean",
+        { "text": "Wipe the blades and log the hours", "level": 1 }
+      ],
+      "numbering": [
+        { "style": "arabic", "suffix": "none", "chip": { "shape": "ellipse" } },
+        "none"
+      ]
+    },
+    {
+      "id": "overlay-icon",
+      "title": "Open every Saturday",
+      "text": "The shed opens at nine and closes at one. Bring your member card and return borrowed tools by the next Saturday.",
+      "shapes": [
+        {
+          "shape": "ellipse",
+          "icon": "lucide:calendar",
+          "iconColor": "accent1",
+          "fill": "light1",
+          "stroke": "none",
+          "x": 0.82,
+          "y": 0.08,
+          "width": 0.1,
+          "height": 0.178,
+          "alt": "Calendar"
+        },
+        {
+          "shape": "roundRect",
+          "icon": "lucide:sun",
+          "text": "Open in all weather",
+          "style": "subtle",
+          "x": 0.06,
+          "y": 0.78,
+          "width": 0.32,
+          "height": 0.12
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18",
+            "clock": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM12 6v6l4 2",
+            "hammer": "M15 12l-9.373 9.373a1 1 0 0 1-3.001-3L12 9M18 15l4-4M21.5 11.5l-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5",
+            "recycle": "M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12M14 16l-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598M9.344 5.811l1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843M13.378 9.633l4.096 1.098 1.097-4.096",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4",
+            "sprout": "M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4M5 21h14",
+            "sun": "M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41",
+            "wallet": "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
+            "wrench": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
+          }
+        }
+      },
+      "fontSchemes": {"aptos":{"name":"Aptos","app":"powerpoint","scriptGroup":"latin","languages":[],"major":"Aptos Display","minor":"Aptos","textSample":"Modern clean design","type":"sans-serif","description":"Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."}}
+    }
+  }
+}

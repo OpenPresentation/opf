@@ -310,6 +310,141 @@
         },
         "One place for decisions"
       ]
+    },
+    {
+      "id": "list-icon-chips",
+      "title": "Icon chips in a rounded square, one in its own color",
+      "design": {
+        "chip": {
+          "shape": "roundRect",
+          "fill": {
+            "color": "accent1",
+            "lighten": 0.8
+          },
+          "color": "accent1",
+          "size": 48
+        },
+        "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
+        "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
+      },
+      "items": [
+        {
+          "text": "Renewals are up in every region",
+          "icon": "lucide:users"
+        },
+        {
+          "text": "Two accounts need a call this week",
+          "icon": "lucide:clock",
+          "chip": {
+            "shape": "ellipse",
+            "fill": "accent2",
+            "color": "light1"
+          }
+        },
+        {
+          "text": "Support answers within the hour",
+          "icon": "brand-mark"
+        }
+      ]
+    },
+    {
+      "id": "list-glyphs-no-chip",
+      "title": "Glyphs without a chip",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "blocks": [
+        {
+          "chip": "none",
+          "items": [
+            {
+              "text": "Every release ships behind a flag",
+              "icon": "lucide:flag"
+            },
+            {
+              "text": "Every incident gets a review",
+              "icon": "lucide:search",
+              "chip": {
+                "shape": "none",
+                "size": 40
+              }
+            }
+          ]
+        },
+        {
+          "metric": {
+            "value": "99.9%",
+            "label": "Uptime this quarter",
+            "icon": "lucide:activity",
+            "chip": {
+              "shape": "hexagon"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-styled-bullets",
+      "title": "Small square bullets in the accent, a size larger",
+      "design": {
+        "listBullet": {
+          "character": "▪",
+          "color": "accent2",
+          "size": 1.5
+        },
+        "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
+        "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
+      },
+      "items": [
+        "Close the quarter by Friday",
+        {
+          "text": "Reconcile the two ledgers",
+          "level": 1
+        },
+        "Send the board pack on Monday"
+      ]
+    },
+    {
+      "id": "list-numbering-levels",
+      "title": "Numbered steps on badges over bulleted details",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "items": [
+        "Collect the requirements",
+        {
+          "text": "Interview three teams",
+          "level": 1
+        },
+        "Draft the plan",
+        {
+          "text": "Share it for comments",
+          "level": 1
+        },
+        "Start the pilot"
+      ],
+      "numbering": [
+        {
+          "style": "arabic",
+          "suffix": "none",
+          "chip": {
+            "shape": "roundRect",
+            "fill": "accent1",
+            "color": "light1"
+          }
+        },
+        "none"
+      ]
+    },
+    {
+      "id": "list-numbering-color",
+      "title": "Numbers in the accent",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "bullets": [
+        "Measure twice",
+        "Cut once",
+        "Sand the edges"
+      ],
+      "numbering": {
+        "style": "roman-upper",
+        "color": "accent2"
+      }
     }
   ]
 }

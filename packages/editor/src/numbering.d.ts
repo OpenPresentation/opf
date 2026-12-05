@@ -1,11 +1,14 @@
 import type { EditorSession } from "./index.js";
 
 export type NumberingStyleName = "arabic" | "roman-upper" | "roman-lower" | "alpha-upper" | "alpha-lower";
-export type NumberingSuffixName = "period" | "paren" | "paren-both";
-/** One list level's numbering with every default applied. */
-export interface NumberingLevel { style: NumberingStyleName; start: number; suffix: NumberingSuffixName }
-/** The `numbering` field: a style name, an object (every level) or an array with one entry per level. */
-export type NumberingValue = NumberingStyleName | Partial<NumberingLevel> | readonly (NumberingStyleName | Partial<NumberingLevel>)[];
+export type NumberingSuffixName = "period" | "paren" | "paren-both" | "none";
+/**
+ * One list level's numbering with every default applied. FR-12: `color` (a ColorRef) and `chip` (the chip behind the number) as written;
+ * `none: true` is a level left unnumbered (the array entry `"none"`), which has no other field.
+ */
+export interface NumberingLevel { style: NumberingStyleName; start: number; suffix: NumberingSuffixName; color?: unknown; chip?: { shape?: string; fill?: unknown; color?: unknown }; none?: true }
+/** The `numbering` field: a style name, an object (every level) or an array with one entry per level (`"none"` leaves a level unnumbered). */
+export type NumberingValue = NumberingStyleName | Partial<NumberingLevel> | readonly (NumberingStyleName | "none" | Partial<NumberingLevel>)[];
 
 export declare const NUMBERING_STYLE_OPTIONS: readonly { value: NumberingStyleName; label: string; sample: string }[];
 export declare const NUMBERING_SUFFIX_OPTIONS: readonly { value: NumberingSuffixName; label: string; sample: string }[];
@@ -33,7 +36,7 @@ export declare function findNumberableLists(presentation: unknown, slideIndex: n
 /** The shortest `numbering` value for per-level settings (a style name, an object of the non-default fields, or an array). */
 export declare function numberingValue(levels: readonly Partial<NumberingLevel>[]): NumberingValue;
 
-export interface NumberingMarker { index: number; level: number; text: string; value: number; adapted?: "roman-range" }
+export interface NumberingMarker { index: number; level: number; text: string; value: number; adapted?: "roman-range" | "plain-suffix" }
 export interface NumberingState {
   path: string;
   payloadPath: string;

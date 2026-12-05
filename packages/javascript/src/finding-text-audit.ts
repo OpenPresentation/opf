@@ -328,9 +328,16 @@ const regionKind: RuleText = (finding) => {
 const iconDropped: RuleText = (finding) => {
   const room = /no room for its chip/.test(finding.message);
   return {
-    message: room ? "An icon is not drawn: its chip would set the slide's text smaller." : "An icon is not drawn: icons mark first-level entries of an unnumbered list, metrics and groups.",
+    message: room ? "An icon is not drawn: even its smallest chip would set the slide's text more than one step smaller." : "An icon is not drawn: icons mark first-level entries of an unnumbered list, metrics and groups.",
     next: room ? "shorten the text or give the slide more room, or remove the icon." : "move the icon to an entry, metric or group it can mark, or remove it.",
   };
+};
+
+const iconChipAdapted: RuleText = (finding) => {
+  const size = match(finding.message, /drawn (d+(?:.d+)?) px, not (d+(?:.d+)?) px/);
+  if (size) return { message: `An icon chip is drawn ${size[1]} px, not the ${size[2]} px it asks for: the slide has no room for it at that size.`, next: "give the block more room, or remove the chip's size to let it follow the text." };
+  if (/multicolor/.test(finding.message)) return { message: "A multicolor icon is drawn in its own colors without a chip, so its chip's shape, fill and color are not drawn.", next: "use a one-color icon to draw it on a chip, or remove the chip's shape and colors." };
+  return { message: "An icon's color is not a color of this deck, so the default color is drawn.", next: "use a scheme color (accent1 to accent6, dark1, light1) or a hex color, or remove it." };
 };
 
 const shapeOffSlide: RuleText = (finding) => ({
@@ -768,6 +775,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/icon-chip-adapted": iconChipAdapted,
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,

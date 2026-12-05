@@ -64,25 +64,38 @@ export function createNumberingPanel(container, options) {
 
   const optionElements = (options, selected) => options.map((option) => h(doc, "option", { value: option.value, text: option.label, selected: option.value === selected }));
 
-  function levelRow(index, level, { label, enabled }) {
-    const prefix = `${id}-l${index}`;
-    const style = h(doc, "select", { id: `${prefix}-style`, "data-field": "style", "data-level": index, disabled: !enabled }, ...optionElements(NUMBERING_STYLE_OPTIONS, level.style));
-    const start = h(doc, "input", { id: `${prefix}-start`, type: "number", min: 1, max: MAX_NUMBERING_START, step: 1, value: level.start, "data-field": "start", "data-level": index, disabled: !enabled });
-    const suffix = h(doc, "select", { id: `${prefix}-suffix`, "data-field": "suffix", "data-level": index, disabled: !enabled }, ...optionElements(NUMBERING_SUFFIX_OPTIONS, level.suffix));
+  // FR-12: a deeper level of per-level numbering can be left unnumbered ("No number": its entries draw bullets), and any level can draw
+  // its numbers on a badge (`chip`, the default number chip). A level's color and its badge's own fields are kept as written.
+  const NONE_OPTION = { value: "none", label: "No number (bullets)" };
+  function levelRow(index, level, { label, enabled, unnumberable }) {
+    const prefix = `${id}-l${index}`, none = level.none === true;
+    const style = h(doc, "select", { id: `${prefix}-style`, "data-field": "style", "data-level": index, disabled: !enabled }, ...optionElements(unnumberable ? [...NUMBERING_STYLE_OPTIONS, NONE_OPTION] : NUMBERING_STYLE_OPTIONS, none ? "none" : level.style));
+    const start = h(doc, "input", { id: `${prefix}-start`, type: "number", min: 1, max: MAX_NUMBERING_START, step: 1, value: level.start ?? 1, "data-field": "start", "data-level": index, disabled: !enabled || none });
+    const suffix = h(doc, "select", { id: `${prefix}-suffix`, "data-field": "suffix", "data-level": index, disabled: !enabled || none }, ...optionElements(NUMBERING_SUFFIX_OPTIONS, level.suffix ?? "period"));
+    const badge = h(doc, "input", { id: `${prefix}-badge`, type: "checkbox", "data-field": "chip", "data-level": index, disabled: !enabled || none });
+    badge.checked = level.chip !== undefined;
     return h(doc, "div", { class: "opf-numbering-level", role: "group", "aria-label": label },
       h(doc, "span", { class: "opf-numbering-level-name", text: label }),
       h(doc, "label", { for: style.id, text: "Style" }), style,
       h(doc, "label", { for: start.id, text: "Start at" }), start,
-      h(doc, "label", { for: suffix.id, text: "After the number" }), suffix);
+      h(doc, "label", { for: suffix.id, text: "After the number" }), suffix,
+      badge, h(doc, "label", { for: badge.id, text: "On a badge" }));
   }
 
   function readLevels(state) {
     const rows = [...body.querySelectorAll(".opf-numbering-level")];
-    return rows.map((row) => ({
-      style: row.querySelector('[data-field="style"]').value,
-      start: Number(row.querySelector('[data-field="start"]').value),
-      suffix: row.querySelector('[data-field="suffix"]').value,
-    })).slice(0, state.perLevel ? MAX_NUMBERING_LEVELS : 1);
+    return rows.map((row, index) => {
+      const own = state.levels[Math.min(index, state.levels.length - 1)] ?? {}, style = row.querySelector('[data-field="style"]').value;
+      if (style === "none") return { none: true };
+      const badge = row.querySelector('[data-field="chip"]').checked;
+      return {
+        style,
+        start: Number(row.querySelector('[data-field="start"]').value),
+        suffix: row.querySelector('[data-field="suffix"]').value,
+        ...(own.color !== undefined ? { color: own.color } : {}),
+        ...(badge ? { chip: own.chip ?? {} } : {}),
+      };
+    }).slice(0, state.perLevel ? MAX_NUMBERING_LEVELS : 1);
   }
 
   function commit(path, value, message) {
@@ -123,7 +136,7 @@ export function createNumberingPanel(container, options) {
 
     const levels = state.perLevel ? Array.from({ length: Math.min(MAX_NUMBERING_LEVELS, Math.max(state.depth, state.levels.length)) }, (_, index) => state.levels[Math.min(index, state.levels.length - 1)]) : [state.levels[0]];
     const rowsHost = h(doc, "div", { class: "opf-numbering-levels" });
-    levels.forEach((level, index) => rowsHost.append(levelRow(index, level, { label: state.perLevel ? `Level ${index + 1}` : "Every level", enabled })));
+    levels.forEach((level, index) => rowsHost.append(levelRow(index, level, { label: state.perLevel ? `Level ${index + 1}` : "Every level", enabled, unnumberable: state.perLevel && index > 0 })));
     rowsHost.addEventListener("change", (event) => {
       if (!event.target.closest(".opf-numbering-level")) return;
       try {
@@ -155,7 +168,8 @@ export function createNumberingPanel(container, options) {
     if (enabled) {
       const shown = state.markers.slice(0, 8).map((marker) => marker.text).join("  ");
       body.append(h(doc, "p", { class: "opf-numbering-preview", "aria-label": "Markers", text: `${shown}${state.markers.length > 8 ? "  …" : ""}` }));
-      if (state.markers.some((marker) => marker.adapted)) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Roman numerals stop at 3999; larger numbers are drawn in arabic." }));
+      if (state.markers.some((marker) => marker.adapted === "roman-range")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Roman numerals stop at 3999; larger numbers are drawn in arabic." }));
+      if (state.markers.some((marker) => marker.adapted === "plain-suffix")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Only arabic numbers can go without a suffix; letters and Roman numerals keep a period." }));
     }
 
     if (enabled && state.entry) {

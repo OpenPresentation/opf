@@ -481,13 +481,8 @@
           "description": "Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
         },
         "listBullet": {
-          "type": "string",
-          "enum": [
-            "character",
-            "image",
-            "none"
-          ],
-          "description": "Marker style of lists: 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
+          "description": "Marker style of lists, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
         },
         "listStyle": {
           "type": "string",

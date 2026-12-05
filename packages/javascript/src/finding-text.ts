@@ -62,6 +62,7 @@ const LANGUAGE = "a language tag like `en-US` or `de`";
  */
 export const PATTERN_PHRASES: Readonly<Record<string, PatternPhrase>> = Object.freeze({
   "\\S": {what: "a label with at least one non-whitespace character", next: "write a nonblank label, or omit it."},
+  "^\\S$|^[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]$": { what: "a single character that is not a space, like `•`, `■` or `→`", next: "write a single bullet character." },
   "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$": { what: "a hex color like `#1F4E79` (3, 6 or 8 hex digits)", next: "write the color as #RRGGBB." },
   "^[a-z][a-z0-9-]*$": { what: ID, next: ID_NEXT },
   "^([a-z][a-z0-9-]*|(top|middle|bottom|top\\+middle|middle\\+bottom|top\\+middle\\+bottom)(:(start|center|end|start\\+center|center\\+end|start\\+center\\+end))?|start|center|end|start\\+center|center\\+end|start\\+center\\+end)$": { what: "a region of the slide's layout (lowercase letters, digits and hyphens, like `aside`) or, on a slide without a layout, a cell of its grid like `start`, `top:end` or `middle+bottom:center+end`", next: "name a region of the layout, or a cell: rows (top, middle, bottom) before the colon and columns (start, center, end) after it, each span in reading order." },

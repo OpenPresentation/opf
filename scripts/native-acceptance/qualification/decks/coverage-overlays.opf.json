@@ -482,6 +482,58 @@
           "decorative": true
         }
       ]
+    },
+    {
+      "id": "overlay-icons",
+      "title": "Icons on shapes",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "blocks": [
+        {
+          "region": "top",
+          "text": "A glyph in a circle, a glyph before a callout’s text, and a shape block with an icon."
+        }
+      ],
+      "shapes": [
+        {
+          "shape": "ellipse",
+          "icon": "lucide:calendar",
+          "iconColor": "accent1",
+          "fill": "light2",
+          "stroke": "none",
+          "x": 0.08,
+          "y": 0.55,
+          "width": 0.1,
+          "height": 0.178,
+          "alt": "Calendar"
+        },
+        {
+          "shape": "roundRect",
+          "icon": "lucide:sun",
+          "text": "Open in all weather",
+          "style": "subtle",
+          "x": 0.3,
+          "y": 0.58,
+          "width": 0.32,
+          "height": 0.12
+        }
+      ]
+    },
+    {
+      "id": "shape-block-icon",
+      "title": "A shape block with an icon",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "blocks": [
+        {
+          "text": "Members book a slot before they collect a tool."
+        },
+        {
+          "shape": "roundRect",
+          "text": "Book a slot",
+          "icon": "lucide:clock",
+          "iconColor": "accent2",
+          "style": "subtle"
+        }
+      ]
     }
   ]
 }

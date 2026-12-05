@@ -61,6 +61,8 @@ That background flexibility applies to deck/slide design overrides. Catalog them
 
 `design.dimensions` takes a preset (`16:9`, `4:3`, `16:10`, the social-feed ratios `1:1`, `4:5` and `9:16`, `letter`, `a4`, and the aliases `widescreen` and `standard`) or custom inches. `design.watermark` is an image (`{"src":"asset:mark","opacity":0.08}`) or a text stamp (`{"text":"DRAFT","opacity":0.1}`): exactly one of `src` and `text`; the stamp is drawn centered and rotated 30 degrees counterclockwise in the heading font and the theme text color.
 
+`design.listBullet` is `character` (the default), `image` (the organization's icon logo) or `none`, or an object that styles the character bullet: `{"character": "▪", "color": "accent2", "size": 1.5}` (`size` in em of the text, 0.25 to 4). It exports as the paragraph's own bullet character, color and size. Pick a bullet character the text's font has (`▪`, `•`, `–`, `→` are in Aptos and its bundled replacement alike). Icon chips take `design.chip` (`shape`, a preset or `none`; `fill`, a solid color; `color`; `size` in reference pixels at a 720-pixel short edge; or `"none"`) on the theme, the deck or a slide, resolved whole, and `chip` on a list, a group, an entry or a metric, the nearest winning field by field; leave them out for the theme's tinted circle.
+
 Use font schemes for pair/role selection; load the actual font files separately. The core package contains font metadata, not every font binary. Rich text run overrides and schema-accepted design controls may exceed current SVG/PPTX visual coverage.
 
 ## Gallery reuse

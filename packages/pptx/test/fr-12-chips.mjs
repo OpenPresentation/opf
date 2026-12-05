@@ -1,0 +1,86 @@
+// FR-12 in the PPTX export and import: an icon chip is the preset its `chip` names (a:prstGeom), none for `shape: none`; a shape's icon
+// is grouped with its shape (p:grpSp) in its iconColor; design.listBullet's object form writes the bullet's character, color (a:buClr)
+// and size (a:buSzPts); numbering per level writes arabicPlain for suffix none, a:buClr for a level's color, a bullet for a level left
+// unnumbered and a tagged preset shape behind each number for a number chip. Import gives every key back from the tags and the provenance.
+import assert from 'node:assert/strict';
+import {strFromU8, unzipSync} from 'fflate';
+import {gallery} from '@openpresentation/gallery';
+import {galleryIconSets as gallerySets} from '@openpresentation/gallery/icon-sets';
+import {fromPptx, toPptx} from '../dist/index.js';
+
+const galleryIconSets = gallerySets();
+const deck = {
+  name: 'Chips', language: 'en', design: {background: 'light1'},
+  slides: [
+    {title: 'What members share', design: {chip: {shape: 'roundRect', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}, items: [
+      {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
+      {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: 'lucide:sprout', chip: {fill: 'accent2', color: 'light1'}},
+      {text: 'Repair nights', description: 'Sharpen, oil and fix together.', icon: 'lucide:hammer'},
+    ]},
+    {title: 'Why it works', blocks: [{chip: {shape: 'none', size: 56}, items: [
+      {text: 'Members pay one small yearly fee.', icon: 'lucide:wallet'},
+      {text: 'Every tool is checked after each loan.', icon: 'lucide:shield-check'},
+      {text: 'Volunteers keep the shed open on weekends.', icon: 'lucide:clock'},
+    ]}]},
+    {title: 'Before spring', design: {listBullet: {character: '▪', color: 'accent2', size: 1.5}}, items: ['Replace the mower blades', 'Label every shelf', 'Post the loan calendar']},
+    {title: 'How a loan works', items: ['Reserve the tool', {text: 'Pick a date', level: 1}, 'Collect it', 'Return it clean'],
+      numbering: [{style: 'arabic', suffix: 'none', chip: {shape: 'ellipse'}}, 'none']},
+    {title: 'Order of work', items: ['Measure', 'Cut', 'Sand'], numbering: {color: 'accent2'}},
+    {title: 'Open every Saturday', text: 'The shed opens at nine and closes at one.', shapes: [
+      {shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
+      {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
+    ]},
+  ],
+};
+const bytes = await toPptx(deck, {catalogs: [gallery, galleryIconSets]});
+const files = unzipSync(bytes);
+const slide = index => strFromU8(files[`ppt/slides/slide${index}.xml`]);
+const named = (xml, pattern) => [...xml.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => pattern.test(shape));
+let checks = 0;
+
+// Chips: the slide's roundRect in a tint of accent1 (its lighten as the theme's lumMod and lumOff); the entry's own fill.
+const chips = named(slide(1), /name="OPF (?:icon|steps) [^"]*chip[^"]*"/);
+assert.ok(chips.length >= 3, `${chips.length} chips`);
+assert.ok(chips.every(chip => /<a:prstGeom prst="roundRect">/.test(chip)), 'every chip is the roundRect');
+assert.ok(chips.some(chip => /<a:schemeClr val="accent2"\/>/.test(chip)), 'the entry\'s own fill');
+checks += 3;
+// shape: none writes no chip, only the glyphs.
+assert.equal(named(slide(2), /name="OPF icon [^"]* chip"/).length, 0);
+assert.equal(named(slide(2), /name="OPF icon [^"]* glyph 0"/).length, 3);
+checks += 2;
+// The bullet: its character, color and size, written on every paragraph.
+const bullets = [...slide(3).matchAll(/<a:buClr><a:schemeClr val="accent2"\/><\/a:buClr><a:buSzPts val="(\d+)"\/><a:buFont typeface="[^"]*"\/><a:buChar char="&#x25aa;"\/>/g)];
+assert.equal(bullets.length, 3, 'three styled bullets');
+checks += 1;
+// Numbering: arabicPlain for suffix none, a bullet for the unnumbered level, and a number chip behind each number.
+const steps = slide(4);
+assert.equal([...steps.matchAll(/<a:buAutoNum type="arabicPlain"/g)].length, 3);
+assert.match(steps, /<a:buChar char="&#x2013;"\/>/, 'the unnumbered level keeps its bullet');
+assert.equal(named(steps, /name="OPF number chip slides\.3\.items \d+"/).length, 3);
+assert.ok(named(steps, /name="OPF number chip/).every(chip => /<a:prstGeom prst="ellipse">/.test(chip)));
+checks += 4;
+// A level's color on its numbers.
+assert.equal([...slide(5).matchAll(/<a:buClr><a:schemeClr val="accent2"\/><\/a:buClr><a:buSzPts val="\d+"\/><a:buFont typeface="[^"]*"\/><a:buAutoNum/g)].length, 3);
+checks += 1;
+// A shape and its glyph in one group; the glyph in iconColor.
+const groups = [...slide(6).matchAll(/<p:grpSp>(?:(?!<\/p:grpSp>)[\s\S])*<\/p:grpSp>/g)].map(([group]) => group);
+const calendar = groups.find(group => group.includes('name="OPF shape slides.5.shapes.0 icon group"'));
+assert.ok(calendar, 'the calendar shape is grouped with its glyph');
+assert.match(calendar, /name="OPF icon slides\.5\.shapes\.0\.icon glyph 0"[\s\S]*<a:schemeClr val="accent1"\/>/);
+assert.ok(groups.some(group => group.includes('name="OPF shape slides.5.shapes.1 icon group"')));
+checks += 3;
+
+// Import: every key back where it was written.
+const imported = await fromPptx(bytes, {catalogs: [gallery]});
+const presentation = imported.presentation ?? imported;
+const [features, glyphs, accent, loan, order, open] = presentation.slides;
+assert.deepEqual(features.design.chip, deck.slides[0].design.chip);
+assert.deepEqual(features.items[1].chip, {fill: 'accent2', color: 'light1'});
+assert.deepEqual(glyphs.blocks[0].chip, {shape: 'none', size: 56});
+assert.deepEqual(accent.design.listBullet, {character: '▪', color: 'accent2', size: 1.5});
+assert.deepEqual(loan.numbering, [{suffix: 'none', chip: {shape: 'ellipse'}}, 'none']);
+assert.deepEqual(order.numbering, {color: 'accent2'});
+assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [['lucide:calendar', 'accent1', undefined], ['lucide:sun', undefined, undefined]]);
+assert.doesNotMatch(JSON.stringify(presentation), /OPF (?:icon|number chip)/, 'no icon or number chip comes back as content');
+checks += 8;
+console.log(`fr-12-chips passed: ${checks} checks (preset chips, no chip, styled bullets, numbering per level with number chips, grouped shape icons, and the round trip).`);

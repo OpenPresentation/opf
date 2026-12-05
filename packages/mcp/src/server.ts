@@ -662,7 +662,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		"search_icons",
 		{
 			title: "Search the icon sets",
-			description: `Find icons for an \`icon\` field (a list entry, a metric or a group) ${searchIconsSets}. Matches the icon name and the source package's keywords (every word must match; a name match ranks first). Each result's \`icon\` is the value to write, such as "lucide:truck". Never invent a name: an unknown one is the finding opf/icon-unknown. A deck can also define its own SVG once in its top-level \`icons\` map and name it by its bare key.`,
+			description: `Find icons for an \`icon\` field (a list entry, a metric, a group or a shape) ${searchIconsSets}. Matches the icon name and the source package's keywords (every word must match; a name match ranks first). Each result's \`icon\` is the value to write, such as "lucide:truck". Never invent a name: an unknown one is the finding opf/icon-unknown. A deck can also define its own SVG once in its top-level \`icons\` map and name it by its bare key.`,
 			inputSchema: {
 				query: z.string().describe('Words to match, such as "delivery truck" or "security".'),
 				set: z.string().optional().describe(setNames.length ? `Only this set: ${setNames.join(" or ")}.` : "Only this set (this server registers none)."),

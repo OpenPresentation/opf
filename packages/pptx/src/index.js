@@ -1,6 +1,6 @@
 import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
 import {addNativeBody, nativeBodyDefaults, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
-import {autoNumScheme, deriveListNumbering, withDisplayedNumbers} from './numbered-list.js';
+import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix} from './font-weights.js';
 import {importTableFrames} from './table-import.js';
@@ -31,7 +31,7 @@ import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,rea
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
-import {addIcons,attachIconTags,importIconShapes,restoreIcons} from './icons.js';
+import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons} from './icons.js';
 import {addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
@@ -381,6 +381,8 @@ export async function toPptx(input, options = {}) {
   context.smartArtTags = new Map();
   context.arrangementTags = new Map();
   context.iconTags = new Map();
+  // FR-12: the number chips of numbered lists (numbering[].chip), tagged for the import.
+  context.numberChipTags = new Map();
   // LH-130: the accent rule core sets above a cover's or section's title (src/title-rule.js).
   context.titleRuleTags = new Map();
   context.quoteTags = new Map();
@@ -481,6 +483,8 @@ export async function toPptx(input, options = {}) {
   context.slideSchemeColors = [];
   // SH-02: the native parts of each shape block, by object name (src/shape-blocks.js), written into the finished slide parts.
   context.shapeBlocks = new Map();
+  // FR-12: the shapes (by path) written with an icon, grouped with its glyph in the finished slide part.
+  context.shapeIconGroups = new Set();
   // opf#1415: text boxes whose whole text is one link (a footer social line), by object name: the link is the shape's click link.
   context.linkedTextShapes = new Map();
   context.shapeSchemeColors = new Map();
@@ -770,6 +774,7 @@ export async function fromPptx(input, options = {}) {
   applyNativeImageFits(imported, furnitureContexts, restoredGroups, options);
   // LH-14: each tagged icon's reference goes back on the entry, metric or group it marked (src/icons.js).
   restoreIcons(imported, new Map(furnitureContexts.flatMap(context => [...(context.iconReferences ?? [])])));
+  restoreNumberChips(imported, furnitureContexts.flatMap(context => context.numberChipRecords ?? []));
   // An org chart's assistants and a Venn's overlap label, kept on their nodes' tags (src/smart-art.js).
   restoreArrangementEntries(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementEntries ?? [])])));
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
@@ -1375,6 +1380,9 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   // LH-14: an icon's chip, glyph and picture are the drawing of its `icon`, not content; the references go back on the document.
   const iconShapes=importIconShapes([...shapes,...(nativeContext.pictures??[])],relationships,entries);
   nativeContext.iconReferences=iconShapes.references;
+  // FR-12: a number's chip (OPF_NUMBER_CHIP_V1) is the drawing of its level's numbering[].chip, not content.
+  const numberChips=importNumberChips(shapes,relationships,entries);
+  nativeContext.numberChipRecords=numberChips.records;
   // LH-130: a cover's or section's title rule is its layout's drawing, not content.
   const titleRules=importTitleRules(shapes,relationships,entries);
   const quotes=importQuoteGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.quote`}),nativeContext.pictures,
@@ -1461,6 +1469,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (stepShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'step-badge'); continue; }
     if (arrangementShapes.has(shape)) { roles.set(shapeKeys.get(shape), 'arrangement'); continue; }
     if (iconShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'icon'); continue; }
+    if (numberChips.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'number-chip'); continue; }
     if (titleRules.has(shape)) { roles.set(shapeKeys.get(shape), 'title-rule'); continue; }
     if (code.consumed.has(shape)||metric.consumed.has(shape)||cards.has(shape)||media.consumed.has(shape)||headings.consumed.has(shape)||plainText.consumed.has(shape)||timelines.consumed.has(shape)||quotes.consumed.has(shape)) continue;
     // RR-81: a placeholder with no text (no runs, or only empty paragraphs) is PowerPoint's prompt ("Click to add text" on a slide
@@ -1516,7 +1525,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     const index = shapes.indexOf(member), drawnMember = drawnShapes.get(index);
     return !drawnMember || shapeRole(drawnMember, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) === 'text';
   }) || asArray(group?.['p:grpSp']).some(groupAtRisk);
-  if (asArray(tree?.['p:grpSp']).some(group => !isImagePlaceholderGroup(group) && !isEmbedCardGroup(group) && !intactDiagramGroups.has(group) && groupAtRisk(group))) options.onDiagnostic?.({code:'grouped-text-reflow',path:`slides.${slideIndex}`,message:'Grouped native text and pictures are retained, but group transforms and unsupported group members are not reconstructed; review the reflowed OPF.'});
+  if (asArray(tree?.['p:grpSp']).some(group => !isImagePlaceholderGroup(group) && !isEmbedCardGroup(group) && !isShapeIconGroup(group) && !intactDiagramGroups.has(group) && groupAtRisk(group))) options.onDiagnostic?.({code:'grouped-text-reflow',path:`slides.${slideIndex}`,message:'Grouped native text and pictures are retained, but group transforms and unsupported group members are not reconstructed; review the reflowed OPF.'});
   const frames = asArray(tree?.["p:graphicFrame"]);
   // RR-35: what a chart's axis titles, legend and data labels cannot express in OPF is reported on the chart's path.
   const chartReport = label => diagnostic => options.onDiagnostic?.({code: 'chart-option-adapted', ...diagnostic, path: `slides.${slideIndex}.${label}.${diagnostic.option}`});
@@ -2821,6 +2830,14 @@ function pptxColor(value) {
   return /^(?:tx[12]|bg[12]|accent[1-6])$/.test(value) ? value : normalizeHex(value);
 }
 
+// FR-12: a core IconPaint (a list marker's or a chip's color) as DrawingML color XML: the theme slot it names where the theme holds it
+// (with core's luminance transform), else the literal color (iconColor of src/icons.js).
+function paintXml(paint, context) {
+  const value = iconColor(paint, context);
+  if (typeof value === 'string') return solidColorXml(value);
+  return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
+}
+
 // Deck-level background for the slide master, so slides added in PowerPoint match. The vendored layout already uses bg1, so a theme
 // background on another slot (dark themes, light2, accents) changes the master, and so does a fixed background (LH-139): a hex color, a
 // gradient or a pattern is the same native fill the slides write (a slide's own background still overrides it), and a picture is a picture
@@ -3050,8 +3067,20 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   await addWatermark(slide, presentation, opfSlide, slideIndex, slideContext, context, options, geometry.surface !== undefined);
   // Cover and section slides: the deck logo core composed at the top-left of the free area, after the watermark and before content.
   if (geometry.logo) await addLogo(slide, presentation, geometry.logo, slideIndex, slideContext, context, options);
+  // LH-14: a multicolor icon is an SVG picture with its PNG fallback, contained in the chip's square at the SVG's own aspect, as an SVG image block is.
+  const iconPicture = async (icon, box, name) => {
+    const aspect = icon.picture.width / icon.picture.height, w = aspect >= 1 ? box.w : box.h * aspect, h = aspect >= 1 ? box.w / aspect : box.h;
+    const area = {x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h}, outcome = {box: area};
+    const resolved = await resolveSvgImage(encodeText(icon.picture.svg), options, icon.path, outcome);
+    if (!resolved) return false;
+    if (outcome.svg) context.svgPictures.set(name, outcome.svg);
+    slide.addImage({...resolved, objectName: name, ...area, altText: ''});
+    return true;
+  };
+  // FR-12: an icon's tag carries the chips of its levels as authored (iconChipLevels) for the import.
+  const withChips = icon => { const chips = iconChipLevels(authoredSlide, slideIndex, icon.path); return chips ? {...icon, chips} : icon; };
   // SH-04: the back layer of the overlay, after the background, watermark and logo and before every content shape, as the preview draws it.
-  addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back');
+  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture);
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;
   let emphasisDrawn = false, previousFrame;
   // LH-07: core's step badges, connectors and flows, under the text they number (src/step-badges.js). DD-26: a sequence whose badges sit
@@ -3222,7 +3251,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (item.field === "text" && typeof item.value === "string") {
       slide.addText(item.text.lines.join("\n"), {...textBoxOptions(region, itemContext, item.text.fontSize * 0.75),...nativeFontOptions(item.textStyle),...eyebrowOptions(item.textStyle, item.text.fontSize),...(item.eyebrow ? {color: pptxColor(eyebrowColor(itemContext))} : {}),align:physicalAlignment(item.alignment, item.text.directions?.[0])});
     } else if (item.field === "shape" && item.shape) {
-      addShapeItem(slide, item, slideIndex, itemContext, context);
+      await addShapeItem(slide, item, slideIndex, itemContext, context, iconPicture, withChips);
     } else if (item.field === "image" && item.image) {
       await drawImage(item, itemContext);
     } else if (item.field === "diagram") {
@@ -3245,17 +3274,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       if (names.length === 1) context.placeholderBindings.set(names[0], {slide: slideIndex, region: boundRegion.name, object: item.field === 'image' ? 'picture' : item.field});
     }
   }
-  // LH-14: core's icons on their chips, over the cards and surfaces they sit on (src/icons.js). A multicolor icon is an SVG picture with its
-  // PNG fallback, contained in the chip's square at the SVG's own aspect, as an SVG image block is.
-  await addIcons(slide, geometry.icons, slideContext, context.iconTags, async (icon, box, name) => {
-    const aspect = icon.picture.width / icon.picture.height, w = aspect >= 1 ? box.w : box.h * aspect, h = aspect >= 1 ? box.w / aspect : box.h;
-    const area = {x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h}, outcome = {box: area};
-    const resolved = await resolveSvgImage(encodeText(icon.picture.svg), options, icon.path, outcome);
-    if (!resolved) return false;
-    if (outcome.svg) context.svgPictures.set(name, outcome.svg);
-    slide.addImage({...resolved, objectName: name, ...area, altText: ''});
-    return true;
-  });
+  // LH-14: core's icons on their chips, over the cards and surfaces they sit on (src/icons.js).
+  await addIcons(slide, geometry.icons?.map(withChips), slideContext, context.iconTags, iconPicture);
   // RR-34: the footnote area core reserved above the footer band (rule plus one tagged text box per listed line).
   addFootnotes(slide, geometry.footnotes, slideIndex, slideContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: `slides.${slideIndex}`}), opfSlide);
   // Core composes furniture above all content and opf-render paints it last, so
@@ -3263,7 +3283,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // every content item, and an overlapping footer stays visible over content.
   await addFurniture(slide,presentation,authoredSlide,geometry.furniture,slideContext,options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
-  addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front');
+  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
   // added after every other object, so no other object's id moves; attachChartexParts puts it in the chart's mc:Fallback.
   for (const [name, chart] of [...context.chartex].slice(chartexBefore))
@@ -3499,6 +3519,13 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
   }
   let lineNumber=0;
   for(const entry of fit.listEntries){
+    // FR-12: a number's chip (core entry.numberChip, numbering[].chip): a native preset shape behind the paragraph's auto-number, named and
+    // tagged for the import, which reads it back as the level's chip.
+    if(entry.numberChip){
+      const chip=entry.numberChip,name=`OPF number chip ${path} ${entry.index}`,radius=chip.diameter/2;
+      slide.addShape(chip.shape??'ellipse',{x:(chip.cx-radius)/96,y:(chip.cy-radius)/96,w:chip.diameter/96,h:chip.diameter/96,fill:{color:iconColor(chip.colors.chip,context)},line:{type:'none'},objectName:name});
+      context.numberChipTags?.set(name,{v:1,path:`${path}.${entry.index}`,level:entry.level,chip:entry.marker.number?.chip??{}});
+    }
     const addLines=(text,box,color,native,withBullet)=>{
       text.richLines.forEach((line,index)=>{
         // design.listBullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
@@ -3521,8 +3548,11 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         const fragmentPlan=planNativeTextFragments(line,{rtl:lineDirection==='rtl',originX:box.x+(lineAlign==='right'?box.width-line.width:lineAlign==='center'?(box.width-line.width)/2:0),measurement:options.textMeasurement,profile:language=>context.nativeFragmentProfile(language,context.slideIndex)});
         context.nativeTextFragments.remember(context.slideIndex,objectName,fragmentPlan);
         const number=first?entry.marker.number:undefined;
+        // FR-12: a level's numbering color without a chip, as written, on the entry's first line (its a:buClr holds the resolved color).
+        if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
-        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:entry.marker.style.fontFamily,fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),picture:number?false:picture});
+        // FR-12: a marker's own color (core entry.marker.paint: design.listBullet's color, a level's numbering color, a number chip's digit color).
+        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:entry.marker.style.fontFamily,fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
@@ -3667,7 +3697,7 @@ function shapePalette(context) {
 // core's fitted size, centered, with the text color that reads on the drawn fill; writeShapeBlocks then writes core's geometry, fill,
 // line, style and text body. The style's derived colors (a darker accent line, a lighter fill) are written as theme colors with
 // a:lumMod and a:lumOff, as the authored ones are.
-function addShapeItem(slide, item, slideIndex, context, deck) {
+async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, withChips = icon => icon) {
   const shape = item.shape, name = `OPF shape ${item.path}`, palette = shapePalette(context);
   const paint = shapePaint(context);
   // The slide's table is built again with its context, so the shape's derived colors are kept apart and merged when the part is written.
@@ -3716,16 +3746,24 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
     ...(lineHeight ? {lineSpacing: Math.round(lineHeight * 100) / 100} : {}), fit: 'none'});
   deck.shapeBlocks.set(name, {...shapeBlockRecord(shape, paint, palette), ...(shape.link ? (slideLinkNumber(shape.link, context) !== undefined ? {slide: slideLinkNumber(shape.link, context)} : /^slide:/.test(shape.link) ? {} : {link: shape.link}) : {})});
+  // FR-12: the shape's icon (core item.shapeIcon): its glyph shapes (or picture) right after the shape, grouped with it in the finished part
+  // (groupShapeIcons); the tag also carries the shape's iconColor and its padding as written (null: none), since the text body's insets
+  // hold the room core made for the glyph, which import must not read as the author's padding.
+  if (item.shapeIcon) {
+    const iconColorValue = item.payload?.iconColor;
+    await addIcons(slide, [{...withChips(item.shapeIcon), ...(iconColorValue !== undefined ? {iconColor: iconColorValue} : {}), shapePadding: item.payload?.padding ?? null}], context, deck.iconTags, addPicture);
+    deck.shapeIconGroups.add(item.path);
+  }
   return name;
 }
 
 // SH-04: one layer of the slide's overlay. An overlay shape is a shape block item (core ComposedOverlayShape), written as one: `OPF shape slides.N.shapes.I`.
 // A connector (core ComposedConnector) is a placeholder line named `OPF connector slides.N.shapes.I` that writeConnectors replaces by its
 // p:cxnSp in the finished slide part, glued to the native shapes at its ends (src/connectors.js).
-function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer) {
+async function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer, addPicture) {
   // The back layer (overlay shapes with layer back) goes before the content shapes in the shape tree; the front layer and every connector after.
   for (const entry of (geometry.overlayShapes ?? []).filter(entry => (entry.kind === 'shape' && entry.layer === 'back' ? 'back' : 'front') === layer)) {
-    if (entry.kind === 'shape') { addShapeItem(slide, entry, slideIndex, context, deck); continue; }
+    if (entry.kind === 'shape') { await addShapeItem(slide, entry, slideIndex, context, deck, addPicture); continue; }
     if (!entry.paths?.length) continue;
     const name = connectorName(entry.path), paint = shapePaint(context), palette = shapePalette(context);
     const table = deck.slideSchemeColors?.[slideIndex]?.table;
@@ -6609,6 +6647,7 @@ async function normalizePptxZip(raw, context) {
   attachArrangementTags(entries,context.arrangementTags,context.smartArtTags);
   try{attachSmartArt(entries,context.smartArt);}catch(error){throw new OPFPptxError('packaging-failed',`SmartArt parts could not be attached: ${errorMessage(error)}`);}
   attachIconTags(entries,context.iconTags);
+  attachNumberChipTags(entries,context.numberChipTags);
   attachTitleRuleTags(entries,context.titleRuleTags);
   attachQuoteTags(entries,context.quoteTags);
   attachAnnotationTags(entries,context);
@@ -7205,8 +7244,9 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
         const family=marker.fontFamily.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
         // RR-33: an auto-number takes the measured size, color and family like a character bullet, and startAt only when it is not 1.
         const autoNumber=/<a:buSzPct val="100000"\/><a:buFont typeface="\+mj-lt"\/><a:buAutoNum type="([A-Za-z]+)" startAt="(\d+)"\/>/;
-        if(autoNumber.test(shape))return shape.replace(autoNumber,(_,type,startAt)=>`<a:buClr>${solidColorXml(marker.color)}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/><a:buAutoNum type="${type}"${startAt==='1'?'':` startAt="${startAt}"`}/>`);
-        return shape.replace(/<a:buSzPct val="100000"\/>/g,`<a:buClr>${solidColorXml(marker.color)}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/>`);
+        const color=marker.colorXml??solidColorXml(marker.color);
+        if(autoNumber.test(shape))return shape.replace(autoNumber,(_,type,startAt)=>`<a:buClr>${color}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/><a:buAutoNum type="${type}"${startAt==='1'?'':` startAt="${startAt}"`}/>`);
+        return shape.replace(/<a:buSzPct val="100000"\/>/g,`<a:buClr>${color}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/>`);
       });
       // PptxGenJS gives shapes no alternative text. An unavailable image's panel
       // carries the accessible name the preview gives its group.
@@ -7223,6 +7263,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       });
       xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>describe(context.imagePlaceholders.get(name)));
       xml=groupEmbedCards(xml,context.embedCards,name=>describe(context.embedCards.get(name)));
+      xml=groupShapeIcons(xml,context.shapeIconGroups);
       // PptxGenJS 4.0.1 emitted pPr before each rich run (pptxgenjs-plus writes
       // one). OOXML allows one pPr, before all runs. Paragraph options belong
       // to the first run.

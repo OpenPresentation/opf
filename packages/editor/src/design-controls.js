@@ -1102,7 +1102,8 @@ export function createDesignControls(container, options = {}) {
       syncOrganizationLogo();
       syncLogoChoice();
       const bulletOption = getDesignOption(editor.presentation, "listBullet", scoped());
-      bullet.set(bulletOption.value ?? "", sourceNote(bulletOption.scope, bulletOption.value !== undefined));
+      // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
+      bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
       const accentOption = getDesignOption(editor.presentation, "accentFont", scoped());
       accent.set(accentOption.value ?? "", sourceNote(accentOption.scope, accentOption.value !== undefined));
       const watermark = getDesignOption(editor.presentation, "watermark", scoped());

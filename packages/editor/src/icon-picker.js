@@ -7,6 +7,7 @@
 import { mergeCatalogs } from "./catalogs.js";
 import {
   deckIcons, iconGlyph, iconTargetForSelection, listIconSets, loadIconSets, readIcon, removeIcon, searchIcons, setIcon, setIconGlyph, setSvgIcon,
+  ICON_CHIP_SHAPES, setIconChip,
 } from "./icon-options.js";
 import { parseIconReference } from "@openpresentation/opf";
 
@@ -89,6 +90,27 @@ export function createIconPicker(container, options = {}) {
   const choose = h("button", { type: "button", class: "secondary", "data-role": "icon-choose", "aria-expanded": "false", "aria-controls": `${uid}-panel` }, "Choose icon…");
   const remove = h("button", { type: "button", class: "quiet", "data-role": "icon-remove" }, "Remove");
   const current = h("div", { class: "opf-ip-current" }, label, h("span", { class: "opf-ip-now" }, preview, value), h("span", { class: "opf-ip-actions" }, choose, remove));
+  // FR-12: the chip of the selection's icon: its shape and its size (reference pixels; empty keeps the design.chip of the slide, deck or theme).
+  // Colors stay in the source. A chip written "none" reads as the shape none.
+  const chipShapeId = `${uid}-chip-shape`, chipSizeId = `${uid}-chip-size`;
+  const chipShape = h("select", { id: chipShapeId, "data-role": "icon-chip-shape" }, h("option", { value: "" }, "Default"), ...ICON_CHIP_SHAPES.map((option) => h("option", { value: option.value }, option.label)));
+  const chipSize = h("input", { id: chipSizeId, type: "number", min: 8, max: 400, step: 1, "data-role": "icon-chip-size", placeholder: "auto" });
+  const chipRow = h("div", { class: "opf-ip-chip", "data-role": "icon-chip" }, h("label", { for: chipShapeId }, "Chip"), chipShape, h("label", { for: chipSizeId }, "Size"), chipSize);
+  const writeChip = () => {
+    const path = state.target?.path;
+    if (!path) return;
+    const written = readIcon(editor.presentation, path)?.chip, own = written === "none" ? { shape: "none" } : (written ?? {}), size = chipSize.value.trim() === "" ? undefined : Number(chipSize.value);
+    try {
+      const change = setIconChip(editor, path, { ...own, shape: chipShape.value === "" ? undefined : chipShape.value, size });
+      if (change.changed) say("Chip updated.");
+      options.onChange?.(change);
+    } catch (error) {
+      complain(messageOf(error));
+    }
+    refresh();
+  };
+  chipShape.addEventListener("change", writeChip);
+  chipSize.addEventListener("change", writeChip);
 
   // --- the panel: search, results, the deck's icons, a pasted SVG -----------------------------------------------------------------
   const searchId = `${uid}-search`, setId = `${uid}-set`, svgId = `${uid}-svg`, nameId = `${uid}-name`;
@@ -122,7 +144,7 @@ export function createIconPicker(container, options = {}) {
     deckBox,
     paste,
   );
-  const root = h("div", { class: "opf-icon-picker", "data-opf-component": "icon-picker", hidden: true }, current, panel);
+  const root = h("div", { class: "opf-icon-picker", "data-opf-component": "icon-picker", hidden: true }, current, chipRow, panel);
   container.appendChild(root);
 
   const tile = (reference, name, glyph, title, pressed) => {
@@ -235,6 +257,10 @@ export function createIconPicker(container, options = {}) {
     choose.disabled = Boolean(read?.nested);
     choose.title = read?.nested ? "Icons mark first-level list entries; this entry is nested, so an icon would not be drawn." : "";
     remove.disabled = read?.icon === undefined;
+    chipRow.hidden = read?.icon === undefined;
+    const chip = read?.chip === "none" ? { shape: "none" } : read?.chip;
+    chipShape.value = typeof chip?.shape === "string" && ICON_CHIP_SHAPES.some((option) => option.value === chip.shape) ? chip.shape : "";
+    chipSize.value = typeof chip?.size === "number" ? String(chip.size) : "";
     if (read?.nested && state.open) setOpen(false);
     // A new selection starts closed: the panel belongs to the entry, metric or group it was opened for.
     if (moved) {

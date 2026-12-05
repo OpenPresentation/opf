@@ -1035,16 +1035,28 @@ function renderArrangements(bound, options) {
 function renderIcons(bound, options) {
   const icons = bound.geometry.icons;
   if (!icons?.length) return "";
-  return icons.map(icon => {
-    const parts = [], glyph = icon.colors.glyph.hex, n = stableNumber;
-    if (icon.picture) parts.push(tag("image", { ...HIDDEN, x: n(icon.box.x), y: n(icon.box.y), width: n(icon.box.width), height: n(icon.box.height), preserveAspectRatio: "xMidYMid meet", href: svgTextDataUri(icon.picture.svg) }));
-    else {
-      parts.push(tag("circle", { ...HIDDEN, cx: n(icon.chip.cx), cy: n(icon.chip.cy), r: n(icon.chip.radius), fill: icon.colors.chip.hex }));
-      for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
-        ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
-    }
-    return tag("g", options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}, parts.join(""));
-  }).join("\n");
+  return icons.map(icon => iconSvg(icon, options)).join("\n");
+}
+// FR-12: one icon (core ComposedIcon): its chip (core's circle; another preset's outline, `chip.path`, or its square while the preset
+// geometry loads; no chip for `shape: none` and a shape's icon) and its glyph, as the PPTX export writes them.
+function iconSvg(icon, options) {
+  const parts = [], glyph = icon.colors.glyph.hex, n = stableNumber, chip = icon.chip;
+  if (icon.picture) parts.push(tag("image", { ...HIDDEN, x: n(icon.box.x), y: n(icon.box.y), width: n(icon.box.width), height: n(icon.box.height), preserveAspectRatio: "xMidYMid meet", href: svgTextDataUri(icon.picture.svg) }));
+  else {
+    parts.push(chipSvg(chip, icon.colors.chip.hex));
+    for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
+      ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
+  }
+  return tag("g", options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}, parts.join(""));
+}
+// FR-12: a chip of core's (an icon's or a number's): a circle around (cx, cy) of `radius` (or `diameter`), the outline of another preset
+// (`path`), the square while that preset's geometry loads, or nothing for `none`.
+function chipSvg(chip, fill) {
+  const n = stableNumber, radius = chip.radius ?? chip.diameter / 2;
+  if (chip.shape === "none") return "";
+  if (chip.path) return tag("path", { ...HIDDEN, d: chip.path, fill });
+  if (chip.shape) return tag("rect", { ...HIDDEN, x: n(chip.cx - radius), y: n(chip.cy - radius), width: n(2 * radius), height: n(2 * radius), fill });
+  return tag("circle", { ...HIDDEN, cx: n(chip.cx), cy: n(chip.cy), r: n(radius), fill });
 }
 // An SVG text as a base64 data URI (UTF-8), for an icon drawn as a picture.
 function svgTextDataUri(text) {
@@ -1060,7 +1072,8 @@ function svgTextDataUri(text) {
 function renderOverlayShapes(bound, options, layer) {
   const overlay = bound.geometry.overlayShapes?.filter(entry => (entry.kind === "shape" && entry.layer === "back" ? "back" : "front") === layer);
   if (!overlay?.length) return "";
-  return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : renderShapeBlock(entry, shapeHelpers(entry, bound, options))).join("\n");
+  // FR-12: an overlay shape's icon (entry.shapeIcon) over the shape and its text, as the export groups them.
+  return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "")).join("\n");
 }
 // LH-130: the short accent rule core sets above a cover's or section's title (geometry.titleRule), filled in the tag's color (tagFill), as
 // the PPTX export draws it. With trace it names the title it stands for in data-opf-title-rule, not data-opf-path: it is the layout's
@@ -1150,7 +1163,8 @@ function renderPayload(item, box, bound, options) {
     case "image":
       return renderImageBlock(item, bound, options);
     case "shape":
-      return renderShapeBlock(item, shapeHelpers(item, bound, options));
+      // FR-12: a shape block's icon (item.shapeIcon) over the shape and its text.
+      return renderShapeBlock(item, shapeHelpers(item, bound, options)) + (item.shapeIcon ? iconSvg(item.shapeIcon, options) : "");
     case "video":
       return renderMedia(item, box, bound, options);
     case "embed":
@@ -1223,9 +1237,11 @@ function listEntriesSvg(item, fit, bound, options) {
   const bullet=item.bulletImage?resolveBulletImage(item.bulletImage,bound,options):undefined;
   const arranged=bound.geometry.arrangements?.find(arrangement=>arrangement.path===item.path)?.align==='center';
   for(const entry of fit.listEntries){
+    // FR-12: a number's chip (entry.numberChip, numbering[].chip) under its number.
+    if(entry.numberChip)children.push(chipSvg(entry.numberChip,entry.numberChip.colors.chip.hex));
     if(entry.marker.none){/* design.listBullet: none draws no marker */}
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
-    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack(entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
+    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack(entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:entry.marker.paint?.hex??bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
     // LH-133: a glossary's term (entry.accent) draws in the tag's color on its backdrop, as the export writes it.
     // SH-09: an entry of a pyramid or matrix (geometry.arrangements) is centered on its node, as the export writes it.
     const config={path:entry.textPath,align:arranged?'center':'left',fill:entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text,rich:Array.isArray(entry.value),options};

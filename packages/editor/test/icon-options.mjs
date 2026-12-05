@@ -43,7 +43,7 @@ assert.equal(iconTargetForSelection(presentation, 'slides.0.blocks.3.blocks.0.te
 assert.equal(iconTargetForSelection(presentation, 'slides.0.blocks.0'), undefined, 'a list block is not an entry');
 assert.equal(iconTargetForSelection(presentation, 'slides.9.blocks.0'), undefined);
 assert.equal(iconTargetForSelection(presentation, 'not a path ['), undefined);
-assert.deepEqual(readIcon(presentation, 'slides.0.blocks.0.items.0'), { target: 'item', path: 'slides.0.blocks.0.items.0', icon: undefined, scalar: true, nested: false });
+assert.deepEqual(readIcon(presentation, 'slides.0.blocks.0.items.0'), { target: 'item', path: 'slides.0.blocks.0.items.0', icon: undefined, chip: undefined, scalar: true, nested: false }); // FR-12: the state names the target's chip
 assert.equal(readIcon(presentation, 'slides.0.blocks.0.items.2').nested, true);
 assert.equal(readIcon(presentation, 'slides.0.blocks.2').scalar, true, 'a bare metric value');
 

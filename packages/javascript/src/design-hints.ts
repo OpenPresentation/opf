@@ -40,11 +40,53 @@ export interface DesignHints {
   contentAlignment?: DesignAlignment;
   contentBox?: boolean;
   imageFit?: 'cover' | 'contain' | 'stretch' | 'auto';
-  listBullet?: 'character' | 'image' | 'none';
+  /** The list marker as written: a type, or FR-12's object form (read it with listBulletStyle). */
+  listBullet?: ListBulletType | ListBulletObject;
   /** LH-08: how list entries are arranged: stacked (`stack`) or as ruled rows (`rows`). Absent: automatic (rows for a list of short labels with descriptions). */
   listStyle?: 'stack' | 'rows';
   /** A layout template drawn mirrored: each row's cells and the column sizes reversed (OPF 0.19). Logical, so a right-to-left deck mirrors on top. */
   mirror?: boolean;
+}
+
+/** The types of a list marker (design.listBullet). */
+export const LIST_BULLET_TYPES = ['character', 'image', 'none'] as const;
+export type ListBulletType = typeof LIST_BULLET_TYPES[number];
+/** FR-12: design.listBullet's object form, a styled character bullet: its character, ColorRef and size (a multiple of the text size). */
+export interface ListBulletObject { character?: string; color?: unknown; size?: number }
+/** FR-12: a list marker with its type (`character` for the object form). */
+export interface ListBulletStyle { type: ListBulletType; character?: string; color?: unknown; size?: number }
+/** The least and largest bullet size (design.listBullet.size), as multiples of the entry's text size. */
+export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
+const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
+/**
+ * FR-12: design.chip, the default icon chip, resolved whole (not field by field, as every design key): the slide's design, then the
+ * deck's design, then the theme's; with the path it was read at. A value that is neither 'none' nor an object is skipped. A list's, a
+ * group's, an entry's or a metric's own `chip` then merges over it field by field (composeSlide's chipAt).
+ */
+export function designChip(options: { slide?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): { value: unknown; path: string } | undefined {
+  const levels: [unknown, string][] = [
+    [object(object(options.slide).design).chip, `slides.${options.slideIndex ?? 0}.design.chip`],
+    [object(object(options.presentation).design).chip, 'design.chip'],
+    [object(object(options.theme).design).chip, 'design.theme'],
+  ];
+  for (const [value, path] of levels) if (value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value))) return { value, path };
+  return undefined;
+}
+/** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
+export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
+  if (typeof value === 'string') return (LIST_BULLET_TYPES as readonly string[]).includes(value);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const own = value as Record<string, unknown>, keys = Object.keys(own);
+  if (!keys.length || keys.some(key => !['character', 'color', 'size'].includes(key))) return false;
+  if (own.character !== undefined && !bulletCharacter(own.character)) return false;
+  if (own.size !== undefined && !(typeof own.size === 'number' && own.size >= LIST_BULLET_SIZE.min && own.size <= LIST_BULLET_SIZE.max)) return false;
+  return own.color === undefined || typeof own.color === 'string' || (typeof own.color === 'object' && own.color !== null && !Array.isArray(own.color));
+}
+/** FR-12: the effective list marker of a design.listBullet value (string or object), or undefined for a value the schema rejects. */
+export function listBulletStyle(value: unknown): ListBulletStyle | undefined {
+  if (!isListBullet(value)) return undefined;
+  if (typeof value === 'string') return { type: value };
+  return { type: 'character', ...(value.character !== undefined ? { character: value.character } : {}), ...(value.color !== undefined ? { color: value.color } : {}), ...(value.size !== undefined ? { size: value.size } : {}) };
 }
 
 /** The effective hints plus which level supplied each key and the document path that names it. */
@@ -71,12 +113,12 @@ export interface ResolveDesignHintsOptions {
 }
 
 const ALIGNMENTS = ['start', 'center', 'end'];
-const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' } = {
-  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean',
+const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' | ((value: unknown) => boolean) } = {
+  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: isListBullet, listStyle: ['stack', 'rows'], mirror: 'boolean',
 };
 const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 /** A value the schema allows for the key; anything else is skipped, so the next level answers. */
-const accepts = (key: DesignHintKey, value: unknown) => VALUES[key] === 'boolean' ? typeof value === 'boolean' : (VALUES[key] as readonly unknown[]).includes(value);
+const accepts = (key: DesignHintKey, value: unknown) => { const allowed = VALUES[key]; return allowed === 'boolean' ? typeof value === 'boolean' : typeof allowed === 'function' ? allowed(value) : allowed.includes(value); };
 
 const object = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
