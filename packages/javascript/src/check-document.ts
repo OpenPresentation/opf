@@ -582,6 +582,9 @@ const HELP: Record<string, string> = {
 	'variable-reference-unknown': 'Declare the variable in the top-level variables map, or use another color.',
 	'run-color-unrecognized': 'Use a #RRGGBB hex color, a color-scheme name or a var: reference to a declared color variable.',
 	'numbering-start-ignored': "Add a 'numbering' field to the payload, or remove 'start'.",
+	'place-ignored': 'Remove placement to place the picture in its cell, or remove place: placement bleeds the picture to a slide edge, outside the cells place moves blocks in.',
+	'distribute-ignored': "Use mode column (without weights) or a single row to distribute the blocks, or remove distribute. To center a column's blocks up and down, use distribute: center.",
+	'tracks-ignored': 'Put the blocks of each card in a group (a block with blocks) side by side in one row, or remove tracks.',
 	'slide-size-out-of-range': 'Use a custom widthInches and heightInches between 1 and 56, or a preset. PowerPoint stores the slide size in 914400 to 51206400 EMU per side.',
 };
 

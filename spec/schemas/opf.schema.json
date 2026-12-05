@@ -3647,7 +3647,7 @@
         },
         "placement": {
           "$ref": "#/$defs/ImagePlacement",
-          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide."
+          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use place."
         },
         "portrait": {
           "type": "string",
@@ -3771,6 +3771,10 @@
         "composition": {
           "$ref": "#/$defs/Composition",
           "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
+        },
+        "place": {
+          "$ref": "#/$defs/BlockPlace",
+          "description": "This block's or group's place in its own cell, overriding its container's composition.place. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. On a slide with a layout it places the only block of a region instead of the region's anchor: start, center and end are the anchor's top, middle and bottom, and stretch keeps the region's top; in a region that holds several blocks it has no effect. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
         },
         "emphasis": {
           "type": "boolean",
@@ -5761,7 +5765,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, place, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights, place, distribute or tracks.",
       "properties": {
         "mode": {
           "type": "string",
@@ -5821,8 +5825,47 @@
             "error"
           ],
           "description": "warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn."
+        },
+        "place": {
+          "$ref": "#/$defs/BlockPlace",
+          "description": "Where every block of this container sits in its own cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. A block's own place wins. Not inherited by nested groups. Omitted: the automatic placement (short blocks in full-height cells sit in the middle). Not the picture key placement. See docs/dynamic-composition.md."
+        },
+        "distribute": {
+          "$ref": "#/$defs/BlockDistribute",
+          "description": "How the blocks of this container share the main axis when they need less than it. The main axis: down a column, across a row. In a column without weights the blocks take the heights they need and the height left over is placed. In a single row, a picture or shape of fixed proportions takes only the width its height allows and text takes the rest, so the value matters only when no block is text. A column with weights, a grid of several rows and columns, and a column whose blocks take the room they are given (a chart, a video, a picture that covers its cell) or need more than it keep the automatic sizes. Not inherited by nested groups. Omitted: the automatic sizes. See docs/dynamic-composition.md."
+        },
+        "tracks": {
+          "$ref": "#/$defs/BlockTracks",
+          "description": "shared: the child groups of this container that sit side by side in one row line up their blocks, each group's n-th block starting at the same height (the tallest n-th block sets the track). Needs child groups (blocks that hold blocks). Not inherited by nested groups. Omitted: each group stacks its blocks by itself. See docs/dynamic-composition.md."
         }
       }
+    },
+    "BlockPlace": {
+      "type": "string",
+      "enum": [
+        "stretch",
+        "start",
+        "center",
+        "end"
+      ],
+      "description": "A block's place in its cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. stretch fills the cell; start, center and end take the height the block draws at the start, middle or end of the cell. Up and down, start is the top, center the middle and end the bottom, as a region's anchor names them; side to side, start and end are logical and mirror right to left. In a column only a block of fixed proportions (a picture or a shape) moves, to start, center or end; text keeps the whole line. In a column stretch changes nothing: a picture or shape keeps its proportions in the middle of its line, as without place, and text keeps the whole line. place moves the block's box; the text's alignment and a shape's anchor move the text inside it."
+    },
+    "BlockDistribute": {
+      "type": "string",
+      "enum": [
+        "start",
+        "center",
+        "end",
+        "between"
+      ],
+      "description": "Where the space the blocks of a container do not need goes along its main axis. The main axis: down a column, across a row. After them (start), equally before and after them (center), before them (end), or equally between them (between); between adds to the container's gap, which stays the minimum."
+    },
+    "BlockTracks": {
+      "type": "string",
+      "enum": [
+        "shared"
+      ],
+      "description": "How sibling groups share their rows: shared lines up their n-th blocks across a row."
     }
   }
 }

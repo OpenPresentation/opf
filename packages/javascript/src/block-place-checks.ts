@@ -1,0 +1,27 @@
+/**
+ * FR-15: the static cases where a container's `distribute` or `tracks`, or a block's `place`, has no effect (validation warnings
+ * `opf/distribute-ignored`, `opf/tracks-ignored`, `opf/place-ignored`). Each finding names the key that would work.
+ */
+import { isRecord } from "./content-walk.js";
+
+export type BlockPlaceFindingCode = "place-ignored" | "distribute-ignored" | "tracks-ignored";
+/** One finding: the code, the keys below the payload it points at, the message and its parameters (the case). */
+export interface BlockPlaceFinding { code: BlockPlaceFindingCode; keys: string[]; message: string; params: Record<string, unknown> }
+
+/** The findings of one payload: a slide (its own root payload) or a block. */
+export function blockPlaceFindings(payload: Record<string, unknown>): BlockPlaceFinding[] {
+  const findings: BlockPlaceFinding[] = [];
+  const composition = isRecord(payload.composition) ? payload.composition : undefined, blocks = Array.isArray(payload.blocks) ? payload.blocks : undefined;
+  if (composition?.distribute !== undefined) {
+    const weighted = Array.isArray(composition.weights) && composition.weights.length > 0, columns = typeof composition.columns === "number" ? composition.columns : undefined;
+    if (composition.mode === "column" && weighted)
+      findings.push({ code: "distribute-ignored", keys: ["composition", "distribute"], message: "composition.distribute has no effect in a column with weights: the weights set the heights. Remove weights to let distribute place the height left over, or remove distribute.", params: { case: "weights" } });
+    else if (composition.mode === "grid" && columns !== 1 && !(columns !== undefined && blocks !== undefined && columns >= blocks.length))
+      findings.push({ code: "distribute-ignored", keys: ["composition", "distribute"], message: "composition.distribute has no effect in a grid of several rows and columns: the grid keeps its cells. Use mode column or row to distribute the blocks, or remove distribute.", params: { case: "grid" } });
+  }
+  if (composition?.tracks === "shared" && !(blocks ?? []).some(block => isRecord(block) && Array.isArray(block.blocks)))
+    findings.push({ code: "tracks-ignored", keys: ["composition", "tracks"], message: "composition.tracks: shared has no effect without child groups: it lines up the blocks of groups side by side. Put each card's blocks in a group (a block with blocks), or remove tracks.", params: {} });
+  if (payload.place !== undefined && payload.placement !== undefined)
+    findings.push({ code: "place-ignored", keys: ["place"], message: "place has no effect on a picture with placement, which bleeds it to a slide edge outside the cells. Remove placement to place the picture in its cell, or remove place.", params: {} });
+  return findings;
+}

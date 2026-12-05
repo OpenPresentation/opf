@@ -1094,7 +1094,7 @@ _No named properties._
 | `opacity` | no | `number` | Image and shape blocks. On an image: the picture's opacity, exported as a native alphaModFix; the stroke and overlay keep their own. On a shape: the fill's opacity (a:alpha on the fill color, multiplied with an eight-... |
 | `recolor` | no | `ref:ImageRecolor` | Image payloads only. Grayscale or duotone treatment of the picture's pixels. |
 | `overlay` | no | `ref:Overlay` | Image payloads only. Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame. |
-| `placement` | no | `ref:ImagePlacement` | Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. |
+| `placement` | no | `ref:ImagePlacement` | Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block wit... |
 | `portrait` | no | `enum:avatar \| side \| top` | Image payloads only: how a person's picture is drawn in a team. A person is a group of a picture followed by a name (a list of one entry, whose description holds the role and a line, or a short text); a slide whose bo... |
 | `video` | no | `ref:Asset` | Source for a video item. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the same placeholder as native shapes linked to... |
 | `embed` | no | `ref:EmbedPayload` | Embed payload: a live web page. Presence of this field infers type 'embed'. Takes a caption and none of the image options (fit, focus, aspectRatio, recolor, ...): the frame's proportions are EmbedPayload.aspectRatio.... |
@@ -1108,6 +1108,7 @@ _No named properties._
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
+| `place` | no | `ref:BlockPlace` | This block's or group's place in its own cell, overriding its container's composition.place. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. On a slide with a layout it places... |
 | `emphasis` | no | `boolean` | true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on i... |
 | `icon` | no | `ref:IconReference` | Groups only: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one: "<set>:<name>" ("lucide:shield-check"), a name from the deck's icons, or an SVG source. A li... |
 
@@ -1911,7 +1912,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.
+- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, place, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights,...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1923,3 +1924,33 @@ _No named properties._
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `maxFontSizePx` | no | `number` | Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their s... |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
+| `place` | no | `ref:BlockPlace` | Where every block of this container sits in its own cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. A block's own place wins. Not inherited by nested groups. Omitted: the... |
+| `distribute` | no | `ref:BlockDistribute` | How the blocks of this container share the main axis when they need less than it. The main axis: down a column, across a row. In a column without weights the blocks take the heights they need and the height left over... |
+| `tracks` | no | `ref:BlockTracks` | shared: the child groups of this container that sit side by side in one row line up their blocks, each group's n-th block starting at the same height (the tallest n-th block sets the track). Needs child groups (blocks... |
+
+
+### BlockPlace
+
+- Type: `enum:stretch | start | center | end`
+- Required fields: none
+- Purpose: A block's place in its cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. stretch fills the cell; start, center and end take the height the block draws at the start, middle or end of the cell. Up and down, start is the top, center the middle and end the bottom, as a region's anchor names them; side to side, start and end are logical and mirror right to left. In a column only a block of fixed proportions (a picture or a shape) moves, to start, center...
+
+_No named properties._
+
+
+### BlockDistribute
+
+- Type: `enum:start | center | end | between`
+- Required fields: none
+- Purpose: Where the space the blocks of a container do not need goes along its main axis. The main axis: down a column, across a row. After them (start), equally before and after them (center), before them (end), or equally between them (between); between adds to the container's gap, which stays the minimum.
+
+_No named properties._
+
+
+### BlockTracks
+
+- Type: `enum:shared`
+- Required fields: none
+- Purpose: How sibling groups share their rows: shared lines up their n-th blocks across a row.
+
+_No named properties._

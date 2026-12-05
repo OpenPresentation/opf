@@ -15,6 +15,14 @@ const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 
 // ------------------------------------------------------------------ layout
 
 const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
+// FR-15: a place, distribute or tracks composition finds it cannot honor. Format rules (validate reports the static cases without a
+// layout); geometry adds these during an enabled layout audit but must not trigger one, so they are not in the check's also list.
+const IGNORED_KEY_RULES = { 'place-ignored': ruleInfo('opf/place-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
+const IGNORED_KEY_HELP = {
+	'place-ignored': "Remove place, or give the block a cell of its own: in a column only a picture or shape of fixed proportions moves side to side, and in a layout region with several blocks the region's anchor places them.",
+	'distribute-ignored': "Give the column's blocks room (fewer or shorter blocks, no chart, video or covering picture in the column), or remove distribute.",
+	'tracks-ignored': 'Set mode row on the container and give each group two or more blocks, or remove tracks.',
+} as const;
 const REGION_RULES = { 'region-unknown': regionUnknownRule, 'region-kind': regionKindRule, 'region-full': regionFullRule, 'layout-unplaced': unplacedRule } as const;
 
 /**
@@ -58,6 +66,10 @@ const layoutRules: ValidationRule[] = [
 					// A cell narrower than composition's comfort threshold is a taste judgment, not a finding.
 					else if (diagnostic.code === 'shape-anchor-missing') context.report(pointAnchorRule, {path, slide, message: diagnostic.message, help: 'Choose a plotted point in a qualified classic chart, or use a whole-block anchor.'});
 					else if (diagnostic.code === 'small-cell') continue;
+					else if (Object.hasOwn(IGNORED_KEY_RULES, diagnostic.code)) {
+						const code = diagnostic.code as keyof typeof IGNORED_KEY_RULES;
+						context.report(IGNORED_KEY_RULES[code], { path, slide, message: diagnostic.message, help: IGNORED_KEY_HELP[code] });
+					}
 					// LH-14: an icon the slide does not draw (no room without setting text smaller, or nothing it can mark).
 					else if (diagnostic.code === 'icon-dropped')
 						context.report(iconDroppedRule, { path, slide, message: diagnostic.message, help: 'Give the block more room where the message says what bounds it (a larger share in `composition.weights`, a larger region, fewer blocks beside it), use fewer or shorter entries, or remove the icon: chips are drawn only where the text keeps its size. An icon draws on the first-level entries of an unnumbered list, on a metric and on a group.' });

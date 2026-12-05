@@ -372,6 +372,93 @@
           "owner": "ben"
         }
       }
+    },
+    {
+      "id": "block-place",
+      "title": "Three marks at the start, middle and end of their lines",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "shape": "ellipse",
+          "aspectRatio": 1,
+          "fill": "accent1",
+          "place": "start"
+        },
+        {
+          "shape": "ellipse",
+          "aspectRatio": 1,
+          "fill": "accent2",
+          "place": "center"
+        },
+        {
+          "shape": "ellipse",
+          "aspectRatio": 1,
+          "fill": "accent3",
+          "place": "end"
+        }
+      ]
+    },
+    {
+      "id": "block-stretch",
+      "title": "Two cards hug their text, one stretched to the row",
+      "design": {
+        "contentBox": true
+      },
+      "composition": {
+        "mode": "row",
+        "place": "start"
+      },
+      "blocks": [
+        {
+          "text": "Short note."
+        },
+        {
+          "text": "A longer note that takes several lines."
+        },
+        {
+          "text": "Stretched.",
+          "place": "stretch"
+        }
+      ]
+    },
+    {
+      "id": "block-distribute",
+      "title": "Two columns: notes in the middle and at the foot",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "composition": {
+            "mode": "column",
+            "distribute": "center"
+          },
+          "blocks": [
+            {
+              "text": "First note, in the middle."
+            },
+            {
+              "text": "Second note, in the middle."
+            }
+          ]
+        },
+        {
+          "composition": {
+            "mode": "column",
+            "distribute": "end"
+          },
+          "blocks": [
+            {
+              "text": "First note, at the foot."
+            },
+            {
+              "text": "Second note, at the foot."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

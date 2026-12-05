@@ -189,6 +189,14 @@
       "basis": "opf.schema.json#/$defs/EmbedPayload"
     },
     {
+      "id": "core.valid.block-place-distribute",
+      "file": "core/valid/block-place-distribute.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A row that places its blocks in the middle of their cells and lines up its cards on shared tracks, a group that spreads its blocks over its height, and a block placed at the foot of its cell.",
+      "basis": "opf.schema.json#/$defs/Composition"
+    },
+    {
       "id": "core.valid.dataset-referenced",
       "file": "core/valid/dataset-referenced.opf.json",
       "levels": ["reader", "writer"],
@@ -699,6 +707,30 @@
       "expect": { "valid": false, "errorAt": "/slides/0/table/colorScale/colors" },
       "description": "A color scale names a center but has two colors: only a diverging scale (three colors) has a middle.",
       "basis": "opf.schema.json#/$defs/TableColorScale"
+    },
+    {
+      "id": "core.invalid.composition-place-unknown",
+      "file": "core/invalid/composition-place-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/place" },
+      "description": "A composition place that is not stretch, start, center or end.",
+      "basis": "opf.schema.json#/$defs/BlockPlace"
+    },
+    {
+      "id": "core.invalid.composition-distribute-unknown",
+      "file": "core/invalid/composition-distribute-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/distribute" },
+      "description": "A composition distribute that is not start, center, end or between.",
+      "basis": "opf.schema.json#/$defs/BlockDistribute"
+    },
+    {
+      "id": "core.invalid.block-place-unknown",
+      "file": "core/invalid/block-place-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/place" },
+      "description": "A block place that is not stretch, start, center or end.",
+      "basis": "opf.schema.json#/$defs/BlockPlace"
     },
     {
       "id": "core.invalid.embed-http",

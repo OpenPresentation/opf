@@ -439,6 +439,38 @@ Automatic grid scoring inspects descendant text using each descendant's explicit
 
 `result.items` contains every leaf with its full source path and effective composition. `result.groups` contains group paths, outer bounds, and content bounds. The editor's `setGroupComposition(path, value)` validates and records undo/redo just like slide composition edits.
 
+## Place, distribute and shared tracks
+
+Three `composition` keys and one block key (FR-15, OPF 0.38) say where blocks sit in their cells when the engine's automatic choice is not the one the slide wants. Without them a slide draws exactly as before: short blocks in full-height cells, text beside a chart or picture track and the blocks of a grid the slide asks for sit in the middle of their space automatically (LH-194). An explicit key replaces that automatic choice for the blocks it places.
+
+```yaml
+composition: { mode: row, place: center }            # the list sits in the middle of the row, beside the picture
+blocks:
+  - { image: "asset:portrait", aspectRatio: 0.8 }
+  - { items: ["Plan the work", "Ship the pilot", "Measure it"], place: start }   # this block alone keeps the top
+---
+composition: { mode: column, distribute: between }    # three entries spread over the height
+blocks: [ { text: "First step" }, { text: "Second step" }, { text: "Third step" } ]
+---
+composition: { mode: row, tracks: shared }            # each card's body starts at one height
+blocks:
+  - blocks: [ { text: "Short name" }, { text: "What the plan includes." } ]
+  - blocks: [ { text: "A name long enough to wrap onto two lines" }, { text: "What the plan includes." } ]
+```
+
+Two axes name every value. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. The main axis: down a column, across a row.
+
+- **`place`** (`stretch`, `start`, `center`, `end`) is the cross axis. `start`, `center` and `end` give a block the height it draws at the top, middle or bottom of its cell (a card hugs it); `stretch` fills the cell. Up and down, start is the top, center the middle and end the bottom, as a region's `anchor` names them; side to side, start and end are logical and mirror right to left. Across a column a picture or shape of fixed proportions (an `aspectRatio`, a shape preset, a picture shown whole) takes the width the cell's height allows at the line's start, middle or end; in a column `stretch` changes nothing (a picture or shape keeps its proportions in the middle of its line, as without `place`); text and groups keep the whole line, and the text's alignment (`contentAlignment`) moves the text in it. `place` moves a block's box; the text's alignment and a shape's `anchor` move the text inside it. On a container it places every block; on a block (or a group) it places that block and wins over its container.
+- **`place` in a layout region.** On a slide with a layout, a block's own `place` places the only block of a region instead of the region's `anchor`: `start`, `center` and `end` are the anchor's `top`, `middle` and `bottom`, and `stretch` keeps the region's top. In a region that holds several blocks the region's anchor places them together and a block's `place` has no effect. A layout's regions are otherwise placed by their `anchor`, so a slide's `composition.place` applies where the slide's composition arranges a region (with `mode`, `columns` or `weights`).
+- **`distribute`** (`start`, `center`, `end`, `between`) is the main axis. In a column without `weights`, the blocks take the heights they need and the height left over goes after them, before and after them, before them, or equally between them; `between` adds to the container's `gap`, which stays the minimum. To center a column's blocks up and down, use `distribute: center`. A block that takes whatever room it is given (a chart, a video, a picture that covers its cell) or blocks that need more than the column leave the column as the automatic arrangement sets it. In a single row, a picture or shape of fixed proportions takes only the width its height allows and text takes the rest, so a text beside a portrait is packed against it whatever the value: in a row with a text block the value has no effect, and it places the width left over only in a row of pictures and shapes. A column with `weights` and a grid of several rows and columns keep their sizes.
+- **`tracks: shared`** lines up the stacked child groups (blocks that hold blocks) that sit side by side in one row of the container: each group's n-th block starts at the height of the tallest n-th block's need, and the last block takes the rest of its group. Its groups keep every block as authored (no eyebrow, no person card), as an explicit `mode` does: style a card's heading with its own runs (`bold`, a size) where it needs one.
+
+None of the three composition keys is inherited: a nested group arranges its blocks by its own `place`, `distribute` and `tracks`. A layout's own `composition` does not take them (it takes `gap`, `padding`, `minFontSizePx`, `maxFontSizePx` and `overflow`); a slide that uses the layout sets them on its blocks and groups. `place` is not the picture key `placement`, which bleeds a picture to a slide edge outside the cells: a picture with `placement` takes no `place`.
+
+A group with its own `place` or `distribute`, or on shared tracks, is arranged as written: it is not drawn as an automatic person card (LH-132). The keys move boxes only: text, lists and metrics keep the size they have without `place` (the slide's type size does not change), and the PowerPoint export writes the same geometry as native shapes and text boxes (nothing new in the file, so nothing new to import).
+
+`validate` warns where a key has no effect, and each message names the key that would work: `opf/distribute-ignored` (a column with `weights`, a grid of several rows and columns, or a column whose blocks take the room they are given or need more than it), `opf/tracks-ignored` (no child groups, or no two groups of two or more blocks side by side in one row) and `opf/place-ignored` (a picture with `placement`, text or a group across a column, or a block that shares a layout region with others). The first case of each is found without a layout; the others are found by composition, during a layout audit.
+
 ## Inspecting and repairing layout
 
 ```js
