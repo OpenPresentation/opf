@@ -79,8 +79,8 @@ try {
   assert.equal(await tab('Theme').getAttribute('aria-selected'), 'true', 'the panel opens on Theme');
   assert.equal(await page.getByRole('tabpanel', { name: 'Theme' }).isVisible(), true, 'the tabpanel is named by its tab');
   assert.deepEqual(await ev(() => [...document.querySelectorAll('.opf-design-menu-group')].filter((group) => group.getClientRects().length).map((group) => group.dataset.section)), ['theme'], 'one section at a time');
-  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 3, 'the three gallery themes');
-  assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 3$/i, 'a small label over the choices');
+  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the six gallery themes');
+  assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 6$/i, 'a small label over the choices');
   await tab('Colors').click();
   assert.equal(await menu('Colors').getByRole('menuitemradio').count(), 16);
   await tab('Layout').click();
@@ -115,6 +115,10 @@ try {
   // ---- keyboard: the rows ---------------------------------------------------------------------------------------------------------------
   await page.keyboard.press('ArrowDown');
   assert.equal(await ev(() => document.activeElement.dataset.section + ':' + document.activeElement.dataset.value), 'theme:gazette');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await focusedValue(), 'gazette');
   await page.keyboard.press('ArrowDown');
   assert.equal(await focusedValue(), 'More design options…', 'past the last row is the More row');
   await page.keyboard.press('ArrowUp');
@@ -310,7 +314,7 @@ try {
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-empty').hidden), false, 'with no catalog the menu says there is nothing to offer');
   assert.match(await page.locator('.opf-design-menu-empty').innerText(), /No design choices/);
   await ev(() => { window.t.cats = [window.opfWs.gallery]; window.t.menu.refresh(); });
-  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 3, 'the choices come back with the catalog');
+  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the choices come back with the catalog');
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-empty').hidden), true);
   await page.keyboard.press('Escape');
   mark('external change and refresh');
