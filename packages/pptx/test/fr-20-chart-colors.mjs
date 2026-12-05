@@ -121,4 +121,22 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 1;
 }
 
+// 8. E5: sibling charts of two dimensions keep their own value axes in the file (the same dimension still shares one).
+{
+  const siblings = (second) => ({slides: [{title: 'Two charts', blocks: [
+    {chart: {type: 'column', dataLabels: false, data: {columns: ['Tier', {name: 'Fee', format: '$#,##0'}], rows: [['Basic', 55], ['Plus', 98]]}}},
+    {chart: {type: 'column', dataLabels: false, data: {columns: [second, {name: 'Fee', format: '$#,##0'}], rows: [['Small', 11], ['Large', 31]]}}},
+  ]}]});
+  const maxima = async document => {
+    const entries = unzipSync(await toPptx(structuredClone(document)));
+    return Object.keys(entries).filter(name => /^ppt\/charts\/chart\d+\.xml$/.test(name)).sort()
+      .map(name => /<c:valAx>[\s\S]*?<c:max val="([^"]+)"\/>/.exec(decoder.decode(entries[name]))?.[1]);
+  };
+  const apart = await maxima(siblings('Room'));
+  assert.notEqual(apart[0], apart[1], `two dimensions, two axes (${apart.join(', ')})`);
+  const shared = await maxima(siblings('Tier'));
+  assert.equal(shared[0], shared[1], `one dimension, one axis (${shared.join(', ')})`);
+  checks += 2;
+}
+
 console.log(`fr-20 chart colors: ${checks} checks passed`);
