@@ -7,7 +7,7 @@ import { layoutRegionNames, renamedRegion } from './stale-records.js';
 import { plainText, pointerOfDotted, runsOf, slidePayloads, type TextValue } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { resolveNarrative, unreferencedBeats } from './narrative-plan.js';
-import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule } from './validation-rule-info.js';
+import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule } from './validation-rule-info.js';
 
 const PX_TO_PT = 0.75;
 const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 10 ** places;
@@ -39,7 +39,7 @@ const layoutRules: ValidationRule[] = [
 		info: overflowRule,
 		// Format validates anchor identities in schema-check without composition. Geometry may add
 		// the same located finding during an enabled layout audit, but must not trigger one.
-		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule],
+		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule],
 		run(context) {
 			// Diagnostics about deck-level settings (header, footer, design) repeat on every slide; report each once.
 			const deckLevel = new Set<string>();
@@ -61,6 +61,9 @@ const layoutRules: ValidationRule[] = [
 					// LH-14: an icon the slide does not draw (no room without setting text smaller, or nothing it can mark).
 					else if (diagnostic.code === 'icon-dropped')
 						context.report(iconDroppedRule, { path, slide, message: diagnostic.message, help: 'Give the block more room where the message says what bounds it (a larger share in `composition.weights`, a larger region, fewer blocks beside it), use fewer or shorter entries, or remove the icon: chips are drawn only where the text keeps its size. An icon draws on the first-level entries of an unnumbered list, on a metric and on a group.' });
+					// FR-16: a heading gap that moves nothing (no heading, a cover, a layout that does not set its body under the headings).
+					else if (diagnostic.code === 'heading-gap-ignored')
+						context.report(headingGapIgnoredRule, { path, slide, message: diagnostic.message, help: 'Remove headingGap, or give the slide what it acts on: a tag, title or subtitle over a body, on a layout whose heading rows hold only the title and subtitle.' });
 					// SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 					else if (diagnostic.code === 'arrangement-adapted')
 						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries, write one level without descriptions, or choose another layout.' });

@@ -21,7 +21,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-13 | F5: Typography keys (tracking, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
 | FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
 | FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `place`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
-| FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | todo |
+| FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | in-progress |
 | FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | todo |
 | FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
 | FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | in-progress |
@@ -414,13 +414,15 @@ One padding value for all sides cannot match the margins designs use, and the he
 
 Acceptance:
 
-- `composition.padding` takes `{ top, right, bottom, left }` (the shape `ShapePadding` and `TableCellPadding` use) beside a number; zero on a side lets composed tiles run to the edge.
-- `composition.headingGap` (a fraction, like `gap`) sets the space between the heading group and the body.
-- `icon` on a slide draws a mark (icon, logo SVG or `asset:` picture) at the top of the heading group, before the tag, with FR-12's `chip`.
+- `composition.padding` takes `{ top, bottom, start, end }` beside a number: logical sides that mirror in a right-to-left deck (decisions.md); zero on a side lets composed tiles run to the edge, and 0 is a choice `opf/tight-spacing` does not report.
+- `composition.headingGap` (a fraction of the short edge, 0 to 0.2) sets the space between the heading group and the body; where it moves nothing, `opf/heading-gap-ignored` says why. There is no deck-wide value in 0.38.0.
+- `icon` on a slide draws a mark (an icon, an SVG, or the organization's logo by `var:organization.logo.icon`) at the top of the heading group, before the tag. It has no chip and a fixed size until FR-12 (decisions.md).
 - Not breaking (padding gains a form). The default inset stays as it is unless the owner decides otherwise from the sheets.
 - PowerPoint: geometry needs no change; the mark is a picture or a glyph shape.
 
 Progress log:
+
+- 2026-12-04: opf#1611 on `codex/fr-16-heading`: the three keys in core, the preview, the PowerPoint export and import and the editor, the example `technical/heading-placement` and conformance cases. The schema review (approve with changes) is applied: logical padding sides, `opf/heading-gap-ignored`, the number 0 as a choice, the organization's logo as the mark, a shorter `slide.icon` description. The picture review is applied: the mark's space measured to the cap height of the next heading, slide 5's cards 0.03 above the edge, the example SVG cropped to its artwork. The merge waits for the owner.
 
 ## FR-17: horizontal text alignment (F2)
 

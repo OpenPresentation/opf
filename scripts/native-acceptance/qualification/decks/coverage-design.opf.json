@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Coverage: design options",
-  "description": "RR-105 format coverage: an inline color scheme and font scheme with every field, color variants on every slot and with reordered accents, title and content alignment, content direction and box, chart placement, image fit, mirroring, logos and watermarks, and every named color in content.",
+  "description": "RR-105 format coverage: an inline color scheme and font scheme with every field, color variants on every slot and with reordered accents, title and content alignment, content direction and box, chart placement, image fit, mirroring, logos (one as a slide's heading mark) and watermarks, and every named color in content.",
   "language": "en-US",
   "organization": {
     "id": "harbor",
@@ -876,6 +876,13 @@
           ]
         }
       ]
+    },
+    {
+      "id": "logo-mark",
+      "icon": "var:organization.logo.icon",
+      "tag": "Brand",
+      "title": "The organization's mark over the title",
+      "text": "The heading mark draws the organization logo file for this background, without a chip."
     }
   ]
 }

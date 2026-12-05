@@ -12,7 +12,8 @@ export interface SceneContainer {
   rows: number;
   tracks: SceneTrack[];
   gap: number;
-  padding: number;
+  /** `composition.padding` as written: one share of the shorter side, or (FR-16) one per side. */
+  padding: number | { top?: number; right?: number; bottom?: number; left?: number };
   /** Whether a divider drag can resize the tracks (`composition.weights`). */
   resizable: boolean;
   /** The composed flow's path, when the container has one. */

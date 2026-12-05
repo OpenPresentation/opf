@@ -184,7 +184,7 @@
     },
     "composition": {
       "type": "object",
-      "description": "Only 'gap', 'padding', 'minFontSizePx' and 'overflow', with their 0.18 meaning. A template's regions replace composition.mode, columns and weights.",
+      "description": "Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights.",
       "$ref": "#/$defs/Composition"
     }
   },
@@ -530,10 +530,43 @@
       ],
       "description": "A layout variant relative to the deck's own variant. 'surface' is the deck's secondary surface on its own side: light2 on a light deck and dark2 on a dark one (light1 or dark1 where the deck is already on light2 or dark2), so a statement stands off the deck without changing its tone. 'brand' is the scheme's brand dark, dark2 (dark1 where the deck is already on dark2), with light text: a closing slide's strong surface on a light or a dark deck."
     },
+    "CompositionPadding": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "top": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset above. On a slide it places the headings, and half of it sets where the header band sits."
+        },
+        "bottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset below. On a slide it ends the body, and half of it sets where the footer band sits."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck starts on: the left in a left-to-right deck, the right in a right-to-left one. On a slide it bounds the headings, the body and the header and footer zones."
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one."
+        }
+      },
+      "description": "One inset per side, as a fraction of the container short edge. The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the default, 0.08. A slide's composition overrides the sides it names, one by one. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.",
+      "examples": [{ "top": 0.05, "start": 0.07, "bottom": 0.06, "end": 0.07 }, { "top": 0.05, "bottom": 0 }]
+    },
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A template's composition: only gap, padding, minFontSizePx and overflow, with their 0.18 meaning. A slide's composition overrides them; a slide's composition.mode, columns and weights arrange its first primary flowing region.",
+      "description": "A template's composition: only gap, padding, headingGap, minFontSizePx and overflow. A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.",
       "properties": {
         "gap": {
           "type": "number",
@@ -542,10 +575,17 @@
           "description": "Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333."
         },
         "padding": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 0.2 },
+            { "$ref": "#/$defs/CompositionPadding" }
+          ],
+          "description": "Inset as a fraction of the slide's short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08."
+        },
+        "headingGap": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group."
+          "description": "The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: the slide's gap. On a layout whose heading rows also hold other regions, or with no title region, it moves nothing (opf/heading-gap-ignored). See the OPF document schema's Composition.headingGap."
         },
         "minFontSizePx": {
           "type": "number",

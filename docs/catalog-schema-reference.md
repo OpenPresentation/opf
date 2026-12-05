@@ -317,7 +317,7 @@ _No named properties._
 | `overflowRegion` | no | `string` | The region where content that no region accepts goes, whatever its 'accepts', while it has room; content beyond every region's room is drawn there too, with the warning opf/layout-unplaced. Omitted: the first primary... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
-| `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'minFontSizePx' and 'overflow', with their 0.18 meaning. A template's regions replace composition.mode, columns and weights. |
+| `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights. |
 
 ### Nested Types
 
@@ -409,16 +409,30 @@ _No named properties._
 
 _No named properties._
 
+#### CompositionPadding
+
+- Type: `object`
+- Required fields: none
+- Purpose: One inset per side, as a fraction of the container short edge. The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the default, 0.08. A slide's composition overrides the sides it names, one by one. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `top` | no | `number` | The inset above. On a slide it places the headings, and half of it sets where the header band sits. |
+| `bottom` | no | `number` | The inset below. On a slide it ends the body, and half of it sets where the footer band sits. |
+| `start` | no | `number` | The inset on the side the deck starts on: the left in a left-to-right deck, the right in a right-to-left one. On a slide it bounds the headings, the body and the header and footer zones. |
+| `end` | no | `number` | The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one. |
+
 #### Composition
 
 - Type: `object`
 - Required fields: none
-- Purpose: A template's composition: only gap, padding, minFontSizePx and overflow, with their 0.18 meaning. A slide's composition overrides them; a slide's composition.mode, columns and weights arrange its first primary flowing region.
+- Purpose: A template's composition: only gap, padding, headingGap, minFontSizePx and overflow. A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `gap` | no | `number` | Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333. |
-| `padding` | no | `number` | Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group. |
+| `padding` | no | `anyOf:number / ref:CompositionPadding` | Inset as a fraction of the slide's short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08. |
+| `headingGap` | no | `number` | The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: the slide's gap. On a layout whose heading rows also hold other regions, or with no title reg... |
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 

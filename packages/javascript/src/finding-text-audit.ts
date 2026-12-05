@@ -333,6 +333,14 @@ const iconDropped: RuleText = (finding) => {
   };
 };
 
+// FR-16: a heading gap that moves nothing.
+const headingGapIgnored: RuleText = (finding) => ({
+  message: /group/.test(finding.message) ? "A group's heading gap is ignored: only a slide sets its body under a heading group."
+    : /start/.test(finding.message) ? "The heading gap is ignored: the title stands beside the body, not over it."
+    : "The heading gap is ignored: nothing on this slide stands under a heading group.",
+  next: `remove ${code("headingGap")}, or give the slide a heading over its body.`,
+});
+
 const shapeOffSlide: RuleText = (finding) => ({
   message: /callout/.test(finding.message) ? "An image callout lies wholly outside the slide, so it is not drawn." : "A shape lies wholly outside the slide, so it is not drawn.",
   next: "write its position as fractions (0.2 for 20%), or move it so part of it is on the slide.",
@@ -768,6 +776,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,

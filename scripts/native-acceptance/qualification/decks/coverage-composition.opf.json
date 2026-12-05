@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Coverage: composition, groups and slide fields",
-  "description": "RR-105 format coverage: composition modes, columns, weights, gaps, padding, font size limits and overflow policy; nested groups; every explicit block type; named layout regions, emphasis and ids; timelines in both forms; and the slide fields beat, section, notes, hidden and extensions.",
+  "description": "RR-105 format coverage: composition modes, columns, weights, gaps, padding (one value or per side), the heading gap, the heading mark, font size limits and overflow policy; nested groups; every explicit block type; named layout regions, emphasis and ids; timelines in both forms; and the slide fields beat, section, notes, hidden and extensions.",
   "language": "en-US",
   "design": {
     "background": "light1"
@@ -372,6 +372,43 @@
           "owner": "ben"
         }
       }
+    },
+    {
+      "id": "padding-sides",
+      "title": "Cards that run to the foot of the slide",
+      "design": {
+        "contentBox": true
+      },
+      "composition": {
+        "padding": {
+          "top": 0.05,
+          "bottom": 0,
+          "start": 0.07,
+          "end": 0.07
+        },
+        "headingGap": 0.04
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Timed transfers at the four busiest hubs"
+        },
+        {
+          "type": "text",
+          "text": "Live boards at the stops riders named most"
+        },
+        {
+          "type": "text",
+          "text": "A late service trial on two lines"
+        }
+      ]
+    },
+    {
+      "id": "heading-mark",
+      "icon": "lucide:compass",
+      "tag": "Field study",
+      "title": "A mark above the heading group",
+      "text": "The mark is drawn without a chip above the tag, in the primary color."
     }
   ]
 }
