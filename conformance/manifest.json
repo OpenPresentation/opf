@@ -197,6 +197,14 @@
       "basis": "opf.schema.json#/$defs/BlockSize"
     },
     {
+      "id": "core.valid.block-size-both-sides",
+      "file": "core/valid/block-size-both-sides.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Two shapes sized on both sides, in pixels and as fractions: the box is each shape's frame.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
       "id": "core.valid.dataset-referenced",
       "file": "core/valid/dataset-referenced.opf.json",
       "levels": ["reader", "writer"],
@@ -733,6 +741,14 @@
       "basis": "opf.schema.json#/$defs/BlockSize"
     },
     {
+      "id": "core.invalid.block-size-empty",
+      "file": "core/invalid/block-size-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size with no side: a size gives at least one.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
       "id": "core.invalid.block-size-on-text",
       "file": "core/invalid/block-size-on-text.opf.json",
       "levels": ["reader"],
@@ -749,11 +765,27 @@
       "basis": "opf.schema.json#/$defs/BlockSize"
     },
     {
+      "id": "core.invalid.block-size-pixels-over",
+      "file": "core/invalid/block-size-pixels-over.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size/widthPx" },
+      "description": "A size asks for 1500 reference pixels: a pixel side is at most 1280.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
       "id": "core.invalid.block-size-placed",
       "file": "core/invalid/block-size-placed.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
       "description": "A picture placed at a slide edge takes a size: its band is its frame.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
+    },
+    {
+      "id": "core.invalid.block-size-portrait",
+      "file": "core/invalid/block-size-portrait.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/blocks/0/size" },
+      "description": "A person's portrait in a team takes a size: the person's card sizes it.",
       "basis": "docs/validate.md, rule opf/image-placement-invalid"
     },
     {

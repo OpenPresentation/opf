@@ -60,6 +60,13 @@ for (const value of [{ width: 1.2 }, { widthPx: 2000 }, { width: 0.5, widthPx: 1
   assert.equal(editor.get("slides.0.blocks.0.size"), undefined);
 }
 
+// A person's portrait takes no size either: its card sizes it.
+{
+  const editor = createEditorSession({ name: "Team", language: "en-US", slides: [{ title: "Team", blocks: [{ blocks: [{ image: { src: png, alt: "Ada Park" }, portrait: "top" }, { text: "Ada Park" }] }, { blocks: [{ image: { src: png, alt: "Ben Ito" } }, { text: "Ben Ito" }] }] }] });
+  assert.throws(() => setImageTreatment(editor, "slides.0.blocks.0.blocks.0", { size: { widthPx: 150 } }));
+  assert.equal(editor.get("slides.0.blocks.0.blocks.0.size"), undefined);
+}
+
 // A shape block: set, kept through a preset change and other properties, removed.
 {
   const editor = createEditorSession(deck());

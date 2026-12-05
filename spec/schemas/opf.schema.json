@@ -3290,7 +3290,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "The size of an image or shape block in its cell, for a picture or shape smaller than the cell composition gives it: a 150-pixel portrait in a group, an arrow at 0.6 of its cell's width. 'width' and 'height' are fractions of the cell (the box inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge, the names OverlayAnchor uses. Give each dimension one way, not both. A dimension left out is the cell's, and the frame takes the block's proportions inside that box as it does in a whole cell (its aspectRatio, a circle's 1, a shape preset's natural proportions), so { \"widthPx\": 150 } on a circle picture draws a circle 150 pixels across. The block is centered in its cell and the rest of the cell stays empty. In a column of blocks, a block whose height the size fixes (heightPx, or a width with known proportions) takes only that height and the blocks beside it share the rest; in an automatic row of two or three blocks, a block whose width the size fixes takes only that width. A size in pixels larger than its cell is drawn at the cell's size and reported (opf/block-size-clamped). A picture placed against a slide edge (placement) takes no size: its band is its frame.",
+      "description": "The size of a shape or image block in its cell, when the shape or picture should be smaller than the cell. 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Give each side one way. With both sides, the box is the block's frame, unless the block sets aspectRatio. A side left out follows the block's known proportions: its aspectRatio, a round picture's (shape: ellipse), a shape preset's, or a contained picture's own when its file is embedded as a data: URL. A picture of unknown proportions keeps the cell's other side. The block is centered across its cell and sits down it where a block without a size would, in the middle when 'height' is a fraction. A pixel size larger than the cell is drawn at the cell's size (opf/block-size-clamped). Not with placement or portrait.",
       "properties": {
         "width": {
           "type": "number",
@@ -3365,7 +3365,10 @@
           "$ref": "#/$defs/ImageOrShapeBlockOption"
         },
         "size": {
-          "$ref": "#/$defs/ImageOrShapeBlockOption"
+          "allOf": [
+            { "$ref": "#/$defs/ImageOrShapeBlockOption" },
+            { "not": { "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }] } }
+          ]
         },
         "fill": {
           "$ref": "#/$defs/ShapeBlockOption"
@@ -3566,7 +3569,7 @@
         },
         "size": {
           "$ref": "#/$defs/BlockSize",
-          "description": "Image and shape blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell: the block is centered in its cell and the rest stays empty, and in a column or an automatic row the blocks beside it take what a fixed height or width leaves. Without it the block fills its cell, as before. See BlockSize.",
+          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block fills its cell. See BlockSize.",
           "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
         },
         "shape": {

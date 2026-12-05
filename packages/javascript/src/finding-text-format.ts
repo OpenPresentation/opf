@@ -120,10 +120,15 @@ const captionUnsupportedPayload: RuleText = (finding) => {
 };
 
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
-  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image payload/)?.[1];
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   const kind = type ?? (/a group cannot carry them/.test(finding.message) ? "group" : undefined);
   if (!field) return undefined;
+  // FR-21: an option shape blocks take too (schema-check's shapeImageFields) names both.
+  if (/ is only valid on an image or shape block/.test(finding.message)) return {
+    message: `${code(field)} only applies to pictures and shapes; this block is ${kind ? kindPhrase(kind) : "neither"}.`,
+    next: `remove ${code(field)}, or move it onto an image or shape block.`,
+  };
   return {
     message: `${code(field)} only applies to pictures; this block is ${kind ? kindPhrase(kind) : "not a picture"}.`,
     next: `remove ${code(field)}, or move it onto an image.`,

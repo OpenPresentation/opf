@@ -1053,7 +1053,7 @@ _No named properties._
 
 - Type: `allOf:schema + schema`
 - Required fields: none
-- Purpose: The size of an image or shape block in its cell, for a picture or shape smaller than the cell composition gives it: a 150-pixel portrait in a group, an arrow at 0.6 of its cell's width. 'width' and 'height' are fractions of the cell (the box inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge, the names OverlayAnchor uses. Give each dimension one way, not both. A dimension left out is the cell's, and the frame takes the block's prop...
+- Purpose: The size of a shape or image block in its cell, when the shape or picture should be smaller than the cell. 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Give each side one way. With both sides, the box is the block's frame, unless the block sets aspectRatio. A side left out follows the block's known proportions: its aspectRatio, a round picture's (shape: ellipse), a shape preset...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1084,7 +1084,7 @@ _No named properties._
 | `fit` | no | `enum:cover \| contain \| stretch \| auto` | Image payloads only. How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by... |
 | `focus` | no | `ref:ImageFocus` | Image payloads only. Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in... |
 | `aspectRatio` | no | `number` | Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest centered box with this ratio inside the block's region, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame... |
-| `size` | no | `ref:BlockSize` | Image and shape blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell: the block is centered in its cell and the rest stays empty, and in a column... |
+| `size` | no | `ref:BlockSize` | Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block fills its cell. See BlockSize. |
 | `shape` | no | `ref:ShapePreset` | The preset geometry. Without 'image' it makes the block a shape block: the preset drawn at the block's own fitted size with 'fill', 'stroke' and 'style', and 'text' inside its text rectangle. On an image block it is t... |
 | `stroke` | no | `ref:Stroke` | Shape and image blocks. The line along the outline: a shape's outline or the picture frame's shape (renamed from the picture key 'border' in 0.33, no alias). Without it a shape takes its style's line; a picture has none. |
 | `path` | no | `ref:ShapePath` | Shape blocks only. Custom geometry instead of a preset (a:custGeom): SVG path data in a 0 to 1 box, or { d, viewBox }. A block with 'path' is a shape block. |
