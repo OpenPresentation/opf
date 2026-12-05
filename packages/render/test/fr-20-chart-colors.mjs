@@ -55,4 +55,15 @@ let checks = 0;
   checks += 2;
 }
 
+// 5. E5: a funnel takes chart.colors per bar; one entry or none keeps one color.
+{
+  const stages = { columns: ['Stage', 'People'], rows: [['Visit', 900], ['Trial', 400], ['Buy', 120]] };
+  const funnel = (colors) => barFills(toSvg(deck({ type: 'funnel', data: stages, ...(colors ? { colors } : {}) }), 1, { trace: true }));
+  assert.deepEqual(funnel(['#2A9D8F', '#E9C46A', '#E76F51']), ['#2A9D8F', '#E9C46A', '#E76F51'], 'each bar in its entry');
+  assert.deepEqual(funnel(['#2A9D8F', '#E9C46A']), ['#2A9D8F', '#E9C46A', '#2A9D8F'], 'past the last entry, the first color');
+  assert.deepEqual(funnel(['#2A9D8F']), ['#2A9D8F', '#2A9D8F', '#2A9D8F'], 'one entry, one color');
+  assert.equal(new Set(funnel()).size, 1, 'no colors, one color');
+  checks += 4;
+}
+
 console.log(`fr-20 chart colors (preview): ${checks} checks passed`);

@@ -139,4 +139,22 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 2;
 }
 
+// 9. E5: a funnel writes a cx:dataPt per bar that has its own chart.colors entry.
+{
+  const stages = {columns: ['Stage', 'People'], rows: [['Visit', 900], ['Trial', 400], ['Buy', 120]]};
+  const chartex = async colors => {
+    const entries = unzipSync(await toPptx(deckOf({type: 'funnel', data: stages, ...(colors ? {colors} : {})})));
+    return decoder.decode(entries[Object.keys(entries).find(name => /^ppt\/charts\/chartEx\d+\.xml$/.test(name))]);
+  };
+  const dataPoints = xml => [...xml.matchAll(/<cx:dataPt idx="(\d+)"><cx:spPr><a:solidFill><a:srgbClr val="(\w+)"/g)].map(match => `${match[1]}:${match[2]}`);
+  const series = xml => /<cx:series\b[^>]*>[\s\S]*?<cx:spPr><a:solidFill><a:srgbClr val="(\w+)"/.exec(xml)?.[1];
+  const three = await chartex(['#2A9D8F', '#E9C46A', '#E76F51']);
+  assert.equal(series(three), '2A9D8F', 'the series takes the first entry');
+  assert.deepEqual(dataPoints(three), ['1:E9C46A', '2:E76F51'], 'bars 2 and 3 their own entries');
+  assert.deepEqual(dataPoints(await chartex(['#2A9D8F', '#E9C46A'])), ['1:E9C46A'], 'the bar past the last entry keeps the series color');
+  assert.deepEqual(dataPoints(await chartex(['#2A9D8F'])), [], 'one entry: no points');
+  assert.deepEqual(dataPoints(await chartex()), [], 'no colors: no points');
+  checks += 3;
+}
+
 console.log(`fr-20 chart colors: ${checks} checks passed`);

@@ -1181,6 +1181,16 @@ export function resolveChartColors(colors: unknown, colorScheme: Record<string, 
 }
 
 /**
+ * FR-20 (E5): how many bars of a funnel take their own `chart.colors` entry: the number of entries when there are two or more (bar i
+ * takes entry i; the bars past the last entry keep the first color, the funnel's one color), else 0 (every bar in the first color, as
+ * without colors). Both engines read it.
+ */
+export function funnelPointColorCount(chart: unknown): number {
+  const colors = chart !== null && typeof chart === 'object' ? (chart as { colors?: unknown }).colors : undefined;
+  return Array.isArray(colors) && colors.length > 1 ? colors.length : 0;
+}
+
+/**
  * FR-20: whether a chart draws its authored colors (`chart.colors`, `highlight.color`) as written: true unless `colorContrast` is
  * `adjust`, which keeps OPF 0.37's lighter or darker shade at 3:1 against the background.
  */
