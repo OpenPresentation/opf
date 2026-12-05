@@ -43,5 +43,29 @@
       ],
       "composition": { "mode": "row" }
     }
-  ]
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "fontSchemes": {
+        "raleway-source": {
+          "name": "Raleway and Source Sans 3",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Raleway",
+          "minor": "Source Sans 3",
+          "textSample": "Light and formal",
+          "type": "sans-serif",
+          "summary": "An elegant, light-looking sans heading over a humanist sans body.",
+          "description": "Raleway headings have a thin, tall, formal look, and Source Sans 3 keeps body text dense and plain.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "elegant"
+          ]
+        }
+      }
+    }
+  }
 }
