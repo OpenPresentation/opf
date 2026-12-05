@@ -51,9 +51,9 @@ for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}])
   assert.equal(imported.slides.length, slides.length);
   assert.ok(diagnostics.includes('content-card-reflow'));
   assert.ok(!diagnostics.includes('invalid-card-provenance'));
-  // The authored emphasis comes back through the content topology; the automatic ones are not written back.
-  assert.equal(imported.slides[2].blocks[1].emphasis, true);
-  assert.ok(imported.slides.slice(0, 2).every(slide => slide.blocks.every(block => block.emphasis === undefined)));
+  // The authored emphasis (surface: "emphasis") comes back through the content topology; the automatic ones are not written back.
+  assert.equal(imported.slides[2].blocks[1].surface, 'emphasis');
+  assert.ok(imported.slides.slice(0, 2).every(slide => slide.blocks.every(block => block.surface === undefined)));
 }
 assert.equal(checked, 6);
 console.log(`emphasis surface export: ${checked} slides`);
