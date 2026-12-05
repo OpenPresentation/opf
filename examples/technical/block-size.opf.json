@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Block size",
+  "language": "en-US",
+  "description": "Pictures and shapes drawn smaller than their cells with size: a round portrait 150 reference pixels across over its bio, arrows at 0.6 of their column, a contained product picture at half its cell with its caption under it, and a badge of fixed size beside a paragraph. Fictional content.",
+  "slides": [
+    {
+      "title": "Meet the field lead",
+      "blocks": [
+        {
+          "composition": { "mode": "column" },
+          "blocks": [
+            { "image": { "src": "./assets/alice.png", "alt": "Portrait of Mara Quist, the field lead" }, "shape": "ellipse", "size": { "widthPx": 150 } },
+            { "text": "Mara Quist leads the field team of twelve and plans every survey route." }
+          ]
+        },
+        { "bullets": ["Joined in the second season", "Runs the spring and autumn surveys", "Trains every new surveyor"] }
+      ]
+    },
+    {
+      "title": "Three steps to a survey",
+      "blocks": [
+        {
+          "composition": { "mode": "column" },
+          "blocks": [
+            { "shape": "rightArrow", "size": { "width": 0.6 }, "text": "Plan" },
+            { "text": "Pick the sites and book the boats a month ahead." }
+          ]
+        },
+        {
+          "composition": { "mode": "column" },
+          "blocks": [
+            { "shape": "rightArrow", "size": { "width": 0.6 }, "text": "Count" },
+            { "text": "Two people count each site on the same morning." }
+          ]
+        },
+        {
+          "composition": { "mode": "column" },
+          "blocks": [
+            { "shape": "rightArrow", "size": { "width": 0.6 }, "text": "Share" },
+            { "text": "The counts go to the public map within a week." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The survey app",
+      "blocks": [
+        { "image": { "src": "./assets/product-shot.png", "alt": "The survey app's site list" }, "fit": "contain", "size": { "width": 0.5 }, "caption": "The site list, version 2" },
+        { "text": "Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range." }
+      ]
+    },
+    {
+      "title": "Certified sites",
+      "blocks": [
+        { "shape": "star5", "size": { "widthPx": 140 }, "text": "42" },
+        { "text": "Forty-two sites passed the season's audit, eight more than last year. Each one has a full set of spring and autumn counts." }
+      ]
+    }
+  ]
+}
