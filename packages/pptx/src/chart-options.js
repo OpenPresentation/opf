@@ -269,7 +269,11 @@ export function classicColorBy(chartNode, {target, seriesCount}) {
     const index = Number(point?.['c:idx']?.val), solid = point?.['c:spPr']?.['a:solidFill'];
     const srgb = solid?.['a:srgbClr'], scheme = solid?.['a:schemeClr'];
     const plain = node => node && typeof node === 'object' && Object.keys(node).every(key => key === 'val');
-    const color = plain(srgb) && /^[0-9A-Fa-f]{6}$/.test(String(srgb.val)) ? `#${String(srgb.val).toUpperCase()}` : plain(scheme) && /^(accent[1-6]|dk[12]|lt[12])$/.test(String(scheme.val)) ? String(scheme.val).replace(/^dk/, 'dark').replace(/^lt/, 'light') : undefined;
+    // E5: an sRGB color with an alpha of its own (a translucent or invisible bar) reads as #RRGGBBAA.
+    const alpha = srgb && typeof srgb === 'object' && Object.keys(srgb).every(key => key === 'val' || key === 'a:alpha') ? Number(srgb['a:alpha']?.val) : Number.NaN;
+    const alphaByte = Number.isFinite(alpha) && alpha >= 0 && alpha < 100000 ? Math.round(alpha / 100000 * 255).toString(16).padStart(2, '0').toUpperCase() : undefined;
+    const color = alphaByte && /^[0-9A-Fa-f]{6}$/.test(String(srgb.val)) ? `#${String(srgb.val).toUpperCase()}${alphaByte}`
+      : plain(srgb) && /^[0-9A-Fa-f]{6}$/.test(String(srgb.val)) ? `#${String(srgb.val).toUpperCase()}` : plain(scheme) && /^(accent[1-6]|dk[12]|lt[12])$/.test(String(scheme.val)) ? String(scheme.val).replace(/^dk/, 'dark').replace(/^lt/, 'light') : undefined;
     if (!Number.isInteger(index) || index < 0 || index >= 24 || color === undefined) { stated = false; break; }
     colors[index] = color;
   }

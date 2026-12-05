@@ -83,7 +83,7 @@ import { webpToPng, svgToPng, readLocalFile, localFileReadable } from '#image-fa
 import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
 import { DIAGRAM_UNAVAILABLE, diagramName, diagramPlaceholderName, importDiagramGroups, importDiagrams, tagDiagrams } from './diagram-provenance.js';
 import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramGroups } from './diagram-shapes.js';
-import { chartPaletteSchemes, applyChartSchemeColors } from './chart-scheme-colors.js';
+import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
   CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface,
@@ -4281,6 +4281,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     chartSoftColors(panelFill, preferredPalette, {legible: legibleSeries, asWritten}));
   slicePalette.forEach((color, index) => { if (color !== adjustedPalette[index]) paletteSchemes[index] = undefined; });
   Object.assign(context.chartHeadings.get(objectName), {palette, paletteSchemes, circular, ...(layer?.rings ? {ringNames: layer.rings} : {}),
+    // FR-20 (E5): the alpha of a series color written with one ('#FFFFFF00'), added to its fill after PptxGenJS wrote the part.
+    ...(chartPaletteAlphas(slicePalette) ? {paletteAlphas: chartPaletteAlphas(slicePalette)} : {}),
     // LH-105: the series names at the line ends and the category names on the slices (src/chart-direct-labels.js).
     ...(layer?.slices && !chartOptions.dataLabels ? {sliceLabels: layer.slices} : {}),
     ...(stackLabels ? {stackValues: layer.stack.values} : {}),
@@ -6562,6 +6564,9 @@ async function normalizePptxZip(raw, context) {
         // FR-20: a chart colored by category says so (c:varyColors), and each bar's c:dPt takes its palette color's theme color.
         if(colorBy)entries[chartPart]=encodeText(decodeText(entries[chartPart]).replace(/(<c:barChart>[\s\S]*?)<c:varyColors val="0"\/>/,'$1<c:varyColors val="1"/>'));
         if(paletteSchemes)entries[chartPart]=encodeText(applyChartSchemeColors(decodeText(entries[chartPart]),palette,paletteSchemes,{circular:circular||colorBy==='category'}));
+        // FR-20 (E5): a series color with alpha keeps it (a transparent series stays invisible).
+        const {paletteAlphas}=context.chartHeadings.get(name);
+        if(paletteAlphas)entries[chartPart]=encodeText(applyChartSeriesAlpha(decodeText(entries[chartPart]),palette,paletteAlphas,{byPoint:circular||colorBy==='category'}));
       }
       // PptxGenJS hardcodes a black fallback in pie/doughnut label properties.
       // Normalize only our generated chart text styles; point/series fills stay intact.

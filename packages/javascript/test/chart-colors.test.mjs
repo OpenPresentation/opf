@@ -12,9 +12,14 @@ describe('resolveChartColors', () => {
 	test('hex, scheme slots and roles, and variables resolve; anything else is undefined', () => {
 		const roles = { primary: '#112233' };
 		const resolved = resolveChartColors(['#abc', 'accent2', 'primary', 'var:brand', 'var:missing', 'not-a-colour', 7, '#44556688'], scheme, { roles, variables: { brand: { type: 'color', value: '#ABCDEF' } } });
-		assert.deepEqual(resolved, ['#AABBCC', '#F5B041', '#112233', '#ABCDEF', undefined, undefined, undefined, '#445566']);
+		assert.deepEqual(resolved, ['#AABBCC', '#F5B041', '#112233', '#ABCDEF', undefined, undefined, undefined, '#44556688'], 'FR-20 (E5): an alpha byte is kept');
 		assert.deepEqual(resolveChartColors(undefined, scheme), []);
 		assert.deepEqual(resolveChartColors('accent1', scheme), []);
+	});
+	test('FR-20 (E5): a transparent entry stays transparent through the surface adjustment, kept or adjusted', () => {
+		const palette = chartSeriesPalette(scheme, ['#FFFFFF00', '#336699']);
+		assert.equal(palette[0], '#FFFFFF00');
+		for (const asWritten of [true, false]) assert.equal(chartPaletteForFill('#FFFFFF', palette, { legible: chartSchemeSeries(['#FFFFFF00', '#336699'], scheme), asWritten })[0], '#FFFFFF00');
 	});
 });
 

@@ -1164,19 +1164,22 @@ export interface ChartColorContext {
 }
 
 /**
- * The opaque #RRGGBB color of each `chart.colors` entry (a hex color, a color-scheme slot or role, or a `var:<id>` variable), in
- * order; undefined for an entry that is not a string or cannot be resolved (an unknown variable, a name that is not a color). Alpha is
- * dropped. `colors` that is not an array resolves to an empty list.
+ * The #RRGGBB color of each `chart.colors` entry (a hex color, a color-scheme slot or role, or a `var:<id>` variable), in order;
+ * undefined for an entry that is not a string or cannot be resolved (an unknown variable, a name that is not a color). FR-20 (E5): an
+ * alpha byte is kept (#RRGGBBAA): '#FFFFFF00' is an invisible series, which no surface adjustment touches (a color with alpha has no
+ * contrast of its own). `colors` that is not an array resolves to an empty list.
  */
 export function resolveChartColors(colors: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): (string | undefined)[] {
   if (!Array.isArray(colors)) return [];
   return colors.map(entry => {
     // SH-02: the lighter or darker form of a ColorRef resolves its base and applies its transform.
     const transform = colorTransform(entry);
-    if (transform) { const base = resolveChartColors([transform.color], colorScheme, context)[0]; return base === undefined ? undefined : normalizeHexColor(applyColorTransform(base, transform)); }
+    if (transform) { const base = resolveChartColors([transform.color], colorScheme, context)[0]; return base === undefined ? undefined : keepAlpha(applyColorTransform(base, transform)); }
     if (typeof entry !== 'string') return undefined;
+    // A literal with alpha keeps it (resolveColorRef reads a literal as opaque).
+    if (/^#[0-9a-f]{8}$/i.test(entry.trim())) return entry.trim().toUpperCase();
     const resolved = resolveColorRef(entry.trim(), { colorScheme, roles: context.roles, variables: context.variables, fallback: '' });
-    return normalizeHexColor(resolved);
+    return keepAlpha(resolved);
   });
 }
 

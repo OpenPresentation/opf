@@ -176,4 +176,23 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 2;
 }
 
+// 12. E5: a series color with alpha is written with it: a transparent series (the offset of a floating bar) stays invisible.
+{
+  const light = {background: {type: 'solid', color: '#FFFFFF'}};
+  const span = {columns: ['Stage', 'Offset', 'Span'], rows: [['Plan', 10, 5], ['Build', 12, 8]]};
+  const {chart} = await exportDeck(deckOf({type: 'stacked-bar', data: span, colors: ['#FFFFFF00', '#33669980']}, {design: light}));
+  const fills = seriesOf(chart).map(ser => /<c:spPr><a:solidFill>(<a:srgbClr val="\w+"(?:\/>|>[\s\S]*?<\/a:srgbClr>))/.exec(ser)?.[1]);
+  assert.deepEqual(fills, ['<a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr>', '<a:srgbClr val="336699"><a:alpha val="50196"/></a:srgbClr>'], 'alpha written on each series fill');
+  const line = await exportDeck(deckOf({type: 'line', data: span, colors: ['#FFFFFF00']}, {design: light}));
+  assert.match(seriesOf(line.chart)[0], /<a:ln\b[^>]*><a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"\/><\/a:srgbClr>/, 'a line series: its line too');
+  const opaque = await exportDeck(deckOf({type: 'stacked-bar', data: span, colors: ['#FFFFFF', '#336699']}, {design: light}));
+  assert.ok(!opaque.chart.includes('<a:alpha'), 'opaque colors write no alpha');
+  const byCategory = {type: 'column', data, colors: ['#F4C2C2', '#C9E4CA00', '#C6D8F0', '#F6E3B4'], colorBy: 'category'};
+  const exported = await exportDeck(deckOf(byCategory, {design: light}));
+  assert.deepEqual(pointFills(seriesOf(exported.chart)[0]), ['F4C2C2', 'C9E4CA', 'C6D8F0', 'F6E3B4']);
+  assert.equal((exported.chart.match(/<a:alpha val="0"\/>/g) ?? []).length, 1, 'colorBy: the one transparent bar');
+  assert.deepEqual(chartOf(await fromPptx(await toPptx(deckOf(byCategory, {design: light}), {provenance: false}))).colors, byCategory.colors, 'the alpha imports back');
+  checks += 5;
+}
+
 console.log(`fr-20 chart colors: ${checks} checks passed`);

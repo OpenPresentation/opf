@@ -404,6 +404,14 @@ const neutrals = bound.design.roles.neutrals;
     mark(name, attrs, path) {
       const out = {};
       for (const [key, value] of Object.entries(attrs)) out[key] = numericAttrs.has(key) && typeof value === "number" ? n(value) : value;
+      // FR-20 (E5): a series color with alpha ('#FFFFFF00', an invisible series) is drawn as its color and an opacity.
+      for (const paint of ["fill", "stroke"]) {
+        const alpha = typeof out[paint] === "string" && /^#[0-9a-f]{8}$/i.test(out[paint]) ? Number.parseInt(out[paint].slice(7), 16) / 255 : undefined;
+        if (alpha === undefined) continue;
+        out[paint] = out[paint].slice(0, 7);
+        const opacity = alpha * (out[`${paint}-opacity`] === undefined ? 1 : Number(out[`${paint}-opacity`]));
+        out[`${paint}-opacity`] = opacity < 1 ? n(opacity) : undefined;
+      }
       children.push(svg.tag(name, { ...out, ...(path ? svg.traceAttrs(options, tracePath(path)) : {}) }));
     },
     textElement(value, rect, path, align = "center", fill = chartTextColor, weight = 400) {
