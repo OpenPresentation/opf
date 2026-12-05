@@ -9193,9 +9193,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const labeled = Boolean(layer.small?.labels || layer.endLabels || layer.slices || layer.valueList || layer.stack?.names || (record?.dataLabels !== undefined && record.dataLabels !== false));
       layer = {...layer, focus: {...layer.focus, ...(labeled ? {labeled} : {})}};
     }
-    // A combo with reference lines (LH-110) draws on its composed primary and secondary scales and plot in both engines; one without them
-    // has no composed axis (chartValueAxis) and keeps both engines' own layout.
-    const secondaryValueAxis=references.length?chartComboAxes(drawn.chart,drawn.data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:settings.minFontSizePx,language})?.secondary:undefined;
+    // A combo draws on its composed primary and secondary scales in both engines (FR-20, P7); one with reference lines (LH-110) on its
+    // composed plot too, one without them in each engine's own plot.
+    const secondaryValueAxis=drawn.data.ok&&drawn.data.combo?chartComboAxes(drawn.chart,drawn.data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:settings.minFontSizePx,language})?.secondary:undefined;
     if(drawn.data.ok&&drawn.data.combo&&references.length&&valueAxis&&!layer?.plot){const plot=chartPlotInset(drawn.chart,drawn.data,{valueAxis,...(secondaryValueAxis?{secondaryValueAxis}:{}),...(layer?{layer}:{})},{...geometry,measure:(text:string,size:number)=>measure(text,size,400)});if(plot)layer={...layer,plot};}
     return valueAxis || layer ? {...(valueAxis ? {valueAxis} : {}),...(secondaryValueAxis?{secondaryValueAxis}:{}), ...(layer ? {layer} : {})} : undefined;
   };

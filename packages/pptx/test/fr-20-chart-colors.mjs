@@ -195,4 +195,25 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 5;
 }
 
+// 13. P7: a combo chart writes the value-axis scale its preview draws (c:min, c:max, c:majorUnit on each value axis), with or without a
+// secondary axis; before, PowerPoint chose its own (0 to 180,000 by 20,000 against the preview's 0 to 200,000 by 50,000).
+{
+  const {toSvg} = await import('@openpresentation/opf-render');
+  const orders = {columns: ['Month', 'Orders', 'Returns'], rows: [['Jan', 120000, 52000], ['Feb', 152000, 61000], ['Mar', 171000, 70000], ['Apr', 166000, 64000]]};
+  const scaleOf = xml => [...xml.matchAll(/<c:valAx>([\s\S]*?)<\/c:valAx>/g)].map(([, axis]) => ['min', 'max', 'majorUnit'].map(key => Number(new RegExp(`<c:${key} val="([^"]+)"`).exec(axis)?.[1])));
+  const ticksOf = ([min, max, unit]) => Array.from({length: Math.round((max - min) / unit) + 1}, (_, index) => min + index * unit);
+  for (const chart of [{type: 'combo', data: orders, lineSeries: ['Returns']}, {type: 'combo', data: orders, lineSeries: ['Returns'], secondaryAxis: ['Returns']}]) {
+    const document = deckOf(chart);
+    const scales = scaleOf((await exportDeck(document)).chart);
+    assert.equal(scales.length, chart.secondaryAxis ? 2 : 1);
+    assert.ok(scales.every(scale => scale.every(Number.isFinite)), `every value axis has its scale (${JSON.stringify(scales)})`);
+    const svg = toSvg(structuredClone(document), 1, {trace: true});
+    const preview = [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].filter(([, attrs]) => /data-opf-path="slides\.0\.chart"/.test(attrs))
+      .map(([, , body]) => body.replace(/<[^>]+>/g, '').replace(/,/g, '')).filter(text => /^-?\d+(\.\d+)?$/.test(text)).map(Number);
+    assert.deepEqual(preview, scales.flatMap(ticksOf), 'the preview draws the ticks the export writes');
+  }
+  assert.deepEqual(scaleOf((await exportDeck(deckOf({type: 'combo', data: orders, lineSeries: ['Returns']}))).chart)[0], [0, 200000, 50000]);
+  checks += 3;
+}
+
 console.log(`fr-20 chart colors: ${checks} checks passed`);
