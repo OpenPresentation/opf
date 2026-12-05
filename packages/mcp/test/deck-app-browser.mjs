@@ -698,24 +698,23 @@ try {
 		}
 	});
 
-	await run("a PowerPoint export names the fonts a viewer's PowerPoint may lack, as a note beside the file, and still succeeds", async () => {
-		// The note `opf convert` reports as pptx/typeface-not-office-safe (opf-pptx's typefacesNotOfficeSafe and the same sentence).
+	await run("a PowerPoint export embeds the deck's open fonts, so it has no missing-font note, and still succeeds", async () => {
+		// DD-30: the viewer exports with embedFonts: "open", so Roboto travels inside the file (ppt/fonts, p:embeddedFontLst) and
+		// typefacesNotOfficeSafe, which skips embedded typefaces, reports nothing; `opf convert` reports the same.
 		await open({ document: downloadDeck }, "light", { downloadMode: "accepted" });
 		await openExport();
 		await view().locator('.opf-export-item[data-format="pptx"]').click();
 		await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 120000 });
 		const bytes = Buffer.from((await hostState()).downloads[0].contents[0].resource.blob, "base64");
-		const families = typefacesNotOfficeSafe(new Uint8Array(bytes));
-		assert.ok(families.includes("Roboto"), `the file names Roboto (${families.join(", ")})`);
+		assert.ok(bytes.toString("latin1").includes("ppt/fonts/"), "the file carries embedded font parts");
+		assert.deepEqual(typefacesNotOfficeSafe(new Uint8Array(bytes)), [], "Roboto is embedded, so no typeface is reported");
+		assert.equal(typefacesNotOfficeSafeMessage([]), undefined);
 		const status = view().locator(".opf-export-status");
-		const notes = view().locator(".opf-export-notes li");
 		await status.filter({ hasText: /.pptx/ }).waitFor({ timeout: 30000 });
-		await shoot("export-font-note");
-		await notes.first().waitFor({ timeout: 30000 });
-		assert.deepEqual(await notes.allInnerTexts(), [typefacesNotOfficeSafeMessage(families)], "one note, the sentence the command line prints");
-		assert.match(await notes.first().innerText(), /^The PPTX names .*Roboto.*not on every Windows and macOS machine/);
-		assert.match(await status.innerText(), /1 note to review/);
-		assert.doesNotMatch(await status.innerText(), /failed|error/i, "information: the export succeeded");
+		await shoot("export-font-embedded");
+		assert.equal(await view().locator(".opf-export-notes li").count(), 0, "no note");
+		assert.doesNotMatch(await status.innerText(), /to review/);
+		assert.doesNotMatch(await status.innerText(), /failed|error/i, "the export succeeded");
 	});
 
 	await run("a capable host binary Export denial is visible and never uses an iframe download", async () => {

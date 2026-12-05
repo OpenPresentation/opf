@@ -49,9 +49,12 @@ describe("pptx reader", () => {
 
   test("other values, other formats and as images are invalid", () => {
     assert.throws(() => resolveExportOptions({ format: "pptx", reader: "impress" }), /reader must be one of: powerpoint, keynote/);
-    assert.throws(() => resolveExportOptions({ format: "pdf", reader: "keynote" }), /reader and as apply to format pptx/);
-    assert.throws(() => resolveExportOptions({ format: "pptx", as: "images", reader: "keynote" }), /reader do not apply to as: "images"/);
-    assert.throws(() => resolveExportOptions({ format: "pptx", as: "images", reader: "powerpoint" }), /reader do not apply to as: "images"/);
+    assert.throws(() => resolveExportOptions({ format: "pdf", reader: "keynote" }), /reader, embedFonts and as apply to format pptx/);
+    assert.throws(() => resolveExportOptions({ format: "pptx", embedFonts: "all" }), /embedFonts must be one of: none, open/);
+    assert.throws(() => resolveExportOptions({ format: "pdf", embedFonts: "open" }), /embedFonts and as apply to format pptx/);
+    assert.equal(resolveExportOptions({ format: "pptx", embedFonts: "open" }).embedFonts, "open");
+    assert.throws(() => resolveExportOptions({ format: "pptx", as: "images", reader: "keynote" }), /reader and embedFonts do not apply to as: "images"/);
+    assert.throws(() => resolveExportOptions({ format: "pptx", as: "images", reader: "powerpoint" }), /reader and embedFonts do not apply to as: "images"/);
   });
 
   test("an opf-pptx without readerOptions is refused, naming the option or the flag", async () => {
