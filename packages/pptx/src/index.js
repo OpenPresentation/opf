@@ -5,6 +5,7 @@ import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix} from './font-weights.js';
 import {importTableFrames} from './table-import.js';
 import {applyChartFonts, applyPitchFamilies, finalizeFontsUsed, fontPitchFamilies} from './package-fonts.js';
+import {embedOpenFonts, embeddedTypefacesIn, openFaceRequests} from './embed-fonts.js';
 import {createNativeLatinSlots} from './native-latin-slots.js';
 import {createNativeTextFragments,planNativeTextFragments,importNativeTextFragments,adoptNativeFragmentGroups} from './native-text-fragments.js';
 import {createNativeScalarFragments,readNativeScalarGroups,adoptNativeScalarGroups} from './native-scalar-fragments.js';
@@ -121,7 +122,9 @@ export {OFFICE_SAFE_TYPEFACES, officeSafeTypeface} from './safe-typefaces.js';
  * `typefaces: 'safe'` to write their Office-safe equivalents instead.
  */
 export function typefacesNotOfficeSafe(input) {
-  return unsafeTypefacesIn(readInputZip(input));
+  // DD-30: a typeface the file embeds is drawn from its own face wherever it opens.
+  const entries = readInputZip(input), embedded = embeddedTypefacesIn(entries);
+  return unsafeTypefacesIn(entries).filter(family => !embedded.has(family));
 }
 
 /**
@@ -146,7 +149,7 @@ async function pictureSlidesPptx(presentation, options) {
     const code = error?.code === 'slide-rasterizer-unavailable' ? 'slide-rasterizer-unavailable' : 'slide-render-failed';
     throw new OPFPptxError(code, code === 'slide-rasterizer-unavailable' ? errorMessage(error) : `A slide could not be drawn for the pictures-only PPTX: ${errorMessage(error)}`, {cause: errorMessage(error), ...(error?.path ? {path: error.path} : {})});
   }
-  const {as, scale: _scale, slideRasterizer, typefaces, variables, svgRasters, ...rest} = options;
+  const {as, scale: _scale, slideRasterizer, typefaces, embedFonts, variables, svgRasters, ...rest} = options;
   return toPptx(deck, {...rest, provenance: false, bodyText: undefined});
 }
 export {DEFAULT_SIGNAL_LIMITS, SIGNALS_VERSION, isMonospaceFamily} from './import-signals.js';
@@ -259,6 +262,9 @@ export async function toPptx(input, options = {}) {
   }
   if (options.typefaces !== undefined && !['selected', 'safe'].includes(options.typefaces)) {
     throw new OPFPptxError('invalid-typefaces-option', "typefaces must be 'selected' or 'safe'.", {path: 'options.typefaces'});
+  }
+  if (options.embedFonts !== undefined && !['none', 'open'].includes(options.embedFonts)) {
+    throw new OPFPptxError('invalid-embed-fonts-option', "embedFonts must be 'none' or 'open'.", {path: 'options.embedFonts'});
   }
   if (options.diagrams !== undefined && !['picture', 'shapes'].includes(options.diagrams)) {
     throw new OPFPptxError('invalid-diagrams-option', "diagrams must be 'picture' or 'shapes'.", {path: 'options.diagrams'});
@@ -414,6 +420,8 @@ export async function toPptx(input, options = {}) {
   context.datasources = presentation.datasources;
   context.reportDiagnostic = options.onDiagnostic;
   context.safeTypeface = safeTypeface;
+  // DD-30: embedFonts "open" writes the open faces the package names (src/embed-fonts.js), from the caller's fonts handle.
+  context.embedFonts = options.embedFonts === 'open' ? {fonts: options.fonts, presentation, renderOptions: {catalogs: options.catalogs, ...(options.date ? {date: options.date} : {})}, safeTypeface} : undefined;
   context.imageFormat = options.imageFormat ?? "compatible";
   // Chartex export mode (FF-22b): 'auto' (default) writes native chartex parts for the constructs the native PowerPoint
   // check confirmed (treemap, histogram, pareto, box-and-whisker, waterfall, funnel) and the clustered column fallback
@@ -6969,6 +6977,20 @@ async function normalizePptxZip(raw, context) {
     output[path] = [encodeText(split.xml), output[path][1]];
   }
 
+  // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.
+  if (context.embedFonts) {
+    const {fonts, presentation, renderOptions, safeTypeface} = context.embedFonts, requests = openFaceRequests(output);
+    // A handle that loads faces on demand loads every style link of the open typefaces first (embed-fonts.js). Its notes about
+    // faces a family does not have are not the deck's: the export already reported what it drew.
+    if (requests.length && fonts?.registry?.fontNames && typeof fonts.ensure === 'function') {
+      try { await fonts.ensure(presentation, {renderOptions, preserveChosenFamilies: true, ...(safeTypeface ? {mapFamily: safeTypeface} : {}), measurementRequests: requests, onDiagnostic: () => {}}); } catch { /* embed what the handle holds */ }
+    }
+    try {
+      embedOpenFonts(output, {fonts: context.embedFonts.fonts, report: context.reportDiagnostic, zipOptions: {level: context.compressionLevel, mtime: context.zipDate}});
+    } catch (error) {
+      throw new OPFPptxError('packaging-failed', 'The open fonts could not be embedded.', {cause: errorMessage(error)});
+    }
+  }
   // Sort after chart/worksheet renaming; source counters can cross digit widths.
   const sortedOutput = Object.fromEntries(Object.keys(output).sort().map(path => [path, output[path]]));
   return stampGeneratedZip(zipSync(sortedOutput, {
