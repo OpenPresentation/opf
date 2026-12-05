@@ -28,7 +28,7 @@ const handle = {
 let calls = 0;
 const offline = { source: 'https://www.pptx.gallery', iconSets: { lucide: async () => { calls += 1; throw new Error('https://example.test/opf-icons/lucide.json could not be fetched: offline'); } } };
 const catalogs = [gallery, offline];
-const deck = { name: 'Offline', language: 'en', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ title: 'What we ship', items: [{ text: 'Fast', icon: 'lucide:truck' }, { text: 'Safe', icon: 'lucide:shield' }] }] };
+const deck = { name: 'Offline', language: 'en', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ title: 'What we ship', items: [{ text: 'Fast', icon: 'lucide:truck' }, { text: 'Safe', icon: 'lucide:shield' }] }] };
 
 // The gate loads once, the load fails, and nothing is left pending: no "did not finish loading".
 const gate = fontGate(handle);

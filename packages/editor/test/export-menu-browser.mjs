@@ -274,7 +274,7 @@ try {
 
   // ---- OPF source: JSON, YAML, Markdown ---------------------------------------------------------------------------------------------------
   const richDeck = {
-    name: 'Source deck', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' },
+    name: 'Source deck', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [{ id: 'a', title: 'Hello', items: ['One', 'Two'] }, { id: 'b', title: 'Table', table: { columns: ['A', 'B'], rows: [['1', '2']] } }],
   };
   await page.evaluate((value) => { window.deck = value; }, richDeck);

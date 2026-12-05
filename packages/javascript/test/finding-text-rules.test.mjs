@@ -52,7 +52,7 @@ const GOLDEN = {
   "catalog-record": ["The embedded theme `custom` is invalid: `background` should be an object, but it is text (`light1`).", "write an object."],
   "layout-region-reserved": ["Region name `start` is reserved, so it can't name a body region of layout `mine`. Reserved names: title, subtitle, tag, auto, start, center, end, top, middle, bottom.", "rename it, for example `start-area`."],
   "unresolved-reference-layout": ["Layout `pilars` is not embedded or in a registered catalog, so the slide is laid out automatically.", "did you mean `pillars`?"],
-  "unresolved-reference-theme": ["Theme `minimall` is not embedded or in a registered catalog, so the engine default is used.", "did you mean `minimal`?"],
+  "unresolved-reference-theme": ["Theme `nightt` is not embedded or in a registered catalog, so the engine default is used.", "did you mean `night`?"],
   "catalog-record-not-in-source": ["`my-special` says it comes from https://www.pptx.gallery, but that catalog has no such record. It is treated as your own.", "move it to `catalogs.custom`, or use an id that the catalog publishes."],
   "unused-reference": ["Reference `a` is never cited.", "cite it from a text, bullet or list item (`cite: \"a\"`), or remove it."],
   "unused-dataset": ["Dataset `sales` is not used by any chart or table.", "point a chart or table at it with `dataset: \"sales\"`, or remove it."],

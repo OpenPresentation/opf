@@ -8,7 +8,7 @@
   "tone": "inspirational",
   "narrative": "early-startup-pitch",
   "design": {
-    "theme": "bold",
+    "theme": "studio",
     "colorScheme": "cool-horizon",
     "fontScheme": "bookman",
     "dimensions": "widescreen",
@@ -304,57 +304,54 @@
         }
       },
       "themes": {
-        "bold": {
-          "name": "Bold",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "burnt-orange",
-          "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
-          "fontScheme": "impact",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent3",
-                  "accent1",
-                  "accent2",
-                  "accent4",
-                  "accent5",
-                  "accent6"
-                ]
-              }
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent4",
-                  "accent1",
                   "accent2",
-                  "accent3",
+                  "accent1",
+                  "accent6",
+                  "accent4",
                   "accent5",
-                  "accent6"
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
           ]
         }
       },
@@ -383,28 +380,28 @@
             "versatile"
           ]
         },
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#A64600",
-          "accent2": "#BA841C",
-          "accent3": "#26506E",
-          "accent4": "#9B8E5D",
-          "accent5": "#B63230",
-          "accent6": "#918A85",
-          "dark1": "#372E29",
-          "dark2": "#49301F",
-          "followedHyperlink": "#26506E",
-          "hyperlink": "#A64600",
-          "light1": "#FBF6F1",
-          "light2": "#F5E8DB",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm palette built around a deep burnt orange, with amber, navy, sand and red support on cream neutrals and a deep brown ground. It feels active without losing structure.",
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
           ]
         }
       },
@@ -420,16 +417,23 @@
           "type": "serif",
           "description": "Bookman is a serif OPF font scheme for Latin presentations, using Bookman Old Style for both headings and body text."
         },
-        "impact": {
-          "name": "Impact",
-          "app": "powerpoint",
+        "figtree": {
+          "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Impact",
-          "minor": "Grandview",
-          "textSample": "Strong bold headline",
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
-          "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
         }
       },
       "layouts": {

@@ -13,9 +13,9 @@ const drawn = (record, keys) => Object.fromEntries(keys.filter((key) => record[k
 
 describe('no built-in records', () => {
   test('a gallery id resolves only when the host registers the default catalog', () => {
-    const deck = { design: { theme: 'classic' }, slides: [{ layout: 'two-column', title: 'x' }] };
+    const deck = { design: { theme: 'studio' }, slides: [{ layout: 'two-column', title: 'x' }] };
     const alone = resolveSlideContext(deck, 0);
-    assert.deepEqual(alone.diagnostics.map((entry) => entry.reference), ['classic', 'two-column']);
+    assert.deepEqual(alone.diagnostics.map((entry) => entry.reference), ['studio', 'two-column']);
     assert.equal(alone.options.layout, undefined);
     const hosted = resolveSlideContext(deck, 0, { catalogs: [gallery] });
     assert.deepEqual(hosted.diagnostics, []);
@@ -24,7 +24,7 @@ describe('no built-in records', () => {
   });
 
   test('validate reports what no catalog defines, and nothing once the records are embedded', () => {
-    const deck = { narrative: 'classic-story', design: { theme: 'classic' }, slides: [{ layout: 'two-column', title: 'x' }] };
+    const deck = { narrative: 'classic-story', design: { theme: 'studio' }, slides: [{ layout: 'two-column', title: 'x' }] };
     // RR-75: the Node build registers the default catalog unless the call names catalogs; `catalogs: []` registers none.
     const unresolved = validate(deck, { only: ['references'], catalogs: [] }).findings.filter((finding) => finding.ruleId === 'opf/unresolved-reference');
     assert.deepEqual(unresolved.map((finding) => finding.path), ['/narrative', '/design/theme', '/slides/0/layout']);
@@ -34,7 +34,7 @@ describe('no built-in records', () => {
     const reopened = JSON.parse(JSON.stringify(saved));
     assert.deepEqual(Object.keys(reopened.catalogs), ['default']);
     assert.deepEqual(Object.keys(reopened.catalogs.default.layouts), ['two-column']);
-    assert.deepEqual(Object.keys(reopened.catalogs.default.themes), ['classic']);
+    assert.deepEqual(Object.keys(reopened.catalogs.default.themes), ['studio']);
     assert.deepEqual(resolveSlideContext(reopened, 0).diagnostics, []);
   });
 });
@@ -48,11 +48,13 @@ describe('engine defaults', () => {
     assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, defaults.fontScheme);
   });
 
-  // DD-01 reworked the gallery's color schemes and left the engine default as it was: the engine default color scheme moves
-  // with the default theme (studio) in a later design-defaults step, which ties it to a gallery record again. Until then it
-  // keeps cool-horizon's slots from before DD-01, and only the theme and the font scheme are the gallery's drawing fields.
-  test('they are the drawing fields of the gallery records minimal and aptos, and a full twelve-slot scheme', () => {
-    assert.deepEqual(ENGINE_DEFAULT_THEME, drawn(gallery.themes.minimal, ['background', 'dimensions']));
+  // DD-01 reworked the gallery's color schemes and left the engine default as it was, and DD-07 retired the gallery's minimal
+  // theme the engine default theme was taken from: the engine defaults move with the default theme (studio) in a later
+  // design-defaults step (DD-07b), which ties them to gallery records again. Until then the theme keeps the former minimal's
+  // drawing fields, the color scheme cool-horizon's slots from before DD-01, and only the font scheme is a gallery record's.
+  test('they are the former minimal theme, the aptos font scheme, and a full twelve-slot scheme', () => {
+    assert.deepEqual(ENGINE_DEFAULT_THEME, { background: { type: 'theme', slot: 'dark2' }, dimensions: 'widescreen' });
+    assert.equal(gallery.themes.minimal, undefined, 'the gallery no longer has the minimal theme');
     const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
     assert.deepEqual(Object.keys(ENGINE_DEFAULT_COLOR_SCHEME).sort(), [...slots].sort());
     assert.deepEqual(Object.keys(drawn(gallery.colorSchemes['cool-horizon'], slots)).sort(), [...slots].sort());
@@ -61,14 +63,14 @@ describe('engine defaults', () => {
 
   test('a deck that names nothing draws the same with and without the default catalog', () => {
     const deck = { slides: [{ title: 'Title', text: 'Body' }] };
-    const alone = resolveSlideContext(deck, 0), hosted = resolveSlideContext({ ...deck, design: { theme: 'minimal' } }, 0, { catalogs: [gallery] });
+    const alone = resolveSlideContext(deck, 0), hosted = resolveSlideContext(deck, 0, { catalogs: [gallery] });
     assert.deepEqual(alone.options.fontFamilies, hosted.options.fontFamilies);
     assert.equal(alone.options.darkBackground, hosted.options.darkBackground);
     assert.deepEqual([alone.options.width, alone.options.height], [hosted.options.width, hosted.options.height]);
-    // the colors are the engine default's and cool-horizon's, apart until the engine default follows the default theme (DD-01)
+    // the colors are the engine default's either way: registering the catalog adds nothing a deck does not name
     for (const slot of ['accent1', 'dark2', 'light1']) {
       assert.equal(alone.resolved.colorScheme[slot], ENGINE_DEFAULT_COLOR_SCHEME[slot], slot);
-      assert.equal(hosted.resolved.colorScheme[slot], gallery.colorSchemes['cool-horizon'][slot], slot);
+      assert.equal(hosted.resolved.colorScheme[slot], ENGINE_DEFAULT_COLOR_SCHEME[slot], slot);
     }
   });
 });

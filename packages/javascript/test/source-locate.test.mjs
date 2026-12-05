@@ -5,16 +5,16 @@ import { describe, test } from "node:test";
 
 import { locate, pathAt } from "../dist/source.js";
 
-const text = '{\n  "name": "Deck",\n  "design": {"theme": "minimal"},\n  "slides": [\n    {"title": "One"},\n    {"title": "Two", "items": ["a", "b"]}\n  ]\n}\n';
+const text = '{\n  "name": "Deck",\n  "design": {"theme": "night"},\n  "slides": [\n    {"title": "One"},\n    {"title": "Two", "items": ["a", "b"]}\n  ]\n}\n';
 const at = (range) => text.slice(range.offset, range.offset + range.length);
 
 describe("locate", () => {
   test("the value is the default part, with line and column in the Finding.location convention", () => {
     const range = locate(text, "json", "/design/theme");
-    assert.equal(at(range), '"minimal"');
+    assert.equal(at(range), '"night"');
     assert.deepEqual([range.line, range.column], [3, 23]);
     assert.equal(range.exact, undefined);
-    assert.equal(at(locate(text, "json", "/design")), '{"theme": "minimal"}');
+    assert.equal(at(locate(text, "json", "/design")), '{"theme": "night"}');
     assert.equal(at(locate(text, "json", "/slides/1/items/0")), '"a"');
     assert.equal(at(locate(text, "json", "")), text.trimEnd());
   });
@@ -22,10 +22,10 @@ describe("locate", () => {
     assert.deepEqual(locate(text, "json", ["slides", 1, "title"]), locate(text, "json", "/slides/1/title"));
   });
   test("the parts of a property", () => {
-    assert.equal(at(locate(text, "json", "/design/theme", { part: "value" })), '"minimal"');
+    assert.equal(at(locate(text, "json", "/design/theme", { part: "value" })), '"night"');
     assert.equal(at(locate(text, "json", "/design/theme", { part: "key" })), '"theme"');
     assert.equal(at(locate(text, "json", "/design/theme", { part: "colon" })), '"theme":');
-    assert.equal(at(locate(text, "json", "/design/theme", { part: "entry" })), '"theme": "minimal"');
+    assert.equal(at(locate(text, "json", "/design/theme", { part: "entry" })), '"theme": "night"');
     assert.equal(at(locate(text, "json", "/design", { part: "open" })), "{");
     assert.equal(at(locate(text, "json", "/slides", { part: "open" })), "[");
     assert.equal(at(locate(text, "json", "/name", { part: "open" })), '"');
@@ -37,7 +37,7 @@ describe("locate", () => {
   test("a node the text does not have is the nearest ancestor that exists, marked inexact", () => {
     const missing = locate(text, "json", "/design/colorScheme");
     assert.equal(missing.exact, false);
-    assert.equal(at(missing), '{"theme": "minimal"}');
+    assert.equal(at(missing), '{"theme": "night"}');
     const deeper = locate(text, "json", "/slides/5/title");
     assert.equal(at(deeper), '[\n    {"title": "One"},\n    {"title": "Two", "items": ["a", "b"]}\n  ]');
     assert.equal(deeper.exact, false);
@@ -86,14 +86,14 @@ describe("pathAt", () => {
     assert.equal(at(found.range), '"theme"');
   });
   test("on a value", () => {
-    const found = pathAt(text, "json", offsetOf('"minimal"', 3));
+    const found = pathAt(text, "json", offsetOf('"night"', 3));
     assert.deepEqual([found.path, found.part], [["design", "theme"], "value"]);
-    assert.equal(at(found.range), '"minimal"');
+    assert.equal(at(found.range), '"night"');
     assert.deepEqual(pathAt(text, "json", offsetOf('"b"', 1)).path, ["slides", 1, "items", 1]);
   });
   test("on the edges of a value", () => {
-    assert.equal(pathAt(text, "json", offsetOf('"minimal"')).part, "value");
-    assert.equal(pathAt(text, "json", offsetOf('"minimal"', 9)).part, "value");
+    assert.equal(pathAt(text, "json", offsetOf('"night"')).part, "value");
+    assert.equal(pathAt(text, "json", offsetOf('"night"', 7)).part, "value");
   });
   test("between the members of a container", () => {
     const inObject = pathAt(text, "json", offsetOf('"design"') - 1);

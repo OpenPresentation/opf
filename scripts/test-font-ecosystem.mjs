@@ -14,7 +14,7 @@ const array=v=>Array.isArray(v)?v:v?[v]:[];
 // OPF 0.15: core registers no catalog; this host registers the default catalog with every engine call (as the CLI does).
 const fonts=await loadFonts(),options={fonts,catalogs:[gallery]};
 const text='Wide letters WWW and narrow letters iii occupy different amounts of space. Actual fonts keep the layout honest. '.repeat(24);
-const source={name:'Measured font verification',design:{fontScheme:'roboto',theme:'classic'},slides:[{id:'metrics',title:'Use the actual font to fit the words',composition:{mode:'row',weights:[2,1]},blocks:[{text:'AVATAR office affinity. WWW iii. '.repeat(22)},{text:'Every preview and export starts from the same measured boxes.'}]},{id:'draft',title:'Continue at a readable size',text}]};
+const source={name:'Measured font verification',design:{fontScheme:'roboto',theme:'studio'},slides:[{id:'metrics',title:'Use the actual font to fit the words',composition:{mode:'row',weights:[2,1]},blocks:[{text:'AVATAR office affinity. WWW iii. '.repeat(22)},{text:'Every preview and export starts from the same measured boxes.'}]},{id:'draft',title:'Continue at a readable size',text}]};
 const {presentation}=paginate(source,options);
 assert.equal(presentation.slides.filter(slide=>slide.id.startsWith('draft')).map(slide=>slide.text).join(''),text);
 const editor=createEditorSession(presentation);

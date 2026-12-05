@@ -21,7 +21,7 @@ import { loadFonts } from '@openpresentation/opf-render/fonts-browser';
 import { gallery as defaultCatalog } from '@openpresentation/gallery';
 const faces = await fetch('./fonts.json').then(response => response.json());
 const fonts = await loadFonts({ faces: faces.map(face => ({ family: face.family, weight: face.weight, italic: face.italic, license: face.license, data: Uint8Array.from(atob(face.dataUrl.split(',')[1]), character => character.charCodeAt(0)) })), substitutionPolicy: 'visual', fallbackFamily: 'Roboto', scriptBaseUrl: './script-fonts/', lazyFontsBaseUrl: new URL('./', document.baseURI).href });
-const editor = createEditorSession({ name: 'Canvas fonts', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [
+const editor = createEditorSession({ name: 'Canvas fonts', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [
   { id: 'one', title: 'Quarterly review', text: 'Sales grew twelve percent.' },
   { id: 'two', title: 'Second slide', text: 'More detail follows.' },
 ] }, { rejectInvalid: true, catalogs: [defaultCatalog] });
@@ -106,7 +106,7 @@ try {
   // FF-41: a deck whose layout exists only in the host's catalogs (the canvas's renderOptions) loads exactly the faces it draws:
   // Raleway Regular for the body and Raleway Bold for the title, not the four Raleway files, and nothing is drawn before they load.
   const catalogBefore = faceRequests.length;
-  const catalogPending = await run(() => { window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Host layout', catalogs: { host: { source: 'pkg:host' } }, design: { theme: 'classic', fontScheme: 'raleway' }, slides: [{ id: 'a', layout: 'host:host-bullets', title: 'Quarterly review', items: ['Sales grew twelve percent.'] }] } }]); return window.harness.pending(window.harness.editor.presentation); });
+  const catalogPending = await run(() => { window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Host layout', catalogs: { host: { source: 'pkg:host' } }, design: { theme: 'studio', fontScheme: 'raleway' }, slides: [{ id: 'a', layout: 'host:host-bullets', title: 'Quarterly review', items: ['Sales grew twelve percent.'] }] } }]); return window.harness.pending(window.harness.editor.presentation); });
   assert.deepEqual(catalogPending.map(file => file.split('/').pop()).sort(), ['Raleway-Bold.ttf', 'Raleway-Regular.ttf'], `the catalog-only layout resolves and needs two Raleway faces: ${catalogPending}`);
   assert.equal(await tab.locator('#canvas svg').count(), 0, 'the host-layout deck is not drawn before its faces load');
   await settle();
@@ -115,14 +115,14 @@ try {
   assert.ok(now0.runs.length > 0 && now0.runs.every(run => run.family[0] === 'Raleway'), JSON.stringify(now0.runs.map(run => run.family[0])));
   // An italic run added by an edit fetches just the italic face.
   const italicBefore = faceRequests.length;
-  await run(() => { window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Host layout', catalogs: { host: { source: 'pkg:host' } }, design: { theme: 'classic', fontScheme: 'raleway' }, slides: [{ id: 'a', layout: 'host:host-bullets', title: 'Quarterly review', text: ['Sales grew ', { text: 'twelve', italic: true }, ' percent.'] }] } }]); });
+  await run(() => { window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Host layout', catalogs: { host: { source: 'pkg:host' } }, design: { theme: 'studio', fontScheme: 'raleway' }, slides: [{ id: 'a', layout: 'host:host-bullets', title: 'Quarterly review', text: ['Sales grew ', { text: 'twelve', italic: true }, ' percent.'] }] } }]); });
   await settle();
   await clean('italic edit');
   assert.deepEqual(faceRequests.slice(italicBefore).map(url => url.split('/').pop()), ['Raleway-Italic.ttf'], 'the italic edit fetched just the italic face');
 
   // Han-only text draws with the face of the deck's language (Korean here). A language switch (a dimension switch) to Japanese
   // then needs another face: it loads before the canvas draws.
-  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Han', language: 'ko', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'a', title: '漢字', text: '漢字' }] } }]));
+  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Han', language: 'ko', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'a', title: '漢字', text: '漢字' }] } }]));
   await settle();
   assert.ok((await state()).loaded.includes('Noto Sans KR'), 'Han text in a Korean deck loads Noto Sans KR');
   const before = faceRequests.length;
@@ -137,7 +137,7 @@ try {
   assert.ok(now.seen.loading > 0 && now.events.includes('loading') && now.events.at(-1) === 'ready');
 
   // Aptos with Japanese text, applied as one patch (the reported case): vendored Intos and the script face both load first.
-  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Aptos ja', language: 'ja', design: { theme: 'classic', fontScheme: 'aptos' }, slides: [{ id: 'a', title: '四半期レビュー 12%', text: '売上は前年同期比で12%増加しました。' }, { id: 'b', title: '第二のスライド', text: '日本語の本文です。' }] } }]));
+  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Aptos ja', language: 'ja', design: { theme: 'studio', fontScheme: 'aptos' }, slides: [{ id: 'a', title: '四半期レビュー 12%', text: '売上は前年同期比で12%増加しました。' }, { id: 'b', title: '第二のスライド', text: '日本語の本文です。' }] } }]));
   assert.equal(await tab.locator('#canvas svg').count(), 0, 'no slide is drawn before Intos and the Japanese face are loaded');
   await settle();
   now = await clean('Aptos with Japanese');
@@ -148,7 +148,7 @@ try {
   assert.match((await state()).runs.map(run => run.text).join(' '), /第二のスライド/);
 
   // Font scheme switches to lazy families: Open Sans (catalog id) and Barlow (a record carried with the switch).
-  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Latin', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Quarterly review', text: 'Sales grew twelve percent.' }] } }]));
+  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Latin', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Quarterly review', text: 'Sales grew twelve percent.' }] } }]));
   await settle();
   const pendingOpenSans = await run(() => { window.harness.switchDimension(window.harness.editor, 'font-schemes', 'open-sans'); return window.harness.pending(window.harness.editor.presentation); });
   assert.ok(pendingOpenSans.some(file => /open-sans/.test(file)), `Open Sans is pending: ${pendingOpenSans}`);
@@ -201,7 +201,7 @@ try {
   // An in-progress edit that needs a script face waits for it, draws, and commits.
   await run(() => window.harness.switchDimension(window.harness.editor, 'font-schemes', 'roboto'));
   await settle();
-  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Draft', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Quarterly review', text: 'Sales grew twelve percent.' }] } }]));
+  await run(() => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Draft', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Quarterly review', text: 'Sales grew twelve percent.' }] } }]));
   await settle();
   await tab.locator('#canvas [data-canvas-target][data-opf-path="slides.0.title"]').dblclick();
   const input = tab.getByRole('textbox', { name: 'Edit title inline', exact: true });

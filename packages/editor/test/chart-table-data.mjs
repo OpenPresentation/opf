@@ -23,7 +23,7 @@ const C_ALL = "slides.0.blocks.5.chart";
 
 const deck = () => ({
   name: "Chart and table data",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   datasets: {
     revenue: {
       title: "Revenue by quarter",
@@ -84,7 +84,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 {
   const editor = session({
     name: "Plain",
-    design: { theme: "minimal", fontScheme: "aptos" },
+    design: { theme: "night", fontScheme: "aptos" },
     slides: [{ id: "p", title: "P", blocks: [{ chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12], ["Q2", 18]] } } }, { table: { columns: ["A", "B"], rows: [["x", 1]] } }] }],
   });
   const grid0 = grid.describeDataGrid(editor.presentation, "slides.0.blocks.0.chart");
@@ -158,7 +158,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   // A document that already holds text the strict rule reads as a gap: the grid says so, by core's rule.
   const odd = session({
     name: "Odd",
-    design: { theme: "minimal", fontScheme: "aptos" },
+    design: { theme: "night", fontScheme: "aptos" },
     slides: [{ id: "o", title: "O", chart: { type: "column", data: { columns: ["Q", "V"], rows: [["a", "12%"], ["b", "1e3"], ["c", "0x10"], ["d", " 7 "], ["e", "(5)"]] } } }],
   });
   const warned = grid.describeDataGrid(odd.presentation, "slides.0.chart").warnings.map((entry) => entry.row);
@@ -204,7 +204,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   step(editor, "clear a styled header's format", () => grid.setGridColumnFormat(editor, T_INLINE, 2, null), () => {
     assert.deepEqual(editor.get(`${T_INLINE}.columns.2`), { value: "Growth", style: { align: "end" } });
   });
-  const noHeader = session({ name: "NH", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "n", title: "N", table: { rows: [["a", 1]] } }] });
+  const noHeader = session({ name: "NH", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "n", title: "N", table: { rows: [["a", 1]] } }] });
   refuses(noHeader, "a table without a header", () => grid.setGridColumnFormat(noHeader, "slides.0.table", 1, "0"), "grid-no-header");
 
   // A dataset column's format is the dataset's.
@@ -443,7 +443,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 {
   const csv = "Quarter,Revenue,Costs\nQ1,12,8\nQ2,18,11\n";
   const content = ingest(csv, { as: "chart", chartType: "column" });
-  const editor = session({ name: "Import", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "a", title: "A", text: "Hello" }] });
+  const editor = session({ name: "Import", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "a", title: "A", text: "Hello" }] });
   const stored = prepareDatasetImport(editor.presentation, content, { id: "revenue", provenance: { datasource: { src: "./revenue.csv" }, query: "FY26!A1:C3", retrieved: "2026-10-05" } });
   assert.deepEqual(stored.content, { chart: { type: "column", data: { dataset: "revenue" } } });
   assert.equal(stored.replaced, false);
@@ -506,7 +506,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   // A new column of a dataset is named distinctly from every column of the dataset, also the ones `fields` hides.
   const hidden = () => ({
     name: "Hidden names",
-    design: { theme: "minimal", fontScheme: "aptos" },
+    design: { theme: "night", fontScheme: "aptos" },
     datasets: { ds: { columns: ["A", "New column", "B"], rows: [["a", "x", 1], ["b", "y", 2]] } },
     slides: [{ id: "d", title: "D", blocks: [
       { chart: { type: "column", data: { dataset: "ds", fields: ["A", "B"] } } },
@@ -531,7 +531,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 {
   // A header that holds DataColumn objects: turning the header off, styling and merging keep the document valid.
   const withHeader = () => ({
-    name: "Header", design: { theme: "minimal", fontScheme: "aptos" },
+    name: "Header", design: { theme: "night", fontScheme: "aptos" },
     slides: [{ id: "d", title: "D", blocks: [{ table: { columns: ["Region", { name: "Share", format: "0%" }], rows: [["EMEA", 0.4], ["APAC", 0.6]] } }] }],
   });
   const T = "slides.0.blocks.0.table";
@@ -552,7 +552,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 {
   // Switching a scatter chart to a type without an X axis drops the `mapping.x` the type cannot use.
   const scatter = () => ({
-    name: "Scatter", design: { theme: "minimal", fontScheme: "aptos" },
+    name: "Scatter", design: { theme: "night", fontScheme: "aptos" },
     slides: [{ id: "d", title: "D", blocks: [{ chart: { type: "scatter", data: { columns: ["L", "X", "Y", "Z"], rows: [["a", 1, 2, 3]] }, mapping: { x: "Z", series: ["Y"] } } }] }],
   });
   const editor = session(scatter());
@@ -571,7 +571,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 // --- inserting slides that use a shared dataset ---------------------------------------------------------------------
 {
   const incoming = (rows) => ({
-    name: "Other", design: { theme: "minimal", fontScheme: "aptos" },
+    name: "Other", design: { theme: "night", fontScheme: "aptos" },
     datasets: { revenue: { columns: ["Quarter", "Revenue"], rows }, spare: { columns: ["X"], rows: [[1]] } },
     slides: [{ id: "in", title: "In", blocks: [{ chart: { type: "column", data: { dataset: "revenue" }, mapping: { series: ["Revenue"] } } }, { table: { dataset: "revenue", fields: ["Quarter"] } }] }],
   });
@@ -589,7 +589,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   assert.deepEqual(Object.keys(same.presentation.datasets), ["revenue"], "an identical dataset is reused");
   assert.equal(same.presentation.slides[1].blocks[0].chart.data.dataset, "revenue");
   // A deck with no datasets takes the incoming ones as they are.
-  const bare = prepareOpfImport({ name: "Bare", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "b", title: "B", blocks: [{ text: "x" }] }] }, { presentation: incoming([["Q1", 1]]) }, { mode: "insert", slideIndex: 0 });
+  const bare = prepareOpfImport({ name: "Bare", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "b", title: "B", blocks: [{ text: "x" }] }] }, { presentation: incoming([["Q1", 1]]) }, { mode: "insert", slideIndex: 0 });
   assert.deepEqual(Object.keys(bare.presentation.datasets), ["revenue"]);
   assert.equal(validate(bare.presentation, { only: ["format"] }).valid, true);
 }
@@ -597,12 +597,12 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 // --- inserting slides whose data names a data source (FR-04) ---------------------------------------------------------------
 {
   const incoming = (source) => ({
-    name: "Other", design: { theme: "minimal", fontScheme: "aptos" },
+    name: "Other", design: { theme: "night", fontScheme: "aptos" },
     datasources: { warehouse: source, unused: { title: "No dataset names it" } },
     datasets: { feed: { columns: ["Quarter", "Revenue"], rows: [["Q1", 1]], datasource: "warehouse", retrieved: "2026-11-01" } },
     slides: [{ id: "in", title: "In", blocks: [{ table: { dataset: "feed" } }, { chart: { type: "column", data: { columns: ["A", "B"], rows: [["x", 1]], datasource: "warehouse" } } }] }],
   });
-  const bare = { name: "Bare", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "b", title: "B", blocks: [{ text: "x" }] }] };
+  const bare = { name: "Bare", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "b", title: "B", blocks: [{ text: "x" }] }] };
   // A deck without data sources takes the ones the inserted slides use, and no more.
   const first = prepareOpfImport(bare, { presentation: incoming({ connector: "postgres" }) }, { mode: "insert", slideIndex: 0 });
   assert.deepEqual(Object.keys(first.presentation.datasources), ["warehouse"], "the data source the dataset names comes along; the unused one does not");

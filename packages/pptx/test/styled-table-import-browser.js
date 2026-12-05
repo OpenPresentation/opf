@@ -11,7 +11,7 @@ const toSvg = (deck, slide, options) => render.toSvg(deck, slide, host(options))
 const out=document.querySelector('pre');let checks=0;
 const check=(ok,message)=>{if(!ok)throw Error(message);checks++;};
 try {
- const source={design:{theme:'classic',fontScheme:'roboto'},slides:[{title:'Native styled table import',table:{columns:['Team','Stage','Status'],rows:[
+ const source={design:{theme:'studio',fontScheme:'roboto'},slides:[{title:'Native styled table import',table:{columns:['Team','Stage','Status'],rows:[
   [{value:'Design',rowSpan:2,style:{fill:'#DBEAFE',anchor:'middle'}},'Preview',{value:[{text:'Ready',bold:true,color:'#166534'}],style:{fill:'#DCFCE7',align:'center'}}],
   [null,'Editing',{value:'In progress',style:{fill:'#FEF3C7',color:'#92400E',align:'center'}}],
   [{value:'One native merged cell',colSpan:3,style:{fill:'#F1F5F9',padding:{top:12,bottom:12},borders:{top:{color:'#64748B',width:2,dash:'dash'}}}},null,null]

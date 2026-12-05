@@ -5,7 +5,7 @@ The default catalog for Open Presentation: layouts, themes, color schemes and fo
 [pptx.gallery](https://www.pptx.gallery).
 
 It holds every layout, theme, color scheme, font scheme, narrative, audience, purpose and tone that
-[OPF](https://openpresentation.org) decks name by id (`layout: "pillars"`, `design: { theme: "minimal" }`). Engines
+[OPF](https://openpresentation.org) decks name by id (`layout: "pillars"`, `design: { theme: "night" }`). Engines
 never fetch records: a host registers the catalogs it trusts, and this package is the catalog every OPF host registers by
 default.
 
@@ -197,7 +197,7 @@ OPF core 0.23.0): a background slot (`"light1"`, `"light2"`, `"dark1"`, `"dark2"
 permutation of `accent1` to `accent6` to reorder the accents. A variant is a map over the theme's one color scheme, as
 PowerPoint's color map is, never a second scheme: dark is the same twelve slots with the text and background roles swapped.
 Every theme offers `light`, `light-alt`, `dark` and `dark-alt`; the variant whose background is the theme's own `background`
-is the theme's look (Minimal's own is `dark2`, so its `dark` is `dark2`). A host applies a variant by writing its `variant`
+is the theme's look (Night's own is `dark1`, so its `dark` is `dark1`). A host applies a variant by writing its `variant`
 value to `design.variant`. There is no separate dark theme: the `dark` theme of 3.x is the `dark` variant of any theme.
 
 ## Contributing a layout

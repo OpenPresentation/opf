@@ -16,7 +16,7 @@ import {
 const deck = () => ({
   name: "Acme review",
   description: "Acme quarterly numbers",
-  design: { theme: "minimal", fontScheme: "roboto", footer: { center: { text: "Acme confidential" } } },
+  design: { theme: "night", fontScheme: "roboto", footer: { center: { text: "Acme confidential" } } },
   assets: { logo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=" },
   slides: [
     {
@@ -50,7 +50,7 @@ const session = () => createEditorSession(deck(), { rejectInvalid: true });
     "Table header 1", "Table row 1, column 1", "Table row 2, column 1", "Chart label 2", "Image alt text", "Code", "Block 1 · Text", "Block 2 · List item 1", "Header start"]) {
     assert.ok(labels.some((label) => label.endsWith(expected)), `searches ${expected}: ${labels.join("; ")}`);
   }
-  assert.ok(!fields.some((field) => /asset:|data:|minimal|roboto/.test(field.text)), "never searches asset references or design ids");
+  assert.ok(!fields.some((field) => /asset:|data:|night|roboto/.test(field.text)), "never searches asset references or design ids");
   assert.ok(!fields.some((field) => field.label.includes("Metric value")), "a numeric metric value is not text");
   assert.ok(!fields.some((field) => /javascript/.test(field.text)), "language names are not searched");
   assert.equal(collectSearchFields(deck(), { notes: false }).some((field) => field.kind === "notes"), false);

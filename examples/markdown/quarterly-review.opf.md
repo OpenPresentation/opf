@@ -6,7 +6,7 @@ author: Operations team
 language: en-US
 duration: 20
 design:
-  theme: classic
+  theme: studio
   colorScheme: forest-green
   fontScheme: aptos
 variables:
