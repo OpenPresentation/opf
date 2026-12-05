@@ -98,7 +98,9 @@ jobs:
   # packages/integration, MR-23: any package change selects it at contract tier), `goldens` (the raster regression gate on its own,
   # with the changed slides kept, when a golden input changed), `gallery-gates` (engine-dependent gallery gates, run from the root
   # where core and the renderer are devDependencies: a change in the gallery, core or the renderer re-runs them, the one edge the
-  # manifests cannot express) and `pack-shape` (the shape of the tarballs only; the packed-install consumers run in nightly.yml).
+  # manifests cannot express), `pack-shape` (the shape of the tarballs only; the packed-install consumers run in nightly.yml) and
+  # `defaults-metrics` (DD-15: the design-defaults metrics of the showcase decks, the starter and the layout samples against
+  # scripts/defaults-targets.json, when an example, the gallery, the reference data, the composition engine or the renderer changed).
   check:
     name: ${{ matrix.name }}
     needs: scope
@@ -376,6 +378,14 @@ jobs:
         if: ${{ matrix.job == 'integration' }}
         run: pnpm --filter @openpresentation/integration --fail-if-no-match run test
 
+      # --- photos -------------------------------------------------------------------------------------------------------------
+
+      - name: Photographs and their license manifest (DD-10)
+        if: ${{ matrix.job == 'photos' }}
+        run: |
+          pnpm --filter @openpresentation/photos --fail-if-no-match run test
+          pnpm run check:picture-licenses
+
       # --- goldens ------------------------------------------------------------------------------------------------------------
 
       - name: Golden hashes of the examples corpus
@@ -402,6 +412,12 @@ jobs:
       - name: Pack dry run of the seven published packages
         if: ${{ matrix.job == 'pack-shape' }}
         run: pnpm --filter './packages/**' --filter '!@openpresentation/integration' exec npm pack --dry-run --ignore-scripts --cache "$RUNNER_TEMP/npm-cache"
+
+      # --- defaults-metrics -----------------------------------------------------------------------------------------------------
+
+      - name: Design-defaults metrics against their targets (DD-15)
+        if: ${{ matrix.job == 'defaults-metrics' }}
+        run: pnpm check:defaults-metrics
 
       # --- evidence of a failed leg --------------------------------------------------------------------------------------------
 
