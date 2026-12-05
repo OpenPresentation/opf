@@ -59,7 +59,9 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
     ["titleAlignment", "titlePosition", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
-  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], design[option.id].enum, `${option.id} values follow the schema`);
+  // A property that references a definition (FR-12: ListBullet, a type or a styling object) offers the values of its string branch.
+  const enumOf = (property) => property.enum ?? schemas.presentation.$defs[property.$ref?.split("/").pop()]?.oneOf?.find((branch) => branch.enum)?.enum;
+  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], enumOf(design[option.id]), `${option.id} values follow the schema`);
   assert.deepEqual([...LOGO_SHAPES], Object.keys(schemas.presentation.$defs.OrganizationLogo.properties), "logo shapes follow the schema");
   assert.deepEqual([...LOGO_BACKGROUNDS], ["both", "onLight", "onDark"]);
   assert.equal(schemas.presentation.$defs.LogoSet, undefined, "the 12-field LogoSet is gone");
