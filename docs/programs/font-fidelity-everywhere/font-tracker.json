@@ -28,12 +28,12 @@
     "renderManifest": {
       "file": "docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json",
       "repository": "OpenPresentation/opf",
-      "commit": "d82074cc70f09b345fe90a03a22290ffe0db024d",
+      "commit": "866e619752949a094aa88101b525fc840f6ec6a0",
       "path": "packages/render/src/font-manifest.js",
-      "capturedAt": "2026-12-04",
+      "capturedAt": "2026-12-05",
       "manifestVersion": 1,
-      "packages": 66,
-      "faces": 212
+      "packages": 69,
+      "faces": 230
     },
     "parity": {
       "file": "docs/programs/font-fidelity-everywhere/gallery-support/parity/parity-results-2026-10-02-published-0.12.json",
@@ -502,9 +502,9 @@
       "totalFamilies": 172,
       "openDirectlyUsable": {
         "total": 74,
-        "drawnAsItself": 67,
+        "drawnAsItself": 70,
         "openAlias": 4,
-        "notBundled": 3,
+        "notBundled": 0,
         "aliases": [
           "Liberation Mono",
           "Liberation Sans",
@@ -546,13 +546,13 @@
         },
         "replacementFaces": 50,
         "manifestPackagesByLicense": {
-          "OFL-1.1": 66
+          "OFL-1.1": 69
         },
         "manifestFacesByLicense": {
-          "OFL-1.1": 212
+          "OFL-1.1": 230
         },
-        "manifestPackages": 66,
-        "manifestFaces": 212
+        "manifestPackages": 69,
+        "manifestFaces": 230
       }
     },
     "byClass": {
@@ -562,21 +562,21 @@
       "special": 3
     },
     "byStatus": {
-      "loading-gap": 3,
+      "loading-gap": 0,
       "style-gap": 0,
       "policy-gap": 0,
       "needs-special-path": 0,
       "code-table": 0,
       "visual-gap": 0,
       "script-gap": 25,
-      "baseline-needed": 1,
+      "baseline-needed": 4,
       "metric-measured": 0,
       "documented-visual": 65,
       "qualified": 78
     },
     "byPhase": {
-      "1": 1,
-      "2": 3,
+      "1": 4,
+      "2": 0,
       "3": 0,
       "4": 25,
       "5": 143
@@ -584,23 +584,23 @@
     "hostVerification": {
       "node": {
         "verified": 145,
-        "unverified": 24,
-        "NA": 3
+        "unverified": 27,
+        "NA": 0
       },
       "browser": {
         "verified": 144,
-        "unverified": 25,
-        "NA": 3
+        "unverified": 28,
+        "NA": 0
       },
       "editor": {
         "verified": 145,
-        "unverified": 24,
-        "NA": 3
+        "unverified": 27,
+        "NA": 0
       },
       "galleryEditor": {
         "verified": 145,
-        "unverified": 24,
-        "NA": 3
+        "unverified": 27,
+        "NA": 0
       },
       "galleryCards": {
         "verified": 100,
@@ -789,8 +789,8 @@
     "nativePartialFamilies": [],
     "nativeFailedFamilies": [],
     "bundled": {
-      "yes": 169,
-      "no": 3
+      "yes": 172,
+      "no": 0
     },
     "parityRerunNeeded": 7
   },
@@ -4143,7 +4143,7 @@
         "valuesAffected": 4,
         "valuesOpen": 4,
         "hostFactor": 0.25,
-        "rank": 49
+        "rank": 46
       }
     },
     {
@@ -5854,7 +5854,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 50
+        "rank": 47
       }
     },
     {
@@ -7112,7 +7112,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 51
+        "rank": 48
       }
     },
     {
@@ -7390,7 +7390,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 52
+        "rank": 49
       }
     },
     {
@@ -7672,7 +7672,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 38
+        "rank": 35
       }
     },
     {
@@ -8817,7 +8817,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 53
+        "rank": 50
       }
     },
     {
@@ -9395,7 +9395,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 54
+        "rank": 51
       }
     },
     {
@@ -9895,7 +9895,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 55
+        "rank": 52
       }
     },
     {
@@ -10171,7 +10171,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 39
+        "rank": 36
       }
     },
     {
@@ -10452,7 +10452,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 40
+        "rank": 37
       }
     },
     {
@@ -10740,7 +10740,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 41
+        "rank": 38
       }
     },
     {
@@ -11044,7 +11044,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 56
+        "rank": 53
       }
     },
     {
@@ -12809,13 +12809,61 @@
         "pendingBundle": null
       },
       "bundled": {
-        "yes": false,
+        "yes": true,
         "applies": "self",
         "family": "DM Sans",
-        "packages": [],
-        "faces": [],
-        "stylesAvailable": [],
-        "pack": null
+        "pack": "open",
+        "packages": [
+          {
+            "name": "@expo-google-fonts/dm-sans",
+            "version": "0.4.2",
+            "pack": "open",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/dm-sans/v/0.4.2",
+            "vendored": "fonts/dm-sans",
+            "license": "OFL-1.1",
+            "reservedFontNames": []
+          }
+        ],
+        "faces": [
+          {
+            "style": "400",
+            "file": "DMSans_400Regular.ttf",
+            "sha256": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec"
+          },
+          {
+            "style": "400i",
+            "file": "DMSans_400Regular_Italic.ttf",
+            "sha256": "2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a"
+          },
+          {
+            "style": "500",
+            "file": "DMSans_500Medium.ttf",
+            "sha256": "568dafd2db3728534b42c064e63ed1ff45ec97739bc21e407123dfddcb2ad255"
+          },
+          {
+            "style": "600",
+            "file": "DMSans_600SemiBold.ttf",
+            "sha256": "b3ee9c6f271318066adae56c3033e6e4192f88f5d127cb507686d89a0a269168"
+          },
+          {
+            "style": "700",
+            "file": "DMSans_700Bold.ttf",
+            "sha256": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc"
+          },
+          {
+            "style": "700i",
+            "file": "DMSans_700Bold_Italic.ttf",
+            "sha256": "4fc78e9e6c6f77055d07cc5d382f449e764083019aae4246bd29df8a9ad7409d"
+          }
+        ],
+        "stylesAvailable": [
+          "400",
+          "400i",
+          "500",
+          "600",
+          "700",
+          "700i"
+        ]
       },
       "stylesRequired": [
         "400",
@@ -12825,12 +12873,7 @@
       ],
       "replacementStylesRequired": null,
       "stylesRequiredByRole": {},
-      "stylesMissing": [
-        "400",
-        "400i",
-        "700",
-        "700i"
-      ],
+      "stylesMissing": [],
       "stylesExplicitGaps": [],
       "approximateStyles": [],
       "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
@@ -12840,17 +12883,17 @@
       "measurements": null,
       "candidates": [],
       "hostVerification": {
-        "node": "NA",
-        "browser": "NA",
-        "editor": "NA",
-        "galleryEditor": "NA",
+        "node": "unverified",
+        "browser": "unverified",
+        "editor": "unverified",
+        "galleryEditor": "unverified",
         "galleryCards": "NA"
       },
       "hostLoading": {
-        "node": "not bundled",
-        "browser": "not bundled",
-        "editor": "not bundled",
-        "galleryEditor": "not bundled",
+        "node": "only when pack: 'office' is requested (loadOfficeFontRegistry adds the open pack unless includeOpenFonts is false)",
+        "browser": "lazy: the browser loader fetches hash-verified vendored faces on demand (opf-render#54)",
+        "editor": "lazy: the playground loads them on demand (opf-editor#42)",
+        "galleryEditor": "lazy: the font gate loads them on demand from the page's fonts/ directory (opf-editor 0.10.1, pptx-gallery#59: hash-pinned public/opf-editor/lazy-fonts.json, same-origin)",
         "galleryCards": "no self-hosted card preview"
       },
       "nativeVerification": {
@@ -12877,12 +12920,12 @@
         "resolvedAtRun": [],
         "pptxNamedValues": 0,
         "byDimension": {},
-        "expectedStatusOnMain": "missing",
+        "expectedStatusOnMain": "real",
         "rerunNeeded": false
       },
-      "phase": 2,
-      "status": "loading-gap",
-      "statusReason": "route face DM Sans is not bundled by opf-render",
+      "phase": 1,
+      "status": "baseline-needed",
+      "statusReason": "bundled with required styles; fresh per-host verification outstanding",
       "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/dm-sans@0.4.2 instances (no Reserved Font Name; googlefonts/dm-fonts Sans/OFL.txt). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
       "evidence": [
         {
@@ -12891,12 +12934,12 @@
         }
       ],
       "priority": {
-        "score": 3,
-        "severity": 3,
+        "score": 1,
+        "severity": 1,
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 22
+        "rank": 54
       }
     },
     {
@@ -13382,7 +13425,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 29
+        "rank": 26
       }
     },
     {
@@ -14212,7 +14255,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 57
+        "rank": 55
       }
     },
     {
@@ -14466,7 +14509,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 58
+        "rank": 56
       }
     },
     {
@@ -14741,7 +14784,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 42
+        "rank": 39
       }
     },
     {
@@ -15887,7 +15930,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 59
+        "rank": 57
       }
     },
     {
@@ -16489,7 +16532,7 @@
         "valuesAffected": 5,
         "valuesOpen": 5,
         "hostFactor": 0.25,
-        "rank": 28
+        "rank": 25
       }
     },
     {
@@ -16741,7 +16784,7 @@
         "valuesAffected": 3,
         "valuesOpen": 3,
         "hostFactor": 0.25,
-        "rank": 32
+        "rank": 29
       }
     },
     {
@@ -17542,7 +17585,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 33
+        "rank": 30
       }
     },
     {
@@ -17565,13 +17608,61 @@
         "pendingBundle": null
       },
       "bundled": {
-        "yes": false,
+        "yes": true,
         "applies": "self",
         "family": "Inter",
-        "packages": [],
-        "faces": [],
-        "stylesAvailable": [],
-        "pack": null
+        "pack": "open",
+        "packages": [
+          {
+            "name": "@expo-google-fonts/inter",
+            "version": "0.4.2",
+            "pack": "open",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/inter/v/0.4.2",
+            "vendored": "fonts/inter",
+            "license": "OFL-1.1",
+            "reservedFontNames": []
+          }
+        ],
+        "faces": [
+          {
+            "style": "400",
+            "file": "Inter_400Regular.ttf",
+            "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50"
+          },
+          {
+            "style": "400i",
+            "file": "Inter_400Regular_Italic.ttf",
+            "sha256": "c8c09e4bd08de7b901b4561f16ce9bb1ab3ffa420cfaef9f2a40286e14300e75"
+          },
+          {
+            "style": "500",
+            "file": "Inter_500Medium.ttf",
+            "sha256": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5"
+          },
+          {
+            "style": "600",
+            "file": "Inter_600SemiBold.ttf",
+            "sha256": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841"
+          },
+          {
+            "style": "700",
+            "file": "Inter_700Bold.ttf",
+            "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e"
+          },
+          {
+            "style": "700i",
+            "file": "Inter_700Bold_Italic.ttf",
+            "sha256": "bcc655acbd25f44eed4894f3c65f836503476db411c540d8dd5b616ef60c1825"
+          }
+        ],
+        "stylesAvailable": [
+          "400",
+          "400i",
+          "500",
+          "600",
+          "700",
+          "700i"
+        ]
       },
       "stylesRequired": [
         "400",
@@ -17581,12 +17672,7 @@
       ],
       "replacementStylesRequired": null,
       "stylesRequiredByRole": {},
-      "stylesMissing": [
-        "400",
-        "400i",
-        "700",
-        "700i"
-      ],
+      "stylesMissing": [],
       "stylesExplicitGaps": [],
       "approximateStyles": [],
       "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
@@ -17596,17 +17682,17 @@
       "measurements": null,
       "candidates": [],
       "hostVerification": {
-        "node": "NA",
-        "browser": "NA",
-        "editor": "NA",
-        "galleryEditor": "NA",
+        "node": "unverified",
+        "browser": "unverified",
+        "editor": "unverified",
+        "galleryEditor": "unverified",
         "galleryCards": "NA"
       },
       "hostLoading": {
-        "node": "not bundled",
-        "browser": "not bundled",
-        "editor": "not bundled",
-        "galleryEditor": "not bundled",
+        "node": "only when pack: 'office' is requested (loadOfficeFontRegistry adds the open pack unless includeOpenFonts is false)",
+        "browser": "lazy: the browser loader fetches hash-verified vendored faces on demand (opf-render#54)",
+        "editor": "lazy: the playground loads them on demand (opf-editor#42)",
+        "galleryEditor": "lazy: the font gate loads them on demand from the page's fonts/ directory (opf-editor 0.10.1, pptx-gallery#59: hash-pinned public/opf-editor/lazy-fonts.json, same-origin)",
         "galleryCards": "no self-hosted card preview"
       },
       "nativeVerification": {
@@ -17633,12 +17719,12 @@
         "resolvedAtRun": [],
         "pptxNamedValues": 0,
         "byDimension": {},
-        "expectedStatusOnMain": "missing",
+        "expectedStatusOnMain": "real",
         "rerunNeeded": false
       },
-      "phase": 2,
-      "status": "loading-gap",
-      "statusReason": "route face Inter is not bundled by opf-render",
+      "phase": 1,
+      "status": "baseline-needed",
+      "statusReason": "bundled with required styles; fresh per-host verification outstanding",
       "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/inter@0.4.2 instances (rsms/inter v4.1 LICENSE.txt declares no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
       "evidence": [
         {
@@ -17647,12 +17733,12 @@
         }
       ],
       "priority": {
-        "score": 3,
-        "severity": 3,
+        "score": 1,
+        "severity": 1,
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 23
+        "rank": 58
       }
     },
     {
@@ -19818,13 +19904,63 @@
         "pendingBundle": null
       },
       "bundled": {
-        "yes": false,
+        "yes": true,
         "applies": "self",
         "family": "Lato",
-        "packages": [],
-        "faces": [],
-        "stylesAvailable": [],
-        "pack": null
+        "pack": "open",
+        "packages": [
+          {
+            "name": "lato",
+            "version": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+            "pack": "open",
+            "source": "https://github.com/google/fonts/tree/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato",
+            "vendored": "fonts/lato",
+            "license": "OFL-1.1",
+            "reservedFontNames": [
+              "Lato"
+            ]
+          }
+        ],
+        "faces": [
+          {
+            "style": "300",
+            "file": "Lato-Light.ttf",
+            "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08"
+          },
+          {
+            "style": "400",
+            "file": "Lato-Regular.ttf",
+            "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+          },
+          {
+            "style": "400i",
+            "file": "Lato-Italic.ttf",
+            "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786"
+          },
+          {
+            "style": "700",
+            "file": "Lato-Bold.ttf",
+            "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+          },
+          {
+            "style": "700i",
+            "file": "Lato-BoldItalic.ttf",
+            "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8"
+          },
+          {
+            "style": "900",
+            "file": "Lato-Black.ttf",
+            "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337"
+          }
+        ],
+        "stylesAvailable": [
+          "300",
+          "400",
+          "400i",
+          "700",
+          "700i",
+          "900"
+        ]
       },
       "stylesRequired": [
         "400",
@@ -19834,12 +19970,7 @@
       ],
       "replacementStylesRequired": null,
       "stylesRequiredByRole": {},
-      "stylesMissing": [
-        "400",
-        "400i",
-        "700",
-        "700i"
-      ],
+      "stylesMissing": [],
       "stylesExplicitGaps": [],
       "approximateStyles": [],
       "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
@@ -19849,17 +19980,17 @@
       "measurements": null,
       "candidates": [],
       "hostVerification": {
-        "node": "NA",
-        "browser": "NA",
-        "editor": "NA",
-        "galleryEditor": "NA",
+        "node": "unverified",
+        "browser": "unverified",
+        "editor": "unverified",
+        "galleryEditor": "unverified",
         "galleryCards": "NA"
       },
       "hostLoading": {
-        "node": "not bundled",
-        "browser": "not bundled",
-        "editor": "not bundled",
-        "galleryEditor": "not bundled",
+        "node": "only when pack: 'office' is requested (loadOfficeFontRegistry adds the open pack unless includeOpenFonts is false)",
+        "browser": "lazy: the browser loader fetches hash-verified vendored faces on demand (opf-render#54)",
+        "editor": "lazy: the playground loads them on demand (opf-editor#42)",
+        "galleryEditor": "lazy: the font gate loads them on demand from the page's fonts/ directory (opf-editor 0.10.1, pptx-gallery#59: hash-pinned public/opf-editor/lazy-fonts.json, same-origin)",
         "galleryCards": "no self-hosted card preview"
       },
       "nativeVerification": {
@@ -19886,12 +20017,12 @@
         "resolvedAtRun": [],
         "pptxNamedValues": 0,
         "byDimension": {},
-        "expectedStatusOnMain": "missing",
+        "expectedStatusOnMain": "real",
         "rerunNeeded": false
       },
-      "phase": 2,
-      "status": "loading-gap",
-      "statusReason": "route face Lato is not bundled by opf-render",
+      "phase": 1,
+      "status": "baseline-needed",
+      "statusReason": "bundled with required styles; fresh per-host verification outstanding",
       "nextAction": "Bundled (DD-03): 300, 400, 700, 900 and the 400 and 700 italics, the unmodified google/fonts ofl/lato statics at 23e54b51ddff (Reserved Font Name \"Lato\"; that release has no 500 or 600). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
       "evidence": [
         {
@@ -19900,12 +20031,12 @@
         }
       ],
       "priority": {
-        "score": 3,
-        "severity": 3,
+        "score": 1,
+        "severity": 1,
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 24
+        "rank": 59
       }
     },
     {
@@ -20124,7 +20255,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 30
+        "rank": 27
       }
     },
     {
@@ -25580,7 +25711,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 1,
-        "rank": 31
+        "rank": 28
       }
     },
     {
@@ -37182,7 +37313,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 43
+        "rank": 40
       }
     },
     {
@@ -37880,7 +38011,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 34
+        "rank": 31
       }
     },
     {
@@ -38158,7 +38289,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 35
+        "rank": 32
       }
     },
     {
@@ -38532,7 +38663,7 @@
         "valuesAffected": 7,
         "valuesOpen": 7,
         "hostFactor": 0.25,
-        "rank": 25
+        "rank": 22
       }
     },
     {
@@ -39449,7 +39580,7 @@
         "valuesAffected": 7,
         "valuesOpen": 7,
         "hostFactor": 0.25,
-        "rank": 26
+        "rank": 23
       }
     },
     {
@@ -41281,7 +41412,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 44
+        "rank": 41
       }
     },
     {
@@ -41533,7 +41664,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 45
+        "rank": 42
       }
     },
     {
@@ -43323,7 +43454,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 46
+        "rank": 43
       }
     },
     {
@@ -43588,7 +43719,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 36
+        "rank": 33
       }
     },
     {
@@ -43853,7 +43984,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 37
+        "rank": 34
       }
     },
     {
@@ -44977,7 +45108,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 47
+        "rank": 44
       }
     },
     {
@@ -45621,7 +45752,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 48
+        "rank": 45
       }
     },
     {
@@ -47270,7 +47401,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 27
+        "rank": 24
       }
     }
   ]
