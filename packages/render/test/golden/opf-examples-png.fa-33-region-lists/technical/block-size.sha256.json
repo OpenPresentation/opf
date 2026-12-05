@@ -2,16 +2,16 @@
   "deck": "technical/block-size.opf.json",
   "entries": {
     "technical/block-size.opf.json#0": {
-      "sha256": "7fe9768ea913b95433cc3c1c46d1dc522db9ba728ada4e258e831ca3a7a44c61",
-      "bytes": 8018
+      "sha256": "daf754bcf9eb0cb10760ed8e4b88f56223152ca6fbf2660c22241c230c0a7b4c",
+      "bytes": 8671
     },
     "technical/block-size.opf.json#1": {
-      "sha256": "95811f5a63abe3abf8c07b179d7aaba2fd0d10095b54300518ce627b7e2e11a1",
-      "bytes": 7481
+      "sha256": "c9fbe17776fd86450eeee664b80812c43d1ca6dabf6fcc4050e7155fc0df6ee1",
+      "bytes": 7546
     },
     "technical/block-size.opf.json#2": {
-      "sha256": "c5b27a6b681a2902c0745ca39e8b6fc083ab28720cae1b90f425c83ad043b55c",
-      "bytes": 7075
+      "sha256": "64c39e2f2acba4b22a0a29f5b19be588b2fc4fe67f50b9dde0e2de4167cf23c0",
+      "bytes": 5907
     },
     "technical/block-size.opf.json#3": {
       "sha256": "45a8b75b032b55c8e42061fe3706bc157fc343fd3d3f9c205d3f7f37ce7d6dac",
