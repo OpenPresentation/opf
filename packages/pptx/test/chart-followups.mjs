@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
 import {composeSlide, resolveChartData} from '@openpresentation/opf/composition';
-import {toSvg} from '@openpresentation/opf-render';
+import {resolvePresentation, toSvg} from '@openpresentation/opf-render';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const decoder = new TextDecoder();
@@ -42,7 +42,12 @@ async function exported(deck) {
   const svg = toSvg(deck({type: 'pie', data}), 1, {trace: true});
   const text = [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].find(([, , body]) => body.replace(/<[^>]*>/g, '') === 'FY24');
   const ser = plain.charts[0].match(/<c:ser>[\s\S]*?<\/c:ser>/)[0];
-  assert.equal(`#${ser.match(/<c:dLbl>[\s\S]*?<a:srgbClr val="(\w{6})"\/>/)[1]}`, attrs(text[1]).fill.toUpperCase());
+  // DD-01: a label inside its slice takes the text color, else the slide's background color, before black or white; the background color is a
+  // scheme color, written as its slot (bg1, the slide's background through its color map), resolved here through the slide's own colors.
+  const paint = ser.match(/<c:dLbl>[\s\S]*?<a:(srgbClr|schemeClr) val="(\w+)"/);
+  const colors = resolvePresentation(deck({type: 'pie', data})).slides[0].design.colors;
+  const slot = {bg1: colors.background, tx1: colors.text};
+  assert.equal((paint[1] === 'srgbClr' ? `#${paint[2]}` : slot[paint[2]] ?? '').toUpperCase(), attrs(text[1]).fill.toUpperCase());
   checks += 8;
 }
 

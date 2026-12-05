@@ -69,7 +69,7 @@ export function applySliceLabels(xml, info) {
   return xml.replace(/<c:(pieChart|doughnutChart)>[\s\S]*?<\/c:\1>/, group => group.replace(/<c:ser>[\s\S]*?<\/c:ser>/, ser => {
     const points = labels.map(({row, position}) => {
       const inside = position !== 'outside';
-      const color = inside ? String(textColorForFill(`#${info.fills[row] ?? '000000'}`, `#${info.labelColor}`)).replace(/^#/, '').toUpperCase() : info.labelColor;
+      const color = inside ? String(textColorForFill(`#${info.fills[row] ?? '000000'}`, `#${info.labelColor}`, info.background)).replace(/^#/, '').toUpperCase() : info.labelColor;
       return `<c:dLbl><c:idx val="${row}"/>${NO_LINE}${textProperties(color, info.size, info.font)}${doughnut ? '' : `<c:dLblPos val="${inside ? 'inEnd' : 'outEnd'}"/>`}` +
         '<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="1"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbl>';
     }).join('');

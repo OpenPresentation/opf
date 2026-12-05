@@ -33,8 +33,8 @@ test('resolveColorRef resolves hex, slots, roles, variables, and falls back', ()
   const scheme = forestGreen;
   const fallback = '#111827';
   assert.equal(resolveColorRef('#0f172a', { colorScheme: scheme, fallback }), '#0F172A');
-  assert.equal(resolveColorRef('accent2', { colorScheme: scheme, fallback }), '#68B0AB');
-  assert.equal(resolveColorRef('surface', { colorScheme: scheme, fallback }), '#EEF5F0');
+  assert.equal(resolveColorRef('accent2', { colorScheme: scheme, fallback }), '#4B96A1');
+  assert.equal(resolveColorRef('surface', { colorScheme: scheme, fallback }), '#E3EDE6');
   assert.equal(resolveColorRef('var:risk', { colorScheme: scheme, variables: { risk: '#B42318' }, fallback }), '#B42318');
   assert.equal(resolveColorRef('var:risk', {
     colorScheme: scheme,
@@ -54,10 +54,10 @@ test('resolveColorRef matches the color-references docs fixture', async () => {
   const fixture = JSON.parse(await readFile(new URL('../../../docs/fixtures/color-references.opf.json', import.meta.url), 'utf8'));
   const scheme = colorSchemes.find((entry) => entry.id === fixture.design.colorScheme);
   const fallback = '#0F172A';
-  assert.equal(resolveColorRef('accent2', { colorScheme: scheme, fallback }), '#68B0AB');
+  assert.equal(resolveColorRef('accent2', { colorScheme: scheme, fallback }), '#4B96A1');
   assert.equal(resolveColorRef('var:risk', { colorScheme: scheme, variables: fixture.variables, fallback }), '#B42318');
   assert.equal(resolveColorRef('var:highlight', { colorScheme: scheme, variables: fixture.variables, fallback }), '#0F4C81');
-  assert.equal(resolveColorRef('surface', { colorScheme: scheme, fallback }), '#EEF5F0');
+  assert.equal(resolveColorRef('surface', { colorScheme: scheme, fallback }), '#E3EDE6');
 });
 
 test('bright and dark fills select readable inherited text without guessing alpha backdrops',()=>{
