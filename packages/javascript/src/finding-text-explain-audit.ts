@@ -65,7 +65,7 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/chart-color-contrast": ex(
     "Use a color with at least 3:1 contrast against what the chart stands on (the slide background, or the card of a chart in a card), set `colorContrast` to `adjust`, or remove `colors` to use the palette.",
-    { title: "Revenue", chart: { ...CHART, colors: ["#0A2350"] } },
+    { title: "Revenue", chart: { ...CHART, colors: ["#EFEAE0"] } },
     { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
   ),
   "opf/chart-color-unresolved": ex(

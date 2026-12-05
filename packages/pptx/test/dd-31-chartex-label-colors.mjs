@@ -5,13 +5,14 @@
 // per stage for tx1 labels. So a chartex part writes its text in literal sRGB, and its scheme fills and lines as the theme slot after the
 // slide's map (dk1, lt1, dk2, lt2).
 // PowerPoint draws waterfall, histogram, Pareto and funnel labels in the style part's data-label color (cs:defRPr) whatever their cx:txPr
-// says, and replaces a funnel's under about 4.5:1 on a bar (native checks 2026-12-05). So the style part carries each chart's label color, and
-// a funnel has one label color for all its bars (core funnelLabelColor), drawn by the preview too; when no color reads on every stage the
-// export says so (export-lossy funnel-label-color).
+// says (native checks 2026-12-05), so the style part carries each chart's label color. A funnel's label PowerPoint draws light on a bar of
+// relative luminance under 0.45 and dark on any other, keeping the written color only where it is on the bar's side and not close to the
+// ground; so the preview draws core funnelLabelColor on each bar, and the file writes the color that makes PowerPoint draw the same. A stage
+// whose label reads under 3:1 is reported by both engines (funnel-label-contrast, info).
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {toPptx, fromPptx, toSvg} from './helpers/default-catalog.mjs';
-import {colorContrast, FUNNEL_LABEL_MIN_CONTRAST} from '@openpresentation/opf/composition';
+import {colorContrast, FUNNEL_LABEL_LIGHT_BELOW, FUNNEL_LABEL_MIN_CONTRAST, funnelLabelColor} from '@openpresentation/opf/composition';
 import {writeChartexSchemeColors} from '../src/theme-colors.js';
 
 const decoder = new TextDecoder();
@@ -33,42 +34,59 @@ const chartexNames = files => Object.keys(files).filter(name => /chartEx\d+\.xml
 const previewFills = (deck, slide) => Object.fromEntries([...toSvg(deck, slide).matchAll(/<text[^>]*fill="#([0-9A-Fa-f]{6})"[^>]*>(?:<tspan[^>]*>)?([^<]+)</g)].map(match => [match[2], match[1].toUpperCase()]));
 let checks = 0;
 
-// 1. opf#1628: a funnel's labels have one color, the preview's, in the series cx:txPr and the style part, on a light and a dark ground.
-// The export reports the funnel whose stages no color reaches 4.5:1 on, and no other.
+// 1. opf#1628: on every bar the preview draws the label PowerPoint draws there (core funnelLabelColor) for the one color the file writes in
+// the series cx:txPr and the style part, on a light and a dark ground; both engines report the stages whose label reads under 3:1, and only
+// those. PowerPoint, as measured: a bar under 0.45 draws the written color when it is light and not close to the ground, else white; any
+// other bar the written color when it is dark and not close to the ground, else dark.
 {
   const LIGHT_STAGES = ['#F4D35E', '#E8E8E8', '#F2E8CF', '#9AD1D4'];
+  const MID_STAGES = ['#40C0C0', '#0B3C5D', '#2A9D8F', '#E9C46A'];
   const deck = {design: {theme: 'studio'}, slides: [
     {title: 'Mixed light', chart: {type: 'funnel', data: stages, colors: STAGE_COLORS}},
     {title: 'Mixed dark', design: DARK, chart: {type: 'funnel', data: stages, colors: STAGE_COLORS}},
     {title: 'Default', design: DARK, chart: {type: 'funnel', data: stages}},
     {title: 'Light stages', chart: {type: 'funnel', data: stages, colors: LIGHT_STAGES}},
     {title: 'Default light', chart: {type: 'funnel', data: stages}},
+    {title: 'Light stages dark', design: DARK, chart: {type: 'funnel', data: stages, colors: LIGHT_STAGES}},
+    {title: 'Mid-tone stage', chart: {type: 'funnel', data: stages, colors: MID_STAGES}},
   ]};
-  const diagnostics = [];
+  const luminance = color => colorContrast(color, '#000000') * 0.05 - 0.05;
+  const diagnostics = [], previewNotes = [], expected = [];
   const files = parts(await toPptx(structuredClone(deck), {onDiagnostic: issue => diagnostics.push(issue)}));
   const names = chartexNames(files);
-  assert.equal(names.length, 5);
+  assert.equal(names.length, deck.slides.length);
+  const grounds = deck.slides.map((_, index) => /<rect[^>]*fill="(#[0-9A-Fa-f]{6})"/.exec(toSvg(deck, index + 1))[1].toUpperCase());
   names.forEach((name, index) => {
+    const svg = toSvg(deck, index + 1, {trace: true, onDiagnostic: issue => previewNotes.push({...issue, slide: index})});
     const preview = previewFills(deck, index + 1);
-    const colors = new Set(stages.rows.map(row => preview[String(row[1])]));
-    assert.equal(colors.size, 1, `slide ${index + 1}: the preview draws every bar's label in one color`);
-    const [color] = colors;
-    assert.equal(seriesLabel(files[name]), color, `slide ${index + 1}: the series labels in the preview's color`);
-    assert.equal(styleLabel(styleOf(files, name)), color, `slide ${index + 1}: the style part's data-label text in the preview's color`);
-    assert.doesNotMatch(files[name], /<cx:dataLabel idx=/, `slide ${index + 1}: no point labels`);
-  });
-  const lossy = diagnostics.filter(issue => issue.code === 'export-lossy' && issue.feature === 'funnel-label-color').map(issue => issue.path);
-  const expected = deck.slides.flatMap((slide, index) => {
-    const preview = previewFills(deck, index + 1);
-    const marks = [...toSvg(deck, index + 1, {trace: true}).matchAll(/<(?:rect|path)\b([^>]*)\/>/g)].map(([, attrs]) => Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]])));
-    const fills = marks.filter(mark => /^slides\.\d+\.chart\.data\.rows\.\d+\.1$/.test(mark['data-opf-path'] ?? '')).map(mark => mark.fill);
+    const marks = [...svg.matchAll(/<(?:rect|path)\b([^>]*)\/>/g)].map(([, attrs]) => Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]])));
+    const fills = marks.filter(mark => /^slides\.\d+\.chart\.data\.rows\.\d+\.1$/.test(mark['data-opf-path'] ?? '')).map(mark => mark.fill.toUpperCase());
     assert.equal(fills.length, stages.rows.length, `slide ${index + 1}: the preview's bars`);
-    return Math.min(...fills.map(fill => colorContrast(`#${preview[String(stages.rows[0][1])]}`, fill))) < FUNNEL_LABEL_MIN_CONTRAST ? [index] : [];
+    const written = seriesLabel(files[name]);
+    assert.ok(written, `slide ${index + 1}: a series label color`);
+    assert.equal(styleLabel(styleOf(files, name)), written, `slide ${index + 1}: the style part's data-label text in the written color`);
+    assert.doesNotMatch(files[name], /<cx:dataLabel idx=/, `slide ${index + 1}: no point labels`);
+    const kept = colorContrast(`#${written}`, grounds[index]) >= 1.05;
+    stages.rows.forEach((row, bar) => {
+      const fill = fills[bar], drawn = `#${preview[String(row[1])]}`;
+      const lightBar = luminance(fill) < FUNNEL_LABEL_LIGHT_BELOW, lightLabel = luminance(`#${written}`) >= FUNNEL_LABEL_LIGHT_BELOW;
+      if (lightBar) assert.equal(drawn, lightLabel && kept ? `#${written}` : '#FFFFFF', `slide ${index + 1} bar ${bar + 1} (${fill}): white or the written light color`);
+      else {
+        assert.notEqual(drawn, '#FFFFFF', `slide ${index + 1} bar ${bar + 1} (${fill}): dark`);
+        if (!lightLabel && kept) assert.equal(drawn, `#${written}`, `slide ${index + 1} bar ${bar + 1} (${fill}): the written dark color`);
+      }
+      assert.equal(drawn, funnelLabelColor(fill, '#000000', '#000000').color === '#FFFFFF' ? '#FFFFFF' : drawn, 'core agrees on the side');
+      if (colorContrast(drawn, fill) < FUNNEL_LABEL_MIN_CONTRAST) expected.push(`slides.${index}.chart.data.rows.${bar}`);
+    });
   });
-  assert.equal(lossy.length, expected.length, 'one notice per funnel no single color reads on');
-  assert.ok(lossy.length >= 1 && lossy.length < deck.slides.length, 'mixed stages report, light stages and one color do not');
-  for (const issue of diagnostics.filter(issue => issue.feature === 'funnel-label-color')) assert.match(issue.message, /PowerPoint replaces a funnel label color under about 4\.5:1/);
-  checks += 5 * 4 + 3;
+  // The mid-tone stage, and studio's default funnel on a dark2 slide (#09B28F, where PowerPoint draws white at 2.70:1).
+  assert.deepEqual(expected, [0, 1, 2, 3].map(row => `slides.2.chart.data.rows.${row}`).concat('slides.6.chart.data.rows.0'), 'the labels under 3:1');
+  const notes = diagnostics.filter(issue => issue.code === 'funnel-label-contrast');
+  assert.deepEqual(notes.map(issue => issue.path), expected, 'the export notes each of them');
+  assert.match(notes.at(-1).message, /"Visit".*#40C0C0.*choose a darker color/s);
+  assert.deepEqual(previewNotes.filter(issue => issue.code === 'funnel-label-contrast').map(issue => issue.path), expected.map(path => `${path}.1`), 'the preview notes them too');
+  assert.equal(diagnostics.filter(issue => issue.code === 'export-lossy' && /funnel/.test(issue.feature ?? '')).length, 0, 'no funnel export-lossy notice');
+  checks += deck.slides.length * (3 + stages.rows.length) + 5;
 }
 
 // 1b. Waterfall, histogram and Pareto labels: the style part's data-label text is the chart's own label color.

@@ -210,21 +210,70 @@ export function markLabelColor(fill: string, text: string, background?: string):
   return textColorForFill(fill, text, background);
 }
 
-/** DD-31: the contrast a funnel's value labels keep on every bar; PowerPoint draws a funnel label under it in a color of its own. */
-export const FUNNEL_LABEL_MIN_CONTRAST = 4.5;
+/**
+ * DD-31: PowerPoint draws a funnel's value label light on a bar whose relative luminance is below this, dark on any other (measured in
+ * PowerPoint 16, round 6 of opf#1628: white on #B1B1B1 at 0.440, dark on #B5B5B5 at 0.462 and on every bar above it, whatever the hue).
+ */
+export const FUNNEL_LABEL_LIGHT_BELOW = 0.45;
+
+/** DD-31: under this contrast a funnel label on its bar is reported (`funnel-label-contrast`, info): readable text needs at least 3:1. */
+export const FUNNEL_LABEL_MIN_CONTRAST = 3;
+
+// PowerPoint replaces a written funnel label color that is too close to the slide ground (#F7F4EE on #F8F5EF, 1.01:1) with a color of its
+// own; #29343C on #1B3948 (1.045:1) and #FFFFFF on #F8F5EF (1.09:1) were kept. A label color with this much contrast to the ground is kept.
+const FUNNEL_LABEL_GROUND_MIN = 1.05;
+
+/** The relative luminance of an opaque color (`colorContrast` against black, unfolded), or undefined when it is not one. */
+const relativeLuminance = (color: string): number | undefined => {
+  const contrast = colorContrast(color, '#000000');
+  return contrast === undefined ? undefined : contrast * 0.05 - 0.05;
+};
 
 /**
- * DD-31 (opf#1628): the one color of all value labels of a funnel whose bars have the colors `fills`. PowerPoint writes one label color
- * per funnel (the chart style part's data-label text) and replaces it on a bar where it falls below 4.5:1, so the preview and the PPTX
- * export use this one color for every bar. It is the deck's text color `text` when that reaches 4.5:1 on every bar, else the slide
- * background `background` when that does, else whichever of black, white, the text and the background keeps the highest contrast on its
- * worst bar. With one fill it is {@link markLabelColor}. `contrast` is that worst bar's ratio (Infinity without fills); under
- * {@link FUNNEL_LABEL_MIN_CONTRAST} the export reports that PowerPoint replaces the labels.
+ * DD-31 (opf#1628): the dark label of a funnel: the deck's text color `text` when it is dark (relative luminance below
+ * {@link FUNNEL_LABEL_LIGHT_BELOW}) and not close to the slide ground `background`, else #111111 (#000000 on a ground close to that).
  */
-export function funnelLabelColor(fills: readonly string[], text: string, background?: string): { color: string; contrast: number } {
-  const worst = (color: string) => Math.min(...fills.map((fill) => colorContrast(color, fill) ?? Infinity));
-  const preferred = [text, background].find((color): color is string => color !== undefined && worst(color) >= FUNNEL_LABEL_MIN_CONTRAST);
-  // Black first, then white, then the role colors: with one fill the highest of them is black or white, textColorForFill's choice.
-  const color = preferred ?? ['#000000', '#FFFFFF', text, ...(background ? [background] : [])].reduce((best, candidate) => worst(candidate) > worst(best) ? candidate : best);
-  return { color, contrast: worst(color) };
+function funnelDarkLabel(text: string, background?: string): string {
+  const far = (color: string) => background === undefined || (colorContrast(color, background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN;
+  const luminance = relativeLuminance(text);
+  if (luminance !== undefined && luminance < FUNNEL_LABEL_LIGHT_BELOW && far(text)) return text;
+  return far('#111111') || !background || (colorContrast('#111111', background) ?? 0) >= (colorContrast('#000000', background) ?? 0) ? '#111111' : '#000000';
+}
+
+/**
+ * DD-31 (opf#1628): the color of a funnel's value label on a bar of color `fill`, the one PowerPoint draws whatever color the file writes:
+ * #FFFFFF on a bar whose relative luminance is below {@link FUNNEL_LABEL_LIGHT_BELOW}, else the deck's text color `text` when it is dark
+ * and not close to the slide ground `background`, else #111111. The preview draws it on every bar; `contrast` is its ratio on the bar,
+ * reported under {@link FUNNEL_LABEL_MIN_CONTRAST}. A fill that is not an opaque color takes the dark label, without a contrast claim.
+ */
+export function funnelLabelColor(fill: string, text: string, background?: string): { color: string; contrast: number } {
+  const luminance = relativeLuminance(fill);
+  const color = luminance !== undefined && luminance < FUNNEL_LABEL_LIGHT_BELOW ? '#FFFFFF' : funnelDarkLabel(text, background);
+  return { color, contrast: colorContrast(color, fill) ?? Infinity };
+}
+
+/**
+ * DD-31: the `funnel-label-contrast` note (info) for the label of the stage `name` on its bar of color `fill`, when that label
+ * ({@link funnelLabelColor}) reads under {@link FUNNEL_LABEL_MIN_CONTRAST} there; undefined when it reads. PowerPoint picks the label's
+ * lightness from the bar, so the stage color is what can change. Both engines report it at the label's `path`.
+ */
+export function funnelLabelContrastDiagnostic(name: string, fill: string, label: { color: string; contrast: number }, path: string): { code: 'funnel-label-contrast'; path: string; message: string } | undefined {
+  if (!(label.contrast < FUNNEL_LABEL_MIN_CONTRAST)) return undefined;
+  const light = label.color.toUpperCase() === '#FFFFFF';
+  return {
+    code: 'funnel-label-contrast', path,
+    message: `The value label of the funnel stage ${JSON.stringify(name)} reads at ${label.contrast.toFixed(2)}:1 on its bar (${fill.toUpperCase()}), under ${FUNNEL_LABEL_MIN_CONTRAST}:1. PowerPoint draws a funnel label white on a bar of relative luminance under ${FUNNEL_LABEL_LIGHT_BELOW} and dark on any other, whatever color the file writes, and the preview draws the same; choose a ${light ? 'darker' : 'lighter'} color for that stage.`,
+  };
+}
+
+/**
+ * DD-31: the one label color a funnel's PPTX writes (series text and chart style part) for bars of the colors `fills`. PowerPoint keeps
+ * it on a bar where it is on the bar's side and far enough from the ground and draws white or dark on the others, which is
+ * {@link funnelLabelColor} on every bar. So it is #FFFFFF when every bar takes the light label and white is not close to the ground, else
+ * the dark label.
+ */
+export function funnelWrittenLabelColor(fills: readonly string[], text: string, background?: string): string {
+  const light = fills.length > 0 && fills.every((fill) => funnelLabelColor(fill, text, background).color === '#FFFFFF');
+  const whiteFar = background === undefined || (colorContrast('#FFFFFF', background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN;
+  return light && whiteFar ? '#FFFFFF' : funnelDarkLabel(text, background);
 }
