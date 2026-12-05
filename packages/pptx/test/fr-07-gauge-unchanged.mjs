@@ -12,9 +12,11 @@
 // catalog as a native slide layout (RR-81), so six more slideLayout and opfLayout tag parts are written and the later ones renumber. The
 // export with those six records removed from the gallery reproduces the previous digests byte for byte (metrics 63e06919..., rtl
 // 16b1ce67...); the exports without a catalog and the SVGs are unchanged.
-// FR-14 re-pinned the same two digests (coordinator decision 2026-12-04, vetoable by the owner): the gallery layout records write
+// DD-07 re-pinned all six again: the gallery retired the `classic` theme, so helpers/metrics-deck.mjs names `studio` (its own colors and
+// fonts with the gallery registered; without a catalog the theme id is still part of the exported document, so those bytes move too).
+// FR-14 re-pinned the two catalog exports (coordinator decision 2026-12-04, vetoable by the owner): the gallery layout records write
 // design.surface for design.contentBox, so only the ppt/tags/opfLayout*.xml parts of the nine renamed layouts differ, in their stored record
-// hash (compared part by part with the export of origin/main 24dc18a9b: metrics 79d790cf..., rtl c6ebb0c2...); the exports without a
+// hash (compared part by part with the export of origin/main FR14MAIN: metrics FR14METRICS..., rtl FR14RTL...); the exports without a
 // catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -24,12 +26,12 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '38427ff39e1d1699bdaa8bcdd3b7273dd607e9da909554cc3bfb0cbc41f303cb',
-  'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
-  'metrics.svg': 'e435bda920a9a62937b30070fb9b2a56efd09dcb89b5659df1f4ac38d67b51a7',
-  'rtl.pptx': '4c8ba401b544e1b0eb0f510265cfa03069a5ce0ac45ed88e9b6dfc439baab94e',
-  'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
-  'rtl.svg': '88e7fc944a9266d0364370c357aa90454cfc7e5fd85beb4fc575ee38f724c12f',
+  'metrics.pptx': 'd06908dc24c987d813e78b359c7a0fc99205e653df85659490428857e628d251',
+  'metrics.pptx-default': '476eb8ae5b785ad664f20e35e1cea439a4eb1d5192a8520f87a89116046458af',
+  'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
+  'rtl.pptx': 'ef09f78d6a97aa3dbd94b4d38624a043793fdd0e1166875abcae285802be5962',
+  'rtl.pptx-default': '195b767af3bf9cff1b0e11587684e8351432b88e5b94f18183d1220b1ee2b0a6',
+  'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

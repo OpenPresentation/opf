@@ -45,7 +45,7 @@ const CHANGED = {
   'cinematic-crop': 'a flowed 2.39:1 image block below the headings, on the dark1 background'
 };
 // The 0.14 recording drew cool-horizon as it was before DD-01; the engine default color scheme still holds those slots, so the deck names them.
-const deck = {assets: {hero}, design: {theme: 'classic', colorScheme: {id: 'cool-horizon', ...ENGINE_DEFAULT_COLOR_SCHEME}}, slides: Object.entries(SLIDES).map(([id, slide]) => ({id, ...(id === 'collage-grid' ? {title: 'Collage Grid'} : heading(id)), ...slide}))};
+const deck = {assets: {hero}, design: {theme: 'studio', colorScheme: {id: 'cool-horizon', ...ENGINE_DEFAULT_COLOR_SCHEME}}, slides: Object.entries(SLIDES).map(([id, slide]) => ({id, ...(id === 'collage-grid' ? {title: 'Collage Grid'} : heading(id)), ...slide}))};
 const bytes = await toPptx(deck, {imageFormat: 'preserve', strictAssets: true, provenance: false, catalogs: [defaultCatalog]});
 const entries = unzipSync(bytes);
 const themeXml = new TextDecoder().decode(entries['ppt/theme/theme1.xml']);

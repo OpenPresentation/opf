@@ -39,12 +39,12 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const deck = (fields, title, text) => ({ name: 'Fonts before render', ...fields, slides: [{ id: 'first', title, text }] });
-const aptosJa = { ...deck({ language: 'ja', design: { theme: 'classic', fontScheme: 'aptos' } }, '四半期レビュー 12%', '売上は前年同期比で12%増加しました。'), name: 'Aptos Japanese' };
+const aptosJa = { ...deck({ language: 'ja', design: { theme: 'studio', fontScheme: 'aptos' } }, '四半期レビュー 12%', '売上は前年同期比で12%増加しました。'), name: 'Aptos Japanese' };
 const twoSlides = { ...aptosJa, name: 'Aptos two slides', slides: [aptosJa.slides[0], { id: 'second', title: 'ギャラリーから開く', text: '第二のスライドも日本語です。' }] };
-const latin = deck({ design: { theme: 'classic', fontScheme: 'roboto' } }, 'Quarterly review', 'Sales grew twelve percent.');
+const latin = deck({ design: { theme: 'studio', fontScheme: 'roboto' } }, 'Quarterly review', 'Sales grew twelve percent.');
 // A font scheme record carried in the document's own catalog (what a gallery item does), naming a vendored lazy family.
-const barlow = { ...deck({ catalogs: { custom: { fontSchemes: { 'barlow-preview': { name: 'Barlow', major: 'Barlow', minor: 'Barlow' } } } }, design: { theme: 'classic', fontScheme: 'barlow-preview' } }, 'Barlow headline', 'Body text in Barlow.'), name: 'Barlow' };
-const arabic = deck({ language: 'ar', design: { theme: 'classic', fontScheme: 'arabic-typesetting' } }, 'مراجعة ربع سنوية.', 'ارتفعت المبيعات بنسبة 12%.');
+const barlow = { ...deck({ catalogs: { custom: { fontSchemes: { 'barlow-preview': { name: 'Barlow', major: 'Barlow', minor: 'Barlow' } } } }, design: { theme: 'studio', fontScheme: 'barlow-preview' } }, 'Barlow headline', 'Body text in Barlow.'), name: 'Barlow' };
+const arabic = deck({ language: 'ar', design: { theme: 'studio', fontScheme: 'arabic-typesetting' } }, 'مراجعة ربع سنوية.', 'ارتفعت المبيعات بنسبة 12%.');
 const arabicPptx = await toPptx({ ...arabic, name: 'Arabic import' });
 
 let browser;

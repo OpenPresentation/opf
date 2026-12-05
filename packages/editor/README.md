@@ -476,7 +476,7 @@ switchDimension(editor, "font-schemes", "georgia");                      // /des
 switchDimension(editor, "charts", "line", { slideIndex: 1 });            // /slides/1/chart/type
 switchDimension(editor, "blocks", "list", { path: "slides.2.blocks.0" }); // replace one block
 editor.undo();                                                            // one step per switch
-const { patches, presentation } = prepareDimensionSwitch(editor.presentation, "themes", "classic"); // preview only
+const { patches, presentation } = prepareDimensionSwitch(editor.presentation, "themes", "studio"); // preview only
 ```
 
 | Dimension | Document patch | Notes |

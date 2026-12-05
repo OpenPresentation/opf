@@ -16,7 +16,7 @@ const list = (value) => (value === undefined ? [] : Array.isArray(value) ? value
 const photo = `data:image/png;base64,${readFileSync(new URL('../../../examples/technical/assets/context-photo.png', import.meta.url)).toString('base64')}`;
 const panel = {name: 'With a panel', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [{name: 'body', size: 3, accepts: ['text', 'list']}, {name: 'aside', size: 2, accepts: ['text'], surface: {fill: 'accent2', padding: 24}}]}]};
 const deck = {
-  name: 'Surfaces', design: {theme: 'classic', fontScheme: 'roboto'}, catalogs: {custom: {layouts: {'with-panel': panel}}},
+  name: 'Surfaces', design: {theme: 'gazette', fontScheme: 'roboto'}, catalogs: {custom: {layouts: {'with-panel': panel}}},
   slides: [
     {title: 'Three ways to start', composition: {mode: 'row'}, blocks: [
       {surface: {fill: 'light2', stroke: {color: 'accent1', width: 2}, padding: 20}, blocks: [{text: 'Shadow'}, {text: 'One team runs the new process beside the old one.'}]},

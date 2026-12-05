@@ -36,10 +36,10 @@ const IMAGES={
  'dot-states':[undefined,{title:'A deck moves from draft to published',design:{variant:'dark1'},diagram:{syntax:'dot',alt:'A draft is submitted for review; review approves it or sends it back.',source:'digraph states {\n  rankdir=LR\n  node [shape=circle]\n  Draft -> Review [label="submit"]\n  Review -> Draft [label="changes"]\n  Review -> Published [label="approve"]\n  Published [shape=doublecircle]\n}'}}],
  'plantuml-sequence':[undefined,{title:'The API answers every request with findings',diagram:{syntax:'plantuml',source:'@startuml\nactor Author\nparticipant "Deck API" as API\ndatabase Store\nAuthor -> API : POST /decks\nAPI -> Store : save\nStore --> API : id\nalt valid\n  API --> Author : 201 Created\nelse invalid\n  API --> Author : 422 findings\nend\n@enduml'}}],
  'plantuml-activity':[undefined,{title:'Every brief is reviewed before it is built',diagram:{syntax:'plantuml',source:"@startuml\nstart\n:Write the brief;\nif (Approved?) then (yes)\n  :Build the deck;\nelse (no)\n  :Revise it;\nendif\nstop\n@enduml"}}],
- 'style-classic':[{theme:'classic',colorScheme:'forest-green',fontScheme:'aptos'},{title:PIPELINE_TITLE,diagram:PIPELINE}],
- 'style-bold':[{theme:'bold',colorScheme:'deep-purple',fontScheme:'montserrat'},{title:PIPELINE_TITLE,diagram:PIPELINE}],
- 'style-minimal':[{theme:'minimal',colorScheme:'burnt-orange',fontScheme:'georgia'},{title:PIPELINE_TITLE,diagram:PIPELINE}],
- 'style-dark':[{theme:'classic',colorScheme:'steel-blue',fontScheme:'open-sans'},{title:PIPELINE_TITLE,diagram:PIPELINE,design:{variant:'dark1'}}],
+ 'style-gazette':[{theme:'gazette',colorScheme:'forest-green',fontScheme:'aptos'},{title:PIPELINE_TITLE,diagram:PIPELINE}],
+ 'style-studio':[{theme:'studio',colorScheme:'deep-purple',fontScheme:'montserrat'},{title:PIPELINE_TITLE,diagram:PIPELINE}],
+ 'style-night':[{theme:'night',colorScheme:'burnt-orange',fontScheme:'georgia'},{title:PIPELINE_TITLE,diagram:PIPELINE}],
+ 'style-dark':[{theme:'gazette',colorScheme:'steel-blue',fontScheme:'open-sans'},{title:PIPELINE_TITLE,diagram:PIPELINE,design:{variant:'dark1'}}],
 };
 
 const fonts=await loadFonts({pack:'office'});

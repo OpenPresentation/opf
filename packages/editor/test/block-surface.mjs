@@ -8,7 +8,7 @@ import { SURFACE_PRESETS, getSurface, prepareSurface, regionSurfacePath, setSurf
 const panel = { name: "With a panel", direction: "column", regions: [{ name: "title" }, { direction: "row", regions: [{ name: "body", size: 3 }, { name: "aside", size: 2 }] }] };
 const deck = () => ({
   name: "Surfaces",
-  design: { theme: "minimal", surface: "card" },
+  design: { theme: "studio", surface: "card" },
   catalogs: { custom: { layouts: { "with-panel": panel } } },
   slides: [
     { title: "Three options", blocks: [{ surface: { fill: "light2", padding: 20 }, blocks: [{ text: "Shadow" }, { text: "Two weeks." }] }, { surface: "none", text: "Slice" }, { text: "Switch" }] },

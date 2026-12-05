@@ -191,7 +191,7 @@ test('a highlighted chart with bands: its muted marks in the color the preview d
   const chart = {type: 'column', data: {columns: ['Q', 'A', 'B'], rows: [['Q1', 3, 5], ['Q2', 6, 9], ['Q3', 10, 7]]}, highlight: {categories: ['Q2']}, alt: 'x'};
   const bands = [{to: 4, label: 'Low'}, {to: 8, label: 'Mid'}, {to: 12, label: 'High'}];
   for (const variant of ['light1', 'dark1']) {
-    const source = {name: 'Muted', language: 'en-US', design: {theme: 'classic', variant}, slides: [{title: 'With', chart: {...chart, bands}}, {title: 'Without', chart}]};
+    const source = {name: 'Muted', language: 'en-US', design: {theme: 'studio', variant}, slides: [{title: 'With', chart: {...chart, bands}}, {title: 'Without', chart}]};
     const exported = await exportDeck(source);
     const svgMuted = n => /data-opf-path="slides\.\d+\.chart\.data\.rows\.0\.1"[^>]*\bfill="(#[0-9A-Fa-f]{6})"|\bfill="(#[0-9A-Fa-f]{6})"[^>]*data-opf-path="slides\.\d+\.chart\.data\.rows\.0\.1"/.exec(toSvg({...source, slides: [source.slides[n]]}, 1, {catalogs: [gallery], trace: true})).slice(1).find(Boolean).slice(1).toUpperCase();
     // The data group is the last bar group (the band group comes first); its first point (Q1) is muted.

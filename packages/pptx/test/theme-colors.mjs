@@ -108,7 +108,7 @@ const forest = colorSchemes.find(record => record.id === 'forest-green');
 const boost = colorSchemes.find(record => record.id === 'boost');
 const deck = {
   name: 'References',
-  design: {theme: 'classic', colorScheme: 'forest-green'},
+  design: {theme: 'studio', colorScheme: 'forest-green'},
   variables: {risk: '#B42318'},
   slides: [
     {title: 'Runs', subtitle: 'Runs', text: [
@@ -162,7 +162,9 @@ const pairing = async (design, slide = {title: 'Pair', text: 'Body', items: [{te
   return {xml: slideXml(entries), colors: themeOf(entries).colors, entries};
 };
 const cool = colorSchemes.find(record => record.id === 'cool-horizon');
-const minimal = await pairing({theme: 'minimal'});
+// DD-07: the dark2 background of the former minimal theme is night's panel variant.
+const nightScheme = colorSchemes.find(record => record.id === 'night'), studioScheme = colorSchemes.find(record => record.id === 'studio');
+const minimal = await pairing({theme: 'night', variant: 'dark2'});
 // RR-96: the slide background is always the bg1 role and default text the tx1 role; a dark theme background is carried by the
 // master's clrMap (bg1 = the dark slot, tx1 = light1), not by a different scheme name per slide.
 const minimalMap = clrMapOf(minimal.entries);
@@ -170,40 +172,40 @@ assert.match(minimal.xml, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"\/>/
 assert.equal(minimalMap.bg1, 'dk2', 'minimal background is dark2 through the clrMap');
 assert.equal(minimalMap.tx1, 'lt1', 'text on a dark2 background is light1 through the clrMap');
 assert.equal(runFill(minimal.xml, 'Pair'), '<a:schemeClr val="tx1"/>', 'light1 text on a dark2 background');
-assert.equal(resolve(runFill(minimal.xml, 'Pair'), minimal.colors, minimalMap), hex(cool.light1));
+assert.equal(resolve(runFill(minimal.xml, 'Pair'), minimal.colors, minimalMap), hex(nightScheme.light1));
 assert.equal(runFill(minimal.xml, 'Body'), '<a:schemeClr val="tx1"/>');
 assert.equal(runFill(minimal.xml, 'Muted'), '<a:schemeClr val="tx2"/>', 'muted text is the tx2 role, light2 on a dark background');
-assert.equal(resolve(runFill(minimal.xml, 'Muted'), minimal.colors, minimalMap), hex(cool.light2));
+assert.equal(resolve(runFill(minimal.xml, 'Muted'), minimal.colors, minimalMap), hex(nightScheme.light2));
 assert.match(minimal.xml, /<a:buClr><a:schemeClr val="tx1"\/><\/a:buClr>/, 'list markers follow the default text');
-const dark = await pairing({theme: 'classic', variant: 'dark1'});
+const dark = await pairing({theme: 'studio', variant: 'dark1'});
 assert.match(dark.xml, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"\/>/);
 assert.equal(clrMapOf(dark.entries).bg1, 'dk1', 'a dark1 variant is dark1 through the clrMap');
 assert.equal(runFill(dark.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
-const classic = await pairing({theme: 'classic'});
+const classic = await pairing({theme: 'studio'});
 assert.equal(runFill(classic.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
 assert.equal(runFill(classic.xml, 'Muted'), '<a:schemeClr val="tx2"/>');
 // A text role that differs from dark1 is not the paired slot: literal.
-const role = await pairing({theme: 'classic', colorScheme: {id: 'cool-horizon', text: '#333333'}});
+const role = await pairing({theme: 'studio', colorScheme: {id: 'cool-horizon', text: '#333333'}});
 assert.equal(runFill(role.xml, 'Pair'), '<a:srgbClr val="333333"/>');
 // Solid ColorRef and theme-slot backgrounds both retain their authored opacity.
-const translucent = await pairing({theme: 'classic', background: {type: 'solid', color: 'light1', opacity: .5}});
-const translucentTheme = await pairing({theme: 'classic', background: {type: 'theme', slot: 'light1', opacity: .5}});
+const translucent = await pairing({theme: 'studio', background: {type: 'solid', color: 'light1', opacity: .5}});
+const translucentTheme = await pairing({theme: 'studio', background: {type: 'theme', slot: 'light1', opacity: .5}});
 assert.match(translucent.xml, /<p:bg>[\s\S]*?<a:alpha val="50000"\/>/, 'the valid solid background actually writes half opacity');
 assert.match(translucentTheme.xml, /<p:bg>[\s\S]*?<a:schemeClr val="bg1"><a:alpha val="50000"\/>/, 'the theme background keeps its scheme reference and native half opacity');
 // RR-96: default text is the tx1 role whatever the backdrop; it is the deck's dark1 here.
 assert.equal(runFill(translucent.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
-assert.equal(resolve(runFill(translucent.xml, 'Pair'), translucent.colors, clrMapOf(translucent.entries)), hex(cool.dark1));
+assert.equal(resolve(runFill(translucent.xml, 'Pair'), translucent.colors, clrMapOf(translucent.entries)), hex(studioScheme.dark1));
 // Theme backgrounds are limited to light1/light2/dark1/dark2 by the schema, so every
 // theme background has a semantic text pair.
 // Card text sits on a literal card fill and stays literal.
-const card = await pairing({theme: 'minimal', surface: 'card'}, {title: 'Cards', composition: {mode: 'row'}, blocks: [{text: 'Inside card'}, {text: 'Second'}]});
+const card = await pairing({theme: 'night', surface: 'card'}, {title: 'Cards', composition: {mode: 'row'}, blocks: [{text: 'Inside card'}, {text: 'Second'}]});
 assert.ok(card.xml.includes('name="OPF card'), 'cards exported');
 assert.equal(runFill(card.xml, 'Cards'), '<a:schemeClr val="tx1"/>', 'the heading outside the card still pairs');
 // RR-96: card text is the text role too, so it follows the deck's variant like the rest.
 assert.equal(runFill(card.xml, 'Inside card'), '<a:schemeClr val="tx1"/>', 'card text is the text role');
-assert.equal(resolve(runFill(card.xml, 'Inside card'), card.colors, clrMapOf(card.entries)), hex(cool.light1));
+assert.equal(resolve(runFill(card.xml, 'Inside card'), card.colors, clrMapOf(card.entries)), hex(nightScheme.light1));
 // Table cell text follows the theme with its theme-referenced fill (FF-24c); see test/table-theme-colors.mjs.
-const table = await pairing({theme: 'classic'}, {title: 'Table', table: {columns: ['A'], rows: [['cell']]}});
+const table = await pairing({theme: 'studio'}, {title: 'Table', table: {columns: ['A'], rows: [['cell']]}});
 assert.equal(runFill(table.xml, 'cell'), '<a:schemeClr val="tx1"/>', 'default cell text pairs with the bg2 surface fill');
 
 // FF-24b / RR-96: the slide master follows a dark theme background through its clrMap (bg1 = the dark slot, tx1 = light1) with the
@@ -225,7 +227,7 @@ assert.doesNotMatch(vendorMaster, /<p:bg>/, 'a light1 deck keeps the vendored ma
 assert.match(layoutOf(classic.entries), /<p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"\/><\/p:bgRef><\/p:bg>/);
 // Imported slides keep their own backgrounds; the master background does not leak.
 const darkImport = await importWith(zipSync(dark.entries));
-assert.equal(darkImport.document.design.theme, 'classic');
+assert.equal(darkImport.document.design.theme, 'studio');
 assert.equal((darkImport.document.slides[0].design ?? darkImport.document.design).background, undefined, "the master background does not leak into the import");
 
 // 4. Inline overrides come back relative to the named catalog scheme.
@@ -253,9 +255,9 @@ const missing = await importWith((() => {const entries = {...base}; delete entri
 assert.equal(missing.document.design.colorScheme, undefined);
 assert.deepEqual(missing.theme.map(d => d.code), ['unsupported-theme-colors']);
 // A foreign theme that only shares a catalog theme's name is not bound to it.
-const namedBold = await importWith(withTheme(xml => officeScheme(xml).replace(/(<a:theme\b[^>]*\bname=")[^"]*/, '$1Bold')));
-assert.equal(namedBold.document.design.theme, undefined);
-assert.deepEqual(namedBold.theme.map(d => [d.code, d.path]), [['theme-unverified', 'design.theme']]);
+const namedStudio = await importWith(withTheme(xml => officeScheme(xml).replace(/(<a:theme\b[^>]*\bname=")[^"]*/, '$1Studio')));
+assert.equal(namedStudio.document.design.theme, undefined);
+assert.deepEqual(namedStudio.theme.map(d => [d.code, d.path]), [['theme-unverified', 'design.theme']]);
 
 // 6. No design: core's engine default colour scheme (no record name) and generated gallery theme name. Its slots are cool-horizon's from
 // before DD-01 (the engine default follows the default theme in a later design-defaults step), so no registered record matches them now and

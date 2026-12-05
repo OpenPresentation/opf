@@ -16,7 +16,7 @@ const slides = [
   {title: 'Authored group', layout: 'pillars', blocks: [{text: long}, {surface: 'emphasis', blocks: [{metric: {value: '42%', label: 'Adoption'}}, {text: 'Up from 30% in the pilot.'}]}]},
 ];
 let checked = 0;
-for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}]) {
+for (const design of [{theme: 'studio'}, {theme: 'studio', variant: 'dark1'}]) {
   const deck = {name: 'Emphasis', design, slides};
   const zip = unzipSync(await toPptx(deck));
   const theme = themeColorsOf(decoder.decode(zip['ppt/theme/theme1.xml'])), master = clrMapOf(decoder.decode(zip['ppt/slideMasters/slideMaster1.xml']));

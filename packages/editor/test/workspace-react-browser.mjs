@@ -147,13 +147,13 @@ async function run(label, alias, expectedMajor) {
       const { React, createRoot } = window.R, h = window.h;
       const { useOpfEditor, useOpfDocument, OpfEditor } = window.opfWs.react;
       function Hooked() {
-        const { ref, editor } = useOpfEditor({ document: { name: 'Hooked', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'h', title: 'Hooked' }] }, ...window.base(), layout: 'canvas' });
+        const { ref, editor } = useOpfEditor({ document: { name: 'Hooked', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'h', title: 'Hooked' }] }, ...window.base(), layout: 'canvas' });
         const doc = useOpfDocument(editor);
         return h('div', null, h('output', { id: 'hooked' }, doc?.name ?? 'none'), h('div', { ref, id: 'hooked-editor', style: { width: 600, height: 400 } }));
       }
       function Slotted() {
         const canvas = React.useRef(null), nav = React.useRef(null);
-        return h('div', { id: 'slotted' }, h('div', { ref: canvas, style: { width: 400, height: 240 }, id: 'slot-canvas' }), h('div', { ref: nav, id: 'slot-nav' }), h(OpfEditor, { document: { name: 'Slotted', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'h', title: 'Slotted' }, { id: 'i', title: 'Two' }] }, ...window.base(), slots: { canvas, navigator: nav } }));
+        return h('div', { id: 'slotted' }, h('div', { ref: canvas, style: { width: 400, height: 240 }, id: 'slot-canvas' }), h('div', { ref: nav, id: 'slot-nav' }), h(OpfEditor, { document: { name: 'Slotted', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'h', title: 'Slotted' }, { id: 'i', title: 'Two' }] }, ...window.base(), slots: { canvas, navigator: nav } }));
       }
       window.root2 = createRoot(document.body.appendChild(Object.assign(document.createElement('div'), { id: 'app2' })));
       window.root2.render(h(React.StrictMode, null, h(Hooked), h(Slotted)));

@@ -128,8 +128,8 @@ const acme = (revision = 1) => ({
   assert.deepEqual(editor.get("slides.1.design"), { theme: "acme:brand", colorScheme: "acme:ocean", fontScheme: "acme:inter" });
   assert.equal(slide.scope, "slide");
   const bundleOff = createEditorSession({ design: { fontScheme: "georgia" }, slides: [{ title: "x" }] }, { catalogs: [defaultCatalog] });
-  switchDimension(bundleOff, "themes", "classic", { bundle: false });
-  assert.deepEqual(bundleOff.get("design"), { fontScheme: "georgia", theme: "classic" });
+  switchDimension(bundleOff, "themes", "studio", { bundle: false });
+  assert.deepEqual(bundleOff.get("design"), { fontScheme: "georgia", theme: "studio" });
 }
 
 // --- engine vocabularies: languages are BCP-47 tags, charts and socials core's tables ------------------------------
@@ -149,12 +149,12 @@ const acme = (revision = 1) => ({
 
 // --- save and copy embed every referenced record, so the file renders with no catalog --------------------------------
 {
-  const doc = { design: { theme: "classic" }, slides: [{ layout: "two-column", title: "A", blocks: [{ text: "1" }, { text: "2" }] }, { layout: "two-column", title: "B" }, { layout: "cover", title: "C" }] };
+  const doc = { design: { theme: "studio" }, slides: [{ layout: "two-column", title: "A", blocks: [{ text: "1" }, { text: "2" }] }, { layout: "two-column", title: "B" }, { layout: "cover", title: "C" }] };
   const editor = createEditorSession(doc, { catalogs: [defaultCatalog] });
   const saved = saveDocument(editor);
   assert.deepEqual(editor.presentation, doc, "saving does not change the session");
   assert.ok(saved.document.catalogs.default.layouts["two-column"], "the used layout is embedded once");
-  assert.ok(saved.document.catalogs.default.themes.classic);
+  assert.ok(saved.document.catalogs.default.themes.studio);
   assert.equal(saved.document.catalogs.default.source, defaultCatalog.source);
   assert.deepEqual(saved.unresolved, []);
   const reopened = validate(saved.document, { only: ["format", "references"] });
@@ -212,7 +212,7 @@ const acme = (revision = 1) => ({
     if (!file.endsWith(".js")) continue;
     const text = await readFile(new URL(`../dist/${file}`, import.meta.url), "utf8");
     assert.ok(!/(?:from\s*|import\s*\(\s*)["']@openpresentation\/gallery["']/.test(text), `${file} must not import @openpresentation/gallery`);
-    assert.ok(!/\b(?:"|')(?:minimal|cool-horizon|title-subtitle)(?:"|')/.test(text), `${file} must not hard-code catalog ids`);
+    assert.ok(!/\b(?:"|')(?:gazette|cool-horizon|title-subtitle)(?:"|')/.test(text), `${file} must not hard-code catalog ids`);
   }
   const playground = await readFile(new URL("../examples/playground.js", import.meta.url), "utf8");
   assert.match(playground, /from '@openpresentation\/gallery'/, "the playground registers the default catalog");

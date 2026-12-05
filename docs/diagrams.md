@@ -356,11 +356,11 @@ The same slide, with the same source, in four designs from the default catalog:
 }
 ```
 
-| `classic`, `forest-green`, `aptos` | `bold`, `deep-purple`, `montserrat` |
+| `gazette`, `forest-green`, `aptos` | `studio`, `deep-purple`, `montserrat` |
 | --- | --- |
-| ![The flowchart on a white slide with pale green nodes.](images/diagrams/style-classic.svg) | ![The flowchart on a white slide with pale purple nodes and the Montserrat font.](images/diagrams/style-bold.svg) |
-| **`minimal`, `burnt-orange`, `georgia`** | **`classic`, `steel-blue`, `open-sans`, slide `design.variant: "dark1"`** |
-| ![The flowchart on a dark brown slide with orange-brown nodes and a serif font.](images/diagrams/style-minimal.svg) | ![The flowchart on a black slide with dark nodes, light labels and the Open Sans font.](images/diagrams/style-dark.svg) |
+| ![The flowchart on a white slide with pale green nodes.](images/diagrams/style-gazette.svg) | ![The flowchart on a white slide with pale purple nodes and the Montserrat font.](images/diagrams/style-studio.svg) |
+| **`night`, `burnt-orange`, `georgia`** | **`gazette`, `steel-blue`, `open-sans`, slide `design.variant: "dark1"`** |
+| ![The flowchart on a dark brown slide with orange-brown nodes and a serif font.](images/diagrams/style-night.svg) | ![The flowchart on a black slide with dark nodes, light labels and the Open Sans font.](images/diagrams/style-dark.svg) |
 
 Every image in this guide is the renderer's own SVG output for the source above it, drawn by `scripts/build-diagram-doc-images.mjs` (`pnpm check:diagram-doc-images` keeps them current).
 

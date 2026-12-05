@@ -1,5 +1,5 @@
 // FA-23: the renderer is a library and registers no catalog; the host does. Tests whose documents name gallery records
-// (themes such as `classic`, layouts such as `image-1x`, colour and font schemes) import the renderer from here, which
+// (themes such as `studio`, layouts such as `image-1x`, colour and font schemes) import the renderer from here, which
 // registers the gallery snapshot explicitly, the way a host does. Tests of what happens without a catalog import
 // ../dist/index.js directly. A call's own `catalogs` replaces the default.
 import { gallery as defaultCatalog } from '@openpresentation/gallery';

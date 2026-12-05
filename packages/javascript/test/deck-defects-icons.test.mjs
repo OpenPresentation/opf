@@ -11,7 +11,7 @@ import { composeSlide, documentIcons, ensureIcons } from '../dist/composition.js
 import { resolveSlideContext } from '../dist/index.js';
 
 const catalogs = [gallery, gallerySets()];
-const deck = (slide, design = { theme: 'classic', colorScheme: 'corporate-blue', fontScheme: 'aptos' }) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design, slides: [slide] });
+const deck = (slide, design = { theme: 'gazette', colorScheme: 'corporate-blue', fontScheme: 'aptos' }) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design, slides: [slide] });
 const compose = async (document) => {
   await ensureIcons(document, { catalogs });
   const context = resolveSlideContext(document, 0);
@@ -24,7 +24,7 @@ const dropped = (composed) => composed.diagnostics.filter((entry) => entry.code 
 test('four metrics with icons in two rows: no chip meets another metric', async () => {
   const metric = (value, label, icon, unit) => ({ metric: { value, label, icon, ...(unit ? { unit } : {}) } });
   const document = {
-    ...deck({ layout: 'metrics', title: 'One season on the water, and farms are re-ordering', blocks: [metric('412', 'Wet tons harvested', 'lucide:scale', 't'), metric('11', 'Farms under contract', 'lucide:map-pin'), metric('$640K', 'Annualized revenue', 'lucide:trending-up'), metric('9 of 11', 'Farms renewed', 'lucide:repeat')] }, { theme: 'bold', colorScheme: 'forest-green', fontScheme: 'georgia', footer: { start: { text: 'Kelpwright' }, end: { text: '{{slide.number}}' } } }),
+    ...deck({ layout: 'metrics', title: 'One season on the water, and farms are re-ordering', blocks: [metric('412', 'Wet tons harvested', 'lucide:scale', 't'), metric('11', 'Farms under contract', 'lucide:map-pin'), metric('$640K', 'Annualized revenue', 'lucide:trending-up'), metric('9 of 11', 'Farms renewed', 'lucide:repeat')] }, { theme: 'studio', colorScheme: 'forest-green', fontScheme: 'georgia', footer: { start: { text: 'Kelpwright' }, end: { text: '{{slide.number}}' } } }),
   };
   const composed = await compose(document);
   assert.equal(composed.icons.length, 4);

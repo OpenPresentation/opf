@@ -154,7 +154,7 @@ Metadata
   ~ name  "Deck" -> "Renamed"
 
 Design
-  ~ design.theme  "bold" -> "minimal"
+  ~ design.theme  "studio" -> "night"
 
 Slides
   ~ slide #1 "End" (id end)

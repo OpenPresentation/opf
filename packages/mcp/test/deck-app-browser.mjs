@@ -742,7 +742,7 @@ try {
 			tab.on("pageerror", (error) => problems.push(String(error)));
 			await tab.exposeFunction("callServer", (params) => client.callTool(params));
 			await tab.goto(hostUrl);
-			const themed = { ...deck, design: { theme: "classic" } };
+			const themed = { ...deck, design: { theme: "studio" } };
 			const result = await client.callTool({ name: "show_deck", arguments: { document: themed } });
 			await tab.evaluate((setup) => window.startView(setup), { viewUrl, arguments: { document: themed }, result, theme: "dark", width, hostName: "Claude" });
 			const inner = tab.frameLocator("#view");
@@ -787,11 +787,11 @@ try {
 			});
 			assert.equal(sheet.scrollers, 1, "the sheet's rows have exactly one scrolling ancestor");
 			assert.equal(sheet.groups, 1, "one section at a time");
-			assert.equal(sheet.tab, "ThemeClassic", "the section switch names the current choice");
+			assert.equal(sheet.tab, "ThemeStudio", "the section switch names the current choice");
 			assert.equal(sheet.targets, 0, "every target in the sheet is at least 44 by 44");
 			assert.ok(sheet.sheetTop >= sheet.slideBottom - 1, `the slide stays in view above the sheet (${sheet.slideBottom} / ${sheet.sheetTop})`);
-			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="bold"]').tap();
-			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "bold", null, { timeout: 15000 });
+			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="gazette"]').tap();
+			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "gazette", null, { timeout: 15000 });
 			await inner.locator('.opf-design-menu-tab[data-section="colors"]').tap();
 			assert.equal(await frame.evaluate(() => [...document.querySelectorAll(".opf-design-menu-group")].filter((group) => group.getClientRects().length).map((group) => group.dataset.section).join()), "colors");
 			if (shots) await tab.locator("#view").screenshot({ path: path.join(shots, `phone-design-${width}.png`) });
@@ -817,7 +817,7 @@ try {
 	});
 
 	await run("in ChatGPT on a phone: Ask is compact and names ChatGPT, a long name keeps its room, the footer says a status whole (440px: the owner's iPhone, where it was cut)", async () => {
-		const long = { name: "AI Agents That Actually Work", language: "en-US", design: { theme: "classic" }, slides: [{ id: "t", title: "AI Agents That Actually Work" }, { id: "g", title: "Autonomy needs guardrails" }] };
+		const long = { name: "AI Agents That Actually Work", language: "en-US", design: { theme: "studio" }, slides: [{ id: "t", title: "AI Agents That Actually Work" }, { id: "g", title: "Autonomy needs guardrails" }] };
 		for (const [width, height] of [[440, 956], [390, 844], [375, 667], [320, 640]]) {
 			const phone = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 			const tab = await phone.newPage();
@@ -873,7 +873,7 @@ try {
 	});
 
 	await run("in a very narrow pane with a mouse (Cursor's IDE chat pane, about 215px): two rows of chrome, nothing outside the frame, every action within two clicks, the Design sheet readable; under 200px the view keeps 200px and scrolls", async () => {
-		const jaguars = { name: "Jaguars of the Americas", language: "en-US", design: { theme: "classic" }, slides: [{ id: "t", title: "Jaguars", blocks: [{ text: "Power, stealth, and the wild heart of the Americas" }] }, { id: "a", title: "What we will cover", blocks: [{ items: ["Who they are", "Where they live"] }] }, { id: "b", title: "Range" }, { id: "c", title: "Conservation" }] };
+		const jaguars = { name: "Jaguars of the Americas", language: "en-US", design: { theme: "studio" }, slides: [{ id: "t", title: "Jaguars", blocks: [{ text: "Power, stealth, and the wild heart of the Americas" }] }, { id: "a", title: "What we will cover", blocks: [{ items: ["Who they are", "Where they live"] }] }, { id: "b", title: "Range" }, { id: "c", title: "Conservation" }] };
 		const start = async (width, options = {}) => {
 			const context = await browser.newContext({ viewport: { width: 420, height: 900 }, ...options });
 			const tab = await context.newPage();
@@ -945,8 +945,8 @@ try {
 			assert.deepEqual(sheet.cut, [], `${width}px: no section name is cut short`);
 			assert.equal(sheet.groups, 1, `${width}px: one section at a time`);
 			assert.ok(sheet.sheetTop >= sheet.slideBottom - 1 && sheet.right <= sheet.client, `${width}px: the slide stays in view above the sheet (${JSON.stringify(sheet)})`);
-			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="bold"]').click();
-			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "bold", null, { timeout: 15000 });
+			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="gazette"]').click();
+			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "gazette", null, { timeout: 15000 });
 			await inner.locator(".opf-design-menu-close").click();
 			// After the edit Send joins the name's row, and More still ends inside the frame.
 			await inner.locator('#deck-send[data-unsent="true"]').waitFor();
@@ -955,7 +955,7 @@ try {
 			// Undo from More takes the edit back.
 			await inner.locator("#deck-more").click();
 			await inner.locator('#deck-menu [data-run="undo"]').click();
-			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "classic", null, { timeout: 15000 });
+			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "studio", null, { timeout: 15000 });
 			// Find from More: its card fits the view, and focusing its field does not shift the view sideways.
 			await inner.locator("#deck-more").click();
 			await inner.locator('#deck-menu [data-run="find"]').click();

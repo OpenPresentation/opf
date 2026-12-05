@@ -28,7 +28,7 @@ import {
 const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=";
 const deck = () => ({
   name: "Annotations fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   references: [{ id: "gartner", text: "Gartner, Market Guide, 2026", link: "https://example.com/g" }],
   slides: [
     { id: "intro", title: "Intro", text: ["Growth was strong", { text: " and margins held", bold: true }] },

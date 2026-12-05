@@ -10,7 +10,7 @@ import { findMatches, replaceAll } from "../dist/find-replace.js";
 
 const T = "slides.0.table";
 const table = { columns: ["Region", "Q4"], rows: [["North America", 18.1], ["EMEA", 11.5]] };
-const deck = (extra = {}) => ({ name: "Table alt fixture", language: "en-US", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "t", title: "Revenue", table: { ...table, ...extra } }] });
+const deck = (extra = {}) => ({ name: "Table alt fixture", language: "en-US", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "t", title: "Revenue", table: { ...table, ...extra } }] });
 const session = (extra) => createEditorSession(deck(extra), { rejectInvalid: true });
 
 // Form state: absent, text and decorative are three different states.

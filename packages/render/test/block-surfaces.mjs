@@ -20,7 +20,7 @@ const slides = [
 ];
 const catalogs = {custom: {layouts: {'with-panel': {name: 'With a panel', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [{name: 'body', size: 3}, {name: 'aside', size: 2, surface: {fill: 'accent2', padding: 24}}]}]}}}};
 let checked = 0;
-for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}]) for (const language of ['en-US', 'ar']) {
+for (const design of [{theme: 'gazette'}, {theme: 'gazette', variant: 'dark1'}]) for (const language of ['en-US', 'ar']) {
   const deck = {name: 'Surfaces', language, design, slides, catalogs};
   const svgs = toSvg(deck, {trace: true, catalogs: [defaultCatalog]});
   const label = (index) => `${JSON.stringify(design)} ${language} slide ${index + 1}`;
@@ -51,6 +51,6 @@ for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}])
   checked += 3;
 }
 // Without the new keys nothing changes: no surface element is drawn.
-for (const svg of toSvg({name: 'Plain', design: {theme: 'classic', surface: 'card'}, slides: [{title: 'Two', blocks: [{text: 'One'}, {text: 'Two'}]}]}, {trace: true, catalogs: [defaultCatalog]})) assert.equal(svg.includes('data-opf-surface'), false);
+for (const svg of toSvg({name: 'Plain', design: {theme: 'gazette', surface: 'card'}, slides: [{title: 'Two', blocks: [{text: 'One'}, {text: 'Two'}]}]}, {trace: true, catalogs: [defaultCatalog]})) assert.equal(svg.includes('data-opf-surface'), false);
 assert.equal(checked, 12);
 console.log(`block surfaces: ${checked} slides`);

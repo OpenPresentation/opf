@@ -32,7 +32,7 @@ const gallery = {
     'chart-left': layout('Chart left', 'title', 'chart', 'text'),
     'title-only': layout('Title', 'title'),
   },
-  themes: { minimal: { name: 'Minimal', colorScheme: 'cool', fontScheme: 'sans', 'x-gallery': { order: 1 } } },
+  themes: { night: { name: 'Night', colorScheme: 'cool', fontScheme: 'sans', 'x-gallery': { order: 1 } } },
   colorSchemes: { cool: scheme('#2874A6'), ocean: scheme('#0B7285') },
   fontSchemes: { sans: fonts('Aptos'), inter: fonts('Arial') },
   narratives: { 'classic-story': { name: 'Classic story', beats: [{ id: 'hook', name: 'Hook' }] } },
@@ -137,7 +137,7 @@ describe('references', () => {
   test('URL and pkg: references are not references', () => {
     for (const layoutRef of ['https://acme.com/layouts/cover.json', 'pkg:@acme/decks/layouts/cover'])
       assert.equal(validate(deck({ slides: [{ layout: layoutRef, title: 'x' }] }), { only: ['format'] }).valid, false, layoutRef);
-    assert.equal(validate(deck({ design: { theme: { id: 'minimal' } } }), { only: ['format'] }).valid, false, 'design.theme is a reference string');
+    assert.equal(validate(deck({ design: { theme: { id: 'night' } } }), { only: ['format'] }).valid, false, 'design.theme is a reference string');
   });
 
   test('catalog groups: names, reserved groups and the source rules', () => {
@@ -201,7 +201,7 @@ describe('missing references', () => {
 
 describe('embed', () => {
   const document = deck({
-    design: { theme: 'minimal' },
+    design: { theme: 'night' },
     slides: [
       { layout: 'two-column', title: 'a' },
       { layout: 'chart-left', title: 'b' },
@@ -216,7 +216,7 @@ describe('embed', () => {
     assert.deepEqual(Object.keys(out.catalogs), ['default']);
     assert.equal(out.catalogs.default.source, GALLERY);
     assert.deepEqual(Object.keys(out.catalogs.default.layouts).sort(), ['chart-left', 'title-only', 'two-column']);
-    assert.deepEqual(Object.keys(out.catalogs.default.themes), ['minimal']);
+    assert.deepEqual(Object.keys(out.catalogs.default.themes), ['night']);
     assert.deepEqual(Object.keys(out.catalogs.default.colorSchemes), ['cool']);
     assert.deepEqual(Object.keys(out.catalogs.default.fontSchemes), ['sans']);
     assert.equal(added.length, 6);

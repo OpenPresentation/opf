@@ -13,7 +13,7 @@ const slides = [
   {title: 'Authored', layout: 'scorecard', blocks: [{metric: {value: '$4.8M', label: 'Primary signal', description: 'Shift the library to research services', trend: 'up'}, surface: 'emphasis'}, {metric: {value: '11 days', label: 'Primary signal', trend: 'down'}}]},
 ];
 let checked = 0;
-for (const design of [{theme: 'classic'}, {theme: 'classic', variant: 'dark1'}, {theme: 'minimal', colorScheme: 'cool-horizon'}]) for (const language of ['en-US', 'ar']) {
+for (const design of [{theme: 'studio'}, {theme: 'studio', variant: 'dark1'}, {theme: 'night', colorScheme: 'cool-horizon'}]) for (const language of ['en-US', 'ar']) {
   const deck = {name: 'Emphasis', language, design, slides};
   const svgs = toSvg(deck, {trace: true, catalogs: [defaultCatalog]});
   svgs.forEach((svg, index) => {
