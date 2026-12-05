@@ -12,7 +12,7 @@ import {officeSafeTypeface, safeMeasurement, sameMetrics, typefaceClasses, unsaf
 import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slides.js';
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
 import {legacyVendorOutput} from './vendor-compat.js';
-import {readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
+import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,restoreChartData,restoreTableData,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
@@ -541,7 +541,7 @@ export async function fromPptx(input, options = {}) {
   // opf#1415: series an OPF export split off for the legend are joined back first, so every later step reads the authored chart.
   for (const path of Object.keys(entries)) {
     if (!/^ppt\/charts\/chart\d+\.xml$/.test(path)) continue;
-    const xml = decodeText(entries[path]), joined = joinPointSeries(xml, diagnostic => options.onDiagnostic?.({...diagnostic, path}));
+    const xml = decodeText(entries[path]), joined = joinPointSeries(xml, diagnostic => options.onDiagnostic?.({...diagnostic, path}), () => pointSeriesWorkbookReader(entries, path));
     if (joined !== xml) entries[path] = encodeText(joined);
   }
   const presentationDoc = parseRequiredXml(entries, "ppt/presentation.xml");
@@ -715,14 +715,12 @@ export async function fromPptx(input, options = {}) {
     // The stored language wins while the runs still carry its tag (FF-07).
     restored.groups = reconcileLanguage(restored.groups, observedLanguage, report, imported);
     imported = applyDocumentProvenance(imported, restored, checkImportedFormat, report);
-    slideLinks.assignIds(imported.slides);
     dropLanguagesReadFromText(imported, options.catalogs, restored.slides);
     slideProvenance = restored.slides;
     restoredGroups = restored.groups;
     statedVariants = restored.variants ?? {};
   } catch (error) {
     report({code: "invalid-document-provenance", path: "", message: `${errorMessage(error)} Ordinary import keeps the values observed in the PPTX.`});
-    slideLinks.assignIds(imported.slides);
   }
   if (slideProvenance.length !== imported.slides.length) throw new OPFPptxError("invalid-import-opf", "Slide provenance does not match the imported slides.");
   // RR-81: a slide on a 0.19 template layout takes that layout's reference (a slide added in PowerPoint, Change Layout), and a
@@ -770,6 +768,8 @@ export async function fromPptx(input, options = {}) {
   settleDefaultLabels(imported, options);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
+  // Links can come from overlays, and a generated destination must leave room for every restored id.
+  slideLinks.assignIds(imported.slides);
   if (imported.design?.theme === undefined) for (const diagnostic of themeDesign.diagnostics) if (diagnostic.code === "theme-unverified") report(diagnostic);
   languageDiagnostics(imported, observedLanguage, options.onDiagnostic && report);
 
