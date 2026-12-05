@@ -77,8 +77,19 @@ test('icons on a list in a weighted column draw on compact chips where they cost
   assert.equal(listSize(composed, 'slides.0.blocks.1.items'), listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items'));
 });
 
-test('icons with no room are reported with what bounds the block, and the text keeps the size it has without them', async () => {
+// FR-12 (E4): a chip shrinks to its floor (0.9 of the compact chip) before its icon is dropped. At 4:1 the floor chips fit: the icons
+// are drawn, and the list is set at 21 px with them where it is 23 px without them (the icons cost the list that size).
+test('icons in a thin weighted column draw on floor chips before they are dropped', async () => {
   const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [4, 1] }, blocks: [relay, { items: points }] });
+  const composed = await compose(document);
+  assert.equal(composed.icons.length, 3);
+  assert.equal(dropped(composed).length, 0);
+  assert.ok(listSize(composed, 'slides.0.blocks.1.items') <= listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items'));
+});
+
+test('icons with no room are reported with what bounds the block, and the text keeps the size it has without them', async () => {
+  // FR-12: 6:1, where even the floor chips do not fit (at 4:1 they do, above).
+  const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [6, 1] }, blocks: [relay, { items: points }] });
   const composed = await compose(document);
   assert.equal((composed.icons ?? []).length, 0);
   assert.deepEqual(dropped(composed).map((entry) => entry.path), points.map((_, index) => `slides.0.blocks.1.items.${index}.icon`));
