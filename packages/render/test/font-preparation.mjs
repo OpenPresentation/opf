@@ -15,7 +15,8 @@ const prepared = await loadFonts(), {registry} = prepared;
 // Base, office and open-family (FF-31) packs are runtime dependencies; the FF-19 script pack is an optional peer.
 const runtimePacks=BUNDLED_FONT_MANIFEST.packages.filter(p=>p.pack!=='scripts'),scriptPack=BUNDLED_FONT_MANIFEST.packages.filter(p=>p.pack==='scripts');
 assert.equal(runtimePacks.length,29);
-assert.equal(runtimePacks.reduce((n,p)=>n+p.faces.length,0),127);
+// DD-03 adds 15 weight faces (500/600 and the light and black cuts) to the open families.
+assert.equal(runtimePacks.reduce((n,p)=>n+p.faces.length,0),142);
 assert.equal(scriptPack.length,37);
 assert.equal(scriptPack.reduce((n,p)=>n+p.faces.length,0),70);
 assert.throws(()=>{BUNDLED_FONT_MANIFEST.packages[0].faces[0].sha256='changed';},TypeError);
@@ -107,4 +108,4 @@ try{
   await assert.rejects(isolated.loadFonts({pack:'office'}),{code:'font-integrity-mismatch'});report.guards.push('modified vendored license');
 }finally{await rm(temporary,{recursive:true,force:true});}
 if(process.argv[2]){await mkdir(path.dirname(path.resolve(process.argv[2])),{recursive:true});await writeFile(process.argv[2],JSON.stringify(report,null,2)+'\n');}
-console.log('Prepared fonts: 127 pinned faces/notices, nine exact raster styles, deterministic document workflow, explicit substitutions and integrity failure/recovery passed.');
+console.log('Prepared fonts: 142 pinned faces/notices, nine exact raster styles, deterministic document workflow, explicit substitutions and integrity failure/recovery passed.');
