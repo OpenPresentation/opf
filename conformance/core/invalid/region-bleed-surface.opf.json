@@ -1,0 +1,41 @@
+{
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "panel": {
+          "name": "Panel",
+          "direction": "row",
+          "regions": [
+            {
+              "name": "body",
+              "size": 3
+            },
+            {
+              "name": "aside",
+              "size": 2,
+              "bleed": true,
+              "surface": {
+                "fill": "accent2"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slides": [
+    {
+      "title": "Decide",
+      "layout": "custom:panel",
+      "blocks": [
+        {
+          "text": "Keep the pilot."
+        },
+        {
+          "region": "aside",
+          "text": "Owner: operations."
+        }
+      ]
+    }
+  ]
+}

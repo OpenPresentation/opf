@@ -246,6 +246,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
+| [`opf/surface-ignored`](#opfsurface-ignored) | Format | warning | structure | A surface is written where it cannot be drawn. |
 | [`opf/shape-link-hidden`](#opfshape-link-hidden) | Format | warning | structure | A hidden shape carries a link. |
 | [`opf/shape-path-units`](#opfshape-path-units) | Format | warning | structure | A custom path is written on a grid far larger than the 0 to 1 box. |
 | [`opf/shape-anchor-missing`](#opfshape-anchor-missing) | Format | error | structure | An overlay shape has no resolvable block or qualified plotted chart point. |
@@ -464,6 +465,14 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 **Basis.** ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml
 
 **Approximations.** Ranges are checked at a square shape of the default size; a handle whose range depends on the shape's proportions is checked at those proportions when the shape is drawn.
+
+### `opf/surface-ignored`
+
+Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
+
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface, on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset changes nothing.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 ### `opf/shape-link-hidden`
 

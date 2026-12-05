@@ -302,6 +302,8 @@
     "Region": {
       "type": "object",
       "additionalProperties": false,
+      "if": { "required": ["bleed"], "properties": { "bleed": { "const": true } } },
+      "then": { "not": { "required": ["surface"] } },
       "description": "One body region of a layout: its name, its share of the space and the rules for which content it takes and how several blocks share it.",
       "properties": {
         "name": {
@@ -385,7 +387,7 @@
         },
         "bleed": {
           "type": "boolean",
-          "description": "The region's outer edges that lie on the content box's edge extend to the slide edge, as a placed image does. A bled region is never drawn as a card. Default false."
+          "description": "The region's outer edges that lie on the content box's edge extend to the slide edge, as a placed image does. A bled region is never drawn as a card and takes no surface. Default false."
         },
         "metrics": {
           "type": "string",
@@ -424,7 +426,7 @@
         },
         "surface": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Surface",
-          "description": "The surface the region is drawn on (OPF 0.38): its whole cell, behind its content, which is inset by the surface's padding, as a block's surface. 'card' one card for the whole region, 'emphasis' the emphasis surface's colors, 'none' no surface of its own (its blocks keep the design's cards), or a SurfaceStyle. On a surface, the region's blocks take no cards of their own. A bled region ignores it."
+          "description": "The surface the region is drawn on: its whole cell, behind its content, which is inset by the surface's padding, as a block's surface. 'card' one card for the whole region, 'emphasis' the slide's emphasis surface (a region takes it before any block), 'none' no surface here (its blocks take no cards), or a SurfaceStyle. On a surface, the region's blocks take no cards of their own. Not on a bled region."
         },
         "empty": {
           "type": "string",

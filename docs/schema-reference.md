@@ -761,7 +761,7 @@ _No named properties._
 
 - Type: `anyOf:enum:card | emphasis | none / ref:SurfaceStyle`
 - Required fields: none
-- Purpose: The surface a block, a group or a layout region is drawn on (OPF 0.38): a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell (a layout region's cell) behind its content and the content is inset by the surface's padding. Text on it takes its colors from the surface (its variant, else the color that reads on its fill), and the contrast check measures text against the surface, not the slide. A block with any surface is out of the automatic emphasis rules: w...
+- Purpose: The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface a...
 
 _No named properties._
 
@@ -770,22 +770,23 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A surface of the author's: the shape block vocabulary for its frame (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block). Without a fill the surface takes its variant's background, else none, so a surface with only a stroke or a shadow draws just that. With neither fill, variant nor image the text keeps the slide's col...
+- Purpose: A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
+| `preset` | no | `enum:card` | The surface this one starts from: 'card' is the card design.surface 'card' draws (the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names. T... |
 | `shape` | no | `ref:ShapePreset` | The preset geometry of the surface, as on a shape block. Default roundRect with the card's corner radius when no adjust is given. |
-| `adjust` | no | `object` | The preset's adjust handles (a:avLst) in OPF units, as on a shape block. |
-| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: the variant's background color, else none. |
+| `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). |
+| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill, else the variant's background color, else none. |
 | `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
-| `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read the fill as opaque. |
+| `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over the slide's background. Without a fill (its own, the preset's or the variant's) it... |
 | `shadow` | no | `ref:Shadow` | Outer shadow of the surface. |
-| `padding` | no | `ref:ShapePadding` | The room between the surface's edges and the content, in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default the card's inset (24 px at most, less in a small... |
+| `padding` | no | `ref:BoxPadding` | The room between the surface's edges and the content. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
-| `image` | no | `ref:ImagePayload` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill. Text on it follows the overlay's color (a light text on a dark scrim); without an overlay... |
-| `fit` | no | `enum:cover \| contain \| stretch` | How the picture fills the surface, as on an image block. Default 'cover'. |
+| `image` | no | `allOf:ref:ImagePayload + schema` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's co... |
+| `fit` | no | `enum:cover \| contain \| stretch` | How the picture fills the surface, as on an image block but without 'auto'. Default 'cover'. |
 | `focus` | no | `ref:ImageFocus` | The point of the picture kept in view when 'cover' crops it. |
-| `overlay` | no | `ref:Overlay` | A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity }, or a band along one edge (edge, size). |
+| `overlay` | no | `ref:Overlay` | A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity } over the whole frame, or a band along one edge (edge, size). Text colors are chosen on the scrim's color, and th... |
 
 
 ### ShapePadding
@@ -793,6 +794,24 @@ _No named properties._
 - Type: `anyOf:number / ref:TableCellPadding`
 - Required fields: none
 - Purpose: Text insets inside the shape's text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default 9.6 left and right, 4.8 top and bottom, PowerPoint's 0.1 and 0.05 inch.
+
+_No named properties._
+
+
+### BoxPadding
+
+- Type: `anyOf:number / object`
+- Required fields: none
+- Purpose: The room between a box's edges and its content, in reference pixels at a 720-pixel short edge: one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.
+
+_No named properties._
+
+
+### ShapeAdjust
+
+- Type: `object`
+- Required fields: none
+- Purpose: A preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degrees for an angle, never DrawingML's 100000ths or 60000ths. An unknown name or a value out of the preset's range is a validation finding (opf/shape-adjust-unknown, opf/shape-adjust-range) and the preset's default is drawn.
 
 _No named properties._
 
@@ -952,7 +971,7 @@ _No named properties._
 | `connector` | no | `ref:Connector` | Makes the entry a connector: what it joins and how it runs. |
 | `shape` | no | `ref:ShapePreset` | The preset geometry, as on a shape block. Default rect. |
 | `path` | no | `ref:ShapePath` | Custom geometry instead of a preset (a:custGeom), as on a shape block. |
-| `adjust` | no | `object` | The preset's adjust handles (a:avLst) in OPF units, as on a shape block. On a connector, the adjust values of its connector preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's widt... |
+| `adjust` | no | `ref:ShapeAdjust` | The preset's adjust handles (a:avLst) in OPF units, as on a shape block. On a connector, the adjust values of its connector preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's widt... |
 | `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default the style's fill. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. |
 | `stroke` | no | `ref:Stroke` | A shape's line along its outline (default the style's line), or a connector's line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'; default a 2-pixel line in the slide's text col... |
@@ -1121,7 +1140,7 @@ _No named properties._
 | `softEdge` | no | `number` | Shape blocks only. Soft edges (a:softEdge): the radius over which the outline fades, in reference pixels at a 720-pixel short edge. |
 | `reflection` | no | `ref:Reflection` | Shape blocks only. Reflection. |
 | `blur` | no | `number` | Shape blocks only. Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge. |
-| `adjust` | no | `object` | Shape and image blocks. The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degre... |
+| `adjust` | no | `ref:ShapeAdjust` | Shape and image blocks. The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degre... |
 | `opacity` | no | `number` | Image and shape blocks. On an image: the picture's opacity, exported as a native alphaModFix; the stroke and overlay keep their own. On a shape: the fill's opacity (a:alpha on the fill color, multiplied with an eight-... |
 | `recolor` | no | `ref:ImageRecolor` | Image payloads only. Grayscale or duotone treatment of the picture's pixels. |
 | `overlay` | no | `ref:Overlay` | Image payloads only. Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame. |
@@ -1139,7 +1158,7 @@ _No named properties._
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
-| `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle (a shape, fill, stroke, shadow, padding, color var... |
+| `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle. It replaces the design's surface (design.surface)... |
 | `icon` | no | `ref:IconReference` | Groups only: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one: "<set>:<name>" ("lucide:shield-check"), a name from the deck's icons, or an SVG source. A li... |
 
 

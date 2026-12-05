@@ -20,9 +20,9 @@
             },
             "padding": {
               "top": 16,
-              "right": 20,
               "bottom": 16,
-              "left": 20
+              "start": 20,
+              "end": 20
             }
           },
           "blocks": [

@@ -68,6 +68,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.8 } }] },
     { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.5 } }] },
   ),
+  "opf/surface-ignored": ex(
+    "Write a surface only where it is drawn: not inside the emphasis surface, on a shape block or on a placed picture.",
+    { title: "Plan", blocks: [{ text: "Pricing" }, { surface: "emphasis", blocks: [{ text: "Pilot", surface: { fill: "light2" } }] }] },
+    { title: "Plan", blocks: [{ text: "Pricing" }, { surface: "emphasis", blocks: [{ text: "Pilot" }] }] },
+  ),
   "opf/shape-link-hidden": ex(
     "Show the shape, or drop its link: a hidden shape cannot be clicked.",
     { title: "Plan", blocks: [{ shape: "rect", text: "Pricing", link: "https://example.com/pricing", hidden: true }] },

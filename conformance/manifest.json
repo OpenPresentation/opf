@@ -933,6 +933,30 @@
       "basis": "opf.schema.json#/$defs/SurfaceStyle/dependentSchemas"
     },
     {
+      "id": "core.invalid.surface-empty",
+      "file": "core/invalid/surface-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with no key draws nothing: write a preset or at least one key.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/minProperties"
+    },
+    {
+      "id": "core.invalid.surface-image-callouts",
+      "file": "core/invalid/surface-image-callouts.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface's picture with callouts: a picture tile draws no callouts.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/properties/image"
+    },
+    {
+      "id": "core.invalid.region-bleed-surface",
+      "file": "core/invalid/region-bleed-surface.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/panel" },
+      "description": "A bled layout region with a surface: a region that reaches the slide's edge takes no surface.",
+      "basis": "layout.schema.json#/$defs/Region"
+    },
+    {
       "id": "core.invalid.surface-unknown-key",
       "file": "core/invalid/surface-unknown-key.opf.json",
       "levels": ["reader"],

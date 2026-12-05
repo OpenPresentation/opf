@@ -200,7 +200,7 @@ export interface KeyRepair {
  * `scriptGroup` value (`ea`, `cs`) fails the enum: the safe fix `rename-value` writes the long name. A reference `link` that lacks its
  * scheme gets the fix `add-https`, which is not safe. `undefined` for any other finding.
  */
-export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair | undefined {
+export function renamedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const segments = segmentsOf(finding.path);
@@ -211,7 +211,7 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
     if (!isRecord(owner) || !Object.hasOwn(owner, rename.from)) return undefined;
     const both = Object.hasOwn(owner, rename.to);
     const note = rename.note ? ` ${rename.note}` : "", since = renamedSince(rename);
-    const old = owner[rename.from], value = rename.value ? rename.value(old, document, segments) : old;
+    const old = owner[rename.from], value = rename.value ? rename.value(old, document, segments, options) : old;
     const help = both
       ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
       : value === undefined ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} ${JSON.stringify(old)} has no new form: write "${rename.to}" yourself.`
@@ -247,7 +247,7 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
 export function removedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
-  const renamed = renamedKeyRepair(finding, document);
+  const renamed = renamedKeyRepair(finding, document, options);
   if (renamed) return renamed;
   const segments = segmentsOf(finding.path);
   if (validation.keyword === "additionalProperties" && segments.length === 3 && segments[0] === "slides" && readAt(document, segments) !== undefined && nearestGridCell(segments[2]!) !== undefined) return cellKeyRepair(document, segments.slice(0, 2), segments[2]!, options);

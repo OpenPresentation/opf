@@ -1,4 +1,4 @@
-import { blockSurfaceColors, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor } from './color.js';
+import { blockSurfaceBackdrop, blockSurfaceColors, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor } from './color.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -163,6 +163,24 @@ function backLayerSource(context: RuleSlide, under: BackdropSource): BackdropSou
 	};
 }
 
+/** FR-14: the design of the content on a surface: the surface's roles, its fill (the color its text reads worst on) as the background. */
+const designOnSurface = (design: ResolvedDesign, on: EmphasisSurface): ResolvedDesign => ({ ...design, colors: { ...design.colors, background: on.fill, surface: on.roles.surface, text: on.roles.text, mutedText: on.roles.textSecondary, primary: on.roles.primary, secondary: on.roles.secondary, accent: on.roles.accent } });
+
+/**
+ * FR-14: the design a chart payload (`payloadPath`, a pointer) is drawn in: on a block's, group's or region's own surface the surface's
+ * (core blockSurfaceColors, as the engines draw it: the series and the chart colors stand on its fill), else the slide's.
+ */
+function chartDesign(slide: RuleSlide, payloadPath: string): ResolvedDesign {
+	const composition = slide.composition, design = slide.design;
+	if (!composition?.blockSurfaces?.length) return design;
+	const at = `${payloadPath.replace(/^\//, '').split('/').join('.')}.chart`;
+	const item = composition.items.find((entry) => entry.path === at || (entry.field === 'chart' && entry.path.startsWith(`${at}.`)));
+	const entry = item?.blockSurface !== undefined ? composition.blockSurfaces[item.blockSurface] : undefined;
+	if (!entry) return design;
+	const on = blockSurfaceColors(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), entry.surface, design.variables);
+	return on ? designOnSurface(design, on) : design;
+}
+
 function collectSamples(context: RuleSlide): TextSample[] {
 	const measurement = context.measurement;
 	const { design, composition } = context;
@@ -174,16 +192,17 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	const emphasis = composition.emphasis ? emphasisSurface(design.colorScheme, { dark: design.dark, map: design.map, background: design.colors.background }) : undefined;
 	const surfaceDesign: ResolvedDesign | undefined = emphasis ? { ...design, colors: { ...design.colors, background: emphasis.fill, surface: emphasis.roles.surface, text: emphasis.roles.text, mutedText: emphasis.roles.textSecondary, primary: emphasis.roles.primary, secondary: emphasis.roles.secondary, accent: emphasis.roles.accent } } : undefined;
 	const emphasisBackdrop: BackdropSample | undefined = emphasis ? { colors: [emphasis.fill], unknown: false } : undefined;
-	// FR-14 (study V1): text on an authored block, group or region surface is judged in the surface's roles on its fill (core
-	// blockSurfaceColors, as the engines draw it); a surface with no fill leaves the slide behind it, a picture with no whole-frame scrim an
-	// unmeasurable backdrop (DD-26's UNMEASURABLE: its samples are dropped).
+	// FR-14 (study V1): text on an authored block, group or region surface is judged in the surface's roles (core blockSurfaceColors, as the
+	// engines draw it) on every color it may sit on (core blockSurfaceBackdrop: a translucent fill blended over the slide, every stop of a
+	// gradient, a picture's scrim over white and over black); a surface with no fill leaves the slide behind it, and a picture with no
+	// whole-frame scrim (or a fill that does not resolve) is an unmeasurable backdrop (DD-26's UNMEASURABLE: its samples are dropped).
 	const surfaceRoles = composition.blockSurfaces?.length ? resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }) : undefined;
-	const designOn = (on: EmphasisSurface): ResolvedDesign => ({ ...design, colors: { ...design.colors, background: on.fill, surface: on.roles.surface, text: on.roles.text, mutedText: on.roles.textSecondary, primary: on.roles.primary, secondary: on.roles.secondary, accent: on.roles.accent } });
 	const blockSurfaces = (composition.blockSurfaces ?? []).map((entry) => {
 		if (!surfaceRoles) return undefined;
 		const on = blockSurfaceColors(design.colorScheme, surfaceRoles, entry.surface, design.variables);
-		const picture = typeof entry.surface === 'object' && entry.surface.image !== undefined;
-		return on ? { design: designOn(on), backdrop: { colors: [on.fill], unknown: false } as BackdropSample } : picture ? { design, backdrop: UNMEASURABLE } : { design, backdrop: undefined };
+		const colors = blockSurfaceBackdrop(design.colorScheme, surfaceRoles, entry.surface, design.variables);
+		const backdrop = colors === 'unmeasurable' ? UNMEASURABLE : colors ? ({ colors, unknown: false } as BackdropSample) : undefined;
+		return { design: on ? designOnSurface(design, on) : design, backdrop };
 	});
 	const scale = Math.min(design.dimensions.width, design.dimensions.height) / 720;
 	const panels = backLayerSource(context, (box) => slideBackdrop(context, box));
@@ -663,9 +682,11 @@ const chartRules: ValidationRule[] = [
 					const slices = perCategory.test(type);
 					const count = slices ? data.rows.length : data.columns.length - 1;
 					if (count < 2) continue;
-					// LH-105: a chart has no panel; its series stand on the slide background, softened as the engines draw them.
-					const surface = slide.design.colors.background;
-					const paletteContext = chartColorContext(slide.design);
+					// LH-105: a chart has no panel; its series stand on the slide background, softened as the engines draw them. FR-14: on a surface
+					// of its own (or its group's or region's), on the surface's fill.
+					const design = chartDesign(slide, payload.path);
+					const surface = design.colors.background;
+					const paletteContext = chartColorContext(design);
 					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined });
 					if (!palette.length) continue;
 					// LH-161: a pie's or doughnut's last slice is moved off the first (at most 20 L*) when they would read as one tone, else every slice gets a
@@ -711,9 +732,10 @@ const chartRules: ValidationRule[] = [
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
 					if (!Array.isArray(chart.colors)) continue;
-					// LH-105: judged against the slide background the chart stands on (no chart has a panel).
-					const surface = normalizeHexColor(slide.design.colors.background);
-					const resolved = resolveChartColors(chart.colors, slide.design.colorScheme, chartColorContext(slide.design));
+					// LH-105: judged against the slide background the chart stands on (no chart has a panel); FR-14: on a surface, its fill.
+					const design = chartDesign(slide, payload.path);
+					const surface = normalizeHexColor(design.colors.background);
+					const resolved = resolveChartColors(chart.colors, slide.design.colorScheme, chartColorContext(design));
 					resolved.forEach((color, index) => {
 						const path = `${payload.path === slide.path ? slide.path : payload.path}/chart/colors/${index}`;
 						const entry = chart.colors[index];
@@ -731,7 +753,7 @@ const chartRules: ValidationRule[] = [
 						context.report(chartColorsRule, {
 							path,
 							slide,
-							message: `Chart color ${index + 1} (${color}) has ${contrast.toFixed(1)}:1 contrast against the slide background (${surface}); it is drawn lighter or darker to reach 3:1.`,
+							message: `Chart color ${index + 1} (${color}) has ${contrast.toFixed(1)}:1 contrast against the ${design === slide.design ? 'slide background' : 'surface it stands on'} (${surface}); it is drawn lighter or darker to reach 3:1.`,
 							help: 'Choose a color that already has at least 3:1 contrast against the slide background, so the chart shows the color you wrote.',
 							measured: { contrast: round(contrast), panel: surface! },
 						});
