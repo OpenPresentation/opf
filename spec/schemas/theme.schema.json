@@ -47,7 +47,7 @@
       "type": "string",
       "description": "Longer prose describing what the theme looks and feels like and the kinds of decks it suits.",
       "examples": [
-        "An editorial theme: paper cream, deep moss, a serif heading and one brick accent, for reports and essays that read like print."
+        "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print."
       ]
     },
     "colorScheme": {
