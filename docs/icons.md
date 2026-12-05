@@ -110,7 +110,7 @@ under 3:1 against its chip takes the text color. Core computes the colors (`icon
 ## Chips (FR-12)
 
 `chip` styles the chips of the icons under it ([IconChipStyle](schema-reference.md#iconchipstyle)): a preset `shape` (default
-`ellipse`) or `none` (the glyph alone, as large as the chip), a solid `fill`, the glyph's `color` and `size`. `"none"` is short for
+`ellipse`) or `none` (the glyph alone), a solid `fill`, the glyph's `color` and `size`. `"none"` is short for
 `{ "shape": "none" }`: a nearer chip draws one again only by setting `shape`.
 
 ```json
