@@ -52,7 +52,7 @@ for(let count=1;count<=9;count++)for(const box of [{x:11,y:19,width:1200,height:
  const value=object?{name:'Plan',events}:events,options={direction,statusWords:true},current=afterLayout(value,box,options);assert.deepEqual(current,beforeLayout(value,box,options));defaultOutputs.push(current);
 }
 const beforePptx=await import(pathToFileURL(path.join(beforeRoot,'packages/pptx/test/helpers/default-catalog.mjs')).href),afterPptx=await import('../packages/pptx/test/helpers/default-catalog.mjs');
-const control={design:{theme:'classic',fontScheme:'roboto'},slides:[{layout:'timeline',title:'Unchanged milestones',timeline:[{when:'Q1',what:'Discover',status:'done'},{when:'Q2',what:'Deliver',status:'current'},{when:'Q3',what:'Scale',status:'planned'}]}]};
+const control={design:{theme:'studio',fontScheme:'roboto'},slides:[{layout:'timeline',title:'Unchanged milestones',timeline:[{when:'Q1',what:'Discover',status:'done'},{when:'Q2',what:'Deliver',status:'current'},{when:'Q3',what:'Scale',status:'planned'}]}]};
 const native=await afterPptx.toPptx(control);assert.deepEqual(native,await beforePptx.toPptx(control));
 const defaultControls={count:defaultOutputs.length,geometry:'deep equal',geometrySha256:hash(JSON.stringify(defaultOutputs)),plainPptx:'byte identical',plainPptxSha256:hash(native)};
 await writeFile(path.join(out,'review.json'),JSON.stringify({baselineRoot:beforeRoot,baselineCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:beforeRoot,encoding:'utf8'}).trim(),defaultControls,compositionSha256:hash(await readFile(new URL('../packages/javascript/src/composition.ts',import.meta.url))),cases:results},null,2)+'\n');

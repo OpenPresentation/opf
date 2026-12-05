@@ -231,7 +231,7 @@ try {
   assert.equal(await page.locator('.opf-title-input').inputValue(), 'Quarterly review');
   assert.equal(await ev(() => window.ed.undo()), true);
   assert.equal(await ev(() => window.ed.getDeckName()), 'Workspace fixture', 'the rename is one undoable edit');
-  await ev(() => window.ed.setSourceText(JSON.stringify({ name: 'From source', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 's1', title: 'One' }] })));
+  await ev(() => window.ed.setSourceText(JSON.stringify({ name: 'From source', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 's1', title: 'One' }] })));
   assert.equal(await ev(() => window.ed.setDeckName('   ')), true);
   assert.equal(await ev(() => 'name' in window.ed.getDocument()), false, 'an empty name removes the key');
   await page.locator('.opf-title-input').click();

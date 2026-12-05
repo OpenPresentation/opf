@@ -32,7 +32,7 @@ assert.match(variableRuns, new RegExp(`fill="${highlight}"`));
 assert.match(variableRuns, /fill="#0F172A"/);
 
 const authoredHex = toSvg({
-  design: { theme: 'classic', colorScheme: 'cool-horizon' },
+  design: { theme: 'studio', colorScheme: 'cool-horizon' },
   slides: [{
     subtitle: 'Toolbar',
     text: [{ text: 'Toolbar', color: '#2563eb' }],
@@ -47,7 +47,7 @@ assert.match(styledCells, new RegExp(`stroke="${forest.accent1.toUpperCase()}"`,
 assert.match(styledCells, new RegExp(`fill="${forest.accent3.toUpperCase()}"`, 'i'));
 
 const invalidFallback = toSvg({
-  design: { theme: 'classic', colorScheme: 'cool-horizon' },
+  design: { theme: 'studio', colorScheme: 'cool-horizon' },
   slides: [{
     table: {
       rows: [[[

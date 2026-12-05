@@ -46,7 +46,7 @@ const cases = [
 ];
 for (const [name, background, color] of cases) {
   for (const language of ['en-US', 'ar']) {
-    const svgs = toSvg({name: 'Fixed background', language, variables: {brand: '#0F3D2E'}, design: {theme: 'classic', background}, slides}, {trace: true, catalogs: [defaultCatalog]});
+    const svgs = toSvg({name: 'Fixed background', language, variables: {brand: '#0F3D2E'}, design: {theme: 'studio', background}, slides}, {trace: true, catalogs: [defaultCatalog]});
     const label = `${name} ${language}`;
     const plain = textFills(svgs[4])[0];
     svgs.forEach((svg, index) => {
@@ -62,8 +62,8 @@ for (const [name, background, color] of cases) {
 
 // A theme-based deck background (a role name, resolved through the scheme) still takes the layout's variant.
 {
-  const scheme = defaultCatalog.colorSchemes['cool-horizon'];
-  const svgs = toSvg({name: 'Scheme background', language: 'en-US', design: {theme: 'classic', background: {type: 'solid', color: 'background'}}, slides}, {trace: true, catalogs: [defaultCatalog]});
+  const scheme = defaultCatalog.colorSchemes.studio;
+  const svgs = toSvg({name: 'Scheme background', language: 'en-US', design: {theme: 'studio', background: {type: 'solid', color: 'background'}}, slides}, {trace: true, catalogs: [defaultCatalog]});
   assert.equal(backgroundOf(svgs[0]), scheme.accent1.toUpperCase(), 'section on accent1');
   assert.equal(backgroundOf(svgs[3]), scheme.dark2.toUpperCase(), 'closing on dark2');
 }

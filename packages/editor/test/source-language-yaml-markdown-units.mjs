@@ -323,7 +323,7 @@ assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  # note\n  titl
 assert.equal(textFixed('yaml', 'slides:\n  - title: a\norganization:\n  id: acme\n', 'Add `name`'), 'slides:\n  - title: a\norganization:\n  id: acme\n  name: Name\n', 'an added key is indented like its mapping');
 assert.equal(textFixed('yaml', 'slides:\n  - title: a\n  - title: b\n    layot: x\n', 'Remove property'), 'slides:\n  - title: a\n  - title: b\n', 'the last line of the text');
 assert.equal(textFixed('md', '---\ndesign:\n  titleAlignment: middle\n---\n# A\n', 'Change to center'), '---\ndesign:\n  titleAlignment: center\n---\n# A\n', 'the front matter is YAML');
-assert.equal(textFixed('md', '---\ndesgin:\n  theme: minimal\n---\n# A\n', 'Rename to design'), '---\ndesign:\n  theme: minimal\n---\n# A\n');
+assert.equal(textFixed('md', '---\ndesgin:\n  theme: night\n---\n# A\n', 'Rename to design'), '---\ndesign:\n  theme: night\n---\n# A\n');
 {
   const text = '# A\n<!-- slide: layout=covr -->\n';
   const found = textFinding('md', text);

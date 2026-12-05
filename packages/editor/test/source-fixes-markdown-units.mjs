@@ -28,8 +28,8 @@ const apply = (text, rule, title, expected, nth = 0) => {
 
 // markdown/slide-property-conflict: the key goes from the opf-slide fence, with its nested lines; comments stay.
 apply('<!-- slide: layout=cover -->\n# A\n\n```opf-slide\nlayout: agenda # mine\nnotes: n\n```\n', 'markdown/slide-property-conflict', 'Remove layout from the fence', '<!-- slide: layout=cover -->\n# A\n\n```opf-slide\nnotes: n\n```\n');
-apply('<!-- slide: id=x -->\n# A\n\n```opf-slide\n# the id\nid: y\ndesign:\n  theme: minimal\n```\n', 'markdown/slide-property-conflict', 'Remove id from the fence', '<!-- slide: id=x -->\n# A\n\n```opf-slide\n# the id\ndesign:\n  theme: minimal\n```\n');
-apply('<!-- slide: layout=cover -->\n# A\n\n```opf-slide\ndesign:\n  theme: minimal\nlayout: agenda\n```\n', 'markdown/slide-property-conflict', 'Remove layout from the fence', '<!-- slide: layout=cover -->\n# A\n\n```opf-slide\ndesign:\n  theme: minimal\n```\n');
+apply('<!-- slide: id=x -->\n# A\n\n```opf-slide\n# the id\nid: y\ndesign:\n  theme: night\n```\n', 'markdown/slide-property-conflict', 'Remove id from the fence', '<!-- slide: id=x -->\n# A\n\n```opf-slide\n# the id\ndesign:\n  theme: night\n```\n');
+apply('<!-- slide: layout=cover -->\n# A\n\n```opf-slide\ndesign:\n  theme: night\nlayout: agenda\n```\n', 'markdown/slide-property-conflict', 'Remove layout from the fence', '<!-- slide: layout=cover -->\n# A\n\n```opf-slide\ndesign:\n  theme: night\n```\n');
 apply('# A\n\n```opf-slide\ntitle: B\n```\n', 'markdown/slide-property-conflict', 'Remove title from the fence', '# A\n');
 apply('# A\n\ntext\n\n```opf-slide\ntitle: B\n```\n\nmore\n', 'markdown/slide-property-conflict', 'Remove title from the fence', '# A\n\ntext\n\nmore\n');
 // Two conflicts: each finding removes its own key.

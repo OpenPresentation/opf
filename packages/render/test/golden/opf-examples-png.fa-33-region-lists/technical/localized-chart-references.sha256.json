@@ -2,32 +2,32 @@
   "deck": "technical/localized-chart-references.opf.json",
   "entries": {
     "technical/localized-chart-references.opf.json#0": {
-      "sha256": "68d5937194589432c3f3cc9f7ec145280d046a66328400f5d2786a485e8cd826",
-      "bytes": 7642
+      "sha256": "57e086518cc2193e0b9ca56a84f615bfb4cdc95fd23710d076f1579450e26b49",
+      "bytes": 7426
     },
     "technical/localized-chart-references.opf.json#1": {
-      "sha256": "ef7c421d1db866496cdd418407f897c69000917f1728cc8779d55fe5eb942fda",
-      "bytes": 8813
+      "sha256": "2b5de5b4f5a025e7544106af68a9d0d35b318d14093058f378da5c9f77f4bfe0",
+      "bytes": 8623
     },
     "technical/localized-chart-references.opf.json#2": {
-      "sha256": "bfee7acf57f866898658520b3375abb72a0fd4878793a38169bc6504a786039c",
-      "bytes": 9073
+      "sha256": "bf5b5731829a9ff0cb7a2a7083bde8270932be29faf2c50ae52d4b627ce07d42",
+      "bytes": 8852
     },
     "technical/localized-chart-references.opf.json#3": {
-      "sha256": "e0ed37543b238a494a8583a62f769d65e084d310c2eea8b15ffecba7928f6c70",
-      "bytes": 8626
+      "sha256": "10a812e3e0d64920cd7ff7014059c8ba81834b0bb2aa2502ce6f6341c2384af2",
+      "bytes": 8393
     },
     "technical/localized-chart-references.opf.json#4": {
-      "sha256": "c99985d73729a5833d5113478c12548711eab71d4768769bcecef0e157352c1c",
-      "bytes": 7186
+      "sha256": "d33c1eff1d91e8086c32dfd2866beecd0bf44f741f0784480eba80c72555c626",
+      "bytes": 7020
     },
     "technical/localized-chart-references.opf.json#5": {
-      "sha256": "3b4cb7abf7dd25667377e3d9d568ec89117b442b0b60514a08eae794b00314c9",
-      "bytes": 8608
+      "sha256": "e3ea99b079691cfe85aaaef2a6b22ab2b18ad6f41183971f9620fc59d4062112",
+      "bytes": 8393
     },
     "technical/localized-chart-references.opf.json#6": {
-      "sha256": "37e16223275b58a487ecc14f54f449c9f2986e48bca33b7aa87da4e8449d0504",
-      "bytes": 8687
+      "sha256": "2c30ab05e3c64a5b0f2485417479c0ad9e5e4e287420a4c5eae6a78c171aac32",
+      "bytes": 8437
     }
   }
 }

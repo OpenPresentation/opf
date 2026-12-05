@@ -39,7 +39,7 @@ import {
 const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=";
 const deck = () => ({
   name: "Design options fixture",
-  design: { theme: "minimal", fontScheme: "aptos", colorScheme: "cool-horizon" },
+  design: { theme: "night", fontScheme: "aptos", colorScheme: "cool-horizon" },
   organization: { id: "acme", name: "Acme" },
   assets: { logo: PIXEL, mark: PIXEL, photo: PIXEL },
   slides: [

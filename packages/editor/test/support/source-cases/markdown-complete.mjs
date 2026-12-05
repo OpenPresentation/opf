@@ -156,7 +156,7 @@ export { FAST };
 export const markdownFixes = [
   ['M-FIX-001', 'R-FIX-02', 'change an enum value in the front matter', 'md', '---\ndesign:\n  titleAlignment: middle\n---\n# A\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { deck: { '/design/titleAlignment': 'center' } }, { notify: true }],
   ['M-FIX-002', 'R-FIX-02', 'change an unresolved layout to a suggestion', 'md', '# A\n<!-- slide: layout=covr -->\n', [['waitProblems', 1], ['quickFix', 'Change to cover']], { has: '<!-- slide: layout=cover -->', findings: { warnings: 0 } }, { notify: true }],
-  ['M-FIX-003', 'R-FIX-01', 'rename an unknown key of the front matter', 'md', '---\ndesgin:\n  theme: minimal\n---\n# A\n', [['waitProblems', 1], ['quickFix', 'Rename to design']], { deck: { '/design/theme': 'minimal' } }, { notify: true }],
+  ['M-FIX-003', 'R-FIX-01', 'rename an unknown key of the front matter', 'md', '---\ndesgin:\n  theme: night\n---\n# A\n', [['waitProblems', 1], ['quickFix', 'Rename to design']], { deck: { '/design/theme': 'night' } }, { notify: true }],
 ];
 markdownCases.push(...markdownFixes);
 
@@ -208,7 +208,7 @@ markdownCases.push(
 markdownCases.push(
   ['M-FOLD-001', 'R-KEY-11', 'fold a slide (from its first line to the next ---)', 'md', '---\nname: Q3 Review\n---\n\n# Q3 Review\n\n---\n\n# High|lights\n\n- Revenue up\n- Churn down\n', [['press', FOLD], ['expectFolded', 1]], {}],
   ['M-FOLD-002', 'R-KEY-11', 'fold a fenced block', 'md', '# A\n\n```js|\nx\ny\n```\n', [['press', FOLD], ['expectFolded', 1]], {}],
-  ['M-FOLD-003', 'R-KEY-11', 'fold the front matter', 'md', '---|\nname: x\ndesign:\n  theme: minimal\n---\n# A\n', [['press', FOLD], ['expectFolded', 1]], {}],
+  ['M-FOLD-003', 'R-KEY-11', 'fold the front matter', 'md', '---|\nname: x\ndesign:\n  theme: night\n---\n# A\n', [['press', FOLD], ['expectFolded', 1]], {}],
   ['M-FOLD-004', 'R-KEY-11', 'a --- inside a fence is not a slide end', 'md', '# A|\n\n```yaml\n---\nx: 1\n```\n\ntext\n', [['press', FOLD], ['expectFolded', 1], ['press', UNFOLD], ['expectFolded', 0]], {}],
 );
 
@@ -231,7 +231,7 @@ markdownCases.push(...markdownXrefs);
 
 // Snippets for the keys of a deck in the front matter (SPEC 5) and the chain as one undo step.
 markdownCases.push(
-  ['M-SNP-020', 'R-CMP-16', 'design: accepting the key in the front matter writes the three members and opens the theme list', 'md', '---\n|\n---\n\n# A\n', [T('design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'minimal'] }, text: '---\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: \n---\n\n# A\n' }],
+  ['M-SNP-020', 'R-CMP-16', 'design: accepting the key in the front matter writes the three members and opens the theme list', 'md', '---\n|\n---\n\n# A\n', [T('design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: '---\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: \n---\n\n# A\n' }],
   ['M-SNP-021', 'R-CMP-16', 'organization: id and name are placeholders in the front matter', 'md', '---\n|\n---\n\n# A\n', [T('organ'), K('Tab'), T('acme'), K('Tab'), T('Acme')], { deck: { '/organization/id': 'acme', '/organization/name': 'Acme' } }],
   ['M-SNP-022', 'R-CMP-14', 'chain: an option key and its value are one undo step', 'md', '# A\n\n<!-- slide: | -->\n', [T('lay'), K('Tab'), K('Tab')], { undo: [1, '# A\n\n<!-- slide: lay| -->\n'] }],
   ['M-SNP-023', 'R-CMP-14', 'chain: a front matter key and its value are one undo step', 'md', '---\ndesign:\n  |\n---\n\n# A\n', [T('titleA'), K('Tab'), K('Tab')], { undo: [1, '---\ndesign:\n  titleA|\n---\n\n# A\n'] }],
@@ -239,7 +239,7 @@ markdownCases.push(
 
 markdownCases.push(
   ['M-FLW-001', 'R-CMP-22', 'a flow list continued on the next line in the front matter', 'md', '---\naudience: [board,\n  |]\n---\n\n# A\n', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],
-  ['M-FLW-002', 'R-CMP-22', 'a flow mapping continued on the next line in an opf-slide fence', 'md', '# A\n\n```opf-slide\ndesign: {theme: minimal,\n  |}\n```\n', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme'], not: ['theme'] } }],
+  ['M-FLW-002', 'R-CMP-22', 'a flow mapping continued on the next line in an opf-slide fence', 'md', '# A\n\n```opf-slide\ndesign: {theme: night,\n  |}\n```\n', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme'], not: ['theme'] } }],
   ['M-FLW-003', 'R-CMP-19', '{{ in a quoted scalar over lines in an opf-block fence', 'md', '---\nvariables:\n  brand:\n    type: text\n    value: Acme\n---\n\n# A\n\n```opf-block\ntext: "Hello\n  there |"\n```\n', [T('{{br'), K('Enter')], { has: 'there {{brand}}"' }],
 );
 

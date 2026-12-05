@@ -81,7 +81,7 @@ test('shared metadata and data/reference diagnostics are never cached', () => {
 		d => { d.slides[1].chart.data.dataset = 'unused'; },
 		d => { delete d.datasets.unused; },
 		d => { d.datasets.unused = clone(d.datasets.used); },
-		d => { d.design = { theme: 'minimal', background: { type: 'solid', color: '#112233' } }; },
+		d => { d.design = { theme: 'night', background: { type: 'solid', color: '#112233' } }; },
 		d => { d.design.footer = { end: { text: '{{slide.number}} / {{deck.slideCount}}' } }; },
 		d => { d.language = 'ar'; d.slides[0].blocks[0].text = [{ text: 'نص عربي', bold: true }, { text: ' mixed', fontSize: 18 }]; },
 	];

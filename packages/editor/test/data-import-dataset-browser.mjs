@@ -31,7 +31,7 @@ await build({
 });
 await writeFile(path.join(out, 'index.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Import data</title><div class="header-actions"></div><script src="bundle.js"></script></html>');
 
-const deck = { name: 'Import', design: { theme: 'minimal', fontScheme: 'aptos' }, slides: [{ id: 's', title: 'One', blocks: [{ text: 'Hello' }] }] };
+const deck = { name: 'Import', design: { theme: 'night', fontScheme: 'aptos' }, slides: [{ id: 's', title: 'One', blocks: [{ text: 'Hello' }] }] };
 let browser;
 try {
   browser = await chromium.launch({ channel: process.platform === 'win32' && !process.env.CI ? 'msedge' : undefined });

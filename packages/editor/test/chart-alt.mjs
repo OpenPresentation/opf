@@ -16,7 +16,7 @@ const data = { columns: ["Quarter", "Revenue"], rows: [["Q1", 10], ["Q2", 20]] }
 const deck = (chart = {}) => ({
   name: "Chart alt fixture",
   language: "en-US",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [{ id: "c", title: "Revenue", chart: { type: "column", data, ...chart } }],
 });
 const session = (chart) => createEditorSession(deck(chart), { rejectInvalid: true });

@@ -1,4 +1,4 @@
-// OPF 0.15 (FA-23): core ships no built-in catalog records, so a document's bare gallery ids ('classic', 'cover',
+// OPF 0.15 (FA-23): core ships no built-in catalog records, so a document's bare gallery ids ('studio', 'cover',
 // 'roboto', 'cool-horizon', ...) resolve only from the catalogs the host registers. Tests whose documents name gallery ids
 // import these wrappers instead of the bare functions: each registers the default catalog (the pinned gallery snapshot)
 // unless the call passes its own `catalogs`.

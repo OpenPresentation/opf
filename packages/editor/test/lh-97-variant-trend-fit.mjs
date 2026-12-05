@@ -14,7 +14,7 @@ import { colorMapFor } from "@openpresentation/opf/composition";
 
 const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=";
 const session = (deck) => createEditorSession({ name: "LH-97", assets: { photo: PIXEL }, ...deck }, { rejectInvalid: true, catalogs: [gallery] });
-const design = (extra = {}) => ({ theme: "classic", fontScheme: "roboto", ...extra });
+const design = (extra = {}) => ({ theme: "studio", fontScheme: "roboto", ...extra });
 
 // --- LH-97: the picker offers the accents ---------------------------------------------------------------------------------------------
 

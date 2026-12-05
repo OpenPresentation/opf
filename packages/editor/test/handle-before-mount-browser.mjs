@@ -230,7 +230,7 @@ try {
         onEditor: (editor) => { if (editor) { window.reactState.created.push(editor); const orig = editor.setDensity; editor.setDensity = (value) => { window.reactState.calls.push({ layout, value, mounted: editor.mounted }); return orig(value); }; setDensity('touch'); } },
         });
     }
-    window.studioDocument = { name: 'React early', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }] };
+    window.studioDocument = { name: 'React early', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }] };
     for (const layout of ['playground', 'studio', 'full']) {
       const container = document.body.appendChild(Object.assign(document.createElement('div'), { id: `react-${layout}` }));
       createRoot(container).render(h(App, { layout }));

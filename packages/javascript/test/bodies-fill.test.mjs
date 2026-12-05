@@ -8,7 +8,7 @@ import { composeSlide } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
 const compose = (slide) => {
-  const document = { $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { theme: 'bold', colorScheme: 'forest-green', fontScheme: 'georgia' }, slides: [slide] };
+  const document = { $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { theme: 'studio', colorScheme: 'forest-green', fontScheme: 'georgia' }, slides: [slide] };
   const context = resolveSlideContext(document, 0, { catalogs: [gallery] });
   return composeSlide(context.slide, context.options);
 };
