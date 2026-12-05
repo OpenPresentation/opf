@@ -55,7 +55,7 @@ import {importNativeShape, importNativeConnectors, loadShapeGeometry, nativeColo
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
-import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
+import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
 import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './sections.js';
 import {DEFAULT_DATE_FORMAT, attachFurnitureFields, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
@@ -430,6 +430,9 @@ export async function toPptx(input, options = {}) {
   context.smartArtMode = options.smartArt ?? 'live';
   Object.assign(context, exportTheme(presentation, context, options));
   context.reportedReferences = new Set();
+  // I4: the relative image sources this export resolves, by source (filled by resolveImage).
+  context.resolvedImageSources = new Map();
+  resolvedSources.set(presentation, context.resolvedImageSources);
   // Document references and metadata tags (FF-32, docs/document-roundtrip.md).
   context.documentProvenance = options.provenance === false ? null : documentProvenance(presentation, {
     mode: options.provenance ?? "full",
@@ -510,6 +513,8 @@ export async function toPptx(input, options = {}) {
   // and the registered catalogs its groups name (core catalogRecords).
   context.fontPitch = fontPitchFamilies(presentation.slides.map((slide, index) => exportSlideContext(presentation, index, context, options).fonts),
     catalogRecords(presentation, "fontSchemes", {catalogs: options.catalogs}).map(entry => entry.record));
+  // I1: a stated variant the written color maps give back on import needs no record.
+  omitRecoveredVariants(context.documentProvenance, index => recoveredVariant(presentation, index, context, options));
 
   let raw;
   try {
@@ -698,7 +703,7 @@ export async function fromPptx(input, options = {}) {
   // Layout-structure recovery (FF-29) reads the stored OPF_SLIDE_V1 record from
   // here instead of writing a second slide tag.
   let slideProvenance = slidePaths.map(() => ({structure: "untagged"}));
-  let restoredGroups = [];
+  let restoredGroups = [], statedVariants = {};
   try {
     const restored = restoreDocumentProvenance(imported, {entries, presentationRoot, presentationRels,
       // Stored layout ids also resolve in the host's registered catalogs (FA-23).
@@ -714,6 +719,7 @@ export async function fromPptx(input, options = {}) {
     dropLanguagesReadFromText(imported, options.catalogs, restored.slides);
     slideProvenance = restored.slides;
     restoredGroups = restored.groups;
+    statedVariants = restored.variants ?? {};
   } catch (error) {
     report({code: "invalid-document-provenance", path: "", message: `${errorMessage(error)} Ordinary import keeps the values observed in the PPTX.`});
     slideLinks.assignIds(imported.slides);
@@ -752,7 +758,7 @@ export async function fromPptx(input, options = {}) {
   applyRunColors(imported, slideProvenance, restoredGroups, report, options, furnitureContexts);
   settleShapes(imported, furnitureContexts, options);
   restoreSlotFills(imported, slideProvenance, options);
-  dropImpliedVariants(imported, options);
+  dropImpliedVariants(imported, options, statedVariants);
   applyNativeImageFits(imported, furnitureContexts, restoredGroups, options);
   // LH-14: each tagged icon's reference goes back on the entry, metric or group it marked (src/icons.js).
   restoreIcons(imported, new Map(furnitureContexts.flatMap(context => [...(context.iconReferences ?? [])])));
@@ -845,9 +851,32 @@ function settleShapes(imported, furnitureContexts, options) {
   restoreShapes(imported, (slide, index) => furnitureContexts[index]?.shapeImport?.resolve ?? (name => fallback(slide, name)));
 }
 
+// I1: the variant the import reads from the color maps this export writes when no record states one: the master's map for the deck and a
+// slide's own override for the slide, each dropped where the design gives that map anyway (the rule of dropImpliedVariants below).
+function recoveredVariant(presentation, index, context, options) {
+  const withoutVariant = design => { const {variant, ...rest} = design ?? {}; return rest; };
+  const implied = (variant, design, slides, at) => {
+    try {
+      return JSON.stringify(coreContext({...presentation, design, slides}, at, {...options, textMeasurement: undefined}).resolved.roles?.variant) === JSON.stringify(normalizeColorVariant(variant));
+    } catch { return false; }
+  };
+  if (index === undefined) {
+    const variant = context.clrMap ? variantFromColorMap(context.clrMap, {explicit: true}).variant : undefined;
+    return variant === undefined || implied(variant, withoutVariant(presentation.design), [{}], 0) ? undefined : variant;
+  }
+  const override = context.clrMapOverrides.get(`ppt/slides/slide${index + 1}.xml`);
+  const variant = override ? variantFromColorMap(override, {explicit: true}).variant : undefined;
+  const tone = presentation.slides[index].design?.background?.appearance;
+  if (variant === undefined || (tone && variant === (tone === 'dark' ? 'dark1' : 'light1'))) return undefined;
+  const slides = presentation.slides.map((slide, at) => at === index ? {...slide, design: withoutVariant(slide.design)} : slide);
+  return implied(variant, presentation.design, slides, index) ? undefined : variant;
+}
+
 // RR-96: the variant a color map imports as is dropped where the document's own design already gives that map: core picks light1 or dark1 from the
 // slide background (a dark theme is the dark map), so a deck that is dark by its theme, and a slide that is dark by its own background, need no `variant`.
-function dropImpliedVariants(imported, options) {
+// I1: a variant the source stated (stored in the document and slide records) comes back while the imported deck or slide still resolves
+// to it, so a stated variant the design also implies is kept; a map changed in PowerPoint is imported as observed.
+function dropImpliedVariants(imported, options, stated = {}) {
   // LH-01: a slide's implied variant includes its layout's (a section imports its accent clrMapOvr as a variant its layout already gives).
   // LH-164: a message-only slide's accent surface is implied by its content (and by the slide before it), so the slide is resolved inside the imported deck.
   const rolesVariant = (design, slide = {}, at) => {
@@ -857,7 +886,14 @@ function dropImpliedVariants(imported, options) {
     } catch { return undefined; }
   };
   const withoutVariant = design => { const {variant, ...rest} = design ?? {}; return rest; };
-  if (imported.design?.variant !== undefined) {
+  const sameVariant = (a, b) => a !== undefined && JSON.stringify(normalizeColorVariant(a)) === JSON.stringify(b === undefined ? undefined : normalizeColorVariant(b));
+  const resolvedAs = value => value === undefined ? undefined : JSON.parse(value);
+  // The maps the package holds: the master's, and a slide's own override or else the master's. A stated variant returns while its map is
+  // still the one in force (or while core resolves the imported slide to it anyway).
+  const deckMap = imported.design?.variant;
+  if (stated.deck !== undefined && (sameVariant(stated.deck, deckMap) || sameVariant(stated.deck, resolvedAs(rolesVariant(withoutVariant(imported.design)))))) {
+    imported.design = {...imported.design, variant: structuredClone(stated.deck)};
+  } else if (imported.design?.variant !== undefined) {
     const implied = rolesVariant(withoutVariant(imported.design));
     if (implied !== undefined && implied === JSON.stringify(normalizeColorVariant(imported.design.variant))) {
       const {variant, ...rest} = imported.design;
@@ -865,6 +901,11 @@ function dropImpliedVariants(imported, options) {
     }
   }
   for (const [index, slide] of imported.slides.entries()) {
+    const statedOwn = stated.slides?.[index];
+    if (statedOwn !== undefined && (sameVariant(statedOwn, slide.design?.variant ?? deckMap) || sameVariant(statedOwn, resolvedAs(rolesVariant(imported.design, {...slide, design: withoutVariant(slide.design)}, index))))) {
+      slide.design = {...slide.design, variant: structuredClone(statedOwn)};
+      continue;
+    }
     if (slide.design?.variant === undefined) continue;
     const rest = withoutVariant(slide.design);
     const implied = rolesVariant(imported.design, {...slide, design: rest}, index);
@@ -2839,12 +2880,13 @@ function importThemeDesign(entries, presentationRoot, presentationRels, catalogs
   const diagnostics = [], design = {};
   const report = (code, path, message) => diagnostics.push({code, path, message});
   // RR-96: the first slide master's clrMap is the deck's variant (a dark deck is bg1 on dk1 and tx1 on lt1), as design.variant: the background slot
-  // alone, or {background, accents} when the map re-points the accents. The default map imports nothing.
+  // alone, or {background, accents} when the map re-points the accents. The default map is `light1` (I1: a light deck whose theme or scheme
+  // would otherwise resolve dark came back dark); dropImpliedVariants removes it again where the imported design gives that map anyway.
   const masterId = asArray(presentationRoot?.["p:sldMasterIdLst"]?.["p:sldMasterId"]).map(node => node?.["r:id"]).find(id => presentationRels.get(id)?.type?.endsWith("/slideMaster"));
   const masterPart = masterId ? presentationRels.get(masterId).path : undefined;
   const masterMap = masterPart && entries[masterPart] ? parseOptionalXml(entries, masterPart)?.["p:sldMaster"]?.["p:clrMap"] : undefined;
   if (masterMap) {
-    const mapped = variantFromColorMap(masterMap);
+    const mapped = variantFromColorMap(masterMap, {explicit: true});
     if (mapped.variant) design.variant = mapped.variant;
     else if (mapped.unsupported) report("unsupported-color-map", "design.variant", "The slide master's color map is not a variant OPF can name (a background and text on the light and dark slots, with an accent order that is a permutation of accent1 to accent6), so design.variant was not imported.");
   }
@@ -6207,6 +6249,22 @@ function histogramBins(values) {
 // was already emitted. `outcome.box` (inches, in) sizes an SVG's fallback raster; `outcome.svg` (out) carries the SVG to
 // attach to the picture the caller adds. Local paths are read by PptxGenJS and checked after embedding.
 async function resolveImage(asset, presentation, options, path, outcome = {}) {
+  const result = await resolveImageBytes(asset, presentation, options, path, outcome);
+  // I4 (decks study): the bytes a relative source resolved to, so the document records store the picture, not a path that resolves
+  // only beside the source deck (src/document-provenance.js `storable`).
+  const source = dereferenceAsset(asset, presentation, path);
+  const src = typeof source === 'string' ? source : source?.src;
+  if (typeof src === 'string' && relativeImageSource(src) && typeof result?.data === 'string') {
+    const data = outcome.svg ? `data:image/svg+xml;base64,${bytesToBase64(outcome.svg.bytes)}` : result.data;
+    resolvedSources.get(presentation)?.set(src, data);
+  }
+  return result;
+}
+// I4: per exported document, each relative image source and the data URI its picture was written from.
+const resolvedSources = new WeakMap();
+const relativeImageSource = src => !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(src) && src.length > 0;
+
+async function resolveImageBytes(asset, presentation, options, path, outcome = {}) {
   const resolved = await resolveImageSource(asset, presentation, options, path, outcome);
   // A local SVG file is read here (PptxGenJS cannot size it); a raster path is read by PptxGenJS itself.
   if (resolved?.path && /\.svg$/i.test(resolved.path)) {
@@ -6867,7 +6925,7 @@ async function normalizePptxZip(raw, context) {
   if (context.documentProvenance) {
     const parts = Object.fromEntries(Object.entries(output).map(([path, [bytes]]) => [path, bytes]));
     try {
-      attachDocumentProvenance(parts, context.documentProvenance);
+      attachDocumentProvenance(parts, {...context.documentProvenance, sources: context.resolvedImageSources});
     } catch (error) {
       throw new OPFPptxError("packaging-failed", "Document provenance tags could not be attached.", {cause: errorMessage(error)});
     }
