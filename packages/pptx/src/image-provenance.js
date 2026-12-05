@@ -35,16 +35,15 @@ export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adj
 export const BACKGROUND_IMAGE_KEYS = Object.freeze(['alt', 'fit', 'focus', 'opacity', 'recolor', 'overlay']);
 
 /**
- * RR-94: the authored `src` an image block records so a re-import can give it back instead of a data: URI: a relative path
- * (no scheme, not absolute, no `..` segment) or an http(s) URL, as authored. Anything else (a data: URI, an `asset:` reference,
- * a file: URL, an absolute or parent-relative path, which could name any file of the machine that re-exports it) is not recorded.
+ * RR-94: the authored `src` an image block records so a re-import can give it back instead of a data: URI: an http(s) URL, as
+ * authored. I4 (decks study): a relative path is not recorded, and one an earlier export recorded is not given back, because it
+ * resolves only beside the source deck; a picture authored from a path imports as its embedded bytes, as a picture PowerPoint
+ * created does. Anything else (a data: URI, an `asset:` reference, a file: URL, an absolute path) is not recorded either.
  */
 export function recordableImageSource(value) {
   const src = typeof value === 'string' ? value : object(value) && typeof value.src === 'string' ? value.src : undefined;
   if (src === undefined || src.length === 0 || src.length > 2048 || /[\u0000-\u001f\u007f]/.test(src)) return undefined;
-  if (/^https?:\/\/[^/\s]+/i.test(src)) return src;
-  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(src) || /^[\\/]/.test(src) || src.split(/[\\/]/).includes('..')) return undefined;
-  return src;
+  return /^https?:\/\/[^/\s]+/i.test(src) ? src : undefined;
 }
 
 export const imageName = number => `OPF image ${number}`;
