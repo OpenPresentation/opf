@@ -354,6 +354,7 @@ Decisions about where the items of Report 1 of the decks study are built and tra
 | F5's weights | They land in phase 1 (the study put them in phase 2). `weight` draws the nearest face the pack has and reports a substitution, so the pack's new cuts (design defaults DD-03) work with no further change | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
 | F5's `chip` on the eyebrow | It comes with FR-13, with `design.tag`, where the eyebrow's style is defined; FR-12 defines the chip (`IconChip`) it will use. This replaced the call of 2026-12-04 that put it in FR-12, which did not build it | FR-12 agent, 2026-12-05, on the schema review's recommendation (opf#1626); the owner can overrule |
 | Other programs' items | F17 (title-less slides) is the format audit program's item; L3 (and L1, L2, L4, L5) the layout harvest's; I1, I2, I7, X1, X2, F24 and D2 the shapes program's; I3 to I6 and P1 to P7 native testing's. Each is a row in that program's burndown | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
+<<<<<<< HEAD
 
 ## FR-12: F4, icon chips, number chips and numbering per level
 
@@ -369,3 +370,6 @@ Where the built item departs from the burndown's acceptance, and the calls the s
 | The eyebrow's chip (F5) | Not built here; moved to FR-13 (see "0.38.0" above) | FR-12 agent, 2026-12-05, on the schema review's recommendation; the owner can overrule |
 | Step badges of a `steps` or `numbered` region | A flat numbered list in such a region keeps the region's own step badges; a level's `chip` or `color` there is not drawn, and the notice `numbering-adapted` says so. The badges draw plain digits, so `suffix: "none"` holds. Restyling the region's badges from the level's chip was the other option; it changes the layout records' drawing, which belongs to the layout harvest | FR-12 agent, 2026-12-05; the owner can overrule |
 | `■` in the example | The example and the coverage slide use `▪` (U+25AA) at `size: 1.5`, a character Aptos and its bundled replacement Intos draw alike. `■` (U+25A0) is in Intos and not in Aptos, so PowerPoint draws it from a fallback face 7 px smaller at 1280 than the preview. Choosing the bullet's face from the selected family's coverage in both engines is a follow-up issue, not this item | FR-12 agent, 2026-12-05, on the picture review's third option; the owner can overrule |
+=======
+| The MCP viewer frame's headroom floor | 800,000 bytes while the 0.38.0 format changes land (main at 1559d1777 had 1,059,222 of headroom; FR-13 alone takes about 60 KB), as for 0.37.0. Before the 0.38.0 release the viewer is made smaller with the options in `docs/programs/release-readiness/mcp-viewer-size.md` and the floor goes back to 1,000,000 (opf#1633); the release does not ship under 1,000,000 | Report 1 coordinator, 2026-12-05, on the owner's delegation; he can overrule |
+>>>>>>> origin/main
