@@ -25,7 +25,7 @@ const GOLDEN = {
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],
   "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, embed or diagram it describes, or remove it."],
   "image-option-unsupported-payload": ["`fit` only applies to pictures; this block is a chart.", "remove `fit`, or move it onto an image."],
-  "align-unsupported-payload": ["`align` only applies to the text of a text, metric or shape block; this block is a list.", "remove `align`, or put it on a text, metric or shape block."],
+  "align-unsupported-payload": ["`align` only applies to the text of a text, metric or shape block; this block is a list.", "remove `align`, or put it on a text, metric or shape block; a list, bullets or a quote block follow `design.contentAlignment` for now."],
   "shape-option-unsupported-payload": ["`fill` only applies to shapes; this block is text.", "remove `fill`, or make the block a shape with `shape` (a preset such as roundRect) or `path`."],
   "shape-path-units": ["The `path` spans 100 by 100 units, but a path without a `viewBox` is drawn in a 0 to 1 box, so the outline is far outside its frame.","add a `viewBox` for the grid the path is written on (for example `{ \"d\": ..., \"viewBox\": \"0 0 100 100\" }`), or write its coordinates from 0 to 1."],
   "shape-anchor-size-unit": ["`at.width: 6` is a fraction, not pixels.", "rename `width` to `widthPx` if it is pixels."],

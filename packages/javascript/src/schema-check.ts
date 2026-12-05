@@ -948,7 +948,8 @@ function hardBreaks(text: string): { at: number; end: number }[] {
 }
 function runAlignWarnings(root: unknown): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const visit = (node: unknown, path: string): void => {
+  const visit = (node: unknown, path: string, depth = 0): void => {
+    if (depth > 40) return; // a deeper value is data, not a slide; it never holds a run
     if (Array.isArray(node)) {
       const runs = node.filter(isAlignedRun);
       if (runs.length > 0 && runs.some((run) => hasOwn(run, "align"))) {
@@ -986,11 +987,11 @@ function runAlignWarnings(root: unknown): ValidationIssue[] {
           });
         }
       }
-      node.forEach((entry, index) => visit(entry, `${path}/${index}`));
+      node.forEach((entry, index) => visit(entry, `${path}/${index}`, depth + 1));
       return;
     }
     if (!isRecord(node)) return;
-    for (const [key, child] of Object.entries(node)) visit(child, `${path}/${key}`);
+    for (const [key, child] of Object.entries(node)) visit(child, `${path}/${key}`, depth + 1);
   };
   visit(root, "");
   return issues;
