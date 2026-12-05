@@ -89,10 +89,9 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     assert.equal(chart.dataLabels, undefined);
     chart.dataLabels = false;
   }
-  // I1 (decks study): the master's default color map imports as `design.variant: 'light1'`; the sealed control predates it and records
-  // no variant, so this is the one added field.
+  // I1 (decks study) imported the master's default color map as `design.variant: 'light1'`; since DD-07b studio's light1 is the engine
+  // default ground, so that map is implied again and the import states no variant, as the sealed control records.
   assert.equal(expected.design.variant, undefined);
-  expected.design.variant = 'light1';
   assert.deepEqual(current.document, expected, 'Only literal-block removal and footer addition differ from the same-final-runtime diagnostic control');
   assert.deepEqual(current.issues, before[index].issues, 'All twenty ordered diagnostics remain exact, including the K11 paint finding');
   assert.equal(current.issues.length, 20);

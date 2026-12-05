@@ -4,6 +4,7 @@ import {toSvg} from '@openpresentation/opf-render';
 import {colorContrast, metricTrendColor} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
 import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs';
+import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
 
 // FA-06: metric.sentiment says whether a change is good news. The export draws the native arrow in the trend's
 // direction and colours the arrow, the trend word and the delta text by the sentiment, the same colour the preview
@@ -32,12 +33,12 @@ const svgArrows = svg => [...svg.matchAll(/<g aria-label="([^"]*)" role="img"><p
 const GEOMETRY = {up: 'upArrow', down: 'downArrow', flat: 'rightArrow'};
 const DEFAULT = {up: 'positive', down: 'negative', flat: 'neutral'};
 // The colours the export draws without a sentiment: up green, down red, flat the neutral. The neutral is the muted text role of the deck
-// (RR-96: tx2, which opf-render passes to core's metricTrendColor as `neutral`), here dk2 of the default theme on the white deck and lt2 on the
-// dark one; it was the fixed 475569 / CBD5E1 slate before.
+// (RR-96: tx2, which opf-render passes to core's metricTrendColor as `neutral`), here dk2 of the former default scheme on the white deck and lt2
+// on the dark one; it was the fixed 475569 / CBD5E1 slate before. DD-07b: the decks name that scheme (the engine default is studio's now).
 const BEFORE = {up: {'#FFFFFF': '15803D', '#0F172A': '4ADE80'}, down: {'#FFFFFF': 'B91C1C', '#0F172A': 'F87171'}, flat: {'#FFFFFF': '011842', '#0F172A': 'F0F0F0'}};
 const MUTED = BEFORE.flat;
 const COLORS = {positive: BEFORE.up, negative: BEFORE.down, neutral: BEFORE.flat};
-const designs = [{colorScheme: 'cool-horizon', background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}];
+const designs = [{colorScheme: FORMER_COLOR_SCHEME, background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {...FORMER_COLOR_SCHEME, light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}];
 const deckOf = (metric, design = designs[0], align = 'left') => ({design: {fontScheme: 'roboto', contentAlignment: ({left:'start',right:'end'}[align]??align), ...design}, slides: [{metric}]});
 // LH-137: a delta pill is the backdrop of the delta and its arrow, which are colored against its fill (the preview's pill rectangle).
 const backdropOf = (svg, background) => /fill="(#[0-9A-Fa-f]{6})"/.exec(/<rect\b[^>]*data-opf-metric-role="pill"[^>]*>/.exec(svg)?.[0] ?? '')?.[1] ?? background;

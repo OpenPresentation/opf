@@ -551,8 +551,9 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
       resolved: text.map((element) => resolved(parts, element)),
     };
   };
-  // The default scheme is a dark surface; an explicit scheme with dark text on a light surface is the other case (as test/chart-colors.mjs does).
-  const dark = await exportDeck([{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}]);
+  // The former default navy is a dark surface (named since DD-07b made studio's light ground the default); an explicit scheme with dark text
+  // on a light surface is the other case (as test/chart-colors.mjs does).
+  const dark = await exportDeck([{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}], {}, FORMER_DESIGN);
   const lightDeck = {design: {background: '#FFFFFF', colorScheme: {id: 'cool-horizon', dark1: '#1F2937', light1: '#1F2937', text: '#1F2937', dark2: '#F3F4F6', light2: '#F3F4F6'}}, slides: [{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}]};
   const lightParts = unzipSync(await toPptx(lightDeck, {chartex: 'native', ...CLASSIC}));
   const darkColors = colorsOf(dark.parts, norm(dark.part('ppt/charts/chartEx1.xml')), norm(dark.part('ppt/charts/style1.xml')));

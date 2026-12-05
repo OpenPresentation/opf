@@ -8,6 +8,7 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import {OFFICE_SAFE_TYPEFACES, officeSafeTypeface, typefacesNotOfficeSafe, typefacesNotOfficeSafeMessage} from '../dist/index.js';
 import {SAFE_TYPEFACE_FOR_CLASS, isLatinTextFamily, typefaceClasses, writeSafeTypefaces} from '../dist/safe-typefaces.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 let checks = 0;
 
@@ -50,7 +51,8 @@ let checks = 0;
 
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const text = 'Quarterly revenue grew in every region while operating costs held flat, which lifted the margin by four points and funded the new platform team without any additional borrowing this year.';
-const deck = fontScheme => ({name: 'Safe fonts', ...(fontScheme ? {design: {fontScheme}} : {}), slides: [
+// With no scheme given the deck names the Aptos scheme (the default until DD-07b), the non-safe preview these checks compare with.
+const deck = fontScheme => ({name: 'Safe fonts', design: {fontScheme: fontScheme ?? APTOS_FONT_SCHEME}, slides: [
   {title: 'Margins widened across all regions this quarter', text, notes: 'Notes stay.'},
   {title: 'Code', bullets: ['Plain', [{text: 'npm test', code: true}, ' and a ', {text: 'Montserrat run', fontFamily: 'Montserrat'}]]},
 ]});

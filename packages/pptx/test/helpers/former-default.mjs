@@ -6,3 +6,7 @@ export const FORMER_COLOR_SCHEME = Object.freeze({
   dark1: '#000000', dark2: '#011842', light1: '#FFFFFF', light2: '#F0F0F0', hyperlink: '#0000EE', followedHyperlink: '#551A8B',
 });
 export const FORMER_DESIGN = Object.freeze({background: 'dark2', colorScheme: FORMER_COLOR_SCHEME});
+// The former default font scheme, Aptos Display over Aptos, named inline so no catalog is needed.
+export const APTOS_FONT_SCHEME = Object.freeze({major: 'Aptos Display', minor: 'Aptos'});
+// A deck that names neither a theme nor a font scheme, with the Aptos scheme named: the default its PowerPoint witnesses were measured on.
+export const onAptos = deck => deck.design?.theme || deck.design?.fontScheme ? deck : {...deck, design: {...deck.design, fontScheme: APTOS_FONT_SCHEME}};

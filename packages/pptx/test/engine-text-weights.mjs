@@ -25,7 +25,8 @@ const shapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape])
 }));
 const exportDeck = async (slide, options = {}, deck = {}) => {
   const diagnostics = [];
-  const bytes = await toPptx({name: 'Unresolved', ...deck, slides: [{id: 's', title: 'Title', ...slide}]}, {fonts, onDiagnostic: diagnostic => diagnostics.push(diagnostic), ...options});
+  // The decks are on the aptos scheme the test was written for (DD-07b: the engine default is Figtree now).
+  const bytes = await toPptx({name: 'Unresolved', design: {fontScheme: 'aptos'}, ...deck, slides: [{id: 's', title: 'Title', ...slide}]}, {fonts, onDiagnostic: diagnostic => diagnostics.push(diagnostic), ...options});
   return {bytes, xml: slideXml(bytes), diagnostics};
 };
 const unresolved = diagnostics => diagnostics.filter(diagnostic => diagnostic.code === 'unresolved-asset').map(diagnostic => diagnostic.path);

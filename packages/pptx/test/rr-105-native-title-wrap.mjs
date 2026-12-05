@@ -11,6 +11,7 @@ import {slideTemplate} from '../src/template-layouts.js';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 import {resolvePresentation} from '@openpresentation/opf-render/svg';
 import {nativeTitleWrapBox, nativeWrapWidths, WRAP_MARGIN} from '../src/native-body.js';
+import {onAptos} from './helpers/former-default.mjs';
 
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const measurement = fonts.textMeasurement, EMU = 9525;
@@ -25,7 +26,10 @@ const eligible = item => item.field === 'title' && typeof item.value === 'string
   && !item.text.sourceLines?.some(line => line.boundary === 'hard' || line.segments?.some(segment => segment.kind === 'tab'));
 const checked = [], fallbacks = [];
 let unsafeBefore = 0;
-for (const {file, deck} of examples) {
+// DD-07b: the example decks that name no font scheme are composed on the Aptos scheme (onAptos), the default the PowerPoint witnesses
+// below were measured on; studio's Figtree, the default now, breaks their lines differently.
+for (const {file, deck: example} of examples) {
+  const deck = onAptos(example);
   if (needsScripts(deck.slides)) await fonts.ensure(deck);
   for (const index of deck.slides.keys()) {
     const {context, geometry} = compose(deck, index);
