@@ -25,7 +25,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
 const source = {
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'steps', title: 'Rollout', items: ['Freeze the schema', { text: 'Migrate the data', level: 1 }, { text: 'Verify the counts', level: 1 }, 'Switch traffic', 'Retire the old service'] },
     { id: 'two', title: 'Two lists', blocks: [{ region: 'start', bullets: ['Alpha', 'Beta'] }, { region: 'end', items: ['Gamma', 'Delta'] }] },

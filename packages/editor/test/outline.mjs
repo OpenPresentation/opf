@@ -9,7 +9,7 @@ import {
 
 const deck = () => ({
   name: "Outline",
-  design: { theme: "classic", fontScheme: "roboto" },
+  design: { theme: "studio", fontScheme: "roboto" },
   slides: [
     { id: "intro", title: "Intro", subtitle: "Why now", text: "Welcome everyone." },
     { id: "plan", title: "Plan", items: ["First", { text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "Second", "Third"] },

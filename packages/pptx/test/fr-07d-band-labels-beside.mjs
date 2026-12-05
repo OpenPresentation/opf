@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {strFromU8, unzipSync} from 'fflate';
-import {gallery} from '@openpresentation/gallery';
+import {gallery as galleryPackage} from '@openpresentation/gallery';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toSvg} from '@openpresentation/opf-render';
 import {toPptx} from '../dist/index.js';
@@ -13,6 +13,10 @@ import {toPptx} from '../dist/index.js';
 // a chart whose labels fit inside exports as before; a chart that names its series beside the last column keeps the legend fallback.
 
 const decks = JSON.parse(readFileSync(new URL('./fixtures/fr-07d-band-label-decks.json', import.meta.url), 'utf8'));
+// The pinned decks name the gallery's former `classic` theme, which DD-07 retired; the test registers that record beside the gallery so
+// the decks and the digests below stay as they were pinned.
+const classic = JSON.parse(readFileSync(new URL('./fixtures/retired-theme-classic.json', import.meta.url), 'utf8'));
+const gallery = {...galleryPackage, themes: {...galleryPackage.themes, classic}};
 const fontsFor = presentation => loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation, renderOptions: {catalogs: [gallery]}});
 const exportDeck = async presentation => {
   const diagnostics = [];

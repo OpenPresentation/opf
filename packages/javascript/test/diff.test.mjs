@@ -20,8 +20,8 @@ describe("diff basics", () => {
   });
 
   test("categorises metadata, design, field, block and slide changes", () => {
-    const a = deck([slide("a", "A", { blocks: [{ text: "one" }, { text: "two" }] }), slide("b", "B")], { design: { theme: "bold" } });
-    const b = deck([slide("a", "A2", { blocks: [{ text: "one" }, { text: "two" }, { chart: { type: "bar" } }] }), slide("c", "C")], { name: "Renamed", design: { theme: "minimal" }, tags: ["x"] });
+    const a = deck([slide("a", "A", { blocks: [{ text: "one" }, { text: "two" }] }), slide("b", "B")], { design: { theme: "studio" } });
+    const b = deck([slide("a", "A2", { blocks: [{ text: "one" }, { text: "two" }, { chart: { type: "bar" } }] }), slide("c", "C")], { name: "Renamed", design: { theme: "night" }, tags: ["x"] });
     const result = diff(a, b);
     const find = (type, category) => result.changes.filter(change => change.type === type && change.category === category);
     assert.equal(find("changed", "metadata").length, 1);
@@ -34,8 +34,8 @@ describe("diff basics", () => {
   });
 
   test("slide-level design counts as design, and slide context is attached", () => {
-    const a = deck([slide("a", "A", { design: { theme: "bold" } })]);
-    const b = deck([slide("a", "A", { design: { theme: "minimal" } })]);
+    const a = deck([slide("a", "A", { design: { theme: "studio" } })]);
+    const b = deck([slide("a", "A", { design: { theme: "night" } })]);
     const [change] = diff(a, b).changes;
     assert.equal(change.category, "design");
     assert.deepEqual(change.slide, { id: "a", title: "A", aIndex: 0, bIndex: 0 });
@@ -130,8 +130,8 @@ describe("slide matching", () => {
 
 describe("report", () => {
   test("renders a stable plain-text report", () => {
-    const a = deck([slide("intro", "Intro", { text: "hello" }), slide("old", "Old"), slide("end", "End", { blocks: [{ text: "keep" }] })], { design: { theme: "bold" } });
-    const b = deck([slide("end", "End", { blocks: [{ text: "keep" }, { chart: { type: "bar" } }] }), slide("intro", "Welcome", { text: "hello" }), slide("new", "New")], { name: "Renamed", design: { theme: "minimal" } });
+    const a = deck([slide("intro", "Intro", { text: "hello" }), slide("old", "Old"), slide("end", "End", { blocks: [{ text: "keep" }] })], { design: { theme: "studio" } });
+    const b = deck([slide("end", "End", { blocks: [{ text: "keep" }, { chart: { type: "bar" } }] }), slide("intro", "Welcome", { text: "hello" }), slide("new", "New")], { name: "Renamed", design: { theme: "night" } });
     const report = formatDiffReport(diff(a, b));
     assert.equal(report, [
       "7 changes (slides: 1 added, 1 removed, 1 moved, 2 modified; metadata: 1; design: 1)",
@@ -140,7 +140,7 @@ describe("report", () => {
       '  ~ name  "Deck" -> "Renamed"',
       "",
       "Design",
-      '  ~ design.theme  "bold" -> "minimal"',
+      '  ~ design.theme  "studio" -> "night"',
       "",
       "Slides",
       '  ~ slide #1 "End" (id end)',

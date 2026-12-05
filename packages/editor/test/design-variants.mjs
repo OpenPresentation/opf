@@ -8,7 +8,7 @@ import { ACCENT_SLOTS, VARIANT_BACKGROUND_SLOTS, VARIANT_SLOTS, normalizeVariant
 
 const deck = (design = {}, slides) => ({
   name: "Variants fixture",
-  design: { theme: "minimal", fontScheme: "aptos", colorScheme: "corporate-blue", ...design },
+  design: { theme: "night", fontScheme: "aptos", colorScheme: "corporate-blue", ...design },
   slides: slides ?? [{ title: "One" }, { title: "Two" }, { title: "Three", design: { background: "dark1" } }],
 });
 const session = (design, slides) => createEditorSession(deck(design, slides), { rejectInvalid: true });

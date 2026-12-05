@@ -7,7 +7,7 @@ export function studioDeck() {
   return {
     name: 'Studio fixture',
     language: 'en-US',
-    design: { theme: 'classic', fontScheme: 'roboto' },
+    design: { theme: 'studio', fontScheme: 'roboto' },
     catalogs: { custom: { layouts: { 'text-and-media': { name: 'Text and media', direction: 'row', regions: [{ name: 'words', accepts: ['text'] }, { name: 'media', accepts: ['image', 'chart'] }] } } } },
     slides: [
       { id: 'row', title: 'Three blocks in a row', composition: { mode: 'row' }, blocks: [

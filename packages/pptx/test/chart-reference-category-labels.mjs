@@ -16,7 +16,7 @@ const refs = [
   { value: -10, label: 'Floor -10', labelPosition: 'start', stroke: { color: '#087E8B', width: 1.5, dash: 'dot' } },
 ];
 const deck = (type = 'line', extra = {}) => ({
-  design: { theme: 'minimal', fontScheme: 'roboto', variant: 'light1' },
+  design: { theme: 'night', fontScheme: 'roboto', variant: 'light1' },
   slides: [{ chart: { type, data: structuredClone(data), legend: 'none', dataLabels: false, referenceLines: structuredClone(refs), ...extra } }],
 });
 const chartOf = document => document.slides[0].chart ?? document.slides[0].blocks?.find(block => block.chart)?.chart;

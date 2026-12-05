@@ -24,7 +24,7 @@
 //      count differing pixels. Layouts are drawn with an empty and a filled slide, so a collapse change shows. A font family
 //      change is a change. The narratives, audiences, purposes and tones draw nothing: their content changes are listed.
 //   3. Every id that draws differently or was removed (of any kind) must be declared in a changelog fragment for the gallery:
-//      `changes/<slug>.md` with `packages: [gallery]` and `drawing: ["layouts:hero", "themes:minimal"]`. An UNDECLARED change
+//      `changes/<slug>.md` with `packages: [gallery]` and `drawing: ["layouts:hero", "themes:night"]`. An UNDECLARED change
 //      fails; a declared id that did not change warns. New ids always pass.
 //   4. A declared drawing change, a removed id or a CATALOG_SCHEMA change makes the release a MINOR train at least, never a
 //      patch (`minimumBump`, `gateVersion`: what scripts/release.mjs, MR-40, calls). A CATALOG_SCHEMA change is a new baseline

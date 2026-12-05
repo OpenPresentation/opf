@@ -12,7 +12,7 @@ import {
 } from "../dist/galleries.js";
 import { createEditorSession } from "../dist/index.js";
 const source = {
-  design: { theme: "classic", fontScheme: "roboto" },
+  design: { theme: "studio", fontScheme: "roboto" },
   assets: { logo: "data:image/png;base64,AA==" },
   slides: [{ id: "same", title: "Current", image: "asset:logo" }],
 };
@@ -41,7 +41,7 @@ assert.equal(
   '"Current"',
 );
 const imported = {
-  design: { theme: "minimal", fontScheme: "custom-font" },
+  design: { theme: "night", fontScheme: "custom-font" },
   catalogs: {
     custom: {
       fontSchemes: {
@@ -201,8 +201,8 @@ assert.equal(
 );
 // FA-07: inserted slides freeze the source deck's design but never its size (a slide's design cannot set dimensions).
 {
-  const source = { name: "Source", design: { theme: "minimal", dimensions: "4:3" }, slides: [{ id: "wide", title: "Sized deck" }] };
-  const target = { name: "Target", design: { theme: "minimal", dimensions: "letter" }, slides: [{ id: "host", title: "Host" }] };
+  const source = { name: "Source", design: { theme: "night", dimensions: "4:3" }, slides: [{ id: "wide", title: "Sized deck" }] };
+  const target = { name: "Target", design: { theme: "night", dimensions: "letter" }, slides: [{ id: "host", title: "Host" }] };
   const inserted = prepareOpfImport(target, parseOpfTransfer(JSON.stringify(source)), { mode: "insert", slideIndex: 0 }).presentation;
   assert.equal(inserted.design.dimensions, "letter");
   for (const slide of inserted.slides) assert.equal(slide.design?.dimensions, undefined, "no slide carries dimensions");

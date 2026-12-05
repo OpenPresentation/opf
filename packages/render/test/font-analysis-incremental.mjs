@@ -103,7 +103,7 @@ const count = big.slides.length;
   assert.equal(stats.slides, 2 * count + 2, 'a deck-level change analyzes every slide');
   // A deck with no variables draws the same with `variables: false`, `{}` or none (the editor's views pass all three); one that uses
   // them ({{slide.number}} in this footer) draws its tokens as written with `variables: false`.
-  const plain = { name: 'Plain', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ title: 'One', text: 'First.' }, { title: 'Two', items: ['A', 'B'] }] };
+  const plain = { name: 'Plain', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ title: 'One', text: 'First.' }, { title: 'Two', items: ['A', 'B'] }] };
   analysis.faces(plain, options, view);
   const known = stats.slides;
   analysis.faces(plain, { ...options, variables: false }, view);

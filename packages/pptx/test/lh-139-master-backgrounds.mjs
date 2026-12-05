@@ -51,7 +51,7 @@ for (const [name, background, expected] of [
   ['gradient', {type: 'gradient', gradient: {angle: 90, stops: [{position: 0, color: '#10243E'}, {position: 1, color: '#3E6B8F'}]}}, /<a:gradFill\b[\s\S]*<a:srgbClr val="10243E"[\s\S]*<a:srgbClr val="3E6B8F"/],
   ['pattern', {type: 'pattern', pattern: {preset: 'pct20', foregroundColor: '#2A4B7C', backgroundColor: '#F4EFE6'}}, /<a:pattFill prst="pct20">/],
 ]) {
-  const {master, layouts, text} = await open({design: {theme: 'classic', background}});
+  const {master, layouts, text} = await open({design: {theme: 'studio', background}});
   assert.match(bgOf(master) ?? '', expected, `${name}: the master draws the deck background`);
   assert.equal(layouts.filter(({xml}) => bgOf(xml)).length, 0, `${name}: no layout draws its own background, so each inherits the master's`);
   for (const index of [1, 2, 3, 4, 5]) assert.match(bgOf(text(`ppt/slides/slide${index}.xml`)) ?? '', expected, `${name}: slide ${index} keeps its own background`);
@@ -60,7 +60,7 @@ for (const [name, background, expected] of [
 
 // 2. A picture background is a picture fill of the master, related to the media the slide embeds (a native fill, or the picture of one with alt text).
 for (const alt of [undefined, 'Night sky']) {
-  const {files, master, masterRels, layouts, text} = await open({design: {theme: 'classic', background: {type: 'image', src: png('#14202E'), appearance: 'dark', ...(alt ? {alt} : {})}}});
+  const {files, master, masterRels, layouts, text} = await open({design: {theme: 'studio', background: {type: 'image', src: png('#14202E'), appearance: 'dark', ...(alt ? {alt} : {})}}});
   const fill = bgOf(master) ?? '';
   const id = fill.match(/<a:blip\b[^>]*r:embed="([^"]+)"/)?.[1];
   assert.match(fill, /<a:blipFill\b/, `picture${alt ? ' with alt' : ''}: the master draws a picture fill`);
@@ -74,7 +74,7 @@ for (const alt of [undefined, 'Night sky']) {
 
 // 3. No fixed background: the master and layouts are as before (the vendored bg1 style), and a layout variant keeps its own bg1 per layout.
 {
-  const {master, named, layouts} = await open({design: {theme: 'classic'}});
+  const {master, named, layouts} = await open({design: {theme: 'studio'}});
   assert.equal(bgOf(master), undefined, 'a deck with no fixed background leaves the master background alone');
   assert.match(bgOf(named('Section')) ?? '', /<a:schemeClr val="bg1"\/>/, 'the section layout keeps its variant background');
   assert.match(named('Text'), /<p:bgRef idx="1001">/, 'a plain layout keeps the style background');
@@ -84,7 +84,7 @@ for (const alt of [undefined, 'Night sky']) {
 
 // 4. LH-140: no bullet on subtitle placeholders and on text bodies; the list regions keep the master's bullets.
 {
-  const {named} = await open({design: {theme: 'classic'}});
+  const {named} = await open({design: {theme: 'studio'}});
   const shapes = xml => [...xml.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<\/p:sp>/g)].map(([shape]) => shape);
   const find = (title, ph) => shapes(named(title)).find(shape => shape.includes(`<p:ph ${ph}/>`));
   const levels = shape => ({none: shape.match(/<a:buNone\/>/g)?.length ?? 0, flat: shape.match(/<a:lvl\dpPr marL="0" indent="0"/g)?.length ?? 0});

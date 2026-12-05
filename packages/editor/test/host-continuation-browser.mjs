@@ -23,7 +23,7 @@ const timeline = (index) => ({ timeline: { name: `Workstream ${index + 1} execut
   { when: 'Jul', what: 'Scale', description: 'Expand the approach after risk review.' },
   { when: 'Aug', what: 'Embed', description: 'Move reporting and routines into steady-state operations.' },
 ] } });
-const deck = { name: 'Plan', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [
+const deck = { name: 'Plan', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [
   { id: 'intro', title: 'Plan for the next cycle' },
   { id: 'plan', title: 'Execution paths for the next cycle', notes: 'Walk through each path.', blocks: Array.from({ length: 8 }, (_, index) => timeline(index)) },
   { id: 'backup', title: 'Backup', hidden: true },
