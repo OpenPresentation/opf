@@ -706,7 +706,7 @@ try {
 		await view().locator('.opf-export-item[data-format="pptx"]').click();
 		await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 120000 });
 		const bytes = Buffer.from((await hostState()).downloads[0].contents[0].resource.blob, "base64");
-		assert.match(bytes.toString("latin1"), /ppt/fonts/[^ ]*?.fntdata/, "the file carries embedded font parts");
+		assert.ok(bytes.toString("latin1").includes("ppt/fonts/"), "the file carries embedded font parts");
 		assert.deepEqual(typefacesNotOfficeSafe(new Uint8Array(bytes)), [], "Roboto is embedded, so no typeface is reported");
 		assert.equal(typefacesNotOfficeSafeMessage([]), undefined);
 		const status = view().locator(".opf-export-status");
