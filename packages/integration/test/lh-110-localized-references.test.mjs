@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { inflateRawSync } from "node:zlib";
 import { convert, resolveSlideContext, validate } from "@openpresentation/opf";
-import { composeSlide } from "@openpresentation/opf/composition";
+import { applyLuminance, composeSlide } from "@openpresentation/opf/composition";
 import { loadFonts } from "@openpresentation/opf-render/fonts-node";
 import { fromPptx } from "@openpresentation/opf-pptx";
 const document = JSON.parse(
@@ -111,12 +111,13 @@ function nativeReferenceColor(parts, index, paint) {
 	const mapping = /<p:clrMap\b([^>]*)\/>/.exec(parts.get(master).toString("utf8"));
 	assert(mapping);
 	assert.equal(attrs(mapping[1]).tx1, "lt1");
-	assert.match(parts.get(theme).toString("utf8"), /<a:lt1><a:srgbClr val="FFFFFF"\/><\/a:lt1>/);
+	// DD-01: the theme's lt1 is the scheme's own off-white (no longer #FFFFFF), so the transform is applied to it as DrawingML does (lumMod
+	// scales its HSL lightness), with core's applyLuminance, the transform the engines write.
+	const base = /<a:lt1><a:srgbClr val="([\dA-Fa-f]{6})"\/><\/a:lt1>/.exec(parts.get(theme).toString("utf8"));
+	assert(base, "The theme writes lt1 as an sRGB color");
 	const luminance = Number(scheme[1]);
 	assert(Number.isSafeInteger(luminance) && luminance >= 0 && luminance <= 100000);
-	// The asserted white base is achromatic: lumMod scales all three channels.
-	const channel = Math.round(255 * luminance / 100000).toString(16).padStart(2, "0");
-	return "#" + channel.repeat(3).toUpperCase();
+	return applyLuminance("#" + base[1], luminance).slice(0, 7).toUpperCase();
 }
 const chartItem = (deck, index, fonts) => {
 	const context = resolveSlideContext(deck, index, { fonts, catalogs: [] });

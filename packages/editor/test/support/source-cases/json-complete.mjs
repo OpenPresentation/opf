@@ -109,7 +109,7 @@ const BOOLS = [
 const REFS = [
   ['slide.layout', '{"slides":[{"layout":"|"}]}', ['agenda', 'closing', 'cover', 'pillars']],
   ['design.theme', '{"slides":[],"design":{"theme":"|"}}', ['bold', 'classic', 'minimal']],
-  ['design.colorScheme', '{"slides":[],"design":{"colorScheme":"|"}}', ['black-and-white', 'bold-red', 'boost']],
+  ['design.colorScheme', '{"slides":[],"design":{"colorScheme":"|"}}', ['bold-red', 'boost', 'burnt-orange']],
   ['design.fontScheme', '{"slides":[],"design":{"fontScheme":"|"}}', ['aptos', 'arial']],
   ['slide.design.theme', '{"slides":[{"design":{"theme":"|"}}]}', ['minimal']],
   ['tone', '{"slides":[],"tone":"|"}', ['formal', 'casual', 'technical']],
@@ -225,7 +225,7 @@ export const jsonSnippets = [
   ['J-SNP-010', 'R-CMP-16', 'every slide snippet makes a valid deck', 'json', SLIDES, [T('slide-image'), K('Tab'), K('Tab'), K('Tab'), K('Tab')], { findings: { errors: 0 } }],
   ['J-SNP-011', 'R-CMP-16', 'the dataset snippet in datasets', 'json', '{\n  "slides": [],\n  "datasets": {|}\n}', [T('datas'), K('Tab')], { has: '"sales"' }],
   ['J-SNP-020', 'R-CMP-16', 'design: accepting the key writes the design snippet and opens the theme list (the plan row J-SNP-007 expected a closed list; SPEC 5 says each stop opens its catalog list)', 'json', KEY, [T('"design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'minimal'] }, text: '{\n  "slides": [],\n  "design": {\n    "theme": "|",\n    "colorScheme": "",\n    "fontScheme": ""\n  }\n}' }],
-  ['J-SNP-021', 'R-CMP-16', 'design: accepting a theme and Tab opens the color scheme list', 'json', KEY, [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab')], { popup: { open: 1, has: ['boost', 'black-and-white'] }, has: '"theme": "minimal"' }],
+  ['J-SNP-021', 'R-CMP-16', 'design: accepting a theme and Tab opens the color scheme list', 'json', KEY, [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab')], { popup: { open: 1, has: ['boost', 'slate-gray'] }, has: '"theme": "minimal"' }],
   ['J-SNP-022', 'R-CMP-16', 'design: three picks fill the design and leave a valid deck', 'json', '{\n  "slides": [{"title": "a"}],\n  |\n}', [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'minimal', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
   ['J-SNP-023', 'R-CMP-16', 'design: Escape keeps the empty stop and Tab goes on', 'json', KEY, [T('"design'), K('Tab'), K('Escape'), K('Tab')], { popup: { open: 1, has: ['boost'] } }],
   ['J-SNP-024', 'R-CMP-16', 'speaker: the id is a selected placeholder and the name follows (deviation from SPEC 5, which lists only the name: the Speaker schema requires both)', 'json', KEY, [T('"speak'), K('Tab')], { text: '{\n  "slides": [],\n  "speaker": {\n    "id": "⟦alice⟧",\n    "name": "Name"\n  }\n}' }],

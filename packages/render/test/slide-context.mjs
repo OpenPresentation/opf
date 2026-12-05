@@ -107,8 +107,10 @@ for (const render of [toSvg, bare.toSvg]) {
   assert.equal(toSvg(deck({ fontScheme: 'no-such-scheme' }), 1), engineDefault, 'an unknown font scheme draws the engine default');
   assert.equal(toSvg(deck({ theme: 'no-such-theme' }), 1), engineDefault, 'an unknown theme draws the engine default theme');
   assert.equal(toSvg(deck({ colorScheme: 'no-such-colors' }), 1), engineDefault, 'an unknown colour scheme draws the engine default colours');
-  // The engine defaults are the gallery's minimal theme's draw fields with cool-horizon and Aptos.
-  assert.equal(toSvg(deck({ theme: 'minimal' }), 1), engineDefault, 'the gallery minimal theme draws as the engine default');
+  // The engine defaults are the gallery's minimal theme's draw fields with Aptos and cool-horizon's slots from before DD-01 (the engine
+  // default color scheme moves with the default theme in a later design-defaults step): minimal with that scheme draws as the engine default.
+  const { ENGINE_DEFAULT_COLOR_SCHEME } = await import('@openpresentation/opf');
+  assert.equal(toSvg(deck({ theme: 'minimal', colorScheme: { id: 'cool-horizon', ...ENGINE_DEFAULT_COLOR_SCHEME } }), 1), engineDefault, 'the gallery minimal theme draws as the engine default');
   const unlaidOut = { ...deck(undefined), slides: [{ ...slide, layout: 'no-such-layout' }] };
   const layouts = report(unlaidOut);
   assert.equal(toSvg(unlaidOut, 1), toSvg({ ...unlaidOut, slides: [slide] }, 1), 'an unknown layout composes automatically');

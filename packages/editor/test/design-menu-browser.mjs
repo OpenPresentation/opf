@@ -82,7 +82,7 @@ try {
   assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 3, 'the three gallery themes');
   assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 3$/i, 'a small label over the choices');
   await tab('Colors').click();
-  assert.equal(await menu('Colors').getByRole('menuitemradio').count(), 14);
+  assert.equal(await menu('Colors').getByRole('menuitemradio').count(), 16);
   await tab('Layout').click();
   const layoutIds = await ev(() => Object.keys(window.opfWs.gallery.layouts));
   const layoutChoices = await menu('This slide: Layout').getByRole('menuitemradio').evaluateAll(nodes => nodes.map(node => node.dataset.value));
@@ -219,10 +219,10 @@ try {
   mark('theme applies, the foot undoes in one step');
 
   // ---- color scheme, font scheme, layout -----------------------------------------------------------------------------------------------------
-  await pick('Colors', 'Colors', 'Black & White');
-  assert.equal((await doc()).design.colorScheme, 'black-and-white');
-  assert.deepEqual(await checkedIn('colors'), ['black-and-white']);
-  assert.match((await ev(() => window.t.status)).at(-1), /^Colors set to Black & White\./);
+  await pick('Colors', 'Colors', 'Slate Gray');
+  assert.equal((await doc()).design.colorScheme, 'slate-gray');
+  assert.deepEqual(await checkedIn('colors'), ['slate-gray']);
+  assert.match((await ev(() => window.t.status)).at(-1), /^Colors set to Slate Gray\./);
   await ev(() => window.t.session.undo());
   assert.equal((await doc()).design.colorScheme, undefined, 'undo');
   assert.deepEqual(await checkedIn('colors'), ['cool-horizon']);
@@ -430,17 +430,18 @@ try {
   await mount();
   await trigger().click();
   const thumb = await radio('Theme', 'Bold').locator('.opf-design-menu-thumb').evaluate((node) => ({ ground: node.style.backgroundColor, accent: node.querySelector('.opf-design-menu-thumb-accent').style.backgroundColor, w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height }));
-  assert.equal(thumb.accent, 'rgb(233, 114, 0)', 'a theme shows its own colors: Burnt Orange\'s first accent');
-  assert.equal(thumb.ground, 'rgb(255, 255, 255)', 'on its background');
+  // DD-01: Burnt Orange leads with its deep orange (#A64600) on its warm off-white (#FBF6F1).
+  assert.equal(thumb.accent, 'rgb(166, 70, 0)', 'a theme shows its own colors: Burnt Orange\'s first accent');
+  assert.equal(thumb.ground, 'rgb(251, 246, 241)', 'on its background');
   assert.deepEqual([thumb.w, thumb.h], [96, 54], 'a 16:9 thumbnail');
   assert.match(await radio('Theme', 'Bold').getAttribute('aria-describedby').then((id) => ev((i) => document.getElementById(i).textContent, id)), /^Burnt Orange · Impact$/, 'its second line names its schemes');
   await tab('Colors').click();
-  const swatches = await radio('Colors', 'Black & White').locator('.opf-design-menu-swatch').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+  const swatches = await radio('Colors', 'Slate Gray').locator('.opf-design-menu-swatch').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
   assert.equal(swatches.length, 4, 'four accent swatches, joined in one chip');
   assert.ok(swatches.every((color) => /^rgb/.test(color)));
   assert.equal(await ev(() => getComputedStyle(document.querySelector('[data-section=colors] .opf-design-menu-list')).gridTemplateColumns.split(' ').length), 2, 'two columns');
   const cut = await ev(() => { const names = [...document.querySelectorAll('[data-section=colors].opf-design-menu-item .opf-design-menu-label')]; return { count: names.length, width: document.querySelector('.opf-design-menu-popover').getBoundingClientRect().width, cut: names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent) }; });
-  assert.deepEqual(cut, { count: 14, width: 360, cut: [] }, 'none of the 14 color scheme names is truncated at 360px');
+  assert.deepEqual(cut, { count: 16, width: 360, cut: [] }, 'none of the 16 color scheme names is truncated at 360px');
   await tab('Layout').click();
   assert.equal(await ev(() => getComputedStyle(document.querySelector('[data-section=layout] .opf-design-menu-list')).gridTemplateColumns.split(' ').length), 3, 'three columns of layouts');
   assert.ok(await radio('This slide: Layout', 'Metrics').locator('.opf-design-menu-thumb-block[data-shape="metrics"]').count() >= 1, 'a schematic drawn from the layout\'s regions');
