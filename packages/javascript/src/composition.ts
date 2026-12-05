@@ -9587,7 +9587,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, ownSize ? 'middle' : anchor, settings), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
     // IM1: the caption of a picture shown whole in a bled region's cell starts at the picture's edge, as wide as the picture.
     if (caption && image && wholePictures.has(node) && caption.position !== 'above' && image.box.width < captionArea.width - 1) caption = captionOf(node, { ...captionArea, x: image.box.x, width: image.box.width }) ?? caption;
-    if (caption && ownSize && image) hugCaption(caption, image.picture && image.fit === 'contain' ? image.picture.image : image.box);
+    if (caption && ownSize && image) {
+      // FR-21: a sized picture's caption starts at the picture's edge, as wide as the picture (as IM1's), and sits right against it.
+      const drawn = image.picture && image.fit === 'contain' ? image.picture.image : image.box;
+      if (drawn.width < captionArea.width - 1) caption = captionOf(node, { ...captionArea, x: drawn.x, width: drawn.width }) ?? caption;
+      hugCaption(caption, drawn);
+    }
     else if (caption) settleCaption(caption, image?.box ?? box, wholePictures.has(node) ? 'top' : anchor);
     const chart = node.field === 'chart' ? composeChart(node, box, settings) : undefined;
     const diagram = node.field === 'diagram' ? composeDiagram(node, box, settings, anchor) : undefined;

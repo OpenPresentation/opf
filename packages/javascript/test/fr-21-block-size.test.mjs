@@ -88,6 +88,8 @@ describe('FR-21: composition', () => {
 		near(picture.box.height, 100, 'height');
 		const drawn = picture.image.picture?.image ?? picture.image.box;
 		assert.ok(picture.caption.box.y >= drawn.y + drawn.height && picture.caption.box.y < drawn.y + drawn.height + 30, `caption at ${picture.caption.box.y}, picture bottom ${drawn.y + drawn.height}`);
+		near(picture.caption.box.x, drawn.x, 'the caption starts at the picture');
+		assert.ok(picture.caption.box.width <= drawn.width + 0.5, 'the caption is as wide as the picture');
 	});
 	test('a sized picture is not a team portrait', () => {
 		const team = (size) => ({ title: 'Team', blocks: ['Ada Park', 'Ben Ito', 'Cleo Ruiz'].map((name) => ({ blocks: [portrait(size ? { size } : {}), { text: name }] })) });
