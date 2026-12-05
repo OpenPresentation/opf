@@ -78,7 +78,7 @@ import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './cha
 import {orderChartSeries} from './chart-order.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
-import {themeSlotColors, schemeColorTable, addTransformedColors, writeSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
+import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
 import { webpToPng, svgToPng, readLocalFile, localFileReadable } from '#image-fallback';
 import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
@@ -470,6 +470,8 @@ export async function toPptx(input, options = {}) {
   const authoredLiterals = authoredLiteralColors(presentation.variables, {...presentation.design, colorScheme: undefined, theme: undefined});
   context.deckSchemeColors = {table: schemeColorTable(context), keep: authoredLiterals};
   context.slideSchemeColors = [];
+  // FR-14: per slide, the theme colors its surfaces' items add to its scheme table (surfaceSchemeColors), for the slide part only.
+  context.surfaceSchemeColors = [];
   // SH-02: the native parts of each shape block, by object name (src/shape-blocks.js), written into the finished slide parts.
   context.shapeBlocks = new Map();
   // opf#1415: text boxes whose whole text is one link (a footer social line), by object name: the link is the shape's click link.
@@ -3017,6 +3019,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // a surface are colored with core blockSurfaceColors (literal, as card text is); one with no fill keeps the slide's colors.
   const blockSurfaces = geometry.blockSurfaces ?? [];
   const surfaceContexts = blockSurfaces.map(entry => { const on = blockSurfaceColors(slideContext.colorScheme, slideContext.roles, entry.surface, slideContext.variables); return on ? emphasisExportContext(slideContext, on) : undefined; });
+  // The theme colors the surfaces' items use that the slide's map does not reach are written as that theme color on this slide's part.
+  const schemeEntry = context.slideSchemeColors[slideIndex];
+  if (schemeEntry) context.surfaceSchemeColors[slideIndex] = surfaceSchemeColors(schemeEntry.table, [emphasisContext, ...surfaceContexts], slideContext.colorScheme);
   const usedSurfaces = new Set(geometry.items.map(item => item.blockSurface).filter(index => index !== undefined));
   let surfacesDrawn = 0;
   const drawSurface = index => addBlockSurface(slide, presentation, blockSurfaces[index], surfaceContexts[index], slideIndex, slideContext, context, options, {widthInches, heightInches});
@@ -3264,6 +3269,11 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
       {...slideContext, slidePath: `slides.${slideIndex}`}, options, {fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: false, role: 'surface', objectName: surfaceName(path, 'picture')});
     if (name) context.surfaceTags.set(name, {v: 1, path, role: 'picture'});
   }
+}
+
+// FR-14: a slide part's scheme table: the slide's, then the theme colors its surfaces add (surfaceSchemeColors), which chart parts do not take.
+function slidePartSchemeTable(entry, surfaces) {
+  return surfaces?.size ? new Map([...entry.table, ...surfaces]) : entry.table;
 }
 
 // LH-06: the export context of an item on the emphasis surface (core's emphasisSurface): the surface fill is its background and the surface's
@@ -6542,7 +6552,7 @@ async function normalizePptxZip(raw, context) {
   // manifests) records the final XML.
   for (const path of Object.keys(entries)) {
     const match = /^ppt\/slides\/slide(\d+)\.xml$/.exec(path), entry = match && context.slideSchemeColors[Number(match[1]) - 1];
-    if (entry) entries[path] = encodeText(writeSchemeColors(decodeText(entries[path]), entry.table, entry.keep));
+    if (entry) entries[path] = encodeText(writeSchemeColors(decodeText(entries[path]), slidePartSchemeTable(entry, context.surfaceSchemeColors[Number(match[1]) - 1]), entry.keep));
   }
   attachScrims(entries, context.scrims);
   attachCodeTags(entries, context.codeTags);
@@ -6757,7 +6767,7 @@ async function normalizePptxZip(raw, context) {
   try {
     placeImages(entries, context.images, context.imageOverlays, {
       metadataFor: (part, id) => imageMetadata.get(parseRelationships(entries, part).get(id)?.path), fitImage,
-      finish: (part, xml) => { const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part), entry = slide && context.slideSchemeColors[Number(slide[1]) - 1]; return entry ? writeSchemeColors(xml, entry.table, entry.keep) : xml; },
+      finish: (part, xml) => { const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part), entry = slide && context.slideSchemeColors[Number(slide[1]) - 1]; return entry ? writeSchemeColors(xml, slidePartSchemeTable(entry, context.surfaceSchemeColors[Number(slide[1]) - 1]), entry.keep) : xml; },
       // The key of the bytes the package finally holds: the picture's orientation is normalized when the parts are written.
       mediaKeyFor: (part, id) => { const target = parseRelationships(entries, part).get(id)?.path, bytes = entries[target]; return bytes ? mediaKey(imageMetadata.get(target) ? normalizeImageOrientation(bytes, imageMetadata.get(target)) : bytes) : undefined; },
       fail: path => { throw new OPFPptxError("unsupported-image-dimensions", "Image fitting requires readable PNG, JPEG, GIF or WebP dimensions. Supply a supported raster image through imageResolver.", { path }); }
@@ -7178,7 +7188,8 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       const index = context.partSlides.get(path) ?? context.styleSlides.get(path), entry = context.slideSchemeColors[index];
       // SH-02: with the derived colors of the slide's shape styles (addShapeItem).
       const shapeColors = context.shapeSchemeColors.get(index);
-      if (entry) xml = writeSchemeColors(xml, shapeColors?.size ? new Map([...entry.table, ...[...shapeColors].filter(([hex]) => !entry.table.has(hex))]) : entry.table, entry.keep);
+      const table = entry && path.startsWith('ppt/slides/') ? slidePartSchemeTable(entry, context.surfaceSchemeColors[index]) : entry?.table;
+      if (entry) xml = writeSchemeColors(xml, shapeColors?.size ? new Map([...table, ...[...shapeColors].filter(([hex]) => !table.has(hex))]) : table, entry.keep);
     } else if (/^ppt\/(?:slideMasters\/slideMaster|slideLayouts\/slideLayout)\d+\.xml$/.test(path)) xml = writeSchemeColors(xml, context.deckSchemeColors.table, context.deckSchemeColors.keep);
     if (context.scriptFonts) xml = partScriptFonts(path, xml, context.scriptFonts, context.partSlides.get(path) ?? 0);
     else if (/^ppt\/theme\/theme\d+\.xml$/.test(path)) xml = themeEastAsianFromLatin(xml);
