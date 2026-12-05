@@ -57,8 +57,12 @@ describe("opf convert --reader", () => {
     assert.equal(keynote.report.outputs[0].sha256, flags.report.outputs[0].sha256);
     assert.ok(!keynote.bytes.equals(plain.bytes));
     assert.equal(noted(keynote.report), false, "safe typefaces need no note");
-    const selected = await exported("selected.pptx", ["--reader", "keynote", "--typefaces", "selected"]);
-    const selectedFlags = await exported("selected-flags.pptx", [...KEYNOTE_FLAGS.slice(2), "--typefaces", "selected"]);
+    // DD-30: the deck is set in Figtree (the engine default), which `opf convert` embeds unless --embed-fonts none, and an embedded
+    // typeface needs no note. The note is tested with embedding off, so it follows the typefaces in effect.
+    const embedded = await exported("selected-embedded.pptx", ["--reader", "keynote", "--typefaces", "selected"]);
+    assert.equal(noted(embedded.report), false, "an embedded typeface needs no note");
+    const selected = await exported("selected.pptx", ["--reader", "keynote", "--typefaces", "selected", "--embed-fonts", "none"]);
+    const selectedFlags = await exported("selected-flags.pptx", [...KEYNOTE_FLAGS.slice(2), "--typefaces", "selected", "--embed-fonts", "none"]);
     assert.ok(selected.bytes.equals(selectedFlags.bytes), "--typefaces selected wins over the reader's set");
     assert.equal(noted(selected.report), true, "the note follows the typefaces in effect");
     assert.match(selected.report.findings.find((finding) => finding.ruleId === "pptx/typeface-not-office-safe").help, /--reader keynote/);

@@ -51,8 +51,9 @@ async function native(body,modify=entries=>entries){
 const ordered=await native(body);
 assert.equal(plain(ordered.cell),' A 7\n B  \n\n End \n');
 assert.equal(ordered.cell[0].bold,true);assert.equal(ordered.cell[0].italic,true);assert.equal(ordered.cell[0].fontSize,21);
-assert.equal(ordered.cell[0].fontFamily,'Aptos');assert.match(ordered.cell[0].color,/^#[0-9A-F]{6}$/);
-assert.deepEqual(ordered.cell.find(run=>run.text==='7'),{text:'7',bold:false,italic:false,underline:false,strikethrough:false,fontSize:21,superscript:false,subscript:false,fontFamily:'Aptos',color:'#AABBCC'});
+// +mn-lt reads as the theme's minor family: the base deck names no theme, so it is the engine default's (DD-07b: Figtree).
+assert.equal(ordered.cell[0].fontFamily,'Figtree');assert.match(ordered.cell[0].color,/^#[0-9A-F]{6}$/);
+assert.deepEqual(ordered.cell.find(run=>run.text==='7'),{text:'7',bold:false,italic:false,underline:false,strikethrough:false,fontSize:21,superscript:false,subscript:false,fontFamily:'Figtree',color:'#AABBCC'});
 assert.equal(ordered.cell.find(run=>run.text===' B  ').link,'mailto:test@example.com');
 assert.equal(ordered.cell.find(run=>run.text===' B  ').fontSize,9);
 assert.deepEqual(ordered.diagnostics,[]);

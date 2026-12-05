@@ -53,7 +53,7 @@ describe("font packages on the quickstart's install", () => {
       }
     }
     await write("mono.opf.json", { language: "en", design: { fontScheme: { heading: "Consolas", body: "Consolas" } }, slides: [{ title: "Mono", text: "Body text" }, { title: "Again", text: "More text" }] });
-    await write("aptos.opf.json", { language: "en", slides: [{ title: "One", text: "Body" }, { title: "Two", text: "Body" }, { title: "Three", text: "Body" }] });
+    await write("aptos.opf.json", { language: "en", design: { fontScheme: "aptos" }, slides: [{ title: "One", text: "Body" }, { title: "Two", text: "Body" }, { title: "Three", text: "Body" }] });
     await cp(quickstartDeck, path.join(temp, "quickstart.opf.json"));
   });
 

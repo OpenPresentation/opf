@@ -60,7 +60,8 @@ function zipEntry(bytes, wanted) {
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const logo = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><rect width="200" height="100" fill="#c33"/><circle cx="100" cy="50" r="30" fill="#fff"/></svg>';
 try {
-  const deck = {name: 'Files test', slides: [{id: 's1', title: 'Quarterly review', text: 'Revenue grew in every region.'}, {id: 's2', title: 'Priorities', items: ['Ship', 'Measure', 'Learn']}, {id: 's3', title: 'Thank you', text: 'Questions?'}]};
+  // The deck names the aptos font scheme (DD-07b: the engine default is studio's Figtree), so the report shows bundled Intos standing in.
+  const deck = {name: 'Files test', design: {fontScheme: 'aptos'}, slides: [{id: 's1', title: 'Quarterly review', text: 'Revenue grew in every region.'}, {id: 's2', title: 'Priorities', items: ['Ship', 'Measure', 'Learn']}, {id: 's3', title: 'Thank you', text: 'Questions?'}]};
   await writeFile(path.join(temp, 'deck.opf.json'), JSON.stringify(deck));
 
   // SVG: one file per slide beside the output, the report envelope, digests match the files, repeat runs agree.

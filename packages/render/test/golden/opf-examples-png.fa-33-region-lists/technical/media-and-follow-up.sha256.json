@@ -2,12 +2,12 @@
   "deck": "technical/media-and-follow-up.opf.json",
   "entries": {
     "technical/media-and-follow-up.opf.json#0": {
-      "sha256": "ec9bf22d2ab123eab10c26122c739ddad82bd36be8583ab39d874016ccda2410",
-      "bytes": 6038
+      "sha256": "b70fc3521ba1e3c5b3d22bc471afa94af916a4cb6f8ab1564f96325ad18e148d",
+      "bytes": 6063
     },
     "technical/media-and-follow-up.opf.json#1": {
-      "sha256": "c9d17bf6e91d2ec83ae8dca208c3d7bba5a8a0fde648e0484398e51257096415",
-      "bytes": 7344
+      "sha256": "9d9beb0d0d35b51406204d471e5e85c643942b57ef628558f0903fa527e52034",
+      "bytes": 7310
     }
   }
 }

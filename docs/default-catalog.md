@@ -180,9 +180,9 @@ display metadata (`catalogDisplay`).
 When nothing names a theme, color scheme or font scheme, or a reference resolves nowhere, every engine draws with the
 same engine defaults: [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), exported as
 `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`. They are the drawing fields of
-the former gallery theme `minimal` (retired in DD-07) and of the `aptos` record, compiled into code, and the color scheme is
-`cool-horizon` as it was before DD-01 reworked the gallery's schemes; they move with the default theme (`studio`) in a later
-design-defaults step.
+the gallery's default theme `studio` (its off-white `light1` background, widescreen size and variants), its `studio` color
+scheme and the `figtree` font scheme, compiled into code (DD-07b), so a deck that names no theme draws as one that names
+`studio`, with or without the gallery registered.
 
 ## Ownership
 

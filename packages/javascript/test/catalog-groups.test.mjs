@@ -194,8 +194,8 @@ describe('missing references', () => {
   test('an unresolved theme falls back to the engine default and says so', () => {
     const context = resolveSlideContext(deck({ design: { theme: 'nope' } }), 0, { catalogs: [gallery] });
     assert.deepEqual(context.diagnostics.map(({ kind, reference, fallback, path }) => ({ kind, reference, fallback, path })), [{ kind: 'themes', reference: 'nope', fallback: 'engine-default', path: 'design.theme' }]);
-    assert.equal(context.resolved.colorScheme.accent1, '#2874A6', 'the engine default colour scheme');
-    assert.equal(context.options.fontFamilies.heading, 'Aptos Display', 'the engine default font scheme');
+    assert.equal(context.resolved.colorScheme.accent1, '#046B56', 'the engine default colour scheme');
+    assert.equal(context.options.fontFamilies.heading, 'Figtree', 'the engine default font scheme');
   });
 });
 

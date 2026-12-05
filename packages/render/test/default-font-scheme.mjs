@@ -1,7 +1,7 @@
 // FF-35 (font-fidelity-everywhere) / FA-21: one shared last-resort font scheme for every engine, core's
-// ENGINE_DEFAULT_FONT_SCHEME (Aptos Display / Aptos, code, no catalog lookup). A custom theme without a font scheme
-// previews in the same fonts that core pagination, opf-editor and opf-pptx export use, and takes the same Aptos
-// substitution path as a document with no design at all. Documents that name gallery records (`roboto`, `code-1x`)
+// ENGINE_DEFAULT_FONT_SCHEME (Figtree / Figtree since DD-07b, the default theme studio's figtree scheme; code, no catalog lookup). A
+// custom theme without a font scheme previews in the same fonts that core pagination, opf-editor and opf-pptx export use, and takes
+// the same font path as a document with no design at all. Documents that name gallery records (`roboto`, `code-1x`)
 // render with the gallery registered as the host catalog (./catalog-harness.mjs).
 import assert from 'node:assert/strict';
 import {ENGINE_DEFAULT_FONT_SCHEME, resolveFontFamilies} from '@openpresentation/opf/composition';
@@ -9,57 +9,50 @@ import {paginate} from '@openpresentation/opf/pagination';
 import {catalogs, defaultCatalog, engineDefaults, toPng, toSvg} from './catalog-harness.mjs';
 import { loadFonts } from '../dist/fonts-node.js';
 
-// Parity with core's exported engine default: the renderer re-exports it, and it draws as the gallery's aptos scheme.
+// Parity with core's exported engine default: the renderer re-exports it, and it draws as the gallery's figtree scheme.
 assert.deepEqual(engineDefaults.fontScheme, ENGINE_DEFAULT_FONT_SCHEME);
-assert.deepEqual(resolveFontFamilies(ENGINE_DEFAULT_FONT_SCHEME), {heading: 'Aptos Display', body: 'Aptos', code: 'Roboto Mono'});
-assert.deepEqual(resolveFontFamilies(ENGINE_DEFAULT_FONT_SCHEME), resolveFontFamilies(defaultCatalog.fontSchemes.aptos));
+assert.deepEqual(resolveFontFamilies(ENGINE_DEFAULT_FONT_SCHEME), {heading: 'Figtree', body: 'Figtree', code: 'Roboto Mono'});
+assert.deepEqual(resolveFontFamilies(ENGINE_DEFAULT_FONT_SCHEME), resolveFontFamilies(defaultCatalog.fontSchemes.figtree));
 
 const slide = { id: 't', title: 'Quarterly operating review', text: 'Revenue grew in every region.' };
 const custom = { name: 'Theme without font scheme', design: { theme: 'bare' }, catalogs: { custom: { themes: { bare: { name: 'Bare' } } } }, slides: [slide] };
 const noDesign = { name: 'No design', slides: [slide] };
 const families = svg => [...new Set([...svg.matchAll(/font-family="([^"]+)"/g)].map(match => match[1]))].sort();
 
-// Estimated layout: the SVG names the Aptos families, as a document with no design does.
-assert.deepEqual(families(toSvg(custom, 1)), ['Aptos Display, sans-serif', 'Aptos, sans-serif']);
+// Estimated layout: the SVG names the Figtree family, as a document with no design does.
+assert.deepEqual(families(toSvg(custom, 1)), ['Figtree, sans-serif']);
 assert.deepEqual(families(toSvg(custom, 1)), families(toSvg(noDesign, 1)));
 // A deck font scheme still wins over the last resort.
 assert.deepEqual(families(toSvg({ ...custom, design: { theme: 'bare', fontScheme: 'roboto' } }, 1)), ['Roboto, sans-serif']);
-// Aptos is not openly licensed and is not bundled. The default raster engine draws the
-// unavailable family with its bundled sans-serif fallback.
 assert.ok((await toPng(toSvg(custom, 1), { scale: 0.25 })).byteLength > 0);
 
-// Measured layout takes the FF-31 font policy path (owner policy 2026-09-29): Aptos previews with
-// Intos and Aptos Display with Intos Display, both metric.
+// Measured layout: Figtree is openly licensed and bundled as itself, so the office registry draws it with no substitution, under the
+// visual and the metric policy alike, and the no-design path draws the same.
 const visual = await loadFonts({ pack: 'office', substitutionPolicy: 'visual' });
 const measured = toSvg(custom, 1, {fonts: visual});
-assert.deepEqual(families(measured), ['Intos Display, sans-serif', 'Intos, sans-serif']);
-assert.deepEqual(
-  visual.registry.substitutions.map(entry => `${entry.requestedFamily}->${entry.resolvedFamily}:${entry.compatibility}`).sort(),
-  ['Aptos Display->Intos Display:metric', 'Aptos->Intos:metric'],
-);
-visual.registry.clearSubstitutions();
+assert.deepEqual(families(measured), ['Figtree, sans-serif']);
+assert.deepEqual(visual.registry.substitutions, []);
 assert.deepEqual(families(toSvg(noDesign, 1, {fonts: visual})), families(measured));
-assert.deepEqual(visual.registry.substitutions.map(entry => entry.requestedFamily).sort(), ['Aptos', 'Aptos Display']);
-// The metric office registry previews the default scheme with Intos, and the same measured SVG comes out.
+assert.deepEqual(visual.registry.substitutions, []);
 const metric = await loadFonts({ pack: 'office' });
 for (const deck of [custom, noDesign]) assert.deepEqual(families(toSvg(deck, 1, {fonts: metric})), families(measured));
-// With only the base pack there is no Aptos substitute, so measured preview fails explicitly.
+// With only the base pack the default's face is not loaded, so measured preview fails explicitly.
 const baseMetric = await loadFonts({ pack: 'base', substitutionPolicy: 'metric' });
 for (const deck of [custom, noDesign]) assert.throws(() => toSvg(deck, 1, {fonts: baseMetric}), { code: 'font-unavailable' });
 
-console.log('shared engine default font scheme (Aptos Display / Aptos): estimated and measured previews match the no-design path');
+console.log('shared engine default font scheme (Figtree): estimated and measured previews match the no-design path');
 
 // FF-35b: one rule for an unresolvable font scheme in every engine. The engine default font scheme is the base, sibling
 // overrides still apply, and one `unresolved-reference` diagnostic names the reference. Same table as opf
 // packages/javascript/test/font-scheme-defaults.test.mjs.
 const unknownCases = [
-  ['string id', {design: {fontScheme: 'no-such-scheme'}}, ['Aptos', 'Aptos Display'], 'design.fontScheme'],
-  ['object id', {design: {fontScheme: {id: 'no-such-scheme'}}}, ['Aptos', 'Aptos Display'], 'design.fontScheme.id'],
+  ['string id', {design: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'design.fontScheme'],
+  ['object id', {design: {fontScheme: {id: 'no-such-scheme'}}}, ['Figtree'], 'design.fontScheme.id'],
   ['object id with a family pair', {design: {fontScheme: {id: 'no-such-scheme', major: 'Inter', minor: 'Inter'}}}, ['Inter'], 'design.fontScheme.id'],
-  ['slide design', {slideDesign: {fontScheme: 'no-such-scheme'}}, ['Aptos', 'Aptos Display'], 'slides.0.design.fontScheme'],
-  ['theme record', {design: {theme: 'bare-unknown'}, catalogs: {custom: {themes: {'bare-unknown': {name: 'Bare', fontScheme: 'no-such-scheme'}}}}}, ['Aptos', 'Aptos Display'], 'catalogs.custom.themes.bare-unknown.fontScheme'],
+  ['slide design', {slideDesign: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'slides.0.design.fontScheme'],
+  ['theme record', {design: {theme: 'bare-unknown'}, catalogs: {custom: {themes: {'bare-unknown': {name: 'Bare', fontScheme: 'no-such-scheme'}}}}}, ['Figtree'], 'catalogs.custom.themes.bare-unknown.fontScheme'],
   ['inline scheme without id', {design: {fontScheme: {major: 'Inter', minor: 'Inter'}}}, ['Inter'], undefined],
-  ['inline code role without id', {design: {fontScheme: {code: 'JetBrains Mono'}}}, ['Aptos', 'Aptos Display'], undefined],
+  ['inline code role without id', {design: {fontScheme: {code: 'JetBrains Mono'}}}, ['Figtree'], undefined],
 ];
 const unknownDeck = ({design, slideDesign, catalogs: groups}) => ({name: 'Unknown font scheme', ...(design ? {design} : {}), ...(groups ? {catalogs: groups} : {}), slides: [{id: 't', title: 'Title', text: 'Body', ...(slideDesign ? {design: slideDesign} : {})}, {id: 'u', title: 'Second', text: 'Body'}]});
 const expectedDiagnostics = path => path ? [{code: 'unresolved-reference', kind: 'fontSchemes', path, reference: 'no-such-scheme', fallback: 'engine-default'}] : [];

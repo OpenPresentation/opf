@@ -141,7 +141,8 @@ try {
   assert.equal(await page.evaluate(() => document.getElementById('d').shadowRoot.querySelectorAll('.thumbs li').length), 5, 'a thumbnail per slide that plays');
 
   const fontRequests = requests.filter(pathname => pathname.startsWith('/opf-fonts/'));
-  assert.deepEqual(fontRequests.sort(), ['/opf-fonts/base/roboto/400Regular/Roboto_400Regular.ttf', '/opf-fonts/lazy/fonts/intos/Intos-Regular.ttf', '/opf-fonts/lazy/fonts/intos/IntosDisplay-Bold.ttf'], 'Roboto Regular starts the registry, then only the two Intos faces the deck draws: face level, from the self-hosted root');
+  // DD-07b: the deck names no font scheme, so it draws in the engine default's Figtree (studio's), at the four weights its slides use.
+  assert.deepEqual(fontRequests.sort(), ['/opf-fonts/base/roboto/400Regular/Roboto_400Regular.ttf', ...['400Regular', '500Medium', '600SemiBold', '700Bold'].map(face => `/opf-fonts/lazy/fonts/figtree/Figtree_${face}.ttf`)], 'Roboto Regular starts the registry, then only the Figtree faces the deck draws: face level, from the self-hosted root');
   for (const pathname of requests) assert.ok(['/basic.html', '/bundle.js', '/deck.opf.json', '/favicon.ico'].includes(pathname) || pathname.startsWith('/opf-fonts/'), `unexpected request ${pathname}`);
 
   // The same markup and the same pixels as toSvg.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {unzipSync,zipSync} from 'fflate';
 import {toPptx, fromPptx, resolvePresentation} from './helpers/default-catalog.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
+import {ENGINE_DEFAULT_COLOR_SCHEME} from '@openpresentation/opf/composition';
 import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
 const fonts=await loadFonts({pack: 'office'}),enc=new TextEncoder(),dec=new TextDecoder();
 const deck={design:{fontScheme:'roboto',dimensions:{widthInches:5.625,heightInches:10}},slides:[{tag:'Source',title:'A complete heading with enough words to wrap across lines',subtitle:'Supporting text',text:'Body remains present'}]};
@@ -78,7 +79,8 @@ for(const dimensions of [{widthInches:1280/96,heightInches:720/96},{widthInches:
    text,...(measured?{fontWeight:part.role==='body'?600:500}:part.role==='body'?{bold:true}:{}),
    fontSize:Math.round(part.fit.fontSize*75)/100,
    fontFamily:'Roboto',
-   color:part.role==='body'?'#FFFFFF':'#F0F0F0'
+   // The default ground's text slots (DD-07b: studio's light1 ground, so dark1 for the body and dark2 for the attribution).
+   color:part.role==='body'?ENGINE_DEFAULT_COLOR_SCHEME.dark1:ENGINE_DEFAULT_COLOR_SCHEME.dark2
   }]})));
   const tagged=await toPptx(document,{fonts:measured}),copy=new Uint8Array(tagged),restored=(await fromPptx(tagged)).slides[0];
   assert.deepEqual(document,source);assert.deepEqual(tagged,copy);

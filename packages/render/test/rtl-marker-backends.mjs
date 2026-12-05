@@ -13,8 +13,10 @@ import {outlineRasterMarkers} from '../dist/raster-markers.js';
 import {outlineLibrary} from '../dist/text-paths.js';
 import {fsTypeOf} from '../dist/font-fstype.js';
 import {parseXml,textContent} from '../dist/pdf-xml.js';
+import {APTOS_FONT_SCHEME,FORMER_DESIGN} from './helpers/former-default.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),elements=node=>[node,...(node.children??[]).filter(n=>n.name).flatMap(elements)],near=(a,b,label)=>assert(Math.abs(a-b)<.001,`${label}: ${a} / ${b}`);
-const original=readB07Sources().find(row=>row.id==='rtl-contrast-05-mixed-explicit-arabic').document,folder=new URL('../artifacts/rtl-marker-backends/',import.meta.url),scratch=await mkdtemp(path.join(tmpdir(),'opf-marker-backends-')),diagnostics=[];
+// DD-07b: the source names no design, so it is drawn here on the former default (navy ground, Aptos): the ink checks read light text.
+const source=readB07Sources().find(row=>row.id==='rtl-contrast-05-mixed-explicit-arabic').document,original={...source,design:{...source.design,...FORMER_DESIGN,fontScheme:APTOS_FONT_SCHEME}},folder=new URL('../artifacts/rtl-marker-backends/',import.meta.url),scratch=await mkdtemp(path.join(tmpdir(),'opf-marker-backends-')),diagnostics=[];
 const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:original});let groups=0,baseFonts;
 const fail=(code,message)=>Object.assign(new Error(message),{code});
 try{
@@ -49,7 +51,7 @@ try{
  // The same shared baseline is used by numeric and text-bullet markers, in
  // measured and natural flow. LTR/no-policy coordinates retain core's value.
  for(const measured of [true,false])for(const language of ['ar-SA','en-US'])for(const numbered of [true,false]){
-  const document={language,slides:[{title:'Marker baseline',items:[language==='ar-SA'?'البند: Bonjour 1':'Plain item'],...(numbered?{numbering:'arabic'}:{})}]},options={...(measured?{fonts}:{}),trace:true},s=toSvg(document,1,options),bound=resolvePresentation(document,measured?{fonts}:{}),e=bound.slides[0].geometry.items.find(item=>item.field==='items').text.listEntries[0],nodes=elements(parseXml(s)),m=nodes.find(n=>n.name==='text'&&n.attrs['aria-hidden']==='true'),g=nodes.find(n=>n.name==='g'&&n.attrs['data-opf-path']===e.textPath),b=g&&elements(g).find(n=>n.name==='text'&&n.attrs.y!==undefined);assert(m&&b);near(Number(m.attrs.y),Number(b.attrs.y),'numeric/bullet actual body baseline');if(language==='en-US')near(Number(m.attrs.y),e.marker.y,'LTR no-policy baseline unchanged');
+  const document={language,design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'Marker baseline',items:[language==='ar-SA'?'البند: Bonjour 1':'Plain item'],...(numbered?{numbering:'arabic'}:{})}]},options={...(measured?{fonts}:{}),trace:true},s=toSvg(document,1,options),bound=resolvePresentation(document,measured?{fonts}:{}),e=bound.slides[0].geometry.items.find(item=>item.field==='items').text.listEntries[0],nodes=elements(parseXml(s)),m=nodes.find(n=>n.name==='text'&&n.attrs['aria-hidden']==='true'),g=nodes.find(n=>n.name==='g'&&n.attrs['data-opf-path']===e.textPath),b=g&&elements(g).find(n=>n.name==='text'&&n.attrs.y!==undefined);assert(m&&b);near(Number(m.attrs.y),Number(b.attrs.y),'numeric/bullet actual body baseline');if(language==='en-US')near(Number(m.attrs.y),e.marker.y,'LTR no-policy baseline unchanged');
  }
  groups++;
  // One narrow rewrite only: returned SVG stays logical/readable; body and

@@ -12,8 +12,11 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx,fromPptx} from '../dist/index.js';
 import {planNativeUnicodeIntervals} from '../dist/native-text-fragments.js';
 import {readNativeScalarGroups} from '../dist/native-scalar-fragments.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
-const bytes=readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url)),source=JSON.parse(bytes);
+// DD-07b: the genuine case 10 names no design and was measured on Aptos; the test exports it with the Aptos scheme named (the fixture's
+// bytes are unchanged), since studio's Figtree breaks its lines differently.
+const bytes=readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url)),genuine=JSON.parse(bytes),source={...genuine,design:{...genuine.design,fontScheme:APTOS_FONT_SCHEME}};
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
 const decode=text=>String(parser.parse('<t>'+text+'</t>').t??'');
 const attr=(xml,key)=>new RegExp('\\b'+key+'="([^"]*)"').exec(xml)?.[1];
