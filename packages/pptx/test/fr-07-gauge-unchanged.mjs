@@ -5,6 +5,9 @@
 // DD-05 re-pinned the two `.pptx` digests made with the default catalog (metrics, rtl): the Cover slide layout part now carries the brand
 // variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
 // the SVGs, which draw no cover, are unchanged.
+// FR-14 re-pinned the same two digests (coordinator decision 2026-12-04, vetoable by the owner): the gallery layout records write
+// design.surface for design.contentBox, so only the ppt/tags/opfLayout*.xml parts of the nine renamed layouts differ, in their stored record
+// hash (compared part by part with the export of origin/main 1e2ee2b98); the exports without a catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -13,10 +16,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'c0db8fb9547524b2ade1c6f3f8a899eea5b64062b5a09b913d011d5c4b4465ec',
+  'metrics.pptx': 'cd0fb1f04f23a2630a2260b133dc7b2f3f82269c5bc3986c575adcb07c8bb48c',
   'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
   'metrics.svg': 'b2b42cdb10862b6518de8a3be5d964c9b6285d871d857419d6f15a9da2025697',
-  'rtl.pptx': '9ace24a7095df7ec6824e0ef06e08a76860c07a6f43ef45eab6b50699262eb9e',
+  'rtl.pptx': '40f3b2481b656f3fc5f3770ed729b1e8caff40557ddfab5b0589e2779ec6f3ee',
   'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
   'rtl.svg': 'a860f70e82de5812d16c9eabd8ae2fa8e390558578c6763d0315161b3b35375f',
 };
