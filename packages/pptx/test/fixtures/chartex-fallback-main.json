@@ -470,18 +470,18 @@
       },
       {
         "baseline": {
-          "head": "24dc18a9b2fba99ef284d7b4f8b8aaba43586d94",
-          "catalogSha256": "e53e8aeeabede30b59c5f0ad406f48780bf99c537aa0f4b41e6879202f6fbcf5",
-          "distManifestSha256": "a3e999d7ee5393959e64881059de48902aa4697107dd5be7304e7a55c3bdf2c0"
+          "head": "1559d1777d2c3d48d485462d8415564aaea0d0ef",
+          "catalogSha256": "7a2c0621a0f2d34f8237a975ffe0123042078ea42b242c0abedd23a57713efec",
+          "distManifestSha256": "9033d92bdc74696e4e2ae32faeff2df1e873b0ca8dcab6cf74ebff4b9deecade"
         },
         "candidate": {
-          "head": "636363172d7046cf02b8efcf8b7068c92d17c028",
-          "catalogSha256": "2910b8f35b98a1a4bff49943e6082209031322b9136344d167ed26161b8178bb",
-          "distManifestSha256": "f02651d41d9b6a943d98bf2bc1615ef57f9420621ef7b565185eb28ae1600e7e"
+          "head": "b9353d96c2af725baa45f2f889daeb839e1e6b7e",
+          "catalogSha256": "ff80f87c68ed823c73ff1bfe830e0e897ca0b7022839f1dbdb738b78797f80ce",
+          "distManifestSha256": "e098397aa9b667cbf03a87f641f8d56faa6878b661e2c65f461d2f916a4edfe6"
         },
         "evidence": {
           "file": "review.json",
-          "sha256": "f94409b3813822aacebb14745184a975fcaef6652805b9ea3cd922a24f1ea08d"
+          "sha256": "6907d1045b9b72a674e5c90eb41a9058fb8edf6bc0da43db4501b3f43b7dd926"
         },
         "scope": "Separate nine-deck chartex:fallback family. All baseline hashes, sizes, ordered diagnostics and layout/tag counts reproduced; no XML normalization, automatic promotion or native acceptance."
       }

@@ -14,6 +14,10 @@
 // 16b1ce67...); the exports without a catalog and the SVGs are unchanged.
 // DD-07 re-pinned all six again: the gallery retired the `classic` theme, so helpers/metrics-deck.mjs names `studio` (its own colors and
 // fonts with the gallery registered; without a catalog the theme id is still part of the exported document, so those bytes move too).
+// FR-18 (0.38) re-pinned the two `.pptx` digests made with the default catalog: the archive embeds every gallery layout record as an
+// OPF_LAYOUT_V1 tag, and cover, section, statement, closing, cover-split, section-picture and numbers now write their title rule as "above"
+// (it was true); only those seven tag parts differ, each only in its record hash (previous: metrics d06908dc..., rtl ef09f78d...).
+// The exports without a catalog and the SVGs did not move.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -22,10 +26,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'd06908dc24c987d813e78b359c7a0fc99205e653df85659490428857e628d251',
+  'metrics.pptx': '1e3139381aa7151b2cf92e85e917a7205d69acb5e1f14be927792b2c62a75ff8',
   'metrics.pptx-default': '476eb8ae5b785ad664f20e35e1cea439a4eb1d5192a8520f87a89116046458af',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': 'ef09f78d6a97aa3dbd94b4d38624a043793fdd0e1166875abcae285802be5962',
+  'rtl.pptx': 'aaef0805f2182ec0a09fe0e65d91beca2732adf74e947ac9bd280fff18ced842',
   'rtl.pptx-default': '195b767af3bf9cff1b0e11587684e8351432b88e5b94f18183d1220b1ee2b0a6',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };

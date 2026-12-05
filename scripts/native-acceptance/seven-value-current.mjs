@@ -61,8 +61,8 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // (in all nine archives six slide layouts and their ppt/tags/opfLayout*.xml tags are added, one per new catalog layout (RR-81), the later ones renumber, and only slide layout, layout tag and packaging parts differ; no slide, chart, media or theme part differs; resealed by packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 6f55d5112), `decks` and `decks['all-seven']` are byte-identical to origin/main 6f55d5112 (JSON.stringify compared). Previous: 64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d, 149120 bytes.
 // FR-18 title rules (coordinator decision 2026-12-04, vetoable by the owner): the fixture's `source` review record and `entries` export hashes moved
 // (in all nine archives only seven ppt/tags/opfLayout*.xml parts differ, each only in its OPF_LAYOUT_V1 record hash: the title rule of the cover, section, statement and closing records (FR-18) and of DD-09's cover-split, section-picture and numbers went from true to "above"),
-// `decks` and `decks['all-seven']` are byte-identical to origin/main 24dc18a9b (JSON.stringify compared). Previous: 29209a7bc9727fdbcfac4365f5eabdaf76b050bcb6156e4f99d9305b1dd6eac5, 153098 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='8100bfaf3b3779a4249dbbd7485cb0aafc64acab7b631e78cec77c1bbfeeba82';
+// `decks` and `decks['all-seven']` are byte-identical to origin/main 1559d1777 (JSON.stringify compared). Previous on main: 29209a7bc9727fdbcfac4365f5eabdaf76b050bcb6156e4f99d9305b1dd6eac5, 153098 bytes. Re-reviewed against 1559d1777 (DD-07a): the entries and size are unchanged, only the review record names the new baseline.
+export const CURRENT_SEVEN_FIXTURE_SHA256='b2dd79ba0111c1bfc30c856c0ee017b145d991ca57b82f756938aed0631c46e7';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));
