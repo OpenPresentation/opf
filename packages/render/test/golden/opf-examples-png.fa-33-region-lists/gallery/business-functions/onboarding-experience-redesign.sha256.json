@@ -2,20 +2,20 @@
   "deck": "gallery/business-functions/onboarding-experience-redesign.opf.json",
   "entries": {
     "gallery/business-functions/onboarding-experience-redesign.opf.json#0": {
-      "sha256": "0df7b7e9c3289c0cf0b0bec5cbf0d1c3c36e08d6eb4a7955130af9919b25c273",
-      "bytes": 6609
+      "sha256": "421b4f309602d4bd39035e102594e99a3b0fcf4cd0e635cbfbdaac53b7c907ae",
+      "bytes": 6550
     },
     "gallery/business-functions/onboarding-experience-redesign.opf.json#1": {
-      "sha256": "04b8d129a32212f3e17819e5318512101579f6ea4fd152df91c5a2036b88af86",
-      "bytes": 11599
+      "sha256": "a34995f22f86f88234ae678b33963fe2187f31b6bf154258036e66a08218d64e",
+      "bytes": 11106
     },
     "gallery/business-functions/onboarding-experience-redesign.opf.json#2": {
-      "sha256": "9f8b5a6b665fde1c96733b8d08de4a7309668e0f08ac339e7403906b80d73bfc",
-      "bytes": 3848
+      "sha256": "26d7f36ae2334ee8280e71d95916badb91985c724efc018cfe19ad62d1fd6839",
+      "bytes": 3981
     },
     "gallery/business-functions/onboarding-experience-redesign.opf.json#3": {
-      "sha256": "22a3b7dc5032bbe1a9d58ce5be521e66428c9d490ef1d39347d9b3d40af7fbd9",
-      "bytes": 8318
+      "sha256": "43c3770ce48b800077cb391d5794dae42b268f55100b355f6dae205bd6c522b5",
+      "bytes": 7993
     }
   }
 }
