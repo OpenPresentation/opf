@@ -3680,19 +3680,29 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   const value = item.payload?.text, runs = [];
   const style = item.textStyle ?? {fontFamily: context.fonts.body, fontWeight: 400};
   const base = {...nativeFontOptions(style), ...(shape.textBold ? {bold: true} : {}), fontSize: size, color: textHex};
-  const push = (text, run = {}) => {
+  // E3: a written run size is written as the preview drew it (core fitShapeText): as written, or scaled with the whole text when its lines
+  // did not fit the shape. A run's own fragment gives its size; a run without one (empty, or a superscript, drawn smaller) takes the text's
+  // scale, read from a run drawn at its normal size.
+  const fragments = (fit?.richLines ?? []).flatMap(line => line.fragments).filter(fragment => !fragment.kind && !fragment.run?.superscript && !fragment.run?.subscript);
+  const writtenAt = index => Array.isArray(value) && typeof value[index]?.fontSize === 'number' && value[index].fontSize > 0 ? value[index].fontSize : undefined;
+  const scaled = fragments.find(fragment => writtenAt(fragment.runIndex) !== undefined), factor = scaled ? scaled.fontSize * .75 / writtenAt(scaled.runIndex) : 1;
+  const drawnSize = index => {
+    const own = fragments.find(fragment => fragment.runIndex === index);
+    return Math.round((own ? own.fontSize * .75 : writtenAt(index) * factor) * 100) / 100;
+  };
+  const push = (text, run = {}, at = -1) => {
     const lines = String(text).split(/\r\n|\r|\n/);
     lines.forEach((line, index) => {
       const own = {...base, ...(run.bold !== undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
         ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
-        ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(typeof run.fontSize === 'number' ? {fontSize: run.fontSize} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
+        ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
         ...(index < lines.length - 1 ? {breakLine: true} : {})};
       // LH-11: a space core's line breaker never breaks at ("16 px") is written as a no-break space, so PowerPoint wraps the shape's text as the preview does.
       runs.push({text: bindNoBreak(line), options: own});
     });
   };
   if (typeof value === 'string') push(value);
-  else if (Array.isArray(value)) for (const run of value) typeof run === 'string' ? push(run) : push(run?.text ?? '', run ?? {});
+  else if (Array.isArray(value)) value.forEach((run, index) => typeof run === 'string' ? push(run) : push(run?.text ?? '', run ?? {}, index));
   if (runs.length) assertXmlText(runs.map(run => run.text).join(''), `${item.path}.text`);
   const box = shape.box;
   slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
@@ -4264,7 +4274,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // RR-96: chart text, gridlines and axis lines are core's scheme-derived neutrals (tx1 mixed into bg1 at 65%, 15% and 25%), which the finished
   // part writes as schemeClr with lumMod/lumOff, so a variant or background style change in PowerPoint recolors them.
   const neutrals = context.roles.neutrals;
-  const labelColor = normalizeHex(textColorForFill(panelFill, neutrals?.chartText?.hex ?? `#${context.colors.text}`));
+  // DD-01: a chart-text neutral under 4.5:1 on the surface gives way to the scheme's primary text color, not to pure black or white (as the preview).
+  const labelColor = normalizeHex(textColorForFill(panelFill, neutrals?.chartText?.hex ?? `#${context.colors.text}`, `#${normalizeHex(context.colors.text).slice(0, 6)}`));
+  const labelBackground = `#${normalizeHex(context.colors.background).slice(0, 6)}`;
   // Data labels and highlighted marks contrast with their own mark, from the full text color (the chart-text neutral is for axes and legends).
   const markLabelColor = normalizeHex(textColorForFill(panelFill, `#${context.colors.text}`));
   const gridColor = normalizeHex(neutrals?.gridline?.hex ?? `#${context.colors.border}`), axisLineColor = normalizeHex(neutrals?.axisLine?.hex ?? `#${context.colors.border}`);
@@ -4292,7 +4304,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     ...(secondaryIndex >= 0 && (chartData.formats || secondaryGroups) ? {secondaryAxis: secondaryGroups ? GROUPED_LABEL_CODE : chartData.formats.series[secondaryIndex]} : {}),
     ...(xAxisGroups ? {xAxis: GROUPED_LABEL_CODE} : {}),
     labels: !chartOptions?.dataLabels?.content?.includes('percent'), scatter: chartData.type === 'scatter'};
-  context.chartHeadings.set(objectName,{heading:chartData.type === 'scatter' ? undefined : chartData.heading,labelColor,markLabelColor,spec:chartData.spec,textSize,
+  context.chartHeadings.set(objectName,{heading:chartData.type === 'scatter' ? undefined : chartData.heading,labelColor,markLabelColor,labelBackground,spec:chartData.spec,textSize,
     options:chartOptions,kind:chartTargetFor(chart.type)?.kind,pointCount:chartData.pointCount,numberFormats});
   // Synthetic row-number categories are a native adaptation, not an authored
   // data column. Full provenance restores the source form only on unchanged caches.
@@ -4525,9 +4537,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // fallback (labels in the legend) none.
     const inside = layer?.bandLabels && !layer.bandLabels.legend ? layer.bandLabels.labels : undefined;
     // One color for every band label (core bandLabelColor, as the preview): the secondary text color when it reads at 4.5:1 on every labeled
-    // band, else the primary text color; a band on which even that fails is reported, its label still written.
+    // band, else the primary text color; a band on which even that fails is reported, its label still written. DD-01: the secondary color judged
+    // is the chart-text neutral itself, not its black or white stand-in when it misses 4.5:1 on the surface (as the preview).
     // FR-07d: labels beside the plot stand on the surface, in the secondary text color.
-    const labelPaint = inside && bands && layer.bandLabels.beside ? {color: `#${normalizeHex(labelColor).slice(0, 6)}`, failing: []} : inside && bands ? bandLabelColor(inside.map(label => `#${bands.bands.find(band => band.index === label.index)?.fill ?? normalizeHex(panelFill).slice(0, 6)}`), `#${normalizeHex(labelColor).slice(0, 6)}`, `#${normalizeHex(markLabelColor).slice(0, 6)}`) : undefined;
+    const labelPaint = inside && bands && layer.bandLabels.beside ? {color: `#${normalizeHex(labelColor).slice(0, 6)}`, failing: []} : inside && bands ? bandLabelColor(inside.map(label => `#${bands.bands.find(band => band.index === label.index)?.fill ?? normalizeHex(panelFill).slice(0, 6)}`), `#${normalizeHex(neutrals?.chartText?.hex ?? labelColor).slice(0, 6)}`, `#${normalizeHex(markLabelColor).slice(0, 6)}`) : undefined;
     for (const at of labelPaint?.failing ?? []) options.onDiagnostic?.({code: 'text-contrast', path: `${path}.bands.${inside[at].index}.label`, message: `The band label "${inside[at].text}" stays below 4.5:1 on its band in the text color; choose a lighter band color.`});
     // A header legend of the bands alone (composition's fallback for a chart that names its series beside its marks): the data series'
     // entries, listed after the band parts, are deleted, so the series stay named once.
@@ -4568,7 +4581,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       slice: row => (highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length],
       series: index => (highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length],
       // LH-125: the text over a series' fill (an area's end values), and the focused slice's value in a doughnut's hole in its color made legible.
-      onSeries: index => normalizeHex(textColorForFill(`#${(highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length]}`, `#${markLabelColor}`)),
+      onSeries: index => normalizeHex(textColorForFill(`#${(highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length]}`, `#${markLabelColor}`, labelBackground)),
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
   if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
@@ -6607,7 +6620,7 @@ async function normalizePptxZip(raw, context) {
       if(!context.chartHeadings.has(name))continue;
       const id=frame.match(/<c:chart\b[^>]*\br:id="([^"]+)"/)?.[1],chartPart=relationships.get(id)?.path;
       if(!chartPart)throw new OPFPptxError('packaging-failed','Generated chart relationship is missing.');
-      const {heading,labelColor,markLabelColor,spec,textSize,layerLayout}=context.chartHeadings.get(name);
+      const {heading,labelColor,markLabelColor,labelBackground,spec,textSize,layerLayout}=context.chartHeadings.get(name);
       if(heading!==undefined)writeChartCategoryHeading(entries,chartPart,heading);
       // LH-81: the header caption, legend and plot area at the positions core gave them.
       if(layerLayout)entries[chartPart]=encodeText(applyChartLayerLayout(decodeText(entries[chartPart]),layerLayout));
@@ -6630,7 +6643,7 @@ async function normalizePptxZip(raw, context) {
       // LH-92: a pie drawn as nested rings (LH-60) labels inside its rings, as a doughnut does: no c:dLblPos (a doughnut has none) and the
       // color that contrasts with each slice, as the preview draws them.
       const ringed=optionKind==='pie'&&/<c:doughnutChart>/.test(decodeText(entries[chartPart]));
-      if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
+      if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.
       const {stackValues}=context.chartHeadings.get(name);
       if(stackValues&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyStackValueDeletes(decodeText(entries[chartPart]),stackValues));
@@ -6638,11 +6651,11 @@ async function normalizePptxZip(raw, context) {
       if(context.chartHeadings.get(name).stackEdge)entries[chartPart]=encodeText(decodeText(entries[chartPart]).replace(/<c:crossBetween val="between"\/>/g,'<c:crossBetween val="midCat"/>'));
       // LH-92: each ring of a nested-ring doughnut names its series on the slice core chose, after the data labels it may join.
       const {ringNames,palette:slicePalette}=context.chartHeadings.get(name);
-      if(ringNames)entries[chartPart]=encodeText(applyRingLabels(decodeText(entries[chartPart]),ringNames,{labels:chartOptions?.dataLabels,fills:series=>highlight?.pointFills(series)??Array.from({length:pointCount},(_,row)=>slicePalette[row%slicePalette.length]),labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
+      if(ringNames)entries[chartPart]=encodeText(applyRingLabels(decodeText(entries[chartPart]),ringNames,{labels:chartOptions?.dataLabels,fills:series=>highlight?.pointFills(series)??Array.from({length:pointCount},(_,row)=>slicePalette[row%slicePalette.length]),labelColor:markLabelColor,background:labelBackground,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
       // LH-105: the series names at the line ends and the category names on the slices, in place of a legend (src/chart-direct-labels.js).
       const {endLabels,sliceLabels}=context.chartHeadings.get(name);
       if(endLabels)entries[chartPart]=encodeText(applyEndLabels(decodeText(entries[chartPart]),{...endLabels,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
-      if(sliceLabels)entries[chartPart]=encodeText(applySliceLabels(decodeText(entries[chartPart]),{labels:sliceLabels.labels,fills:highlight?.pointFills(0)??Array.from({length:pointCount},(_,row)=>slicePalette[row%slicePalette.length]),labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
+      if(sliceLabels)entries[chartPart]=encodeText(applySliceLabels(decodeText(entries[chartPart]),{labels:sliceLabels.labels,fills:highlight?.pointFills(0)??Array.from({length:pointCount},(_,row)=>slicePalette[row%slicePalette.length]),labelColor:markLabelColor,background:labelBackground,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
       // RR-54: the columns' number formats, after the labels: caches, label and value-axis formats, then the workbook cells.
       let numberFormats=context.chartHeadings.get(name).numberFormats;
       const nativeReferences=context.chartHeadings.get(name).references?.lines.filter(l=>l.native)??[];

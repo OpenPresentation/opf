@@ -9,7 +9,7 @@ const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="
 const tags = (svg, name) => [...svg.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map(([, a]) => attributesOf(a));
 const texts = (svg) => [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map(([, a, body]) => ({ ...attributesOf(a), body: body.replace(/<[^>]*>/g, '') }));
 // A light deck: dark2 reads on it, so the totals take it.
-const deck = (slide) => ({ design: { fontScheme: 'roboto', colorScheme: 'cool-horizon', variant: 'light1' }, slides: [slide] });
+const deck = (slide) => ({ design: { fontScheme: 'roboto', colorScheme: 'pastel-red', variant: 'light1' }, slides: [slide] });
 let checks = 0;
 
 // 1. Waterfall: totals in the strong color, gains in the accent, losses in the light context gray; signed labels (U+2212), bold totals;

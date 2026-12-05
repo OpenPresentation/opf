@@ -471,7 +471,7 @@ export const inspectReferenceTitlePair = (input, deps = archiveDependencies()) =
   inspectReferenceWhole(input, 1, deps);
 
 // Explicit-current evidence only. The legacy archive model above is unchanged.
-// These four witnesses use literal opaque paints or this one minimal/light1 neutral.
+// These four witnesses use literal opaque paints or the plain text slot of the minimal/light1 theme.
 export function inspectCurrentReferenceStrokes(input, source, deps = archiveDependencies()) {
   const archive = inspectReferenceArchive(input, deps), { parts } = boundedParts(input, deps),
     tools = xmlTools(parts, deps), styles = new Set(), evidence = [],
@@ -495,9 +495,13 @@ export function inspectCurrentReferenceStrokes(input, source, deps = archiveDepe
     assert.deepEqual(tools.object(slide)['p:sld']['p:clrMapOvr'], {'a:masterClrMapping': ''}, 'Current slide must inherit the master color map');
     assert.deepEqual(tools.object(layout)['p:sldLayout']['p:clrMapOvr'], {'a:masterClrMapping': ''}, 'Current layout must inherit the master color map');
     assert.deepEqual(tools.object(master)['p:sldMaster']['p:clrMap'], {bg1:'lt1',tx1:'dk1',bg2:'lt2',tx2:'dk2',accent1:'accent1',accent2:'accent2',accent3:'accent3',accent4:'accent4',accent5:'accent5',accent6:'accent6',hlink:'hlink',folHlink:'folHlink'}, 'Current neutral requires the exact actual master mapping');
-    assert.deepEqual(tools.object(theme)['a:theme']['a:themeElements']['a:clrScheme']['a:dk1'], {'a:srgbClr': {val:'000000'}}, 'Current neutral requires actual theme dk1 black');
+    // DD-01 (2026-12-04): the reworked schemes tint dark1, so the neutral resolves to the theme's actual dk1, which must be one literal opaque color.
+    const dk1 = tools.object(theme)['a:theme']['a:themeElements']['a:clrScheme']['a:dk1'];
+    assert.deepEqual(Object.keys(dk1 ?? {}), ['a:srgbClr'], 'Current neutral requires an actual literal theme dk1');
+    assert.deepEqual(Object.keys(dk1['a:srgbClr']), ['val'], 'Current neutral requires an opaque theme dk1');
+    assert.match(dk1['a:srgbClr'].val, /^[0-9A-Fa-f]{6}$/u, 'Current neutral requires a six-digit theme dk1');
     rels(theme);
-    return [slide,layout,master,theme].map(file => ({path:file,bytes:parts[file].length,sha256:sha(parts[file])}));
+    return {text: dk1['a:srgbClr'].val.toUpperCase(), rows: [slide,layout,master,theme].map(file => ({path:file,bytes:parts[file].length,sha256:sha(parts[file])}))};
   };
   archive.slides.forEach((slide, index) => {
     const chart = slide.shapes.find(shape => shape.kind === 'chart'), refs = source.slides[index].chart.referenceLines ?? [];
@@ -527,26 +531,26 @@ export function inspectCurrentReferenceStrokes(input, source, deps = archiveDepe
       assert.deepEqual(Object.keys(line).sort(), ['a:prstDash','a:solidFill','cap','w'].sort());
       assert.equal(line.cap, 'flat');
       assert.deepEqual(Object.keys(line['a:prstDash']), ['val']);
-      const fill = line['a:solidFill'];
+      const fill = line['a:solidFill'], authoredColor = ref.stroke?.color;
       let color, context;
+      if (authoredColor !== undefined) assert.match(authoredColor, /^#[0-9A-Fa-f]{6}$/u, 'Closed witnesses use literal opaque colors');
       if (Object.hasOwn(fill, 'a:srgbClr')) {
+        assert.notEqual(authoredColor, undefined, 'Current default paint refuses a literal color');
         assert.deepEqual(Object.keys(fill), ['a:srgbClr']);
         assert.deepEqual(Object.keys(fill['a:srgbClr']), ['val']);
         assert.match(fill['a:srgbClr'].val, /^[0-9A-Fa-f]{6}$/u);
         color = fill['a:srgbClr'].val.toUpperCase();
       } else {
+        // DD-01 (2026-12-04): a reference line without an authored color takes the chart text color. On the reworked minimal/light1 ground
+        // the soft chart-text neutral misses 4.5:1, so the export writes the primary text: the plain tx1 slot, no transform, resolved
+        // through the exact inherited color map to the theme's actual dk1.
+        assert.equal(authoredColor, undefined, 'Current authored paint refuses a scheme color');
         assert.deepEqual(Object.keys(fill), ['a:schemeClr']);
-        const scheme = fill['a:schemeClr'];
-        assert.deepEqual(Object.keys(scheme).filter(key => key.startsWith('a:')), ['a:lumMod','a:lumOff'], 'Current neutral transform order is fixed');
-        assert.deepEqual(scheme, {'a:lumMod':{val:'65000'},'a:lumOff':{val:'35000'},val:'tx1'}, 'Only the observed neutral transform is admitted');
+        assert.deepEqual(fill['a:schemeClr'], {val:'tx1'}, 'Current default paint is exactly the plain tx1 slot');
         context = neutralContext(slide.part);
-        // Black remains black under lumMod; lumOff .35 yields round(255*.35)=89.
-        color = '595959';
+        color = context.text;
       }
-      const authoredColor = ref.stroke?.color;
-      if (authoredColor === undefined) context ??= neutralContext(slide.part);
-      else assert.match(authoredColor, /^#[0-9A-Fa-f]{6}$/u, 'Closed witnesses use literal opaque colors');
-      const expectedColor = authoredColor === undefined ? '595959' : authoredColor.slice(1).toUpperCase(),
+      const expectedColor = authoredColor === undefined ? context.text : authoredColor.slice(1).toUpperCase(),
         scale = Math.min(archive.canvas.cx, archive.canvas.cy) / 6858000,
         expectedWidth = Math.round(((ref.stroke?.width ?? 4 / 3) * scale) * 9525),
         expectedDash = ref.stroke?.dash ?? 'dash', written = `${Number(line.w)}|${color}|255|${line['a:prstDash'].val}`;
@@ -554,7 +558,7 @@ export function inspectCurrentReferenceStrokes(input, source, deps = archiveDepe
       assert.equal(Number(line.w), expectedWidth, 'Current paint width differs from the authored source');
       assert.equal(line['a:prstDash'].val, expectedDash);
       assert.equal(owned.written, written, 'Current native paint must exactly match its authored-Line written binding');
-      styles.add(key);evidence.push({slide:index+1,reference:owned.index,id:owned.id,written,strokePresent:present,...(present?{stroke:structuredClone(ref.stroke)}:{}),...(context?{neutralContext:context}:{})});
+      styles.add(key);evidence.push({slide:index+1,reference:owned.index,id:owned.id,written,strokePresent:present,...(present?{stroke:structuredClone(ref.stroke)}:{}),...(context?{neutralContext:context.rows}:{})});
     }
   });
   return {archive,styles,evidence,archiveSha256:sha(input)};
