@@ -72,6 +72,13 @@ export const REVIEWED_FONT_SETS = Object.freeze({
     versions: Object.freeze(['unreleased after 0.37.1']),
     note: 'DD-03, reviewed 2026-12-04: 15 upright weight faces added to the open pack from the pins each family already had (Figtree, Montserrat and Work Sans 500 and 600 and Red Hat Display 900 from their @expo-google-fonts versions; Raleway 300, 500 and 600, Source Sans 3 300, 500, 600 and 900 and Playfair Display 900 as the unmodified upstream files at the recorded commits), with their PROVENANCE.json rows; licenses unchanged. 94 + 15 = 109 lazy fonts.',
   }),
+  '7b206e0cb570447fdaee2d0eeded045bf59f6a8c4254867f999d9256048cbe49': Object.freeze({
+    manifestSha256: '791ef6e2fc80f296215065b754db609720523373884f22b02c4e6d9c1779be29',
+    files: 182,
+    count: 127,
+    versions: Object.freeze(['unreleased after 0.37.1']),
+    note: 'DD-03 part 2, reviewed 2026-12-04: on top of the set above, three open families with their OFL notices and PROVENANCE.json: Inter (@expo-google-fonts/inter 0.4.2; rsms/inter v4.1 reserves no name) and DM Sans (@expo-google-fonts/dm-sans 0.4.2) at 400, 500, 600 and 700 with the 400 and 700 italics, and Lato (google/fonts ofl/lato at 23e54b51ddff, unmodified, Reserved Font Name "Lato") at 300, 400, 700 and 900 with the 400 and 700 italics. 109 + 18 = 127 lazy fonts.',
+  }),
 });
 
 /**
