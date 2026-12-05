@@ -32,6 +32,11 @@
 //     --json <file.json>     also write every measure, per slide and per deck
 //     --targets <file>       another targets file
 //     --core <dir>           another @openpresentation/opf package directory (its engine and its renderer peer), for calibration
+//
+// Besides the targets, one rule fails every measured deck whatever its gate: `pure-black-chart-text` (DD-01, P0.6: no pure black,
+// soft text). A chart's text (axis, legend, data and band labels) drawn in #000000 where the slide's text or background color would
+// have read at 4.5:1 is a miss (pureBlackChartMisses names the two exemptions). The chart text is read from a traced drawing of each slide (the
+// renderer's `trace` option marks a chart's group with `data-opf-chart`), which the measures above do not use.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -486,6 +491,50 @@ function finishText(ctx, out) {
   const kept = runs.filter((r) => r.text.length > 0);
   if (kept.length === 1 && ctx.textLength !== null) kept[0].textLength = ctx.textLength;
   for (const r of kept) out.runs.push(r);
+}
+
+/**
+ * Every <text> inside a chart's group (`data-opf-chart`, written by the renderer's `trace` option) of an SVG: its path and fill (uppercase),
+ * and the fill of the mark it stands on (the chart's <rect> or <path> with the same `data-opf-path`, a label inside its mark), if any.
+ */
+export function chartTextRuns(svg) {
+  const runs = [];
+  const marks = new Map();
+  let depth = 0;
+  for (const m of svg.matchAll(/<(\/?)(g|text|rect|path)\b([^>]*?)(\/?)>/gu)) {
+    const [, closing, name, attrText, selfClosing] = m;
+    if (name === "g") {
+      if (closing) depth = Math.max(0, depth - 1);
+      else if ((depth > 0 || /\sdata-opf-chart="/u.test(attrText)) && !selfClosing) depth += 1;
+      continue;
+    }
+    if (closing || depth === 0) continue;
+    const fill = /\sfill="(#[0-9A-Fa-f]{6})"/u.exec(attrText)?.[1]?.toUpperCase();
+    const at = /\sdata-opf-path="([^"]*)"/u.exec(attrText)?.[1] ?? null;
+    if (name === "text") { if (fill) runs.push({ path: at, fill }); }
+    else if (fill && at && !marks.has(at)) marks.set(at, fill);
+  }
+  return runs.map((run) => ({ ...run, mark: (run.path && marks.get(run.path)) ?? null }));
+}
+
+/** DD-01: the color the rule pure-black-chart-text looks for. */
+export const PURE_BLACK_CHART_TEXT = "#000000";
+
+/**
+ * The chart text runs drawn in pure black where a scheme color would have read: the slide's text color or its background color reaches
+ * 4.5:1 on what the run stands on (its mark, else the slide's ground), and the engine still chose black. Two cases are the engine's correct
+ * choice and are not counted: (a) a slide whose own text color is #000000 (the engine-default scheme, whose dark1 is pure black, until DD-07
+ * replaces that default), and (b) a label inside a mark on which no scheme color reaches 4.5:1 (black keeps the 4.5:1 guarantee there).
+ */
+export function pureBlackChartMisses(runs, { text, background, ground }) {
+  const hex = (value) => String(value ?? "").slice(0, 7).toUpperCase();
+  if (hex(text) === PURE_BLACK_CHART_TEXT) return [];
+  const candidates = [hex(text), hex(background)].filter((value) => /^#[0-9A-F]{6}$/u.test(value)).map((value) => parsePaint(value));
+  return runs.filter((run) => {
+    if (run.fill !== PURE_BLACK_CHART_TEXT) return false;
+    const behind = parsePaint(run.mark ?? hex(ground));
+    return behind !== null && candidates.some((color) => contrast(color, behind) >= 4.5);
+  });
 }
 
 // ------------------------------------------------------------------ PNG reading
@@ -1069,13 +1118,21 @@ export async function measureDeck(input, { engines, assetDir } = {}) {
   const handle = await renderer.fonts.loadFonts({ pack: "office", substitutionPolicy: "visual", scripts: "auto", presentation: deck });
   const metrics = fontMetrics(handle);
   const slides = [];
+  const catalogs = engine.defaultCatalogs?.();
+  let pureBlackChartText = 0;
+  const resolved = renderer.render.module.resolvePresentation?.(deck, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, ...(catalogs ? { catalogs } : {}) });
   for (const [index, svg] of svgs.entries()) {
     const png = await renderer.render.module.toPng(svg, { fonts: handle });
     const drawn = readSvg(svg);
     measureRuns(drawn.runs, metrics);
     slides.push(slideMetrics(drawn, decodePng(png), index));
+    // The rule pure-black-chart-text reads the chart text of a traced drawing of the same slide.
+    const traced = renderer.render.module.toSvg(deck, index + 1, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, text: "system", trace: true, ...(catalogs ? { catalogs } : {}) });
+    const design = resolved?.slides?.[index]?.design;
+    const runs = chartTextRuns(traced);
+    pureBlackChartText += design ? pureBlackChartMisses(runs, { text: design.colors?.text, background: design.colors?.background, ground: design.backgroundColor ?? design.colors?.background }).length : runs.filter((run) => run.fill === PURE_BLACK_CHART_TEXT).length;
   }
-  return { slides, deck_metrics: deckMetrics(slides), theme: themeOf(deck), findings: plan.findings.filter((f) => f.severity === "error").length };
+  return { slides, deck_metrics: deckMetrics(slides), theme: themeOf(deck), findings: plan.findings.filter((f) => f.severity === "error").length, pure_black_chart_text: pureBlackChartText };
 }
 
 function readDeckFile(engine, file) {
@@ -1224,9 +1281,14 @@ export async function main(argv = process.argv.slice(2)) {
     const failed = rows.filter((row) => row.status === "fail");
     const outside = rows.filter((row) => row.status === "outside" && row.gate === "enforce");
     failures += failed.length;
+    // pure-black-chart-text fails a deck whatever its gate (DD-01, P0.6).
+    if (measured.pure_black_chart_text > 0) {
+      failures += 1;
+      console.log(`FAIL ${deck.label}: pure-black-chart-text: ${measured.pure_black_chart_text} chart text run${measured.pure_black_chart_text === 1 ? "" : "s"} in ${PURE_BLACK_CHART_TEXT} where a scheme color reads at 4.5:1`);
+    }
     const info = { label: deck.label, kind: deck.kind, gate: deck.gate, until: deck.until, theme, slides: measured.slides.length };
     tables.push(deckTable(info, rows));
-    results.push({ ...info, deck_metrics: measured.deck_metrics, slides_metrics: measured.slides, failed: failed.map((row) => row.measure.key) });
+    results.push({ ...info, deck_metrics: measured.deck_metrics, slides_metrics: measured.slides, pure_black_chart_text: measured.pure_black_chart_text, failed: [...failed.map((row) => row.measure.key), ...(measured.pure_black_chart_text > 0 ? ["pure-black-chart-text"] : [])] });
     const named = (list) => list.map((row) => `${row.measure.id} ${row.measure.label} ${fmt(row.value)} (gate ${fmtRange(row.range)})`).join("; ");
     console.log(`${failed.length ? "FAIL" : "ok  "} ${deck.label} (${deck.kind}, ${measured.slides.length} slides, ${deck.gate}${deck.until ? ` until ${deck.until}` : ""}${theme ? `, theme ${theme}` : ""})${failed.length ? `: ${named(failed)}` : outside.length ? `: ${outside.length} gates outside, reported only` : ""}`);
   }

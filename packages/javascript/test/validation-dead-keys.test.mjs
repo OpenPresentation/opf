@@ -36,7 +36,7 @@ describe('color-scheme slots and roles are hex colors', () => {
     }
   });
   test('the color-scheme record schema enforces the same pattern, and every bundled record validates', () => {
-    assert.equal(colorSchemes.length, 14);
+    assert.equal(colorSchemes.length, 16);
     for (const record of colorSchemes) {
       const result = validateCatalogRecord('colorSchemes', record);
       assert.equal(result.valid, true, `${record.id}: ${JSON.stringify(errorsOf(result))}`);

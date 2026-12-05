@@ -139,7 +139,7 @@ const hostDeck = {name: 'Catalogs', catalogs: {acme: {source: ACME}}, slides};
   const unregistered = await fromPptx(bytes);
   assert.equal(unregistered.design.theme, undefined);
   assert.equal(typeof unregistered.design.colorScheme, 'object');
-  assert.equal(unregistered.design.colorScheme.accent1.toUpperCase(), '#2874A6');
+  assert.equal(unregistered.design.colorScheme.accent1.toUpperCase(), defaultCatalog.colorSchemes['cool-horizon'].accent1.toUpperCase());
   assert.equal(unregistered.language, 'ja-JP', 'the run tag, as a BCP-47 tag');
   // Another registered catalog is no host default: an exact match there still imports inline.
   const elsewhere = await fromPptx(bytes, {catalogs: [acmeCatalog, defaultCatalog]});
