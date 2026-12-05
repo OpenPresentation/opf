@@ -58,8 +58,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the lean Worker measures 7,957,612 unminified / 5,087,435 minified / 1,341,938 gzip bytes on the branch after its schema review (no MCP
 	// source changed), against 7,872,728 / 5,026,688 / 1,331,164 on origin/main dadecefc9: 2,938 bytes over the gzip ceiling above, 0.5% under
 	// the unminified one and 0.5% under the minified one. All three come back to the 3% headroom policy, rounded up to 1,000 bytes:
-	// 8,197,000, 5,241,000 and 1,383,000.
-	assert.ok(lean.bytes < 8_197_000, `${lean.bytes} unminified bytes`);
+	// 8,197,000, 5,241,000 and 1,383,000. Re-measured after merging DD-07b (main at 307656499) and FR-13's delta review: 7,958,344 /
+	// 5,087,554 / 1,342,155; only the unminified ceiling moves, to 8,198,000 (3% rounded up to 1,000 bytes).
+	assert.ok(lean.bytes < 8_198_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;

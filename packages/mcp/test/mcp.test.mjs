@@ -585,7 +585,9 @@ describe("the bundled sources", () => {
 		// at 2d4dd859a), 2,306 over the limit above. FR-13 documents a new part of the format (weight, tracking, capitals, spacing and the
 		// tag style), and the other 0.38.0 items (icon chips, surfaces, rules) document theirs too, so the limit comes back to the 3%
 		// headroom, rounded up to 1,000 bytes: 1,591,000.
-		assert.ok(bytes < 1_591_000, `${bytes} bytes of documentation`);
+		// Re-measured on 2026-12-05 after merging DD-07b (main at 307656499) and FR-13's delta review (joining scripts, tag fontSize bounds;
+		// vetoable): 1,545,812 exact bytes, so the 3% headroom rounded up to 1,000 bytes is 1,593,000.
+		assert.ok(bytes < 1_593_000, `${bytes} bytes of documentation`);
 	});
 });
 
