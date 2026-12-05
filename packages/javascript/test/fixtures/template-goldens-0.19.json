@@ -3703,14 +3703,14 @@
   "region body 57.6,147.5,1164.8,514.9 column 1",
   "region aside 57.6,662.4,1164.8,0 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.table body 57.6,265.2,1164.8,279.5"
+  "item blocks.0.table body 57.6,243.8,1164.8,322.2"
  ],
  "table 2 short": [
   "area title 57.6,57.6,1164.8,65.9",
   "region body 57.6,147.5,1164.8,423.2 column 1",
   "region aside 57.6,570.6,1164.8,0 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.table body 57.6,147.5,1164.8,423.2",
+  "item blocks.0.table body 57.6,226.4,1164.8,265.3",
   "item blocks.1.text - 81.6,611.4,1116.8,34.2 28px"
  ],
  "table 3 short": [
@@ -3805,14 +3805,14 @@
   "region body 57.6,147.5,1164.8,514.9 column 1",
   "region aside 766.1,147.5,456.3,514.9 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.table body 57.6,265.2,1164.8,279.5"
+  "item blocks.0.table body 57.6,243.8,1164.8,322.2"
  ],
  "table-beside 2 short": [
   "area title 57.6,57.6,1164.8,65.9",
   "region body 57.6,147.5,1164.8,423.2 column 1",
   "region aside 766.1,147.5,456.3,423.2 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.table body 57.6,147.5,1164.8,423.2",
+  "item blocks.0.table body 57.6,226.4,1164.8,265.3",
   "item blocks.1.text - 81.6,611.4,1116.8,34.2 28px"
  ],
  "table-beside 3 short": [

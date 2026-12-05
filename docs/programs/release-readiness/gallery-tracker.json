@@ -95,7 +95,7 @@
     "fontTracker": {
       "file": "docs/programs/font-fidelity-everywhere/font-tracker.json",
       "asOf": "2026-10-02",
-      "records": 169
+      "records": 172
     },
     "nativeEvidence": {
       "dir": "docs/programs/release-readiness/tracker-inputs/native-evidence-index.json",
@@ -301,9 +301,9 @@
   },
   "addressedDefinition": "A record is addressed when it is done or deprecated, or when every gap is linked to an open RR item (todo, in-progress or review) or a pull request, or is descoped with an issue. A gap linked to a closed RR item is not addressed: the item claims a fix the measurement does not show yet (re-audit or reopen).",
   "summary": {
-    "records": 864,
+    "records": 867,
     "addressed": 551,
-    "unaddressed": 313,
+    "unaddressed": 316,
     "byStatus": {
       "done": 420,
       "deprecated": 0,
@@ -311,7 +311,7 @@
       "works-unverified": 0,
       "unknown": 37,
       "parity-near": 60,
-      "font-gap": 59,
+      "font-gap": 62,
       "missing-gallery": 3,
       "missing-spec": 272,
       "missing-editor": 0,
@@ -454,13 +454,13 @@
         "unaddressed": 0
       },
       "fonts": {
-        "records": 169,
+        "records": 172,
         "byStatus": {
           "done": 143,
-          "font-gap": 26
+          "font-gap": 29
         },
         "addressed": 169,
-        "unaddressed": 0
+        "unaddressed": 3
       },
       "slide-sizes": {
         "records": 10,
@@ -485,6 +485,7 @@
       "layouts unknown": 34,
       "charts unknown": 9,
       "charts missing-export": 1,
+      "fonts works-unverified": 3,
       "slide-sizes missing-gallery": 3,
       "slide-sizes unknown": 3
     }
@@ -1215,6 +1216,7 @@
     {"type":"fonts","id":"David","name":"David","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"documented-visual"},"gaps":[],"status":"done","addressed":true},
     {"type":"fonts","id":"Didot","name":"Didot","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"documented-visual"},"gaps":[],"status":"done","addressed":true},
     {"type":"fonts","id":"DilleniaUPC","name":"DilleniaUPC","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans Thai (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 14 of 14 face-samples; the s...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
+    {"type":"fonts","id":"DM Sans","name":"DM Sans","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"unverified","fonts":"baseline-needed"},"gaps":[{"code":"font-gap","detail":"font tracker status baseline-needed","next":"Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/dm-sans@0.4.2 instances (no Reserved Font Name; googlefonts/dm-fonts Sans/OFL.txt). Every face paints as itself and distinctly in resvg. Remaining: per-h...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"},{"code":"works-unverified","detail":"font tracker native verification unverified (FF-46)","next":"Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/dm-sans@0.4.2 instances (no Reserved Font Name; googlefonts/dm-fonts Sans/OFL.txt). Every face paints as itself and distinctly in resvg. Remaining: per-h...","addressed":false}],"status":"font-gap","addressed":false},
     {"type":"fonts","id":"EB Garamond","name":"EB Garamond","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"qualified"},"gaps":[],"status":"done","addressed":true},
     {"type":"fonts","id":"Ebrima","name":"Ebrima","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 54 of 54 face-samples; the same s...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
     {"type":"fonts","id":"FangSong","name":"FangSong","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"documented-visual"},"gaps":[],"status":"done","addressed":true},
@@ -1232,6 +1234,7 @@
     {"type":"fonts","id":"Gungsuh","name":"Gungsuh","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans KR (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 8 of 8 face-samples; the same ...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
     {"type":"fonts","id":"GungsuhChe","name":"GungsuhChe","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans KR (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 8 of 8 face-samples; the same ...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
     {"type":"fonts","id":"Impact","name":"Impact","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"documented-visual"},"gaps":[],"status":"done","addressed":true},
+    {"type":"fonts","id":"Inter","name":"Inter","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"unverified","fonts":"baseline-needed"},"gaps":[{"code":"font-gap","detail":"font tracker status baseline-needed","next":"Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/inter@0.4.2 instances (rsms/inter v4.1 LICENSE.txt declares no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-h...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"},{"code":"works-unverified","detail":"font tracker native verification unverified (FF-46)","next":"Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/inter@0.4.2 instances (rsms/inter v4.1 LICENSE.txt declares no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-h...","addressed":false}],"status":"font-gap","addressed":false},
     {"type":"fonts","id":"Intos","name":"Intos","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"qualified"},"gaps":[],"status":"done","addressed":true},
     {"type":"fonts","id":"Intos Display","name":"Intos Display","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"qualified"},"gaps":[],"status":"done","addressed":true},
     {"type":"fonts","id":"Intos Narrow","name":"Intos Narrow","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"qualified"},"gaps":[],"status":"done","addressed":true},
@@ -1240,6 +1243,7 @@
     {"type":"fonts","id":"Kartika","name":"Kartika","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans Malayalam (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 8 of 8 face-samples; th...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
     {"type":"fonts","id":"Khmer UI","name":"Khmer UI","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans Khmer (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 8 of 8 face-samples; the sa...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
     {"type":"fonts","id":"Latha","name":"Latha","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46, RR-05) is the remaining acceptance gate. Script corpus 2026-10-01: Noto Sans Tamil (400, 700) has complete own-script coverage and its measured advances equal HarfBuzz's on 10 of 10 face-samples; the ...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
+    {"type":"fonts","id":"Lato","name":"Lato","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"unverified","fonts":"baseline-needed"},"gaps":[{"code":"font-gap","detail":"font tracker status baseline-needed","next":"Bundled (DD-03): 300, 400, 700, 900 and the 400 and 700 italics, the unmodified google/fonts ofl/lato statics at 23e54b51ddff (Reserved Font Name \"Lato\"; that release has no 500 or 600). Every face paints as itself and distinctly in resv...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"},{"code":"works-unverified","detail":"font tracker native verification unverified (FF-46)","next":"Bundled (DD-03): 300, 400, 700, 900 and the 400 and 700 italics, the unmodified google/fonts ofl/lato statics at 23e54b51ddff (Reserved Font Name \"Lato\"; that release has no 500 or 600). Every face paints as itself and distinctly in resv...","addressed":false}],"status":"font-gap","addressed":false},
     {"type":"fonts","id":"Leelawadee UI","name":"Leelawadee UI","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"script-gap"},"gaps":[{"code":"font-gap","detail":"font tracker status script-gap","next":"Native PowerPoint comparison (FF-46) is the remaining acceptance gate and has not been run for this family: the owner decided on 2026-11-23 to record it as not yet natively verified (opf#1399). Added with the 0.35 script defaults (2026-1...","rule":"font-tracker-gaps","link":"RR-17","addressed":true,"linkStatus":"in-progress"}],"status":"font-gap","addressed":true},
     {"type":"fonts","id":"Liberation Mono","name":"Liberation Mono","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"qualified"},"gaps":[],"status":"done","addressed":true},
     {"type":"fonts","id":"Liberation Sans","name":"Liberation Sans","columns":{"spec":"policy","compose":"n/a","preview":"pass","export":"pass","roundTrip":"n/a","parity":"n/a","editor":"n/a","gallery":"n/a","native":"exercised","fonts":"qualified"},"gaps":[],"status":"done","addressed":true},

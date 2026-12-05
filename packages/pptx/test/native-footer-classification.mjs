@@ -89,6 +89,10 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     assert.equal(chart.dataLabels, undefined);
     chart.dataLabels = false;
   }
+  // I1 (decks study): the master's default color map imports as `design.variant: 'light1'`; the sealed control predates it and records
+  // no variant, so this is the one added field.
+  assert.equal(expected.design.variant, undefined);
+  expected.design.variant = 'light1';
   assert.deepEqual(current.document, expected, 'Only literal-block removal and footer addition differ from the same-final-runtime diagnostic control');
   assert.deepEqual(current.issues, before[index].issues, 'All twenty ordered diagnostics remain exact, including the K11 paint finding');
   assert.equal(current.issues.length, 20);
