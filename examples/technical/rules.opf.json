@@ -72,9 +72,8 @@
           "blocks": [
             {
               "metric": {
-                "label": "Spent to date",
-                "value": 4.2,
-                "format": "$0.0\"M\""
+                "label": "Spent to date, $ millions",
+                "value": 4.2
               }
             },
             {
