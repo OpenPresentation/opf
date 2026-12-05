@@ -20,6 +20,10 @@ const charts=[
  ['scatter, formatted X axis',{type:'scatter',data:{...scatter,columns:[{name:'Spend',format:'$#,##0'},'Revenue','Margin']}}],
  ['scatter, legend at the top and axis titles',{type:'scatter',data:scatter,legend:'top',axisTitles:{category:'Spend',value:'Revenue'}}],
  ['column',{type:'column',data}],
+ // FR-20 (E5): a horizontal bar chart with chart options takes its anchor on the plot the preview lays out for it.
+ ['bar, no legend, colors',{type:'bar',data,legend:'none',colors:['#5B8C85']}],
+ ['bar, highlight and data labels',{type:'bar',data,highlight:{categories:['South']},dataLabels:true}],
+ ['stacked bar, legend at the bottom',{type:'stacked-bar',data:{columns:['Region','A','B'],rows:[['North',42,10],['South',28,12],['East',18,9]]},legend:'bottom'}],
 ];
 let compared=0,anchoredCount=0;
 for(const [name,chart] of charts)for(const language of ['en-US','ar']){
@@ -29,6 +33,7 @@ for(const [name,chart] of charts)for(const language of ['en-US','ar']){
  // A chart composition gives no layer (a pie with a legend of the author's) takes no anchor and reports it; it still never moves.
  const placed=Boolean(geometry.overlayShapes?.[0]?.attachedTo?.chartPoint);
  assert.ok(placed||geometry.diagnostics.some(entry=>entry.code==='shape-anchor-missing'),`${name} (${language}): the anchor is placed or reported`);
+ if(/bar/.test(name))assert.ok(placed,`${name} (${language}): a horizontal bar chart with options takes the anchor (${geometry.diagnostics.map(entry=>entry.message).join(' ')})`);
  if(placed)anchoredCount++;
  const without=chartMarks(toSvg(slide(),1,{trace:true})),with_=chartMarks(toSvg(anchored,1,{trace:true}));
  assert.ok(without.length>3,`${name} (${language}): the chart draws marks`);

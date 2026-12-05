@@ -157,4 +157,14 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 3;
 }
 
-console.log(`fr-20 chart colors: ${checks} checks passed`);
+// 10. E5: a point anchor on a horizontal bar chart with options pins the preview's plot, which the export writes as the inner plot.
+{
+  const anchored = shapes => ({slides: [{title: 'Anchored', blocks: [{id: 'bars', chart: {type: 'bar', legend: 'none', colors: ['#5B8C85'], data}}], ...(shapes ? {shapes} : {})}]});
+  const plotLayout = async document => /<c:plotArea><c:layout><c:manualLayout>([\s\S]*?)<\/c:manualLayout>/.exec(decoder.decode(unzipSync(await toPptx(document))['ppt/charts/chart1.xml']))?.[1];
+  const pinned = await plotLayout(anchored([{shape: 'ellipse', fill: 'none', at: {block: 'bars', point: 'Cookbooks', edge: 'end', widthPx: 40, heightPx: 40}}]));
+  assert.match(pinned ?? '', /<c:layoutTarget val="inner"\/>/, 'the anchored chart writes the inner plot');
+  assert.equal(await plotLayout(anchored()), pinned, 'the anchor does not move the plot the chart has without it');
+  checks += 2;
+}
+
+console.log(`fr-20 chart colors:${checks} checks passed`);
