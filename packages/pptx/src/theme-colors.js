@@ -247,6 +247,38 @@ export function writeSchemeColors(xml, table, keep = new Set()) {
   });
 }
 
+// The text bodies of a chartex part (cx:txPr, a title's cx:rich) and the text entries of its chart style part (cs:fontRef, cs:defRPr).
+const CHARTEX_TEXT = /<cx:txPr>[\s\S]*?<\/cx:txPr>|<cx:rich>[\s\S]*?<\/cx:rich>|<cs:fontRef\b[\s\S]*?<\/cs:fontRef>|<cs:defRPr\b[\s\S]*?<\/cs:defRPr>/g;
+const MAPPED_VALUE = /<a:schemeClr val="(bg1|tx1|bg2|tx2)"/g;
+
+/**
+ * DD-31 (opf#1628): {@link writeSchemeColors} for a chartex part (`cx:chartSpace`) or its chart style part. A classic chart (`c:` parts) may
+ * name the mapped values bg1, tx1, bg2 and tx2, which PowerPoint resolves through the hosting slide's color map like the slide's own shapes;
+ * a chartex part may not: PowerPoint 16 drew a funnel's `bg1` value labels yellow on a theme without a yellow (2026-12-05), and picked its
+ * own color per stage for `tx1` labels. So a chartex part writes
+ * - its text (every cx:txPr and cx:rich, the style part's fontRef and defRPr) in the literal sRGB the preview drew on that slide, and
+ * - a fill or line that is a scheme color as the theme slot itself (dk1, lt1, dk2, lt2: the values no color map re-points) after the slide's
+ *   color map `map` ({@link clrMapAttributes} of core), so re-theming the deck still recolors it and a variant slide keeps its colors; an
+ *   accent stays a scheme accent only where the map leaves it in place (OOXML has no unmapped accent value), else it stays literal.
+ * Without a map the part is left as {@link writeSchemeColors} leaves it.
+ */
+export function writeChartexSchemeColors(xml, table, keep = new Set(), map) {
+  if (!map) return writeSchemeColors(xml, table, keep);
+  const slots = new Map();
+  for (const [hex, entry] of table) {
+    if (/^(?:bg|tx)[12]$/.test(entry.value)) slots.set(hex, {...entry, value: map[entry.value]});
+    else if (!/^accent[1-6]$/.test(entry.value) || map[entry.value] === entry.value) slots.set(hex, entry);
+  }
+  let out = '', last = 0;
+  for (const match of xml.matchAll(CHARTEX_TEXT)) {
+    out += writeSchemeColors(xml.slice(last, match.index), slots, keep) + match[0];
+    last = match.index + match[0].length;
+  }
+  out += writeSchemeColors(xml.slice(last), slots, keep);
+  // The chart style part's own scheme values (its chart area) follow the same map.
+  return out.replace(MAPPED_VALUE, (match, value) => map[value] ? `<a:schemeClr val="${map[value]}"` : match);
+}
+
 /**
  * SH-02: add the lighter and darker colors (ColorRef `{ color, lighten }` and `{ color, darken }`) found in `values` to a slide's `table`,
  * so the finished part writes each as its base with a:lumMod and a:lumOff: the base's scheme value where `table` holds the base's color as

@@ -77,7 +77,7 @@ import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './cha
 import {orderChartSeries} from './chart-order.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
-import {themeSlotColors, schemeColorTable, addTransformedColors, writeSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
+import {themeSlotColors, schemeColorTable, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
 import { webpToPng, svgToPng, readLocalFile, localFileReadable } from '#image-fallback';
 import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
@@ -3325,7 +3325,8 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
   slideContext.mutedColor = text.muted ?? resolved.colors.mutedText;
   // SH-02: the slide's lighter and darker ColorRefs are written as their base with a:lumMod and a:lumOff.
   const slideTable = addTransformedColors(schemeColorTable(slideContext), reference => exportColor(reference, slideContext, slideContext.colors?.text), slide, effective.design?.background);
-  baseContext.slideSchemeColors[slideIndex] = {table: slideTable, keep: authoredLiteralColors(slide, presentation.variables, {...effective.design, colorScheme: undefined, theme: undefined}, geometryFallbackBackground(presentation))};
+  // DD-31: with the slide's color map, which a chartex part applies itself (writeChartexSchemeColors).
+  baseContext.slideSchemeColors[slideIndex] = {table: slideTable, keep: authoredLiteralColors(slide, presentation.variables, {...effective.design, colorScheme: undefined, theme: undefined}, geometryFallbackBackground(presentation)), ...(resolved.roles.map ? {map: clrMapAttributes(resolved.roles.map)} : {})};
   return slideContext;
 }
 
@@ -6847,6 +6848,8 @@ async function normalizePptxZip(raw, context) {
   // Charts and notes follow the language and fonts of the slide they belong to.
   context.partSlides = new Map();
   context.styleSlides = new Map();
+  // DD-31: the chartex parts and their chart style parts, whose scheme colors writeChartexSchemeColors writes.
+  context.chartexParts = new Set();
   for (const part of Object.keys(entries)) {
     const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part);
     if (!slide) continue;
@@ -6855,7 +6858,12 @@ async function normalizePptxZip(raw, context) {
       if (/\/(?:chart|chartEx|notesSlide)$/.test(relationship.type)) context.partSlides.set(relationship.path, Number(slide[1]) - 1);
       // The chart style and color style parts of a native chart take the scheme colors of their slide.
       if (/\/(?:chart|chartEx)$/.test(relationship.type) && entries[relationship.path]) {
-        for (const related of parseRelationships(entries, relationship.path).values()) if (/\/chartStyle$/.test(related.type)) context.styleSlides.set(related.path, Number(slide[1]) - 1);
+        const chartex = /\/chartEx$/.test(relationship.type);
+        if (chartex) context.chartexParts.add(relationship.path);
+        for (const related of parseRelationships(entries, relationship.path).values()) if (/\/chartStyle$/.test(related.type)) {
+          context.styleSlides.set(related.path, Number(slide[1]) - 1);
+          if (chartex) context.chartexParts.add(related.path);
+        }
       }
     }
   }
@@ -7237,7 +7245,11 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       const index = context.partSlides.get(path) ?? context.styleSlides.get(path), entry = context.slideSchemeColors[index];
       // SH-02: with the derived colors of the slide's shape styles (addShapeItem).
       const shapeColors = context.shapeSchemeColors.get(index);
-      if (entry) xml = writeSchemeColors(xml, shapeColors?.size ? new Map([...entry.table, ...[...shapeColors].filter(([hex]) => !entry.table.has(hex))]) : entry.table, entry.keep);
+      if (entry) {
+        const table = shapeColors?.size ? new Map([...entry.table, ...[...shapeColors].filter(([hex]) => !entry.table.has(hex))]) : entry.table;
+        // DD-31: a chartex part writes its text literal and its scheme fills as theme slots through the slide's map (writeChartexSchemeColors).
+        xml = context.chartexParts.has(path) ? writeChartexSchemeColors(xml, table, entry.keep, entry.map) : writeSchemeColors(xml, table, entry.keep);
+      }
     } else if (/^ppt\/(?:slideMasters\/slideMaster|slideLayouts\/slideLayout)\d+\.xml$/.test(path)) xml = writeSchemeColors(xml, context.deckSchemeColors.table, context.deckSchemeColors.keep);
     if (context.scriptFonts) xml = partScriptFonts(path, xml, context.scriptFonts, context.partSlides.get(path) ?? 0);
     else if (/^ppt\/theme\/theme\d+\.xml$/.test(path)) xml = themeEastAsianFromLatin(xml);
