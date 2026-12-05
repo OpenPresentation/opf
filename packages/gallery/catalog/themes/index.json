@@ -3,7 +3,7 @@
   "kind": "themes",
   "version": "1",
   "description": "Catalog of themes available in the openpresentation.org catalog. Each entry is a lightweight summary; full theme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "85e3ea03a8ad179ebf243b17f52fd76053238dac3d161299cf45797a3c8c9730",
+  "contentSha256": "22763f328084a2b3a983a072d50cc255b7dbe764c3ea444709c33c8573b3427f",
   "records": [
     {
       "id": "minimal",
@@ -22,6 +22,27 @@
       "name": "Bold",
       "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
       "file": "bold.json"
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+      "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+      "file": "studio.json"
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+      "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+      "file": "night.json"
+    },
+    {
+      "id": "gazette",
+      "name": "Gazette",
+      "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+      "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+      "file": "gazette.json"
     }
   ]
 }
