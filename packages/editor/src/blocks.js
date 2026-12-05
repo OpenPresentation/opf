@@ -99,7 +99,7 @@ function checkedBlock(presentation,path) {
 /**
  * Replace one complete block with another block. This is block replacement only (FF-16):
  * the old payload is discarded and nothing is converted into the new content type. The
- * block keeps its `id` and `extensions` when the new block sets none. An implicit slide or
+ * block keeps its `id`, `extensions` and `rule` (FR-18) when the new block sets none. An implicit slide or
  * region payload (exactly one content field, no `blocks`) is replaced in place, keeping its
  * other slide fields. The test guard fails if the block changed since it was read.
  */
@@ -112,7 +112,7 @@ export function prepareBlockReplace(presentation,path,block) {
     const {index,blocks}=checkedBlock(presentation,path);
     old=blocks[index];
     next=structuredClone(block);
-    for(const key of ['id','extensions'])if(next[key]===undefined&&old[key]!==undefined)next[key]=structuredClone(old[key]);
+    for(const key of ['id','extensions','rule'])if(next[key]===undefined&&old[key]!==undefined)next[key]=structuredClone(old[key]);
   } else {
     const implicit=listBlockContainers(presentation,{includeImplicit:true}).find(c=>c.path===pointer&&c.implicit);
     if(!implicit)throw new TypeError('Choose a complete block using its blocks/index path, or a slide or region with one content field.');

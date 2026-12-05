@@ -716,7 +716,7 @@
             {
               "name": "title",
               "anchor": "bottom",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "media",

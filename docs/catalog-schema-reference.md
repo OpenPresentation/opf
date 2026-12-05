@@ -348,7 +348,7 @@ _No named properties._
 | `name` | yes | `enum:title \| subtitle` | 'title' or 'subtitle'. |
 | `size` | no | `ref:RegionSize` |  |
 | `anchor` | no | `enum:top \| middle \| bottom` | Vertical position of the heading group in its area when the area is sized (a number): 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at... |
-| `rule` | no | `boolean` | 'title' only: draw a short accent rule (80 by 5 px at a 720 px short edge) half a gap above the title, at the title's start edge, on a slide with a title and no tag; a tag is the group's eyebrow and takes the rule's p... |
+| `rule` | no | `ref:TitleRule` | 'title' only. It draws only on a slide whose headings are its whole message (a cover, a section, a statement: no primary region holds a block); for a rule with the title on every slide of the layout, set the record's... |
 
 #### Split
 
@@ -399,6 +399,7 @@ _No named properties._
 | `listBullet` | no | `enum:character \| image \| none` | Marker style of lists: 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists). |
 | `listStyle` | no | `enum:stack \| rows` | As design.listStyle of a deck: 'stack' or 'rows' (ruled rows) for the lists of slides using this layout. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |
+| `titleRule` | no | `ref:TitleRule` | As design.titleRule of a deck: the rule drawn with the title on every slide of this layout, replacing the title region's own rule. The slide's, the deck's and the theme's design.titleRule outrank it. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant / ref:LayoutVariantRole` | The color variant slides on this layout draw on: a background slot ('accent1', 'dark1', ...) or the ColorVariant object, as design.variant, or a value relative to the deck's own variant (LayoutVariantRole: 'surface',... |
 
 #### LayoutVariantRole

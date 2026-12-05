@@ -1609,7 +1609,7 @@
             {
               "name": "title",
               "anchor": "bottom",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "media",
@@ -1644,7 +1644,7 @@
               "name": "title",
               "size": 1,
               "anchor": "bottom",
-              "rule": true
+              "rule": "above"
             }
           ],
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
@@ -1695,7 +1695,7 @@
           "regions": [
             {
               "name": "title",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "body",
@@ -1730,7 +1730,7 @@
           "regions": [
             {
               "name": "title",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "body",
@@ -2971,7 +2971,7 @@
               "name": "title",
               "size": 5,
               "anchor": "middle",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "media",
@@ -3008,7 +3008,7 @@
               "name": "title",
               "size": 3,
               "anchor": "bottom",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "media",
@@ -3159,7 +3159,7 @@
           "regions": [
             {
               "name": "title",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "body",

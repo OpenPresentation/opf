@@ -333,6 +333,13 @@ const iconDropped: RuleText = (finding) => {
   };
 };
 
+// FR-18: a rule the slide asks for that draws nothing.
+const ruleNotDrawn: RuleText = (finding) => {
+  if (/no title/.test(finding.message)) return { message: "The slide's title rule is not drawn: the slide has no title.", next: `give the slide a title, or remove its ${code("design.titleRule")}.` };
+  if (/tag/.test(finding.message)) return { message: "The slide's title rule is not drawn: its tag stands where a rule above the title would.", next: `put the rule below the title (${code("titleRule: below")}), or remove the tag or the rule.` };
+  return { message: "A block's rule is not drawn: the block is not drawn on this slide.", next: `remove the block's ${code("rule")}, or keep the block on the slide.` };
+};
+
 const shapeOffSlide: RuleText = (finding) => ({
   message: /callout/.test(finding.message) ? "An image callout lies wholly outside the slide, so it is not drawn." : "A shape lies wholly outside the slide, so it is not drawn.",
   next: "write its position as fractions (0.2 for 20%), or move it so part of it is on the slide.",
@@ -768,6 +775,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/rule-not-drawn": ruleNotDrawn,
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,

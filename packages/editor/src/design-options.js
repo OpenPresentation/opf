@@ -6,7 +6,7 @@
 import { getValueAtPath, opfPathToJsonPointer } from "./index.js";
 import { checkedDocument, designPatches, fail, same } from "./edit-helpers.js";
 import { LOGO_SHAPES, listBuiltinVariables } from "@openpresentation/opf";
-import { resolveLogo } from "@openpresentation/opf/composition";
+import { isTitleRule, resolveLogo } from "@openpresentation/opf/composition";
 import { checkFormat } from "./checks.js";
 
 // RR-71 (OPF 0.18): logos live on the organization. `organization.logo` is one image for every shape, or up to four shapes
@@ -64,14 +64,17 @@ const ENUMS = Object.freeze({
   listBullet: ["character", "image", "none"],
   imageFit: ["cover", "contain", "stretch", "auto"],
 });
+// FR-18: the words of a title rule; the option also takes the object form { position, length, thickness, color, gap }.
+export const TITLE_RULES = Object.freeze(["above", "below", "none"]);
 
 /**
  * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean",
- * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
+ * "rule" (`design.titleRule`: one of `values` or the object form), "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
   { id: "titleAlignment", label: "Title alignment", type: "enum", values: ENUMS.titleAlignment, scopes: ["deck", "slide"], path: "design.titleAlignment" },
+  { id: "titleRule", label: "Title rule", type: "rule", values: TITLE_RULES, scopes: ["deck", "slide"], path: "design.titleRule" },
   { id: "titlePosition", label: "Title position", type: "enum", values: ENUMS.titlePosition, scopes: ["deck", "slide"], path: "design.titlePosition" },
   { id: "contentAlignment", label: "Content alignment", type: "enum", values: ENUMS.contentAlignment, scopes: ["deck", "slide"], path: "design.contentAlignment" },
   { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
@@ -313,6 +316,9 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
   let entries;
   if (descriptor.type === "enum") {
     if (value !== null && !ENUMS[option].includes(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${ENUMS[option].join(", ")}.`, { option, value });
+    entries = { [option]: value };
+  } else if (descriptor.type === "rule") {
+    if (value !== null && !isTitleRule(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${TITLE_RULES.join(", ")} or { position, length, thickness, color, gap }.`, { option, value });
     entries = { [option]: value };
   } else if (descriptor.type === "boolean") {
     if (value !== null && typeof value !== "boolean") throw fail("invalid-design-value", `${descriptor.label} is true or false.`, { option, value });

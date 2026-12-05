@@ -19,7 +19,7 @@
       "name": "title",
       "size": 5,
       "anchor": "middle",
-      "rule": true
+      "rule": "above"
     },
     {
       "name": "media",

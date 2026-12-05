@@ -1,8 +1,10 @@
+import { isTitleRule } from './title-rule.js';
+
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
-export const DESIGN_HINT_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
+export const DESIGN_HINT_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'mirror', 'titleRule'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /** The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. */
-export const THEME_DESIGN_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle'] as const;
+export const THEME_DESIGN_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'titleRule'] as const;
 /**
  * The design keys OPF 0.35 removed: `contentDirection` and `chartPrimary`. The engine composes the slide; a specific arrangement is the
  * slide's `composition` (mode, weights), or in a layout record a region's `flow`. A deck, slide, theme or layout `design` that still sets
@@ -45,7 +47,15 @@ export interface DesignHints {
   listStyle?: 'stack' | 'rows';
   /** A layout template drawn mirrored: each row's cells and the column sizes reversed (OPF 0.19). Logical, so a right-to-left deck mirrors on top. */
   mirror?: boolean;
+  /**
+   * FR-18 (OPF 0.38): the rule drawn with the title on every slide with one, in the document's words ('above', 'below', 'none' or the object
+   * form; title-rule.ts `normalizeTitleRule` reads it). It replaces the layout's title region rule. Absent: the title region's rule, if any.
+   */
+  titleRule?: DesignTitleRule;
 }
+
+/** A value of design.titleRule as the document writes it. */
+export type DesignTitleRule = 'above' | 'below' | 'none' | { position: 'above' | 'below'; width?: number | 'full'; thickness?: number; color?: unknown; gap?: number };
 
 /** The effective hints plus which level supplied each key and the document path that names it. */
 export interface ResolvedDesignHints extends DesignHints {
@@ -71,12 +81,12 @@ export interface ResolveDesignHintsOptions {
 }
 
 const ALIGNMENTS = ['start', 'center', 'end'];
-const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' } = {
-  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean',
+const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' | ((value: unknown) => boolean) } = {
+  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean', titleRule: isTitleRule,
 };
 const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 /** A value the schema allows for the key; anything else is skipped, so the next level answers. */
-const accepts = (key: DesignHintKey, value: unknown) => VALUES[key] === 'boolean' ? typeof value === 'boolean' : (VALUES[key] as readonly unknown[]).includes(value);
+const accepts = (key: DesignHintKey, value: unknown) => { const allowed = VALUES[key]; return allowed === 'boolean' ? typeof value === 'boolean' : typeof allowed === 'function' ? allowed(value) : allowed.includes(value); };
 
 const object = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 

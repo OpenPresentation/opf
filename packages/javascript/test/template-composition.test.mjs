@@ -313,8 +313,8 @@ describe('anchor', () => {
 });
 
 describe('design keys: theme level and precedence', () => {
-  test('the seven keys a theme may carry rank below the deck and above the layout', () => {
-    assert.deepEqual([...THEME_DESIGN_KEYS], ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle']);
+  test('the eight keys a theme may carry rank below the deck and above the layout', () => {
+    assert.deepEqual([...THEME_DESIGN_KEYS], ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'titleRule']);
     const layout = { design: { contentBox: false, titleAlignment: 'end' } };
     const theme = { design: { contentBox: true, titleAlignment: 'center', mirror: true } };
     const fromTheme = resolveDesignHints({ layout, theme });

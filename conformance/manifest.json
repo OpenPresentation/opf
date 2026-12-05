@@ -365,6 +365,14 @@
       "basis": "opf.schema.json#/$defs/Line/anyOf/1/properties/dash"
     },
     {
+      "id": "core.valid.rules",
+      "file": "core/valid/rules.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Title and block rules: a deck title rule in the object form, a slide's 'none', block and group rules in both forms, and a custom layout whose title region asks for a rule below the title.",
+      "basis": "opf.schema.json#/$defs/TitleRule; opf.schema.json#/$defs/BlockRule; opf.schema.json#/$defs/Design/properties/titleRule; opf.schema.json#/$defs/ContentPayload/properties/rule"
+    },
+    {
       "id": "core.invalid.json-trailing-comma",
       "file": "core/invalid/json-trailing-comma.opf.json",
       "levels": ["reader"],
@@ -899,6 +907,30 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.title-rule-boolean",
+      "file": "core/invalid/title-rule-boolean.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/titleRule" },
+      "description": "A title rule is \"above\", \"below\", \"none\" or an object, never a boolean.",
+      "basis": "opf.schema.json#/$defs/TitleRule"
+    },
+    {
+      "id": "core.invalid.block-rule-none",
+      "file": "core/invalid/block-rule-none.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/rule" },
+      "description": "A block rule is \"above\", \"below\" or an object; \"none\" is a title rule only.",
+      "basis": "opf.schema.json#/$defs/BlockRule"
+    },
+    {
+      "id": "core.invalid.title-rule-unknown-key",
+      "file": "core/invalid/title-rule-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/titleRule" },
+      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
+      "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
     }
   ]
 }

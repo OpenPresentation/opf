@@ -1,5 +1,5 @@
 import {sourceRunStyles, validateSourceRunStyles, restoreSourceRunStyles} from './source-run-styles.js';
-import {gridCells, isGridCell} from '@openpresentation/opf/composition';
+import {gridCells, isGridCell, normalizeBlockRule} from '@openpresentation/opf/composition';
 // Content topology (spec-gap closure P1): the structure of a slide's content
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
 //
@@ -21,10 +21,12 @@ import {gridCells, isGridCell} from '@openpresentation/opf/composition';
 //            | {form: 'blocks', blocks: Node[]}
 //            | {form: 'regions', regions: {[key]: Node}}   // 0.34 and earlier: key = a slide key that named a cell (`top:start`);
 //                                                             // import rebuilds it as blocks whose `region` names the cell (OPF 0.35)
-//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, emph?, blocks: Node[]}
-//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
+//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, emph?, rule?, blocks: Node[]}
+//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, rule?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   emph = the block's or group's authored `emphasis` (true or false, LH-06), restored onto it
+//   rule = the block's or group's authored `rule` (FR-18: 'above', 'below' or {position, color?, thickness?}), restored onto it; the
+//          native line the exporter drew for it is consumed on import (src/title-rule.js)
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
 //   bullets = true when the authored list block used the `bullets` key (import names every list `items`), also under `type: 'text'`
@@ -300,6 +302,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (typeof block.type === 'string') node.typed = true;
     if (pinOf(block.region)) node.pin = block.region;
     if (typeof block.emphasis === 'boolean') node.emph = block.emphasis;
+    if (normalizeBlockRule(block.rule)) node.rule = clone(block.rule);
     if (regionOf.has(path)) node.in = regionOf.get(path);
     return node;
   };
@@ -538,6 +541,7 @@ export function validateTopology(value) {
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
+    if (item.rule !== undefined && !normalizeBlockRule(item.rule)) throw Error('Invalid content node rule.');
     if (item.columns !== undefined && (item.t !== 'leaf' || !(item.k === 'list' || (item.k === 'text' && item.bullets === true)) || ![1, 2, 3, 'auto'].includes(item.columns))) throw Error('Invalid list columns.');
     if (item.t === 'group') {
       if (depth >= MAX_GROUP_DEPTH) throw Error(`Content groups nest deeper than ${MAX_GROUP_DEPTH} levels.`);
@@ -684,6 +688,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.ext !== undefined) payload.extensions = clone(leaf.node.ext);
     if (leaf.node.pin !== undefined) payload.region = leaf.node.pin;
     if (leaf.node.emph !== undefined) payload.emphasis = leaf.node.emph;
+    if (leaf.node.rule !== undefined) payload.rule = clone(leaf.node.rule);
     if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
     return payload;
   };
@@ -700,6 +705,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (item.comp !== undefined) group.composition = clone(item.comp);
     if (item.pin !== undefined) group.region = item.pin;
     if (item.emph !== undefined) group.emphasis = item.emph;
+    if (item.rule !== undefined) group.rule = clone(item.rule);
     group.blocks = children;
     return group;
   };

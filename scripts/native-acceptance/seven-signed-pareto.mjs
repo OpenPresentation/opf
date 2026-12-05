@@ -51,20 +51,23 @@ import {assertSignedParetoComboData} from './chart-data-contract.mjs';
 // brand variant), `decks` and `decks['all-seven']` are byte-identical to origin/main a8c74dac3 (JSON.stringify compared). Previous: 7d4ba6e2eb9b105a21797a32b5d8f4ab5e6f051c47dd943ba7788e9bfdb3e395, 149120 bytes.
 // DD-09 six second treatments as gallery layout records (owner's yes to resealing, 2026-12-04): the fixture's `source` review record and `entries` export hashes moved
 // (in all nine archives six slide layouts and their ppt/tags/opfLayout*.xml tags are added, one per new catalog layout (RR-81), the later ones renumber, and only slide layout, layout tag and packaging parts differ; no slide, chart, media or theme part differs; resealed by packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 6f55d5112), `decks` and `decks['all-seven']` are byte-identical to origin/main 6f55d5112 (JSON.stringify compared). Previous: 64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d, 149120 bytes.
-export const SIGNED_PARETO_FIXTURE_SHA256='29209a7bc9727fdbcfac4365f5eabdaf76b050bcb6156e4f99d9305b1dd6eac5';
+// FR-18 title rules (coordinator decision 2026-12-04, vetoable by the owner): the fixture's `source` review record and `entries` export hashes moved
+// (in all nine archives only seven ppt/tags/opfLayout*.xml parts differ, each only in its OPF_LAYOUT_V1 record hash: the title rule of the cover, section, statement and closing records (FR-18) and of DD-09's cover-split, section-picture and numbers went from true to "above"),
+// `decks` and `decks['all-seven']` are byte-identical to origin/main 24dc18a9b (JSON.stringify compared). Previous: 29209a7bc9727fdbcfac4365f5eabdaf76b050bcb6156e4f99d9305b1dd6eac5, 153098 bytes.
+export const SIGNED_PARETO_FIXTURE_SHA256='8100bfaf3b3779a4249dbbd7485cb0aafc64acab7b631e78cec77c1bbfeeba82';
 export const SIGNED_PARETO_FULL_SEVEN=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb',producer:'6ea0cfb31dd7712fe6f09cddf98b2cbfb3484df3'});
 const sourceData={columns:['Region','Value'],rows:[['North',42],['South',31],['East',-8],['West',19]]};
 const plotted={columns:['Region','Value','Value — cumulative share'],rows:[['North',42,0.45652173913043476],['South',31,0.7934782608695652],['West',19,1],['East',-8,1]]};
 const frozen=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value);}return value;};
 const token=Object.freeze({kind:'current-full-seven-static-signed-pareto-v1'});
 export function currentSignedParetoContext(source,fixture){
- assert.deepEqual(Object.keys(fixture).sort(),['path','bytes','sha256'].sort());assert.ok(path.isAbsolute(fixture.path));assert.equal(fixture.bytes,153098);assert.equal(fixture.sha256,SIGNED_PARETO_FIXTURE_SHA256);
+ assert.deepEqual(Object.keys(fixture).sort(),['path','bytes','sha256'].sort());assert.ok(path.isAbsolute(fixture.path));assert.equal(fixture.bytes,157076);assert.equal(fixture.sha256,SIGNED_PARETO_FIXTURE_SHA256);
  assert.equal(source.slides.length,7);assert.equal(source.slides[2].chart.type,'pareto');assert.deepEqual(source.slides[2].chart.data,sourceData);
  return frozen({token,fixture:structuredClone(fixture),source:structuredClone(source)});
 }
 export function assertCurrentSignedParetoContext(context,source){
  assert.ok(context&&context.token===token,'Explicit bound current signed-Pareto context required');assert.deepEqual(Object.keys(context).sort(),['token','fixture','source'].sort());
- assert.deepEqual(Object.keys(context.fixture).sort(),['path','bytes','sha256'].sort());assert.ok(path.isAbsolute(context.fixture.path));assert.equal(context.fixture.sha256,SIGNED_PARETO_FIXTURE_SHA256);assert.equal(context.fixture.bytes,153098);assert.equal(context.source.slides.length,7);assert.equal(context.source.slides[2].chart.type,'pareto');assert.deepEqual(context.source.slides[2].chart.data,sourceData);
+ assert.deepEqual(Object.keys(context.fixture).sort(),['path','bytes','sha256'].sort());assert.ok(path.isAbsolute(context.fixture.path));assert.equal(context.fixture.sha256,SIGNED_PARETO_FIXTURE_SHA256);assert.equal(context.fixture.bytes,157076);assert.equal(context.source.slides.length,7);assert.equal(context.source.slides[2].chart.type,'pareto');assert.deepEqual(context.source.slides[2].chart.data,sourceData);
  if(source)assert.deepEqual(source,context.source,'Signed-Pareto context differs from the separately bound entire source deck');return context;
 }
 export function assertCurrentSevenPublicData(document,source,context){

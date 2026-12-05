@@ -43,6 +43,13 @@ export function createBlockControls(root, options) {
     const positions=doc.createElement('select');positions.setAttribute('aria-label','Move position');positions.style.cssText='display:block;width:100%;padding:6px;margin-top:4px';positionLabel.append(positions);panel.append(positionLabel);
     function fillPositions(){positions.replaceChildren();const selected=containers.find(c=>c.path===destinations.value);for(let i=0;i<=selected.count;i++){const option=doc.createElement('option');option.value=String(i);option.textContent=i===selected.count?'At the end':`Before block ${i+1}`;positions.append(option);}positions.value=destinations.value===container?String(index):String(selected.count);}
     destinations.onchange=fillPositions;fillPositions();
+    // FR-18: a hairline in the gap before or after the block. A rule in the object form shows its position; choosing a word replaces it.
+    const ruleLabel=doc.createElement('label');ruleLabel.textContent='Rule';ruleLabel.style.cssText='display:block;margin-top:8px';
+    const rule=doc.createElement('select');rule.setAttribute('aria-label','Block rule');rule.style.cssText='display:block;width:100%;padding:6px;margin-top:4px';
+    for(const [value,text] of [['','No rule'],['above','Rule above'],['below','Rule below']]){const option=doc.createElement('option');option.value=value;option.textContent=text;rule.append(option);}
+    const current=source[index].rule;rule.value=typeof current==='string'?current:current?.position??'';
+    rule.onchange=()=>change(()=>{const at=`${path}/rule`;if(!rule.value)return current===undefined?{changed:false}:{changed:true,path,patches:[{op:'remove',path:at}]};return {changed:true,path,patches:[{op:current===undefined?'add':'replace',path:at,value:rule.value}]};});
+    ruleLabel.append(rule);panel.append(ruleLabel);
     button('Move',()=>move(path,destinations.value,Number(positions.value),base));
     button('Duplicate',()=>change(()=>prepareBlockDuplicate(base,path)));
     button('Delete',()=>change(()=>prepareBlockRemove(base,path)));

@@ -1,0 +1,21 @@
+{
+  "deck": "technical/rules.opf.json",
+  "entries": {
+    "technical/rules.opf.json#0": {
+      "sha256": "f4f4e8dbda38d2d4936247fef926f2339c7407f79031482b761ac4245ea7f99d",
+      "bytes": 10493
+    },
+    "technical/rules.opf.json#1": {
+      "sha256": "54ea149711b18e03e4d19102475661e9f21b087824cd5b49b7e36121856c7e85",
+      "bytes": 6956
+    },
+    "technical/rules.opf.json#2": {
+      "sha256": "0895dabc28b2d5616d3ca0e870b494ff6f91c910a83598b4e8278909920e2b59",
+      "bytes": 3342
+    },
+    "technical/rules.opf.json#3": {
+      "sha256": "d8caf121b89831fd724fd0c6553cd5285053ff398bff3896db16bd22adf37cff",
+      "bytes": 2007
+    }
+  }
+}

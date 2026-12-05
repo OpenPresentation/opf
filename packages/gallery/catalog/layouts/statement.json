@@ -16,7 +16,7 @@
   "regions": [
     {
       "name": "title",
-      "rule": true
+      "rule": "above"
     },
     {
       "name": "body",
