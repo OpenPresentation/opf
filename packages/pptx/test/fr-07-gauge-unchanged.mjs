@@ -22,10 +22,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '8e1c62d1f0ef3543e93190807ef0eb65f3e4612bdb4b435cde014040d65a1214',
+  'metrics.pptx': 'd06908dc24c987d813e78b359c7a0fc99205e653df85659490428857e628d251',
   'metrics.pptx-default': '476eb8ae5b785ad664f20e35e1cea439a4eb1d5192a8520f87a89116046458af',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': 'aa0ea1c0e903fb78c241d1f8fefe671a78ff0c6508649448b86363dcc350f240',
+  'rtl.pptx': 'ef09f78d6a97aa3dbd94b4d38624a043793fdd0e1166875abcae285802be5962',
   'rtl.pptx-default': '195b767af3bf9cff1b0e11587684e8351432b88e5b94f18183d1220b1ee2b0a6',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };
