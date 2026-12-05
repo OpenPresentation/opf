@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Shape text fit",
-  "description": "Technical fixture for text in shapes, overlay shapes and table cells (E3): 12 pt labels in thin overlay pills and 14 pt notes in borderless boxes drawn at their written size without an overflow, an 11 pt caption under the 12 pt floor drawn as written, a row of overlay chevrons whose engine-sized text shares one size, shapes with a written 18 pt label drawn at 18 pt beside a note, and a table whose written 15 pt runs keep their size in tall padded cells.",
+  "description": "Technical fixture for text in shapes, overlay shapes and table cells (E3): 12 pt labels in thin overlay pills and 14 pt notes in borderless boxes drawn at their written size without an overflow, an 11 pt caption under the 12 pt floor drawn as written, a row of like overlay chevrons whose engine-sized text shares one size (on the timeline layout, which keeps the heading at the top of a slide whose content is overlay shapes only; with no layout such a slide is composed as a cover and its title centered behind the shapes), shapes with a written 18 pt label drawn at 18 pt beside a note, and a table whose written 15 pt runs keep their size in tall padded cells.",
   "language": "en-US",
   "slides": [
     {
@@ -149,6 +149,7 @@
     },
     {
       "title": "From idea to release",
+      "layout": "timeline",
       "shapes": [
         {
           "shape": "chevron",
