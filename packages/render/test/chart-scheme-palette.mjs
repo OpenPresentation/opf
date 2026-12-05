@@ -62,12 +62,12 @@ for (const type of ['column', 'bar', 'line', 'area']) {
   assert.ok(attrs(pie, 'path', /\.chart\.data\.rows\.0\./).concat(attrs(pie, 'path', /\.chart\.data/)).some((a) => (a.fill ?? '').toUpperCase() === expected(['#7B241C'])[0]), 'a pie slice takes its entry');
 }
 
-// A deck without a colour scheme of its own keeps the engine default's accents, so existing decks draw the colours they always did.
+// A deck without a colour scheme of its own takes the engine default's accents (studio's since DD-07b).
 {
   const bound = resolvePresentation(deck({type: 'column', data})).slides[0];
   const palette = chartSeriesPalette(bound.design.colorScheme);
   assert.equal(palette.length, 12);
-  assert.equal(palette[0].toUpperCase(), '#2874A6');
+  assert.equal(palette[0].toUpperCase(), '#046B56');
 }
 
 // The value axis is core's: the gridline labels are min, min + majorUnit, ... max of chartValueAxis for the chart's box, in a tall

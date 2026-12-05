@@ -1,26 +1,61 @@
 {
-  "description": "The engine defaults every OPF engine shares (OPF 0.15). Not part of the document contract and not a catalog: these are the values an engine draws with when a document names no theme, color scheme or font scheme, or when a reference resolves nowhere (opf/unresolved-reference). They are the drawing fields of the gallery's minimal theme, cool-horizon color scheme and aptos font scheme, compiled into core (ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME) so preview, pagination, editor and PPTX export use the same fallback without loading any catalog. 'chartTypes' is the order in which an engine offers chart types when it must pick one (chartTypes[0] first).",
+  "description": "The engine defaults every OPF engine shares (OPF 0.15). Not part of the document contract and not a catalog: these are the values an engine draws with when a document names no theme, color scheme or font scheme, or when a reference resolves nowhere (opf/unresolved-reference). They are the drawing fields of the gallery's studio theme, studio color scheme and figtree font scheme (DD-07b: a deck that names no theme draws as one that names studio), compiled into core (ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME) so preview, pagination, editor and PPTX export use the same fallback without loading any catalog. 'chartTypes' is the order in which an engine offers chart types when it must pick one (chartTypes[0] first).",
   "theme": {
-    "background": { "type": "theme", "slot": "dark2" },
-    "dimensions": "widescreen"
+    "background": {
+      "type": "theme",
+      "slot": "light1"
+    },
+    "dimensions": "widescreen",
+    "variants": [
+      {
+        "id": "light",
+        "name": "Off-white",
+        "variant": "light1"
+      },
+      {
+        "id": "sand",
+        "name": "Sand",
+        "variant": "light2"
+      },
+      {
+        "id": "accent",
+        "name": "Sea green",
+        "variant": "accent1"
+      },
+      {
+        "id": "ink",
+        "name": "Ink",
+        "variant": {
+          "background": "dark2",
+          "accents": [
+            "accent2",
+            "accent1",
+            "accent6",
+            "accent4",
+            "accent5",
+            "accent3"
+          ]
+        }
+      }
+    ]
   },
   "colorScheme": {
-    "accent1": "#2874A6",
-    "accent2": "#1B4F72",
-    "accent3": "#5499C7",
-    "accent4": "#7BDBB2",
-    "accent5": "#3AC67A",
-    "accent6": "#24A89E",
-    "dark1": "#000000",
-    "dark2": "#011842",
-    "light1": "#FFFFFF",
-    "light2": "#F0F0F0",
-    "hyperlink": "#0000EE",
-    "followedHyperlink": "#551A8B"
+    "accent1": "#046B56",
+    "accent2": "#579970",
+    "accent3": "#2D535A",
+    "accent4": "#9B8970",
+    "accent5": "#5E6D76",
+    "accent6": "#7193A1",
+    "dark1": "#29343C",
+    "dark2": "#1B3948",
+    "light1": "#F8F5EF",
+    "light2": "#ECE6DA",
+    "hyperlink": "#046B56",
+    "followedHyperlink": "#2D535A"
   },
   "fontScheme": {
-    "major": "Aptos Display",
-    "minor": "Aptos",
+    "major": "Figtree",
+    "minor": "Figtree",
     "scriptGroup": "latin"
   },
   "chartTypes": ["stacked-column", "stacked-area", "line-with-markers"]

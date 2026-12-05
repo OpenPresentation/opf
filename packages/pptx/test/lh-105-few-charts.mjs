@@ -8,11 +8,13 @@ import {applyHslTransforms} from '@openpresentation/opf/composition';
 import {toSvg} from '@openpresentation/opf-render';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
+import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
 
 const decoder = new TextDecoder();
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: ''});
 // A light deck: on the default navy the accents are lifted for contrast, so they are literals before any softening.
-const deckOf = (slide, extra = {}) => ({design: {fontScheme: 'roboto', colorScheme: 'cool-horizon', variant: 'light1'}, ...extra, slides: [slide]});
+// cool-horizon resolves nowhere without the catalog; the slots it drew with were the former engine default's, which the decks name since DD-07b.
+const deckOf = (slide, extra = {}) => ({design: {fontScheme: 'roboto', colorScheme: {id: 'cool-horizon', ...FORMER_COLOR_SCHEME}, variant: 'light1'}, ...extra, slides: [slide]});
 async function exported(document) {
   const bytes = await toPptx(document), entries = unzipSync(bytes);
   const xml = decoder.decode(entries['ppt/charts/chart1.xml']);

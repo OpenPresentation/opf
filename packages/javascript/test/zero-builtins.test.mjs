@@ -48,17 +48,16 @@ describe('engine defaults', () => {
     assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, defaults.fontScheme);
   });
 
-  // DD-01 reworked the gallery's color schemes and left the engine default as it was, and DD-07 retired the gallery's minimal
-  // theme the engine default theme was taken from: the engine defaults move with the default theme (studio) in a later
-  // design-defaults step (DD-07b), which ties them to gallery records again. Until then the theme keeps the former minimal's
-  // drawing fields, the color scheme cool-horizon's slots from before DD-01, and only the font scheme is a gallery record's.
-  test('they are the former minimal theme, the aptos font scheme, and a full twelve-slot scheme', () => {
-    assert.deepEqual(ENGINE_DEFAULT_THEME, { background: { type: 'theme', slot: 'dark2' }, dimensions: 'widescreen' });
-    assert.equal(gallery.themes.minimal, undefined, 'the gallery no longer has the minimal theme');
+  // DD-07b: the engine defaults are the drawing fields of the default theme studio, its color scheme and its font scheme (figtree), so a
+  // deck that names no theme draws as one that names studio (packages/integration/test/default-theme-studio.test.mjs draws both).
+  test('they are the drawing fields of studio, the studio color scheme and the figtree font scheme', () => {
+    const studio = gallery.themes.studio;
+    assert.deepEqual(ENGINE_DEFAULT_THEME, drawn(studio, ['background', 'dimensions', 'variants']));
+    assert.deepEqual(ENGINE_DEFAULT_THEME.background, { type: 'theme', slot: 'light1' });
     const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
     assert.deepEqual(Object.keys(ENGINE_DEFAULT_COLOR_SCHEME).sort(), [...slots].sort());
-    assert.deepEqual(Object.keys(drawn(gallery.colorSchemes['cool-horizon'], slots)).sort(), [...slots].sort());
-    assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, drawn(gallery.fontSchemes.aptos, ['major', 'minor', 'scriptGroup']));
+    assert.deepEqual(ENGINE_DEFAULT_COLOR_SCHEME, drawn(gallery.colorSchemes[studio.colorScheme], slots));
+    assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, drawn(gallery.fontSchemes[studio.fontScheme], ['major', 'minor', 'scriptGroup']));
   });
 
   test('a deck that names nothing draws the same with and without the default catalog', () => {

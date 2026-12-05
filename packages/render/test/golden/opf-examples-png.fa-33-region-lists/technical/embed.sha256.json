@@ -2,16 +2,16 @@
   "deck": "technical/embed.opf.json",
   "entries": {
     "technical/embed.opf.json#0": {
-      "sha256": "8646105768b94685c71e8ebf8bfa20e4b4d3fe7aa336541b26c7620b1e7a0626",
-      "bytes": 7395
+      "sha256": "17fda912712ce7e0137af41ad315a1c3abe036401c6dd7ab8dae341199e91832",
+      "bytes": 7423
     },
     "technical/embed.opf.json#1": {
-      "sha256": "855b56e7df4f379bc06e4b76b255e670c237b04d009e7f3c606f6a605282eed5",
-      "bytes": 5583
+      "sha256": "655dbfbaf44fe3ebd77b1e0d8fe3c004989e3914e721e314d0c8defafb32d779",
+      "bytes": 5569
     },
     "technical/embed.opf.json#2": {
-      "sha256": "a81948e9ce68995c702002c78a651adb3fd156491d05a43e1117de16a51ba3ca",
-      "bytes": 5909
+      "sha256": "2da02eab26d20c459595ab011395f4105f6086bc0cfffb4407d9a7fb49237b62",
+      "bytes": 5983
     }
   }
 }

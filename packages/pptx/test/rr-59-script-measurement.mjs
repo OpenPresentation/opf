@@ -5,6 +5,7 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toSvg, resolvePresentation} from '@openpresentation/opf-render';
 import {resolveScriptFonts} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -15,7 +16,8 @@ const cases = [
   {language: 'ar-SA', slides: [{title: 'Revenue مراجعة 2026', subtitle: 'Latin supporting text', text: 'الإيرادات Revenue والنمو Growth'}]},
   {language: 'en-US', slides: [{title: 'Run language', text: ['Latin ', {text: 'مراجعة ربع سنوية', language: 'ar-SA', bold: true}, ' end.']}]},
   {language: 'ar-SA', slides: [{title: 'مراجعة ربع سنوية'}, {design: {fontScheme: 'traditional-arabic'}, title: 'مراجعة مالية', text: 'الإيرادات والنمو'}]},
-];
+// The decks name the Aptos scheme (the default until DD-07b), whose Latin face the glyph-strict check below measures.
+].map(deck => ({...deck, design: {fontScheme: APTOS_FONT_SCHEME}}));
 for (const deck of cases) {
   const fonts = await loadFonts({pack: 'office', scripts: 'auto', presentation: deck});
   // The handle remains glyph-strict: script segmentation fixes the family selection, never disables glyph validation.

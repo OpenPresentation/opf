@@ -21,13 +21,15 @@ import {catalogs, defaultCatalog, toSvg} from './catalog-harness.mjs';
 import {createFontRegistry} from '../dist/font-registry.js';
 import {loadFonts, autoScriptSelection, detectPresentationScripts} from '../dist/fonts-node.js';
 import {loadFonts as loadBrowserFonts, lazyFacesNeeded, lazyFontsFor, presentationFaces, presentationFamilies} from '../dist/fonts-browser.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const label = faces => faces.map(face => `${face.family} ${face.weight}${face.italic ? 'i' : ''}`);
 const lc = value => value.toLowerCase();
 
 // ---- presentationFaces ----
-const deck = slides => ({name: 'faces', slides});
+// The decks name the Aptos scheme (the default until DD-07b).
+const deck = slides => ({name: 'faces', design: {fontScheme: APTOS_FONT_SCHEME}, slides});
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', text: 'World'}]))), ['Aptos 400', 'Aptos Display 700'], 'a plain deck draws two faces: the heading and body roles');
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello'}]))), ['Aptos Display 700'], 'a title-only slide draws no body face');
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', text: ['plain ', {text: 'slanted', italic: true}]}]))), ['Aptos 400', 'Aptos 400i', 'Aptos Display 700'], 'an italic run adds the italic face');
@@ -40,7 +42,7 @@ assert.ok(presentationFamilies(deck([{title: 'Hello', text: 'World'}])).has('Rob
 assert.deepEqual(label(presentationFaces(deck([{title: 'One', text: 'a'}, {title: 'Two', text: 'b', design: {fontScheme: 'open-sans'}}]), {catalogs})), ['Aptos 400', 'Aptos Display 700', 'Open Sans 400', 'Open Sans 700'], 'a per-slide design override adds its own faces');
 assert.deepEqual(label(presentationFaces({name: 'faces', design: {fontScheme: 'roboto'}, slides: [{title: 'Hello', text: 'World'}]}, {catalogs})), ['Roboto 400', 'Roboto 700']);
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', table: {columns: ['A', 'B'], rows: [['1', '2']]}}]))), ['Aptos 400', 'Aptos 700', 'Aptos Display 700'], 'table headers draw bold');
-assert.deepEqual(label(presentationFaces({name: 'faces', design: {footer: {end: {text: '{{slide.number}}'}}}, slides: [{title: 'Hello'}]})), ['Aptos 400', 'Aptos Display 700'], 'furniture draws the body role');
+assert.deepEqual(label(presentationFaces({name: 'faces', design: {fontScheme: APTOS_FONT_SCHEME, footer: {end: {text: '{{slide.number}}'}}}, slides: [{title: 'Hello'}]})), ['Aptos 400', 'Aptos Display 700'], 'furniture draws the body role');
 const before = structuredClone(deck([{title: 'Hello', text: 'World'}]));
 const probe = structuredClone(before);
 presentationFaces(probe, { fonts: {textMeasurement: {measure: () => { throw new Error('the host measurement is not used'); }}}, onDiagnostic: () => { throw new Error('the host callback is not called'); }});
@@ -108,7 +110,9 @@ assert.ok(compared > examples.length && rendered > examples.length, 'every examp
 assert.ok(plannedFiles > 0 && plannedFiles < wholeFamilyFiles * 2 * 0.75, `the plans load fewer files than whole families (${plannedFiles} planned over two policies, ${wholeFamilyFiles} whole-family files per policy)`);
 assert.ok(oddWeights > 0, 'the corpus has decks with weights other than 400 and 700');
 // A label of weight 600 in an Aptos deck under metric policy: Aptos 600 has no metric face, its role family Intos resolves it to Intos 700.
-const labelDeck = examples.find(entry => entry.file.endsWith('technical/asset-source-forms.opf.json')).deck;
+// The example names no font scheme, so it names the Aptos scheme here (DD-07b: the engine default is studio's Figtree).
+const labelExample = examples.find(entry => entry.file.endsWith('technical/asset-source-forms.opf.json')).deck;
+const labelDeck = {...labelExample, design: {...labelExample.design, fontScheme: APTOS_FONT_SCHEME}};
 assert.ok(presentationFaces(labelDeck, {catalogs}).some(face => face.family === 'Aptos' && face.weight === 600));
 assert.ok(lazyFacesNeeded(labelDeck, {catalogs}, {lazy: lazyList, held: eager, policy: 'metric'}).some(face => face.family === 'Intos' && face.weight === 700), 'the bold face is planned although Aptos 600 itself has no metric replacement');
 

@@ -8,9 +8,9 @@ import {readFile} from 'node:fs/promises';
 import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
-import {ENGINE_DEFAULT_COLOR_SCHEME} from '@openpresentation/opf';
 import {toPptx} from '../dist/index.js';
 import {clrMapOf, colorHex, schemeRole} from './helpers/scheme-colors.mjs';
+import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
 
 const before = JSON.parse(await readFile(new URL('fixtures/image-treatments-0.14.json', import.meta.url), 'utf8'));
 const hero = {src: `data:image/png;base64,${(await readFile(new URL('fixtures/images/treatment-hero.png', import.meta.url))).toString('base64')}`, alt: 'Project-authored posterized landscape with a sun', mediaType: 'image/png'};
@@ -44,8 +44,9 @@ const CHANGED = {
   watermark: 'a flowed contained, grayscale, 10% image block, below the headings',
   'cinematic-crop': 'a flowed 2.39:1 image block below the headings, on the dark1 background'
 };
-// The 0.14 recording drew cool-horizon as it was before DD-01; the engine default color scheme still holds those slots, so the deck names them.
-const deck = {assets: {hero}, design: {theme: 'studio', colorScheme: {id: 'cool-horizon', ...ENGINE_DEFAULT_COLOR_SCHEME}}, slides: Object.entries(SLIDES).map(([id, slide]) => ({id, ...(id === 'collage-grid' ? {title: 'Collage Grid'} : heading(id)), ...slide}))};
+// The 0.14 recording drew cool-horizon as it was before DD-01; the former engine default color scheme holds those slots (DD-07b made studio's
+// the default), so the deck names them.
+const deck = {assets: {hero}, design: {theme: 'studio', colorScheme: {id: 'cool-horizon', ...FORMER_COLOR_SCHEME}}, slides: Object.entries(SLIDES).map(([id, slide]) => ({id, ...(id === 'collage-grid' ? {title: 'Collage Grid'} : heading(id)), ...slide}))};
 const bytes = await toPptx(deck, {imageFormat: 'preserve', strictAssets: true, provenance: false, catalogs: [defaultCatalog]});
 const entries = unzipSync(bytes);
 const themeXml = new TextDecoder().decode(entries['ppt/theme/theme1.xml']);
