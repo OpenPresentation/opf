@@ -1,0 +1,25 @@
+{
+  "deck": "technical/icon-chips-and-markers.opf.json",
+  "entries": {
+    "technical/icon-chips-and-markers.opf.json#0": {
+      "sha256": "a5008c76fb512420dcb432ed99ba973f3512fb2d019fe1f4fcb5cd47a406682a",
+      "bytes": 9921
+    },
+    "technical/icon-chips-and-markers.opf.json#1": {
+      "sha256": "fa301da06dc3a3a2c38cc06718faa00e2d258d8dc00f7f77a5ef04da0511ffb6",
+      "bytes": 8708
+    },
+    "technical/icon-chips-and-markers.opf.json#2": {
+      "sha256": "8695daf2b2a952734bdf63b1b8620c4344930ff5e781cc3ec4007ba072712f2d",
+      "bytes": 9997
+    },
+    "technical/icon-chips-and-markers.opf.json#3": {
+      "sha256": "f522c88d198fbc263beaf5670a98cafce710c41857d97b7e122be1c1e60d03e6",
+      "bytes": 8723
+    },
+    "technical/icon-chips-and-markers.opf.json#4": {
+      "sha256": "7b2503bad1fe98e3d21cfe745e54107c560749a3f046f6bc0b0f189ad71c0f57",
+      "bytes": 11146
+    }
+  }
+}
