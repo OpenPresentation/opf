@@ -20,7 +20,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | in-progress |
 | FR-13 | F5: Typography keys (tracking, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
 | FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
-| FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `place`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
+| FR-15 | F11: Block place and distribution (`composition.place`, a block `place`, `composition.distribute`, `composition.tracks: shared`); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | in-progress |
 | FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | todo |
 | FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | todo |
 | FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
@@ -401,12 +401,16 @@ Content centered beside a picture, entries spread over the height, and tracks sh
 
 Acceptance:
 
-- `composition.align: stretch | start | center | end` (cross axis) and `composition.distribute: start | center | end | between` (main axis) on a slide, group or layout `Composition`.
-- `place: start | center | end` on a block overrides them in its own cell; `composition.tracks: shared` lines up the rows of sibling groups.
+- `composition.place: stretch | start | center | end` (cross axis: up and down in a row, a grid or a pinned cell; side to side in a column) and `composition.distribute: start | center | end | between` (main axis: down a column, across a row) on a slide or group `Composition`; not on a layout's composition, and not inherited by nested groups.
+- `place: stretch | start | center | end` on a block or group overrides its container's `place` in its own cell, and places the only block of a layout region instead of the region's anchor; `composition.tracks: shared` lines up the n-th blocks of sibling groups side by side in a row.
+- One axis per key for now; `place` never changes the slide's type size (text, lists and metrics keep the size they have without it).
+- `validate` warns where a key has no effect (`opf/place-ignored`, `opf/distribute-ignored`, `opf/tracks-ignored`), each naming the key that would work.
 - Geometry only: no PowerPoint change; the importer needs none.
 - Phase 2 (0.39.0, same item): grid `span: { columns, rows }` and `composition.stagger`.
 
 Progress log:
+
+- 2026-12-04: opf#1609 open. The keys `composition.place`, a block `place`, `composition.distribute` and `composition.tracks: shared` (`$defs/BlockPlace`, `BlockDistribute`, `BlockTracks`), the example deck `block-place-distribute`, the coverage slides `block-place` and `block-distribute`, and the three warnings (127 rules). The schema review's ten findings are applied: the names stay, layouts take none of the keys (decisions, 0.38.0).
 
 ## FR-16: heading placement (F19)
 

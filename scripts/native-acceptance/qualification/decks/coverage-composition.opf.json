@@ -375,26 +375,54 @@
     },
     {
       "id": "block-place",
-      "title": "Placed and distributed blocks",
+      "title": "Three marks at the start, middle and end of their lines",
       "composition": {
-        "mode": "row",
-        "place": "stretch"
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "shape": "ellipse",
+          "aspectRatio": 1,
+          "fill": "accent1",
+          "place": "start"
+        },
+        {
+          "shape": "ellipse",
+          "aspectRatio": 1,
+          "fill": "accent2",
+          "place": "center"
+        },
+        {
+          "shape": "ellipse",
+          "aspectRatio": 1,
+          "fill": "accent3",
+          "place": "end"
+        },
+        {
+          "shape": "rect",
+          "fill": "accent4",
+          "place": "stretch"
+        }
+      ]
+    },
+    {
+      "id": "block-distribute",
+      "title": "Two columns: notes in the middle and at the foot",
+      "composition": {
+        "mode": "row"
       },
       "blocks": [
         {
           "composition": {
             "mode": "column",
-            "distribute": "center",
-            "place": "start"
+            "distribute": "center"
           },
           "blocks": [
             {
-              "shape": "ellipse",
-              "aspectRatio": 1,
-              "fill": "accent1"
+              "text": "First note, in the middle."
             },
             {
-              "text": "A mark above its caption."
+              "text": "Second note, in the middle."
             }
           ]
         },
@@ -405,10 +433,10 @@
           },
           "blocks": [
             {
-              "text": "First note of the column."
+              "text": "First note, at the foot."
             },
             {
-              "text": "Second note of the column."
+              "text": "Second note, at the foot."
             }
           ]
         }

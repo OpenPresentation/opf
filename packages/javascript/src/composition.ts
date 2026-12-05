@@ -139,7 +139,7 @@ export interface Composition {
   /** FR-15: where every block sits on the cross axis of its own cell (BLOCK_PLACES); a block's own `place` wins. */
   place?: BlockPlace;
   /** FR-15: where the main-axis space the blocks do not need goes (BLOCK_DISTRIBUTIONS). */
-  distribute?: BlockDistribution;
+  distribute?: BlockDistribute;
   /** FR-15: sibling groups side by side line up their n-th blocks. */
   tracks?: BlockTracks;
 }
@@ -148,8 +148,8 @@ export const BLOCK_PLACES = ['stretch', 'start', 'center', 'end'] as const;
 export type BlockPlace = typeof BLOCK_PLACES[number];
 /** FR-15: the values of Composition.distribute (schema BlockDistribute). */
 export const BLOCK_DISTRIBUTIONS = ['start', 'center', 'end', 'between'] as const;
-export type BlockDistribution = typeof BLOCK_DISTRIBUTIONS[number];
-/** FR-15: the values of Composition.tracks. */
+export type BlockDistribute = typeof BLOCK_DISTRIBUTIONS[number];
+/** FR-15: the values of Composition.tracks (schema BlockTracks). */
 export const BLOCK_TRACKS = ['shared'] as const;
 export type BlockTracks = typeof BLOCK_TRACKS[number];
 export const MAX_COMPOSITION_DEPTH = 32;
@@ -168,7 +168,7 @@ export interface LayoutDiagnostic {
    * `shape-off-slide` for an overlay shape or an image callout that lies wholly outside the slide, so nothing of it is drawn (advice, not an
    * overflow: a strict composition still composes it; a hidden shape is exempt, and a rotated one is judged by the circle through its corners).
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "place-ignored" | "distribute-ignored" | "tracks-ignored";
   path: string;
   message: string;
   /**
@@ -5511,6 +5511,12 @@ const WITH_PLACED_TILES = Symbol('opf.withPlacedTiles');
 /** LH-69: the texts drawn as placed tiles, whose size their card sets (bodyFill leaves them out of the body it grows). */
 const PLACED_TILE_ITEMS = new WeakSet<ComposedItem>();
 /**
+ * FR-15: for each item of a block an explicit `place` set up or down in its cell, the cell and the block's items. bodyFill measures the
+ * block's text at the top of its cell, where the slide composes an unplaced block before LH-48 grows and centers the body, so where a
+ * block sits never changes how far the body grows (a block's place moves it, never its type size).
+ */
+const PLACED_CELLS = new WeakMap<ComposedItem, { cell: LayoutBox; block: readonly ComposedItem[] }>();
+/**
  * LH-165: an agenda's icon lists and the number each starts from (composeLayout's iconAgendas), by composition, and the option that seeds
  * them into the slide composed across the body (withCards), which has no `numbered` region to find them in.
  */
@@ -5575,6 +5581,13 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   const height = (fit: TextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
   const scale = Math.min(result.width, result.height) / 720, metricRows = metrics ? new Set(body.map(item => Math.round(item.box.y))).size : 0;
   const extentOf = (item: ComposedItem): readonly [number, number] => {
+    const placed = PLACED_CELLS.get(item);
+    if (!placed) return ownExtent(item);
+    const own = ownExtent(item), from = Math.min(...placed.block.map(entry => ownExtent(entry)[0]));
+    const shift = placed.cell.y - from;
+    return [own[0] + shift, own[1] + shift];
+  };
+  const ownExtent = (item: ComposedItem): readonly [number, number] => {
     if (item.metricLayout) {
       // An icon's chip is drawing (LH-14): in one row it never counts against the fill, so the metrics take the steps they take without
       // icons; between rows it is the space the rows keep apart (spaceMetricRows), so there it counts.
@@ -5587,7 +5600,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
       return [item.box.y, item.box.y + Math.min(item.box.height, table?.height ?? item.box.height)];
     }
     if (item.field === 'code') return [item.box.y, item.box.y + item.box.height];
-    return [item.box.y, item.box.y + height(item.text!)];
+    return [item.box.y, item.box.y + (item.text ? height(item.text) : item.box.height)];
   };
   const top = Math.min(...body.map(item => extentOf(item)[0])), bottom = Math.max(...body.map(item => extentOf(item)[1]));
   const above = result.items.filter(item => headings.has(item.field) && item.box.y + item.box.height <= top + 1e-6);
@@ -5699,7 +5712,8 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
     // a drawing and the plain body its guard compares it with are held to the same size.
     const arranged = isLayoutTemplate(options.layout) && layoutTemplate(options.layout).regions.some(region => region.arrangement !== undefined);
     if (!reached || reached.fill >= LONE_FILL || drawn || arranged || (options as Record<symbol, unknown>)[NO_STEPS] === true || (options as Record<symbol, unknown>)[GROW_ON_HELD] === true) return done(grown);
-    const shapeOf = (composed: SlideComposition) => { const body = composed.items.filter(item => !headings.has(item.field) && !item.eyebrow); return `${new Set(body.map(item => Math.round(item.box.x / 4))).size}:${new Set(body.map(item => Math.round(item.box.y / 4))).size}`; };
+    // FR-15: a block an explicit place set up or down in its cell keeps its row whatever its place; its top is not a row of the body.
+    const shapeOf = (composed: SlideComposition) => { const body = composed.items.filter(item => !headings.has(item.field) && !item.eyebrow); return `${new Set(body.map(item => Math.round(item.box.x / 4))).size}:${new Set(body.filter(item => !PLACED_CELLS.has(item)).map(item => Math.round(item.box.y / 4))).size}`; };
     // On a layout, paragraphs that share one size keep one size (LH-43), and so do lists; a paragraph beside a list may part from it, as a
     // paragraph held by its reading measure stops before a short list does.
     const proseSizes = (composed: SlideComposition) => Math.max(0, ...[['text'], ['items', 'bullets']].map(kinds => new Set(composed.items.filter(item => !headings.has(item.field) && !item.eyebrow && kinds.includes(item.field) && item.text).map(item => item.text!.fontSize)).size));
@@ -8872,6 +8886,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cellOfItem = new WeakMap<ComposedItem, LayoutBox>();
   // FR-15: the items an explicit place put in their cells; LH-69's placed tiles leave them where they are.
   const placedItems = new WeakSet<ComposedItem>();
+  // FR-15: a place, distribute or tracks the slide cannot honor where it is written, reported once at the key's path (place-ignored,
+  // distribute-ignored, tracks-ignored); each message names the key that would work. validate reports the static cases itself.
+  const ignoredKeys = new Set<string>();
+  const ignoredKey = (code: 'place-ignored' | 'distribute-ignored' | 'tracks-ignored', at: string, message: string): void => {
+    if (ignoredKeys.has(at)) return;
+    ignoredKeys.add(at);
+    diagnostics.push({ code, path: at, message });
+  };
+  /** The path of the block a pending node comes from: a group's own, else its host's (a leaf's path ends in its field). */
+  const blockPathOf = (node: { path: string; hostPath?: string; children?: unknown }): string => node.children ? node.path : node.hostPath ?? node.path.slice(0, node.path.lastIndexOf('.'));
   // opf#1412 (A2): on a slide whose cells all run the body's full height (`start` beside `center+end`, columns only), a block sits in the
   // middle of its cell, as LH-102's band centers full-height paragraphs and lists: a block shorter than the column takes the height it
   // needs there. Beside cells of their own rows a full-height block keeps the top, so the slide reads in the order its cells are composed.
@@ -8909,9 +8933,56 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // A block placed by `place` in its cell: across a row or a grid (`down`) at the height it needs at the cell's top, middle or bottom;
   // across a column, a picture or shape of fixed proportions at the width the cell's height allows at the line's start, middle or end
   // (text keeps the whole line: its alignment is the text's). stretch fills the cell.
+  // A block that is moved after it is fitted (movedInCell): text, lists and metrics without a gauge, an icon, a caption or a list in
+  // columns, and groups of them; on a slide that draws cards a block keeps the need-sized box (its card is its frame).
+  const movable = (node: Pending): boolean => {
+    const host = record(node.host ?? node.payload);
+    if (hasCards || node.cardCell || node.emphasis !== undefined || host.icon !== undefined || node.caption !== undefined) return false;
+    if (node.children) return node.children.length > 0 && node.children.every(movable);
+    return node.field === 'text' || ((node.field === 'items' || node.field === 'bullets') && host.columns === undefined) || (node.field === 'metric' && node.metricGauge === undefined);
+  };
+  // The top and bottom of what an item draws: its box's top to the foot of its text (with the raster padding a need counts), or of its
+  // metric's parts; undefined for an item this move does not carry (a card, a list in columns, any other drawing).
+  const drawnExtent = (item: ComposedItem): readonly [number, number] | undefined => {
+    if (item.frameBox || item.listColumns || item.caption || item.quoteLayout || item.codeLayout || item.timelineLayout || item.image || item.shape || item.chart || item.diagram) return undefined;
+    if (item.metricLayout) return item.metricLayout.gauge ? undefined : [item.box.y, item.metricLayout.bounds.y + item.metricLayout.bounds.height + rasterPadding];
+    const fit = item.text;
+    if (!fit) return undefined;
+    const used = 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
+    return [item.box.y, item.box.y + used + 2 * rasterPadding + scale];
+  };
+  // One item moved down by dy and cut to what it draws (its text, list entries or metric parts move with it).
+  const moveItem = (item: ComposedItem, dy: number, bottom: number): void => {
+    item.box = { ...item.box, y: item.box.y + dy, height: Math.min(item.box.height, bottom - item.box.y) };
+    if (item.metricLayout) {
+      const layout = item.metricLayout, down = (box: LayoutBox): LayoutBox => ({ ...box, y: box.y + dy });
+      item.metricLayout = { ...layout, bounds: down(layout.bounds), ...(layout.trendBox ? { trendBox: down(layout.trendBox) } : {}), ...(layout.deltaPill ? { deltaPill: { ...layout.deltaPill, box: down(layout.deltaPill.box) } } : {}),
+        parts: layout.parts.map(part => ({ ...part, box: down(part.box), linePositions: part.linePositions.map(line => ({ ...line, baseline: line.baseline + dy })), ...(part.fit ? { fit: translateTextFit(part.fit, dy) } : {}) })) };
+    }
+    if (item.text) item.text = 'listEntries' in item.text ? translateTextFit(translateListFit(item.text as ListFit, dy), dy) : translateTextFit(item.text, dy);
+  };
+  // FR-15: a block placed up or down in its cell is fitted in the whole cell, as it is without place, then moved to the cell's top, middle
+  // or bottom at the height it draws: its place moves it and never sets its text at another size. Undefined when it cannot be moved.
+  const movedInCell = (node: Pending, cell: LayoutBox, settings: Composition, anchor: RegionAnchor): boolean => {
+    if (!movable(node)) return false;
+    const first = items.length, firstGroup = groups.length, firstFlow = flows.length;
+    placeNode(node, cell, settings);
+    const block = items.slice(first), extents = block.map(drawnExtent);
+    if (!block.length || extents.some(extent => extent === undefined)) return true;
+    const top = Math.min(...extents.map(extent => extent![0])), bottom = Math.max(...extents.map(extent => extent![1])), used = bottom - top;
+    if (used >= cell.height - 1e-6) return true;
+    const dy = cell.y + anchoredOffset(cell.height - used, anchor) - top;
+    block.forEach((item, index) => moveItem(item, dy, extents[index]![1]));
+    const cut = (box: LayoutBox): LayoutBox => ({ ...box, y: box.y + dy, height: Math.max(0, Math.min(box.height, bottom - box.y)) });
+    for (const group of groups.slice(firstGroup)) { group.box = cut(group.box); group.contentBox = cut(group.contentBox); }
+    for (const flow of flows.slice(firstFlow)) flow.box = cut(flow.box);
+    if (!node.children) contentSized.add(node);
+    return true;
+  };
   const placeAcross = (node: Pending, cell: LayoutBox, settings: Composition, place: BlockPlace, down: boolean): void => {
     if (place === 'stretch') { placeNode(node, cell, settings); return; }
     const anchor: RegionAnchor = place === 'start' ? 'top' : place === 'end' ? 'bottom' : 'middle';
+    if (down && movedInCell(node, cell, settings, anchor)) return;
     if (down) {
       const need = placedNeed(node, cell.width, settings, hasCards && !insideTier);
       if (need === undefined || need >= cell.height) { placeNode(node, cell, settings, undefined, undefined, undefined, anchor); return; }
@@ -8924,7 +8995,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // A column's blocks at the heights they need, the height left over placed by `distribute`; undefined (stackedBoxes decides) when a
   // block takes the room it is given or the blocks need more than the column.
-  const distributedColumn = (nodes: Pending[], area: LayoutBox, requestedGap: number, settings: Composition, distribute: BlockDistribution): LayoutBox[] | undefined => {
+  const distributedColumn = (nodes: Pending[], area: LayoutBox, requestedGap: number, settings: Composition, distribute: BlockDistribute): LayoutBox[] | undefined => {
     const between = Math.max(0, Math.min(requestedGap, area.width / 2, area.height / (nodes.length * 2)));
     const needs = nodes.map(node => placedNeed(node, area.width, settings, hasCards && !insideTier));
     if (needs.some(need => need === undefined)) return undefined;
@@ -8938,7 +9009,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // One row's cells when it distributes: a picture or shape of fixed proportions takes the width the row's height allows (never more
   // than its cell) and the blocks beside it share what that frees, in proportion to their cells; a row of such blocks only places the
   // width left over by `distribute`. Logical order: right to left mirrors the boxes afterwards.
-  const distributedRow = (nodes: Pending[], boxes: LayoutBox[], area: LayoutBox, distribute: BlockDistribution): LayoutBox[] => {
+  const distributedRow = (nodes: Pending[], boxes: LayoutBox[], area: LayoutBox, distribute: BlockDistribute): LayoutBox[] => {
     const widths = nodes.map((node, index) => { const aspect = fixedAspect(node), cell = boxes[index]!; return aspect ? Math.min(cell.width, cell.height * aspect) : undefined; });
     const between = boxes.length > 1 ? boxes[1]!.x - boxes[0]!.x - boxes[0]!.width : 0;
     const freed = boxes.reduce((sum, box, index) => sum + (widths[index] === undefined ? 0 : box.width - widths[index]!), 0);
@@ -8951,7 +9022,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Shared tracks: the stacked groups of one row of a container's cells take, for their n-th blocks, the tallest n-th block's need, so
   // every group's n-th block starts at one height; the last block takes the rest of its group.
   const sharedTracks = new WeakMap<Pending, number[]>();
-  const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition): void => {
+  const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string): void => {
     const rowsOf = new Map<number, number[]>();
     nodes.forEach((node, index) => {
       const mode = node.children ? modeFor(inheritedSettings(settings, node.composition)) : 'row';
@@ -8959,6 +9030,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const key = Math.round(boxes[index]!.y);
       rowsOf.set(key, [...rowsOf.get(key) ?? [], index]);
     });
+    if (![...rowsOf.values()].some(members => members.length >= 2) && nodes.some(node => node.children)) ignoredKey('tracks-ignored', `${trackPath}.composition.tracks`, 'composition.tracks: shared has no effect here: no two stacked groups of two or more blocks sit side by side in one row. Set mode row on the container and give each group two or more blocks, or remove tracks.');
     for (const members of rowsOf.values()) {
       if (members.length < 2) continue;
       const needs = members.map(index => { const node = nodes[index]!, own = inheritedSettings(settings, node.composition), width = inset(boxes[index]!, own).width; return node.children!.map(child => placedNeed(child, width, own, false) ?? naturalHeight(child, width, false, undefined, own)); });
@@ -9108,6 +9180,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (settings.distribute && !hasRegions && count === nodes.length && !paragraphs && !lead) {
       const column = cols === 1 && mode !== 'row' && !settings.weights?.length ? distributedColumn(nodes, area, actualGap, settings, settings.distribute) : undefined;
       if (column) { grid.boxes = column; grid.rows = column.map(box => ({ offset: box.y - area.y, size: box.height })); }
+      else if (recorded && cols === 1 && mode !== 'row' && !settings.weights?.length) ignoredKey('distribute-ignored', `${containerPath}.composition.distribute`, 'composition.distribute has no effect here: a block takes the room it is given (a chart, a video, a picture that covers its cell) or the blocks need more than the column, so the column keeps its automatic heights. Give the blocks room, or remove distribute.');
       else if (cols === count && count > 1) { grid.boxes = distributedRow(nodes, grid.boxes, area, settings.distribute); grid.columns = grid.boxes.map(box => ({ offset: box.x - area.x, size: box.width })); }
     }
     // Right to left: the first column and the `start` region sit at the right of their container (RR-05). Track sizes,
@@ -9117,7 +9190,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (recorded && !hasRegions) flows.push({path: containerPath, box: {...area}, composition: {...settings}, columns: rtl ? grid.columns.map(track => ({offset: area.width - track.offset - track.size, size: track.size})) : grid.columns, rows: grid.rows, gap: grid.gap, itemCount: nodes.length, slotCount: count});
     // LH-43: the cells of a grid are one set across its rows, as the blocks of a stacked column are.
     const stack: number[] = [];
-    if (settings.tracks === 'shared') shareTracks(nodes, boxes, settings);
+    if (settings.tracks === 'shared' && recorded) shareTracks(nodes, boxes, settings, containerPath);
+    else if (settings.tracks === 'shared') shareTracks(nodes, boxes, settings, '');
     // LH-52 with LH-70 and LH-67: paragraph columns and a lead plus stack keep their own cells; LH-52 centers the scored grid or LH-71's row.
     const filled = !hasRegions && !paragraphs && !lead && count === nodes.length && fillsSplit(nodes, grid.boxes, area, settings, cols);
     // opf#1412 (A7): the blocks of a grid of two or more rows the slide asked for (`mode: "grid"`, or its own column count) sit in the
@@ -9142,7 +9216,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-15: an explicit place (the block's own, else its container's) places the block in its cell: down the cell in a row, a grid or a
       // pinned cell, across the line in a column.
       const own = node.place ?? settings.place;
-      if (own) { placeAcross(node, placed, settings, own, Boolean(node.region) || mode === 'row' || cols > 1); for (const item of items.slice(first)) { placedItems.add(item); if (node.region) cellOfItem.set(item, placed); } }
+      const down = Boolean(node.region) || mode === 'row' || cols > 1;
+      if (own) {
+        if (recorded && !down && own !== 'stretch' && !fixedAspect(node) && (node.place !== undefined || !nodes.some(sibling => sibling.place === undefined && fixedAspect(sibling)))) ignoredKey('place-ignored', node.place !== undefined ? `${blockPathOf(node)}.place` : `${containerPath}.composition.place`, "place has no effect on text or a group in a column: it keeps the whole line, and only a picture or shape of fixed proportions moves side to side. To center a column's blocks up and down, use composition.distribute: center; to move text in its line, set its alignment.");
+        placeAcross(node, placed, settings, own, down);
+        const block = items.slice(first);
+        for (const item of block) { placedItems.add(item); if (node.region) cellOfItem.set(item, placed); if (down) PLACED_CELLS.set(item, { cell: placed, block }); }
+      }
       else if (filled) placeSplitBlock(node, box, settings);
       else if ((centerColumn || gridCells) && !node.children && !node.region) placeInCell(node, box, settings, 'middle');
       else if (anchor !== 'top') { placeInCell(node, box, settings, anchor); for (const item of items.slice(first)) cellOfItem.set(item, box); }
@@ -11308,6 +11388,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       regionTag = region.name === BELOW ? undefined : region.name;
       // FR-15: the only block of a region placed by its own `place` sits at that place instead of the region's anchor (stretch: the top).
       const placed = units.length === 1 ? units[0]!.place : undefined;
+      if (units.length > 1) for (const unit of units) if (unit.place !== undefined) ignoredKey('place-ignored', `${blockPathOf(unit)}.place`, `place has no effect in a layout region that holds several blocks: the region's anchor places them together. Pin the block to a region of its own, or remove place.`);
       if (placed) region = { ...region, anchor: placed === 'end' ? 'bottom' : placed === 'center' ? 'middle' : 'top' };
       // A region squeezed to nothing (auto rows took the content box) still gets a drawable cell; its content overflows.
       const cell = { ...area, width: Math.max(scale, area.width), height: Math.max(scale, area.height) };

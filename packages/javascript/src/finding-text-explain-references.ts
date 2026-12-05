@@ -20,6 +20,21 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Steps", items: [{ text: "Third step", start: 3 }] },
     { title: "Steps", numbering: "decimal", items: [{ text: "Third step", start: 3 }] },
   ),
+  "opf/place-ignored": ex(
+    "Remove `placement` to place the picture in its cell with `place`, or remove `place` to keep the bleed. `placement` takes the picture out of the cells.",
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, place: "center" }, { text: "Ten people, three sites." }] },
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" } }, { text: "Ten people, three sites." }] },
+  ),
+  "opf/distribute-ignored": ex(
+    "Remove `weights` (or use a column or a single row instead of a grid) so `distribute` can place the space the blocks do not need, or remove `distribute`.",
+    { title: "Steps", composition: { mode: "column", weights: [1, 2], distribute: "between" }, blocks: [{ text: "First step" }, { text: "Second step" }] },
+    { title: "Steps", composition: { mode: "column", distribute: "between" }, blocks: [{ text: "First step" }, { text: "Second step" }] },
+  ),
+  "opf/tracks-ignored": ex(
+    "Put each card's blocks in a group (a block with `blocks`) so shared tracks can line them up, or remove `tracks`.",
+    { title: "Plans", composition: { mode: "row", tracks: "shared" }, blocks: [{ text: "Starter" }, { text: "Team" }] },
+    { title: "Plans", composition: { mode: "row", tracks: "shared" }, blocks: [{ blocks: [{ text: "Starter" }, { text: "Two seats." }] }, { blocks: [{ text: "Team" }, { text: "Ten seats." }] }] },
+  ),
   "opf/slide-size-out-of-range": ex(
     "Use a custom `widthInches` and `heightInches` between 1 and 56, or a preset size.",
     { design: { dimensions: { widthInches: 0.5, heightInches: 60 } }, slides: [{ title: "Poster" }] },

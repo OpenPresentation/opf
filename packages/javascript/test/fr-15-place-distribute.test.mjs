@@ -96,3 +96,65 @@ test('Markdown and YAML round trips keep place, distribute and tracks', () => {
   assert.deepEqual(fromMarkdown(toMarkdown(deck).markdown).presentation.slides, deck.slides);
   assert.deepEqual(fromYaml(toYaml(deck).yaml).presentation.slides, deck.slides);
 });
+
+const sizes = (result) => result.items.filter((entry) => entry.text?.fontSize || entry.metricLayout).map((entry) => `${entry.path}:${Math.round(entry.text?.fontSize ?? entry.metricLayout?.fit?.valueSize ?? 0)}`).join(' ');
+const regionLayout = { id: 'one', name: 'One', direction: 'column', anchor: 'top', regions: [{ name: 'title' }, { name: 'body', accepts: ['text', 'list'], role: 'primary', flow: 'column' }] };
+
+test("in a layout region anchored top, a lone block's place puts it at the top, middle or foot; stretch keeps the top; the type size stays", () => {
+  const at = (place) => composeSlide({ title: 'Region', blocks: [{ text: 'One short note.', ...(place ? { place } : {}) }] }, { layout: regionLayout, fill: false });
+  const area = (result) => result.regions.find((region) => region.content.length).box, text = (result) => item(result, 'slides.0.blocks.0.text');
+  const plain = at(undefined), region = area(plain);
+  assert.ok(near(text(at('start')).box.y, region.y), 'start: the top');
+  assert.ok(near(text(at('stretch')).box.y, region.y), 'stretch: the top of the region');
+  const end = text(at('end')).box;
+  assert.ok(near(end.y + end.height, region.y + region.height), 'end: the foot of the region');
+  assert.ok(near(middle(text(at('center')).box), middle(region)), 'center: the middle');
+  for (const place of ['start', 'center', 'end', 'stretch']) assert.equal(sizes(at(place)), sizes(plain), `${place}: the same type size`);
+  // With growth (LH-48 centers a lone under-filled body), start still takes the top at the size growth gave the text.
+  const grown = composeSlide({ title: 'Region', blocks: [{ text: 'One short note.', place: 'start' }] }, { layout: regionLayout });
+  assert.ok(near(text(grown).box.y, region.y), 'start: the top after growth');
+  assert.equal(sizes(grown), sizes(composeSlide({ title: 'Region', blocks: [{ text: 'One short note.' }] }, { layout: regionLayout })));
+});
+
+test("a block's place in a region that holds several blocks has no effect and is reported (place-ignored)", () => {
+  const blocks = (place) => [{ text: 'One short note.', ...(place ? { place } : {}) }, { text: 'A second note.' }];
+  const plain = composeSlide({ title: 'Region', blocks: blocks() }, { layout: regionLayout, fill: false });
+  const placed = composeSlide({ title: 'Region', blocks: blocks('end') }, { layout: regionLayout, fill: false });
+  assert.deepEqual(item(placed, 'slides.0.blocks.0.text').box, item(plain, 'slides.0.blocks.0.text').box);
+  assert.deepEqual(placed.diagnostics.map((entry) => [entry.code, entry.path]), [['place-ignored', 'slides.0.blocks.0.place']]);
+});
+
+test("place never changes the slide's type size: pinned cells, a row with a metric, a column of a shape and text", () => {
+  const slides = [
+    { title: 'A note anchored in its cell', blocks: [{ region: 'start+center', text: 'The pilot cut the time from request to decision by a third across both teams.' }, { region: 'end', text: 'Next review: the first Monday of the quarter.' }] },
+    { title: 'Results', composition: { mode: 'row' }, blocks: [{ blocks: [{ metric: { value: '34%', label: 'Faster decisions' } }, { text: 'Across both pilot teams.' }] }, { text: 'The pilot ran for six weeks with two teams and one shared workflow.' }] },
+    { title: 'Mark', composition: { mode: 'column' }, blocks: [circle, { text: 'A caption under the mark.' }] },
+  ];
+  for (const slide of slides) {
+    const base = sizes(compose(slide));
+    for (const place of ['stretch', 'start', 'center', 'end']) {
+      assert.equal(sizes(compose({ ...slide, composition: { ...(slide.composition ?? {}), place } })), base, `${slide.title}: composition.place ${place}`);
+      slide.blocks.forEach((_, index) => {
+        const copy = structuredClone(slide);
+        copy.blocks[index].place = place;
+        assert.equal(sizes(compose(copy)), base, `${slide.title}: block ${index} place ${place}`);
+      });
+    }
+  }
+});
+
+test('validate warns where a key has no effect and names the key that would work', () => {
+  const warnings = (slide) => validate({ slides: [{ title: 'Keys', ...slide }] }).findings.filter((finding) => /-ignored$/.test(finding.ruleId)).map((finding) => `${finding.ruleId} ${finding.path}`);
+  const text = (value) => ({ text: value });
+  assert.deepEqual(warnings({ composition: { mode: 'column', weights: [1, 2], distribute: 'center' }, blocks: [text('a'), text('b')] }), ['opf/distribute-ignored /slides/0/composition/distribute']);
+  assert.deepEqual(warnings({ composition: { mode: 'grid', columns: 2, distribute: 'center' }, blocks: [text('a'), text('b'), text('c'), text('d')] }), ['opf/distribute-ignored /slides/0/composition/distribute']);
+  assert.deepEqual(warnings({ composition: { mode: 'row', tracks: 'shared' }, blocks: [text('a'), text('b')] }), ['opf/tracks-ignored /slides/0/composition/tracks']);
+  assert.deepEqual(warnings({ blocks: [{ image: { src: 'asset:portrait', alt: 'A portrait' }, placement: 'left', place: 'center' }, text('a')] }).filter((entry) => entry.startsWith('opf/place-ignored')), ['opf/place-ignored /slides/0/blocks/0/place']);
+  // Found by composition: text across a column, a column with a chart, groups of one block each.
+  assert.deepEqual(warnings({ composition: { mode: 'column' }, blocks: [{ text: 'a', place: 'end' }, text('b')] }), ['opf/place-ignored /slides/0/blocks/0/place']);
+  assert.deepEqual(warnings({ composition: { mode: 'column', distribute: 'center' }, blocks: [text('a'), { chart: { type: 'bar', data: { columns: ['Stage', 'Count'], rows: [['One', 1], ['Two', 2]] } } }] }), ['opf/distribute-ignored /slides/0/composition/distribute']);
+  assert.deepEqual(warnings({ composition: { mode: 'row', tracks: 'shared' }, blocks: [{ blocks: [text('a')] }, { blocks: [text('b')] }] }), ['opf/tracks-ignored /slides/0/composition/tracks']);
+  // The keys where they work: no warning.
+  assert.deepEqual(warnings({ composition: { mode: 'column', place: 'start' }, blocks: [circle, text('a')] }), [], 'the circle moves, so the container place works');
+  assert.deepEqual(warnings({ composition: { mode: 'column', distribute: 'between' }, blocks: [text('a'), text('b')] }), []);
+});

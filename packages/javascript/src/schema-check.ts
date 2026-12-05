@@ -19,6 +19,7 @@ import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } f
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
 import {rowCells, tableGrid} from "./table.js";
 import { numberingFindings } from "./numbering.js";
+import { blockPlaceFindings } from "./block-place-checks.js";
 import { schemaEngine } from "#schema-engine";
 import { schemas, type SchemaName } from "./schemas.js";
 import { bestMatchErrors, collapseRepeats, type UnionError } from "./union-errors.js";
@@ -950,6 +951,12 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     numberingWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, numberingWarnings);
+    // FR-15: a distribute, tracks or place that has no effect where it is written (the key that would work is in the message).
+    const placeWarnings = (payload: Record<string, unknown>, path: string): void => {
+      for (const finding of blockPlaceFindings(payload)) issues.push(semanticIssue(finding.keys.reduce(pathFor, path), finding.message, { ...finding.params, code: finding.code }));
+    };
+    placeWarnings(slide, slidePath);
+    visitContentPayloads(slide, slidePath, placeWarnings);
     // code.highlight: an entry past the last line, or a range written end before start, marks nothing.
     const highlightWarnings = (payload: Record<string, unknown>, path: string): void => {
       const code = payload.code;

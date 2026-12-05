@@ -270,6 +270,9 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
 | [`opf/numbering-start-ignored`](#opfnumbering-start-ignored) | Format | warning | structure | A list entry sets `start` where nothing is numbered. |
+| [`opf/place-ignored`](#opfplace-ignored) | Format | warning | structure | A block sets `place` where it has no effect. |
+| [`opf/distribute-ignored`](#opfdistribute-ignored) | Format | warning | structure | A composition sets `distribute` where it has no effect. |
+| [`opf/tracks-ignored`](#opftracks-ignored) | Format | warning | structure | A composition sets `tracks: shared` without child groups. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
@@ -656,6 +659,30 @@ Default severity: **warning**. Cost: structure. A text run color is none of the 
 Default severity: **warning**. Cost: structure. A list entry sets `start` where nothing is numbered.
 
 **Why.** A start value only restarts an auto-number; without `numbering` on the payload it has no effect.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/place-ignored`
+
+Default severity: **warning**. Cost: structure. A block sets `place` where it has no effect.
+
+**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `place` that moves a block in its cell has nothing to move. Composition also reports a `place` it cannot honor: on text or a group in a column, which keeps the whole line, and on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/distribute-ignored`
+
+Default severity: **warning**. Cost: structure. A composition sets `distribute` where it has no effect.
+
+**Why.** A column with `weights` takes its heights from the weights, and a grid of several rows and columns keeps its cells, so `distribute` places nothing there. Composition also reports a column whose blocks take the room they are given (a chart, a video, a covering picture) or need more than it. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/tracks-ignored`
+
+Default severity: **warning**. Cost: structure. A composition sets `tracks: shared` without child groups.
+
+**Why.** Shared tracks line up the blocks of groups that sit side by side; a container without child groups has nothing to line up, and composition reports groups of which no two of two or more blocks share a row. The document is valid; the key is reported so it is not left in by mistake.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

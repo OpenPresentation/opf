@@ -16,14 +16,14 @@
   },
   "slides": [
     {
-      "title": "Centered beside the picture",
+      "title": "Set at the foot of the picture",
       "composition": {
         "mode": "row",
         "weights": [
           2,
           3
         ],
-        "place": "center"
+        "place": "end"
       },
       "blocks": [
         {
@@ -107,7 +107,12 @@
         {
           "blocks": [
             {
-              "text": "Starter"
+              "text": [
+                {
+                  "text": "Starter",
+                  "bold": true
+                }
+              ]
             },
             {
               "text": "Two seats, one workspace and email support."
@@ -123,7 +128,12 @@
         {
           "blocks": [
             {
-              "text": "Team plan with shared folders and review history"
+              "text": [
+                {
+                  "text": "Team plan with shared folders and review history",
+                  "bold": true
+                }
+              ]
             },
             {
               "text": "Ten seats, shared folders and chat support."
@@ -139,7 +149,12 @@
         {
           "blocks": [
             {
-              "text": "Company"
+              "text": [
+                {
+                  "text": "Company",
+                  "bold": true
+                }
+              ]
             },
             {
               "text": "Unlimited seats, single sign-on and an account manager."
