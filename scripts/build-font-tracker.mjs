@@ -2,7 +2,7 @@
 //
 //   node scripts/build-font-tracker.mjs            write font-tracker.json and font-tracker.md
 //   node scripts/build-font-tracker.mjs --check    fail when either file differs from a fresh build (drift)
-//   node scripts/build-font-tracker.mjs --snapshot-manifest <opf-render>/src/font-manifest.js --commit <sha>
+//   node scripts/build-font-tracker.mjs --snapshot-manifest packages/render/src/font-manifest.js --commit <sha>
 //                                                  refresh the pinned render-manifest snapshot, then rebuild
 //   node scripts/build-font-tracker.mjs --snapshot-gallery-fonts <pptx-gallery>/data/preview-fonts.json --commit <sha>
 //                                                  refresh the pinned gallery preview-font (cards) snapshot, then rebuild
@@ -60,8 +60,8 @@ const pct = (value) => (value === null || value === undefined ? "-" : `${round(v
 export function snapshotFromManifest(manifest, { commit, capturedAt }) {
   return {
     description:
-      "Pinned snapshot of the opf-render bundled font manifest (src/font-manifest.js, BUNDLED_FONT_MANIFEST), reduced to the fields the font tracker reads. Refresh with: node scripts/build-font-tracker.mjs --snapshot-manifest <opf-render>/src/font-manifest.js --commit <sha>. Core tests read this file so they never need the sibling repository.",
-    source: { repository: "OpenPresentation/opf-render", commit, path: "src/font-manifest.js", capturedAt, manifestVersion: manifest.version },
+      "Pinned snapshot of the opf-render bundled font manifest (packages/render/src/font-manifest.js, BUNDLED_FONT_MANIFEST), reduced to the fields the font tracker reads. Refresh with: node scripts/build-font-tracker.mjs --snapshot-manifest packages/render/src/font-manifest.js --commit <sha>. The tracker tests read this file, not the package.",
+    source: { repository: "OpenPresentation/opf", commit, path: "packages/render/src/font-manifest.js", capturedAt, manifestVersion: manifest.version },
     packages: manifest.packages.map((pkg) => ({
       name: pkg.name,
       version: pkg.version,
