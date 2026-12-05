@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 export async function checkTrackPointers({startStudioPage,onObservation=()=>{}}) {
  const app=await startStudioPage();const{page,errors}=app;
  try{for(const language of ['en','ar']){
-  const doc={language,design:{theme:'classic',fontScheme:'roboto'},slides:[{id:'pointer',title:'Pointer tracks',composition:{mode:'row',weights:[2,1],gap:.09},blocks:[{id:'a',text:'First'},{id:'b',text:'Second'}]}]};
+  const doc={language,design:{theme:'studio',fontScheme:'roboto'},slides:[{id:'pointer',title:'Pointer tracks',composition:{mode:'row',weights:[2,1],gap:.09},blocks:[{id:'a',text:'First'},{id:'b',text:'Second'}]}]};
   await page.evaluate(async document=>{window.ed?.destroy();window.ed=window.opfWs.createOpfEditor(window.makeHost(),{document,...window.base(),layout:'studio'});await window.ed.ready;},doc);
   await page.waitForFunction(()=>window.ed?.mounted&&!document.querySelector('.opf-canvas-fonts'));
   const first=page.locator('.opf-studio-box[data-key="/slides/@pointer/blocks/@a"]'),second=page.locator('.opf-studio-box[data-key="/slides/@pointer/blocks/@b"]');

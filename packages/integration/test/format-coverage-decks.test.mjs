@@ -22,6 +22,10 @@ const EXPECTED_WARNINGS = {
 	"coverage-charts": ["opf/chart-mapping-adapted"],
 	"coverage-template": ["opf/variable-unfilled"],
 	"coverage-warnings": ["opf/shape-off-slide", "opf/shape-anchor-size-unit", "opf/timeline-period-short"],
+	// DD-07 retired the gallery theme `classic`; these pinned qualification decks keep naming it (coverage-design by id, coverage-catalogs
+	// embedded under catalogs.default) until they are resealed.
+	"coverage-catalogs": ["opf/catalog-record-not-in-source"],
+	"coverage-design": ["opf/unresolved-reference"],
 };
 
 const decks = readdirSync(decksDir)

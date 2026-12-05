@@ -95,7 +95,7 @@ assert.equal(listSwitchOptions({}, "languages", { vocabularies: catalogDisplay }
   assert.deepEqual(at("font-schemes"), { value: "aptos", scope: "deck" });
   assert.deepEqual(at("font-schemes", { slideIndex: 1 }), { value: "georgia", scope: "slide" }, "an object reads as its id");
   assert.deepEqual(at("font-schemes", { slideIndex: 0 }), { value: "aptos", scope: "deck" });
-  assert.deepEqual(at("themes"), { value: "minimal", scope: "deck" });
+  assert.deepEqual(at("themes"), { value: "night", scope: "deck" });
   assert.deepEqual(at("languages"), { value: "en-US", scope: "deck" });
   assert.deepEqual(at("narratives"), { value: "problem-solution", scope: "deck" });
   assert.deepEqual(at("tones"), { value: "formal", scope: "deck" });

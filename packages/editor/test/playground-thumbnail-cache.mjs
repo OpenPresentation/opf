@@ -11,7 +11,7 @@ const calls = [];
 const cache = createThumbnailCache({toSvg: (deck, selected, settings) => { calls.push(selected); return toSvg(deck, selected, settings); }, getOptions: () => options});
 const deck = {
   name: 'Thumbnail context', organization: {id: 'team', role: 'primary', name: 'Original team'},
-  design: {theme: 'minimal', fontScheme: 'roboto', footer: {end: {text: '{{slide.number}} / {{deck.slideCount}} · {{slide.section}} · {{organization.name}}'}}},
+  design: {theme: 'night', fontScheme: 'roboto', footer: {end: {text: '{{slide.number}} / {{deck.slideCount}} · {{slide.section}} · {{organization.name}}'}}},
   slides: [
     {id: 'one', layout: 'text', section: 'Intro', title: 'First', text: 'An inherited design.'},
     {id: 'two', hidden: true, layout: 'text', title: 'Hidden', text: 'Hidden slides still have thumbnails.'},
@@ -51,7 +51,7 @@ cache.prepare(deck);
 assert.deepEqual(calls.at(-1), [1, 2, 3], 'count changes invalidate furniture on remaining slides');
 assert.deepEqual(displayed(deck), exact(deck));
 
-catalogs[0].themes.minimal.background = {type: 'solid', color: '#112233'};
+catalogs[0].themes.night.background = {type: 'solid', color: '#112233'};
 cache.prepare(deck);
 assert.deepEqual(calls.at(-1), [1, 2, 3], 'registered catalog changes invalidate the same references');
 assert.deepEqual(displayed(deck), exact(deck));

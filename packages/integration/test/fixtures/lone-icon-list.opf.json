@@ -15,8 +15,7 @@
       "start": {
         "text": "{{organization.name}}"
       }
-    },
-    "theme": "minimal"
+    }
   },
   "slides": [
     {

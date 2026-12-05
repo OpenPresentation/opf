@@ -9,7 +9,7 @@ const table = {rows: [
     borders:{top:{color:'#fedcba80', width:4, dash:'dash'}, right:{color:'#aa00aa', width:2, dash:'dot'}, bottom:{color:'#000000', width:0}}
   }}, null, 'C'], [null, null, 'D'], ['E', 'F', {value:'Scalar', style:{align:'center', color:'#123456'}}]
 ]};
-const document = {design:{theme:'classic', fontScheme:'roboto'}, slides:[{table}]};
+const document = {design:{theme:'studio', fontScheme:'roboto'}, slides:[{table}]};
 const before = structuredClone(document);
 const svg = toSvg(document, 1, {trace:true});
 assert.equal((svg.match(/>Styled <\/tspan>/g) ?? []).length, 1);
@@ -39,7 +39,7 @@ for (const rich of [false,true]) {
   const baselines = [];
   for (const anchor of ['top','middle','bottom']) {
     const value = rich ? [{text:'Align',bold:true}] : 'Align';
-    const aligned = toSvg({design:{theme:'classic',fontScheme:'roboto'},slides:[{table:{rows:[
+    const aligned = toSvg({design:{theme:'studio',fontScheme:'roboto'},slides:[{table:{rows:[
       [{value,rowSpan:2,style:{anchor}},'B'],[null,'C']
     ]}}]}, 1);
     const match = rich ? aligned.match(/<text([^>]*)><tspan[^>]*>Align<\/tspan><\/text>/) : aligned.match(/<text([^>]*)>Align<\/text>/);

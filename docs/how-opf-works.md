@@ -327,7 +327,7 @@ Everything above, together — intent metadata, a catalog-backed narrative with 
   },
   "speaker": { "id": "alice", "name": "Alice Chen", "title": "VP Operations", "organization": "acme" },
   "design": {
-    "theme": "classic",
+    "theme": "studio",
     "colorScheme": "forest-green",
     "footer": { "start": { "text": "{{organization.name}}" }, "end": { "text": "{{slide.number}}" } }
   },

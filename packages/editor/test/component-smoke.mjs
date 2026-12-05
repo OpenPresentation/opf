@@ -12,7 +12,7 @@ const documentRef = fakeDocument();
 const editor = createEditorSession({
   name: "Component smoke",
   design: {
-    theme: "minimal"
+    theme: "night"
   },
   slides: [
     {
@@ -49,11 +49,11 @@ const themeSelect = createCatalogSelect(editor, {
 assert.equal(themeSelect.tagName, "select");
 assert.equal(themeSelect.getAttribute("data-opf-component"), "catalog-select");
 assert.equal(themeSelect.getAttribute("data-opf-catalog-kind"), "themes");
-assert.ok(themeSelect.children.some((option) => option.value === "classic"));
+assert.ok(themeSelect.children.some((option) => option.value === "studio"));
 
-themeSelect.value = "classic";
+themeSelect.value = "studio";
 themeSelect.dispatch("change");
-assert.equal(editor.get("design.theme"), "classic");
+assert.equal(editor.get("design.theme"), "studio");
 
 const React = {
   createElement(tag, props, ...children) {
@@ -93,10 +93,10 @@ const svelteSelectAction = opfCatalogSelect(svelteSelect, {
   catalogKind: "themes",
   label: "Deck theme"
 });
-assert.ok(svelteSelect.children.some((option) => option.value === "minimal"));
-svelteSelect.value = "minimal";
+assert.ok(svelteSelect.children.some((option) => option.value === "night"));
+svelteSelect.value = "night";
 svelteSelect.dispatch("change");
-assert.equal(editor.get("design.theme"), "minimal");
+assert.equal(editor.get("design.theme"), "night");
 
 titleInput.destroy();
 themeSelect.destroy();

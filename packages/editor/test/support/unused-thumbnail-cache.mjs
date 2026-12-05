@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startWorkspacePage, deck } from './workspace-page.mjs';
 
 const dimensions = { widthInches: 13.3333333333, heightInches: 7.5 };
-const makeDeck = () => deck(20, { design: { theme: 'classic', fontScheme: 'roboto', dimensions } });
+const makeDeck = () => deck(20, { design: { theme: 'studio', fontScheme: 'roboto', dimensions } });
 const near = (value, expected) => Math.abs(value - expected) < 0.001;
 
 // Count real renderer selections, not elapsed time or a mocked thumbnail result.
