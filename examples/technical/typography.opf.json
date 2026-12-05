@@ -4,6 +4,8 @@
   "language": "en-US",
   "description": "The typography keys: a light title (fontWeight 300), a sentence-case slide tag in a muted color (design.tag), small tracked capitals for labels (caps and tracking), and body text at 1.3 line spacing with space between paragraphs (lineSpacing and paragraphSpacing). Raleway and Source Sans 3 ship every weight it uses (Light, Medium, SemiBold), so the preview draws each one as written.",
   "design": {
+    "background": "dark2",
+    "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
     "fontScheme": "raleway-source",
     "tag": { "fontSize": 15, "fontWeight": 500, "color": "textSecondary", "caps": "none", "tracking": 0 }
   },
