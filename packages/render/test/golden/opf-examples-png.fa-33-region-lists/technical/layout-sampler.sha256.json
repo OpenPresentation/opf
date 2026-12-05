@@ -2,8 +2,8 @@
   "deck": "technical/layout-sampler.opf.json",
   "entries": {
     "technical/layout-sampler.opf.json#0": {
-      "sha256": "5921c963a04fc467035924dcfbec692f4f4a250a8df652998d71950a49ba5060",
-      "bytes": 5951
+      "sha256": "51b64408eea519d23ff2b7df17f2065056275db80b4633e03aac65b79cbe6741",
+      "bytes": 5725
     },
     "technical/layout-sampler.opf.json#1": {
       "sha256": "66f30c36f7407797df27cbe9198ab350bbe39c99bdece4e97ce8547f0b0da8af",
@@ -208,6 +208,30 @@
     "technical/layout-sampler.opf.json#51": {
       "sha256": "3a2594f264a68ae4e3ca44651eb3d9e16b52d9a0599e35e83580ef0cad02dcf6",
       "bytes": 10987
+    },
+    "technical/layout-sampler.opf.json#52": {
+      "sha256": "bef5feeb77a79a9eef416cd4c19bb9153ee237c9729142c036af0faa0dd4a148",
+      "bytes": 6737
+    },
+    "technical/layout-sampler.opf.json#53": {
+      "sha256": "9825a4dbac8bdfb5aad1f3601524fc244564a0908e618b607cfc34185eda9b42",
+      "bytes": 5122
+    },
+    "technical/layout-sampler.opf.json#54": {
+      "sha256": "c45b08b7392439fae36a368d8c08b07001c046418ae93c3914d6d4dba3743762",
+      "bytes": 6525
+    },
+    "technical/layout-sampler.opf.json#55": {
+      "sha256": "988ad8645e17c533ef1f52edfe5770fc32ba460f579e2e4424b3ea4bebd053d3",
+      "bytes": 10392
+    },
+    "technical/layout-sampler.opf.json#56": {
+      "sha256": "2c602a74a2a9234beff20289263bde8b278c4892568ac359f6b5c37fb40c4ac4",
+      "bytes": 8280
+    },
+    "technical/layout-sampler.opf.json#57": {
+      "sha256": "7786b2286b63a8acb4359f8e2a49df4793142573f6e25850adf134290aeb54e3",
+      "bytes": 9764
     }
   }
 }

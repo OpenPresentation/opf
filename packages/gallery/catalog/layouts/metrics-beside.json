@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "metrics-beside",
+  "name": "Metrics beside",
+  "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+  "tags": [
+    "Numbers"
+  ],
+  "design": {
+    "titleAlignment": "start",
+    "contentAlignment": "start"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "size": 3,
+      "anchor": "middle"
+    },
+    {
+      "name": "body",
+      "size": 5,
+      "accepts": [
+        "metric",
+        "group"
+      ],
+      "flow": "column",
+      "anchor": "middle"
+    }
+  ],
+  "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+  }
+}

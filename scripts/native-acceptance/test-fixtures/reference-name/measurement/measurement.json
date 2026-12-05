@@ -2,26 +2,26 @@
   "schemaVersion": 1,
   "profile": "reference-line-one-name-three-native-archives-v1",
   "input": {
-    "bytes": 125184,
-    "sha256": "6eeb3caf90519a6a7786894198110a57eb2c064a786b646d850701ce376232bc"
+    "bytes": 137452,
+    "sha256": "3eb68e14a8039bbd2c52136ccaa321f8c719de5f0e08180972d5ce3549cc0b69"
   },
-  "requestSha256": "c81ffaa9bd2037631d567f6bfc2a722c46fad4ebc2da64426185dbded17b4950",
-  "envelopeSha256": "fd52d2512c46db0a3defafce5ffe3d5a8a4e39b3a5d28ed7770dd1b390b1c24c",
+  "requestSha256": "f6e41dd50c6756d77e17ed62c306e6ea691fbeae9a249b3f3eb926c3445b9c1a",
+  "envelopeSha256": "ce6b34b439f8aa2053bd87b7d3d2af296d9e86679db1ec9b3df007fcfdce3efd",
   "admission": {
-    "bytes": 2078042,
-    "sha256": "0b084fb912dd396f1e23fac732bf5bc81a28a070dab6ca22e13368b692862758"
+    "bytes": 2077901,
+    "sha256": "789e335e2ae283d99d13966c0d948b230efbfe85887c805708fdaea29eb69b9a"
   },
   "routeComparison": {
-    "bytes": 282231,
-    "sha256": "2fbb93d43d978fc8fc3783cff82aa46e7f7d217f00f39ed206e45687de0c026d"
+    "bytes": 287329,
+    "sha256": "488888a4b834fdeb82a5322044d4c22602df300cdb07072597c5f3cacb97eacb"
   },
   "worker": {
-    "sha256": "282d2d3b61df1664837ae238813a0542f6a7207df30535cef5bea05fc2aeb79c",
+    "sha256": "2dd2f01514de6c8f104cc96a1978acbe5e9eee8c532c79ab8089336ccc6ae3c8",
     "bytes": 93931
   },
-  "controllerRevision": "8ec1bcaea50ef67a4f8a1c0f137245baba2c00e6",
-  "started": "2026-12-05T04:51:55.5544970Z",
-  "finished": "2026-12-05T04:52:00.6030449Z",
+  "controllerRevision": "5cf17e6ceabf87b70ba042d3ae27a191c8ad087d",
+  "started": "2026-12-05T09:23:00.3302365Z",
+  "finished": "2026-12-05T09:23:05.5732619Z",
   "stages": 886,
   "native": {
     "copies": 3,
@@ -85,16 +85,16 @@
   },
   "archives": {
     "before": {
-      "bytes": 130291,
-      "sha256": "fdfd1243d4c1105376c99ccd6cf17bef5e40b8b226f57c99d6abf3b07d311cb6"
+      "bytes": 142697,
+      "sha256": "08e626279d0ee37c609082c7e779448a9cd8dd489b16966622f7b485376181c8"
     },
     "edited": {
-      "bytes": 130301,
-      "sha256": "9606d62bbb78a123207704d062e3edfdc459597b17b265b22812023647df99ed"
+      "bytes": 142707,
+      "sha256": "6bf22970ef418ed21b7c01dbde7d7d842cf6ef3200924fc1051405091554f5af"
     },
     "reopened": {
-      "bytes": 130298,
-      "sha256": "9c6246f30ba806cbe3d6db8af2dc2f5a510f9dff27d8babb3f2f1b4198056c71"
+      "bytes": 142707,
+      "sha256": "c67cd9ba621b945765d4b530592d45209d2e49399d24f4ab695f772fa832230c"
     }
   },
   "rasters": [
@@ -201,6 +201,12 @@
     "ppt/slideLayouts/_rels/slideLayout39.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout4.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout40.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout41.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout42.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout43.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout44.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout45.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout46.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout5.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout6.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout7.xml.rels",
@@ -241,6 +247,12 @@
     "ppt/slideLayouts/slideLayout39.xml",
     "ppt/slideLayouts/slideLayout4.xml",
     "ppt/slideLayouts/slideLayout40.xml",
+    "ppt/slideLayouts/slideLayout41.xml",
+    "ppt/slideLayouts/slideLayout42.xml",
+    "ppt/slideLayouts/slideLayout43.xml",
+    "ppt/slideLayouts/slideLayout44.xml",
+    "ppt/slideLayouts/slideLayout45.xml",
+    "ppt/slideLayouts/slideLayout46.xml",
     "ppt/slideLayouts/slideLayout5.xml",
     "ppt/slideLayouts/slideLayout6.xml",
     "ppt/slideLayouts/slideLayout7.xml",
@@ -291,6 +303,12 @@
     "ppt/tags/opfLayout38.xml",
     "ppt/tags/opfLayout39.xml",
     "ppt/tags/opfLayout4.xml",
+    "ppt/tags/opfLayout40.xml",
+    "ppt/tags/opfLayout41.xml",
+    "ppt/tags/opfLayout42.xml",
+    "ppt/tags/opfLayout43.xml",
+    "ppt/tags/opfLayout44.xml",
+    "ppt/tags/opfLayout45.xml",
     "ppt/tags/opfLayout5.xml",
     "ppt/tags/opfLayout6.xml",
     "ppt/tags/opfLayout7.xml",
@@ -339,7 +357,13 @@
     "ppt/tags/tag43.xml",
     "ppt/tags/tag44.xml",
     "ppt/tags/tag45.xml",
+    "ppt/tags/tag46.xml",
+    "ppt/tags/tag47.xml",
+    "ppt/tags/tag48.xml",
+    "ppt/tags/tag49.xml",
     "ppt/tags/tag5.xml",
+    "ppt/tags/tag50.xml",
+    "ppt/tags/tag51.xml",
     "ppt/tags/tag6.xml",
     "ppt/tags/tag7.xml",
     "ppt/tags/tag8.xml",
@@ -357,12 +381,12 @@
   },
   "retained": {
     "report.json": {
-      "bytes": 80733,
-      "sha256": "c5982bd2cb6feaa48e8834d9a66982a2db64d21a45dae8b912be1f3e6b4d2d5e"
+      "bytes": 80727,
+      "sha256": "17795d2e4732da48ad322acb043fbb09c89def0de4ce5ce730e0a19addd70ff7"
     },
     "stages.jsonl": {
       "bytes": 242861,
-      "sha256": "2514d5db2ac398e53e5451dad36a380230db8dd21c49ee04d1daa2bb8d794545"
+      "sha256": "6f589c62944e940a42765815dda1efc9c68235da7f36050215dc45a0296233ce"
     }
   }
 }
