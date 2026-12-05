@@ -24,7 +24,7 @@ import {
 const T = "slides.0.blocks.0.table";
 const deck = () => ({
   name: "Table options fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [
     {
       id: "table",
@@ -165,8 +165,8 @@ assert.equal(parseTableCellPath("slides.0.blocks.0.table"), undefined, "the tabl
   assert.equal(banded.columns[0], "Region", "the theme header is left alone");
   assert.equal(banded.rows[0][0], "North", "an even body row stays plain");
   assert.deepEqual(banded.rows[1][0], { value: "South", style: { fill: "surfaceAlt" } }, "an odd body row alternates");
-  // The band is visible on a dark theme (minimal) and a light one (classic): alternate rows draw a different fill.
-  for (const theme of ["minimal", "classic"]) {
+  // The band is visible on a dark theme (night) and a light one (studio): alternate rows draw a different fill.
+  for (const theme of ["night", "studio"]) {
     const themed = structuredClone(before);
     themed.design.theme = theme;
     const drawn = svg(prepareTableStyle(themed, T, "banded").presentation);

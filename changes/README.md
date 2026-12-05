@@ -40,9 +40,9 @@ fragment (MR-35, the gallery's stability rule on the shared 0.x line):
 ---
 type: changed
 packages: [gallery]
-drawing: ["layouts:hero", "themes:minimal"]
+drawing: ["layouts:hero", "themes:night"]
 ---
-Moved the hero layout's media region; the minimal theme follows its color scheme.
+Moved the hero layout's media region; the night theme follows its color scheme.
 ```
 
 - Each entry is `<kind>:<id>`, the kind in camelCase: `layouts`, `themes`, `colorSchemes`, `fontSchemes`, `narratives`,

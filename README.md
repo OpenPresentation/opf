@@ -118,7 +118,7 @@ const report = validate(deck);
 console.log(report.valid); // no finding has severity "error"
 console.log(report.findings); // every finding: rule id, severity, category, JSON Pointer path, message, fixes
 // Core ships no catalog records; in Node, validate registers the gallery when a call names no catalogs, and a host may name its own.
-console.log(validate({ ...deck, design: { theme: "classic" } }, { catalogs: [gallery] }).valid);
+console.log(validate({ ...deck, design: { theme: "studio" } }, { catalogs: [gallery] }).valid);
 console.log(Object.keys(gallery.audiences).length);
 ```
 

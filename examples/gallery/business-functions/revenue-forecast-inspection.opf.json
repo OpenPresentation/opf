@@ -40,7 +40,7 @@
   },
   "narrative": "revenue-forecast-inspection-arc",
   "design": {
-    "theme": "classic",
+    "theme": "gazette",
     "colorScheme": {
       "id": "cool-horizon",
       "primary": "#0B6258",
@@ -668,57 +668,54 @@
         }
       },
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
-                ]
-              }
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
+                  "accent2",
                   "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
@@ -745,6 +742,30 @@
             "calm",
             "technical",
             "versatile"
+          ]
+        },
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
           ]
         }
       },
@@ -773,16 +794,22 @@
           "type": "sans-serif",
           "description": "Noto Sans Georgian is a sans serif OPF font scheme for complex script presentations, using Noto Sans Georgian for both headings and body text."
         },
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
+        "lora-figtree": {
+          "name": "Lora and Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
         }
       },
       "layouts": {

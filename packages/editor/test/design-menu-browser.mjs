@@ -17,7 +17,8 @@ const checks = [];
 const mark = (name) => checks.push(name);
 const entry = `import { createDesignMenu } from './src/design-menu.js'; window.opfDm = { createDesignMenu };`;
 const BODY = '<div id="other" style="padding:8px"><button id="outside" type="button">Outside</button></div><div id="bar" style="display:flex;gap:8px;padding:8px"></div>';
-const source = (extra = {}) => deck(3, { ...extra, slides: [{ id: 's1', title: 'One', text: 'Words', layout: 'text' }, { id: 's2', title: 'Two', text: 'Words' }, { id: 's3', title: 'Three', text: 'Words' }] });
+// The deck names night, the middle of the three gallery themes (the shared fixture's studio is the first), so the keyboard checks move both ways.
+const source = (extra = {}) => deck(3, { design: { theme: 'night', fontScheme: 'roboto' }, ...extra, slides: [{ id: 's1', title: 'One', text: 'Words', layout: 'text' }, { id: 's2', title: 'Two', text: 'Words' }, { id: 's3', title: 'Three', text: 'Words' }] });
 
 const app = await startWorkspacePage({ bundle: { extraEntry: entry }, body: BODY });
 const { page, errors } = app;
@@ -45,7 +46,7 @@ const mount = (config = {}) => ev((cfg) => {
 
 const trigger = () => page.getByRole('button', { name: 'Design', exact: true });
 const dialog = () => page.getByRole('dialog', { name: 'Design' });
-// A tab's name is its section and the current choice ("Theme Classic").
+// A tab's name is its section and the current choice ("Theme Night").
 const tabName = (name) => new RegExp(`^${name}( |$)`);
 const tab = (name) => page.getByRole('tab', { name: tabName(name) });
 const tabLabels = () => page.locator('[role=tab]:visible .opf-design-menu-tab-label').allInnerTexts();
@@ -75,12 +76,12 @@ try {
   assert.equal(await page.getByRole('tablist', { name: 'Design' }).isVisible(), true);
   assert.deepEqual(await tabLabels(), ['Theme', 'Colors', 'Fonts', 'Layout']);
   assert.equal(await tab('Theme').getAttribute('aria-selected'), 'true');
-  assert.equal(await page.getByRole('tab', { name: 'Theme Classic', exact: true }).count(), 1, 'a tab\'s name also says the current choice');
+  assert.equal(await page.getByRole('tab', { name: 'Theme Night', exact: true }).count(), 1, 'a tab\'s name also says the current choice');
   assert.equal(await tab('Theme').getAttribute('aria-selected'), 'true', 'the panel opens on Theme');
   assert.equal(await page.getByRole('tabpanel', { name: 'Theme' }).isVisible(), true, 'the tabpanel is named by its tab');
   assert.deepEqual(await ev(() => [...document.querySelectorAll('.opf-design-menu-group')].filter((group) => group.getClientRects().length).map((group) => group.dataset.section)), ['theme'], 'one section at a time');
-  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the six gallery themes');
-  assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 6$/i, 'a small label over the choices');
+  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 3, 'the three gallery themes');
+  assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 3$/i, 'a small label over the choices');
   await tab('Colors').click();
   assert.equal(await menu('Colors').getByRole('menuitemradio').count(), 16);
   await tab('Layout').click();
@@ -93,8 +94,8 @@ try {
   mark('structure and ARIA');
 
   // ---- the current choice is marked ---------------------------------------------------------------------------------------------------
-  assert.deepEqual(await checkedIn('theme'), ['classic']);
-  assert.deepEqual(await checkedIn('colors'), ['cool-horizon'], 'an unset color scheme is the one the theme brings');
+  assert.deepEqual(await checkedIn('theme'), ['night']);
+  assert.deepEqual(await checkedIn('colors'), ['night'], 'an unset color scheme is the one the theme brings');
   assert.deepEqual(await checkedIn('fonts'), ['roboto']);
   assert.deepEqual(await checkedIn('layout'), ['text'], 'the layout of the current slide');
   const marked = await ev(() => { const row = document.querySelector('[data-section=layout][aria-checked=true]'); const s = getComputedStyle(row); return { weight: s.fontWeight, ground: s.backgroundColor, check: getComputedStyle(row.querySelector('.opf-design-menu-check')).visibility }; });
@@ -107,34 +108,30 @@ try {
   await tab('Theme').click();
   await page.keyboard.press('Escape');
   await trigger().click();
-  assert.equal(await radio('Theme', 'Classic').getAttribute('aria-checked'), 'true');
-  assert.equal(await radio('Theme', 'Bold').getAttribute('aria-checked'), 'false');
-  assert.equal(await focusedValue(), 'classic', 'opening focuses the current choice');
+  assert.equal(await radio('Theme', 'Night').getAttribute('aria-checked'), 'true');
+  assert.equal(await radio('Theme', 'Gazette').getAttribute('aria-checked'), 'false');
+  assert.equal(await focusedValue(), 'night', 'opening focuses the current choice');
   mark('current choice marked');
 
   // ---- keyboard: the rows ---------------------------------------------------------------------------------------------------------------
   await page.keyboard.press('ArrowDown');
-  assert.equal(await ev(() => document.activeElement.dataset.section + ':' + document.activeElement.dataset.value), 'theme:bold');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  assert.equal(await focusedValue(), 'gazette');
+  assert.equal(await ev(() => document.activeElement.dataset.section + ':' + document.activeElement.dataset.value), 'theme:gazette');
   await page.keyboard.press('ArrowDown');
   assert.equal(await focusedValue(), 'More design options…', 'past the last row is the More row');
   await page.keyboard.press('ArrowUp');
   assert.equal(await focusedValue(), 'gazette');
   await page.keyboard.press('Home');
-  assert.equal(await focusedValue(), 'minimal');
+  assert.equal(await focusedValue(), 'studio');
   await page.keyboard.press('ArrowUp');
   assert.equal(await ev(() => [document.activeElement.getAttribute('role'), document.activeElement.dataset.section]).then((v) => v.join(':')), 'tab:theme', 'up from the first row is the tab');
   await page.keyboard.press('ArrowDown');
-  assert.equal(await focusedValue(), 'classic', 'down from the tab is the current choice');
+  assert.equal(await focusedValue(), 'night', 'down from the tab is the current choice');
   await page.keyboard.press('End');
   assert.equal(await focusedValue(), 'More design options…');
   await page.keyboard.press('Home');
-  await page.keyboard.press('c');
-  assert.equal(await focusedValue(), 'classic', 'typeahead moves to the next row that starts with the letter');
-  assert.deepEqual(await ev(() => [...document.querySelectorAll('.opf-design-menu-item')].filter((n) => n.tabIndex === 0).map((n) => n.dataset.value)), ['classic'], 'one row is in the Tab order (roving)');
+  await page.keyboard.press('n');
+  assert.equal(await focusedValue(), 'night', 'typeahead moves to the next row that starts with the letter');
+  assert.deepEqual(await ev(() => [...document.querySelectorAll('.opf-design-menu-item')].filter((n) => n.tabIndex === 0).map((n) => n.dataset.value)), ['night'], 'one row is in the Tab order (roving)');
   // A grid: Colors has two columns, so Down moves by two and Right by one.
   await tab('Colors').click();
   await page.keyboard.press('ArrowDown');
@@ -171,7 +168,7 @@ try {
   assert.equal(await ev(() => document.activeElement.getAttribute('aria-label')), 'Close', 'Shift+Tab from the tab reaches Close');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  assert.equal(await focusedValue(), 'classic', 'Tab from the tab reaches the section');
+  assert.equal(await focusedValue(), 'night', 'Tab from the tab reaches the section');
   await page.keyboard.press('Escape');
   assert.equal(await dialog().count(), 0, 'Escape closes');
   assert.equal(await ev(() => document.activeElement.className), 'opf-design-menu-trigger', 'and returns focus to the button');
@@ -197,29 +194,29 @@ try {
   // ---- applying a theme: one undoable edit, the panel stays open, the foot says it with Undo ------------------------------------------------------
   await trigger().click();
   assert.match(await foot().innerText(), /A theme sets colors, fonts and backgrounds together/, 'the Theme section has a hint in its foot');
-  await radio('Theme', 'Bold').click();
+  await radio('Theme', 'Gazette').click();
   assert.equal(await dialog().isVisible(), true, 'the panel stays open to try more');
   let d = await doc();
-  assert.equal(d.design.theme, 'bold');
+  assert.equal(d.design.theme, 'gazette');
   assert.deepEqual(await ev(() => window.t.sources), ['design-menu'], 'one edit, source design-menu');
-  assert.deepEqual(await checkedIn('theme'), ['bold']);
-  assert.deepEqual(await checkedIn('colors'), ['burnt-orange'], 'the colors follow the theme');
-  assert.deepEqual(await checkedIn('fonts'), ['impact']);
-  assert.match((await ev(() => window.t.status)).at(-1), /^Theme set to Bold\./);
-  assert.match(await page.locator('.opf-design-menu-live').innerText(), /^Theme set to Bold\./);
-  assert.match(await foot().innerText(), /Theme set to Bold\.[\s\S]*Undo/, 'the foot says what happened, with Undo');
-  assert.equal(await focusedValue(), 'bold', 'the clicked row keeps the focus');
+  assert.deepEqual(await checkedIn('theme'), ['gazette']);
+  assert.deepEqual(await checkedIn('colors'), ['gazette'], 'the colors follow the theme');
+  assert.deepEqual(await checkedIn('fonts'), ['lora-figtree']);
+  assert.match((await ev(() => window.t.status)).at(-1), /^Theme set to Gazette\./);
+  assert.match(await page.locator('.opf-design-menu-live').innerText(), /^Theme set to Gazette\./);
+  assert.match(await foot().innerText(), /Theme set to Gazette\.[\s\S]*Undo/, 'the foot says what happened, with Undo');
+  assert.equal(await focusedValue(), 'gazette', 'the clicked row keeps the focus');
   await foot().getByRole('button', { name: 'Undo' }).click();
-  assert.equal((await doc()).design.theme, 'classic', 'the foot\'s Undo restores the theme in one step');
+  assert.equal((await doc()).design.theme, 'night', 'the foot\'s Undo restores the theme in one step');
   assert.equal((await doc()).design.fontScheme, 'roboto', 'and its bundled font scheme');
-  assert.deepEqual(await checkedIn('theme'), ['classic'], 'the open panel follows the undo');
+  assert.deepEqual(await checkedIn('theme'), ['night'], 'the open panel follows the undo');
   assert.match(await foot().innerText(), /^Undone\.$/);
   assert.equal(await foot().getByRole('button', { name: 'Undo' }).count(), 0, 'Undo is spent');
-  await radio('Theme', 'Bold').click();
+  await radio('Theme', 'Gazette').click();
   await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/name', value: 'Renamed' }], { source: 'host' }));
   assert.equal(await foot().getByRole('button', { name: 'Undo' }).count(), 0, 'another edit takes Undo away: it would undo that one');
   await ev(() => { window.t.session.undo(); window.t.session.undo(); });
-  assert.equal((await doc()).design.theme, 'classic');
+  assert.equal((await doc()).design.theme, 'night');
   mark('theme applies, the foot undoes in one step');
 
   // ---- color scheme, font scheme, layout -----------------------------------------------------------------------------------------------------
@@ -229,7 +226,7 @@ try {
   assert.match((await ev(() => window.t.status)).at(-1), /^Colors set to Slate Gray\./);
   await ev(() => window.t.session.undo());
   assert.equal((await doc()).design.colorScheme, undefined, 'undo');
-  assert.deepEqual(await checkedIn('colors'), ['cool-horizon']);
+  assert.deepEqual(await checkedIn('colors'), ['night']);
   await pick('Fonts', 'Fonts', 'Consolas');
   assert.equal((await doc()).design.fontScheme, 'consolas');
   assert.deepEqual(await checkedIn('fonts'), ['consolas']);
@@ -255,7 +252,7 @@ try {
   assert.deepEqual(await checkedIn('layout'), ['text']);
   // Choosing what is set changes nothing.
   const before = await ev(() => window.t.sources.length);
-  await pick('Theme', 'Theme', 'Classic');
+  await pick('Theme', 'Theme', 'Night');
   assert.equal(await ev(() => window.t.sources.length), before, 'no edit');
   assert.match((await ev(() => window.t.status)).at(-1), /already set/);
   // A deck-level choice that slides override says so.
@@ -302,19 +299,19 @@ try {
   // ---- external changes and refresh ------------------------------------------------------------------------------------------------------------
   await mount();
   await trigger().click();
-  await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/design/theme', value: 'bold' }], { source: 'host' }));
-  assert.deepEqual(await checkedIn('theme'), ['bold'], 'an open menu follows an external edit');
+  await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/design/theme', value: 'gazette' }], { source: 'host' }));
+  assert.deepEqual(await checkedIn('theme'), ['gazette'], 'an open menu follows an external edit');
   await page.keyboard.press('Escape');
-  await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/design/theme', value: 'minimal' }], { source: 'host' }));
+  await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/design/theme', value: 'studio' }], { source: 'host' }));
   await trigger().click();
-  assert.deepEqual(await checkedIn('theme'), ['minimal'], 'a closed menu is current when it opens');
+  assert.deepEqual(await checkedIn('theme'), ['studio'], 'a closed menu is current when it opens');
   // The catalogs() function is read again by refresh().
   await ev(() => { window.t.cats = []; window.t.menu.refresh(); });
   assert.equal(await tab('Theme').count(), 0, 'a section with no choices has no tab');
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-empty').hidden), false, 'with no catalog the menu says there is nothing to offer');
   assert.match(await page.locator('.opf-design-menu-empty').innerText(), /No design choices/);
   await ev(() => { window.t.cats = [window.opfWs.gallery]; window.t.menu.refresh(); });
-  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the choices come back with the catalog');
+  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 3, 'the choices come back with the catalog');
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-empty').hidden), true);
   await page.keyboard.press('Escape');
   mark('external change and refresh');
@@ -323,7 +320,7 @@ try {
   await mount();
   await trigger().click();
   await ev(() => { window.t.session.applyPatch = () => { throw new Error('The source is not valid.'); }; });
-  await radio('Theme', 'Bold').click();
+  await radio('Theme', 'Gazette').click();
   assert.equal((await ev(() => window.t.status)).at(-1), 'The source is not valid.');
   assert.match(await foot().innerText(), /^The source is not valid\.$/, 'the foot says it, with no Undo');
   assert.equal(await dialog().isVisible(), true);
@@ -433,12 +430,12 @@ try {
   // ---- thumbnails, swatches, fonts, density ----------------------------------------------------------------------------------------------------
   await mount();
   await trigger().click();
-  const thumb = await radio('Theme', 'Bold').locator('.opf-design-menu-thumb').evaluate((node) => ({ ground: node.style.backgroundColor, accent: node.querySelector('.opf-design-menu-thumb-accent').style.backgroundColor, w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height }));
-  // DD-01: Burnt Orange leads with its deep orange (#A64600) on its warm off-white (#FBF6F1).
-  assert.equal(thumb.accent, 'rgb(166, 70, 0)', 'a theme shows its own colors: Burnt Orange\'s first accent');
-  assert.equal(thumb.ground, 'rgb(251, 246, 241)', 'on its background');
+  const thumb = await radio('Theme', 'Gazette').locator('.opf-design-menu-thumb').evaluate((node) => ({ ground: node.style.backgroundColor, accent: node.querySelector('.opf-design-menu-thumb-accent').style.backgroundColor, w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height }));
+  // DD-07: Gazette leads with its brick (#A04436) on its paper (#F6EFE2).
+  assert.equal(thumb.accent, 'rgb(160, 68, 54)', 'a theme shows its own colors: Gazette\'s first accent');
+  assert.equal(thumb.ground, 'rgb(246, 239, 226)', 'on its background');
   assert.deepEqual([thumb.w, thumb.h], [96, 54], 'a 16:9 thumbnail');
-  assert.match(await radio('Theme', 'Bold').getAttribute('aria-describedby').then((id) => ev((i) => document.getElementById(i).textContent, id)), /^Burnt Orange · Impact$/, 'its second line names its schemes');
+  assert.match(await radio('Theme', 'Gazette').getAttribute('aria-describedby').then((id) => ev((i) => document.getElementById(i).textContent, id)), /^Gazette · Lora and Figtree$/, 'its second line names its schemes');
   await tab('Colors').click();
   const swatches = await radio('Colors', 'Slate Gray').locator('.opf-design-menu-swatch').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
   assert.equal(swatches.length, 4, 'four accent swatches, joined in one chip');
@@ -482,8 +479,8 @@ try {
   assert.equal(await menu('Slide layout').count(), 1);
   await tab('Skin').click();
   assert.equal(await page.getByRole('button', { name: 'All options' }).count(), 1);
-  await radio('Skin', 'Bold').click();
-  assert.equal((await ev(() => window.t.status)).at(-1), 'theme=Bold');
+  await radio('Skin', 'Gazette').click();
+  assert.equal((await ev(() => window.t.status)).at(-1), 'theme=Gazette');
   await page.keyboard.press('Escape');
   mark('labels override every string');
 
@@ -495,9 +492,9 @@ try {
   await ev(() => window.t.menu.menuItems()[0].run());
   assert.equal(await ev(() => document.querySelector('.opf-design-menu').dataset.mode), 'sheet', 'with no button to anchor to it opens as a sheet');
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-popover').hidden), false);
-  assert.equal(await focusedValue(), 'classic');
-  await radio('Theme', 'Bold').click();
-  assert.equal((await doc()).design.theme, 'bold');
+  assert.equal(await focusedValue(), 'night');
+  await radio('Theme', 'Gazette').click();
+  assert.equal((await doc()).design.theme, 'gazette');
   await page.keyboard.press('Escape');
   assert.equal(await ev(() => document.activeElement.id), 'outside', 'focus returns to what had it');
   await ev(() => { document.querySelector('#bar').style.display = 'flex'; });
@@ -576,8 +573,8 @@ try {
   await tab('Theme').click();
   assert.equal(await page.locator('.opf-design-menu-scrim').isVisible(), true);
   assert.equal(await ev(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll');
-  await radio('Theme', 'Bold').click();
-  assert.equal((await doc()).design.theme, 'bold', 'choosing works in the sheet and keeps it open');
+  await radio('Theme', 'Gazette').click();
+  assert.equal((await doc()).design.theme, 'gazette', 'choosing works in the sheet and keeps it open');
   assert.equal(await page.getByRole('dialog', { name: 'Design' }).isVisible(), true);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   assert.equal(await dialog().count(), 0, 'the close button closes');
@@ -635,7 +632,7 @@ try {
   await ev(() => window.t.menu.destroy());
   await ev(() => window.t.menu.open());
   assert.equal(await page.locator('.opf-design-menu').count(), 0, 'safe twice; nothing comes back');
-  await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/design/theme', value: 'bold' }], { source: 'host' }));
+  await ev(() => window.t.session.applyPatch([{ op: 'replace', path: '/design/theme', value: 'gazette' }], { source: 'host' }));
   mark('destroy');
 
   assert.deepEqual(errors, []);
@@ -664,8 +661,8 @@ try {
   assert.ok(sizes.length > 100, 'rows are measured');
   assert.deepEqual(sizes.filter((size) => size.h < 44 - 0.5 || (size.name === 'Close' && size.w < 44)), [], 'every row, tab, the filter and the close button are at least 44px');
   await touch.page.getByRole('tab', { name: /^Theme( |$)/ }).tap();
-  await touch.page.getByRole('menuitemradio', { name: 'Bold', exact: true }).first().tap();
-  assert.equal((await tev(() => window.t.session.presentation)).design.theme, 'bold', 'tapping a row applies it');
+  await touch.page.getByRole('menuitemradio', { name: 'Gazette', exact: true }).first().tap();
+  assert.equal((await tev(() => window.t.session.presentation)).design.theme, 'gazette', 'tapping a row applies it');
   assert.equal(await tev(() => document.documentElement.scrollWidth <= innerWidth), true);
   mark('touch sizes');
   assert.deepEqual(touch.errors, []);

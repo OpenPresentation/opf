@@ -26,7 +26,7 @@ export const yamlTriggers = [
   ['Y-TRG-010', 'R-CMP-20', 'a blank document offers the deck snippet', 'yaml', '|', [K('Control+Space')], { popup: { open: 1, has: ['deck', 'slides'] } }],
   ['Y-TRG-011', 'R-CMP-20', 'flow sequence item values', 'yaml', 'audience: [|]', [K('Control+Space')], { popup: { open: 1, has: ['board'] } }],
   ['Y-TRG-012', 'R-CMP-20', 'nested under design: keys of Design only', 'yaml', 'slides:\n  - title: a\ndesign:\n  |', [K('Control+Space')], { popup: { open: 1, has: ['theme', 'colorScheme', 'fontScheme'], not: ['slides'] } }],
-  ['Y-TRG-013', 'R-CMP-20', 'a flow mapping offers keys', 'yaml', 'design: {theme: minimal, |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
+  ['Y-TRG-013', 'R-CMP-20', 'a flow mapping offers keys', 'yaml', 'design: {theme: night, |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
   ['Y-TRG-014', 'R-CMP-20', 'a flow mapping value offers the enum', 'yaml', 'design: {titleAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-TRG-015', 'R-CMP-20', 'items of a list of ids', 'yaml', 'audience:\n  - |', [K('Control+Space')], { popup: { open: 1, has: ['board', 'customer'] } }],
   ['Y-TRG-016', 'R-CMP-04', 'a list of lines of text never opens', 'yaml', 'slides:\n  - title: a\n    items:\n      - |', [T('Rev')], { popup: { open: 0 } }],
@@ -203,8 +203,8 @@ yamlCases.push(...yamlXrefs);
 
 // Snippets for the keys of a deck (SPEC 5): design, organization, speaker; and a key with its value as one undo step.
 export const yamlSnippets = [
-  ['Y-SNP-001', 'R-CMP-16', 'design: accepting the key writes the three members and opens the theme list', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'minimal'] }, text: 'name: x\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: ' }],
-  ['Y-SNP-002', 'R-CMP-16', 'design: three picks fill the design', 'yaml', 'slides:\n  - title: a\n|', [T('design'), K('Tab'), T('mini'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'minimal', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
+  ['Y-SNP-001', 'R-CMP-16', 'design: accepting the key writes the three members and opens the theme list', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: 'name: x\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: ' }],
+  ['Y-SNP-002', 'R-CMP-16', 'design: three picks fill the design', 'yaml', 'slides:\n  - title: a\n|', [T('design'), K('Tab'), T('nigh'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'night', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
   ['Y-SNP-003', 'R-CMP-16', 'speaker: the id is a selected placeholder and the name follows (deviation from SPEC 5: the Speaker schema requires both)', 'yaml', 'name: x\n|', [T('speak'), K('Tab')], { text: 'name: x\nspeaker:\n  id: ⟦alice⟧\n  name: Name' }],
   ['Y-SNP-004', 'R-CMP-16', 'speaker: Tab walks from the id to the name', 'yaml', 'name: x\n|', [T('speak'), K('Tab'), T('ada'), K('Tab'), T('Ada')], { deck: { '/speaker/id': 'ada', '/speaker/name': 'Ada' } }],
   ['Y-SNP-005', 'R-CMP-16', 'design in a flow mapping of a slide is the plain key', 'yaml', 'slides:\n  - {title: a, |}', [T('design'), K('Tab')], { has: '{title: a, design: ' }],
@@ -219,8 +219,8 @@ yamlCases.push(...yamlSnippets);
 // Flow collections that run over several lines and quoted scalars that do: the place of the caret is found from the lines above it, on a draft too.
 export const yamlMultiline = [
   ['Y-FLW-001', 'R-CMP-20', 'a flow list continued on the next line offers the ids', 'yaml', 'audience: [board,\n  |]', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],
-  ['Y-FLW-002', 'R-CMP-20', 'a flow mapping continued on the next line offers the keys left', 'yaml', 'design: {theme: minimal,\n  |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
-  ['Y-FLW-003', 'R-CMP-20', 'the value of a key in a continued flow mapping', 'yaml', 'design: {theme: minimal,\n  titleAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['Y-FLW-002', 'R-CMP-20', 'a flow mapping continued on the next line offers the keys left', 'yaml', 'design: {theme: night,\n  |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
+  ['Y-FLW-003', 'R-CMP-20', 'the value of a key in a continued flow mapping', 'yaml', 'design: {theme: night,\n  titleAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-FLW-004', 'R-CMP-20', 'typing in the continuation opens the list', 'yaml', 'audience: [board,\n  |]', [T('cus')], { popup: { open: 1, has: ['customer'] } }],
   ['Y-FLW-005', 'R-CMP-21', 'Tab accepts in the continuation and keeps the closing bracket', 'yaml', 'audience: [board,\n  |]', [T('cus'), K('Tab')], { text: 'audience: [board,\n  customer|]' }],
   ['Y-FLW-006', 'R-CMP-20', 'a comment in the first line of the flow collection does not hide the lines below', 'yaml', 'audience: [board, # first\n  |]', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],

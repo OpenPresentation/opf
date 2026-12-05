@@ -47,7 +47,7 @@ const PIXEL =
 
 export const baseDeck = () => ({
   name: "Switch fixture",
-  design: { theme: "minimal", fontScheme: "aptos", colorScheme: "cool-horizon" },
+  design: { theme: "night", fontScheme: "aptos", colorScheme: "cool-horizon" },
   language: "en-US",
   narrative: "problem-solution",
   tone: "formal",
@@ -141,18 +141,18 @@ export const cases = [
   },
   {
     dimension: "themes",
-    value: "classic",
+    value: "studio",
     options: {},
     slide: 0,
     preview: "svg",
     // OPF 0.15: the theme's own colour and font schemes apply. The deck's overrides of them are removed; nothing is copied
     // out of the record (the deck sets no background or size, so those need no patch).
     patches: [
-      { op: "replace", path: "/design/theme", value: "classic" },
+      { op: "replace", path: "/design/theme", value: "studio" },
       { op: "remove", path: "/design/colorScheme" },
       { op: "remove", path: "/design/fontScheme" },
     ],
-    fonts: { heading: "Tenorite Display", body: "Tenorite" },
+    fonts: { heading: "Figtree", body: "Figtree" },
   },
   {
     dimension: "audiences",

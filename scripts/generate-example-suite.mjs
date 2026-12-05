@@ -366,12 +366,12 @@ function organizationLogo(index) {
     : "asset:brand-logo";
 }
 
-// RR-96 (gallery 4): the catalog has no `dark` theme; dark is a `design.variant` of every theme. The 100 decks keep the
-// rotation they had with four themes (bold, classic, dark, minimal), so only the former `dark` decks change: they use
-// `classic`, with `variant: "dark1"` when the deck's own background is dark1. The other backgrounds of those decks
-// (light, picture, pattern) were always drawn light, because design.background overrides the theme's, so they get no
-// variant and look as before.
-const EXAMPLE_THEMES = ["bold", "classic", "classic", "minimal"];
+// RR-96 (gallery 4): the catalog has no `dark` theme; dark is a `design.variant` of every theme. The 100 decks keep a
+// rotation of four slots; the third slot (the former `dark` decks) adds `variant: "dark1"` when the deck's own background
+// is dark1. The other backgrounds of those decks (light, picture, pattern) are drawn light, because design.background
+// overrides the theme's, so they get no variant. DD-07: the wave 1 themes replace the retired ones by look (bold -> studio,
+// classic -> gazette, minimal -> night).
+const EXAMPLE_THEMES = ["studio", "gazette", "gazette", "night"];
 
 function themeFor(catalogs, index, background) {
   for (const id of EXAMPLE_THEMES) {

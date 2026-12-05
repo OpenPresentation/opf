@@ -6,7 +6,7 @@ import { lineForPath, lineOfOffset, offsetOfLine, pathSegments } from '../src/so
 // RR-98: the source pane finds the line of a JSON Pointer in JSON (exactly) and in YAML and Markdown (best effort).
 const deck = {
   name: 'D',
-  design: { theme: 'minimal' },
+  design: { theme: 'night' },
   slides: [
     { title: 'A', text: 'hi' },
     { title: 'B', subtitle: 'sub', items: ['x', 'y'], layout: 'title', design: { contentAlignment: 'start' } },

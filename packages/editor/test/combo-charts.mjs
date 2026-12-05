@@ -16,7 +16,7 @@ import { compatibleChartTypes, switchDimension } from "../dist/switches.js";
 
 const C = "slides.0.blocks.0.chart";
 const data = { columns: ["Quarter", { name: "Revenue", format: "$#,##0.0" }, "Cost", { name: "Margin", format: "0%" }], rows: [["Q1", 12.4, 8, 0.31], ["Q2", 18.1, 11, 0.34]] };
-const deck = (chart) => ({ name: "Combo fixture", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "chart", title: "Revenue and margin", blocks: [{ chart: { type: "combo", data, ...chart } }] }] });
+const deck = (chart) => ({ name: "Combo fixture", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "chart", title: "Revenue and margin", blocks: [{ chart: { type: "combo", data, ...chart } }] }] });
 const session = (chart = {}) => createEditorSession(deck(chart), { rejectInvalid: true });
 const plan = (editor) => readChartOptions(editor.get(C), editor.presentation).combo.series.map((entry) => `${entry.name}:${entry.role}/${entry.axis}`);
 

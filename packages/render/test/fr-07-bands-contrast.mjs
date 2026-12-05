@@ -30,7 +30,7 @@ const combos = themes.flatMap((theme) => schemes.flatMap((colorScheme) => varian
     if (asserted && ratio < worst[check].ratio) worst[check] = { ratio, ...detail };
   };
   for (const design of combos) {
-    asserted = design.theme === 'classic' && (design.variant === 'light1' || design.variant === 'dark1');
+    asserted = design.theme === 'studio' && (design.variant === 'light1' || design.variant === 'dark1');
     const input = deck({ type: 'column', legend: 'none', data: { columns: ['Q', 'A', 'B', 'C'], rows: [['Q1', 1, 1, 1], ['Q2', 2, 1, 2]] }, bands: BANDS }, design);
     const slide = resolvePresentation(input).slides[0], surface = slide.design.backgroundColor ?? slide.design.colors.background;
     const svg = toSvg(input, 1, { trace: true }), bands = bandFills(marks(svg));

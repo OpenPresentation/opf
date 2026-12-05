@@ -29,7 +29,7 @@ const source = {
   name: 'Variant, trend and fit',
   language: 'en-US',
   assets: { photo: PIXEL },
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'plain', title: 'Plain' },
     { id: 'part', title: 'Part two', layout: 'section' },
