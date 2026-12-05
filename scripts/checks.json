@@ -16,6 +16,7 @@
   "changed": {
     "always": ["check:changes", "check:native-fragment", "check:evidence-size"],
     "rules": [
+      {"match": ["packages/photos/"], "run": ["check:picture-licenses"]},
       {"match": ["scripts/published-matrix/parity-work-directory.mjs", "scripts/published-matrix/installed-parity.mjs"], "run": ["check:parity-work-directory"]},
       {"match": ["docs/programs/font-fidelity-everywhere/gallery-support/parity/build.ps1", "docs/programs/font-fidelity-everywhere/gallery-support/parity/run.ps1"], "run": ["check:parity-wrappers"]},
       {"match": ["docs/programs/font-fidelity-everywhere/gallery-support/parity/scripts/render-api.mjs", "docs/programs/font-fidelity-everywhere/gallery-support/parity/scripts/font-availability.mjs", "docs/programs/font-fidelity-everywhere/gallery-support/parity/scripts/parity.mjs"], "run": ["check:audit-render-api"]},

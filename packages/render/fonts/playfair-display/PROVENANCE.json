@@ -43,6 +43,14 @@
       "italic": true,
       "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff",
       "upstreamUrl": "https://raw.githubusercontent.com/clauseggers/Playfair/6e115d70ee7ff6ed887babf3829ccd1de65fd2bd/fonts/TTF/PlayfairDisplay-BoldItalic.ttf"
+    },
+    {
+      "file": "PlayfairDisplay-Black.ttf",
+      "family": "Playfair Display",
+      "weight": 900,
+      "italic": false,
+      "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168",
+      "upstreamUrl": "https://raw.githubusercontent.com/clauseggers/Playfair/6e115d70ee7ff6ed887babf3829ccd1de65fd2bd/fonts/TTF/PlayfairDisplay-Black.ttf"
     }
   ]
 }
