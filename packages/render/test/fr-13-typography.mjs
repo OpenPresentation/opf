@@ -79,4 +79,14 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   assert.deepEqual(black.filter(diagnostic => diagnostic.code === 'font-weight-substituted'), []);
 }
 
+// An author's weight the metric row does not declare (Aptos Display 300) resolves to the declared replacement's nearest weight in
+// metric mode, reported visual, without first needing the role's own face; the same weight without an author's request still throws.
+{
+  const metric = fonts.registry;
+  const light = metric.resolveFont({fontFamily: 'Aptos Display', fontWeight: 300, requestedWeight: 300});
+  assert.deepEqual([light.resolvedFamily, light.resolvedWeight, light.compatibility], ['Intos Display', 400, 'visual']);
+  assert.throws(() => metric.resolveFont({fontFamily: 'Aptos Display', fontWeight: 300}), {code: 'font-unavailable'});
+  assert.throws(() => metric.resolveFont({fontFamily: 'Aptos', fontWeight: 500}), {code: 'font-unavailable'});
+}
+
 console.log('FR-13: small capitals, tracking, spacing, design.tag and weight substitution draw as core lays them out.');

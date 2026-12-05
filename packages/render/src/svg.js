@@ -27,7 +27,7 @@ import {
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
-import { disabledFeaturesStyle } from "./font-compatibility.js";
+import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
 import { renderCaption, renderFootnotes } from "./annotations.js";
 import { linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
@@ -334,6 +334,12 @@ const LINK_URL = /^(https?:|mailto:|tel:|slide:)/i;
  * FR-03: whether a link opens outside the deck: the schemes the renderer draws as a link except `slide:<id>` (a viewer shows that slide itself).
  * A host that opens links for a read-only slide view asks this and ignores every other address (a `javascript:` or `data:` link is never opened).
  */
+/** FR-13: the role family resolved to an alternate of its policy row, not the row's declared replacement (substitutes[0]). */
+function resolvedToAlternate(named, resolved) {
+  const row = FONT_COMPATIBILITY.find(entry => entry.requestedFamily.toLowerCase() === named.toLowerCase());
+  return !!row && row.substitutes.slice(1).some(family => family.toLowerCase() === resolved.toLowerCase());
+}
+
 export function isOpenableLink(href) {
   return typeof href === "string" && LINK_URL.test(href) && !/^slide:/i.test(href);
 }
@@ -633,9 +639,12 @@ function bindSlide(presentation, index, context) {
   // A symbol-encoded family (Symbol, Wingdings, Webdings; FF-45) keeps its name too: each run resolves it again and the script-font planner
   // maps the run's private-use codes through the symbol table (symbol-fonts.js), as it does for a symbol run. Resolving the role to the open
   // symbol face here would drop the encoding, and the codes would reach a face with no glyph for them (missing-glyph).
+  // FR-13: a role that resolved to an alternate of its policy row (Aptos Display to Carlito, because the registry holds no Intos Display
+  // 700 yet) keeps its name too, so each run resolves it again: a run at an author's weight (a title at 300) then finds the declared
+  // replacement's nearest face as a registry holding every face does, and a run at the role's own weight still draws the alternate.
   // The rule is core's resolveDrawnFontFamilies, which validate and paginate compose with too (WI-1, P24); the renderer decides
-  // the two exceptions from the font policy and symbol tables it already holds.
-  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase());
+  // the exceptions from the font policy and symbol tables it already holds.
+  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
   const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
   reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
