@@ -77,7 +77,9 @@ export function hasMathNotation(text) {
  * dingbats, braille, the supplemental arrows, symbols and arrows, and the pictograph blocks of plane 1. A character with emoji
  * presentation is the emoji face's (Zsye), and the rarer mathematical blocks are Zmth's.
  */
-const symbolNotation = /(?!\p{Emoji_Presentation})[←-⏿①-➿⟰-⟿⠀-⥿⬀-⯿\u{1F000}-\u{1F0FF}\u{1F300}-\u{1F6FF}\u{1F780}-\u{1F8FF}\u{1FB00}-\u{1FBFF}]/u;
+// U+2212 (the minus sign charts draw for negative values) is in every text face and in Noto Sans, the chain's first face; it
+// asks for no symbol face.
+const symbolNotation = /(?!\p{Emoji_Presentation}|−)[←-⏿①-➿⟰-⟿⠀-⥿⬀-⯿\u{1F000}-\u{1F0FF}\u{1F300}-\u{1F6FF}\u{1F780}-\u{1F8FF}\u{1FB00}-\u{1FBFF}](?!️)/u;
 /**
  * True when the text holds a symbol a text face may lack (`symbolNotation`). Such text asks for the open symbol faces (Zsym:
  * Noto Sans Symbols 2, Noto Sans Symbols, Noto Sans Math) under `scripts: 'auto'`, `ensure` and the lazy loaders; glyph fallback

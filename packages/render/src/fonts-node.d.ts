@@ -96,7 +96,7 @@ export interface NodeFontsHandle extends FontsHandle {
   pending(presentation: unknown, renderOptions?: Partial<ToSvgOptions>): string[];
 }
 export interface LoadFontsOptions extends FontRegistryOptions, ScriptPackOptions {
-  /** `base` (default): the bundled Roboto faces. `office`: the metric and visual substitutes for the Office families plus the open families font schemes select. `none`: only the `faces` you supply. */
+  /** `base` (default): the bundled Roboto faces plus the bundled faces of the engine default font scheme (DD-29), so a deck that names no font scheme renders. `office`: the metric and visual substitutes for the Office families plus the open families font schemes select. `none`: only the `faces` you supply. */
   pack?: "base" | "office" | "none";
   /** With pack "office": add the base Roboto faces too; default true. */
   includeBaseFonts?: boolean;
