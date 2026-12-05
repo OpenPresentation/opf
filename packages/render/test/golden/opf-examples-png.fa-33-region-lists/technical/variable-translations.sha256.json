@@ -2,19 +2,19 @@
   "deck": "technical/variable-translations.opf.json",
   "entries": {
     "technical/variable-translations.opf.json#0": {
-      "sha256": "b1ddc250d03b119e16db7bfa6b4cf463b5365474c4afc91c9ca56a5425c66a6a",
-      "bytes": 4111
+      "sha256": "828339c4da2dd87f47ee826538155c8275e47deca20a9af9ad10fb1e4127274d",
+      "bytes": 4091
     },
     "technical/variable-translations.opf.json#1": {
-      "sha256": "a98780a50b577af85caaeb7593510b066cdd3610c6b872b113cace7f0dc4829c",
-      "bytes": 4421
+      "sha256": "fbdc736bbb7c7bbf1503d76dcba4a7df0b12d2fe5566b12a37e4c92013ff6e06",
+      "bytes": 4386
     },
     "technical/variable-translations.opf.json#2": {
-      "sha256": "14e39ff5e8dfeca1e06812c5b9c15ebae244bfe72ed75569dcdd4031ddc3aada",
-      "bytes": 4680
+      "sha256": "5baf0c237cd5768ab15483796526d5b0e685c9fc8fde2379ab405c66cc350d0c",
+      "bytes": 4647
     },
     "technical/variable-translations.opf.json#3": {
-      "sha256": "f4197bacb4199be150a3963aed2b3e086762e1eea8d36255f1718852f51eb5ae",
+      "sha256": "2c23b2cdaa0c8872ae625896543511a59d4f24a4ac58c419beaeb20921258c2b",
       "bytes": 4760
     }
   }
