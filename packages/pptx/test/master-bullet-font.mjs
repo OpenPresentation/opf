@@ -39,9 +39,9 @@ assert.ok(fonts.filter(font => font.typeface === '+mn-lt').every(font => font.pa
 // Byte-deterministic output.
 assert.equal(Buffer.compare(Buffer.from(first), Buffer.from(await toPptx(carlito, {strictAssets: true}))), 0);
 
-// The default scheme's master bullets follow its own (Aptos) minor font.
+// The default scheme's master bullets follow its own minor font (DD-07b: Figtree, studio's).
 const aptos = parts(await toPptx({slides: [{title: 'Plain control', text: 'Current content'}]}, {strictAssets: true}));
-assert.equal(minorLatin(aptos), 'Aptos');
+assert.equal(minorLatin(aptos), 'Figtree');
 assert.equal(bulletFonts(aptos).filter(font => font.part === master && font.typeface === '+mn-lt').length, 9);
 assert.doesNotMatch(text(aptos, master), /typeface="Arial"/);
 

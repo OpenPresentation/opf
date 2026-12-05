@@ -45,9 +45,9 @@ for (const [name, presentation, index, extra] of cases) {
   const names = [...new Set([expected.heading, expected.body])].sort();
   assert.deepEqual(drawn, names, `${name}: composition measures the families core resolved (${names.join(", ")})`);
 }
-assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }), ["Roboto"], "a deck that sets roboto composes in Roboto, not the default Aptos");
-assert.deepEqual(familiesOf({ slides: [slide] }), ["Aptos", "Aptos Display"]);
-assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }, {}, 0, []), ["Aptos", "Aptos Display"], "with no catalog registered roboto is unresolved: the engine default");
+assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }), ["Roboto"], "a deck that sets roboto composes in Roboto, not the default Figtree");
+assert.deepEqual(familiesOf({ slides: [slide] }), ["Figtree"], "the engine default is figtree (DD-07b)");
+assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }, {}, 0, []), ["Figtree"], "with no catalog registered roboto is unresolved: the engine default");
 
 // The editor composes what the renderer draws: same geometry through the same context.
 {

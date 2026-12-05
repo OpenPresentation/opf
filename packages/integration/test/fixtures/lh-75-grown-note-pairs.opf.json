@@ -3,7 +3,8 @@
   "name": "Growing table-note pairs from LH-27 b15",
   "language": "en",
   "design": {
-    "background": "dark2"
+    "background": "dark2",
+    "fontScheme": "aptos"
   },
   "slides": [
     {

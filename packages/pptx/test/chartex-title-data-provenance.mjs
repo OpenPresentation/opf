@@ -14,6 +14,9 @@ const part='ppt/charts/chartEx1.xml',originalXml=strFromU8(original[part]),saved
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const recordOf=parts=>{const xml=Object.entries(parts).filter(([p])=>/^ppt\/tags\//.test(p)).map(([,b])=>strFromU8(b)).find(x=>x.includes('name="OPF_DATA_V1"'));return JSON.parse(Buffer.from(xml.match(/name="OPF_DATA_V1"\s+val="([^"]+)"/)[1],'hex').toString('utf8'));};
 const sourceData=source.slides[0].chart.data,stored=recordOf(original);
+// The witness was exported in 2026-11 on the former engine default's navy dark2 ground. Since DD-07b the default is studio's light1, so
+// the import names that ground as the deck variant; the witness archives stay byte-exact.
+const imports={...source,design:{...source.design,variant:'dark2'}};
 const getChart=doc=>doc.slides[0].chart??doc.slides[0].blocks?.find(b=>b.chart)?.chart;
 async function imported(bytes){const diagnostics=[];const doc=await fromPptx(bytes,{onDiagnostic:d=>diagnostics.push(d)});assert.equal(doc.slides.length,1);return {doc,chart:getChart(doc),diagnostics};}
 function change(block,from,to){assert.ok(block.includes(from),'exact native mutation anchor');return block.replace(from,to);}
@@ -26,14 +29,14 @@ test('captured original and saved bytes retain the exact owned OPF_DATA and clas
   assert.deepEqual(recordOf(saved),stored,'Office preserved the authored data and legacy fingerprints');
   assert.deepEqual(stored.data,sourceData);assert.deepEqual(saved['ppt/charts/chart1.xml'],original['ppt/charts/chart1.xml']);
   assert.match(originalXml,/<cx:title[^>]*><cx:tx><cx:rich>/);assert.match(savedXml,/<cx:title[^>]*><cx:tx><cx:txData><cx:v>Sample<\/cx:v>/);
-  assert.deepEqual((await imported(witness['original.pptx'])).doc,source);
+  assert.deepEqual((await imported(witness['original.pptx'])).doc,imports);
   assert.equal(chartEvidence(originalXml),'057cdc6c5efc23fe','keep the original accepted fingerprint');
 });
 
 test('actual no-op saved archive restores the authored single column',async()=>{
   const {doc,chart,diagnostics}=await imported(witness['saved.pptx']);
   assert.deepEqual(chart.data,sourceData,'do not invent a Row column after Office save');
-  assert.deepEqual(doc,source);
+  assert.deepEqual(doc,imports);
   assert.equal(chartEvidence(savedXml),'057cdc6c5efc23fe','saved title serialization is not cached data');
   assert.deepEqual(diagnostics.filter(d=>d.code==='chart-data-provenance-changed'),[]);
 });

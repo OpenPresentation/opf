@@ -1,5 +1,6 @@
 // Genuine public producer/importer controls plus synthetic transaction failure
 // injection. No Office/native-paint acceptance is inferred from these tests.
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -17,7 +18,9 @@ import {nativeBodyReader} from '../dist/body-text-import.js';
 import {restoreRunColors} from '../dist/run-colors.js';
 import {checkFormat,checkImportedFormat} from '../dist/format-check.js';
 
-const source=JSON.parse(readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url))),slide='ppt/slides/slide1.xml';
+// DD-07b: the genuine case 10 names no design and was measured on Aptos; the test exports it with the Aptos scheme named (the fixture's
+// bytes are unchanged), since studio's Figtree breaks its lines differently.
+const genuine=JSON.parse(readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url))),source={...genuine,design:{...genuine.design,fontScheme:APTOS_FONT_SCHEME}},slide='ppt/slides/slide1.xml';
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false}),hashNames=new Set([SCALAR_TEXT_TAG,SCALAR_LIST_TAG]);
 const attr=(xml,key)=>new RegExp('\\b'+key+'="([^"]*)"').exec(xml)?.[1],decode=value=>String(parser.parse('<t>'+value+'</t>').t??''),escape=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const runs=xml=>[...xml.matchAll(/<a:r>(<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*>[\s\S]*?<\/a:rPr>)<a:t(?: xml:space="preserve")?>([^<]*)<\/a:t><\/a:r>/g)].map(([xml,properties,text])=>({xml,properties,text:decode(text)}));

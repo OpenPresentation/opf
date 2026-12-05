@@ -2,16 +2,16 @@
   "deck": "technical/inverted-pyramids.opf.json",
   "entries": {
     "technical/inverted-pyramids.opf.json#0": {
-      "sha256": "7a891632813822ef0381379b6837af81d1c8f0f05fcbce725de9d3c3f22c457f",
-      "bytes": 7560
+      "sha256": "87007bf4d4ad246c3e51a8275a72a06cf1d79dc86a99a459370d3a3ef79fced4",
+      "bytes": 7577
     },
     "technical/inverted-pyramids.opf.json#1": {
-      "sha256": "cf4b42e2b74901d6791daebdd4d4ff739c0a743f023092493ded44dd9bbc4430",
-      "bytes": 11833
+      "sha256": "d2c74bca70c8a991e720798ba86fe4d5d48a67126e2fbe4712922c70a42b59dc",
+      "bytes": 11442
     },
     "technical/inverted-pyramids.opf.json#2": {
-      "sha256": "dea05ae3316e7ab5edcf375842aaa658abcaeda956f523ad6e0352df7d523efd",
-      "bytes": 10915
+      "sha256": "6689329fd2fb28fad5ac9db1cbf6a86f0014bba3f8a25261f99b016d64d8b2ed",
+      "bytes": 10360
     }
   }
 }

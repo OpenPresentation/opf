@@ -51,7 +51,8 @@ export function treatmentDocument(treatment, picture) {
   return {
     $schema: 'https://openpresentation.org/schema/opf/v1',
     name: `image-treatments/${treatment.slug}`,
-    design: { colorScheme: { ...COLOR_SCHEME }, ...(treatment.watermark ? { watermark: { src: 'asset:photo', ...treatment.watermark } } : {}) },
+    // The 0.14 renders were drawn on the then-default dark2 ground, named since DD-07b made studio's light1 the default.
+    design: { colorScheme: { ...COLOR_SCHEME }, background: 'dark2', ...(treatment.watermark ? { watermark: { src: 'asset:photo', ...treatment.watermark } } : {}) },
     assets: { photo: { src: picture, alt: 'Lake at sunset' } },
     slides: [slide]
   };

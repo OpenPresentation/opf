@@ -3,6 +3,24 @@
   "name": "Surfaces",
   "description": "OPF 0.38 surface on a block, a group and a layout region: a card row with surfaces of its own, a metric tile in the accent variant beside two light tiles, a picture tile with a scrim, a region drawn on a surface, the card and none presets beside a shaped surface with a shadow and a variant of its own, and picture tiles in each fit.",
   "language": "en-US",
+  "design": {
+    "background": "dark2",
+    "colorScheme": {
+      "accent1": "#2874A6",
+      "accent2": "#1B4F72",
+      "accent3": "#5499C7",
+      "accent4": "#7BDBB2",
+      "accent5": "#3AC67A",
+      "accent6": "#24A89E",
+      "dark1": "#000000",
+      "dark2": "#011842",
+      "light1": "#FFFFFF",
+      "light2": "#F0F0F0",
+      "hyperlink": "#0000EE",
+      "followedHyperlink": "#551A8B"
+    },
+    "fontScheme": "aptos"
+  },
   "assets": {
     "field": {
       "src": "./assets/context-photo.png",
@@ -267,6 +285,22 @@
     }
   ],
   "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "fontSchemes": {
+        "aptos": {
+          "name": "Aptos",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Aptos Display",
+          "minor": "Aptos",
+          "textSample": "Modern clean design",
+          "type": "sans-serif",
+          "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
+        }
+      }
+    },
     "custom": {
       "layouts": {
         "brief-with-panel": {

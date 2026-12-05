@@ -8,6 +8,7 @@ import { examples } from '@openpresentation/opf/examples';
 import { loadFonts } from '../dist/fonts-node.js';
 import { fsTypeAllowsSubset, subsetPermitted } from '../dist/font-subset.js';
 import { toSvg, toPdf } from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the examples name gallery records)
+import { APTOS_FONT_SCHEME } from './helpers/former-default.mjs';
 
 const fonts = await loadFonts({ pack: 'office', substitutionPolicy: 'visual', scripts: 'all', embedScriptFonts: true });
 const embedded = (svg) => [...svg.matchAll(/@font-face\{font-family:"([^"]+)";font-weight:(\d+);font-style:(\w+);src:url\("data:font\/\w+;base64,([^"]+)"\)\}/g)]
@@ -37,8 +38,8 @@ const samples = [
 ];
 for (const [family, text] of samples) {
   const language = /[؀-ۿ]/.test(text) ? 'ar' : /[　-鿿]/.test(text) ? 'ja' : undefined;
-  // The default (Aptos) scheme draws the title in Intos Display and the body in Intos; script text in its designated face.
-  const svg = toSvg({ name: family, ...(language ? { language } : {}), slides: [family === 'Intos' ? { title: 'Review', text } : { title: text }] }, 1, { fonts });
+  // The Aptos scheme (the default until DD-07b, named now) draws the title in Intos Display and the body in Intos; script text in its designated face.
+  const svg = toSvg({ name: family, design: { fontScheme: APTOS_FONT_SCHEME }, ...(language ? { language } : {}), slides: [family === 'Intos' ? { title: 'Review', text } : { title: text }] }, 1, { fonts });
   const face = embedded(svg).find((item) => item.family === family);
   assert.ok(face, `${family} is embedded`);
   assert.ok(face.data.length < whole(face).length / 4, `${family}: ${face.data.length} bytes against ${whole(face).length}`);
@@ -70,7 +71,8 @@ assert.equal(faces.length, cutFaces.length, `the PDF embeds the ${cutFaces.lengt
 {
   const { toHtml } = await import('../dist/element.js');
   const titles = ['One', 'Two', 'Three'], bodies = ['Measured body', 'Other words here', 'Zebra quiz 42%'];
-  const page = { name: 'Shared', design: { fontScheme: 'roboto' }, slides: titles.map((title, index) => ({ title, text: bodies[index] })) };
+  // Roboto inline: toHtml here registers no catalog, so the id 'roboto' drew the engine default (Intos until DD-07b, then studio's smaller Figtree).
+  const page = { name: 'Shared', design: { fontScheme: { major: 'Roboto', minor: 'Roboto' } }, slides: titles.map((title, index) => ({ title, text: bodies[index] })) };
   const shared = toHtml(page, '1-', {fonts, fontMode: 'shared'}), whole = toHtml(page, '1-', {fonts, fontMode: 'shared', renderOptions: { subsetFonts: false }});
   const sharedFaces = embedded(shared);
   assert.deepEqual(sharedFaces.map((face) => face.weight).sort(), [400, 700], 'Roboto regular and bold, once for the page');
