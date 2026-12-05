@@ -101,12 +101,9 @@ const deck = (metric, design = {}) => ({ design: { fontScheme: 'roboto', ...desi
   console.log(`FR-07 gauge (1) pairs below 0.08: ${near.length}${near.length ? `\n${near.map((pair) => `  ${pair.d.toFixed(3)} ${pair.name}: ${pair.what}`).join('\n')}` : ''}`);
   console.log(`FR-07 gauge (2) lowest luminance contrast of the value arc (information): ${lowest.ratio.toFixed(2)}:1 (${lowest.name}, ${lowest.what})`);
   console.log(`FR-07 gauge (3) lowest target contrast against the surface: ${target.ratio.toFixed(2)}:1 (${target.name}, ${target.what})`);
-  // The pairs under 0.08 measured when the rule was set (forest-green dark2, the primary over the darkest neutral, 0.076 in all three themes)
-  // are reported to the supervisor and their colors left alone; any other pair under 0.08 fails.
-  const KNOWN = /^(bold|classic|minimal) forest-green dark2: value #4A7C59 on gauge band 1 #4E6354$/;
-  const unexpected = near.filter((pair) => !KNOWN.test(`${pair.name}: ${pair.what}`));
-  assert.deepEqual(unexpected.map((pair) => `${pair.d.toFixed(3)} ${pair.name}: ${pair.what}`), [], '(1) the value arc is at least 0.08 from the track and every default band');
-  assert.ok(near.every((pair) => pair.d >= 0.07), '(1) the known pairs stay where they were measured');
+  // DD-01: core steps a neutral band or the track along the scheme's neutral ramp when it would stand under 0.08 from the value arc
+  // (metricGaugeNeutralContrasts, metricGaugeTrackFillFor), which also cleared the one pair once known here (forest-green dark2), so none is.
+  assert.deepEqual(near.map((pair) => `${pair.d.toFixed(3)} ${pair.name}: ${pair.what}`), [], '(1) the value arc is at least 0.08 from the track and every default band');
   assert.ok(target.ratio >= 3, `(3) the target keeps 3:1 against the surface: ${target.ratio.toFixed(2)}:1 (${target.name}, ${target.what})`);
 }
 console.log('fr-07 gauge (render): ok');
