@@ -167,7 +167,10 @@ test('author tracking is dropped on a joined script and on stacked text; an expl
 test('author tracking is kept on everything but a joining script: line breaks, arrows, symbols and scripts that do not join', () => {
   const kept = ['OVERVIEW\nSecond paragraph', 'PLAN → BUILD', 'Brand™ ©\tTab', 'שלום עולם', '概要と計画', 'ภาพรวม', 'Results 🚀'];
   const geometry = compose({ title: 'T', blocks: kept.map((text) => ({ text, tracking: 0.12 })) });
-  kept.forEach((text, index) => assert.equal(item(geometry, `slides.0.blocks.${index}.text`).textStyle.tracking, 0.12, `${JSON.stringify(text)} keeps its tracking`));
+  for (const [index, text] of kept.entries()) assert.equal(item(geometry, `slides.0.blocks.${index}.text`).textStyle.tracking, 0.12, `${JSON.stringify(text)} keeps its tracking`);
+  // A list of several entries keeps its block tracking (its entries are read as lines, which the old display rule dropped).
+  const list = item(compose({ title: 'T', blocks: [{ items: ['Garden wing', 'Courtyard', 'Street side'], tracking: 0.08 }] }), 'slides.0.blocks.0.items');
+  assert.equal(list.textStyle.tracking, 0.08, 'a list keeps its tracking');
   const runs = compose({ title: 'T', text: [{ text: 'PLAN → BUILD', tracking: 0.12 }, ' and ', { text: 'OVERVIEW\nSecond', tracking: 0.12 }] });
   const fragments = item(runs, 'slides.0.text').text.richLines.flatMap((line) => line.fragments).filter((fragment) => /PLAN|OVERVIEW|Second/.test(fragment.text));
   assert.ok(fragments.length >= 2 && fragments.every((fragment) => fragment.style.tracking === 0.12), 'the runs keep their tracking');
