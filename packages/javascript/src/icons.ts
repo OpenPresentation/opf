@@ -467,6 +467,34 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
   return found;
 }
 
+/**
+ * FR-12: the `chip` of a list, a metric block or a group (at any depth, a block in a cell of a slide's grid too) with no `icon` under it,
+ * by dotted path: nothing is drawn with it (finding opf/chip-unused). A chip on another kind of block is a format error instead, an
+ * entry's or a metric's own `chip` needs its `icon` (the schema), and design.chip is a default, which may style nothing on a slide.
+ */
+export function unusedChips(input: unknown): string[] {
+  const found: string[] = [];
+  const hasIcon = (value: unknown, depth: number): boolean => {
+    if (!isRec(value) || depth > 40) return false;
+    if (value.icon !== undefined || (isRec(value.metric) && value.metric.icon !== undefined)) return true;
+    for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && entry.icon !== undefined)) return true; }
+    return Array.isArray(value.blocks) && value.blocks.some(block => hasIcon(block, depth + 1));
+  };
+  const payload = (value: unknown, path: string, depth: number) => {
+    if (!isRec(value) || depth > 40) return;
+    const holds = ['items', 'bullets', 'metric', 'blocks'].some(key => value[key] !== undefined);
+    if (depth > 0 && value.chip !== undefined && holds && !hasIcon(value, depth)) found.push(`${path}.chip`);
+    if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
+  };
+  const slide = (value: unknown, path: string) => {
+    payload(value, path, 0);
+    if (isRec(value)) for (const key of gridCells) payload(value[key], `${path}.${key}`, 1);
+  };
+  if (isRec(input) && Array.isArray(input.slides)) input.slides.forEach((value, index) => { slide(value, `slides.${index}`); });
+  else slide(input, 'slide');
+  return found;
+}
+
 /** The deck-local icon map's value for `name`, as SVG text or a source. */
 const deckIcon = (document: unknown, name: string): unknown => isRec(document) && isRec(document.icons) && Object.hasOwn(document.icons, name) ? document.icons[name] : undefined;
 
@@ -743,12 +771,16 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
 }
 
 /**
- * FR-12: an icon chip as written (`chip` on a list entry, a metric, a list, a group or the slide): its preset shape (or `none`), the
+ * FR-12: an icon chip as written (`chip` on a list entry, a metric, a list, a group, or design.chip): its preset shape (or `none`), the
  * ColorRefs of its fill and glyph, and its size in reference pixels. composeSlide merges the levels field by field (iconChipAt).
  */
 export interface IconChipSpec { shape?: string; fill?: unknown; color?: unknown; size?: number }
-/** FR-12: an IconChip value as written, or undefined for anything that is not an object. Fields of the wrong type are left out. */
+/**
+ * FR-12: an IconChip value as written, or undefined for anything that is neither an object nor 'none' (the short form of
+ * `{ shape: 'none' }`). Fields of the wrong type are left out.
+ */
 export function iconChipSpec(value: unknown): IconChipSpec | undefined {
+  if (value === 'none') return { shape: 'none' };
   if (!isRec(value)) return undefined;
   const size = typeof value.size === 'number' && Number.isFinite(value.size) && value.size > 0 ? value.size : undefined;
   return { ...(typeof value.shape === 'string' ? { shape: value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}), ...(size !== undefined ? { size } : {}) };

@@ -12,14 +12,14 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}, items: [
+    {title: 'What members share', design: {chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}}, items: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
       {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: 'lucide:sprout'},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.'},
     ]},
     {title: 'Why it works', blocks: [{chip: {shape: 'none'}, items: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
-    {title: 'Before spring', design: {listBullet: {character: '■', color: 'accent2', size: .8}}, items: ['Replace the blades', 'Label the shelves']},
-    {title: 'How a loan works', items: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', marker: {shape: 'roundRect'}}},
+    {title: 'Before spring', design: {listBullet: {character: '▪', color: 'accent2', size: 1.5}}, items: ['Replace the blades', 'Label the shelves']},
+    {title: 'How a loan works', items: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}},
     {title: 'Open every Saturday', shapes: [{shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', fill: 'light1', x: .8, y: .1, width: .1, height: .178}]},
   ],
 };
@@ -44,8 +44,8 @@ for (const icon of composed(1).icons) {
   checks += 2;
 }
 const bullets = composed(2).items.find(item => item.field === 'items').text.listEntries;
-assert.equal(bullets[0].marker.text, '■');
-const drawnBullets = [...svgs[2].matchAll(/<text\b([^>]*)>■<\/text>/g)].map(([, attributes]) => attributes);
+assert.equal(bullets[0].marker.text, '▪');
+const drawnBullets = [...svgs[2].matchAll(/<text\b([^>]*)>▪<\/text>/g)].map(([, attributes]) => attributes);
 assert.equal(drawnBullets.length, 2);
 assert.ok(drawnBullets.every(attributes => attributes.toLowerCase().includes(`fill="${bullets[0].marker.paint.hex.toLowerCase()}"`)), 'the bullet in its color');
 checks += 3;

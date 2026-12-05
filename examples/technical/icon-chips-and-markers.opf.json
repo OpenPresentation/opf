@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Icon chips, markers and numbering per level",
-  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (chip), a list of larger glyphs with no chip (chip.shape none), bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and marker), and an icon on an overlay circle (icon and iconColor on a shape). The icon sets load on demand; the CLI and the MCP register them (see docs/icons.md).",
+  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.chip), a list of larger glyphs with no chip (chip.shape none), square bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (icon and iconColor on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
   "language": "en-US",
   "design": {
     "background": "light1"
@@ -10,7 +10,7 @@
     {
       "id": "feature-grid",
       "title": "What members share",
-      "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" },
+      "design": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } },
       "items": [
         { "text": "Tool library", "description": "Borrow a tiller for the weekend.", "icon": "lucide:wrench" },
         { "text": "Seed swap", "description": "Trade the varieties that thrived.", "icon": "lucide:sprout" },
@@ -36,7 +36,7 @@
       "id": "accent-bullets",
       "title": "Before the spring season",
       "design": {
-        "listBullet": { "character": "■", "color": "accent2", "size": 0.8 }
+        "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }
       },
       "items": [
         "Replace the worn mower blades",
@@ -58,7 +58,7 @@
         { "text": "Wipe the blades and log the hours", "level": 1 }
       ],
       "numbering": [
-        { "style": "arabic", "suffix": "none", "marker": { "shape": "ellipse" } },
+        { "style": "arabic", "suffix": "none", "chip": { "shape": "ellipse" } },
         "none"
       ]
     },

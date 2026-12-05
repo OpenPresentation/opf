@@ -65,15 +65,15 @@ export function createNumberingPanel(container, options) {
   const optionElements = (options, selected) => options.map((option) => h(doc, "option", { value: option.value, text: option.label, selected: option.value === selected }));
 
   // FR-12: a deeper level of per-level numbering can be left unnumbered ("No number": its entries draw bullets), and any level can draw
-  // its numbers on a badge (`marker`, the default chip). A level's color and its badge's own fields are kept as written.
+  // its numbers on a badge (`chip`, the default number chip). A level's color and its badge's own fields are kept as written.
   const NONE_OPTION = { value: "none", label: "No number (bullets)" };
   function levelRow(index, level, { label, enabled, unnumberable }) {
     const prefix = `${id}-l${index}`, none = level.none === true;
     const style = h(doc, "select", { id: `${prefix}-style`, "data-field": "style", "data-level": index, disabled: !enabled }, ...optionElements(unnumberable ? [...NUMBERING_STYLE_OPTIONS, NONE_OPTION] : NUMBERING_STYLE_OPTIONS, none ? "none" : level.style));
     const start = h(doc, "input", { id: `${prefix}-start`, type: "number", min: 1, max: MAX_NUMBERING_START, step: 1, value: level.start ?? 1, "data-field": "start", "data-level": index, disabled: !enabled || none });
     const suffix = h(doc, "select", { id: `${prefix}-suffix`, "data-field": "suffix", "data-level": index, disabled: !enabled || none }, ...optionElements(NUMBERING_SUFFIX_OPTIONS, level.suffix ?? "period"));
-    const badge = h(doc, "input", { id: `${prefix}-badge`, type: "checkbox", "data-field": "marker", "data-level": index, disabled: !enabled || none });
-    badge.checked = level.marker !== undefined;
+    const badge = h(doc, "input", { id: `${prefix}-badge`, type: "checkbox", "data-field": "chip", "data-level": index, disabled: !enabled || none });
+    badge.checked = level.chip !== undefined;
     return h(doc, "div", { class: "opf-numbering-level", role: "group", "aria-label": label },
       h(doc, "span", { class: "opf-numbering-level-name", text: label }),
       h(doc, "label", { for: style.id, text: "Style" }), style,
@@ -87,13 +87,13 @@ export function createNumberingPanel(container, options) {
     return rows.map((row, index) => {
       const own = state.levels[Math.min(index, state.levels.length - 1)] ?? {}, style = row.querySelector('[data-field="style"]').value;
       if (style === "none") return { none: true };
-      const badge = row.querySelector('[data-field="marker"]').checked;
+      const badge = row.querySelector('[data-field="chip"]').checked;
       return {
         style,
         start: Number(row.querySelector('[data-field="start"]').value),
         suffix: row.querySelector('[data-field="suffix"]').value,
         ...(own.color !== undefined ? { color: own.color } : {}),
-        ...(badge ? { marker: own.marker ?? {} } : {}),
+        ...(badge ? { chip: own.chip ?? {} } : {}),
       };
     }).slice(0, state.perLevel ? MAX_NUMBERING_LEVELS : 1);
   }

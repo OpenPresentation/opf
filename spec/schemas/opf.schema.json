@@ -888,6 +888,10 @@
           "$ref": "#/$defs/ListBullet",
           "description": "Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value (the whole value, not field by field): the slide's design, then the deck's design, then the theme's design.listBullet, then the layout record's design.listBullet, then 'character'. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
         },
+        "chip": {
+          "$ref": "#/$defs/IconChip",
+          "description": "The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value (the whole value, not field by field): the slide's design, then the deck's design, then the theme's design.chip. A list's, a group's, an entry's or a metric's own `chip` then overrides it field by field."
+        },
         "listStyle": {
           "type": "string",
           "enum": ["stack", "rows"],
@@ -2882,11 +2886,11 @@
         },
         "icon": {
           "$ref": "#/$defs/IconReference",
-          "description": "An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle, or before the text (at its start edge, the text moved over to make room) when the shape has text. \"<set>:<name>\" (\"lucide:clock\"), a name from the deck's icons, or an SVG source. PowerPoint export groups the shape and the glyph (p:grpSp) so they move together. See docs/icons.md."
+          "description": "An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered text: the group centered). \"<set>:<name>\" (\"lucide:clock\"), a name from the deck's icons, or an SVG source. PowerPoint export groups the shape and the glyph (p:grpSp) so they move together. See docs/icons.md."
         },
         "iconColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of the shape's `icon`. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill)."
+          "description": "The color of the shape's `icon` (needs `icon`). Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill)."
         },
         "anchor": {
           "type": "string",
@@ -2924,6 +2928,9 @@
           "type": "object",
           "description": "Custom data passthrough for agent workflows; ignored by the engine but preserved across read/write round-trips."
         }
+      },
+      "dependentRequired": {
+        "iconColor": ["icon"]
       },
       "examples": [
         { "shape": "wedgeRectCallout", "text": "New this quarter", "x": 0.62, "y": 0.12, "width": 0.25, "height": 0.12, "style": "subtle" },
@@ -3245,10 +3252,6 @@
           "items": { "$ref": "#/$defs/ContentPayload" },
           "description": "Layout-agnostic content blocks rendered together as a composed payload when exact placement is unspecified. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as shorthand for equivalent blocks."
         },
-        "chip": {
-          "$ref": "#/$defs/IconChip",
-          "description": "How the icon chips of this slide are drawn (shape, fill, glyph color, size): the default for every list entry, metric and group icon on the slide. A list's, a group's, an entry's or a metric's own `chip` overrides it field by field."
-        },
         "shapes": {
           "type": "array",
           "items": { "$ref": "#/$defs/OverlayShape" },
@@ -3294,8 +3297,12 @@
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "ShapeBlockOption": {
-      "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
+      "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link, the six effects and iconColor): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
+    },
+    "IconChipBlockOption": {
+      "description": "Blocks with icon chips only (chip): the block holds `items`, `bullets`, a `metric` or `blocks` (a group).",
+      "anyOf": [{ "required": ["items"] }, { "required": ["bullets"] }, { "required": ["metric"] }, { "required": ["blocks"] }]
     },
     "ContentPayload": {
       "type": "object",
@@ -3384,6 +3391,12 @@
         "blur": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
+        "iconColor": {
+          "$ref": "#/$defs/ShapeBlockOption"
+        },
+        "chip": {
+          "$ref": "#/$defs/IconChipBlockOption"
+        },
         "path": {
           "not": {
             "required": [
@@ -3427,6 +3440,9 @@
           ],
           "description": "A caption belongs to an image, chart, table, video, embed or diagram."
         }
+      },
+      "dependentRequired": {
+        "iconColor": ["icon"]
       },
       "properties": {
         "id": {
@@ -3790,15 +3806,15 @@
         },
         "icon": {
           "$ref": "#/$defs/IconReference",
-          "description": "On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle, or before the text (at its start edge, the text moved over to make room) when the shape has text. \"<set>:<name>\" (\"lucide:shield-check\"), a name from the deck's icons, or an SVG source. A list entry and a metric take their own `icon`. Decoration only on a group: when the slide has no room for it without setting text smaller, it is not drawn (finding opf/icon-dropped). See docs/icons.md."
+          "description": "On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at most one step of the type scale; past that they are not drawn (finding opf/icon-dropped). On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): centered without text; with text, before it, glyph and text aligned as one group as the text is. \"<set>:<name>\" (\"lucide:shield-check\"), a name from the deck's icons, or an SVG source. A list entry and a metric take their own `icon`. See docs/icons.md."
         },
         "chip": {
           "$ref": "#/$defs/IconChip",
-          "description": "How the icon chips inside this list or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. A list entry's or a metric's own `chip` overrides it field by field."
+          "description": "How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`, `bullets`, `metric` or `blocks`. A list entry's or a metric's own `chip` overrides it field by field. A chip with no icon under it is reported (finding opf/chip-unused)."
         },
         "iconColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "Shape blocks only: the color of the `icon` drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill)."
+          "description": "Shape blocks only, with `icon`: the color of the glyph drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill)."
         }
       },
       "allOf": [
@@ -4187,11 +4203,11 @@
         },
         "icon": {
           "$ref": "#/$defs/IconReference",
-          "description": "An icon drawn on a chip above the metric: \"<set>:<name>\" (\"lucide:users\"), a name from the deck's icons, or an SVG source. Decoration only: when the slide has no room for it without setting text smaller, it is not drawn (finding opf/icon-dropped). See docs/icons.md."
+          "description": "An icon drawn on a chip above the metric: \"<set>:<name>\" (\"lucide:users\"), a name from the deck's icons, or an SVG source. Where the slide is tight the chip is drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit it is not drawn (finding opf/icon-dropped). See docs/icons.md."
         },
         "chip": {
           "$ref": "#/$defs/IconChip",
-          "description": "How this metric's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the metric's block, the groups around it and the slide, else the default. Needs `icon`."
+          "description": "How this metric's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the metric's block, the groups around it and design.chip, else the default. Needs `icon`."
         },
         "format": {
           "$ref": "#/$defs/NumberFormat",
@@ -4210,6 +4226,9 @@
           "$ref": "#/$defs/MetricGauge",
           "description": "Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), over optional bands, with an optional target tick, and the metric's text under the arc (the value inside the arc's bowl when it fits there). Only a number value draws a gauge; any other value draws the metric without it ('metric-gauge-value' warning). A value outside the range keeps printing its real number while its arc stops at the end ('metric-gauge-range' warning). In a region too small for an arc 96 reference pixels wide the metric is drawn without its gauge. PowerPoint export draws native block arcs."
         }
+      },
+      "dependentRequired": {
+        "chip": ["icon"]
       }
     },
     "Diagram": {
@@ -4381,11 +4400,11 @@
             },
             "icon": {
               "$ref": "#/$defs/IconReference",
-              "description": "An icon drawn on a chip at the start of the entry, in place of its bullet: \"<set>:<name>\" (\"lucide:truck\"), a name from the deck's icons, or an SVG source. Drawn on first-level entries of an unnumbered list. Decoration only: when the slide has no room for the chips without setting text smaller, they are not drawn (finding opf/icon-dropped). See docs/icons.md."
+              "description": "An icon drawn on a chip at the start of the entry, in place of its bullet: \"<set>:<name>\" (\"lucide:truck\"), a name from the deck's icons, or an SVG source. Drawn on first-level entries of an unnumbered list. Where the slide is tight the chips are drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit they are not drawn (finding opf/icon-dropped). See docs/icons.md."
             },
             "chip": {
               "$ref": "#/$defs/IconChip",
-              "description": "How this entry's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the list's `chip`, the groups around it and the slide, else the default. Needs `icon`. The list's chips share one column as wide as its largest chip."
+              "description": "How this entry's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the list's `chip`, the groups around it and design.chip, else the default. Needs `icon`. The list's chips share one column as wide as its largest chip."
             },
             "start": {
               "type": "integer",
@@ -4393,6 +4412,9 @@
               "maximum": 32767,
               "description": "Restart the list's numbering at this number for this item (counted at its level); the entries after it continue from it. Only meaningful when the payload has `numbering`. Paginated continuation pages use it to keep the numbers of the whole list."
             }
+          },
+          "dependentRequired": {
+            "chip": ["icon"]
           }
         }
       ]
@@ -4475,18 +4497,18 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color at this level. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
+          "description": "The number's color at this level, and the default color of the number on its `chip`. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
         },
-        "marker": {
-          "$ref": "#/$defs/NumberingMarker",
-          "description": "A chip drawn behind the number (a badge): the number centered on a shape in the marker column."
+        "chip": {
+          "$ref": "#/$defs/NumberChip",
+          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column: a NumberChip, not an IconChip."
         }
       }
     },
-    "NumberingMarker": {
+    "NumberChip": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A chip behind a list number, as a badge: 1.5 times the entry's text size across (wider for a long number), centered on the number, which keeps its native auto-number in PowerPoint and sits on a native shape drawn behind it. The hanging indent widens to hold it. Every field is optional: {} draws the default badge.",
+      "description": "A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number); the number stays PowerPoint's auto-number over a native shape, and the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary. A region that draws its own step badges (steps, numbered) ignores it (opf/numbering-adapted). {} is the default badge.",
       "properties": {
         "shape": {
           "$ref": "#/$defs/ShapePreset",
@@ -4499,7 +4521,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color on the chip. Default: the primary where it reads 3:1 on the fill, else the scheme color that reads best there (on the default fill, the scheme's light or dark color). The level's `color` colors numbers without a chip."
+          "description": "The number's color on the chip. Default: the level's `color`, else the primary where it reads 3:1 on the fill, else the scheme color that reads best there (on the default fill, the scheme's light or dark color)."
         }
       },
       "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }]
@@ -5782,10 +5804,22 @@
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
     "IconChip": {
+      "description": "How an icon's chip is drawn: its shape, fill, glyph color and size, or 'none' (the glyph alone, as { \"shape\": \"none\" }). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside it, and in design.chip; an icon takes each field from the nearest level that sets it. A shape's icon has no chip (`iconColor`).",
+      "oneOf": [
+        { "const": "none" },
+        { "$ref": "#/$defs/IconChipStyle" }
+      ],
+      "examples": [
+        { "shape": "roundRect", "fill": "light2", "color": "dark1", "size": 72 },
+        { "shape": "none", "color": "accent2", "size": 48 },
+        "none"
+      ]
+    },
+    "IconChipStyle": {
+      "description": "The object form of an IconChip: shape, fill, glyph color and size, each optional.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "How an icon's chip is drawn: its shape, its fill, the glyph's color and its size. A field left out keeps the engine's default: a circle in a light tint of the primary with the glyph in the primary (on a dark slide or the emphasis surface a primary circle with the glyph in the scheme color that reads on it; on an icon card solid primary), a line of its text high, or 1.75 times its text size where the slide has room. `chip` sits beside `icon` on a list entry and a metric, and on a list, a group and the slide as the default for the icons inside them: an icon takes each field from the nearest of its entry or metric, its list or block, the groups around it and the slide. A chip still gives way to text: where the slide has no room for it at its size, it is drawn a line of its text high, then at the floor of 0.9 of that line, and only then dropped (opf/icon-dropped). A multicolor icon is a picture drawn without a chip, in the chip's square. PowerPoint export: the chip is a native preset shape (a:prstGeom) under the glyph's custom geometry, in theme colors where the scheme holds them.",
       "properties": {
         "shape": {
           "anyOf": [
@@ -5797,24 +5831,20 @@
         },
         "fill": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The chip's fill. Default: the light tint of the primary (PowerPoint's Lighter 80%) on a light slide, the primary on a dark slide, on the emphasis surface and on an icon card. Ignored when `shape` is 'none'."
+          "description": "The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on a dark slide, on the emphasis surface and on an icon card. Ignored when `shape` is 'none'."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'), else the scheme color that reads best there."
+          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'), else the scheme color that reads best there. A shape's icon has no chip and takes the shape's `iconColor`; a multicolor icon keeps its own colors."
         },
         "size": {
           "type": "number",
           "minimum": 8,
           "maximum": 400,
-          "description": "The chip's side in reference pixels (a 1280 x 720 slide). Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make room for it.",
+          "description": "The chip's side in reference pixels at a 720-pixel short edge. Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make room for it. Where the slide has no room for this size, the chip is drawn smaller and the engine reports it (finding opf/icon-chip-adapted); an icon card keeps it.",
           "examples": [48, 72]
         }
-      },
-      "examples": [
-        { "shape": "roundRect", "fill": "light2", "color": "dark1", "size": 72 },
-        { "shape": "none", "color": "accent2", "size": 48 }
-      ]
+      }
     },
     "ListBullet": {
       "description": "A list's marker: 'character', 'image' or 'none' (see design.listBullet), or an object that styles the character bullet: its character, color and size. The bullets of every level take them; a numbered list's numbers take their color from `numbering`.",

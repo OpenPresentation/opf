@@ -32,7 +32,7 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type ResolvedDesignHints} from './design-hints.js';
+import {designChip,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type ResolvedDesignHints} from './design-hints.js';
 import {visualReadingOrder} from './reading-order.js';
 import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
@@ -57,7 +57,7 @@ export {CHART_TYPES,ENGINE_DEFAULT_CHART_TYPES,ENGINE_DEFAULT_COLOR_SCHEME,ENGIN
 export {CATALOG_REFERENCE_PATTERN,OPFCatalogsOptionError,OPFUnresolvedReferenceError,catalogGroupSource,catalogKinds,catalogRecords,catalogReferenceSites,parseReference,renamedLayout,renamedLayoutTitlePosition,resolveReference,unresolvedReference,type Catalog,type CatalogKind,type CatalogOptions,type CatalogRecords,type CatalogReferenceSite,type RecordProvenance,type ResolvedReference,type UnresolvedReferenceDiagnostic} from './catalog-refs.js';
 export {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalAlignment,type TextDirection} from './direction.js';
 export {isolateNumbers,numberRanges,numericText} from './number-text.js';
-import {listNumberLabel,listNumbers,sliceNumberedItems,type ListNumber,type NumberingInput,type NumberingMarker} from './numbering.js';
+import {listNumberLabel,listNumbers,sliceNumberedItems,type ListNumber,type NumberingInput,type NumberChip} from './numbering.js';
 export {NUMBERING_STYLES,NUMBERING_SUFFIXES,MAX_NUMBERING_VALUE,MAX_ROMAN_VALUE,MAX_NUMBERING_LEVELS,formatListNumber,listNumberLabel,listNumbers,resolveNumbering,numberingAtLevel,numberingStyleDraws,sliceNumberedItems,type Numbering,type NumberingInput,type NumberingStyleName,type NumberingSuffix,type ResolvedNumbering,type ListNumber} from './numbering.js';
 import {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,parseIsoDate,type FurnitureField} from './furniture-fields.js';
 import {substituteSlideTokens,usesSlideBuiltin} from './slide-variables.js';
@@ -117,7 +117,7 @@ import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure
 import {composeShape,composeStroke,isPresetShape,isShapeBlock,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {ICON_VIEWBOX,chipColors,documentIcons,iconColors,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import {ICON_VIEWBOX,chipColors,documentIcons,iconChipSpec,iconColors,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 export {ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,iconChipSpec,iconColors,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
@@ -143,7 +143,9 @@ export interface LayoutDiagnostic {
   /**
    * OPF 0.19 adds the content-binding codes of template layouts: `region-unknown`, `region-kind` and `region-full` for an
    * ignored `region` pin, and `layout-unplaced` for a block no region had room for (drawn anyway; `paginate` moves it).
-   * LH-14: `icon-dropped` for an icon the slide has no room for without setting text smaller: the text stays, the chip is not drawn.
+   * LH-14: `icon-dropped` for an icon the slide has no room for, even on the floor chip at one step smaller text (FR-12): the text stays, the
+   * chip is not drawn. FR-12: `icon-chip-adapted`, a notice for a chip drawn otherwise than written (an author's `size` drawn smaller, a
+   * color that does not resolve, a multicolor icon whose chip it does not take).
    * SH-09: `arrangement-adapted` for a pyramid or matrix drawn another way: a matrix of other than four entries as cards, or a list the
    * arrangement's designs cannot hold at the list's size (or of a shape it does not draw) as a list.
    * RR-105: two marks drawn without room that no size or arrangement changes, which are geometry, not overflow (a strict `overflow: "error"`
@@ -153,7 +155,7 @@ export interface LayoutDiagnostic {
    * `shape-off-slide` for an overlay shape or an image callout that lies wholly outside the slide, so nothing of it is drawn (advice, not an
    * overflow: a strict composition still composes it; a hidden shape is exempt, and a rotated one is judged by the circle through its corners).
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped";
   path: string;
   message: string;
   /**
@@ -4443,7 +4445,7 @@ export interface ListEntryLayout {
      */
     paint?:IconPaint};
   /**
-   * FR-12: the chip behind a numbered entry's digit (its level's `numbering.marker`): a circle (or the preset `shape`, `path` its outline in
+   * FR-12: the chip behind a numbered entry's digit (its level's `numbering[].chip`): a circle (or the preset `shape`, `path` its outline in
    * canvas pixels) of `diameter` around (`cx`, `cy`), in `colors.chip`; the number (the marker, its paint `colors.glyph`) is centered on it.
    * PowerPoint draws the number as the paragraph's auto-number and the chip as a shape behind it.
    */
@@ -4611,7 +4613,7 @@ export interface ListFitOptions extends RichTextOptions {
   /** FR-12: an author's ColorRef as a paint (composeSlide resolves it with the slide's scheme); without it, marker colors are not drawn. */
   paint?:(reference:unknown)=>IconPaint|undefined;
   /** FR-12: the chip and digit colors of a numbering level's `marker` (composeSlide: the solid chip of iconColors, the author's colors over it). */
-  numberChipColors?:(marker:NumberingMarker)=>{chip:IconPaint;glyph:IconPaint};
+  numberChipColors?:(chip:NumberChip)=>{chip:IconPaint;glyph:IconPaint};
   /**
    * LH-133: the entries of a ruled list (`rows`) pair a question (`question`) or a term (`term`) with its answer or definition. A question's
    * column is LIST_ROWS_LABEL_SHARE of the width, the question wrapping in it (at most LIST_QUESTION_LINES lines, else the answer goes under
@@ -4683,7 +4685,7 @@ export const STEP_ROW_DISPLAY=56, STEP_ROW_LINES=3;
  */
 export const LIST_MARKERS:readonly string[]=['•','–'];
 /**
- * FR-12: a number chip (`numbering.marker`) is at least this many ems of the entry's size across, and the number's width plus
+ * FR-12: a number chip (`numbering[].chip`) is at least this many ems of the entry's size across, and the number's width plus
  * NUMBER_CHIP_PAD em, so the digits never touch its edge; the hanging indent holds it and 0.3 em.
  */
 export const NUMBER_CHIP=1.5, NUMBER_CHIP_PAD=.5;
@@ -4712,22 +4714,24 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   // FR-12: the bullet of an entry (listBullet's character, else LIST_MARKERS by level), its size and color.
   const bulletText=(level:number)=>options.bulletStyle?.character??LIST_MARKERS[level%LIST_MARKERS.length]!;
   const bulletScale=options.bulletStyle?.size??1,bulletPaint=options.bulletStyle?.color!==undefined?options.paint?.(options.bulletStyle.color):undefined;
+  // The bullet's own size, on the 0.01 pt grid the export writes (RR-16): a size multiple off the grid snaps down.
+  const bulletSize=(fontSize:number):number=>bulletScale===1?fontSize:snapFontSizeDown(fontSize*bulletScale);
   // The hanging indent a styled bullet needs (its own width and 0.3 em; 1.1 em at least): an unstyled bullet keeps 1.1 em.
   const bulletIndent=(fontSize:number,style:TextStyle):number=>{
     if(options.bulletStyle?.character===undefined&&options.bulletStyle?.size===undefined)return fontSize*1.1;
     const measure=textWidthMeasurer(resolveTextStyle(style,options.textMeasurement),options.textMeasurement);
-    return Math.max(fontSize*1.1,...[0,1].map(level=>measure(bulletText(level),fontSize*bulletScale)+fontSize*.3));
+    return Math.max(fontSize*1.1,...[0,1].map(level=>measure(bulletText(level),bulletSize(fontSize))+fontSize*.3));
   };
   // FR-12: a number's paint (its level's color, else its chip's digit color) and its chip's side at `fontSize` (0 without one).
-  const numberChipSide=(index:number,fontSize:number,width:number):number=>numbers?.[index]?.marker?Math.max(fontSize*NUMBER_CHIP,width+fontSize*NUMBER_CHIP_PAD):0;
-  const numberColors=(number:ListNumber|undefined)=>number?.marker&&options.numberChipColors?options.numberChipColors(number.marker):undefined;
-  const numberPaint=(number:ListNumber|undefined):IconPaint|undefined=>number?.marker?numberColors(number)?.glyph:number?.color!==undefined?options.paint?.(number.color):undefined;
+  const numberChipSide=(index:number,fontSize:number,width:number):number=>numbers?.[index]?.chip?Math.max(fontSize*NUMBER_CHIP,width+fontSize*NUMBER_CHIP_PAD):0;
+  const numberColors=(number:ListNumber|undefined)=>number?.chip&&options.numberChipColors?options.numberChipColors(number.chip.color===undefined&&number.color!==undefined?{...number.chip,color:number.color}:number.chip):undefined;
+  const numberPaint=(number:ListNumber|undefined):IconPaint|undefined=>number?.chip?numberColors(number)?.glyph:number?.color!==undefined?options.paint?.(number.color):undefined;
   // FR-12: the chip behind a number: centered on the marker's column start (`start`, the end in a right-to-left entry) plus half its side,
   // and on the first line's capitals. Returns the chip and how far the marker moves in to center the digits on it.
   const numberChipAt=(number:ListNumber|undefined,index:number,start:number,rtl:boolean,cy:number,fontSize:number,width:number)=>{
     const colors=numberColors(number);
-    if(!number?.marker||!colors)return undefined;
-    const diameter=numberChipSide(index,fontSize,width),cx=rtl?start-diameter/2:start+diameter/2,shape=number.marker.shape;
+    if(!number?.chip||!colors)return undefined;
+    const diameter=numberChipSide(index,fontSize,width),cx=rtl?start-diameter/2:start+diameter/2,shape=number.chip.shape;
     let outline:string|undefined;
     if(shape!==undefined&&shape!=='ellipse'&&isPresetShape(shape)){const drawn=composeShape({shape},{x:cx-diameter/2,y:cy-diameter/2,width:diameter,height:diameter},{scale:1,aspect:0});const filled=drawn.paths.filter(part=>part.fill!=='none').map(part=>part.d);if(filled.length)outline=filled.join(' ');}
     return {chip:{cx,cy,diameter,...(shape!==undefined&&shape!=='ellipse'&&isPresetShape(shape)?{shape}:{}),...(outline?{path:outline}:{}),colors},shift:(diameter-width)/2};
@@ -4756,7 +4760,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   const chipBullet=(item:typeof source[number],chip:number,fontSize:number,style:TextStyle)=>{
     if(!iconed||item.level>0||hasIcon(item.index)||options.bullet==='none')return undefined;
     const text=bulletText(item.level);
-    return {text,shift:Math.max(0,(chip-textWidthMeasurer(resolveTextStyle(style,options.textMeasurement),options.textMeasurement)(text,fontSize*bulletScale))/2)};
+    return {text,shift:Math.max(0,(chip-textWidthMeasurer(resolveTextStyle(style,options.textMeasurement),options.textMeasurement)(text,bulletSize(fontSize)))/2)};
   };
   // A native auto-number takes the weight and slant of the paragraph's first run.
   const markerStyleFor=(item:typeof source[number]):TextStyle=>{
@@ -4781,7 +4785,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
     // Only numbers keep a hanging indent: a row needs no bullet. A nested level steps in by 1.1 em under its row.
     // LH-14: an icon list's chips take a column of their own, a chip and half an em, at the start of every row.
     const chip=iconed?chipColumn(fontSize):0;
-    const indent=numerals?numeralColumn+fontSize*LIST_NUMERAL_GAP:numbers?Math.max(fontSize*1.1,Math.max(0,...markerWidths)+fontSize*.3,chipNumbers+fontSize*.3):iconed?chip+fontSize*.5:0,nest=fontSize*1.1;
+    const indent=numerals?numeralColumn+fontSize*LIST_NUMERAL_GAP:numbers?Math.max(fontSize*1.1,Math.max(0,...markerWidths)+fontSize*.3,chipNumbers+fontSize*.5):iconed?chip+fontSize*.5:0,nest=fontSize*1.1;
     const labelStyle=(item:typeof source[number]|undefined):TextStyle=>({...options.style,path:item?.textPath,...(described?{fontWeight:700}:{})});
     const labelAt=(item:typeof source[number],area:LayoutBox)=>richTextLayouter(item.runs,area,requestedSize,{...options,style:labelStyle(item)},minFontSizePx)(fontSize);
     const siblingAt=(label:ListText,area:LayoutBox)=>richTextLayouter(typeof label==='string'?[label]:label,area,requestedSize,{...options,style:labelStyle(undefined)},minFontSizePx)(fontSize);
@@ -4858,7 +4862,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       const shift=own?.shift??numberChip?.shift??0;
       const none=(!number||badge!==undefined)&&!own;
       const paint=number?numberPaint(number):own?bulletPaint:undefined;
-      const marker={text:number&&!badge?number.text:own?own.text:'',x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:own?fontSize*bulletScale:fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(labelStyle(item),options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(none?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint&&!none?{paint}:{})};
+      const marker={text:number&&!badge?number.text:own?own.text:'',x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:own?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(labelStyle(item),options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(none?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint&&!none?{paint}:{})};
       if(numberChip)bottom=Math.max(bottom,numberChip.chip.cy+numberChip.chip.diameter/2);
       entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(badge?{badge}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),...(iconChip?{icon:iconChip}:{}),...(options.pairs==='term'&&described?{accent:true as const}:{}),...(item.direction?{direction:item.direction}:{})});
       y=bottom;
@@ -4886,15 +4890,27 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
     // LH-14: an icon list's chips take the badge column (ICON_CHIP is STEP_BADGE), every entry drawn without a bullet.
     const chipped=badged||iconed,diameter=badged?fontSize*STEP_BADGE:iconed?chipColumn(fontSize):0;
     const none=((options.bullet==='none'||heading)&&!numbers)||chipped;
-    // LH-07: a badge column is the badge and half an em before the text.
-    const hanging=chipped?diameter+fontSize*.5:numbers?Math.max(fontSize*1.1,Math.max(0,...markerWidths)+fontSize*.3,chipNumbers+fontSize*.3):bulletIndent(fontSize,options.style);
+    // LH-07: a badge column is the badge and half an em before the text. FR-12: a number chip is half an em before the text too.
+    const hanging=chipped?diameter+fontSize*.5:numbers?Math.max(fontSize*1.1,Math.max(0,...markerWidths)+fontSize*.3,chipNumbers+fontSize*.5):bulletIndent(fontSize,options.style);
+    // FR-12 (picture review): in a list with number chips each level keeps its own hanging indent and starts under its parent level's text:
+    // a level whose numbers sit on chips takes the chip and half an em, a level of plain numbers its widest number and 0.3 em (1.1 em at
+    // least), and a level left unnumbered its bullet's. A list without number chips keeps one hanging indent for every level.
+    const levelHanging=numbers&&chipNumbers>0&&!chipped?(()=>{
+      const own=new Map<number,number>();
+      for(const item of source){
+        const number=numbers[item.index],at=number?(number.chip?numberChipSide(item.index,fontSize,markerWidths[item.index]!)+fontSize*.5:Math.max(fontSize*1.1,markerWidths[item.index]!+fontSize*.3)):bulletIndent(fontSize,options.style);
+        own.set(item.level,Math.max(own.get(item.level)??0,at));
+      }
+      return (level:number)=>own.get(level)??hanging;
+    })():undefined;
+    const levelOffset=(level:number)=>{let sum=0;for(let at=0;at<level;at++)sum+=levelHanging?levelHanging(at):hanging;return sum;};
     for(const [position,item] of source.entries()){
       const rtl=item.direction==='rtl';
       // RR-105: a nested entry of an icon list draws no chip: its bullet (unless the design asks for none) stands under its entry's text,
       // a nested list's hanging indent of 1.1 em, and each deeper level steps in by that much.
       const nested=iconed&&item.level>0,nestedBullet=nested&&options.bullet!=='none',chipRow=chipped&&!nested;
       // No marker: no hanging indent either; a nested level still steps in by one marker width.
-      const indent=nested?(nestedBullet?fontSize*1.1:0):none&&!chipped?0:hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:item.level*hanging),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
+      const indent=nested?(nestedBullet?fontSize*1.1:0):none&&!chipped?0:levelHanging?levelHanging(item.level):hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:levelOffset(item.level)),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
       if(offset+indent>=box.width)overflow=true;
       const textBox={x,y,width,height:box.height};
       const style={...options.style,path:item.textPath};
@@ -4946,7 +4962,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       const own=chipBullet(item,diameter,fontSize,style),unmarked=(none||(numbers!==undefined&&!number&&options.bullet==='none'))&&!own&&!nestedBullet;
       const startEdge=rtl?box.x+box.width-offset:box.x+offset,numberChip=number&&!badged?numberChipAt(number,item.index,startEdge,rtl,textBox.y+center,fontSize,markerWidths[item.index]!):undefined;
       const shift=own?.shift??numberChip?.shift??0,bulleted=!number&&!unmarked,paint=number&&!badged?numberPaint(number):bulleted?bulletPaint:undefined;
-      const marker={text:number&&!badged?number.text:own?own.text:unmarked?'':bulletText(item.level),x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:bulleted?fontSize*bulletScale:fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(style,options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(unmarked?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint?{paint}:{})},side=fontSize*PICTURE_BULLET_SCALE;
+      const marker={text:number&&!badged?number.text:own?own.text:unmarked?'':bulletText(item.level),x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:bulleted?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(style,options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(unmarked?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint?{paint}:{})},side=fontSize*PICTURE_BULLET_SCALE;
       const badge=badged&&number?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter,label:listNumberLabel(number,options.language),fontSize}:undefined;
       const icon=iconed&&drawsIcon(item)?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter:ownChip}:undefined;
       entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(heading?{heading:true as const}:{}),...(badge?{badge}:{}),...(icon?{icon}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),
@@ -6321,7 +6337,11 @@ function guardedDrawing(input: unknown, options: ComposeSlideOptions): SlideComp
   // A slide with a body role at the readability floor is recomposed as the automatic grid when that reads better (LH-83, settle); the
   // drawing never decides that, so a drawing that lifts the floor is not taken where the slide without it is at the floor.
   const atFloor = (composed: SlideComposition) => bodyReadability(composed, options).sizes.some(entry => entry.atFloor), plainFloor = atFloor(plain);
-  const keeps = (composed: SlideComposition) => readsAsWell(before, trackQuality(composed, options), floor) && atFloor(composed) === plainFloor;
+  // FR-12 (E4): icons may cost a block one step of the type scale at most (the half step under its size without them), never more: a
+  // drawing with icons whose blocks are set further down is not kept, and its icons are dropped (icon-dropped).
+  const plainSizes = bodyReadability(plain, options).byPath, floorPx = plain.composition.minFontSizePx ?? 16;
+  const oneStep = (composed: SlideComposition) => !composed.icons?.length || [...bodyReadability(composed, options).byPath].every(([key, size]) => { const was = plainSizes.get(key); return was === undefined || size >= typeScaleStep(was - FONT_GRID_EPSILON, floorPx, scale, true) - FONT_GRID_EPSILON; });
+  const keeps = (composed: SlideComposition) => readsAsWell(before, trackQuality(composed, options), floor) && atFloor(composed) === plainFloor && oneStep(composed);
   if (keeps(result)) return result;
   // The slide without the drawing rules keeps its rules without them, so what composes on top of it (LH-39's figure) does not draw either.
   let best = plain, rules: ReadonlySet<GuardedRule> = new Set([...(used?.rules ?? NO_RULES)].filter(rule => !DRAWING_RULES.includes(rule)));
@@ -7340,7 +7360,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const markerOptions = (): Pick<ListFitOptions, 'bulletStyle' | 'paint' | 'numberChipColors'> => ({
     ...(bulletStyle && (bulletStyle.character !== undefined || bulletStyle.size !== undefined || bulletStyle.color !== undefined) ? { bulletStyle: { ...(bulletStyle.character !== undefined ? { character: bulletStyle.character } : {}), ...(bulletStyle.size !== undefined ? { size: bulletStyle.size } : {}), ...(bulletStyle.color !== undefined ? { color: bulletStyle.color } : {}) } } : {}),
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
-    numberChipColors: (marker: NumberingMarker) => chipColors(iconColors(iconRoles, true), { ...(marker.fill !== undefined ? { fill: marker.fill } : {}), ...(marker.color !== undefined ? { color: marker.color } : {}) }, iconRoles, colorOf),
+    numberChipColors: (chip: NumberChip) => chipColors(iconColors(iconRoles, true), { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, iconRoles, colorOf),
   });
   // LH-08: ruled rows. `design.listStyle: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
   // more first-level entries that each pair a short label (isLabelText) with a description is drawn as rows (the guarded rule `list-rows`),
@@ -7563,19 +7583,25 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // FR-12 (E4): the floor chips (`icon-floor`) draw the icons too, smaller, where the compact ones (`icons`) would set a block smaller.
   const iconFor = (value: unknown): ResolvedIcon | undefined => ruleOn('icons') || ruleOn('icon-floor') ? resolvedIcon(value) : undefined;
-  // FR-12: the chip an icon is drawn with (`at`, the path of its `icon` field): the `chip` of its entry or metric, its list or block, the
-  // groups around it and the slide, merged field by field, the nearest first (mergeIconChips). Undefined where none sets one.
-  const chipAt = (at: string): IconChipSpec | undefined => {
-    if (!at.startsWith(`${path}.`)) return undefined;
-    const steps = at.slice(path.length + 1).split('.'), levels: unknown[] = [record(slide).chip];
-    let node: unknown = slide;
+  // FR-12: the chips an icon is drawn with (`at`, the path of its `icon` field), the nearest first, each with the path it is written at:
+  // the `chip` of its entry or metric, its list or block and the groups around it, then design.chip (designChip: the slide's, the deck's
+  // or the theme's, whole). chipAt merges them field by field, the nearest first (mergeIconChips); undefined where none sets one.
+  const slideChip = designChip({ slide, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
+  const chipLevels = (at: string): [unknown, string][] => {
+    if (!at.startsWith(`${path}.`)) return [];
+    const steps = at.slice(path.length + 1).split('.'), levels: [unknown, string][] = slideChip ? [[slideChip.value, slideChip.path]] : [];
+    let node: unknown = slide, where = path;
     for (const step of steps.slice(0, -1)) {
       node = Array.isArray(node) ? node[Number(step)] : record(node)[step];
+      where = `${where}.${step}`;
       if (node === null || typeof node !== 'object') break;
-      if (!Array.isArray(node) && Object.hasOwn(node, 'chip')) levels.push((node as Record<string, unknown>).chip);
+      if (!Array.isArray(node) && Object.hasOwn(node, 'chip')) levels.push([(node as Record<string, unknown>).chip, `${where}.chip`]);
     }
-    return mergeIconChips(...levels.reverse());
+    return levels.reverse();
   };
+  const chipAt = (at: string): IconChipSpec | undefined => mergeIconChips(...chipLevels(at).map(([value]) => value));
+  // FR-12: where a field of the chip of the icon at `at` is written (the nearest level that sets it), for the notices on it.
+  const chipFieldPath = (at: string, field: keyof IconChipSpec): string | undefined => { const found = chipLevels(at).find(([value]) => iconChipSpec(value)?.[field] !== undefined); return found ? (found[1].endsWith('.theme') ? found[1] : `${found[1]}.${field}`) : undefined; };
   const iconRoles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   // FR-12: a ColorRef of the author's (a chip's fill or glyph color, a shape's iconColor) as a hex color, by the host's resolver or the slide's roles.
   const colorOf = (reference: unknown): string | undefined => options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: iconRoles, fallback: '' }) || undefined;
@@ -7594,7 +7620,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-12 (E4): without the compact chips (`icons`), the floor chips (`icon-floor`).
   const chipScale = ruleOn('icon-chips') ? ICON_CHIP : ruleOn('icons') ? ICON_CHIP_COMPACT : ICON_CHIP_FLOOR;
   // FR-12: the side of the chip of the icon at `at`: its chip's `size` (reference pixels) where the full chips are drawn, else at most
-  // `rule` (the compact or floor chip), so an author's chip gives way to text as the default one does.
+  // `rule` (the compact or floor chip): an author's chip is drawn smaller where the slide has no room for it, as the default one is (the
+  // notice icon-chip-adapted says so).
   const chipSide = (at: string, rule: number): number => {
     const own = chipAt(at)?.size;
     return own === undefined ? rule : chipScale === ICON_CHIP ? own * scale : Math.min(own * scale, rule);
@@ -7686,8 +7713,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // readability floor and never below it (a text that does not fit there overflows with a finding in `sink`), and placed at the
   // shape's anchor (`shape.textArea`). Shape blocks (placeShape) and overlay shapes share it.
   // FR-12: the icon of a shape block or overlay shape (`icon`), drawn without a chip (the shape is its ground) in `iconColor`, else in the
-  // color the shape's text is drawn in. With text, the glyph stands before it at the start side (the right in a right-to-left deck), centered
-  // on the text rectangle's height, SHAPE_ICON_TEXT times the starting text size at most (and at most its height and a third of its width);
+  // color the shape's text is drawn in. With text, the glyph stands before it at the start side (the right in a right-to-left deck; once the
+  // text is fitted, alignShapeIcons moves it to the text, so the two are centered together as the text is), centered on the text rectangle's height, SHAPE_ICON_TEXT times the starting text size at most (and at most its height and a third of its width);
   // the start inset grows by the glyph and SHAPE_ICON_GAP of it, so the text is fitted beside it and PowerPoint's insets keep it there.
   // Without text, the glyph is centered on the text rectangle at SHAPE_ICON_ALONE of the shape's shorter side. Vertical text leaves no
   // room: the icon is not drawn, with a finding. Call it before fitting the shape's text.
@@ -7716,11 +7743,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       cx = shape.textBox.x + shape.textBox.width / 2;
       cy = shape.textBox.y + shape.textBox.height / 2;
     }
-    if (!(side > 0)) return undefined;
+    if (!(side > 0)) { sink.push({ code: 'icon-dropped', path: at, message: 'The icon is not drawn: the shape has no room for it inside its insets. Make the shape larger or its padding smaller.' }); return undefined; }
     const box = roundBox({ x: cx - side / 2, y: cy - side / 2, width: side, height: side }), unit = side / ICON_VIEWBOX;
     // The glyph's color: the author's iconColor, else the color the engines draw the shape's text in (shapeTextColor on its backdrop).
     const slideText = normalizeHexColor(iconRoles.text) ?? '#000000', slideBackground = normalizeHexColor(iconRoles.background) ?? '#FFFFFF';
     const own = host.iconColor !== undefined ? normalizeHexColor(colorOf(host.iconColor)) : undefined;
+    if (host.iconColor !== undefined && !own) sink.push({ code: 'icon-chip-adapted', path: `${hostPath}.iconColor`, message: `The icon color ${JSON.stringify(host.iconColor)} is not a color of this deck, so the glyph is drawn in the shape's text color.` });
     let glyph: IconPaint;
     if (own) glyph = { hex: own, role: 'ref', ref: host.iconColor };
     else {
@@ -7828,6 +7856,27 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // both a `path`) and one frame size (width and height within 1%), each is set at the smallest size any of them was fitted at. Shapes that
   // differ in any of these keep their own size (a star beside rectangles does not set theirs).
   const shapeTexts = new Map<string, { value: unknown; textPath: string }>();
+  // FR-12 (picture review): a shape's glyph and its text read as one unit: the glyph stands SHAPE_ICON_GAP of its side before the text's
+  // widest line (after it in a right-to-left deck), so glyph and text are aligned together as the shape's text is aligned: centered text
+  // centers the pair, text at the start keeps the glyph at the inset, text at the end sets the glyph just before it. The text keeps the box
+  // it was fitted in (shapeIconOf); only the glyph moves, never past the shape's inset. Call it once the text has its final size.
+  const alignShapeIcons = (entries: readonly ComposedItem[]): void => {
+    for (const entry of entries) {
+      const icon = entry.shapeIcon, shape = entry.shape, text = entry.text;
+      if (!icon || !shape || !text || (shape.textDirection ?? 'horizontal') !== 'horizontal') continue;
+      const glyphs = 'richLines' in text ? (text as RichTextFit).richLines.map(line => line.hang && line.advance !== undefined ? line.advance - line.hang : line.width)
+        : text.placement?.lines.length ? text.placement.lines.map(line => line.width - (line.hang ?? 0)) : ((text as SourceTextFit).sourceLines ?? []).map(line => line.width);
+      if (!glyphs.length) continue;
+      const side = icon.box.width, gap = side * SHAPE_ICON_GAP, widest = Math.min(shape.textBox.width, Math.max(...glyphs)), left = shape.textBox.x, right = left + shape.textBox.width;
+      const align = entry.alignment ?? 'center';
+      const textStart = align === 'center' ? (left + right - widest) / 2 : align === 'right' ? right - widest : left;
+      const x = rtl ? Math.min(textStart + widest + gap, right + gap) : Math.max(textStart - gap - side, left - side - gap);
+      const dx = round(x - icon.box.x);
+      if (Math.abs(dx) < .01) continue;
+      const move = (command: IconCommand): IconCommand => command[0] === 'Z' ? command : command[0] === 'C' ? ['C', command[1] + dx, command[2], command[3] + dx, command[4], command[5] + dx, command[6]] : [command[0], command[1] + dx, command[2]];
+      entry.shapeIcon = { ...icon, box: { ...icon.box, x: round(icon.box.x + dx) }, chip: { ...icon.chip, cx: round(icon.chip.cx + dx) }, ...(icon.parts ? { parts: icon.parts.map(part => ({ ...part, commands: part.commands.map(move) })) } : {}) };
+    }
+  };
   const evenShapeText = (entries: readonly ComposedItem[]): void => {
     const sized = entries.filter(item => item.field === 'shape' && item.shape && item.text && shapeTexts.has(item.path)
       && !writtenRunSizes(item.shape.textDirection === 'stacked' ? stackedText(shapeTexts.get(item.path)!.value) : shapeTexts.get(item.path)!.value));
@@ -7883,6 +7932,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return { ...(text ? { text } : {}), ...(shapeIcon ? { shapeIcon } : {}), textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition };
     } });
     evenShapeText(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
+    alignShapeIcons(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
     if (overlayShapes.length) overlayOnto.overlayShapes = overlayShapes;
     return overlayOnto;
   }
@@ -13653,8 +13703,26 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (found.path.startsWith('slide.shapes.') || drawnIcons.has(at) || reported.has(at) || !resolveIcon(options.presentation ?? {}, value).ok) continue;
     iconDiagnostics.push({ code: 'icon-dropped', path: at, message: ruleOn('icons') || ruleOn('icon-floor')
       ? 'The icon is not drawn: icons draw on the first-level entries of an unnumbered list, on metrics, on groups and on shapes, and this one marks none of them here.'
-      : `The icon is not drawn: ${roomFor(at)} has no room for its chip without setting text smaller. The text keeps its size.` });
+      : `The icon is not drawn: ${roomFor(at)} has no room for its chip, even on the floor chip with its text one step smaller. The text keeps its size.` });
   }
+  // FR-12: notices on a chip drawn otherwise than written, each once at the field the author wrote: a `size` drawn smaller (the slide has no
+  // room for it), a fill or glyph color that does not resolve (the default is drawn), and a multicolor icon, which takes no chip.
+  const chipNotices = new Map<string, string>();
+  for (const icon of icons) {
+    const spec = chipAt(icon.path);
+    if (!spec) continue;
+    const sizeAt = chipFieldPath(icon.path, 'size');
+    if (spec.size !== undefined && sizeAt && !chipNotices.has(sizeAt) && 2 * icon.chip.radius < spec.size * scale - .5)
+      chipNotices.set(sizeAt, `The chip is drawn ${round(2 * icon.chip.radius / scale)} px, not ${spec.size} px: ${roomFor(icon.path)} has no room for it at that size.`);
+    for (const field of ['fill', 'color'] as const) {
+      const at = chipFieldPath(icon.path, field), value = spec[field];
+      if (value !== undefined && at && !chipNotices.has(at) && normalizeHexColor(colorOf(value)) === undefined)
+        chipNotices.set(at, `The chip's ${field === 'fill' ? 'fill' : 'glyph color'} ${JSON.stringify(value)} is not a color of this deck, so the default is drawn.`);
+    }
+    if (icon.picture && ((spec.shape !== undefined && spec.shape !== 'none') || spec.fill !== undefined || spec.color !== undefined))
+      chipNotices.set(icon.path, 'The icon is a multicolor picture: it is drawn in its own colors without a chip, so its chip\'s shape, fill and color are not drawn.');
+  }
+  for (const [at, message] of chipNotices) iconDiagnostics.push({ code: 'icon-chip-adapted', path: at, message });
   // Notices that never fail a strict composition: the drawn number is still the one PowerPoint draws.
   const numberingDiagnostics: LayoutDiagnostic[] = [];
   for (const item of items) {
@@ -13680,6 +13748,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (part.visible === false || area.x >= cell.x - .01 && area.y >= cell.y - .01 && area.x + area.width <= cell.x + cell.width + .01 && area.y + area.height <= cell.y + cell.height + .01) continue;
         diagnostics.push({ code: "text-overflow", path: part.path, message: `The ${item.field} ${part.role} extends outside its cell; give the block more space, shorten it, or split the slide.` });
       }
+    }
+    // FR-12: a list a region draws beside its own step badges (or numerals) takes neither its first level's `chip` nor its `color`: a notice.
+    if (badgeLists.has(item.path) || numeralLists.has(item.path) || stepHeadings.has(item.path)) {
+      const numbering = record(item.payload).numbering, first = Array.isArray(numbering) ? numbering[0] : numbering, keys = ['chip', 'color'].filter(key => record(first)[key] !== undefined);
+      if (keys.length) numberingDiagnostics.push({ code: "numbering-adapted", path: `${item.path.replace(/\.(?:items|bullets)$/, '')}.numbering`, message: `This region draws the list's numbers as its own step badges, which do not take the level's ${keys.map(key => `\`${key}\``).join(' or ')}; the numbers are drawn on the region's badges.` });
     }
     for (const entry of (item.text as ListFit | undefined)?.listEntries ?? []) {
       if (entry.marker.number?.adapted) numberingDiagnostics.push({ code: "numbering-adapted", path: entry.textPath ?? item.path, message: entry.marker.number.adapted === 'plain-suffix' ? `PowerPoint numbers this level with a suffix: a plain number (suffix none) exists only in arabic, so this entry is drawn ${entry.marker.number.text}, as PowerPoint draws it.` : `Roman numerals stop at 3999; this entry is numbered ${entry.marker.number.value} in arabic, as PowerPoint draws it.` });
@@ -13818,6 +13891,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   }
   if (surface && pairArrow) surface = { ...surface, arrow: pairArrow };
   evenShapeText(items);
+  alignShapeIcons(items);
   const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule&&useTemplate?{titleRule}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.

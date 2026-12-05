@@ -33,7 +33,7 @@ import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
 import { splitPointer } from './rule-content.js';
 import { droppedCopyOperations, staleCopyCause, staleCopyFix, staleCopyUsers, staleLayoutCopy } from './stale-records.js';
-import { documentIcons, iconIssue } from './icons.js';
+import { documentIcons, iconIssue, unusedChips } from './icons.js';
 import type { Finding, FindingSeverity, FindingSuggestion } from './generated/types/finding.js';
 import { OPF_CORE_VERSION } from './generated/version.js';
 import { renamedKeyAt } from './renamed-keys.js';
@@ -597,6 +597,7 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition.";
+	if (params.code === 'chip-unsupported-payload') return 'Remove "chip", or put it on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "iconColor").';
 	if (params.code === 'caption-unsupported-payload') return 'Put the caption on the image, chart, table, video, embed or diagram it describes, or write it as a text block of its own.';
 	if (Array.isArray(params.incompatible) && params.incompatible.includes('bullets') && params.type === 'list') return 'For a list, write the entries under "items". To keep "bullets" (talking points, which belong to a text payload), remove "type" or write "type": "text".';
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
@@ -712,10 +713,11 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	}
 	// An option on the wrong kind of block. The schema states the rule (ContentPayload dependentSchemas) so that any JSON Schema tool
 	// knows it; here the format check has already reported it at the option itself, with what to do, so the raw copy goes.
-	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload'];
-	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', or a captionable payload), or the `not` of "a shape with
+	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload', 'opf/chip-unsupported-payload'];
+	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', a captionable payload, or FR-12's list, metric or group of a
+	// `chip`), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
-	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
+	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|metric|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
 		if (!schema(entry) || !optionDefinition(entry)) continue;
@@ -1177,6 +1179,17 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			}),
 		);
 	}
+	// FR-12: a list's, metric block's or group's chip with no icon under it styles nothing.
+	for (const path of unusedChips(document))
+		findings.push(
+			finding('opf/chip-unused', {
+				path: pointerPath(path.split('.')),
+				message: 'This chip styles no icon: nothing under it has an icon.',
+				help: 'Add an icon to the entries, the metric or the group the chip should style, or remove the chip.',
+				definition: `${schemas.presentation.$id}#/$defs/IconChip`,
+				lookup: ['opf', 'schema', 'presentation', '/$defs/IconChip'],
+			}),
+		);
 	return findings;
 }
 

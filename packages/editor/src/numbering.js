@@ -84,7 +84,7 @@ export function findNumberableLists(presentation, slideIndex) {
   return found;
 }
 
-// FR-12: a level entry `none` (in the array form) leaves its level unnumbered ({ none: true } here); a level's `color` and `marker` (the
+// FR-12: a level entry `none` (in the array form) leaves its level unnumbered ({ none: true } here); a level's `color` and `chip` (the
 // chip behind its number) are kept as written, so editing the style, start or suffix never drops them.
 function resolveLevels(value) {
   const list = Array.isArray(value) ? value : [value];
@@ -93,14 +93,14 @@ function resolveLevels(value) {
     : typeof entry === "string"
     ? { ...DEFAULT_LEVEL, style: entry }
     : { style: entry?.style ?? DEFAULT_LEVEL.style, start: entry?.start ?? DEFAULT_LEVEL.start, suffix: entry?.suffix ?? DEFAULT_LEVEL.suffix,
-        ...(entry?.color !== undefined ? { color: structuredClone(entry.color) } : {}), ...(entry?.marker !== undefined ? { marker: structuredClone(entry.marker) } : {}) }));
+        ...(entry?.color !== undefined ? { color: structuredClone(entry.color) } : {}), ...(entry?.chip !== undefined ? { chip: structuredClone(entry.chip) } : {}) }));
 }
 
-const sameLevel = (a, b) => a.none === b.none && a.style === b.style && a.start === b.start && a.suffix === b.suffix && JSON.stringify(a.color) === JSON.stringify(b.color) && JSON.stringify(a.marker) === JSON.stringify(b.marker);
+const sameLevel = (a, b) => a.none === b.none && a.style === b.style && a.start === b.start && a.suffix === b.suffix && JSON.stringify(a.color) === JSON.stringify(b.color) && JSON.stringify(a.chip) === JSON.stringify(b.chip);
 
-function levelEntry({ style, start, suffix, color, marker, none }) {
+function levelEntry({ style, start, suffix, color, chip, none }) {
   if (none) return "none";
-  const fields = { ...(style !== "arabic" ? { style } : {}), ...(start !== 1 ? { start } : {}), ...(suffix !== "period" ? { suffix } : {}), ...(color !== undefined ? { color } : {}), ...(marker !== undefined ? { marker } : {}) };
+  const fields = { ...(style !== "arabic" ? { style } : {}), ...(start !== 1 ? { start } : {}), ...(suffix !== "period" ? { suffix } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
   const names = Object.keys(fields);
   if (!names.length) return "arabic";
   return names.length === 1 && names[0] === "style" ? style : fields;

@@ -1,6 +1,6 @@
 import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
 import {addNativeBody, nativeBodyDefaults, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
-import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberMarkers, withDisplayedNumbers} from './numbered-list.js';
+import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix} from './font-weights.js';
 import {importTableFrames} from './table-import.js';
@@ -375,7 +375,7 @@ export async function toPptx(input, options = {}) {
   context.smartArtTags = new Map();
   context.arrangementTags = new Map();
   context.iconTags = new Map();
-  // FR-12: the number chips of numbered lists (numbering.marker), tagged for the import.
+  // FR-12: the number chips of numbered lists (numbering[].chip), tagged for the import.
   context.numberChipTags = new Map();
   // LH-130: the accent rule core sets above a cover's or section's title (src/title-rule.js).
   context.titleRuleTags = new Map();
@@ -766,7 +766,7 @@ export async function fromPptx(input, options = {}) {
   applyNativeImageFits(imported, furnitureContexts, restoredGroups, options);
   // LH-14: each tagged icon's reference goes back on the entry, metric or group it marked (src/icons.js).
   restoreIcons(imported, new Map(furnitureContexts.flatMap(context => [...(context.iconReferences ?? [])])));
-  restoreNumberMarkers(imported, furnitureContexts.flatMap(context => context.numberChipRecords ?? []));
+  restoreNumberChips(imported, furnitureContexts.flatMap(context => context.numberChipRecords ?? []));
   // An org chart's assistants and a Venn's overlap label, kept on their nodes' tags (src/smart-art.js).
   restoreArrangementEntries(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementEntries ?? [])])));
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
@@ -1372,7 +1372,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   // LH-14: an icon's chip, glyph and picture are the drawing of its `icon`, not content; the references go back on the document.
   const iconShapes=importIconShapes([...shapes,...(nativeContext.pictures??[])],relationships,entries);
   nativeContext.iconReferences=iconShapes.references;
-  // FR-12: a number's chip (OPF_NUMBER_CHIP_V1) is the drawing of its level's numbering.marker, not content.
+  // FR-12: a number's chip (OPF_NUMBER_CHIP_V1) is the drawing of its level's numbering[].chip, not content.
   const numberChips=importNumberChips(shapes,relationships,entries);
   nativeContext.numberChipRecords=numberChips.records;
   // LH-130: a cover's or section's title rule is its layout's drawing, not content.
@@ -3511,12 +3511,12 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
   }
   let lineNumber=0;
   for(const entry of fit.listEntries){
-    // FR-12: a number's chip (core entry.numberChip, numbering.marker): a native preset shape behind the paragraph's auto-number, named and
-    // tagged for the import, which reads it back as the level's marker.
+    // FR-12: a number's chip (core entry.numberChip, numbering[].chip): a native preset shape behind the paragraph's auto-number, named and
+    // tagged for the import, which reads it back as the level's chip.
     if(entry.numberChip){
       const chip=entry.numberChip,name=`OPF number chip ${path} ${entry.index}`,radius=chip.diameter/2;
       slide.addShape(chip.shape??'ellipse',{x:(chip.cx-radius)/96,y:(chip.cy-radius)/96,w:chip.diameter/96,h:chip.diameter/96,fill:{color:iconColor(chip.colors.chip,context)},line:{type:'none'},objectName:name});
-      context.numberChipTags?.set(name,{v:1,path:`${path}.${entry.index}`,level:entry.level,marker:entry.marker.number?.marker??{}});
+      context.numberChipTags?.set(name,{v:1,path:`${path}.${entry.index}`,level:entry.level,chip:entry.marker.number?.chip??{}});
     }
     const addLines=(text,box,color,native,withBullet)=>{
       text.richLines.forEach((line,index)=>{

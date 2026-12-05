@@ -21,7 +21,7 @@ author gave one. OPF never invents an icon.
 | `items[].icon` (a `ListItem` object) | On a chip in the marker column, in place of the bullet, centered on the entry's first line. Every entry of the list keeps the column, so the texts start at one edge; an entry without an icon keeps its bullet there, centered in the column (LH-174), unless `design.listBullet` is `none`. First-level entries of an unnumbered list only; in a nested list (RR-105) the first-level entries draw their chips and a nested entry keeps its bullet, under its entry's text, with a nested list's 1.1 em hanging indent. A ruled list (`listStyle: "rows"`) sets the chips at the start of its labels. A short list that is the whole body draws as icon cards (below), numbered or not. |
 | `metric.icon` | On a chip above the metric, at its alignment (centered, or at the start of a start-aligned metric). |
 | `icon` on a group (a block with `blocks`) | On a chip at the top start edge of the group, above its heading (its eyebrow), inside a group drawn on a card. A person drawn as a portrait card (LH-132) draws no chip; the icon is reported `icon-dropped`. |
-| `icon` on a shape (an overlay shape in `shapes`, or a shape block) (FR-12) | Inside the shape, with no chip, in `iconColor` (else the color the shape's text takes on its fill). A shape with text draws the glyph at the start of its text, as tall as the text box (at most a third of its width and 1.4 times the text's starting size), and its text starts after it; a shape without text draws the glyph centered, 55% of its shorter side. A shape with vertical text draws no icon and reports `icon-dropped`. |
+| `icon` on a shape (an overlay shape in `shapes`, or a shape block) (FR-12) | Inside the shape, with no chip, in `iconColor` (else the color the shape's text takes on its fill). A shape with text draws the glyph before its text, as tall as the text box (at most a third of its width and 1.4 times the text's starting size); glyph, a gap of about 0.4 em and text align as one group as the text does; a shape without text draws the glyph centered, 55% of its shorter side. A shape with vertical text draws no icon and reports `icon-dropped`. |
 
 A list with icons is never drawn with step badges, numerals or check-mark tiles: its chips take the marker column those draw in.
 `bullets` entries and nested entries take no icon.
@@ -99,7 +99,7 @@ that is not a fragment makes it `opf/icon-invalid`, as does text that is not wel
   `line`, `polyline`, `polygon`, in groups with transforms): a **monochrome glyph**. Its shapes become path commands in a 0 0 24 24
   viewBox (its own viewBox is scaled to fit, centered) and are drawn in the accent: recolorable, and native in PowerPoint.
 - **Anything else** (several colors, gradients, text, opacity): a **picture** with its own colors, drawn without a chip in the chip's
-  square.
+  square; a `chip` written for it gives the notice `icon-chip-adapted`.
 
 ## Colors
 
@@ -109,19 +109,20 @@ under 3:1 against its chip takes the text color. Core computes the colors (`icon
 
 ## Chips (FR-12)
 
-`chip` styles the chips of the icons under it: `{ "shape", "fill", "color", "size" }`, every field optional.
+`chip` styles the chips of the icons under it: `{ "shape", "fill", "color", "size" }`, every field optional, or `"none"`
+(no chip, as `{ "shape": "none" }`).
 
 | Field | Meaning |
 | --- | --- |
 | `shape` | A preset shape name (`ellipse`, the default, `roundRect`, `rect`, `hexagon`, ...) or `none`: no chip, the glyph alone, as large as the chip would be. |
-| `fill` | The chip's color (a ColorRef: a scheme role, `{ "color": "accent1", "lighten": 0.8 }`, a hex). |
+| `fill` | The chip's color, a solid color only (a ColorRef: a scheme role, `{ "color": "accent1", "lighten": 0.8 }`, a hex). |
 | `color` | The glyph's color. |
-| `size` | The chip's side in px. |
+| `size` | The chip's side in reference pixels at a 720-pixel short edge. |
 
 ```json
 {
   "title": "What members share",
-  "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" },
+  "design": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } },
   "items": [
     { "text": "Tool library", "description": "Borrow a tiller for the weekend.", "icon": "lucide:wrench" },
     { "text": "Seed swap", "description": "Trade the varieties that thrived.", "icon": "lucide:sprout" }
@@ -129,11 +130,13 @@ under 3:1 against its chip takes the text color. Core computes the colors (`icon
 }
 ```
 
-`chip` goes on the slide, a list (a block's or the slide's content payload) and a group as the default of the icons inside them, and
-on a list entry or a metric as that icon's own. The nearest `chip` wins field by field: an entry's `fill` keeps its list's `shape`. A
-field left out takes the default: the ellipse and the colors above. A glyph `color` that reads under 3:1 on its `fill` is drawn as
-asked; the author chose both. An author `size` is the full chip's size: where the slide has room only for compact chips (or the
-floor below), the chip takes the smaller of the two. Icon cards draw the author's size.
+`design.chip` (resolved whole, as all of `design` is) is the default of every icon chip on a slide. `chip` on a list or group
+is the default of the icons inside it, and on a list entry or metric that icon's own (it needs the `icon`). From `design.chip` down,
+the nearest `chip` wins field by field: an entry's `fill` keeps its list's `shape`. A field left out takes the default: the ellipse
+and the colors above. A glyph `color` under 3:1 on its `fill` is drawn as asked.
+
+An author `size` is the full chip's size: where the slide has room only for compact chips (or the floor below), the chip takes the
+smaller of the two and the notice `icon-chip-adapted` says so. Icon cards draw the author's size.
 
 ## Shapes with icons (FR-12)
 
@@ -150,8 +153,8 @@ and it is not part of the size guard.
 
 A chip is a line of its text high (`ICON_CHIP_COMPACT`, 1.22 em) or, where the slide has room, 1.75 em (`ICON_CHIP`, a step badge's
 size); the glyph is 55% of the chip. Both are guarded rules of composition (`icons`, `icon-chips`) and drawing rules: a slide keeps
-the full chips, else the compact ones, else (FR-12) chips at the floor of 0.9 times the compact size (`icon-floor`), only when every
-block reads as large as it does without them. A lone list grows to fill the
+the full chips, else the compact ones, else (FR-12) chips at the floor of 0.9 times the compact size (`icon-floor`). Icons may cost
+a block at most one step of the type scale (30 to 28 px, 23 to 21 px) against the same slide without them, never below the floor size. A lone list grows to fill the
 body as the same list without icons would (its chips do not count against the body it fills, as a badge list's badges do not), as
 long as it still fits with them. When none fits, the slide is
 drawn without its icons and each one gets `opf/icon-dropped`; the text is always drawn. The
@@ -253,4 +256,6 @@ The editor (`@openpresentation/opf-editor`) sets, changes and removes an `icon` 
 | --- | --- |
 | `opf/icon-unknown` | The set or the name is not found (the finding suggests the nearest names, or says the icon was renamed and gives the new name), or the icon could not be loaded (the finding says why). |
 | `opf/icon-invalid` | The SVG cannot be an icon (see SVG intake). |
-| `opf/icon-dropped` | The icon is not drawn: no room without setting text smaller, or nothing it can mark. |
+| `opf/icon-dropped` | The icon is not drawn: no room even on floor chips with its text one step of the type scale smaller, or nothing it can mark. |
+| `opf/icon-chip-adapted` | A notice: a chip drawn otherwise than written (a smaller `size`, a color not in the deck, a full-color icon's chip). |
+| `opf/chip-unused`, `opf/chip-unsupported-payload` | A `chip` with no icon under it (a warning), or on a block with no list, metric or group. |

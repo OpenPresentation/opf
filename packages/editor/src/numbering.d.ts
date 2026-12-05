@@ -3,10 +3,10 @@ import type { EditorSession } from "./index.js";
 export type NumberingStyleName = "arabic" | "roman-upper" | "roman-lower" | "alpha-upper" | "alpha-lower";
 export type NumberingSuffixName = "period" | "paren" | "paren-both" | "none";
 /**
- * One list level's numbering with every default applied. FR-12: `color` (a ColorRef) and `marker` (the chip behind the number) as written;
+ * One list level's numbering with every default applied. FR-12: `color` (a ColorRef) and `chip` (the chip behind the number) as written;
  * `none: true` is a level left unnumbered (the array entry `"none"`), which has no other field.
  */
-export interface NumberingLevel { style: NumberingStyleName; start: number; suffix: NumberingSuffixName; color?: unknown; marker?: { shape?: string; fill?: unknown; color?: unknown }; none?: true }
+export interface NumberingLevel { style: NumberingStyleName; start: number; suffix: NumberingSuffixName; color?: unknown; chip?: { shape?: string; fill?: unknown; color?: unknown }; none?: true }
 /** The `numbering` field: a style name, an object (every level) or an array with one entry per level (`"none"` leaves a level unnumbered). */
 export type NumberingValue = NumberingStyleName | Partial<NumberingLevel> | readonly (NumberingStyleName | "none" | Partial<NumberingLevel>)[];
 

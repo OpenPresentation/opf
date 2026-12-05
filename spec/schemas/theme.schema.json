@@ -145,6 +145,10 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
           "description": "As design.listBullet of a deck."
         },
+        "chip": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
+          "description": "As design.chip of a deck."
+        },
         "listStyle": {
           "type": "string",
           "enum": ["stack", "rows"],

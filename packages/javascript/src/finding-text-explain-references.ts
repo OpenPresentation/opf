@@ -65,6 +65,11 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { catalogs: { default: { source: "https://www.pptx.gallery", layouts: { "my-special": GALLERY_LAYOUT } } }, slides: [{ title: "Welcome", layout: "my-special" }] },
     { catalogs: { custom: { layouts: { "my-special": GALLERY_LAYOUT } } }, slides: [{ title: "Welcome", layout: "my-special" }] },
   ),
+  "opf/chip-unused": ex(
+    "Add an `icon` to the entries, the metric or the group the chip should style, or remove the chip. A chip with no icon under it draws nothing.",
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ items: ["Rated first", "Ships daily"], chip: { shape: "roundRect" } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ items: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], chip: { shape: "roundRect" } }] }] },
+  ),
   "opf/unused-reference": ex(
     "Cite the reference from a text, bullet or list item, or remove it. Nothing is drawn for a reference nobody cites.",
     { references: [{ id: "gartner", text: "Gartner, 2026" }], slides: [{ title: "Market", text: "Up 12%" }] },

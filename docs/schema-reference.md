@@ -238,6 +238,7 @@ _No named properties._
 | `contentBox` | no | `boolean` | Whether body/content regions are rendered inside a visible card or surface. Effective value: the slide's design, then the deck's design, then the theme's design.contentBox, then the layout record's design.contentBox,... |
 | `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
 | `listBullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value (the whole value, not field by field): the slide's design, then the deck's design,... |
+| `chip` | no | `ref:IconChip` | The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value (the whole value, not field by field): the slide's design, then the deck's desig... |
 | `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
 
@@ -935,8 +936,8 @@ _No named properties._
 | `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
 | `text` | no | `ref:text` | Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it. |
-| `icon` | no | `ref:IconReference` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle, or before the text (at its start edge, the text moved over to make room) when the shape has text. "<set>:<name>" (... |
-| `iconColor` | no | `ref:ColorRef` | The color of the shape's `icon`. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
+| `icon` | no | `ref:IconReference` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered te... |
+| `iconColor` | no | `ref:ColorRef` | The color of the shape's `icon` (needs `icon`). Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
 | `anchor` | no | `enum:top \| middle \| bottom` | Vertical placement of the text in the text rectangle (a:bodyPr anchor). Default middle. |
 | `padding` | no | `ref:ShapePadding` | Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert). Default horizontal. |
@@ -1013,7 +1014,6 @@ _No named properties._
 | `diagram` | no | `oneOf:string / ref:Diagram` | Full-slide diagram payload: Mermaid, Graphviz DOT or PlantUML source drawn in the deck's fonts and colors. A string is shorthand for { "source": value }; object form carries the source syntax and a text alternative. P... |
 | `caption` | no | `ref:Caption` | Caption for the slide's root image, chart, table, video, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads. |
 | `blocks` | no | `array<ref:ContentPayload>` | Layout-agnostic content blocks rendered together as a composed payload when exact placement is unspecified. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as short... |
-| `chip` | no | `ref:IconChip` | How the icon chips of this slide are drawn (shape, fill, glyph color, size): the default for every list entry, metric and group icon on the slide. A list's, a group's, an entry's or a metric's own `chip` overrides it... |
 | `shapes` | no | `array<ref:OverlayShape>` | Shapes and connectors drawn over the composed slide, above its content and furniture, in array order (later entries on top). They never move content. An entry with connector is a connector between two blocks or overla... |
 | `design` | no | `ref:SlideDesign` | Slide-level design applied on top of the deck-wide design. |
 | `notes` | no | `string` | Speaker notes shown in presenter view. |
@@ -1046,8 +1046,18 @@ _No named properties._
 
 - Type: `anyOf:schema / schema`
 - Required fields: none
-- Purpose: An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.
+- Purpose: An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link, the six effects and iconColor): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.
 - Conditional requirement: `shape` or `path`
+
+_No named properties._
+
+
+### IconChipBlockOption
+
+- Type: `anyOf:schema / schema / schema / schema`
+- Required fields: none
+- Purpose: Blocks with icon chips only (chip): the block holds `items`, `bullets`, a `metric` or `blocks` (a group).
+- Conditional requirement: `items` or `bullets` or `metric` or `blocks`
 
 _No named properties._
 
@@ -1112,9 +1122,9 @@ _No named properties._
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
 | `emphasis` | no | `boolean` | true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on i... |
-| `icon` | no | `ref:IconReference` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): ce... |
-| `chip` | no | `ref:IconChip` | How the icon chips inside this list or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. A list entry's or a metric's... |
-| `iconColor` | no | `ref:ColorRef` | Shape blocks only: the color of the `icon` drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
+| `icon` | no | `ref:IconReference` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at... |
+| `chip` | no | `ref:IconChip` | How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`,... |
+| `iconColor` | no | `ref:ColorRef` | Shape blocks only, with `icon`: the color of the glyph drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
 
 
 ### Quote
@@ -1162,8 +1172,8 @@ _No named properties._
 | `delta` | no | `oneOf:string / number` | Metric change value. |
 | `trend` | no | `enum:up \| down \| flat` | Metric trend direction. The preview and the PowerPoint export draw it as an arrow that always points the way the trend does (up, down or flat), before the delta on its line (or before the label without a delta), and c... |
 | `sentiment` | no | `enum:positive \| negative \| neutral` | Whether the change is good news. Positive draws the trend arrow and the trend and delta text in green, negative in red and neutral in the neutral text color, each kept at 4.5:1 contrast or more against the slide backg... |
-| `icon` | no | `ref:IconReference` | An icon drawn on a chip above the metric: "<set>:<name>" ("lucide:users"), a name from the deck's icons, or an SVG source. Decoration only: when the slide has no room for it without setting text smaller, it is not dra... |
-| `chip` | no | `ref:IconChip` | How this metric's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the metric's block, the groups around it and the slide, else the default. Needs `icon`. |
+| `icon` | no | `ref:IconReference` | An icon drawn on a chip above the metric: "<set>:<name>" ("lucide:users"), a name from the deck's icons, or an SVG source. Where the slide is tight the chip is drawn smaller, down to the floor chip, which may cost the... |
+| `chip` | no | `ref:IconChip` | How this metric's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the metric's block, the groups around it and design.chip, else the default. Needs `icon`. |
 | `format` | no | `ref:NumberFormat` | How a number 'value' is written, the same pattern language as a number variable, a dataset column and a table cell ('0.0%', '$#,##0.0M'). A string 'value' is drawn as written. Absent: a metric linked to data uses its... |
 | `data` | no | `ref:MetricData` | Computes the value and, optionally, the change from a dataset of this deck. While it resolves, engines draw the computed numbers; 'value' and 'delta' are then the last computed numbers, kept for readers that do not co... |
 | `better` | no | `enum:up \| down` | Which direction of change is good news. Without 'sentiment', an up trend is positive and a down trend negative when 'better' is "up" (the default), and the reverse when it is "down"; a flat trend is neutral. An explic... |
@@ -1246,21 +1256,21 @@ _No named properties._
 | `style` | no | `ref:NumberingStyle` | Number style. Default arabic. |
 | `start` | no | `integer` | First number counted at this level. Default 1. Native PowerPoint accepts 1 to 32767. |
 | `suffix` | no | `enum:period \| paren \| paren-both \| none` | Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman o... |
-| `color` | no | `ref:ColorRef` | The number's color at this level. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
-| `marker` | no | `ref:NumberingMarker` | A chip drawn behind the number (a badge): the number centered on a shape in the marker column. |
+| `color` | no | `ref:ColorRef` | The number's color at this level, and the default color of the number on its `chip`. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
+| `chip` | no | `ref:NumberChip` | A chip behind the number (a badge), centered on a preset shape in the marker column: a NumberChip, not an IconChip. |
 
 
-### NumberingMarker
+### NumberChip
 
 - Type: `object`
 - Required fields: none
-- Purpose: A chip behind a list number, as a badge: 1.5 times the entry's text size across (wider for a long number), centered on the number, which keeps its native auto-number in PowerPoint and sits on a native shape drawn behind it. The hanging indent widens to hold it. Every field is optional: {} draws the default badge.
+- Purpose: A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number); the number stays PowerPoint's auto-number over a native shape, and the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary. A region that draws its own step badges (steps, numbered) ignores it (opf/numbering-adapted). {} is the default badge.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `shape` | no | `ref:ShapePreset` | The chip's preset geometry. Default ellipse. |
 | `fill` | no | `ref:ColorRef` | The chip's fill. Default: the primary, as a step badge. |
-| `color` | no | `ref:ColorRef` | The number's color on the chip. Default: the primary where it reads 3:1 on the fill, else the scheme color that reads best there (on the default fill, the scheme's light or dark color). The level's `color` colors numb... |
+| `color` | no | `ref:ColorRef` | The number's color on the chip. Default: the level's `color`, else the primary where it reads 3:1 on the fill, else the scheme color that reads best there (on the default fill, the scheme's light or dark color). |
 
 
 ### NumberingSpec
@@ -1885,16 +1895,25 @@ _No named properties._
 
 ### IconChip
 
+- Type: `oneOf:const:"none" / ref:IconChipStyle`
+- Required fields: none
+- Purpose: How an icon's chip is drawn: its shape, fill, glyph color and size, or 'none' (the glyph alone, as { "shape": "none" }). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside it, and in design.chip; an icon takes each field from the nearest level that sets it. A shape's icon has no chip (`iconColor`).
+
+_No named properties._
+
+
+### IconChipStyle
+
 - Type: `object`
 - Required fields: none
-- Purpose: How an icon's chip is drawn: its shape, its fill, the glyph's color and its size. A field left out keeps the engine's default: a circle in a light tint of the primary with the glyph in the primary (on a dark slide or the emphasis surface a primary circle with the glyph in the scheme color that reads on it; on an icon card solid primary), a line of its text high, or 1.75 times its text size where the slide has room. `chip` sits beside `icon` on a list entry and a metric, and on a list, a group...
+- Purpose: The object form of an IconChip: shape, fill, glyph color and size, each optional.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `shape` | no | `anyOf:ref:ShapePreset / const:"none"` | The chip's preset geometry, drawn in a square of `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the... |
-| `fill` | no | `ref:ColorRef` | The chip's fill. Default: the light tint of the primary (PowerPoint's Lighter 80%) on a light slide, the primary on a dark slide, on the emphasis surface and on an icon card. Ignored when `shape` is 'none'. |
-| `color` | no | `ref:ColorRef` | The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'), else the scheme color that reads best there. |
-| `size` | no | `number` | The chip's side in reference pixels (a 1280 x 720 slide). Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make room... |
+| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on a dark slide, on the emphasis surface and on an icon card. Ignored when `shape` is 'none'. |
+| `color` | no | `ref:ColorRef` | The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'), else the scheme color that reads best there. A shape's icon has no chip and take... |
+| `size` | no | `number` | The chip's side in reference pixels at a 720-pixel short edge. Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make... |
 
 
 ### ListBullet

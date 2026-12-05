@@ -123,10 +123,10 @@ export function withDisplayedNumbers(paragraphs) {
   return paragraphs.map((paragraph, index) => numbers[index] === undefined ? paragraph : {...paragraph, number: {type: paragraph.autoNum.type ?? 'arabicPeriod', value: numbers[index]}});
 }
 
-// FR-12: number chips (numbering.marker). The export draws each chip as a native preset shape behind its paragraph's auto-number, tagged
-// OPF_NUMBER_CHIP_V1 with the entry's path, its level and the level's marker as written; the import consumes the tagged shapes (they are
-// the drawing of a marker, not content) and puts each marker back on its level of the list's numbering. A level's `color` without a
-// chip is the same tag, with `color` and no marker, on the entry's first line shape, which stays content.
+// FR-12: number chips (numbering[].chip). The export draws each chip as a native preset shape behind its paragraph's auto-number, tagged
+// OPF_NUMBER_CHIP_V1 with the entry's path, its level and the level's chip as written; the import consumes the tagged shapes (they are
+// the drawing of a chip, not content) and puts each chip back on its level of the list's numbering. A level's `color` without a
+// chip is the same tag, with `color` and no chip, on the entry's first line shape, which stays content.
 const CHIP_TAG = 'OPF_NUMBER_CHIP_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
 const chipParser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const chipDecoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -137,8 +137,8 @@ export function attachNumberChipTags(entries, tags) {
 }
 
 /**
- * Import: the number chip shapes of a slide (consumed: a valid OPF_NUMBER_CHIP_V1 tag with a marker) and every tag's record
- * ({path, level, marker} or {path, level, color}).
+ * Import: the number chip shapes of a slide (consumed: a valid OPF_NUMBER_CHIP_V1 tag with a chip) and every tag's record
+ * ({path, level, chip} or {path, level, color}).
  */
 export function importNumberChips(shapes, relationships, entries) {
   const consumed = new Set(), records = [];
@@ -151,10 +151,10 @@ export function importNumberChips(shapes, relationships, entries) {
           if (String(tag.name ?? '').toUpperCase() !== CHIP_TAG) continue;
           const record = decodeTextTag(tag.val);
           if (record?.v !== 1 || typeof record.path !== 'string' || !Number.isInteger(record.level) || record.level < 0) continue;
-          if (record.marker && typeof record.marker === 'object' && !Array.isArray(record.marker)) {
+          if (record.chip && typeof record.chip === 'object' && !Array.isArray(record.chip)) {
             consumed.add(shape);
-            records.push({path: record.path, level: record.level, marker: record.marker});
-          } else if (record.marker === undefined && (typeof record.color === 'string' || (record.color && typeof record.color === 'object' && !Array.isArray(record.color)))) {
+            records.push({path: record.path, level: record.level, chip: record.chip});
+          } else if (record.chip === undefined && (typeof record.color === 'string' || (record.color && typeof record.color === 'object' && !Array.isArray(record.color)))) {
             records.push({path: record.path, level: record.level, color: record.color});
           }
         }
@@ -165,14 +165,14 @@ export function importNumberChips(shapes, relationships, entries) {
 }
 
 /**
- * Import: put each number chip's marker (or a level's color) back on its level of the numbering of the list that holds its entry
+ * Import: put each number chip (or a level's color) back on its level of the numbering of the list that holds its entry
  * (`records` from importNumberChips), where that list is still numbered and the level numbered. The numbering takes its array form
  * when levels differ.
  */
-export function restoreNumberMarkers(document, records) {
+export function restoreNumberChips(document, records) {
   if (!records?.length || !document || typeof document !== 'object') return document;
-  for (const {path, level, marker, color} of records) {
-    const key = marker !== undefined ? 'marker' : 'color', value = marker ?? color;
+  for (const {path, level, chip, color} of records) {
+    const key = chip !== undefined ? 'chip' : 'color', value = chip ?? color;
     const parts = path.split('.').slice(0, -2);
     let payload = document;
     for (const part of parts) { payload = payload?.[/^\d+$/.test(part) ? Number(part) : part]; if (payload === undefined) break; }
@@ -183,7 +183,7 @@ export function restoreNumberMarkers(document, records) {
     // A style name becomes its object form; arabic, the default style, is left out as the import writes defaults.
     const next = typeof entry === 'string' ? {...(entry === 'arabic' ? {} : {style: entry}), [key]: structuredClone(value)} : {...entry, [key]: structuredClone(value)};
     if (!Array.isArray(payload.numbering) && level === 0) { payload.numbering = next; continue; }
-    // A level past the array's end takes the last entry: write the levels out to this one, so the marker stays on its own level.
+    // A level past the array's end takes the last entry: write the levels out to this one, so the chip stays on its own level.
     while (list.length <= level) list.push(list.at(-1));
     list[level] = next;
     payload.numbering = list;

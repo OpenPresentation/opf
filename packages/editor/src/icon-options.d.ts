@@ -75,18 +75,24 @@ export declare function prepareIcon(presentation: unknown, path: string, icon: s
  * before `composeSlide`.
  */
 export declare function setIcon(editor: EditorSession, path: string, icon: string | null, meta?: Record<string, unknown>): IconChange & { ready: Promise<void> };
-/** Remove the icon of the entry, metric or group at `path` as one undoable step. */
+/** Remove the icon of the entry, metric or group at `path` as one undoable step (an entry's or metric's chip goes with it, FR-12). */
 export declare function removeIcon(editor: EditorSession, path: string, meta?: Record<string, unknown>): IconChange;
 
-/** FR-12: an icon's chip (the schema's IconChip): its preset shape or `none`, its fill and glyph ColorRefs, its size in reference pixels. */
-export interface IconChipValue { shape?: string; fill?: unknown; color?: unknown; size?: number }
+/**
+ * FR-12: an icon's chip (the schema's IconChip): its preset shape or `none`, its fill and glyph ColorRefs, its size in reference pixels at a
+ * 720-pixel short edge; or `"none"`, the same as `{ shape: "none" }`.
+ */
+export type IconChipValue = { shape?: string; fill?: unknown; color?: unknown; size?: number } | "none";
 /** FR-12: the chip shapes the picker offers. */
 export declare const ICON_CHIP_SHAPES: readonly { value: "ellipse" | "roundRect" | "rect" | "none"; label: string }[];
 export interface PreparedIconChip extends Omit<PreparedIcon, "icon" | "name"> {
   /** The chip the target has afterwards (null: none). */
   chip: IconChipValue | null;
 }
-/** FR-12: compute the patch that sets (or, with `null` or `{}`, removes) the `chip` of the entry, metric or group at `path`. Fields set to undefined are left out. */
+/**
+ * FR-12: compute the patch that sets (or, with `null` or `{}`, removes) the `chip` of the entry, metric or group at `path`. Fields set to
+ * undefined are left out. Throws `chip-without-icon` for an entry or metric without an icon.
+ */
 export declare function prepareIconChip(presentation: unknown, path: string, chip: IconChipValue | null): PreparedIconChip;
 /** FR-12: set (or remove) the chip of the entry, metric or group at `path` as one undoable step. */
 export declare function setIconChip(editor: EditorSession, path: string, chip: IconChipValue | null, meta?: Record<string, unknown>): Omit<IconChange, "icon" | "name"> & { chip: IconChipValue | null };

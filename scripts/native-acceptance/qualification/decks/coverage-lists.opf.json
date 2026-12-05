@@ -314,14 +314,16 @@
     {
       "id": "list-icon-chips",
       "title": "Icon chips in a rounded square, one in its own color",
-      "chip": {
-        "shape": "roundRect",
-        "fill": {
+      "design": {
+        "chip": {
+          "shape": "roundRect",
+          "fill": {
+            "color": "accent1",
+            "lighten": 0.8
+          },
           "color": "accent1",
-          "lighten": 0.8
-        },
-        "color": "accent1",
-        "size": 48
+          "size": 48
+        }
       },
       "items": [
         {
@@ -348,9 +350,7 @@
       "title": "Glyphs without a chip",
       "blocks": [
         {
-          "chip": {
-            "shape": "none"
-          },
+          "chip": "none",
           "items": [
             {
               "text": "Every release ships behind a flag",
@@ -358,7 +358,11 @@
             },
             {
               "text": "Every incident gets a review",
-              "icon": "lucide:search"
+              "icon": "lucide:search",
+              "chip": {
+                "shape": "none",
+                "size": 40
+              }
             }
           ]
         },
@@ -376,12 +380,12 @@
     },
     {
       "id": "list-styled-bullets",
-      "title": "Square bullets in the accent, a size smaller",
+      "title": "Small square bullets in the accent, a size larger",
       "design": {
         "listBullet": {
-          "character": "■",
+          "character": "▪",
           "color": "accent2",
-          "size": 0.8
+          "size": 1.5
         }
       },
       "items": [
@@ -413,7 +417,7 @@
         {
           "style": "arabic",
           "suffix": "none",
-          "marker": {
+          "chip": {
             "shape": "roundRect",
             "fill": "accent1",
             "color": "light1"

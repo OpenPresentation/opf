@@ -130,11 +130,18 @@ export function restoreIcons(document, references) {
   const nodeAt = parts => { let node = document; for (const part of parts) { node = node?.[/^\d+$/.test(part) ? Number(part) : part]; if (node === undefined) return undefined; } return node; };
   for (const [path, value] of references) {
     const reference = typeof value === 'string' ? value : value.reference;
-    // FR-12: each level's `chip` back on its entry, metric, list, group or slide where that still is an object without one; a shape's iconColor on the shape.
+    // FR-12: each level's `chip` back on its entry, metric, list or group, and the slide's design.chip on its design, where that still is an
+    // object without one; a shape's iconColor on the shape.
     if (typeof value === 'object') {
       for (const [at, chip] of Object.entries(value.chips ?? {})) {
-        const node = nodeAt(at.split('.'));
-        if (node && typeof node === 'object' && !Array.isArray(node) && node.chip === undefined && chip && typeof chip === 'object' && !Array.isArray(chip)) node.chip = structuredClone(chip);
+        if (!isChipValue(chip)) continue;
+        const parts = at.split('.');
+        let node = nodeAt(parts);
+        if (node === undefined && parts.at(-1) === 'design') {
+          const slide = nodeAt(parts.slice(0, -1));
+          if (slide && typeof slide === 'object' && !Array.isArray(slide)) node = slide.design = {};
+        }
+        if (node && typeof node === 'object' && !Array.isArray(node) && node.chip === undefined) node.chip = structuredClone(chip);
       }
       const owner = nodeAt(path.split('.').slice(0, -1));
       if (value.iconColor !== undefined && owner && typeof owner === 'object' && !Array.isArray(owner) && owner.iconColor === undefined) owner.iconColor = structuredClone(value.iconColor);
@@ -160,21 +167,25 @@ export function restoreIcons(document, references) {
   return document;
 }
 
+/** FR-12: a `chip` value: an object of its fields, or "none". */
+const isChipValue = value => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value));
+
 /**
- * FR-12: the `chip` values along an icon's path in the authored slide (its entry or metric, its list or block, the groups around it and the
- * slide), by the path of the level that writes one (`slides.N…`), for the icon's tag; undefined when none does.
+ * FR-12: the `chip` values along an icon's path in the authored slide (the slide's design.chip at `slides.N.design`, then its entry or
+ * metric, its list or block and the groups around it), by the path of the level that writes one (`slides.N…`), for the icon's tag;
+ * undefined when none does. The deck's and the theme's design.chip travel with the deck's design.
  */
 export function iconChipLevels(slide, slideIndex, iconPath) {
   const prefix = `slides.${slideIndex}`;
   if (!iconPath.startsWith(`${prefix}.`) && iconPath !== prefix) return undefined;
   const chips = {}, steps = iconPath.slice(prefix.length + 1).split('.').slice(0, -1);
   let node = slide, at = prefix;
-  if (node && typeof node === 'object' && node.chip && typeof node.chip === 'object') chips[at] = structuredClone(node.chip);
+  if (isChipValue(slide?.design?.chip)) chips[`${prefix}.design`] = structuredClone(slide.design.chip);
   for (const step of steps) {
     node = Array.isArray(node) ? node[Number(step)] : node?.[step];
     at = `${at}.${step}`;
     if (!node || typeof node !== 'object') break;
-    if (!Array.isArray(node) && node.chip && typeof node.chip === 'object' && !Array.isArray(node.chip)) chips[at] = structuredClone(node.chip);
+    if (!Array.isArray(node) && isChipValue(node.chip)) chips[at] = structuredClone(node.chip);
   }
   return Object.keys(chips).length ? chips : undefined;
 }

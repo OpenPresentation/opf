@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { gallery } from '@openpresentation/gallery';
 import { createEditorSession } from '../src/index.js';
-import { ICON_CHIP_SHAPES, readIcon, setIconChip } from '../src/icon-options.js';
+import { ICON_CHIP_SHAPES, readIcon, removeIcon, setIconChip } from '../src/icon-options.js';
 import { numberingState, numberingValue } from '../src/numbering.js';
 
-// FR-12 in the editor: an icon's chip is set, changed and removed as one undoable step each and read back by readIcon; a bare entry
-// becomes an object; a chip that would not validate is refused. Numbering per level keeps `none`, `color` and `marker`; every FR-12 key
+// FR-12 in the editor: an icon's chip is set, changed and removed as one undoable step each and read back by readIcon; a chip on an
+// entry without an icon, and a chip that would not validate, are refused; removing an icon takes its chip with it. Numbering per level keeps `none`, `color` and `chip`; every FR-12 key
 // survives an unrelated patch.
 const deck = () => ({
   slides: [
-    { id: 'list', title: 'Why us', chip: { shape: 'roundRect' }, blocks: [{ items: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], chip: { fill: 'accent2' } }] },
-    { id: 'steps', title: 'Steps', items: ['Plan', { text: 'Draft', level: 1 }], numbering: [{ suffix: 'none', color: 'accent1', marker: { shape: 'ellipse' } }, 'none'],
-      design: { listBullet: { character: '■', color: 'accent2', size: 0.8 } },
+    { id: 'list', title: 'Why us', design: { chip: { shape: 'roundRect' } }, blocks: [{ items: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], chip: { fill: 'accent2' } }] },
+    { id: 'steps', title: 'Steps', items: ['Plan', { text: 'Draft', level: 1 }], numbering: [{ suffix: 'none', color: 'accent1', chip: { shape: 'ellipse' } }, 'none'],
+      design: { listBullet: { character: '▪', color: 'accent2', size: 1.5 } },
       shapes: [{ shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
   ],
 });
@@ -25,19 +25,26 @@ assert.equal(set.changed, true);
 assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0].chip, { shape: 'none', size: 56 });
 assert.deepEqual(readIcon(editor.presentation, 'slides.0.blocks.0.items.0').chip, { shape: 'none', size: 56 });
 assert.equal(setIconChip(editor, 'slides.0.blocks.0.items.0', { shape: 'none', size: 56 }).changed, false, 'nothing to do when it already has it');
-// A bare entry becomes an object with its text.
-setIconChip(editor, 'slides.0.blocks.0.items.1', { fill: 'accent3' });
-assert.deepEqual(editor.presentation.slides[0].blocks[0].items[1], { text: 'Safe', chip: { fill: 'accent3' } });
+// "none", the same as shape none.
+setIconChip(editor, 'slides.0.blocks.0.items.0', 'none');
+assert.equal(readIcon(editor.presentation, 'slides.0.blocks.0.items.0').chip, 'none');
+// An entry without an icon takes no chip: it would draw behind nothing (the schema's dependentRequired).
+assert.throws(() => setIconChip(editor, 'slides.0.blocks.0.items.1', { fill: 'accent3' }), /chip draws behind an icon/);
+assert.equal(editor.presentation.slides[0].blocks[0].items[1], 'Safe');
 // Removal.
 setIconChip(editor, 'slides.0.blocks.0.items.0', null);
 assert.equal(editor.presentation.slides[0].blocks[0].items[0].chip, undefined);
 // A chip the schema refuses.
 assert.throws(() => setIconChip(editor, 'slides.0.blocks.0.items.0', { radius: 4 }));
-checks += 7;
+// Removing an icon removes its chip in the same step.
+setIconChip(editor, 'slides.0.blocks.0.items.0', { shape: 'rect' });
+removeIcon(editor, 'slides.0.blocks.0.items.0');
+assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0], { text: 'Fast' });
+checks += 10;
 // Every step one undo.
 let steps = 0;
 while (editor.canUndo) { editor.undo(); steps++; }
-assert.equal(steps, 3);
+assert.equal(steps, 5);
 assert.deepEqual(editor.presentation, baseline, 'undo takes every chip back');
 checks += 2;
 
@@ -45,7 +52,7 @@ checks += 2;
 const state = numberingState(baseline, 'slides.1.items.1'), levels = state.levels;
 assert.equal(levels[1].none, true);
 assert.equal(levels[0].suffix, 'none');
-assert.deepEqual(levels[0].marker, { shape: 'ellipse' });
+assert.deepEqual(levels[0].chip, { shape: 'ellipse' });
 assert.equal(levels[0].color, 'accent1');
 assert.deepEqual(numberingValue(levels), baseline.slides[1].numbering, 'the levels write back as they were');
 assert.throws(() => numberingValue([{ none: true }]), 'a lone none is no numbering');
@@ -57,7 +64,7 @@ checks += 9;
 // Every FR-12 key survives a patch elsewhere on its slide.
 editor.applyPatch([{ op: 'replace', path: '/slides/1/title', value: 'Order' }]);
 const after = editor.presentation;
-assert.deepEqual(after.slides[0].chip, baseline.slides[0].chip);
+assert.deepEqual(after.slides[0].design.chip, baseline.slides[0].design.chip);
 assert.deepEqual(after.slides[0].blocks[0].chip, baseline.slides[0].blocks[0].chip);
 assert.deepEqual(after.slides[1].numbering, baseline.slides[1].numbering);
 assert.deepEqual(after.slides[1].design.listBullet, baseline.slides[1].design.listBullet);

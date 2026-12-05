@@ -58,6 +58,20 @@ export interface ListBulletStyle { type: ListBulletType; character?: string; col
 /** The least and largest bullet size (design.listBullet.size), as multiples of the entry's text size. */
 export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
 const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
+/**
+ * FR-12: design.chip, the default icon chip, resolved whole (not field by field, as every design key): the slide's design, then the
+ * deck's design, then the theme's; with the path it was read at. A value that is neither 'none' nor an object is skipped. A list's, a
+ * group's, an entry's or a metric's own `chip` then merges over it field by field (composeSlide's chipAt).
+ */
+export function designChip(options: { slide?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): { value: unknown; path: string } | undefined {
+  const levels: [unknown, string][] = [
+    [object(object(options.slide).design).chip, `slides.${options.slideIndex ?? 0}.design.chip`],
+    [object(object(options.presentation).design).chip, 'design.chip'],
+    [object(object(options.theme).design).chip, 'design.theme'],
+  ];
+  for (const [value, path] of levels) if (value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value))) return { value, path };
+  return undefined;
+}
 /** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
   if (typeof value === 'string') return (LIST_BULLET_TYPES as readonly string[]).includes(value);
