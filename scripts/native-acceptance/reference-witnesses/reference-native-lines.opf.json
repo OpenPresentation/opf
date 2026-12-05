@@ -2,9 +2,8 @@
   "name": "Reference witnesses: native lines",
   "description": "Public synthetic source. Explicit values and styles; native helper ownership and title inference control. Not native acceptance.",
   "design": {
-    "theme": "minimal",
-    "fontScheme": "roboto",
-    "variant": "light1"
+    "theme": "studio",
+    "fontScheme": "roboto"
   },
   "slides": [
     {
