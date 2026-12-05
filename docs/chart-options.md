@@ -8,7 +8,7 @@ PowerPoint's native categorical Pareto aggregation can omit negative categories 
 
 A categorical histogram exported as classic columns keeps the preview's broad bars (6% gap) and composed histogram value-axis bounds and unit. It is still a column representation, with an adaptation diagnostic where native aggregation cannot display signed category data; it does not establish native histogram editability or complete visual parity.
 
-Native funnel labels take their lightness from the bar in PowerPoint, whatever color the file writes: white on a bar whose relative luminance is below 0.45, dark on any other (measured in PowerPoint 16). The preview draws the same label on every bar: white there, else the deck's text color when it is dark and not close to the slide ground, else #111111. The export writes the one color that makes PowerPoint draw exactly that. A stage on which its label reads under 3:1 (a mid-tone bar) is reported by both engines as `funnel-label-contrast` (info); choose a darker or lighter color for that stage.
+Native funnel labels take their lightness from the bar in PowerPoint, whatever color the file writes: white on a bar whose relative luminance is below 0.45, dark on any other (measured in PowerPoint 16). PowerPoint keeps a written white or near-black label and recolors any other color, so the label is never the deck's text color: the preview draws white on those bars and #111111 on the others (#000000 on a slide ground too close to #111111), and the export writes the one of those that makes PowerPoint draw exactly that. A stage on which its label reads under 3:1 (a mid-tone bar) is reported by both engines as `funnel-label-contrast` (info); choose a darker or lighter color for that stage.
 
 ## The fields
 

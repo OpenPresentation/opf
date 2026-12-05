@@ -6,9 +6,10 @@
 // slide's map (dk1, lt1, dk2, lt2).
 // PowerPoint draws waterfall, histogram, Pareto and funnel labels in the style part's data-label color (cs:defRPr) whatever their cx:txPr
 // says (native checks 2026-12-05), so the style part carries each chart's label color. A funnel's label PowerPoint draws light on a bar of
-// relative luminance under 0.45 and dark on any other, keeping the written color only where it is on the bar's side and not close to the
-// ground; so the preview draws core funnelLabelColor on each bar, and the file writes the color that makes PowerPoint draw the same. A stage
-// whose label reads under 3:1 is reported by both engines (funnel-label-contrast, info).
+// relative luminance under 0.45 and dark on any other; it keeps a written white or near-black label on bars of its side and recolors any
+// other color (the deck's text #29343C drew yellow and red, pptx3 pass). So the preview draws core funnelLabelColor on each bar (white or
+// #111111), and the file writes the one of those that makes PowerPoint draw the same. A stage whose label reads under 3:1 is reported by both
+// engines (funnel-label-contrast, info).
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {toPptx, fromPptx, toSvg} from './helpers/default-catalog.mjs';
@@ -36,8 +37,8 @@ let checks = 0;
 
 // 1. opf#1628: on every bar the preview draws the label PowerPoint draws there (core funnelLabelColor) for the one color the file writes in
 // the series cx:txPr and the style part, on a light and a dark ground; both engines report the stages whose label reads under 3:1, and only
-// those. PowerPoint, as measured: a bar under 0.45 draws the written color when it is light and not close to the ground, else white; any
-// other bar the written color when it is dark and not close to the ground, else dark.
+// those. PowerPoint, as measured: the file writes only white, #111111 or #000000; a bar under 0.45 draws the written white when it is not
+// close to the ground, else white; any other bar the written near-black, else dark.
 {
   const LIGHT_STAGES = ['#F4D35E', '#E8E8E8', '#F2E8CF', '#9AD1D4'];
   const MID_STAGES = ['#40C0C0', '#0B3C5D', '#2A9D8F', '#E9C46A'];
@@ -66,6 +67,7 @@ let checks = 0;
     assert.ok(written, `slide ${index + 1}: a series label color`);
     assert.equal(styleLabel(styleOf(files, name)), written, `slide ${index + 1}: the style part's data-label text in the written color`);
     assert.doesNotMatch(files[name], /<cx:dataLabel idx=/, `slide ${index + 1}: no point labels`);
+    assert.ok(['FFFFFF', '111111', '000000'].includes(written), `slide ${index + 1}: written ${written} is white or near-black, never the deck's text`);
     const kept = colorContrast(`#${written}`, grounds[index]) >= 1.05;
     stages.rows.forEach((row, bar) => {
       const fill = fills[bar], drawn = `#${preview[String(row[1])]}`;
@@ -75,7 +77,7 @@ let checks = 0;
         assert.notEqual(drawn, '#FFFFFF', `slide ${index + 1} bar ${bar + 1} (${fill}): dark`);
         if (!lightLabel && kept) assert.equal(drawn, `#${written}`, `slide ${index + 1} bar ${bar + 1} (${fill}): the written dark color`);
       }
-      assert.equal(drawn, funnelLabelColor(fill, '#000000', '#000000').color === '#FFFFFF' ? '#FFFFFF' : drawn, 'core agrees on the side');
+      assert.equal(drawn, funnelLabelColor(fill, grounds[index]).color, `slide ${index + 1} bar ${bar + 1}: core funnelLabelColor`);
       if (colorContrast(drawn, fill) < FUNNEL_LABEL_MIN_CONTRAST) expected.push(`slides.${index}.chart.data.rows.${bar}`);
     });
   });

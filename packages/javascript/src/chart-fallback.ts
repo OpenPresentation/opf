@@ -220,7 +220,7 @@ export const FUNNEL_LABEL_LIGHT_BELOW = 0.45;
 export const FUNNEL_LABEL_MIN_CONTRAST = 3;
 
 // PowerPoint replaces a written funnel label color that is too close to the slide ground (#F7F4EE on #F8F5EF, 1.01:1) with a color of its
-// own; #29343C on #1B3948 (1.045:1) and #FFFFFF on #F8F5EF (1.09:1) were kept. A label color with this much contrast to the ground is kept.
+// own; #FFFFFF on #F8F5EF (1.09:1) was kept. A label color with this much contrast to the ground is kept.
 const FUNNEL_LABEL_GROUND_MIN = 1.05;
 
 /** The relative luminance of an opaque color (`colorContrast` against black, unfolded), or undefined when it is not one. */
@@ -230,25 +230,24 @@ const relativeLuminance = (color: string): number | undefined => {
 };
 
 /**
- * DD-31 (opf#1628): the dark label of a funnel: the deck's text color `text` when it is dark (relative luminance below
- * {@link FUNNEL_LABEL_LIGHT_BELOW}) and not close to the slide ground `background`, else #111111 (#000000 on a ground close to that).
+ * DD-31 (opf#1628): the dark label of a funnel: #111111, or #000000 on a slide ground `background` too close to #111111. PowerPoint keeps a
+ * written near-black (or white) funnel label but recolors any other color (the pptx3 pass: the deck's text #29343C drew yellow on the bars
+ * that take light and red on those that take dark), so the deck's text color is never the label.
  */
-function funnelDarkLabel(text: string, background?: string): string {
-  const far = (color: string) => background === undefined || (colorContrast(color, background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN;
-  const luminance = relativeLuminance(text);
-  if (luminance !== undefined && luminance < FUNNEL_LABEL_LIGHT_BELOW && far(text)) return text;
-  return far('#111111') || !background || (colorContrast('#111111', background) ?? 0) >= (colorContrast('#000000', background) ?? 0) ? '#111111' : '#000000';
+function funnelDarkLabel(background?: string): string {
+  if (background === undefined || (colorContrast('#111111', background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN) return '#111111';
+  return (colorContrast('#000000', background) ?? 0) > (colorContrast('#111111', background) ?? 0) ? '#000000' : '#111111';
 }
 
 /**
  * DD-31 (opf#1628): the color of a funnel's value label on a bar of color `fill`, the one PowerPoint draws whatever color the file writes:
- * #FFFFFF on a bar whose relative luminance is below {@link FUNNEL_LABEL_LIGHT_BELOW}, else the deck's text color `text` when it is dark
- * and not close to the slide ground `background`, else #111111. The preview draws it on every bar; `contrast` is its ratio on the bar,
+ * #FFFFFF on a bar whose relative luminance is below {@link FUNNEL_LABEL_LIGHT_BELOW}, else #111111 (#000000 on a slide ground
+ * `background` too close to that). The preview draws it on every bar; `contrast` is its ratio on the bar,
  * reported under {@link FUNNEL_LABEL_MIN_CONTRAST}. A fill that is not an opaque color takes the dark label, without a contrast claim.
  */
-export function funnelLabelColor(fill: string, text: string, background?: string): { color: string; contrast: number } {
+export function funnelLabelColor(fill: string, background?: string): { color: string; contrast: number } {
   const luminance = relativeLuminance(fill);
-  const color = luminance !== undefined && luminance < FUNNEL_LABEL_LIGHT_BELOW ? '#FFFFFF' : funnelDarkLabel(text, background);
+  const color = luminance !== undefined && luminance < FUNNEL_LABEL_LIGHT_BELOW ? '#FFFFFF' : funnelDarkLabel(background);
   return { color, contrast: colorContrast(color, fill) ?? Infinity };
 }
 
@@ -272,8 +271,8 @@ export function funnelLabelContrastDiagnostic(name: string, fill: string, label:
  * {@link funnelLabelColor} on every bar. So it is #FFFFFF when every bar takes the light label and white is not close to the ground, else
  * the dark label.
  */
-export function funnelWrittenLabelColor(fills: readonly string[], text: string, background?: string): string {
-  const light = fills.length > 0 && fills.every((fill) => funnelLabelColor(fill, text, background).color === '#FFFFFF');
+export function funnelWrittenLabelColor(fills: readonly string[], background?: string): string {
+  const light = fills.length > 0 && fills.every((fill) => funnelLabelColor(fill, background).color === '#FFFFFF');
   const whiteFar = background === undefined || (colorContrast('#FFFFFF', background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN;
-  return light && whiteFar ? '#FFFFFF' : funnelDarkLabel(text, background);
+  return light && whiteFar ? '#FFFFFF' : funnelDarkLabel(background);
 }

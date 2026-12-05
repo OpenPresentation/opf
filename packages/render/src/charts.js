@@ -1789,9 +1789,9 @@ function renderFunnelChart(c) {
     c.mark("rect", { x, y: y + offset, width, height, fill: barColor(i) }, `${c.path}.data.rows.${i}.${column}`);
     // RR-35: the funnel labels its bars with values by default; dataLabels picks the content, false removes them.
     if (c.dataLabelsOff) return;
-    // DD-31 (opf#1628): the label PowerPoint draws on this bar (core funnelLabelColor: white on a dark bar, else the dark text), whatever
+    // DD-31 (opf#1628): the label PowerPoint draws on this bar (core funnelLabelColor: white on a dark bar, else #111111), whatever
     // color the file writes; under 3:1 on its bar it is reported (funnel-label-contrast, info), as the PPTX export does.
-    const label = funnelLabelColor(barColor(i), c.labelColor, c.bound.design.colors.background);
+    const label = funnelLabelColor(barColor(i), c.bound.design.colors.background);
     const labelPath = `${c.path}.data.rows.${i}.${column}`;
     const note = funnelLabelContrastDiagnostic(String(name), barColor(i), label, labelPath);
     if (note) c.svg.reportDiagnostic?.(note, c.options);

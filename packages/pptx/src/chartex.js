@@ -164,12 +164,12 @@ function waterfallTotals(values) {
 /**
  * DD-31 (opf#1628): a funnel's labels. `color` is the one color the file writes (core funnelWrittenLabelColor, bare hex) and `stages`
  * the label PowerPoint draws on each bar it draws (those with a positive value, each in its FR-20 color or the series color `color`):
- * core funnelLabelColor, white on a dark bar, else the dark text, whatever the file writes; the preview draws the same.
+ * core funnelLabelColor, white on a dark bar, else #111111, whatever the file writes; the preview draws the same.
  */
-export function funnelLabel(values, color, {palette, markLabelColor, markLabelBackground, funnelColors = 0}) {
-  const text = `#${markLabelColor}`, ground = markLabelBackground ? `#${markLabelBackground}` : undefined;
-  const stages = chartexPointColors('funnel', values, palette, undefined, funnelColors).flatMap((fill, row) => Number.isFinite(values[row]) && values[row] > 0 ? [{row, fill: `#${fill ?? color}`, label: funnelLabelColor(`#${fill ?? color}`, text, ground)}] : []);
-  return {color: funnelWrittenLabelColor(stages.map(stage => stage.fill), text, ground).replace(/^#/, '').toUpperCase(), stages};
+export function funnelLabel(values, color, {palette, markLabelBackground, funnelColors = 0}) {
+  const ground = markLabelBackground ? `#${markLabelBackground}` : undefined;
+  const stages = chartexPointColors('funnel', values, palette, undefined, funnelColors).flatMap((fill, row) => Number.isFinite(values[row]) && values[row] > 0 ? [{row, fill: `#${fill ?? color}`, label: funnelLabelColor(`#${fill ?? color}`, ground)}] : []);
+  return {color: funnelWrittenLabelColor(stages.map(stage => stage.fill), ground).replace(/^#/, '').toUpperCase(), stages};
 }
 
 /**
@@ -248,7 +248,8 @@ function axes(spec, gridColor, text, titles = {}, run = {}, code, hiddenValue = 
 // DD-31 (opf#1628), native checks 2026-12-05: PowerPoint ignores a funnel label's cx:txPr (series or point) and draws the data-label text
 // color of the chart style part (cs:dataLabel's cs:defRPr; its cs:fontRef is not read), and only on a bar where that color is on the
 // bar's side: PowerPoint draws a label light on a bar of relative luminance under 0.45 and dark on any other, and replaces a written color
-// of the other side (and one close to the slide ground) with white or dark. The treemap keeps its tiles' cx:txPr. So a funnel writes one
+// of the other side (and one close to the slide ground) with white or dark. It keeps only a written white or near-black: any other color
+// (the deck's text #29343C) drew yellow or red (pptx3 pass). The treemap keeps its tiles' cx:txPr. So a funnel writes one
 // label color (chartexLabelColor, in the style part and in the series cx:txPr), chosen so that what PowerPoint draws on every bar is core's
 // funnelLabelColor, the color the preview draws there.
 function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, funnelColors, options}) {
