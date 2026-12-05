@@ -9969,9 +9969,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     // DD-23: a lone table (the slide's main block) that covers under TABLE_FILL_TARGET of its cell, once its type has grown, stretches its
     // rows (rowHeightOf) until it covers that share, every row to the same least height and none past TABLE_ROW_MAX; `best` is then its
-    // need with those rows. A table that already covers the share keeps its rows.
+    // need with those rows. A table that already covers the share keeps its rows, and so does one with a pull line under it (LH-114): the
+    // quote is a note on the table, which keeps today's rows as a table beside a note does.
     const stretchRows = () => {
-      if (node.field !== 'table') return;
+      if (node.field !== 'table' || pullItem) return;
       const table = measureTable(node, inner.width, settings);
       if (!table || table.overflow || !table.rows.length) return;
       const heights = table.rows.map(row => row.box.height), target = TABLE_FILL_TARGET * inner.height, cap = TABLE_ROW_MAX * scale;

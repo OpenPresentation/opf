@@ -968,6 +968,8 @@ function renderSteps(bound, options, layer = 'back', framed) {
       else parts.push(tag('text', {x: stableNumber(badge.cx), y: stableNumber(badge.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': stableNumber(badge.fontSize), 'font-weight': 700, fill: badge.numeral ? tagFill(bound.design) : numeral, 'aria-hidden': 'true', ...(badge.numeral && options.trace ? {'data-opf-step-path': badge.path} : {})}, escapeText(badge.label)));
     }
     if (marks) for (const arrow of step.arrows ?? []) parts.push(tag('path', {...HIDDEN, d: blockArrowPath(arrow.box, arrow.direction), fill: primary}));
+    // DD-26: a sequence drawn over its card has nothing left in the back layer (no chips): no empty group.
+    if (!parts.length) return [];
     return [tag('g', options.trace ? {'data-opf-steps': step.form, 'data-opf-region': step.region} : {}, parts.join('\n'))];
   }).join('\n');
 }

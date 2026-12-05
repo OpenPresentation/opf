@@ -4635,8 +4635,10 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     // FR-07: a scaled cell's computed text color is named as a color reference, so a theme color it equals is written as that theme color.
     const scaledTextHex = scaled ? scaled.text.replace(/^#/, '').toUpperCase() : undefined;
     const textReference = cellStyle.color ?? (scaled ? [context.roles?.map?.tx1, context.roles?.map?.bg1].find(slot => slot && schemeColorValue(slot, scaledTextHex, context, {vendor: true})) ?? scaled.text : undefined);
-    // Default text on a theme fill pairs with it (tableTextSchemeValue); on a literal fill or none it is the text slot where it is that color.
-    const defaultText = cellStyle.color === undefined && !scaled ? (fillValue ? tableTextSchemeValue(fillValue, baseColor, context) : schemeColorValue('text', baseColor, context, {vendor: true})) : undefined;
+    // Default text on a theme fill pairs with it (tableTextSchemeValue). DD-23: on the engine's own soft header band or on no fill it is the
+    // text slot where it is that color; on an authored literal fill it stays literal.
+    const engineGround = cellStyle.fill === undefined && (header || fillReference === undefined);
+    const defaultText = cellStyle.color === undefined && !scaled ? (fillValue ? tableTextSchemeValue(fillValue, baseColor, context) : engineGround ? schemeColorValue('text', baseColor, context, {vendor: true}) : undefined) : undefined;
     const alpha = value => value.length === 8 ? (1 - parseInt(value.slice(6), 16) / 255) * 100 : 0;
     const text = stringifyText(cell.value), style = cell.textStyle;
     assertXmlText(text, cell.path ?? path);

@@ -50,7 +50,8 @@ const saved = saveAs(exported);
 {
   const xml = strFromU8(unzipSync(saved)['ppt/slides/slide1.xml']);
   assert.notEqual(xml, strFromU8(unzipSync(exported)['ppt/slides/slide1.xml']), 'the transform changes the slide');
-  assert.ok(!/<a:tcPr[^>]*\banchor=/.test(xml), 'the save dropped anchor="t" from every a:tcPr');
+  // DD-23: the export anchors every cell in the middle (anchor="ctr"), which the save keeps; it drops only the default anchor="t".
+  assert.ok(!/<a:tcPr[^>]*\banchor="t"/.test(xml) && /<a:tcPr[^>]*\banchor="ctr"/.test(xml), 'the save kept anchor="ctr" and wrote no anchor="t"');
   assert.ok(/<a16:colId\b/.test(xml) && /<a16:rowId\b/.test(xml) && /<a:pPr marL="0" indent="0" algn="l"/.test(xml), 'the save added the identity extensions and reordered a:pPr');
 }
 const diagnostics = [];
@@ -64,7 +65,8 @@ checks += 5;
   const edited = edit(saved, (name, xml) => name !== 'ppt/slides/slide1.xml' ? xml : xml.replace(/<a:tcPr\b[^>]*>[\s\S]*?<\/a:tcPr>/g, properties => {
     if (!first) return properties;
     first = false;
-    return properties.replace(/<a:solidFill><a:schemeClr val="accent1"\/><\/a:solidFill>(?![\s\S]*<a:solidFill>)/, '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>');
+    // DD-23: the header's fill is the soft band, an sRGB literal (core tableHeaderColor).
+    return properties.replace(/<a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>(?![\s\S]*<a:solidFill>)/, '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>');
   }));
   const diagnostics = [];
   const result = await read(edited, diagnostics);
