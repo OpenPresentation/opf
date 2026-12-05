@@ -1,5 +1,6 @@
 import {XMLParser} from 'fast-xml-parser';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
+import {recordableImageSource} from './image-provenance.js';
 
 // Embeds (OPF `embed`, FR-08): a live web page that a web presenter may show and every other output draws as a picture linked to it.
 //
@@ -11,8 +12,8 @@ import {attachTextTags, decodeTextTag} from './code-provenance.js';
 //   group `OPF embed <path> group` whose description is the title. Every part links to `src`.
 //
 // In `full` provenance the picture or the panel carries OPF_EMBED_V1: {v, path, embed ({src, title?, aspectRatio?}: the authored value
-// without its `preview`), written (the title the object was written with), preview? (the authored preview source when it is a relative
-// path or a web address; otherwise the imported picture is the preview), evidence ({href: src, media?: the key of the picture's media,
+// without its `preview`), written (the title the object was written with), preview? (the authored preview source when it is a web
+// address, I4; otherwise the imported picture is the preview, and a relative path an earlier export recorded is not given back), evidence ({href: src, media?: the key of the picture's media,
 // text?: the card's title lines})}. The 0.36.0 importer ignores the tag (a tag it does not know is skipped) and reads the object as an
 // ordinary linked picture, or as shapes and linked text, so the file is a valid deck there.
 //
@@ -153,7 +154,7 @@ export function importEmbeds({pictures, shapes, paragraphs, relationships, entri
     const current = scalar(properties?.descr);
     const title = current === manifest.written ? manifest.embed.title : current !== '' ? current : manifest.embed.title;
     const imported = readPicture(picture);
-    const preview = manifest.preview ?? imported?.payload?.image?.src;
+    const preview = (recordableImageSource(manifest.preview) === manifest.preview ? manifest.preview : undefined) ?? imported?.payload?.image?.src;
     if (typeof preview !== 'string') { changed(manifest.path, 'An OPF embed picture has no readable picture to restore as its preview; it was imported as an ordinary picture.'); continue; }
     const payload = payloadOf(manifest, title, preview);
     if (!valid(payload)) { changed(manifest.path, 'A tagged OPF embed picture does not form a valid embed block; it was imported as an ordinary picture.'); continue; }

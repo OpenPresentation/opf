@@ -73,7 +73,9 @@ for (const align of ['start', 'center', 'end']) {
         const rectangle = find(svg, 'rect').find(rect => rect['@_data-opf-path'] === path);
         // RR-96: a scheme color resolves through the master color map and its luminance transforms.
         const nativeColor = fill => fill['a:srgbClr']?.['@_val'] ?? colorHex({'a:schemeClr': {val: fill['a:schemeClr']['@_val'], ...(fill['a:schemeClr']['a:lumMod'] && {'a:lumMod': {val: fill['a:schemeClr']['a:lumMod']['@_val']}}), ...(fill['a:schemeClr']['a:lumOff'] && {'a:lumOff': {val: fill['a:schemeClr']['a:lumOff']['@_val']}})}}, themeSlots, masterMap);
-        assert.equal(nativeColor(cell['a:tcPr']['a:solidFill']), rectangle['@_fill'].slice(1), 'Native cell fill matches the theme preview');
+        // DD-23: a plain body cell has no fill in the preview and none in the native table.
+        if (rectangle['@_fill'] === 'none') assert.ok(cell['a:tcPr']['a:noFill'] !== undefined && cell['a:tcPr']['a:solidFill'] === undefined, 'Native cell has no fill, as the preview');
+        else assert.equal(nativeColor(cell['a:tcPr']['a:solidFill']), rectangle['@_fill'].slice(1), 'Native cell fill matches the theme preview');
         // WI-5 (P20): horizontal rules only, in the preview and in the native table.
         const rules = find(svg, 'line').filter(line => line['@_data-opf-path'] === path);
         assert.ok(rules.length >= 1 && rules.every(line => line['@_y1'] === line['@_y2']), 'The preview draws a rule under every cell and no vertical rule');
@@ -95,7 +97,7 @@ for (const align of ['start', 'center', 'end']) {
         assert.equal(Number(find(pPr, 'a:spcPts')[0]['@_val']), Math.round(expectedSize * 1.22 * 75), 'Native line spacing matches measured lines');
         const margins = cell['a:tcPr'];
         assert.equal(Number(margins['@_marL']), 10 * scale * 9525);
-        assert.equal(Number(margins['@_marT']), 8 * scale * 9525);
+        assert.equal(Number(margins['@_marT']), 6 * scale * 9525); // DD-23: even insets (TABLE_CELL_PADDING)
         if (expectedSize < 15 * scale) shrunk++;
         checked++;
       }
