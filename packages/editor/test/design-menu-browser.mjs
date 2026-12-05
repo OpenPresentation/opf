@@ -430,8 +430,9 @@ try {
   await mount();
   await trigger().click();
   const thumb = await radio('Theme', 'Bold').locator('.opf-design-menu-thumb').evaluate((node) => ({ ground: node.style.backgroundColor, accent: node.querySelector('.opf-design-menu-thumb-accent').style.backgroundColor, w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height }));
-  assert.equal(thumb.accent, 'rgb(233, 114, 0)', 'a theme shows its own colors: Burnt Orange\'s first accent');
-  assert.equal(thumb.ground, 'rgb(255, 255, 255)', 'on its background');
+  // DD-01: Burnt Orange leads with its deep orange (#A64600) on its warm off-white (#FBF6F1).
+  assert.equal(thumb.accent, 'rgb(166, 70, 0)', 'a theme shows its own colors: Burnt Orange\'s first accent');
+  assert.equal(thumb.ground, 'rgb(251, 246, 241)', 'on its background');
   assert.deepEqual([thumb.w, thumb.h], [96, 54], 'a 16:9 thumbnail');
   assert.match(await radio('Theme', 'Bold').getAttribute('aria-describedby').then((id) => ev((i) => document.getElementById(i).textContent, id)), /^Burnt Orange · Impact$/, 'its second line names its schemes');
   await tab('Colors').click();
