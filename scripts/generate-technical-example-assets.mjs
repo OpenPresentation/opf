@@ -39,6 +39,9 @@ const photos = new Map([
   ['cover-image.png', galleryArtwork('Technical background', 2, { photo: [640, 360] })['supporting-photo']],
   ['context-photo.png', galleryArtwork('Technical context', 4, { photo: [640, 360] })['supporting-photo']],
   ['alice.png', galleryArtwork('Technical portrait', 5)['brand-icon']],
+  // FR-21: square pictures with no margin of their own, so a round crop of one is a whole circle (block-size.opf.json).
+  ['survey-site.png', galleryArtwork('Technical survey site', 5, { photo: [320, 320] })['supporting-photo']],
+  ['survey-site-south.png', galleryArtwork('Technical south survey site', 2, { photo: [320, 320] })['supporting-photo']],
 ]);
 for (const [name, bytes] of photos) await writeFile(path.join(assets, name), bytes);
 console.log(`wrote ${files.size + png.size + photos.size} files to examples/technical/assets`);

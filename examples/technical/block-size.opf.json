@@ -2,23 +2,31 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Block size",
   "language": "en-US",
-  "description": "Pictures and shapes drawn smaller than their cells with size: a round portrait 150 reference pixels across over its bio, arrows at 0.6 of their column, a contained product picture at half its cell with its caption under it, and a badge of fixed size beside a paragraph. Fictional content.",
+  "description": "Pictures and shapes drawn smaller than their cells with size: round pictures 150 reference pixels across over centered text, arrows at 0.6 of their column over centered text, a product picture at half its cell (its proportions given by aspectRatio) with its caption under it, and a badge of fixed size beside a paragraph. Fictional content.",
   "slides": [
     {
-      "title": "Meet the field lead",
+      "title": "Where we count",
+      "design": { "contentAlignment": "center" },
       "blocks": [
         {
           "composition": { "mode": "column" },
           "blocks": [
-            { "image": { "src": "./assets/alice.png", "alt": "Portrait of Mara Quist, the field lead" }, "shape": "ellipse", "size": { "widthPx": 150 } },
-            { "text": "Mara Quist leads the field team of twelve and plans every survey route." }
+            { "image": { "src": "./assets/survey-site.png", "alt": "Hills and fields above the north bay survey site" }, "shape": "ellipse", "size": { "widthPx": 150 } },
+            { "text": "North bay: twelve counting points along the shore, counted from two boats." }
           ]
         },
-        { "bullets": ["Joined in the second season", "Runs the spring and autumn surveys", "Trains every new surveyor"] }
+        {
+          "composition": { "mode": "column" },
+          "blocks": [
+            { "image": { "src": "./assets/survey-site-south.png", "alt": "Hills and fields above the south marsh survey site" }, "shape": "ellipse", "size": { "widthPx": 150 } },
+            { "text": "South marsh: eight counting points on the boardwalk, counted on foot." }
+          ]
+        }
       ]
     },
     {
       "title": "Three steps to a survey",
+      "design": { "contentAlignment": "center" },
       "blocks": [
         {
           "composition": { "mode": "column" },
@@ -46,7 +54,7 @@
     {
       "title": "The survey app",
       "blocks": [
-        { "image": { "src": "./assets/product-shot.png", "alt": "The survey app's site list" }, "fit": "contain", "size": { "width": 0.5 }, "caption": "The site list, version 2" },
+        { "image": { "src": "./assets/product-shot.png", "alt": "The survey app's site list" }, "fit": "contain", "aspectRatio": 1.7778, "size": { "width": 0.5 }, "caption": "The site list, version 2" },
         { "text": "Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range." }
       ]
     },
