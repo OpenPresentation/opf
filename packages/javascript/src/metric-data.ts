@@ -8,6 +8,7 @@
 import { chartNumber, datasetColumnDeclaration, formatDataNumber, numberFormatError, type DataDiagnostic } from './chart-data.js';
 import { timeOrderKey } from './chart-time-order.js';
 import { metricGaugeDiagnostics } from './metric-gauge.js';
+import { numberPatternSection, numberPatternSections, numberPatternText } from './variables.js';
 
 export type DataConditionOperator = '=' | '!=' | '<' | '<=' | '>' | '>=' | 'in';
 export type DataConditionValue = string | number | boolean | null;
@@ -196,10 +197,10 @@ function withSigns(format: string): string {
 const DEFAULT_DIFFERENCE_FORMAT = '+#,##0.##;-#,##0.##;0';
 const DEFAULT_PERCENT_FORMAT = '+0%;-0%;0%';
 
-/** The literal text before and after a pattern's numeric part (first section). */
+/** The literal text printed before and after a pattern's numeric part (first section; quotes and escapes read). */
 function printedAround(format: string): string[] {
-  const match = /^([^#0,.]*)((?:[#0,]*)(?:\.[#0]+)?)([\s\S]*)$/.exec(format.split(';')[0] ?? '');
-  return match && /[#0]/.test(match[2] ?? '') ? [match[1] ?? '', match[3] ?? ''].map(text => text.trim()).filter(Boolean) : [];
+  const section = numberPatternSection(numberPatternSections(format)?.[0] ?? '');
+  return section ? [numberPatternText(section.prefix), numberPatternText(section.suffix)].map(text => text.trim()).filter(Boolean) : [];
 }
 
 const textOf = (number: number, format: string | undefined, language: string | undefined): string => formatDataNumber(number, format, language);

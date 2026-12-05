@@ -6,7 +6,7 @@
 // Browser-safe and synchronous: no file access, no network, no fonts or DOM.
 import { chartOptionTarget } from './chart-options.js';
 import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
-import { formatVariableNumber } from './variables.js';
+import { formatVariableNumber, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
 import { localizeNumberText } from './numerals.js';
 import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type DataProvenance, type DataSource } from './data-sources.js';
 import { tableRows } from './table.js';
@@ -195,15 +195,14 @@ export function formatDataNumber(value: number, format?: string, language?: stri
 // ---------------------------------------------------------------------------------------------------------------
 // Excel number format codes
 
-interface FormatParts { prefix: string; integer: string; decimals: string; suffix: string }
+interface FormatParts { prefix: NumberPatternLiteral[]; integer: string; decimals: string; suffix: NumberPatternLiteral[] }
 
-/** Split a NumberFormat exactly as formatVariableNumber reads it. */
+/** Split a NumberFormat section exactly as formatVariableNumber reads it (FR-20, E5: quotes and backslash escapes read). */
 function formatParts(format: string): FormatParts | undefined {
-  const match = /^([^#0,.]*)((?:[#0,]*)(?:\.[#0]+)?)([\s\S]*)$/.exec(format);
-  const numeric = match?.[2] ?? '';
-  if (!match || !/[#0]/.test(numeric)) return undefined;
-  const [integer = '', decimals = ''] = numeric.split('.');
-  return { prefix: match[1] ?? '', integer, decimals, suffix: match[3] ?? '' };
+  const section = numberPatternSection(format);
+  if (!section) return undefined;
+  const [integer = '', decimals = ''] = section.numeric.split('.');
+  return { prefix: section.prefix, integer, decimals, suffix: section.suffix };
 }
 
 // Characters Excel displays as themselves without quotes. Everything else in literal text is quoted. '/' is not one of
@@ -211,7 +210,17 @@ function formatParts(format: string): FormatParts | undefined {
 // check opf#387). Excel's other special characters ('E+', '@', '*', '_', '?', '\', letters) are quoted too.
 const EXCEL_SAFE = new Set([...'$-+():!^&\'~{}<>= ']);
 
-function excelLiteral(text: string, percent: { used: boolean }): string {
+/** Literal runs in Excel form: text written as itself goes through excelLiteralText; quoted or escaped text stays quoted, so a '%' in it prints and does not scale. */
+function excelLiteral(literals: readonly NumberPatternLiteral[], percent: { used: boolean }): string {
+  return literals.map(literal => literal.quoted ? excelQuoted(literal.text) : excelLiteralText(literal.text, percent)).join('');
+}
+
+/** Text Excel prints as written: one quoted string, a quote inside it escaped with a backslash. */
+function excelQuoted(text: string): string {
+  return text.split('"').map(part => part ? `"${part}"` : '').join('\\"');
+}
+
+function excelLiteralText(text: string, percent: { used: boolean }): string {
   let out = '';
   let quoted = '';
   const flush = () => { if (quoted) { out += `"${quoted}"`; quoted = ''; } };
@@ -249,8 +258,8 @@ function excelInteger(integer: string): string {
 /** NumberFormat -> Excel format code ("General" when absent or invalid). Literal prefix/suffix text is quoted or escaped; placeholders are written '#' before '0' ("0#" -> "#0"). */
 export function toExcelNumberFormat(format?: string): string {
   if (format === undefined || format === '') return 'General';
-  const sections = format.split(';');
-  if (sections.length > 3) return 'General';
+  const sections = numberPatternSections(format);
+  if (!sections || sections.length > 3) return 'General';
   const codes = sections.map(excelSection);
   // Each section is a pattern of its own; Excel reads `positive;negative;zero` as OPF does, so the sections are joined as they are.
   return codes.includes(undefined) ? 'General' : codes.join(';');
@@ -345,17 +354,26 @@ function fromExcelSection(code: string): string | undefined {
   // '0' in the integer part and every '0' precedes every '#' in the decimals. Other orders ('0#', '0.#0') are not mapped.
   if (/0[#,]*#/.test(integer) || /#0/.test(match[2] ?? '')) return undefined;
   const percentTokens = tokens.filter(token => token.kind === 'percent').length;
-  const literalText = (list: ExcelToken[]) => list.map(token => token.kind === 'percent' ? '%' : token.kind === 'literal' ? token.text : '').join('');
+  // FR-20 (E5): literal text is written so the NumberFormat reads it back as text: a quote or backslash is escaped anywhere, and
+  // a placeholder character ('#', '0', ',', '.') or ';' before the numeric part too (it would otherwise read as a placeholder).
+  const literalText = (list: ExcelToken[], before: boolean) => list.map(token => token.kind === 'percent' ? '%' : token.kind === 'literal' ? opfLiteral(token.text, before) : '').join('');
   const quotedPercent = tokens.some(token => token.kind === 'literal' && token.quoted && token.text.includes('%'));
   // NumberFormat scales by 100 once when any '%' appears; Excel once per unquoted '%'.
   if (percentTokens > 1 || (percentTokens === 0 && quotedPercent)) return undefined;
-  const prefix = literalText(tokens.slice(0, first));
-  const suffix = literalText(tokens.slice(last + 1));
+  const prefix = literalText(tokens.slice(0, first), true);
+  const suffix = literalText(tokens.slice(last + 1), false);
   const format = `${prefix}${numeric}${suffix}`;
-  // The NumberFormat must read back as the same three parts (a prefix may not hold '#', '0', ',' or '.').
+  // The NumberFormat must read back as the same text around one numeric part, in one section.
   const parts = formatParts(format);
-  if (!parts || parts.prefix !== prefix || parts.suffix !== suffix || format.includes(';')) return undefined;
+  const printed = (list: ExcelToken[]) => list.map(token => token.kind === 'percent' ? '%' : token.kind === 'literal' ? token.text : '').join('');
+  if (!parts || numberPatternText(parts.prefix) !== printed(tokens.slice(0, first)) || numberPatternText(parts.suffix) !== printed(tokens.slice(last + 1)) || numberPatternSections(format)?.length !== 1) return undefined;
   return format;
+}
+
+/** Literal text in NumberFormat form: '"', '\\' and ';' escaped with a backslash, and before the numeric part '#', '0', ',' and '.' too. */
+function opfLiteral(text: string, before: boolean): string {
+  const special = before ? /["\\;#0,.]/g : /["\\;]/g;
+  return text.replace(special, char => `\\${char}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
