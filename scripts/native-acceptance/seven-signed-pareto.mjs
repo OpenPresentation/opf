@@ -49,10 +49,9 @@ import {assertSignedParetoComboData} from './chart-data-contract.mjs';
 // DD-05 cover on the brand ground (owner decision 2026-12-04, "yes" to resealing): the fixture's `entries` export hashes moved
 // (in all nine archives only ppt/slideLayouts/slideLayout2.xml, the Cover layout, and its ppt/tags/opfLayout1.xml part differ: the layout carries the
 // brand variant), `decks` and `decks['all-seven']` are byte-identical to origin/main a8c74dac3 (JSON.stringify compared). Previous: 7d4ba6e2eb9b105a21797a32b5d8f4ab5e6f051c47dd943ba7788e9bfdb3e395, 149120 bytes.
-// FR-18 title rules (coordinator decision 2026-12-04, vetoable by the owner): the fixture's `entries` export hashes and its `source` review record moved
-// (in all nine archives only the ppt/tags/opfLayout*.xml parts of cover, section, statement and closing differ, each only in its record hash: the records' title rule
-// went from true to "above"), `decks` and `decks['all-seven']` are byte-identical to origin/main 719feafc0 (JSON.stringify compared). Previous: 64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d, 149120 bytes.
-export const SIGNED_PARETO_FIXTURE_SHA256='c4a91fce7ceaa71418ba6b26062959437accfeb4832c6caef58060c287853e02';
+// DD-09 six second treatments as gallery layout records (owner's yes to resealing, 2026-12-04): the fixture's `source` review record and `entries` export hashes moved
+// (in all nine archives six slide layouts and their ppt/tags/opfLayout*.xml tags are added, one per new catalog layout (RR-81), the later ones renumber, and only slide layout, layout tag and packaging parts differ; no slide, chart, media or theme part differs; resealed by packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 6f55d5112), `decks` and `decks['all-seven']` are byte-identical to origin/main 6f55d5112 (JSON.stringify compared). Previous: 64e35e14eb7de8c9b98c31e2a9919b725782fdb4a91ffa534a351d92880b964d, 149120 bytes.
+export const SIGNED_PARETO_FIXTURE_SHA256='29209a7bc9727fdbcfac4365f5eabdaf76b050bcb6156e4f99d9305b1dd6eac5';
 export const SIGNED_PARETO_FULL_SEVEN=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb',producer:'6ea0cfb31dd7712fe6f09cddf98b2cbfb3484df3'});
 const sourceData={columns:['Region','Value'],rows:[['North',42],['South',31],['East',-8],['West',19]]};
 const plotted={columns:['Region','Value','Value — cumulative share'],rows:[['North',42,0.45652173913043476],['South',31,0.7934782608695652],['West',19,1],['East',-8,1]]};

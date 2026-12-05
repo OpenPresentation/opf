@@ -4235,14 +4235,51 @@ export function fitRichText(input: readonly (string | RichTextRun)[], box: Layou
   const layout=richTextLayouter(input,box,requestedSize,options,minFontSizePx);
   return fitAtSizes(layout,requestedSize,richMinimum(input,requestedSize,minFontSizePx));
 }
+/**
+ * E3: the sizes the author wrote on the visible runs of a text, in the canvas pixels richTextLayouter draws them at (`fontSize` points
+ * times 4/3), and whether a visible run has none (it is drawn at the fit's own size). A run of whitespace alone is not visible. Undefined
+ * when no visible run carries a size, so the engine sizes the whole text.
+ */
+export function writtenRunSizes(value: unknown): { sizes: number[]; unsized: boolean } | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const sizes: number[] = [];
+  let unsized = false;
+  for (const entry of value) {
+    const run = typeof entry === 'string' ? { text: entry } : record(entry);
+    if (typeof run.text !== 'string' || !/\S/u.test(run.text)) continue;
+    if (typeof run.fontSize === 'number' && Number.isFinite(run.fontSize) && run.fontSize > 0) sizes.push(run.fontSize * 4 / 3);
+    else unsized = true;
+  }
+  return sizes.length ? { sizes, unsized } : undefined;
+}
+/** E3: the runs of a text with every written size scaled by `factor` (the text itself when it is 1 or the value has no runs). */
+function scaleRunSizes(value: unknown, factor: number): unknown {
+  if (!Array.isArray(value) || Math.abs(factor - 1) < 1e-9) return value;
+  return value.map(entry => entry && typeof entry === 'object' && typeof (entry as RichTextRun).fontSize === 'number' ? { ...entry, fontSize: (entry as RichTextRun).fontSize! * factor } : entry);
+}
+/**
+ * E3: the room a shape's text may take, measured down from the top of its text box: the text box less the insets, and the insets on the side
+ * the anchor makes the text overflow into, up to the edges of the shape's text rectangle (the preset's own a:rect). PowerPoint draws text
+ * that is taller than its insets allow there, around the middle of the box (or down from a top anchor, up from a bottom one), so a line
+ * that fits the text rectangle is drawn whole and is no overflow: a pill 0.035 of the slide high (25 px) holds a line of 12 pt text.
+ */
+function shapeRoom(shape: ComposedShape): LayoutBox {
+  const { top, bottom } = shape.padding;
+  const extra = shape.anchor === 'top' ? bottom : shape.anchor === 'bottom' ? top : 2 * Math.min(top, bottom);
+  return { ...shape.textBox, height: shape.textBox.height + extra };
+}
+/** A canvas pixel size in points on the reference slide, to one decimal (findings). */
+const pointSize = (px: number): number => Math.round(px * .75 * 10) / 10;
 /** Retain the existing relative shrink limit and enforce the floor on painted glyph sizes. */
-function richMinimum(input:readonly (string|RichTextRun)[],requested:number,minimum:number):number {
+function richMinimum(input:readonly (string|RichTextRun)[],requested:number,minimum:number,keepWritten=false):number {
   let floor=Math.min(requested,minimum),visible=false;
   for(const value of input) {
     const run=typeof value==='string'?{text:value}:value;
     if(!run.text)continue;
     const ratio=(run.fontSize===undefined?1:run.fontSize*4/3/requested)*(run.superscript||run.subscript?0.7:1);
-    floor=Math.max(floor,minimum/ratio);visible=true;
+    // E3 (keepWritten, table cells): a run with a written size under the floor is kept at it, never shrunk below it and never raised to the floor.
+    const least=keepWritten&&run.fontSize!==undefined?Math.min(minimum,ratio*requested):minimum;
+    floor=Math.max(floor,least/ratio);visible=true;
   }
   return visible?floor:minimum;
 }
@@ -4990,7 +5027,15 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     return {...cell,padding,width,textStyle:style,alignment};
   });
   const columnWidths=Array<number>(columnCount).fill(box.width/columnCount);
-  const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum):minimum;
+  // E3: a rich cell whose every visible run has a written size draws its lines at the height of those runs (its base size, which sets the
+  // line height, is its largest written size, `cellBase`), and a written size under the floor is drawn as written (`cellLeast`: the
+  // table never shrinks it, and opf/min-font-size reports it). The cell keeps the table's one trial size: its runs scale with `trial`.
+  const writtenOf=new Map(cells.map(cell=>[cell,writtenRunSizes(cell.value)] as const));
+  const cellBase=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written&&!written.unsized?Math.max(...written.sizes):requested;};
+  const cellLeast=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written?Math.min(minimum,...written.sizes,...(written.unsized?[requested]:[])):minimum;};
+  const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum,true):minimum;
+  // A rich cell laid out at the trial size `size` (requested-relative): its base is drawn at `size` of `cellBase`, its runs at `size / requested` of their own size.
+  const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
   // RR-90: every cell is set at one trial size (the table shrinks together toward the floor, see the loop below). A run's own
   // fontSize stays relative to the nominal size, so `requested` is the reference and `trial` the size the cells are drawn at.
   let trial=requested;
@@ -4998,7 +5043,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   const fitCell=(cell:typeof cells[number],height:number):TextFit|RichTextFit=>{
     const textBox={x:0,y:0,width:Math.max(scale,cell.width),height:Math.max(scale,height)},size=cellSize(cell);
     return Array.isArray(cell.value)
-      ? richTextLayouter(cell.value,textBox,requested,{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,direction:options.direction},minimum)(size)
+      ? richCell(cell,textBox,size,options.direction)
       : fitText(flatten(cell.value),textBox,size,size,textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement),options.direction);
   };
   // WI-5 (P20): column widths from content. A column's minimum is its longest unbreakable word (a run of non-space characters) at the trial size,
@@ -5007,7 +5052,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   const horizontalPadding=(cell:typeof cells[number])=>(cell.padding.left+cell.padding.right)*scale;
   const measureText=(cell:typeof cells[number])=>textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement);
   const demand=(cell:typeof cells[number])=>{
-    const measure=measureText(cell),size=cellSize(cell);
+    const measure=measureText(cell),size=cellSize(cell)*cellBase(cell)/requested;
     let widest=0,longest=0;
     for(const line of flatten(cell.value).split(/\r\n|\r|\n/)){
       longest=Math.max(longest,measure(line.replace(/\t/g,'    '),size));
@@ -5056,7 +5101,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     const floor=cellMinimum(cell),size=gridFontSize(natural?Math.max(trial,floor):floor,floor);
     const textBox={x:0,y:0,width:Math.max(scale,cell.width),height:scale};
     const fit=Array.isArray(cell.value)
-      ?richTextLayouter(cell.value,textBox,requested,{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true},minimum)(size)
+      ?richCell(cell,textBox,size)
       :fitText(flatten(cell.value),textBox,size,size,textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement));
     return textHeight(fit)+(cell.padding.top+cell.padding.bottom)*scale;
   };
@@ -5113,12 +5158,24 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
 }
 /** LH-106: the language a slide draws its generated numbers in (table cells, list numerals), as a layout option. */
 const numberLanguage=(options:ComposeSlideOptions):{language?:string}=>{const language=languageInEffect(options.presentation,options.slideIndex);return language===undefined?{}:{language};};
+function composedTable(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): TableLayout | undefined {
+  return box.width <= 0 || box.height <= 0 ? undefined : layoutTable(value,box,{scale,minFontSizePx:settings.minFontSizePx,fontFamily:options.fontFamilies?.body,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),textMeasurement:options.textMeasurement,path,presentation:options.presentation, ...numberLanguage(options),...(growth?{growth}:{}),...(rowHeight?{rowHeight}:{})});
+}
 function tableOverflows(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): boolean {
-  return box.width <= 0 || box.height <= 0 || layoutTable(value,box,{scale,minFontSizePx:settings.minFontSizePx,fontFamily:options.fontFamilies?.body,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),textMeasurement:options.textMeasurement,path,presentation:options.presentation, ...numberLanguage(options),...(growth?{growth}:{}),...(rowHeight?{rowHeight}:{})}).overflow;
+  return composedTable(value,box,scale,settings,options,path,growth,rowHeight)?.overflow ?? true;
 }
 /** DD-23: the sizing a composed table is laid out with: its growth (LH-48) and its stretched rows (`tableRowHeight`). */
 function tableSizing(item: ComposedItem): { growth?: number; rowHeight?: number } {
   return { ...(item.tableGrowth ? { growth: item.tableGrowth } : {}), ...(item.tableRowHeight ? { rowHeight: item.tableRowHeight } : {}) };
+}
+/** E3: the first run of a table drawn smaller than the size written on it (the table shrank to fit), as canvas pixel sizes; undefined when none is. */
+export function tableWrittenShrink(layout: TableLayout): { written: number; drawn: number } | undefined {
+  for (const row of layout.rows) for (const cell of row.cells) for (const line of 'richLines' in cell.fit ? (cell.fit as RichTextFit).richLines : []) for (const fragment of line.fragments) {
+    const size = fragment.run.fontSize;
+    if (fragment.kind || fragment.run.superscript || fragment.run.subscript || typeof size !== 'number') continue;
+    if (fragment.fontSize < size * 4 / 3 - 1 / FONT_SIZE_GRID_PER_PX - FONT_GRID_EPSILON) return { written: size * 4 / 3, drawn: fragment.fontSize };
+  }
+  return undefined;
 }
 function flatten(value: unknown): string {
   if (value == null) return "";
@@ -7593,43 +7650,72 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // readability floor and never below it (a text that does not fit there overflows with a finding in `sink`), and placed at the
   // shape's anchor (`shape.textArea`). Shape blocks (placeShape) and overlay shapes share it.
   const fitShapeText = (shape: ComposedShape, value: unknown, textPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[], cap = Infinity): TextFit | RichTextFit | undefined => {
+    delete shape.textWrap;
     if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return undefined;
     const drawn = shape.textDirection === 'stacked' ? stackedText(value) : value;
     // SH-11: a style with bold text (intense) is measured bold, as both engines draw it, so PowerPoint wraps it where the preview does.
     if (shape.textBold) boldLabels.add(textPath);
-    const floor = snapFontSizeUp((minFontSizePx ?? 16) * scale), start = Math.max(floor, contentNominalSize('text') * scale);
-    let text: TextFit | RichTextFit = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, start, floor, textPath, undefined, 'center');
+    const plainText = contentText('text', drawn) ?? '', horizontal = (shape.textDirection ?? 'horizontal') !== 'vertical' && shape.textDirection !== 'vertical270';
+    // E3: the sizes the author wrote on the runs (writtenRunSizes). A written size is drawn as written: the text's base size (which sets the
+    // line height) is the largest written size, not the body size, so a line takes the height of its own runs; the runs never grow (SH-10)
+    // and never rise to the readability floor (a size under it is drawn, and opf/min-font-size reports it). They shrink together, down to the
+    // floor and never below it, only when the drawn lines do not fit the shape's room (shapeRoom), and a shrunk size is reported. `cap`
+    // lowers the size the engine starts from for text with no written size: the size its sibling shapes share (evenShapeText).
+    const written = writtenRunSizes(drawn);
+    const floor = snapFontSizeUp((minFontSizePx ?? 16) * scale), body = Math.max(floor, contentNominalSize('text') * scale);
+    const start = written && !written.unsized ? Math.max(...written.sizes) : Math.max(floor, Math.min(body, cap));
+    // The smallest drawn size at the start (a run without a written size is drawn at the start), and the base size at which it reaches the
+    // floor (the start itself when it is already under the floor).
+    const smallest = written ? Math.min(...written.sizes, ...(written.unsized ? [start] : [])) : start;
+    const lowest = written ? Math.min(start, start * floor / smallest) : floor;
+    const room = written && horizontal ? shapeRoom(shape) : shape.textBox;
+    // A fit at exactly the base size `size`, its written runs scaled with it (`size / start` of their size); the size the engine shrinks or grows from.
+    const at = (box: LayoutBox, size: number): TextFit | RichTextFit => written
+      ? fitContent('text', scaleRunSizes(drawn, size / start), plainText, box, size, smallest * size / start, textPath, undefined, 'center')
+      : fitContent('text', drawn, plainText, box, size, size, textPath, undefined, 'center');
+    const smaller = (size: number) => Math.max(lowest, gridFontSize(size - scale, lowest));
+    let text: TextFit | RichTextFit;
+    if (written) {
+      text = at(room, start);
+      for (let trial = 0, size = start; trial < 64 && text.overflow && size > lowest + FONT_GRID_EPSILON; trial++) text = at(room, size = smaller(size));
+    } else text = fitContent('text', drawn, plainText, shape.textBox, start, floor, textPath, undefined, 'center');
     // RR-105: text in a shape never breaks inside a word. A fit that would (a word wider than the text rectangle) is set on one line instead,
     // centered on the text rectangle and free to reach past its insets up to the shape's own edges (`textWrap: 'none'`; PowerPoint draws an
-    // unwrapped line the same way), at the largest size from the body size down at which the line fits there. Text that cannot be one line
+    // unwrapped line the same way), at the largest size from the start down at which the line fits there. Text that cannot be one line
     // shrinks, without breaking a word, in the text rectangle; when no size holds it, the overflow finding reports it.
-    const plainText = contentText('text', drawn) ?? '', words = plainText.split(/\s+/u).filter(Boolean).length;
+    const words = plainText.split(/\s+/u).filter(Boolean).length;
     const splitsWord = (fit: TextFit | RichTextFit) => fit.lines.flatMap(line => line.split(/\s+/u).filter(Boolean)).length > words;
     let wide: LayoutBox | undefined;
     if ((shape.textDirection ?? 'horizontal') === 'horizontal' && splitsWord(text)) {
       const centerX = shape.textBox.x + shape.textBox.width / 2, half = Math.min(centerX - shape.box.x, shape.box.x + shape.box.width - centerX);
-      const across = { ...shape.textBox, x: round(centerX - half), width: round(2 * half) };
+      const across = { ...room, x: round(centerX - half), width: round(2 * half) };
       let settled: TextFit | RichTextFit | undefined;
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
-        const oneLine = fitContent('text', drawn, plainText, across, size, size, textPath, undefined, 'center');
+        const oneLine = at(across, size);
         if (!oneLine.overflow && oneLine.lines.length === 1 && !splitsWord(oneLine)) { settled = oneLine; wide = across; break; }
-        if (size <= floor + FONT_GRID_EPSILON) break;
-        size = Math.max(floor, gridFontSize(size - 1, floor));
+        if (size <= lowest + FONT_GRID_EPSILON) break;
+        size = smaller(size);
       }
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
-        const kept = fitContent('text', drawn, plainText, shape.textBox, size, size, textPath, undefined, 'center');
+        const kept = at(room, size);
         if (!kept.overflow && !splitsWord(kept)) { settled = kept; break; }
-        if (size <= floor + FONT_GRID_EPSILON) break;
-        size = Math.max(floor, gridFontSize(size - 1, floor));
+        if (size <= lowest + FONT_GRID_EPSILON) break;
+        size = smaller(size);
       }
       text = settled ?? { ...text, overflow: true };
+    }
+    // E3: text the engine sizes that does not fit inside the insets even at the floor is drawn whole when its lines fit the shape's room
+    // (they reach into the insets, where PowerPoint draws them too), and is then not an overflow.
+    if (!written && !wide && horizontal && text.overflow) {
+      const roomy = at(shapeRoom(shape), text.fontSize);
+      if (!roomy.overflow && !splitsWord(roomy)) text = roomy;
     }
     if (wide) shape.textWrap = 'none';
     // SH-10: text that holds the body size in a large shape grows as a lone body block does: up the type scale, one step at a time, to the
     // display size of a paragraph, while it still fits at that size and fills at most LONE_TARGET of the text rectangle's height. It never
     // ends below the body size (growth only); text that does not hold the body size is fitted down to the floor as before. `cap` is the
-    // size its sibling shapes share (evenShapeText).
-    if (!wide && !text.overflow && text.fontSize >= start - FONT_GRID_EPSILON) {
+    // size its sibling shapes share (evenShapeText). E3: text with a written size never grows.
+    if (!written && !wide && !text.overflow && text.fontSize >= body - FONT_GRID_EPSILON) {
       const display = Math.min(cap, LONE_DISPLAY_SIZES.text * scale), floorPx = minFontSizePx ?? 16;
       const filled = (fit: TextFit | RichTextFit) => Math.max('richLines' in fit ? (fit as RichTextFit).height : fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
       for (let size = text.fontSize; ;) {
@@ -7641,39 +7727,64 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         size = next;
       }
     }
+    // E3: a written size drawn smaller than written is reported, as text that does not fit at the floor is.
+    const shrunk = written !== undefined && text.fontSize < start - FONT_GRID_EPSILON;
     if (text.overflow) sink.push({ code: 'text-overflow', path: textPath, message: 'The text does not fit inside the shape at the readable minimum size; give the shape more room (a larger cell or another aspectRatio), shorten the text or lower its padding.' });
-    // The text block sits at the shape's anchor in its box (PowerPoint's a:bodyPr anchor): the preview draws the fit in textArea.
-    const area = wide ?? shape.textBox, height = Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0);
-    const offset = Math.max(0, shape.anchor === 'middle' ? (area.height - height) / 2 : shape.anchor === 'bottom' ? area.height - height : 0);
+    else if (shrunk) sink.push({ code: 'text-overflow', path: textPath, message: `The text does not fit inside the shape at its written size of ${pointSize(start)} pt, so it is drawn at ${pointSize(text.fontSize)} pt; give the shape more room, shorten the text or lower its padding.` });
+    // The text block sits at the shape's anchor in its box (PowerPoint's a:bodyPr anchor): the preview draws the fit in textArea. E3: text
+    // taller than its box overflows it as PowerPoint draws it: around the middle of the box, upward from a bottom anchor, down from a top one.
+    const area = wide ? { ...wide, height: shape.textBox.height } : shape.textBox, height = Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0);
+    const offset = shape.anchor === 'middle' ? (area.height - height) / 2 : shape.anchor === 'bottom' ? area.height - height : 0;
     text = translateTextFit(text, round(offset));
-    shape.textArea = { x: area.x, y: round(area.y + offset), width: area.width, height: round(Math.min(area.height, height)) };
+    shape.textArea = { x: area.x, y: round(area.y + offset), width: area.width, height: round(height) };
     return text;
   };
-  // SH-10: sibling shapes keep one size, as sibling body blocks do (LH-43): of the shapes with one parent (the blocks of a group, or a
-  // slide's overlay shapes) whose text grew past the body size, each is set at the smallest size they all reached. A shape whose text
-  // is at or under the body size keeps it.
+  // Sibling shapes keep one size, as sibling body blocks do (LH-43); only text the engine sizes takes part (E3: a written size is kept).
+  // SH-10: of the shapes with one parent (the blocks of a group, or a slide's overlay shapes) whose text grew past the body size, each is
+  // set at the smallest size they all reached. E3: then, so a row of like shapes reads as one, of the shapes with one parent, one preset (or
+  // both a `path`) and one frame size (width and height within 1%), each is set at the smallest size any of them was fitted at. Shapes that
+  // differ in any of these keep their own size (a star beside rectangles does not set theirs).
   const shapeTexts = new Map<string, { value: unknown; textPath: string }>();
   const evenShapeText = (entries: readonly ComposedItem[]): void => {
-    const groups = new Map<string, ComposedItem[]>();
-    for (const item of entries) {
-      if (item.field !== 'shape' || !item.shape || !item.text || !shapeTexts.has(item.path)) continue;
-      // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
-      const parent = shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
-      groups.set(parent, [...(groups.get(parent) ?? []), item]);
-    }
-    for (const group of groups.values()) {
-      const start = (item: ComposedItem) => Math.max(snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), contentNominalSize('text') * scale);
-      // RR-105: a shape whose one word only fits past its text rectangle (textWrap 'none') does not hold the body size there, so it does not
-      // set its siblings' size (as when that word broke and the text shrank).
-      const grown = group.filter(item => item.text!.fontSize > start(item) + FONT_GRID_EPSILON), holding = group.filter(item => item.text!.fontSize >= start(item) - FONT_GRID_EPSILON && item.shape?.textWrap !== 'none');
-      if (!grown.length || holding.length < 2) continue;
-      const shared = Math.min(...holding.map(item => item.text!.fontSize));
-      for (const item of grown) {
-        if (item.text!.fontSize <= shared + FONT_GRID_EPSILON) continue;
-        const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared);
-        if (text) item.text = text;
+    const sized = entries.filter(item => item.field === 'shape' && item.shape && item.text && shapeTexts.has(item.path)
+      && !writtenRunSizes(item.shape.textDirection === 'stacked' ? stackedText(shapeTexts.get(item.path)!.value) : shapeTexts.get(item.path)!.value));
+    // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
+    const parentOf = (item: ComposedItem) => shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
+    const body = (item: ComposedItem) => Math.max(snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), contentNominalSize('text') * scale);
+    const byKey = (key: (item: ComposedItem) => string): ComposedItem[][] => {
+      const groups = new Map<string, ComposedItem[]>();
+      for (const item of sized) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
+      return [...groups.values()];
+    };
+    // E3: within one parent and preset, the shapes whose frames match the first of a row within 1% of its width and height.
+    const like = (a: ComposedItem, b: ComposedItem) => {
+      const near = (x: number, y: number) => Math.abs(x - y) <= .01 * Math.max(Math.abs(x), Math.abs(y));
+      return near(a.shape!.box.width, b.shape!.box.width) && near(a.shape!.box.height, b.shape!.box.height);
+    };
+    const rows = (): ComposedItem[][] => byKey(item => `${parentOf(item)}|${item.shape!.preset ?? 'path'}`).flatMap(group => {
+      const found: ComposedItem[][] = [];
+      for (const item of group) {
+        const row = found.find(candidate => like(candidate[0]!, item));
+        if (row) row.push(item); else found.push([item]);
       }
-    }
+      return found;
+    });
+    const even = (groups: ComposedItem[][], grownOnly: boolean) => {
+      for (const group of groups) {
+        // RR-105: a shape whose one word only fits past its text rectangle (textWrap 'none') does not set its siblings' size (as when that
+        // word broke and the text shrank); neither does one whose text overflows at the floor (it is reported, and would set every sibling there).
+        const fitted = group.filter(item => !item.text!.overflow), holding = fitted.filter(item => item.shape?.textWrap !== 'none' && (!grownOnly || item.text!.fontSize >= body(item) - FONT_GRID_EPSILON));
+        if (holding.length < 2) continue;
+        const shared = Math.min(...holding.map(item => item.text!.fontSize));
+        for (const item of fitted) {
+          if (item.text!.fontSize <= shared + FONT_GRID_EPSILON || (grownOnly && item.text!.fontSize <= body(item) + FONT_GRID_EPSILON)) continue;
+          const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared);
+          if (text) item.text = text;
+        }
+      }
+    };
+    even(byKey(parentOf), true);
+    even(rows(), false);
   };
   // SH-04: composeSlide's overlay pass: the slide's `shapes` on its final composition, their text fitted as a shape block's.
   const overlayOnto = (options as Record<symbol, unknown>)[OVERLAY_ONTO] as SlideComposition | undefined;
@@ -13464,7 +13575,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const numberingDiagnostics: LayoutDiagnostic[] = [];
   for (const item of items) {
     for (const key of ["x", "y", "width", "height"] as const) item.box[key] = round(item.box[key]);
-    if (item.field === "table" && tableOverflows(item.value,item.box,scale,item.composition,options,item.path,item.tableGrowth,item.tableRowHeight)) diagnostics.push({ code: "text-overflow", path: item.path, message: "Table cells do not fit; use fewer rows, fewer columns, or split the table across slides." });
+    if (item.field === "table") {
+      const table = composedTable(item.value,item.box,scale,item.composition,options,item.path,item.tableGrowth,item.tableRowHeight), shrunk = table && !table.overflow ? tableWrittenShrink(table) : undefined;
+      if (!table || table.overflow) diagnostics.push({ code: "text-overflow", path: item.path, message: "Table cells do not fit; use fewer rows, fewer columns, or split the table across slides." });
+      // E3: a size written on a table run is kept unless the table does not fit at it; a table that had to set it smaller says so.
+      else if (shrunk) diagnostics.push({ code: "text-overflow", path: item.path, message: `The table does not fit at the sizes written on its runs (${pointSize(shrunk.written)} pt), so they are drawn at ${pointSize(shrunk.drawn)} pt; give the table more room, use fewer rows or lower its cell padding.` });
+    }
     if (item.quoteLayout) diagnostics.push(...item.quoteLayout.diagnostics);
     else if (item.codeLayout) diagnostics.push(...item.codeLayout.diagnostics);
     else if (item.metricLayout) diagnostics.push(...item.metricLayout.diagnostics);

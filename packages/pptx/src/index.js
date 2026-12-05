@@ -3689,19 +3689,29 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   const value = item.payload?.text, runs = [];
   const style = item.textStyle ?? {fontFamily: context.fonts.body, fontWeight: 400};
   const base = {...nativeFontOptions(style), ...(shape.textBold ? {bold: true} : {}), fontSize: size, color: textHex};
-  const push = (text, run = {}) => {
+  // E3: a written run size is written as the preview drew it (core fitShapeText): as written, or scaled with the whole text when its lines
+  // did not fit the shape. A run's own fragment gives its size; a run without one (empty, or a superscript, drawn smaller) takes the text's
+  // scale, read from a run drawn at its normal size.
+  const fragments = (fit?.richLines ?? []).flatMap(line => line.fragments).filter(fragment => !fragment.kind && !fragment.run?.superscript && !fragment.run?.subscript);
+  const writtenAt = index => Array.isArray(value) && typeof value[index]?.fontSize === 'number' && value[index].fontSize > 0 ? value[index].fontSize : undefined;
+  const scaled = fragments.find(fragment => writtenAt(fragment.runIndex) !== undefined), factor = scaled ? scaled.fontSize * .75 / writtenAt(scaled.runIndex) : 1;
+  const drawnSize = index => {
+    const own = fragments.find(fragment => fragment.runIndex === index);
+    return Math.round((own ? own.fontSize * .75 : writtenAt(index) * factor) * 100) / 100;
+  };
+  const push = (text, run = {}, at = -1) => {
     const lines = String(text).split(/\r\n|\r|\n/);
     lines.forEach((line, index) => {
       const own = {...base, ...(run.bold !== undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
         ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
-        ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(typeof run.fontSize === 'number' ? {fontSize: run.fontSize} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
+        ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
         ...(index < lines.length - 1 ? {breakLine: true} : {})};
       // LH-11: a space core's line breaker never breaks at ("16 px") is written as a no-break space, so PowerPoint wraps the shape's text as the preview does.
       runs.push({text: bindNoBreak(line), options: own});
     });
   };
   if (typeof value === 'string') push(value);
-  else if (Array.isArray(value)) for (const run of value) typeof run === 'string' ? push(run) : push(run?.text ?? '', run ?? {});
+  else if (Array.isArray(value)) value.forEach((run, index) => typeof run === 'string' ? push(run) : push(run?.text ?? '', run ?? {}, index));
   if (runs.length) assertXmlText(runs.map(run => run.text).join(''), `${item.path}.text`);
   const box = shape.box;
   slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,

@@ -2,8 +2,8 @@
   "$schema": "https://openpresentation.org/schema/opf-catalog-index/v1",
   "kind": "layouts",
   "version": "1",
-  "description": "The built-in slide layouts of OPF 0.19: 38 region-list templates (opf-layout/v2) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
-  "contentSha256": "585e35564bbd603997e671c8aa0812192b927d5d3eaa07c24c767c9b352630c1",
+  "description": "The built-in slide layouts of OPF 0.19: 44 region-list templates (opf-layout/v2) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
+  "contentSha256": "d1dfa002648102820af820bbed7261a985aee1f54e196a4e25b5895458bc974e",
   "records": [
     {
       "id": "cover",
@@ -13,6 +13,13 @@
       "file": "cover.json"
     },
     {
+      "id": "cover-split",
+      "name": "Cover split",
+      "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
+      "group": "Openers and closers",
+      "file": "cover-split.json"
+    },
+    {
       "id": "section",
       "name": "Section",
       "summary": "A divider between parts: the section title and an optional subtitle.",
@@ -20,11 +27,25 @@
       "file": "section.json"
     },
     {
+      "id": "section-picture",
+      "name": "Section picture",
+      "summary": "A divider between parts with a picture beside the section title.",
+      "group": "Openers and closers",
+      "file": "section-picture.json"
+    },
+    {
       "id": "agenda",
       "name": "Agenda",
       "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
       "group": "Openers and closers",
       "file": "agenda.json"
+    },
+    {
+      "id": "agenda-beside",
+      "name": "Agenda beside",
+      "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
+      "group": "Openers and closers",
+      "file": "agenda-beside.json"
     },
     {
       "id": "statement",
@@ -53,6 +74,13 @@
       "summary": "Bulleted or numbered points; one long list flows into columns.",
       "group": "Text",
       "file": "list.json"
+    },
+    {
+      "id": "list-beside",
+      "name": "List beside",
+      "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+      "group": "Text",
+      "file": "list-beside.json"
     },
     {
       "id": "quote",
@@ -179,6 +207,20 @@
       "summary": "One to six headline numbers, with an optional note.",
       "group": "Numbers",
       "file": "metrics.json"
+    },
+    {
+      "id": "metrics-beside",
+      "name": "Metrics beside",
+      "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+      "group": "Numbers",
+      "file": "metrics-beside.json"
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "summary": "Three or four bare numbers in one row under the heading and its rule.",
+      "group": "Numbers",
+      "file": "numbers.json"
     },
     {
       "id": "scorecard",
