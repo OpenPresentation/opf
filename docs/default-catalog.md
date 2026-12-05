@@ -20,7 +20,7 @@ kind and then by id:
   "default": {
     "source": "https://www.pptx.gallery",
     "layouts": { "two-column": { "name": "Two column", "regions": [{ "name": "title" }, { "direction": "row", "regions": [{ "name": "first", "accepts": ["text"], "flow": "auto" }, { "name": "second", "accepts": ["text"], "flow": "auto" }] }] } },
-    "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+    "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
   },
   "acme": { "source": "pkg:@acme/opf-catalog", "layouts": { "hero": { "name": "Hero", "regions": [{ "name": "title" }, { "name": "media", "accepts": ["image"], "max": 1 }] } } },
   "custom": { "layouts": { "q4-special": { "name": "Q4 special", "regions": [{ "name": "title" }, { "name": "chart", "accepts": ["chart"], "max": 1 }] } } }
@@ -180,8 +180,9 @@ display metadata (`catalogDisplay`).
 When nothing names a theme, color scheme or font scheme, or a reference resolves nowhere, every engine draws with the
 same engine defaults: [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), exported as
 `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`. They are the drawing fields of
-the gallery's `minimal` and `aptos` records, compiled into code, and the color scheme is `cool-horizon` as it was before DD-01
-reworked the gallery's schemes; it moves with the default theme in a later design-defaults step.
+the former gallery theme `minimal` (retired in DD-07) and of the `aptos` record, compiled into code, and the color scheme is
+`cool-horizon` as it was before DD-01 reworked the gallery's schemes; they move with the default theme (`studio`) in a later
+design-defaults step.
 
 ## Ownership
 
@@ -223,12 +224,11 @@ are never deprecated, because published core 0.25.0 depends on `^5.0.0`; the sha
 
 A theme record may list `variants`, an array of `{ "id", "name", "variant" }` whose `variant` is a value of `design.variant`
 (a background slot such as `"dark1"`, or `{ "background", "accents" }`; the same definition, `ColorVariant` in
-`opf.schema.json`, validates it). Gallery 4 gives `minimal`, `classic` and `bold` four each: `light`, `light-alt`, `dark`
-and `dark-alt`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
+`opf.schema.json`, validates it). The wave 1 themes (DD-07) give four each, named for their grounds: `studio` has `light`, `sand`, `accent` and
+`ink`; `night` has `dark`, `panel`, `light-break` and `light`; `gazette` has `light`, `cream`, `accent` and `moss`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
 the engines read only `design.variant`. Light and dark are therefore variants of every theme, and gallery 4 has no `dark`
-theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use a theme with a dark variant, for
-example `{ "theme": "classic", "variant": "dark1" }`, and `colorScheme: "boost"` with `fontScheme: "seaford"` for the old
-dark look.
+theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use the dark theme `night`, or a theme with
+a dark variant, for example `{ "theme": "studio", "variant": "dark2" }` (studio's ink).
 
 ## Review checklist for records (design clichés)
 

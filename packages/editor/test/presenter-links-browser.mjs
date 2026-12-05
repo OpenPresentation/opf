@@ -13,7 +13,7 @@ const app = await startPresenterPage({ hasTouch: true });
 const { page, context, errors } = app;
 try {
   const deck = {
-    name: 'Links', design: { theme: 'classic', fontScheme: 'roboto' },
+    name: 'Links', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [
       { id: 'one', title: 'One', text: 'First' },
       { id: 'text-shape', title: 'Text and shape links', blocks: [{ text: ['See ', { text: 'the site', link: 'https://example.test/text' }, ' now'] }, { text: 'Go', shape: 'roundRect', link: 'https://example.test/shape' }] },
@@ -137,7 +137,7 @@ try {
     // A click that reaches the bubbling phase unprevented would be the browser changing the page's address.
     window.addEventListener('click', (event) => { const anchor = event.target.closest?.('a[data-opf-slide-link]'); if (anchor && window.slideClicks.length) window.slideClicks.at(-1).prevented = event.defaultPrevented; });
   }, {
-    name: 'Slide links', design: { theme: 'classic', fontScheme: 'roboto' },
+    name: 'Slide links', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [
       { id: 'start', title: 'Start', blocks: [{ text: ['Jump to the ', { text: 'last slide', link: 'slide:last' }, ' or the ', { text: 'appendix', link: 'slide:appendix' }] }, { text: 'Go', shape: 'roundRect', link: 'slide:middle' }] },
       { id: 'middle', title: 'Middle', text: 'Second' },

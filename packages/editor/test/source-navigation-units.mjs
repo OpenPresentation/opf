@@ -313,14 +313,14 @@ for (const [format, text] of Object.entries(formats)) {
         layouts: { duo: { regions: [{ name: "left" }, { name: "right", regions: [{ name: "inner" }] }] } },
       },
     },
-    slides: [{ layout: "duo", beat: ["hook", "close"], design: { theme: "minimal" }, blocks: [{ region: "left", text: "a" }, { region: "right", text: "b" }, { region: "inner", text: "c" }] }],
+    slides: [{ layout: "duo", beat: ["hook", "close"], design: { theme: "night" }, blocks: [{ region: "left", text: "a" }, { region: "right", text: "b" }, { region: "inner", text: "c" }] }],
   };
   for (const [format, text] of Object.entries({ json: JSON.stringify(value, null, 2), yaml: toYaml({ ...value, slides: [{ ...value.slides[0], title: "t" }] }).yaml })) {
     const analysis = analyze(text, format, options);
     const use = (kind, id) => analysis.occurrences.find((o) => o.kind === kind && o.id === id && o.role === "ref");
     const where = (kind, id) => definitionOf(analysis, use(kind, id));
     assert.equal(where("themes", "brand").where, "document", `${format}: a theme the document embeds`);
-    assert.equal(where("themes", "minimal").where, "app", `${format}: a theme only the app has`);
+    assert.equal(where("themes", "night").where, "app", `${format}: a theme only the app has`);
     assert.equal(where("colorSchemes", "ocean").where, "document", `${format}: a color scheme, written as an object with an id`);
     assert.equal(referenceList(analysis, use("colorSchemes", "ocean")).length, 3, `${format}: the record, design.colorScheme and the theme's colorScheme`);
     assert.equal(where("fontSchemes", "arial").where, "app");
@@ -340,7 +340,7 @@ for (const [format, text] of Object.entries(formats)) {
     // Records of the document are renamed with their uses; the app's are not.
     const brand = analysis.occurrences.find((o) => o.kind === "themes" && o.id === "brand" && o.role === "def");
     assert.equal(renameBlocker(analysis, brand), "");
-    assert.match(renameBlocker(analysis, use("themes", "minimal")), /provided by the app/);
+    assert.match(renameBlocker(analysis, use("themes", "night")), /provided by the app/);
     assert.match(renameBlocker(analysis, hook), /narrative record/);
     assert.match(renameBlocker(analysis, use("region", "left")), /layout record/);
     const next = applyTextEdits(text, renameEdits(analysis, brand, "house").edits.map((e) => ({ offset: e.from, length: e.to - e.from, insert: e.insert })));

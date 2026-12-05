@@ -10,7 +10,7 @@ import { setHeaderFooterZone } from "../dist/design-options.js";
 const catalogs = [defaultCatalog];
 const deck = () => ({
   name: "Quarterly review",
-  design: { theme: "minimal", fontScheme: "roboto", footer: { end: { text: "{{slide.number}} / {{deck.slideCount}}" } } },
+  design: { theme: "night", fontScheme: "roboto", footer: { end: { text: "{{slide.number}} / {{deck.slideCount}}" } } },
   slides: [
     { id: "one", title: "One", section: "Intro", text: "Slide {{slide.number}} of {{deck.slideCount}} in {{slide.section}}" },
     { id: "two", title: "Two", text: "Slide {{slide.number}} of {{deck.slideCount}}" },
@@ -47,7 +47,7 @@ const furniture = (composed) => JSON.stringify(composed.furniture);
 // Pagination measures with the values but leaves the tokens in the slides it commits.
 {
   const long = createEditorSession(
-    { name: "Long", design: { theme: "minimal", fontScheme: "roboto" }, slides: [{ id: "list", title: "Page {{slide.number}} of {{deck.slideCount}}", items: Array.from({ length: 60 }, (_, index) => `Point number ${index + 1} with enough words to take a full line of the slide`) }] },
+    { name: "Long", design: { theme: "night", fontScheme: "roboto" }, slides: [{ id: "list", title: "Page {{slide.number}} of {{deck.slideCount}}", items: Array.from({ length: 60 }, (_, index) => `Point number ${index + 1} with enough words to take a full line of the slide`) }] },
     { rejectInvalid: true, catalogs },
   );
   const { change, pagination } = long.paginateSlide(0);

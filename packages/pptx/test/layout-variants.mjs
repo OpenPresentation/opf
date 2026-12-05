@@ -11,7 +11,7 @@ import {fromPptx, toPptx} from '../dist/index.js';
 import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 
 const deck = (design = {}, extra = {}) => ({
-  name: 'Layout variants', language: 'en-US', ...extra, design: {theme: 'classic', ...design},
+  name: 'Layout variants', language: 'en-US', ...extra, design: {theme: 'studio', ...design},
   slides: [
     {layout: 'section', title: 'Part two', subtitle: 'The evidence'},
     {layout: 'statement', title: 'Start small', text: 'Learn with two teams first.'},
@@ -75,7 +75,7 @@ for (const extra of [{}, {language: 'ar'}]) {
 {
   const sampler = JSON.parse(readFileSync(new URL('../../../examples/technical/layout-sampler.opf.json', import.meta.url), 'utf8'));
   delete sampler.catalogs;
-  for (const [design, language] of [[{variant: 'dark1'}, 'en'], [{variant: 'dark1', background: undefined}, 'en'], [{theme: 'minimal', background: undefined}, 'ar']]) {
+  for (const [design, language] of [[{variant: 'dark1'}, 'en'], [{variant: 'dark1', background: undefined}, 'en'], [{theme: 'night', background: undefined}, 'ar']]) {
     const {colors} = await open({...sampler, language, design: {...sampler.design, ...design}});
     let checked = 0;
     sampler.slides.forEach((slide, index) => {

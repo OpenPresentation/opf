@@ -130,7 +130,7 @@ describe("parseSlideSelection", () => {
 
 describe("session validator entrypoint defaults", () => {
   const defaults = [gallery, galleryIconSets];
-  const document = () => ({ name: "Entrypoint consistency", design: { theme: "minimal" }, slides: [{ id: "first", title: "First topic", layout: "two-column", blocks: [{ text: "A readable first body." }, { text: "A separate second body." }] }] });
+  const document = () => ({ name: "Entrypoint consistency", design: { theme: "night" }, slides: [{ id: "first", title: "First topic", layout: "two-column", blocks: [{ text: "A readable first body." }, { text: "A separate second body." }] }] });
   const referenceOnly = { only: ["format", "references"] };
   const unresolved = report => report.findings.filter(finding => finding.ruleId === "opf/unresolved-reference");
 
@@ -138,7 +138,7 @@ describe("session validator entrypoint defaults", () => {
     const value = document(), checker = nodeBuild.createValidator(), browser = browserBuild.createValidator();
     const cold = nodeBuild.validate(value, referenceOnly);
     assert.equal(cold.schemaValid, true);
-    assert.deepEqual(unresolved(cold), [], "actual minimal/two-column gallery references resolve in Node");
+    assert.deepEqual(unresolved(cold), [], "actual night/two-column gallery references resolve in Node");
     assert.deepEqual(checker.validate(value, referenceOnly), cold);
     assert.deepEqual(checker.validate(structuredClone(value), referenceOnly), cold);
     assert.deepEqual(browser.validate(value, { ...referenceOnly, catalogs: defaults }), cold, "explicit registration makes browser diagnostics exactly match Node");

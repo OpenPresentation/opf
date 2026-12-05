@@ -182,8 +182,8 @@ describe("images between content and design", () => {
   });
 
   test("promote handles a root image, a region, a nested group and prunes what it empties", () => {
-    const root = promoteImage({ title: "T", image: "a.png", design: { theme: "minimal" } }, [], "background");
-    assert.deepEqual(root.slide, { title: "T", design: { theme: "minimal", background: { type: "image", src: "a.png" } } });
+    const root = promoteImage({ title: "T", image: "a.png", design: { theme: "night" } }, [], "background");
+    assert.deepEqual(root.slide, { title: "T", design: { theme: "night", background: { type: "image", src: "a.png" } } });
     const region = promoteImage({ blocks: [{ region: "start", image: "a.png" }, { region: "end", text: "R" }] }, ["blocks", 0], "background");
     assert.deepEqual(region.slide.blocks, [{ region: "end", text: "R" }]);
     const nested = promoteImage({ blocks: [{ blocks: [{ image: "a.png" }] }, { text: "x" }] }, ["blocks", 0, "blocks", 0], "watermark");
@@ -202,9 +202,9 @@ describe("images between content and design", () => {
   });
 
   test("demote puts the image back as a block with what the background held", () => {
-    const withDesign = { title: "T", text: "Body", design: { theme: "minimal", background: { type: "image", src: "a.png", alt: "An A", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } };
+    const withDesign = { title: "T", text: "Body", design: { theme: "night", background: { type: "image", src: "a.png", alt: "An A", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } };
     const result = demoteImage(withDesign, "background");
-    assert.deepEqual(result.slide, { title: "T", design: { theme: "minimal" }, blocks: [{ text: "Body" }, { image: { src: "a.png", alt: "An A" }, fit: "contain", overlay: { color: "dark1", opacity: 0.4 } }] });
+    assert.deepEqual(result.slide, { title: "T", design: { theme: "night" }, blocks: [{ text: "Body" }, { image: { src: "a.png", alt: "An A" }, fit: "contain", overlay: { color: "dark1", opacity: 0.4 } }] });
     assert.equal(result.lossless, true);
     assert.deepEqual(result.path, ["blocks", 1]);
     const first = demoteImage(withDesign, "background", { index: 0 });

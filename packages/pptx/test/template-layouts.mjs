@@ -317,10 +317,12 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
   // An `auto` row is as tall as its content; on the empty layout it holds two body lines, so the text blocks here are two lines.
   // Cards on: each template's own design (comparison draws cards), then cards on every template; a carded auto row holds the card's
   // insets on the slide and on the empty layout alike.
+  // The empty layout holds a one-line title at the role size, so each slide's title is one that fits its title box on one line (the
+  // layout's name): a longer title that shrinks to fit a narrow title column (agenda-beside's, beside the band) moves the region under it.
   const band = {edge: 'start', size: 0.2}, twoLines = block => block.text !== undefined ? {text: 'First line.\nSecond line.', emphasis: false} : block;
   for (const contentBox of [undefined, true]) {
   const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {contentBox} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
-    slides: contentSlides().map(slide => ({...slide, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines)]}))};
+    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines)]}))};
   const {entries: parts} = await exportDeck(deck);
   const emu = value => Math.round(value * 9525), boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
   let compared = 0;

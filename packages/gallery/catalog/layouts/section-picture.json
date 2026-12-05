@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "section-picture",
+  "name": "Section picture",
+  "summary": "A divider between parts with a picture beside the section title.",
+  "tags": [
+    "Openers and closers"
+  ],
+  "design": {
+    "titleAlignment": "start",
+    "contentAlignment": "start",
+    "imageFit": "cover",
+    "variant": "accent1"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "size": 3,
+      "anchor": "bottom",
+      "rule": true
+    },
+    {
+      "name": "media",
+      "size": 2,
+      "accepts": [
+        "image",
+        "video"
+      ],
+      "role": "media",
+      "max": 1,
+      "bleed": true
+    }
+  ],
+  "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
+  }
+}

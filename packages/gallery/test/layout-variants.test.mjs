@@ -47,10 +47,10 @@ test('every theme, scheme and deck variant draws them on their tone-relative var
 
 test('a right-to-left deck draws the same variants', () => {
   for (const [layout, value] of Object.entries(VARIANTS))
-    assert.equal(context({ theme: 'classic' }, layout, {}, { language: 'ar' }).resolved.roles.variant.background, expected(value, 'light1', false), layout);
+    assert.equal(context({ theme: 'studio' }, layout, {}, { language: 'ar' }).resolved.roles.variant.background, expected(value, 'light1', false), layout);
 });
 
 test("a slide's own variant or background wins over its layout", () => {
-  assert.equal(context({ theme: 'classic' }, 'section', { design: { variant: 'dark2' } }).resolved.roles.variant.background, 'dark2');
-  assert.equal(context({ theme: 'classic' }, 'closing', { design: { background: 'light1' } }).resolved.roles.variant.background, 'light1');
+  assert.equal(context({ theme: 'studio' }, 'section', { design: { variant: 'dark2' } }).resolved.roles.variant.background, 'dark2');
+  assert.equal(context({ theme: 'studio' }, 'closing', { design: { background: 'light1' } }).resolved.roles.variant.background, 'light1');
 });

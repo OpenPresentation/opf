@@ -17,10 +17,10 @@ const catalogRoot = path.join(root, "catalog");
 
 /** The built-in layouts of OPF 0.19 (the 0.19 layouts design, section 6), in picker order. */
 const LAYOUT_IDS = [
-  "cover", "section", "agenda", "statement", "closing",
-  "text", "list", "quote", "two-column", "three-column",
+  "cover", "cover-split", "section", "section-picture", "agenda", "agenda-beside", "statement", "closing",
+  "text", "list", "list-beside", "quote", "two-column", "three-column",
   "pillars", "comparison", "process", "timeline", "faq", "pyramid", "inverted-pyramid", "matrix", "cycle", "chevrons", "vertical-process", "org-chart", "hierarchy", "venn",
-  "metrics", "scorecard",
+  "metrics", "metrics-beside", "numbers", "scorecard",
   "image", "image-beside", "gallery", "chart", "chart-beside", "table", "table-beside", "code",
   "hero", "dashboard", "team", "logos",
 ];
@@ -41,7 +41,7 @@ test("every record is valid against the published core's companion schema", asyn
 
 const hasTitle = (list) => list.some((entry) => (entry.regions ? hasTitle(entry.regions) : entry.name === "title"));
 
-test("the layouts are the 38 intent templates, in six groups, each passing core's template rules", async () => {
+test("the layouts are the 44 intent templates, in six groups, each passing core's template rules", async () => {
   const { index, records } = await readSnapshotKind(catalogRoot, "layouts");
   assert.deepEqual(records.map((record) => record.id), LAYOUT_IDS);
   for (const record of records) {
@@ -84,7 +84,7 @@ test("the repository and the package are MIT", () => {
 
 test("every theme offers its variants: light and dark maps over its one color scheme", async () => {
   const { records } = await readSnapshotKind(catalogRoot, "themes");
-  assert.deepEqual(records.map((record) => record.id), ["minimal", "classic", "bold", "studio", "night", "gazette"], "the dark theme is a variant of each theme");
+  assert.deepEqual(records.map((record) => record.id), ["studio", "night", "gazette"], "the wave 1 themes replace minimal, classic and bold (DD-07); the dark theme is night, and light and dark are variants of each theme");
   const accents = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
   for (const theme of records) {
     const { variants } = theme;

@@ -92,8 +92,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/slide-theme-dimensions": ex(
     "Set `design.dimensions` on the deck, or give every slide's theme the same dimensions. A PPTX has one slide size.",
-    { design: { theme: "minimal" }, catalogs: { custom: { themes: { "wide-a4": { name: "A4", dimensions: "a4" } } } }, slides: [{ title: "Letter", design: { theme: "wide-a4" } }] },
-    { design: { theme: "minimal", dimensions: "a4" }, catalogs: { custom: { themes: { "wide-a4": { name: "A4", dimensions: "a4" } } } }, slides: [{ title: "Letter", design: { theme: "wide-a4" } }] },
+    { design: { theme: "night" }, catalogs: { custom: { themes: { "wide-a4": { name: "A4", dimensions: "a4" } } } }, slides: [{ title: "Letter", design: { theme: "wide-a4" } }] },
+    { design: { theme: "night", dimensions: "a4" }, catalogs: { custom: { themes: { "wide-a4": { name: "A4", dimensions: "a4" } } } }, slides: [{ title: "Letter", design: { theme: "wide-a4" } }] },
   ),
   "opf/variable-unknown": ex(
     "Declare the variable under `variables`, correct the name, or write `\\{{` for literal braces.",

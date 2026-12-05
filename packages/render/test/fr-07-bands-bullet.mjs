@@ -111,7 +111,7 @@ const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, ...extr
   const darkestOf = (svg) => marks(svg).find((mark) => mark.tag === 'rect' && mark['data-opf-path'] === 'slides.0.chart.bands.0').fill;
   const labeled = [{ to: 10, label: 'Low' }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }], lighter = [{ to: 10 }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }];
   for (const [name, design] of [['engine scheme', { colorScheme: { ...ENGINE_DEFAULT_COLOR_SCHEME } }], ['cool-horizon', {}]]) {
-    const designOf = { design: { fontScheme: 'roboto', theme: 'classic', variant: 'light1', ...design } };
+    const designOf = { design: { fontScheme: 'roboto', theme: 'studio', variant: 'light1', ...design } };
     const input = deck({ type: 'column', data: low, bands: labeled }, designOf);
     const slide = resolvePresentation(input).slides[0], primary = slide.design.colors.text.slice(0, 7).toUpperCase(), secondary = slide.design.roles.neutrals.chartText.hex.slice(0, 7).toUpperCase();
     const all = toSvg(input, 1, { trace: true }), light = toSvg(deck({ type: 'column', data: low, bands: lighter }, designOf), 1, { trace: true });

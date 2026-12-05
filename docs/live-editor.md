@@ -51,7 +51,7 @@ const container = document.querySelector('#slide');
 if (!(container instanceof HTMLElement)) throw new Error('Missing slide container.');
 const canvas = createCanvasEditor(container, {
   presentation: {
-    design: { theme: 'classic', fontScheme: 'roboto' },
+    design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [{ title: 'An editable presentation', text: 'Click to edit.' }],
   },
   catalogs: [gallery], // core ships no records: register the catalog the theme and font scheme above come from

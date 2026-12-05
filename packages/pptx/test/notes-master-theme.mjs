@@ -143,6 +143,12 @@ const orphan = {...plain, 'ppt/theme/theme5.xml': plain['ppt/theme/theme1.xml']}
 assert.throws(() => checkNotesTheme(orphan, 'orphan theme'), /exact expected theme parts/); negativeControls++;
 const shared = {...multilingual, 'ppt/slideMasters/_rels/slideMaster2.xml.rels': strToU8(strFromU8(multilingual['ppt/slideMasters/_rels/slideMaster2.xml.rels']).replace('../theme/theme3.xml', '../theme/theme1.xml'))};
 assert.throws(() => checkNotesTheme(shared, 'shared theme', FOUR_THEME), /references its expected theme part|does not share/); negativeControls++;
-const wrongTitle = rewriteApp(multilingual, app => app.replace('<vt:lpstr>Minimal</vt:lpstr>', '<vt:lpstr>Wrong theme</vt:lpstr>'));
+// The title of the deck's own theme (theme1, whatever theme the example names) is replaced in app.xml.
+const deckThemeTitle = /<a:theme\b[^>]*\bname="([^"]+)"/.exec(strFromU8(multilingual['ppt/theme/theme1.xml']))[1];
+const wrongTitle = rewriteApp(multilingual, app => {
+  const next = app.replace(`<vt:lpstr>${deckThemeTitle}</vt:lpstr>`, '<vt:lpstr>Wrong theme</vt:lpstr>');
+  assert.notEqual(next, app, 'app.xml lists the deck theme title the control replaces');
+  return next;
+});
 assert.throws(() => checkNotesTheme(wrongTitle, 'wrong title', FOUR_THEME), /app.xml theme titles/); negativeControls++;
 console.log(JSON.stringify({test: 'notes-master-theme', passed: true, decks: decks.length, corpus, expectedThemeCounts: [2, 4], negativeControls}));

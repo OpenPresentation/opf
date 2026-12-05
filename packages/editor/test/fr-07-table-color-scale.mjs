@@ -8,7 +8,7 @@ import { parseTablePath, prepareTableColorScale, readTableColorScale, scaledCell
 const T = "slides.0.table";
 const deck = (table = {}) => ({
   name: "Color scale fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [{ id: "scores", title: "Scores", table: { columns: ["Region", "Q1", "Q2", "Note"], rows: [{ id: "r-1", cells: ["EMEA", 10, 20, "a"] }, ["APAC", 30, { value: 40, style: { fill: "#FF00FF" } }, "b"]], ...table } }],
 });
 const session = (table) => createEditorSession(deck(table), { rejectInvalid: true });

@@ -13,14 +13,15 @@ import {OWNED_POSTFLIGHT_POLICY} from './owned-postflight.mjs';
 export const REFERENCE_NAME_PROFILE='reference-line-one-series-name-edit-v1';
 export const REFERENCE_NAME_POLICY=Object.freeze({policy:'reference-name-exact-one-global-zero-after-completed-owned-quit-v1',...OWNED_POSTFLIGHT_POLICY});
 export const REFERENCE_NAME_CASE='reference-native-lines';
-export const REFERENCE_NAME_INPUT=Object.freeze({bytes:125184,sha256:'6eeb3caf90519a6a7786894198110a57eb2c064a786b646d850701ce376232bc'});
+export const REFERENCE_NAME_INPUT=Object.freeze({bytes:137413,sha256:'3b78326137246a95f203d0a185f33e3616255a76ceef614d61ae57c863dbffd6'});
 export const REFERENCE_NAME_ACTION=Object.freeze({op:'set-chart-series-name',slideIndex:1,chartName:'OPF chart 1',seriesIndex:1,expectedName:'Actual',newName:'Actual edited'});
 export const referenceNamePlan=()=>[{...REFERENCE_NAME_ACTION}];
-const sourceSha='87a3a6c20edcc4cb05d821019f3abc2b9bbaa5b0a73911853563665ae7b5a02e';
+// DD-07a (stage 16, owner-approved 2026-12-04): the witness deck names theme studio (minimal was removed), 2392 B.
+const sourceSha='1c31bdcd24517265870e716e57c6b3de8d11d352972d9a0ffb0ecde20007d0d0';
 export function assertReferenceNameRequest(request){assert.equal(request.referenceNameEdit,true);assert.deepEqual(request.input,REFERENCE_NAME_INPUT);assert.equal(request.profile,REFERENCE_NAME_PROFILE);assert.deepEqual(request.policy,REFERENCE_NAME_POLICY);assert.equal(request.caseId,REFERENCE_NAME_CASE);assert.equal(request.slideCount,3);assert.equal(request.captureTextFonts,false);assert.equal(request.readOnlySurvey,false);assert.deepEqual(request.actionPlan.actions,referenceNamePlan());}
 export function assertReferenceNameSelection(source,selected,plan){
  assert.equal(selected.id,REFERENCE_NAME_CASE);assert.equal(selected.slideCount,3);assert.equal(selected.automaticControlEligible,false);assert.equal(selected.worker,'furniture');assert.deepEqual(plan,referenceNamePlan());
- const known=readReferenceSources().find(item=>item.id===REFERENCE_NAME_CASE);assert.equal(known.bytes,2418);assert.equal(known.sha256,sourceSha);assert.deepEqual(source,known.document,'Only the exact reviewed whole reference source is admitted');return source;
+ const known=readReferenceSources().find(item=>item.id===REFERENCE_NAME_CASE);assert.equal(known.bytes,2392);assert.equal(known.sha256,sourceSha);assert.deepEqual(source,known.document,'Only the exact reviewed whole reference source is admitted');return source;
 }
 export function createReferenceNameSource(options,root){
  assert.deepEqual(Object.keys(options).sort(),['consumer','expectedManifestSha256','preparationRepository','suiteDirectory','workerRepository']);
