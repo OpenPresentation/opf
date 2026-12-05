@@ -38,7 +38,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/** The seven published packages and the private integration package, in dependency order (also the output order). */
+/** The seven published packages, the private integration package and the photographs (DD-10, private until its first publish), in dependency order (also the output order). */
 export const PACKAGES = [
   { id: "gallery", dir: "packages/gallery", name: "@openpresentation/gallery" },
   { id: "core", dir: "packages/javascript", name: "@openpresentation/opf" },
@@ -48,6 +48,7 @@ export const PACKAGES = [
   { id: "cli", dir: "packages/cli", name: "@openpresentation/cli" },
   { id: "mcp", dir: "packages/mcp", name: "@openpresentation/mcp" },
   { id: "integration", dir: "packages/integration", name: "@openpresentation/integration" },
+  { id: "photos", dir: "packages/photos", name: "@openpresentation/photos" },
 ];
 export const PACKAGE_IDS = PACKAGES.map((pkg) => pkg.id);
 
@@ -76,6 +77,8 @@ export const LEG_PLAN = Object.freeze({
   // The deck view (show_deck's MCP App) runs in Chromium under the sandbox an MCP Apps host applies: one browser leg, full tier only.
   mcp: { full: [["tests", 1], ["browser", 1]], contract: [["tests", 1]] },
   integration: { full: [["tests", 1]], contract: [["tests", 1]] },
+  // DD-10: the photographs and their manifest; nothing depends on the package yet, so it runs only when it changed.
+  photos: { full: [["tests", 1]], contract: [["tests", 1]] },
   render: { full: [["tests", 4], ["browser", 1]], contract: [["tests", 3]] },
   pptx: { full: [["tests", 6], ["browser", 1]], contract: [["tests", 5]] },
   editor: { full: [["tests", 2], ["playground", 4], ["browser", 4]], contract: [["tests", 2]] },
@@ -112,6 +115,7 @@ export const JOB_SHAPE = Object.freeze({
   pptx: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-pptx", artifacts: "packages/pptx/artifacts/**" },
   editor: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-editor", artifacts: "packages/editor/artifacts/**" },
   integration: { history: true, timeout: 25, buildDeps: "@openpresentation/integration", reuse: true },
+  photos: { timeout: 10 },
   goldens: { browser: true, timeout: 20, buildDeps: "@openpresentation/opf-render", artifacts: "packages/render/artifacts/golden/**" },
   "gallery-gates": { history: true, timeout: 20, buildDeps: "@openpresentation/opf-render" },
   "pack-shape": { timeout: 20, reuse: true },
@@ -120,7 +124,7 @@ export const JOB_SHAPE = Object.freeze({
 });
 
 /** The order of the legs in the matrix (and of the checks in a pull request). */
-export const JOB_ORDER = ["lint", "audit", "gallery", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "goldens", "gallery-gates", "pack-shape", "defaults-metrics"];
+export const JOB_ORDER = ["lint", "audit", "gallery", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "photos", "goldens", "gallery-gates", "pack-shape", "defaults-metrics"];
 
 /**
  * The legs of one job at one tier, with everything the single matrix job needs:
@@ -174,6 +178,8 @@ export const TARGET_GRAPH = Object.freeze({
   // The MCP server bundles the editor into its deck view (packages/mcp/app), so an editor change rebuilds and tests it.
   mcp: ["core", "gallery", "render", "cli", "editor"],
   integration: ["gallery", "core", "render", "pptx"],
+  // DD-10: the photographs depend on no package.
+  photos: [],
 });
 
 /** An edge pnpm links inside the workspace (with link-workspace-packages=false only these specifiers). */
