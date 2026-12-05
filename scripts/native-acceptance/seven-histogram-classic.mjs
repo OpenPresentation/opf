@@ -62,7 +62,9 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:222933,sha256:'c82b7113ce22c9efcedf354227fe89e006cb293bd777d5607bae7fe6538ce4d4'}.
 // DD-31 chartex label colors (opf#1628): a chartex part writes its text in literal sRGB and its scheme fills and lines as the theme slot after the slide's color map; only ppt/charts/chartEx1-4.xml and style1-4.xml differ, part-by-part comparison with the export of dae5f0ee5 (which reproduces the previous value exactly); no slide, classic chart, workbook, media or theme part differs.
 // Previous: {bytes:235196,sha256:'f6e8bc98ac1dc923cd9b960e8ce9c1d5981bdeccda6432cbac693109697fea52'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:235190,sha256:'646927edc003737307cf12f5f8d0c39542b639cdc052663253a947d308131e8f'});
+// DD-31 style label colors (native checks 2026-12-05): the style part's data-label text carries each chart's own label color and a funnel has one label color for all its bars and no point labels; only ppt/charts/chartEx4.xml (the funnel), style3.xml (the waterfall) and style4.xml (the funnel) differ from the previous pin's export (part-by-part comparison); no slide, classic chart, workbook, media or theme part differs.
+// Previous: {bytes:235190,sha256:'646927edc003737307cf12f5f8d0c39542b639cdc052663253a947d308131e8f'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:235088,sha256:'db6cd61b443647de7721421c6f458784a7f20c10d8ffccee3de3252c61b6af7a'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));

@@ -24,7 +24,7 @@ import {CHARTEX_NAMESPACES, chartTypeFromChartex} from './chart-types.js';
 import {chartOptionsFromChartex} from './chart-options.js';
 import {formattedColumns} from './chart-data.js';
 import {insideLabelColor} from './chart-fallback.js';
-import {groupsDataRange, GROUPED_LABEL_CODE, histogramEdgeFormat, scottBinCount, waterfallSignedFormat, waterfallSteps} from '@openpresentation/opf/composition';
+import {funnelLabelColor, groupsDataRange, GROUPED_LABEL_CODE, histogramEdgeFormat, scottBinCount, waterfallSignedFormat, waterfallSteps} from '@openpresentation/opf/composition';
 
 const NS = Object.freeze({
   a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
@@ -161,6 +161,27 @@ function waterfallTotals(values) {
   }
 }
 
+/**
+ * DD-31: the one label color of a funnel (core funnelLabelColor over the bars it draws, those with a positive value, each in its FR-20
+ * color or the series color `color`), bare hex, and the contrast it keeps on its worst bar.
+ */
+export function funnelLabel(values, color, {palette, markLabelColor, markLabelBackground, funnelColors = 0}) {
+  const fills = chartexPointColors('funnel', values, palette, undefined, funnelColors).flatMap((fill, row) => Number.isFinite(values[row]) && values[row] > 0 ? [`#${fill ?? color}`] : []);
+  const label = funnelLabelColor(fills, `#${markLabelColor}`, markLabelBackground ? `#${markLabelBackground}` : undefined);
+  return {color: label.color.replace(/^#/, '').toUpperCase(), contrast: label.contrast};
+}
+
+/**
+ * DD-31: the color of a chartex chart's series data labels, which the style part's data-label text carries too (PowerPoint draws
+ * waterfall, histogram, Pareto and funnel labels in the style part's color, native check 2026-12-05): a funnel's funnelLabel, the
+ * full text color of a waterfall's own labels, else the chart text color.
+ */
+export function chartexLabelColor({spec, series, labelColor, markLabelColor, markLabelBackground, palette, options, waterfall, funnelColors = 0}) {
+  if (spec.layoutId === 'funnel' && markLabelColor && series[0]) return funnelLabel(series[0].values, palette[0], {palette, markLabelColor, markLabelBackground, funnelColors}).color;
+  if (spec.layoutId === 'waterfall' && waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff) return markLabelColor ?? labelColor;
+  return labelColor;
+}
+
 // Per-point fills where the construct colors points, not series: a treemap
 // tile per category, a waterfall bar by sign (LH-59: a total in the third color). The preview paints the same.
 // LH-107: a waterfall with core's roles (`waterfall.roles`) and their colors (`waterfall.colors`, RRGGBB by role) paints each bar by role.
@@ -220,23 +241,16 @@ function axes(spec, gridColor, text, titles = {}, run = {}, code, hiddenValue = 
  * layout is PptxGenJS's: Sheet1, headings in row 1, categories in column A and
  * one series per following column.
  */
-// LH-56: the labels of a treemap and a funnel sit inside their marks, so they take core's text color for each mark's fill (4.5:1, black or
+// LH-56: the labels of a treemap and a funnel sit inside their marks, so they take core's text color for the marks' fills (4.5:1, black or
 // white when the text color falls short), as the preview draws them: a funnel's series text, and a treemap tile's own cx:dataLabel (the
 // tiles differ in color). `markLabelColor` is the full text color; without it the labels keep the chart text color.
-// Native check 2026-11-02 (PR #976): PowerPoint drew funnel labels in its own contrast color (white on the default blue) whatever the
-// series cx:txPr said. DD-31 (opf#1628): a funnel bar's label is the treemap's point label (a cx:dataLabel per bar whose paragraph holds
-// a text field, the form PowerPoint honors on the treemap tiles), in core's color for that bar's fill: with FR-20 the bars differ in color
-// (chart.colors, one per stage), so each label is readable on its own stage, as the preview draws it. The series text keeps the first bar's.
-function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors, code}) {
+// DD-31 (opf#1628), native checks 2026-12-05: PowerPoint ignores a funnel label's cx:txPr (series or point) and draws the data-label text
+// color of the chart style part (cs:dataLabel's cs:defRPr; its cs:fontRef is not read), replaced by a color of its own on a bar where it
+// falls below about 4.5:1. The treemap keeps its tiles' cx:txPr. So a funnel has one label color, core's funnelLabelColor over its bars
+// (chartexLabelColor, written in the style part and in the series cx:txPr), the color the preview draws on every bar.
+function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, funnelColors, options}) {
   if (!markLabelColor || (spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel')) return undefined;
-  if (spec.layoutId === 'funnel') {
-    const content = options?.dataLabels?.content ?? ['value'];
-    const format = content.includes('value') ? labelFormat(spec, code) : '';
-    const field = pointLabelField(content);
-    const points = chartexPointColors('funnel', entry.values, palette, undefined, funnelColors)
-      .map((fill, row) => !Number.isFinite(entry.values[row]) ? '' : `<cx:dataLabel idx="${row}">${format}${pointTextProperties(insideLabelColor(fill ?? color, markLabelColor, markLabelBackground), font, textSize, field)}</cx:dataLabel>`).join('');
-    return {text: textProperties(insideLabelColor(color, markLabelColor, markLabelBackground), font, textSize), points};
-  }
+  if (spec.layoutId === 'funnel') return {text: textProperties(funnelLabel(entry.values, color, {palette, markLabelColor, markLabelBackground, funnelColors}).color, font, textSize)};
   const field = pointLabelField(options?.dataLabels?.content ?? ['category']);
   const points = chartexPointColors(spec.layoutId, entry.values, palette)
     .map((fill, row) => fill ? `<cx:dataLabel idx="${row}">${pointTextProperties(insideLabelColor(fill, markLabelColor, markLabelBackground), font, textSize, field)}</cx:dataLabel>` : '').join('');
@@ -317,7 +331,7 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
       .map((pointColor, row) => pointColor ? `<cx:dataPt idx="${row}"><cx:spPr>${solidFill(pointColor)}${connectors ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>` : '').join('');
     // Box whiskers, median lines and mean markers are drawn with the series line; without one PowerPoint used black (native check 2026-09-30).
     const line = spec.layoutId === 'boxWhisker' ? `<a:ln w="9525">${solidFill(labelColor)}</a:ln>` : connectors ? connectorLine(waterfall.connector ?? gridColor) : '';
-    const inside = insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors, code: labelCodes[index]});
+    const inside = insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors});
     return `<cx:series layoutId="${spec.owner ?? spec.layoutId}" uniqueId="${seriesUniqueId(number, index)}">` +
       `<cx:tx><cx:txData><cx:f>Sheet1!$${letter}$1</cx:f><cx:v>${escapeXml(entry.name)}</cx:v></cx:txData></cx:tx>` +
       `<cx:spPr>${solidFill(color)}${line}</cx:spPr>${pointFills}${waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff ? waterfallLabels(waterfall, entry, {labelColor: markLabelColor ?? labelColor, font, textSize, code: labelCodes[index]}) : dataLabels(spec, inside?.text ?? text, options, labelCodes[index], inside?.points)}<cx:dataId val="${index}"/>${layoutProperties(spec, entry, hasCategories, histogram)}` +
@@ -360,21 +374,24 @@ const STYLE_ENTRIES = [
   'dataPointMarkerLayout', 'dataPointWireframe', 'dataTable', 'downBar', 'dropLine', 'errorBar', 'floor', 'gridlineMajor', 'gridlineMinor', 'hiLoLine',
   'leaderLine', 'legend', 'plotArea', 'plotArea3D', 'seriesAxis', 'seriesLine', 'title', 'trendline', 'trendlineLabel', 'upBar', 'valueAxis', 'wall',
 ];
-export function chartStyleXml({labelColor = '000000', gridColor = '000000', font = 'Aptos', textSize} = {}) {
+export function chartStyleXml({labelColor = '000000', dataLabelColor = labelColor, gridColor = '000000', font = 'Aptos', textSize} = {}) {
   // Text and chrome colors are the deck's label and border colors (what the classic chart path writes), not the
   // theme's tx1: PowerPoint applies the style part to chartex labels that carry no cx:txPr of their own.
+  // DD-31: the data-label entries carry the chart's own label color (chartexLabelColor): PowerPoint draws waterfall, histogram, Pareto and
+  // funnel labels in the style's cs:defRPr color whatever their cx:txPr says (native check 2026-12-05).
   const textColor = `<a:srgbClr val="${labelColor}"/>`;
   const face = escapeXml(font);
   const faintLine = `<a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="${gridColor}"/></a:solidFill><a:round/></a:ln>`;
-  const entry = (name, {fillIdx = '0', fillColor = '', fontColor = textColor, spPr = '', size = '', mods = ''} = {}) =>
-    `<cs:${name}${mods ? ` mods="${mods}"` : ''}><cs:lnRef idx="0"/><cs:fillRef idx="${fillIdx}">${fillColor}</cs:fillRef><cs:effectRef idx="0"/><cs:fontRef idx="minor">${fontColor}</cs:fontRef>${spPr ? `<cs:spPr>${spPr}</cs:spPr>` : ''}${size ? `<cs:defRPr sz="${size}" kern="1200">${solidFill(labelColor)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>` : ''}</cs:${name}>`;
+  const entry = (name, {fillIdx = '0', fillColor = '', fontColor = textColor, spPr = '', size = '', mods = '', text = labelColor} = {}) =>
+    `<cs:${name}${mods ? ` mods="${mods}"` : ''}><cs:lnRef idx="0"/><cs:fillRef idx="${fillIdx}">${fillColor}</cs:fillRef><cs:effectRef idx="0"/><cs:fontRef idx="minor">${fontColor}</cs:fontRef>${spPr ? `<cs:spPr>${spPr}</cs:spPr>` : ''}${size ? `<cs:defRPr sz="${size}" kern="1200">${solidFill(text)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>` : ''}</cs:${name}>`;
   const entries = STYLE_ENTRIES.map(name => {
     switch (name) {
       case 'dataPointMarkerLayout': return '<cs:dataPointMarkerLayout symbol="circle" size="5"/>';
       case 'axisTitle': return entry(name, {fontColor: textColor, size: '1000'});
       case 'categoryAxis': case 'valueAxis': case 'seriesAxis': return entry(name, {fontColor: textColor, spPr: faintLine, size: textSize});
       case 'chartArea': return entry(name, {mods: 'allowNoFillOverride allowNoLineOverride', spPr: `<a:solidFill><a:schemeClr val="bg1"/></a:solidFill>${faintLine}`, size: textSize});
-      case 'dataLabel': case 'dataLabelCallout': case 'dataTable': case 'legend': case 'trendlineLabel': return entry(name, {fontColor: textColor, size: textSize});
+      case 'dataLabel': case 'dataLabelCallout': return entry(name, {fontColor: `<a:srgbClr val="${dataLabelColor}"/>`, text: dataLabelColor, size: textSize});
+      case 'dataTable': case 'legend': case 'trendlineLabel': return entry(name, {fontColor: textColor, size: textSize});
       case 'dataPoint': case 'dataPoint3D': case 'dataPointWireframe': case 'upBar': case 'floor': case 'wall':
         return entry(name, {fillIdx: '1', fillColor: '<cs:styleClr val="auto"/>', spPr: '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'});
       case 'dataPointLine': case 'dataPointMarker': case 'trendline': case 'seriesLine': case 'hiLoLine': case 'dropLine': case 'leaderLine': case 'errorBar':
@@ -458,7 +475,7 @@ export function attachChartexParts(entries, chartex, parseRelationships) {
       const base = `ppt/charts/chartEx${number}.xml`;
       entries[base] = encoder.encode(chartexPartXml({...chart, number, workbookRelId: 'rId1'}));
       entries[`ppt/charts/_rels/chartEx${number}.xml.rels`] = encoder.encode(chartexRelationshipsXml({workbookTarget: workbook.target, number}));
-      entries[`ppt/charts/style${number}.xml`] = encoder.encode(chartStyleXml({labelColor: chart.labelColor, gridColor: chart.gridColor, font: chart.font, textSize: chart.textSize}));
+      entries[`ppt/charts/style${number}.xml`] = encoder.encode(chartStyleXml({labelColor: chart.labelColor, dataLabelColor: chartexLabelColor(chart), gridColor: chart.gridColor, font: chart.font, textSize: chart.textSize}));
       entries[`ppt/charts/colors${number}.xml`] = encoder.encode(chartColorStyleXml());
       overrides.push(`<Override PartName="/${base}" ContentType="${CHARTEX_CONTENT_TYPES.chart}"/>`,
         `<Override PartName="/ppt/charts/style${number}.xml" ContentType="${CHARTEX_CONTENT_TYPES.style}"/>`,

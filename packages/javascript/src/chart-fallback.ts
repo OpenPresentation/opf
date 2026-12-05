@@ -209,3 +209,22 @@ export function chartDrawDiagnostics(chart: unknown, resolved: ResolvedChartData
 export function markLabelColor(fill: string, text: string, background?: string): string {
   return textColorForFill(fill, text, background);
 }
+
+/** DD-31: the contrast a funnel's value labels keep on every bar; PowerPoint draws a funnel label under it in a color of its own. */
+export const FUNNEL_LABEL_MIN_CONTRAST = 4.5;
+
+/**
+ * DD-31 (opf#1628): the one color of all value labels of a funnel whose bars have the colors `fills`. PowerPoint writes one label color
+ * per funnel (the chart style part's data-label text) and replaces it on a bar where it falls below 4.5:1, so the preview and the PPTX
+ * export use this one color for every bar. It is the deck's text color `text` when that reaches 4.5:1 on every bar, else the slide
+ * background `background` when that does, else whichever of black, white, the text and the background keeps the highest contrast on its
+ * worst bar. With one fill it is {@link markLabelColor}. `contrast` is that worst bar's ratio (Infinity without fills); under
+ * {@link FUNNEL_LABEL_MIN_CONTRAST} the export reports that PowerPoint replaces the labels.
+ */
+export function funnelLabelColor(fills: readonly string[], text: string, background?: string): { color: string; contrast: number } {
+  const worst = (color: string) => Math.min(...fills.map((fill) => colorContrast(color, fill) ?? Infinity));
+  const preferred = [text, background].find((color): color is string => color !== undefined && worst(color) >= FUNNEL_LABEL_MIN_CONTRAST);
+  // Black first, then white, then the role colors: with one fill the highest of them is black or white, textColorForFill's choice.
+  const color = preferred ?? ['#000000', '#FFFFFF', text, ...(background ? [background] : [])].reduce((best, candidate) => worst(candidate) > worst(best) ? candidate : best);
+  return { color, contrast: worst(color) };
+}

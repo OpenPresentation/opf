@@ -157,14 +157,17 @@ test('categorical histogram fallback uses broad bins and the composed histogram 
   }
 });
 
-test('native funnel reports the physical label-color limitation without altering its editable chart', async () => {
-  for (const [mode, labels, expected] of [['native', undefined, 1], ['auto', true, 1], ['native', false, 0], ['fallback', true, 0]]) {
+// DD-31: PowerPoint replaces a funnel label color under about 4.5:1 on a bar, so a funnel whose stages no one color reads on (a dark and a
+// light stage) reports it; a funnel of one color, or without labels, or drawn as the fallback chart, does not.
+test('native funnel reports the label color PowerPoint replaces without altering its editable chart', async () => {
+  const mixed = ['#0B3C5D', '#F2E8CF'];
+  for (const [mode, labels, colors, expected] of [['native', undefined, mixed, 1], ['auto', true, mixed, 1], ['native', undefined, undefined, 0], ['native', false, mixed, 0], ['fallback', true, mixed, 0]]) {
     const diagnostics = [];
-    const source = {slides: [{chart: {type: 'funnel', data: {columns: ['Stage', 'Value'], rows: [['A', 42], ['B', 31]]}, ...(labels === undefined ? {} : {dataLabels: labels})}}]};
+    const source = {slides: [{chart: {type: 'funnel', data: {columns: ['Stage', 'Value'], rows: [['A', 42], ['B', 31]]}, ...(colors ? {colors} : {}), ...(labels === undefined ? {} : {dataLabels: labels})}}]};
     const bytes = await toPptx(source, {chartex: mode, onDiagnostic: issue => diagnostics.push(issue)});
     const notices = diagnostics.filter(issue => issue.code === 'export-lossy' && issue.feature === 'funnel-label-color');
-    assert.equal(notices.length, expected);
-    if (expected) assert.match(notices[0].message, /PowerPoint.*white.*black.*editable.*XML/s);
+    assert.equal(notices.length, expected, `${mode} ${labels} ${colors ? 'mixed' : 'one color'}`);
+    if (expected) assert.match(notices[0].message, /No label color reaches 4\.5:1 on every stage.*PowerPoint replaces a funnel label color/s);
     const parts = unzipSync(bytes);
     assert.equal(Boolean(parts['ppt/charts/chartEx1.xml']), mode !== 'fallback');
     assert.equal(chartOf((await fromPptx(bytes)).slides[0]).type, mode === 'fallback' ? 'column' : 'funnel');
