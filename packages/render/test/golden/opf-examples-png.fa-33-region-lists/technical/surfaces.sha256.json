@@ -1,0 +1,29 @@
+{
+  "deck": "technical/surfaces.opf.json",
+  "entries": {
+    "technical/surfaces.opf.json#0": {
+      "sha256": "a0a250dc75b3303598908406842348570b5a20e0687d24d09764d10137e020fe",
+      "bytes": 11892
+    },
+    "technical/surfaces.opf.json#1": {
+      "sha256": "3fa776b4e68bfdca1f3897d3d4634cd1ed54bd2a5cc196aa1f3a5e115c64c021",
+      "bytes": 6390
+    },
+    "technical/surfaces.opf.json#2": {
+      "sha256": "9826cb0caf118965a30f13dfebb20d325ccb82b6d00d8a1a2a66d2417102d0c4",
+      "bytes": 12572
+    },
+    "technical/surfaces.opf.json#3": {
+      "sha256": "2aeb8fb6e796425f5830a2e76c7c96b55d64902125c3d1b8ac34ac7ee64f3955",
+      "bytes": 8028
+    },
+    "technical/surfaces.opf.json#4": {
+      "sha256": "159e831c28eee0854bb8241e301753f66e981894b189ecfe2ed78b719e233658",
+      "bytes": 12504
+    },
+    "technical/surfaces.opf.json#5": {
+      "sha256": "a09d7054edb618ca9ec9e856f7c823dbc183fa1e8ed371b830b65f127230dfd1",
+      "bytes": 9651
+    }
+  }
+}
