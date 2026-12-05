@@ -3,7 +3,7 @@
 // hold drawn with the nearest face and reported once per deck, family and weight.
 import assert from 'node:assert/strict';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
-import {toSvg} from './catalog-harness.mjs';
+import {defaultCatalog, toSvg} from './catalog-harness.mjs';
 
 const fonts = await loadFonts({pack: 'office'});
 const white = {type: 'solid', color: '#FFFFFF'};
@@ -15,7 +15,8 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   const design = {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white};
   const svg = render({design, slides: [{tag: 'Quarterly review', title: 'A title'}]});
   const [[, , attrs]] = textAt(svg, 'slides.0.tag');
-  assert.match(attrs, /fill="#2874A6"/i);
+  // The scheme's primary (accent1), read from the gallery record so a scheme retune does not restate this test.
+  assert.match(attrs, new RegExp(`fill="${defaultCatalog.colorSchemes['cool-horizon'].accent1}"`, 'i'));
   assert.match(attrs, /font-weight="700"/);
   assert.match(svg, />QUARTERLY REVIE(?:<tspan letter-spacing="0">)?W</);
 }
