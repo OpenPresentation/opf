@@ -257,9 +257,13 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			if (badge.label && !badge.check && !badge.numeral)
 				samples.push({ path: pointerOfDotted(badge.path), color: numeralColor, sizePx: badge.fontSize / scale, bold: true, backdrop: { colors: [design.colors.primary], unknown: false }, source: 'default', label: 'Step number' });
 	// Header and footer text is drawn in the muted text color at the slide edge.
-	for (const part of composition.furniture?.parts ?? [])
-		if (part.type === 'text')
-			samples.push({ path: pointerOfDotted(part.sourcePath ?? part.path), color: design.colors.mutedText, sizePx: ((part as { fit?: { fontSize: number } }).fit?.fontSize ?? 13 * scale) / scale, bold: false, backdrop: resolveBackdrop([panels], part.box) ?? slideBackdrop(context, part.box), source: 'default', label: part.kind === 'header' ? 'Header text' : 'Footer text' });
+	// DD-26: furniture over a picture panel is unmeasurable and dropped, as body text is (no fallback to the slide's colors).
+	for (const part of composition.furniture?.parts ?? []) {
+		if (part.type !== 'text') continue;
+		const backdrop = resolveBackdrop([panels], part.box);
+		if (backdrop)
+			samples.push({ path: pointerOfDotted(part.sourcePath ?? part.path), color: design.colors.mutedText, sizePx: ((part as { fit?: { fontSize: number } }).fit?.fontSize ?? 13 * scale) / scale, bold: false, backdrop, source: 'default', label: part.kind === 'header' ? 'Header text' : 'Footer text' });
+	}
 	return samples;
 }
 
