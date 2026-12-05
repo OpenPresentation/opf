@@ -586,6 +586,30 @@
           "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
         },
         "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
+      },
+      {
+        "baselineExportRef": "dae5f0ee5b87a8372b8ffa20c9e4d64974d01908",
+        "baselineBuildHead": "dae5f0ee5b87a8372b8ffa20c9e4d64974d01908",
+        "candidateHead": "a7050546cd7cadd1993a13b44867eb40ace689b5",
+        "exportCaller": {
+          "api": "toPptx",
+          "input": "structuredClone(entry.deck)",
+          "options": "omitted",
+          "catalogs": "not registered"
+        },
+        "evidence": {
+          "directory": "C:\\opf-work\\dd\\dd-31\\rr54-review",
+          "reviewFile": "review.json"
+        },
+        "sourceEvidence": {
+          "directory": "C:\\opf-work\\dd\\dd-31\\rr54-review",
+          "baselineSourceTrees": "100644 blob 619f25e5e078b6c43c9dfeccf9f5a43a9016932f\tpackage.json\n040000 tree a6967e6573d75db443a976313e3a2971ec3f13f1\tpackages/gallery\n040000 tree 83ab816711939c5cf0ff95e29703745f3916efff\tpackages/javascript\n040000 tree 21866cc805b4624b7f4564da7d91fea99141fa19\tpackages/pptx\n040000 tree 3aec92b46d3d6e7f79def64e34d3610969c0fa27\tpackages/render\n100644 blob 40d8e7945a2cc786516b386beaa5660d52ba1043\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree d6888654b3776a7bcb09fbb114fd77046833a07c\tspec",
+          "candidateSourceTrees": "100644 blob 619f25e5e078b6c43c9dfeccf9f5a43a9016932f\tpackage.json\n040000 tree a6967e6573d75db443a976313e3a2971ec3f13f1\tpackages/gallery\n040000 tree 83ab816711939c5cf0ff95e29703745f3916efff\tpackages/javascript\n040000 tree bf716ac55e116029cd43f20284e09f6026191a5f\tpackages/pptx\n040000 tree 3aec92b46d3d6e7f79def64e34d3610969c0fa27\tpackages/render\n100644 blob 40d8e7945a2cc786516b386beaa5660d52ba1043\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree d6888654b3776a7bcb09fbb114fd77046833a07c\tspec",
+          "fixtureSha256": "079d78edaf74ff24e9aea6ceec3e8939b01af590ccadb3f18617bc1620a1689c",
+          "reviewerSha256": "9a2a066909e61c6982f5869d098b8e23ae82f4ecc7416416734ef10cecadbd63",
+          "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
+        },
+        "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
       }
     ]
   },
@@ -2388,14 +2412,14 @@
           }
         ]
       },
-      "sha256": "5fc1fcba7b6dc15ab8ec3ed841aadeb1b1e52cfa12bfff5c5b10f954e11f594d",
+      "sha256": "ba0f404e5278ed74cda8d9207d975bcfb15a157a3d997afde43d5e468ae675f9",
       "rr105PicturePreviousSha256": "a9eddb4cda9b184d0f5abe2d26c6f0f3735230ef36aaa7ba109459d8597732c7",
       "rr105PicturePreviousBytes": 29003,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "94207febff494aa3726d8c29013f11b1d6a6c951554df30b29bc5b790f571e15",
       "rr20PreviousSha256": "c927127b53a5c6b1a77baee28c0b7c17aeb7ae1b1b13d48c2adc835f1d355203",
       "rr20PartCount": 34,
-      "rr20Bytes": 36533,
+      "rr20Bytes": 36502,
       "rr90PreviousSha256": "00fc9d12f7b08be9f89c8c58e0ffe23541415fdbee6efce073d9d16c52395630",
       "rr90PreviousBytes": 28870,
       "wi5PreviousSha256": "7a658703a76437437afa25183d786b73e0db5f699ff262f61ee16c1313f6b55b",
@@ -2458,6 +2482,12 @@
           "bytes": 36538,
           "partCount": 34,
           "reviewIndex": 9
+        },
+        {
+          "sha256": "5fc1fcba7b6dc15ab8ec3ed841aadeb1b1e52cfa12bfff5c5b10f954e11f594d",
+          "bytes": 36533,
+          "partCount": 34,
+          "reviewIndex": 15
         }
       ]
     },
@@ -2492,14 +2522,14 @@
           }
         ]
       },
-      "sha256": "71c9deae1e96723544155beb9dba25ce1b1d016924af22cdb704280123c53740",
+      "sha256": "b346e2bfaa901fcbb92d429c0cccc4172de7d46520a554fa58e33e31c90536e3",
       "rr105PicturePreviousSha256": "c7039df1d94a74f39cb2eb60fd6f7d1357324fa9072c76d5b36b253129a88382",
       "rr105PicturePreviousBytes": 28917,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "a08a0d0fd687e9b672cdc95973a800ceb9cfee1acc6d3c584e0f1d44183d9c3b",
       "rr20PreviousSha256": "248252f14f0ad427c628777a97719e94288cfceacc9c8ddfe7b693c640d7d40e",
       "rr20PartCount": 34,
-      "rr20Bytes": 31233,
+      "rr20Bytes": 31193,
       "rr90PreviousSha256": "ee6e4ccedda6b72d051f0f69aee35bb479459d3a60d67ff010d6cecf44afa1f4",
       "rr90PreviousBytes": 28686,
       "wi5PreviousSha256": "3b2020f7dd95168de8a9acd2984fa1fc209236d0d4d20e24c0607c4dd1f79e50",
@@ -2559,6 +2589,12 @@
           "bytes": 31238,
           "partCount": 34,
           "reviewIndex": 9
+        },
+        {
+          "sha256": "71c9deae1e96723544155beb9dba25ce1b1d016924af22cdb704280123c53740",
+          "bytes": 31233,
+          "partCount": 34,
+          "reviewIndex": 15
         }
       ]
     },
@@ -2594,14 +2630,14 @@
           }
         ]
       },
-      "sha256": "e2433f1c2de96601ac9b7ab81de553e48c4a7894a4c20973c82a394312a892eb",
+      "sha256": "cee8690dc9ce5b998c59e1bafe2395aa4e1b80c715deeb640f4af779ba7793c8",
       "rr105PicturePreviousSha256": "caa2617fa6211bbed90a032c393df8318d3533c76bb1b436b5499f0588e22bb4",
       "rr105PicturePreviousBytes": 28926,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "4d82a4539fd94b5292bf557f14810e7110b84a1dc49ac71d84e83e1b7211f7b9",
       "rr20PreviousSha256": "85709dcc4c70c5a485bd70a8814bb6cbb8d4a8a493e6093234efc9ec7ffc9fab",
       "rr20PartCount": 34,
-      "rr20Bytes": 41873,
+      "rr20Bytes": 41843,
       "rr90PreviousSha256": "660b43ce01cbc87cb5d0d832af6ff2196fa9bc05b86b0afcd27ffada570d2c08",
       "rr90PreviousBytes": 28777,
       "wi5PreviousSha256": "397052a755399c5786ebaeb411f8acec38d530b05a649e1302e16c89b1ed31e7",
@@ -2665,6 +2701,12 @@
           "bytes": 41878,
           "partCount": 34,
           "reviewIndex": 9
+        },
+        {
+          "sha256": "e2433f1c2de96601ac9b7ab81de553e48c4a7894a4c20973c82a394312a892eb",
+          "bytes": 41873,
+          "partCount": 34,
+          "reviewIndex": 15
         }
       ]
     },
