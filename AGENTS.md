@@ -27,6 +27,7 @@ Use only the skills relevant to the user's task; ordinary repository maintenance
 | `packages/pptx` | `@openpresentation/opf-pptx` | PPTX export and import (vendored PptxGenJS, byte-exact) |
 | `packages/editor` | `@openpresentation/opf-editor` | The headless editor and its browser playground |
 | `packages/integration` | private, never published | The tests that need several packages at once |
+| `packages/photos` | `@openpresentation/photos`, private until its first publish (DD-10) | The default photographs (CC0 and U.S. public domain only) with `photos.manifest.json`; `pnpm check:picture-licenses` keeps the files and their license records equal |
 
 Shared at the root: `spec/` (schemas and engine reference data, the source of truth for the format), `skills/`, `examples/`, `docs/`, `changes/` (changelog fragments for all seven packages), `scripts/` (shared tooling and the root `check:*` suite), `.github/` (workflows, one `dependabot.yml`). Only the three sites (openpresentation.org, pptx.gallery, pptx.dev) live in other repositories; they consume the published packages and are bumped by `bump-sites.yml` after a release. The former `opf-render`, `opf-pptx`, `opf-editor` and `gallery` repositories are archived and read-only (their open issues were transferred here on 2026-11-01); references such as `opf-render#199` in old docs name them.
 

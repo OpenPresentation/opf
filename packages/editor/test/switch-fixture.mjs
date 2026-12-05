@@ -93,7 +93,8 @@ export const cases = [
     dimension: "color-schemes",
     value: "forest-green",
     options: {},
-    slide: 0,
+    // The chart slide: the title slide is a cover on the brand dark (DD-05), which this scheme pair draws alike.
+    slide: 1,
     preview: "svg",
     patches: [{ op: "replace", path: "/design/colorScheme", value: "forest-green" }],
   },

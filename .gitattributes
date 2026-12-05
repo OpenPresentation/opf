@@ -2,6 +2,9 @@
 # Windows as well as Unix. Binary files retain their original bytes.
 * text=auto eol=lf
 
+# DD-10: the default photographs are binary product content.
+packages/photos/photos/*.jpg binary
+
 # Immutable public WHOLE-seven test inputs retain exact original bytes.
 scripts/native-acceptance/test-fixtures/seven-chart/*.pptx -text
 scripts/native-acceptance/test-fixtures/seven-chart/whole-seven.opf.json -text
