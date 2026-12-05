@@ -21,33 +21,33 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "The theme's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without this field.",
       "examples": [
-        "minimal",
-        "classic",
-        "bold"
+        "studio",
+        "night",
+        "gazette"
       ]
     },
     "name": {
       "type": "string",
       "description": "Human-readable theme name shown in pickers.",
       "examples": [
-        "Minimal",
-        "Classic",
-        "Bold"
+        "Studio",
+        "Night",
+        "Gazette"
       ]
     },
     "summary": {
       "type": "string",
       "description": "One-sentence positioning of the theme — when to reach for it.",
       "examples": [
-        "A clean, minimalist theme for professional, straightforward presentations.",
-        "A vibrant, high-energy theme with bold colors for presentations that need to stand out."
+        "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+        "A dark theme: warm charcoal, off-white text and one citron accent used as a line."
       ]
     },
     "description": {
       "type": "string",
       "description": "Longer prose describing what the theme looks and feels like and the kinds of decks it suits.",
       "examples": [
-        "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations."
+        "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print."
       ]
     },
     "colorScheme": {
@@ -171,12 +171,12 @@
       "description": "Free-form labels for filtering and search.",
       "examples": [
         [
-          "minimal",
-          "professional"
+          "modern",
+          "light"
         ],
         [
-          "bold",
-          "high-impact"
+          "dark",
+          "technical"
         ]
       ]
     },
@@ -189,7 +189,7 @@
           "format": "uri",
           "description": "Main preview image (PNG/JPG). Used as the primary visual in picker UIs and previews of the record.",
           "examples": [
-            "https://www.pptx.gallery/themes/minimal.png"
+            "https://www.pptx.gallery/themes/studio.png"
           ]
         },
         "thumbnailSrc": {
@@ -197,7 +197,7 @@
           "format": "uri",
           "description": "Smaller thumbnail preview suited to dense grid views.",
           "examples": [
-            "https://www.pptx.gallery/themes/minimal.thumbnail.png"
+            "https://www.pptx.gallery/themes/studio.thumbnail.png"
           ]
         },
         "vectorSrc": {
@@ -205,7 +205,7 @@
           "format": "uri",
           "description": "SVG / vector preview for crisp scaling at any size.",
           "examples": [
-            "https://www.pptx.gallery/themes/minimal.svg"
+            "https://www.pptx.gallery/themes/studio.svg"
           ]
         }
       }
