@@ -345,7 +345,7 @@ const chartLabelCollision: RuleText = () => ({
 
 // FR-21: a size in pixels larger than the block's cell.
 const blockSizeClamped: RuleText = (finding) => ({
-  message: `The block's size is larger than its cell, so it is drawn at the cell's ${/height/.test(finding.message) ? "height" : "width"}.`,
+  message: `The block's size is larger than its cell, so it is drawn at the cell's ${/\bheight\b/.test(finding.message) ? "height" : "width"}.`,
   next: "lower the size or write it as a fraction of the cell, or give the block a larger cell.",
 });
 
