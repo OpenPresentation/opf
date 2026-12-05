@@ -26,6 +26,9 @@ const EXPECTED_WARNINGS = {
 	// embedded under catalogs.default) until they are resealed.
 	"coverage-catalogs": ["opf/catalog-record-not-in-source"],
 	"coverage-design": ["opf/unresolved-reference"],
+	// DD-07b made the engine default font scheme studio's Figtree: coverage-text names no font scheme and sets one run in "Aptos Display" on
+	// purpose, which is outside the default scheme now. The pinned deck keeps it until it is resealed.
+	"coverage-text": ["opf/font-outside-scheme"],
 };
 
 const decks = readdirSync(decksDir)

@@ -95,7 +95,7 @@ test("the preview draws the same pictures", async () => {
 	const bare = await convert(deck(), { format: "svg", fonts, catalogs, date: "2026-12-05" });
 	assert.equal(bare.files.length, 8);
 	const text = (file) => new TextDecoder().decode(file.bytes);
-	bare.files.forEach((file, index) => assert.equal(text(file), text(named.files[index]), `slide ${index + 1}`));
+	for (const [index, file] of bare.files.entries()) assert.equal(text(file), text(named.files[index]), `slide ${index + 1}`);
 });
 
 test("the PowerPoint export writes the same slides and theme colors and fonts", async () => {
