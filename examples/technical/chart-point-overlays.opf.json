@@ -3,7 +3,7 @@
   "name": "Data points stay attached",
   "language": "en-US",
   "design": {
-    "theme": "classic",
+    "theme": "studio",
     "variant": "light1",
     "fontScheme": "roboto"
   },
@@ -11,57 +11,54 @@
     "default": {
       "source": "https://www.pptx.gallery",
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
-                ]
-              }
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
+                  "accent2",
                   "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
           ]
         }
       },
@@ -77,41 +74,48 @@
           "type": "sans-serif",
           "description": "Roboto is a sans serif OPF font scheme for Latin presentations, using Roboto for both headings and body text."
         },
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
+        "figtree": {
+          "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
         }
       },
       "colorSchemes": {
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#36567E",
-          "accent2": "#1E9B95",
-          "accent3": "#1D5075",
-          "accent4": "#35A069",
-          "accent5": "#14705F",
-          "accent6": "#4D96BF",
-          "dark1": "#293038",
-          "dark2": "#233657",
-          "followedHyperlink": "#1D5075",
-          "hyperlink": "#36567E",
-          "light1": "#F5F7FA",
-          "light2": "#E3EBF0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [
-            "professional",
-            "trustworthy",
             "calm",
-            "technical",
-            "versatile"
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
           ]
         }
       }

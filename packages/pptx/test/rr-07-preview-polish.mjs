@@ -101,7 +101,7 @@ for (const code of [{source: SAMPLES.python, language: 'klingon'}, SAMPLES.pytho
 // ---------------------------------------------------------------- metric trend
 const decks = [];
 for (const trend of ['up', 'down', 'flat']) for (const align of ['left', 'center', 'right']) for (const design of [
-  {colorScheme: 'cool-horizon', background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}, {theme: 'minimal'},
+  {colorScheme: 'cool-horizon', background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}, {theme: 'night'},
   {colorScheme: 'cool-horizon', background: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#0F172A', position: 0}, {color: '#1E293B', position: 1}]}}},
   {colorScheme: 'cool-horizon', background: {type: 'pattern', pattern: {preset: 'pct50', foregroundColor: '#FFFFFF', backgroundColor: '#7F7F7F'}}},
 ]) decks.push({trend, align, deck: {design: {fontScheme: 'roboto', contentAlignment: ({left:'start',right:'end'}[align]??align), ...design}, slides: [{metric: {value: 42, unit: 'ms', label: 'Latency', description: 'Median', delta: '-3%', trend}}]}});

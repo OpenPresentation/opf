@@ -33,7 +33,7 @@ const source = {
   speaker: { id: 'alice', name: 'Alice Chen' },
   organization: { id: 'acme', name: 'Acme Corp' },
   assets: { logo: PIXEL, mark: PIXEL, photo: PIXEL },
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Quarterly review', subtitle: 'Design controls' },
     { id: 'body', title: 'Body', blocks: [{ text: 'First line\nSecond line' }, { items: ['One', 'Two'] }, { metric: { value: 42, label: 'Retention' } }] },

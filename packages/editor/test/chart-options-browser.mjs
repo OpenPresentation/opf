@@ -32,7 +32,7 @@ const columnData = { columns: ['Month', 'North', 'South'], rows: months.map((mon
 const source = {
   name: 'Chart options',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'column', title: 'Column', blocks: [{ chart: { type: 'column', data: columnData } }, { text: 'Notes' }] },
     { id: 'pie', title: 'Pie', blocks: [{ chart: { type: 'pie', data } }] },

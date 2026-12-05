@@ -143,7 +143,7 @@ describe("commas", () => {
     assert.equal(apply(text, fixOf(problem, "Insert comma")), '{"slides": [1, 2]}');
   });
   test("missing after an object value names the property, not its contents", () => {
-    const text = '{"design": {"theme": "minimal"}\n "slides": []}';
+    const text = '{"design": {"theme": "night"}\n "slides": []}';
     const [problem] = analyzeJsonSyntax(text);
     assert.equal(problem.code, "missing-comma");
     assert.match(problem.message, /after `"design": \{…\}` \(line 1\)/);
@@ -517,7 +517,7 @@ describe("agreement with JSON.parse", () => {
   };
   const pick = (items) => items[Math.floor(random() * items.length)];
   const documents = [
-    JSON.stringify({ name: "x", design: { theme: "minimal", titleAlignment: "start" }, slides: [{ title: "a", items: ["one", "two"] }, { title: "b", chart: { type: "column", data: [[1, 2], [3, 4]] } }] }, null, 2),
+    JSON.stringify({ name: "x", design: { theme: "night", titleAlignment: "start" }, slides: [{ title: "a", items: ["one", "two"] }, { title: "b", chart: { type: "column", data: [[1, 2], [3, 4]] } }] }, null, 2),
     '{"a":1,"b":[true,false,null],"c":{"d":"e\\n\\u00e9"}}',
     '{\r\n  "slides": [\r\n    {"title": "T", "text": "Line"}\r\n  ]\r\n}\r\n',
   ];

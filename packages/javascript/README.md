@@ -43,10 +43,10 @@ console.log(presentation.$id);
 // Register the catalogs your host trusts; core ships no records. In Node, validate, stats, paginate, embed, fix and
 // edit register the gallery (@openpresentation/gallery, a dependency of core) when a call names none.
 const catalogs = [gallery];
-console.log(validate({ ...deck, design: { theme: "classic" } }, { catalogs }).valid);
+console.log(validate({ ...deck, design: { theme: "studio" } }, { catalogs }).valid);
 // Save with every record the deck uses embedded, so it renders the same with no catalog registered.
-const saved = embed({ ...deck, design: { theme: "classic" } }, { catalogs }).document;
-console.log(Object.keys(saved.catalogs.default.themes)); // ["classic"]
+const saved = embed({ ...deck, design: { theme: "studio" } }, { catalogs }).document;
+console.log(Object.keys(saved.catalogs.default.themes)); // ["studio"]
 console.log(Object.keys(gallery.tones));
 ```
 

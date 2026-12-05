@@ -53,7 +53,7 @@ Every reference inside this chain resolves the one way every content reference d
 ```json
 {
   "design": {
-    "theme": "classic",
+    "theme": "studio",
     "colorScheme": "forest-green"
   },
   "slides": [
@@ -68,7 +68,7 @@ Every reference inside this chain resolves the one way every content reference d
 }
 ```
 
-- Slide 1: the `classic` theme record supplies its own default color scheme, but the deck design sets `colorScheme` explicitly, so `forest-green` wins (level 2 beats level 3). Fonts, background, and dimensions still come from `classic`.
+- Slide 1: the `studio` theme record supplies its own default color scheme, but the deck design sets `colorScheme` explicitly, so `forest-green` wins (level 2 beats level 3). Fonts, background, and dimensions still come from `studio`.
 - Slide 2: slide design beats deck design (level 1 beats level 2). The `cool-horizon` record resolves as the base, then `accent1` is replaced by `#0F4C81`. All other `cool-horizon` slots survive.
 
 There is no ambiguity between "override" and "reference": every scheme value *is* a reference, and any sibling fields on the same object are overrides applied after the reference resolves.
@@ -78,7 +78,7 @@ There is no ambiguity between "override" and "reference": every scheme value *is
 ```json
 {
   "design": {
-    "theme": "minimal",
+    "theme": "night",
     "background": "light1",
     "footer": {
       "start": { "text": "Acme Corp" },
@@ -107,7 +107,7 @@ There is no ambiguity between "override" and "reference": every scheme value *is
 }
 ```
 
-- Slide 1: the deck-level `background: "light1"` overrides the `minimal` theme's default background (`dark2`). `light1` is a theme slot — it resolves through the effective color scheme, which itself resolved through the chain above.
+- Slide 1: the deck-level `background: "light1"` overrides the `night` theme's default background (`dark1`). `light1` is a theme slot — it resolves through the effective color scheme, which itself resolved through the chain above.
 - Slide 2: the gradient replaces the deck background for this slide only, and `footer: false` suppresses the inherited footer rather than inheriting or replacing it.
 
 ## Worked example 3: font scheme models
@@ -161,7 +161,7 @@ Aptos is not openly licensed, so no OPF package bundles it. Previews take the sa
 A layout, theme, color scheme or font scheme reference that neither the document embeds nor a registered catalog defines falls back, and no engine throws for it (unless the host asks for a strict export, `strictReferences`, which throws `OPFUnresolvedReferenceError`):
 
 - **Layout.** A slide with no `layout` is composed with **no layout record**, and that is not a finding: title, subtitle, tag and content are arranged automatically, a slide with no body payload is a cover (the title block vertically centered) and the design hints apply. A layout reference that resolves nowhere composes the same way. An engine never substitutes a different layout.
-- **Theme.** A theme reference that resolves nowhere uses the engine default theme (`ENGINE_DEFAULT_THEME`: the background and dimensions of the gallery's `minimal`).
+- **Theme.** A theme reference that resolves nowhere uses the engine default theme (`ENGINE_DEFAULT_THEME`: a `dark2` background at widescreen, the drawing fields of the former gallery theme `minimal`, until a later design-defaults step moves it to `studio`).
 - **Color scheme.** A color-scheme reference that resolves nowhere uses `ENGINE_DEFAULT_COLOR_SCHEME` (the twelve slots of `cool-horizon`). The theme's own color scheme counts as the reference when the deck and slide name none, and resolves in the theme's catalog group first. An object without an `id` is laid over the engine default, so a partial inline scheme keeps the slots it does not name.
 - **Font scheme.** A font-scheme reference that resolves nowhere uses `ENGINE_DEFAULT_FONT_SCHEME`. Sibling fields on an object reference still override it per key, so `{ "id": "no-such-scheme", "major": "Inter", "minor": "Inter" }` uses Inter, and a `code` role still applies. An object without `id` is an inline scheme on the same base and reports nothing.
 
@@ -259,7 +259,7 @@ The default `section` is `accent1`, `statement` and `quote` are `surface` and `c
 
 **A message-only slide (LH-164).** A slide whose whole body is one display message takes the accent surface (`accent1`, the variant the gallery's `section` names, in the deck's accent order), as Claude Design draws a statement or a one-sentence slide. The body is one message when it is LH-09's `statement-message` (a text in a statement record, under a sentence title or a short label) or `display-message` (a lone text of at most 25 words in any script, no citation or footnote, no subtitle, in a layout of one body region with no grid and no picture area), and composition really draws it at display size (a deck whose texts sit on cards keeps its body text); a metric, a quote and everything with a second block keep the plain surface. It takes the layout variant's place and its conditions: the slide's own `design` sets neither a variant nor a background, and the deck and the theme draw no fixed background or author-chosen scheme color; a layout that names a variant of its own (`section`, `closing`, an authored one) keeps it, and a layout that names only `surface` (`statement`, `quote`) gives way to the accent. **Dark decks keep their background**: a deck or a theme record that sets a dark background or variant is a deliberate design that already gives its messages their emphasis (the engine default theme is no choice of the deck's). **A loud accent stays plain**: the accent must carry the slide's text at 4.5:1, differ from the deck's own surface and be calm enough to fill a slide, CIELCh lightness L* at most 60 and chroma C* at most 80 (`lchOf`, `MESSAGE_SURFACE_MAX_LIGHTNESS`, `MESSAGE_SURFACE_MAX_CHROMA`; Claude Design's blue, L* 46.6 and C* 33.8, and the deep purple, L* 38.3 and C* 75.3, qualify; the `vibes` violet, C* 102, does not). The brand color is never recolored; the slide keeps its plain surface. A deck never shows two accent surfaces on consecutive slides: after a slide that actually took one (judged by its own resolution), or one drawn on an accent by its layout (`section`) or its own variant, the next message slide keeps the plain surface, so a run of message slides alternates. Text colors follow the surface like any variant; a color the author set on a run that does not read on it draws in the nearest one that does, and an image watermark draws in the slide's text color so a mark made for the plain surface still reads (a one-color duotone in the export). `resolveSlideContext(...).resolved.messageSurface` `{ kind: 'statement-message' | 'display-message', variant }` is the reason (`layoutVariant` and `roles` already follow it), and `composeSlide` echoes it as `SlideComposition.surface`. The PowerPoint export writes the slide's `clrMapOvr` as it does for a section, so the surface is the theme's accent; an editor can offer the plain surface by setting the slide's own `design.variant`.
 
-A theme record can list the variants it offers (`variants`, from gallery 4): named values of `variant`, such as `light`, `light-alt`, `dark` and `dark-alt` on `minimal`, `classic` and `bold`. They are for pickers: choosing one writes its `variant` into `design.variant` (or a slide's), and the document keeps that value, not the entry id. The engines read only `design.variant`. There is no `dark` theme in the default catalog: a dark deck is a theme with a dark variant, for example `{ "theme": "classic", "variant": "dark1" }`.
+A theme record can list the variants it offers (`variants`, from gallery 4): named values of `variant`, such as `light`, `sand`, `accent` and `ink` on `studio`. They are for pickers: choosing one writes its `variant` into `design.variant` (or a slide's), and the document keeps that value, not the entry id. The engines read only `design.variant`. There is no `dark` theme in the default catalog: a dark deck is `night`, or a theme with a dark variant, for example `{ "theme": "studio", "variant": "dark2" }`.
 
 A slide's variant replaces the deck's whole, accent order included. `resolveSlideContext(...).resolved.roles` is the resolved record, and `resolveColorRoles(scheme, { variant, appearance, background })` is the function: besides the colors it returns `variant`, `map` (bg1, tx1, bg2, tx2 and the accents; `clrMapAttributes(map)` gives the PowerPoint `clrMap` attributes for the master and for a slide's `clrMapOvr`), `accents` (the six colors in order) and `neutrals`.
 

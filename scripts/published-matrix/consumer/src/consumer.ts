@@ -16,7 +16,7 @@ const sha256 = (value: string | Uint8Array): string => createHash('sha256').upda
 const deck: Presentation = {
   name: 'Published consumer',
   language: 'en',
-  design: {theme: 'minimal', fontScheme: 'calibri'},
+  design: {theme: 'night', fontScheme: 'calibri'},
   slides: [
     {id: 'title', title: 'Quarterly review', subtitle: 'Results and next steps'},
     {id: 'chart', layout: 'chart', title: 'Revenue', chart: {type: 'column', data: {columns: ['Quarter', 'Revenue'], rows: [['Q1', 4], ['Q2', 7], ['Q3', 9]]}}}

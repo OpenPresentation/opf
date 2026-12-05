@@ -66,7 +66,7 @@ test("every kind matches the hashes its index and the manifest record", async ()
 });
 
 test("the published core resolves gallery records when it is registered", () => {
-  const deck = { name: "t", design: { theme: "minimal" }, narrative: "scqa", slides: [{ layout: "two-column", title: "A", blocks: [{ items: ["x"] }, { items: ["y"] }] }] };
+  const deck = { name: "t", design: { theme: "night" }, narrative: "scqa", slides: [{ layout: "two-column", title: "A", blocks: [{ items: ["x"] }, { items: ["y"] }] }] };
   const unresolved = (report) => report.findings.filter((finding) => finding.ruleId === "opf/unresolved-reference").map((finding) => finding.path);
   assert.ok(unresolved(validate(deck, { only: ["format", "references"], catalogs: [] })).length > 0, "nothing resolves without the gallery");
   assert.deepEqual(unresolved(validate(deck, { only: ["format", "references"], catalogs: [gallery] })), []);

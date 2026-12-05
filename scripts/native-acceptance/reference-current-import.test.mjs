@@ -43,7 +43,7 @@ test('all four actual current public sources retain exact S4 Line and raw curren
   const f=rows[0],result=compare(f),first=chartOf(f.imports.original.document.slides[0]),defaults=chartOf(f.imports.original.document.slides[1]);
   assert.equal(first.referenceLines[1].stroke.width,1.5);assert.equal(Object.hasOwn(defaults.referenceLines[0],'stroke'),false);
   const evidence=result.currentLineEvidence.original.evidence,neutral=evidence.find(row=>row.slide===2&&row.reference===0);
-  assert.equal(neutral.strokePresent,false);assert.equal(neutral.written,'12700|293038|255|dash');assert.equal(neutral.neutralContext.length,4);
+  assert.equal(neutral.strokePresent,false);assert.equal(neutral.written,'12700|29343C|255|dash');assert.equal(neutral.neutralContext.length,4);
   assert.deepEqual(compareReferenceWitnessImports(f.source,f.imports,f.archive.canvas,resolveChartData).map(({phase,slide,reference,code})=>({phase,slide,reference,code})),['original','saved-reopened'].flatMap(phase=>[{phase,slide:1,reference:1,code:'import-reference-value-label-style-differs'},{phase,slide:2,reference:0,code:'import-reference-value-label-style-differs'}]),'Legacy EMU/default-stroke expectations are unchanged, not silently upgraded');
 });
 test('historical immutable EMU receipt stays on the exact legacy path',async()=>{
@@ -70,10 +70,10 @@ for(const [name,from,to]of [
   ['alpha','<a:srgbClr val="087E8B">','<a:srgbClr val="087E8B"><a:alpha val="50000"/>'],
 ])test('current actual paint refuses changed '+name,async()=>{const f=(await fixtures())[0],candidate=helper(f,1,1,xml=>replaceOnce(xml,from,to));assert.throws(()=>compare(f,f.imports,candidate));});
 for(const [name,from,to]of [
-  // DD-01 (2026-12-04): the default paint is the plain tx1 slot (the theme's dk1 #293038); a transform, even the earlier observed neutral, and a
+  // DD-01 (2026-12-04): the default paint is the plain tx1 slot (the theme's dk1, #29343C in studio since DD-07a); a transform, even the earlier observed neutral, and a
   // literal of the same color are refused.
   ['scheme','val="tx1"','val="tx2"'],['transform','<a:schemeClr val="tx1"></a:schemeClr>','<a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr>'],
-  ['literal color','<a:schemeClr val="tx1"></a:schemeClr>','<a:srgbClr val="293038"/>'],
+  ['literal color','<a:schemeClr val="tx1"></a:schemeClr>','<a:srgbClr val="29343C"/>'],
 ])test('current actual default paint refuses '+name,async()=>{const f=(await fixtures())[0],candidate=helper(f,2,0,xml=>replaceOnce(xml,from,to));assert.throws(()=>compare(f,f.imports,candidate));});
 test('coherently changing native paint and written receipt cannot change the authored source',async()=>{
   const f=(await fixtures())[0],part=f.archive.slides[0].shapes.find(shape=>shape.kind==='chart').chartPart;
@@ -82,7 +82,7 @@ test('coherently changing native paint and written receipt cannot change the aut
 test('current default requires actual theme, color map and unambiguous relationships',async()=>{
   const f=(await fixtures())[0],proof=inspectCurrentReferenceStrokes(f.bytes,f.source,deps),context=proof.evidence.find(row=>row.slide===2).neutralContext;
   assert.equal(context.length,4);const [slide,layout,master,theme]=context.map(row=>row.path);
-  for(const [part,from,to]of [[theme,'<a:dk1><a:srgbClr val="293038"/></a:dk1>','<a:dk1><a:srgbClr val="010101"/></a:dk1>'],[master,'tx1="dk1"','tx1="lt1"'],[layout,'<a:masterClrMapping/>','<a:overrideClrMapping tx1="dk1"/>'],[slide,'<a:masterClrMapping/>','<a:overrideClrMapping tx1="dk1"/>']]){const candidate=mutatePart(f.bytes,part,xml=>replaceOnce(xml,from,to));assert.throws(()=>compare(f,f.imports,candidate));}
+  for(const [part,from,to]of [[theme,'<a:dk1><a:srgbClr val="29343C"/></a:dk1>','<a:dk1><a:srgbClr val="010101"/></a:dk1>'],[master,'tx1="dk1"','tx1="lt1"'],[layout,'<a:masterClrMapping/>','<a:overrideClrMapping tx1="dk1"/>'],[slide,'<a:masterClrMapping/>','<a:overrideClrMapping tx1="dk1"/>']]){const candidate=mutatePart(f.bytes,part,xml=>replaceOnce(xml,from,to));assert.throws(()=>compare(f,f.imports,candidate));}
   const relationship=slide.replace(/\/([^/]+)$/u,'/_rels/$1.rels');
   const candidate=mutatePart(f.bytes,relationship,xml=>{const rows=[...xml.matchAll(/<Relationship\s[^>]*Type="[^"]*\/slideLayout"[^>]*\/>/gu)];assert.equal(rows.length,1);return xml.replace('</Relationships>',rows[0][0].replace(/Id="[^"]+"/u,'Id="duplicate-layout"')+'</Relationships>');});assert.throws(()=>compare(f,f.imports,candidate));
 });

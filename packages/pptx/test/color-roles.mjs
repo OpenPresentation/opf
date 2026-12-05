@@ -45,11 +45,11 @@ function svgFill(svg, label) {
 }
 
 const cases = [
-  { name: "role overrides on a light slide", link: "slot", design: { theme: "classic", colorScheme: { id: "cool-horizon", primary: "#112233", secondary: "#223344", accent: "#FF00AA", background: "#FFF8E7", surface: "#EEEEDD", text: "#334455", textSecondary: "#556677" } } },
-  { name: "role overrides with a literal dark background", link: "slot", design: { theme: "classic", background: "#10151C", colorScheme: { id: "cool-horizon", surface: "#202A36", text: "#334455", textSecondary: "#8899AA", hyperlink: "#7AB8FF" } } },
-  { name: "role overrides on a dark theme slot background", link: "text", design: { theme: "minimal", colorScheme: { id: "cool-horizon", surface: "#1A2B3C", textSecondary: "#99AABB", background: "#FFF8E7" } } },
-  { name: "scheme without overrides", link: "slot", design: { theme: "classic", colorScheme: "forest-green" } },
-  { name: "hyperlink slot override", link: "slot", design: { theme: "classic", colorScheme: { id: "cool-horizon", hyperlink: "#AA3311", followedHyperlink: "#663399" } } },
+  { name: "role overrides on a light slide", link: "slot", design: { theme: "studio", colorScheme: { id: "cool-horizon", primary: "#112233", secondary: "#223344", accent: "#FF00AA", background: "#FFF8E7", surface: "#EEEEDD", text: "#334455", textSecondary: "#556677" } } },
+  { name: "role overrides with a literal dark background", link: "slot", design: { theme: "studio", background: "#10151C", colorScheme: { id: "cool-horizon", surface: "#202A36", text: "#334455", textSecondary: "#8899AA", hyperlink: "#7AB8FF" } } },
+  { name: "role overrides on a dark theme slot background", link: "text", design: { theme: "night", colorScheme: { id: "cool-horizon", surface: "#1A2B3C", textSecondary: "#99AABB", background: "#FFF8E7" } } },
+  { name: "scheme without overrides", link: "slot", design: { theme: "studio", colorScheme: "forest-green" } },
+  { name: "hyperlink slot override", link: "slot", design: { theme: "studio", colorScheme: { id: "cool-horizon", hyperlink: "#AA3311", followedHyperlink: "#663399" } } },
 ];
 
 for (const { name, design, link: linkSource } of cases) {
@@ -103,7 +103,7 @@ const darkSvg = toSvg({ design: cases[1].design, slides: [{ title: "Roles", subt
 assert.notEqual(svgFill(darkSvg, "reftext"), "334455", "text override ignored on a dark background");
 
 // Import: a link written in the theme hyperlink color comes back as a link with no color; a link with its own color keeps it.
-const linkDeck = { design: { theme: "classic", colorScheme: "forest-green" }, slides: [{ title: "Links", subtitle: "Links", text: [{ text: "plain", link: "https://example.com/p" }, { text: "colored", link: "https://example.com/c", color: "#C0FFEE" }] }] };
+const linkDeck = { design: { theme: "studio", colorScheme: "forest-green" }, slides: [{ title: "Links", subtitle: "Links", text: [{ text: "plain", link: "https://example.com/p" }, { text: "colored", link: "https://example.com/c", color: "#C0FFEE" }] }] };
 const imported = await fromPptx(await toPptx(linkDeck));
 const importedRuns = imported.slides[0].text;
 const plainRun = importedRuns.find((run) => run.text === "plain"), coloredRun = importedRuns.find((run) => run.text === "colored");

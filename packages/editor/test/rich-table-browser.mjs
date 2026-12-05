@@ -12,7 +12,7 @@ try{
  const fonts=await loadFonts({ faces: faces.map(f=>({...f,url:f.dataUrl})) });
  check(faces.length>0&&fonts.embeddedFonts.length===faces.length&&fonts.textMeasurement.measure('Cell',16,{fontFamily:'Roboto',fontWeight:700})>0,'Data-URL fonts load and measure actual glyphs');
  const rich=['Mixed ',{text:'bold',bold:true,color:'#AA0000'},' and ',{text:'linked',link:'https://example.com',underline:true}];
- const editor=createEditorSession({design:{theme:'classic',fontScheme:'roboto'},slides:[{table:{columns:['Header',['Normal ',{text:'bold',bold:true}]],rows:[['Plain',rich],[[],12]]}}]});
+ const editor=createEditorSession({design:{theme:'studio',fontScheme:'roboto'},slides:[{table:{columns:['Header',['Normal ',{text:'bold',bold:true}]],rows:[['Plain',rich],[[],12]]}}]});
  const canvas=createCanvasEditor(host,{editor,fonts});await canvas.ready;
  const prefix='slides.0.table.';
  // [] is a valid schema value; exercise it before editing normalizes runs.
