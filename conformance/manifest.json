@@ -669,6 +669,38 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/bands"
     },
     {
+      "id": "core.invalid.chart-color-by-unknown",
+      "file": "core/invalid/chart-color-by-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorBy" },
+      "description": "A chart colors by a value colorBy does not have (series or category).",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorBy"
+    },
+    {
+      "id": "core.invalid.chart-color-contrast-unknown",
+      "file": "core/invalid/chart-color-contrast-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorContrast" },
+      "description": "A chart asks for a colorContrast that is neither keep nor adjust.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorContrast"
+    },
+    {
+      "id": "core.invalid.chart-highlight-color-not-color",
+      "file": "core/invalid/chart-highlight-color-not-color.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight/color" },
+      "description": "A chart highlight color is a number, not a ColorRef.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight/properties/color"
+    },
+    {
+      "id": "core.invalid.number-format-unclosed-quote",
+      "file": "core/invalid/number-format-unclosed-quote.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/data/columns/1/format" },
+      "description": "A number format opens a quote it never closes.",
+      "basis": "opf.schema.json#/$defs/NumberFormat (number-format-invalid)"
+    },
+    {
       "id": "core.invalid.metric-gauge-max-missing",
       "file": "core/invalid/metric-gauge-max-missing.opf.json",
       "levels": ["reader"],

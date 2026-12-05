@@ -249,6 +249,13 @@ function desired(chart, change, support, choices, current, document, parts) {
         if (unknown !== undefined) throw fail("invalid-chart-option", `'${unknown}' is not a ${part === "series" ? "plotted series" : "category label"} of this chart.`, { part, name: unknown });
         next[part] = listed;
       }
+      // FR-20: the highlight's own colors are kept (or set: a ColorRef string; null or "" removes it) while the names change.
+      if (Object.keys(next).length) for (const key of ["color", "mutedColor"]) {
+        const requested = Object.hasOwn(change.highlight, key) ? change.highlight[key] : chart?.highlight?.[key];
+        if (requested === null || requested === undefined || (typeof requested === "string" && !requested.trim())) continue;
+        if (typeof requested !== "string") throw fail("invalid-chart-option", `Highlight ${key} must be a color.`, { part: key });
+        next[key] = requested.trim();
+      }
       out.highlight = Object.keys(next).length ? next : undefined;
     }
   }
@@ -295,7 +302,8 @@ function paletteOf(document, parts) {
  * removes it), `decorative: true` writes the empty alt (and wins over `alt`), `decorative: false` removes an empty alt; `axisTitles` entries are strings (empty removes a title),
  * `legend` is `"default"` (remove the field), `"none"`, `"top"`, `"bottom"`, `"left"` or `"right"`, and `dataLabels` is
  * `true`, `false` (or `null`, which removes the field), or `{ content?, position?, separator? }` merged over the current labels, and
- * `highlight` is `null` (remove the field) or `{ series?, categories? }`: each list replaces that part (an empty list removes it, a name the
+ * `highlight` is `null` (remove the field) or `{ series?, categories?, color?, mutedColor? }` (FR-20: the two colors are kept unless the change
+ * names them; `null` removes one): each list replaces that part (an empty list removes it, a name the
  * chart does not have is refused) and the other part is kept. On a combo chart (FA-15), `lineSeries` lists the series drawn as lines and
  * `secondaryAxis` the lines on the secondary value axis, by name; at least one series stays columns and at least one is a line, `line`
  * is written only when it differs from the default (the last series), and the secondary axis title goes when no series uses that axis.

@@ -191,3 +191,20 @@ describe('FR-20: the rule says what is drawn', () => {
 		assert.equal(found(deck({ highlight: { series: ['A'], mutedColor: '#F4F4F4' } })).length, 0);
 	});
 });
+
+describe('FR-20: Markdown and YAML', () => {
+	test('colorBy, colorContrast, highlight colors, an alpha color, a quoted format literal and a line break in a category round-trip', async () => {
+		const { fromMarkdown, toMarkdown } = await import('../dist/markdown.js');
+		const { fromYaml, toYaml } = await import('../dist/yaml.js');
+		const data = { columns: ['Shelf', { name: 'Loans', format: '#,##0"k"' }], rows: [['Atlases\nand maps', 14], ['Poetry', 22], ['Cookbooks', 37]] };
+		const deck = { name: 'Colors', language: 'en-US', slides: [
+			{ title: 'Pastels', chart: { type: 'column', alt: 'Loans by shelf.', data, colorBy: 'category', colors: ['#F4C2C2', '#C9E4CA00', 'accent2'], colorContrast: 'adjust' } },
+			{ title: 'Poetry', chart: { type: 'bar', alt: 'Loans by shelf.', data, highlight: { categories: ['Poetry'], color: 'accent2', mutedColor: '#D6D3D1' } } },
+		] };
+		const charts = (value) => value.slides.map((slide) => slide.chart);
+		for (const back of [fromYaml(toYaml(deck).yaml), fromMarkdown(toMarkdown(deck).markdown, {})]) {
+			assert.deepEqual(back.findings.filter((finding) => finding.severity === 'error'), []);
+			assert.deepEqual(charts(back.presentation), charts(deck));
+		}
+	});
+});
