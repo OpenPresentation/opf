@@ -63,8 +63,13 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Trend", chart: { type: "line", alt: "Fourteen series", data: SERIES(14) } },
     { title: "Trend", chart: { type: "line", alt: "Two series", data: SERIES(2) } },
   ),
-  "opf/chart-colors-adjusted": ex(
-    "Use a color that resolves (a hex color, a scheme color or a declared `var:`) and has at least 3:1 contrast against the slide background, or remove `colors` to use the palette.",
+  "opf/chart-color-contrast": ex(
+    "Use a color with at least 3:1 contrast against what the chart stands on (the slide background, or the card of a chart in a card), set `colorContrast` to `adjust`, or remove `colors` to use the palette.",
+    { title: "Revenue", chart: { ...CHART, colors: ["#0A2350"] } },
+    { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
+  ),
+  "opf/chart-color-unresolved": ex(
+    "Use a color that resolves: a hex color, a scheme color such as `accent2`, or the id of a color variable the deck defines (`var:<id>`).",
     { title: "Revenue", chart: { ...CHART, colors: ["var:missing"] } },
     { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
   ),

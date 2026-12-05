@@ -164,7 +164,9 @@ function waterfallTotals(values) {
 // Per-point fills where the construct colors points, not series: a treemap
 // tile per category, a waterfall bar by sign (LH-59: a total in the third color). The preview paints the same.
 // LH-107: a waterfall with core's roles (`waterfall.roles`) and their colors (`waterfall.colors`, RRGGBB by role) paints each bar by role.
-export function chartexPointColors(layoutId, values, palette, waterfall) {
+export function chartexPointColors(layoutId, values, palette, waterfall, funnelColors = 0) {
+  // FR-20 (E5): a funnel's bar i takes chart.colors entry i (core funnelPointColorCount); the bars past the last entry keep the series color.
+  if (layoutId === 'funnel' && funnelColors > 1) return values.map((value, index) => value === null || index === 0 || index >= funnelColors ? null : palette[index % palette.length]);
   if (layoutId === 'treemap') return values.map((value, index) => value === null ? null : palette[index % palette.length]);
   if (layoutId === 'waterfall' && waterfall?.colors) return values.map((value, index) => value === null ? null : waterfall.colors[waterfall.roles[index]] ?? null);
   if (layoutId === 'waterfall') {
@@ -273,7 +275,7 @@ function chartexCaption(caption, {labelColor, font, textSize, rtl}) {
     `<a:p><a:pPr algn="${rtl ? 'r' : 'l'}"><a:defRPr ${props}>${fill}</a:defRPr></a:pPr><a:r><a:rPr lang="en-US" ${props}>${fill}</a:rPr><a:t>${escapeXml(caption)}</a:t></a:r></a:p></cx:rich></cx:tx></cx:title>`;
 }
 
-export function chartexPartXml({spec, series, hasCategories, number, workbookRelId, fill, labelColor, markLabelColor, markLabelBackground, gridColor, font, palette, textSize, options, formats = [], groups = [], waterfall, rtl = false, histogram, numericAxes}) {
+export function chartexPartXml({spec, series, hasCategories, number, workbookRelId, fill, labelColor, markLabelColor, markLabelBackground, gridColor, font, palette, textSize, options, formats = [], groups = [], waterfall, rtl = false, histogram, numericAxes, funnelColors = 0}) {
   // LH-107: core's waterfall layer applies to the native waterfall only.
   if (spec.layoutId !== 'waterfall') waterfall = undefined;
   // LH-153: the number format of each series' value labels and of the value axis, where the author wrote none: `#,##0` for a series that groups
@@ -302,7 +304,7 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
   const plotted = series.map((entry, index) => {
     const color = palette[index % palette.length];
     const letter = columnLetters(index + 2);
-    const pointFills = chartexPointColors(spec.layoutId, entry.values, palette, waterfall)
+    const pointFills = chartexPointColors(spec.layoutId, entry.values, palette, waterfall, funnelColors)
       .map((pointColor, row) => pointColor ? `<cx:dataPt idx="${row}"><cx:spPr>${solidFill(pointColor)}${connectors ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>` : '').join('');
     // Box whiskers, median lines and mean markers are drawn with the series line; without one PowerPoint used black (native check 2026-09-30).
     const line = spec.layoutId === 'boxWhisker' ? `<a:ln w="9525">${solidFill(labelColor)}</a:ln>` : connectors ? connectorLine(waterfall.connector ?? gridColor) : '';
