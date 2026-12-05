@@ -178,23 +178,45 @@ const chartColorOnly: RuleText = (finding) => {
   return { message, next: `add data labels or a direct legend, choose more distinct ${code("colors")}, or show fewer ${noun}.` };
 };
 
-const chartColorsAdjusted: RuleText = (finding, _context, helpers) => {
+const chartColorLabel = (finding: Finding, helpers: Parameters<RuleText>[2]) => {
   const index = match(finding.message, /^Chart color (\d+) /)?.[1] ?? (isText(helpers.segments.at(-1)) ? String(Number(helpers.segments.at(-1)) + 1) : undefined);
   const value = helpers.valueAt(helpers.segments);
-  const shown = typeof value === "string" ? value : unquote(match(finding.message, /^Chart color \d+ \((.+?)\) /)?.[1]);
+  const shown = typeof value === "string" ? value : unquote(match(finding.message, /^(?:Chart color \d+|The highlight color|The muted color) \((.+?)\) /)?.[1]);
+  const muted = /^The muted color /.test(finding.message) || helpers.segments.at(-1) === "mutedColor";
+  const highlight = !muted && (/^The highlight color /.test(finding.message) || helpers.segments.at(-1) === "color");
+  const label = muted ? "The muted color" : highlight ? "The highlight color" : index ? `Chart color ${index}` : "A chart color";
+  return { shown, muted, highlight, label };
+};
+
+const chartColorUnresolved: RuleText = (finding, _context, helpers) => {
+  const { shown, muted, highlight, label } = chartColorLabel(finding, helpers);
+  return {
+    message: `${label} (${code(shown)}) can't be resolved, so ${muted ? "the default muted color" : highlight ? "the primary color" : "the palette color of that position"} is used.`,
+    next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
+  };
+};
+
+const chartColorContrast: RuleText = (finding, _context, helpers) => {
+  const { shown, muted, label } = chartColorLabel(finding, helpers);
   const contrast = measuredNumber(finding, "contrast");
   const panel = measuredText(finding, "panel");
-  const label = index ? `Chart color ${index}` : "A chart color";
-  if (/cannot be resolved/.test(finding.message)) {
-    return {
-      message: `${label} (${code(shown)}) can't be resolved, so the palette color of that position is used.`,
-      next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
-    };
-  }
   if (contrast === undefined) return undefined;
+  const against = /against the card/.test(finding.message) ? "the card" : /under the chart/.test(finding.message) ? "the background under the chart" : "the slide background";
+  const where = `${against}${panel ? ` (${code(panel)})` : ""}`;
+  if (muted)
+    return {
+      message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}, so the marks that are not highlighted may not be seen.`,
+      next: `pick a muted color with at least 1.6:1 contrast against ${panel ? code(panel) : against}, or leave ${code("mutedColor")} out.`,
+    };
+  // FR-20: an authored color is drawn as written unless the chart asks for `colorContrast: adjust`.
+  if (/drawn as written/.test(finding.message))
+    return {
+      message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
+      next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
+    };
   return {
-    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against the slide background${panel ? ` (${code(panel)})` : ""}, so it is drawn lighter or darker to reach 3:1.`,
-    next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : "the background"}, or remove ${code("colors")} to use the palette.`,
+    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}, so it is drawn lighter or darker to reach 3:1.`,
+    next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or remove ${code("colors")} to use the palette.`,
   };
 };
 
@@ -756,7 +778,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/reading-order": readingOrder,
   "opf/link-text": linkText,
   "opf/chart-color-only": chartColorOnly,
-  "opf/chart-colors-adjusted": chartColorsAdjusted,
+  "opf/chart-color-contrast": chartColorContrast,
+  "opf/chart-color-unresolved": chartColorUnresolved,
   "opf/chart-text-alternative": chartTextAlternative,
   "opf/missing-language": missingLanguage,
   "opf/chart-option-adapted": chartOptionAdapted,

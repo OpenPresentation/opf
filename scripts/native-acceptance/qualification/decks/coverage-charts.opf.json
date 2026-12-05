@@ -1636,6 +1636,167 @@
           }
         ]
       }
+    },
+    {
+      "id": "fr-20-color-by",
+      "title": "FR-20: colors by category as written (keep), by series with contrast adjustment on (adjust)",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Shelf",
+                "Loans"
+              ],
+              "rows": [
+                [
+                  "Atlases",
+                  14
+                ],
+                [
+                  "Poetry",
+                  22
+                ],
+                [
+                  "Cookbooks",
+                  37
+                ],
+                [
+                  "Mysteries",
+                  45
+                ]
+              ]
+            },
+            "colorBy": "category",
+            "colorContrast": "as-written",
+            "colors": [
+              "#B5473A",
+              "#3E7D45",
+              "#2F5F9E",
+              "#8C6A12"
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Shelf",
+                "Loans"
+              ],
+              "rows": [
+                [
+                  "Atlases",
+                  14
+                ],
+                [
+                  "Poetry",
+                  22
+                ],
+                [
+                  "Cookbooks",
+                  37
+                ],
+                [
+                  "Mysteries",
+                  45
+                ]
+              ]
+            },
+            "colorBy": "series",
+            "colorContrast": "adjust",
+            "colors": [
+              "#2F5F9E"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr-20-highlight-colors",
+      "title": "FR-20: a highlight color and a muted color of the author",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Shelf",
+            "Loans"
+          ],
+          "rows": [
+            [
+              "Atlases",
+              14
+            ],
+            [
+              "Poetry",
+              22
+            ],
+            [
+              "Cookbooks",
+              37
+            ],
+            [
+              "Mysteries",
+              45
+            ]
+          ]
+        },
+        "highlight": {
+          "categories": [
+            "Cookbooks"
+          ],
+          "color": "accent2",
+          "mutedColor": "#C4C0BC"
+        }
+      }
+    },
+    {
+      "id": "fr-20-combo-two-axes",
+      "title": "FR-20: a combo chart on two value axes writes the scale its preview draws",
+      "chart": {
+        "type": "combo",
+        "alt": "Revenue grows from $420K in January to $610K in April; the margin peaks at 24% in March.",
+        "data": {
+          "columns": [
+            "Month",
+            "Revenue",
+            {
+              "name": "Margin",
+              "format": "0%"
+            }
+          ],
+          "rows": [
+            [
+              "Jan",
+              420000,
+              0.18
+            ],
+            [
+              "Feb",
+              515000,
+              0.21
+            ],
+            [
+              "Mar",
+              560000,
+              0.24
+            ],
+            [
+              "Apr",
+              610000,
+              0.22
+            ]
+          ]
+        },
+        "lineSeries": [
+          "Margin"
+        ],
+        "secondaryAxis": [
+          "Margin"
+        ]
+      }
     }
   ]
 }

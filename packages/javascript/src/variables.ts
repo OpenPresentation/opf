@@ -403,7 +403,8 @@ export function formatVariableNumber(value: number, pattern?: string, language?:
  * sign, not by its rounded text, so -0.4 under `0;(0)` is `(0)`; only an exact zero takes the third section.
  */
 function patternNumberParts(value: number, pattern: string): { negative: boolean; prefix: string; body: string; suffix: string } | { error: string } {
-  const sections = pattern.split(";");
+  const sections = numberPatternSections(pattern);
+  if (!sections) return { error: numberPatternQuoteError(pattern) };
   if (sections.length > 3) return { error: `Number format '${pattern}' has ${sections.length} sections; a format has at most three (positive;negative;zero).` };
   if (sections.length === 1) return sectionNumberParts(value, pattern, pattern);
   for (const section of sections) {
@@ -417,7 +418,94 @@ function patternNumberParts(value: number, pattern: string): { negative: boolean
 
 /** Whether a display pattern has more than one `;` section (`positive;negative;zero`): a negative number then prints its own sign through its section. */
 export function hasNumberFormatSections(pattern: string | undefined): boolean {
-  return typeof pattern === "string" && pattern.includes(";");
+  return typeof pattern === "string" && (numberPatternSections(pattern)?.length ?? 1) > 1;
+}
+
+/** One run of a pattern's literal text: `quoted` when it was written inside `"…"` or after a backslash (it never scales by 100 or reads as a placeholder). */
+export interface NumberPatternLiteral {
+  text: string;
+  quoted: boolean;
+}
+
+/** One section of a display pattern split into its literal prefix, numeric part and literal suffix, with quotes and escapes read. */
+export interface NumberPatternSection {
+  prefix: NumberPatternLiteral[];
+  numeric: string;
+  suffix: NumberPatternLiteral[];
+}
+
+/** The printed text of literal runs. */
+export const numberPatternText = (literals: readonly NumberPatternLiteral[]): string => literals.map((literal) => literal.text).join("");
+
+/**
+ * FR-20 (E5): the characters of a pattern with quotes and backslash escapes read, as Excel reads them. Text inside `"…"` is literal
+ * (a backslash in it too) and its quotes are not printed; a backslash prints the next character as itself. Undefined for a quote that is
+ * not closed or a backslash at the end.
+ */
+function numberPatternChars(pattern: string): { char: string; quoted: boolean }[] | undefined {
+  const chars: { char: string; quoted: boolean }[] = [];
+  for (let index = 0; index < pattern.length; index++) {
+    const char = pattern[index]!;
+    if (char === '"') {
+      const end = pattern.indexOf('"', index + 1);
+      if (end < 0) return undefined;
+      for (const quoted of pattern.slice(index + 1, end)) chars.push({ char: quoted, quoted: true });
+      index = end;
+    } else if (char === "\\") {
+      if (index + 1 >= pattern.length) return undefined;
+      chars.push({ char: pattern[index + 1]!, quoted: true });
+      index++;
+    } else chars.push({ char, quoted: false });
+  }
+  return chars;
+}
+
+/** The `;` sections of a pattern, split outside quotes and escapes; undefined for an unclosed quote or a trailing backslash. */
+export function numberPatternSections(pattern: string): string[] | undefined {
+  const sections: string[] = [];
+  let start = 0;
+  for (let index = 0; index < pattern.length; index++) {
+    const char = pattern[index];
+    if (char === '"') {
+      const end = pattern.indexOf('"', index + 1);
+      if (end < 0) return undefined;
+      index = end;
+    } else if (char === "\\") {
+      if (index + 1 >= pattern.length) return undefined;
+      index++;
+    } else if (char === ";") {
+      sections.push(pattern.slice(start, index));
+      start = index + 1;
+    }
+  }
+  sections.push(pattern.slice(start));
+  return sections;
+}
+
+function numberPatternQuoteError(pattern: string): string {
+  return `Number format '${pattern}' has a quote that is not closed or ends with a backslash; quote literal text as "text" and write a backslash before one character.`;
+}
+
+/** One section split into prefix, numeric part and suffix (quotes and escapes read), or undefined when it has no numeric part or an unclosed quote. */
+export function numberPatternSection(section: string): NumberPatternSection | undefined {
+  const chars = numberPatternChars(section);
+  if (!chars) return undefined;
+  // A quoted or escaped character is never a placeholder: it stands in the match as a character outside '#0,.'.
+  const mask = chars.map((entry) => (entry.quoted ? "\u0001" : entry.char)).join("");
+  const match = /^([^#0,.]*)((?:[#0,]*)(?:\.[#0]+)?)([\s\S]*)$/.exec(mask);
+  const numeric = match?.[2] ?? "";
+  if (!match || !/[#0]/.test(numeric)) return undefined;
+  const prefixLength = match[1]?.length ?? 0;
+  const runs = (list: { char: string; quoted: boolean }[]): NumberPatternLiteral[] => {
+    const literals: NumberPatternLiteral[] = [];
+    for (const entry of list) {
+      const last = literals.at(-1);
+      if (last && last.quoted === entry.quoted) last.text += entry.char;
+      else literals.push({ text: entry.char, quoted: entry.quoted });
+    }
+    return literals;
+  };
+  return { prefix: runs(chars.slice(0, prefixLength)), numeric, suffix: runs(chars.slice(prefixLength + numeric.length)) };
 }
 
 /**
@@ -425,7 +513,7 @@ export function hasNumberFormatSections(pattern: string | undefined): boolean {
  * first for a positive number (and zero, with two sections), the second for a negative one, the third for exact zero.
  */
 export function numberFormatSectionFor(pattern: string, value: number): string {
-  const sections = pattern.split(";");
+  const sections = numberPatternSections(pattern) ?? [pattern];
   if (sections.length === 1) return pattern;
   if (value < 0) return sections[1] ?? pattern;
   if (value === 0 && sections.length === 3) return sections[2] ?? pattern;
@@ -434,18 +522,21 @@ export function numberFormatSectionFor(pattern: string, value: number): string {
 
 /** One section of a pattern: the sign, literal prefix, numeric body (ASCII digits, `.` and `,`) and literal suffix a display pattern prints a number as. */
 function sectionNumberParts(value: number, pattern: string, whole: string): { negative: boolean; prefix: string; body: string; suffix: string } | { error: string } {
-  const match = /^([^#0,.]*)((?:[#0,]*)(?:\.[#0]+)?)([\s\S]*)$/.exec(pattern);
-  const numeric = match?.[2] ?? "";
-  if (!match || !/[#0]/.test(numeric)) return { error: `Number format '${whole}' needs a numeric part of '#' and '0' characters.` };
-  const prefix = match[1] ?? "";
-  const suffix = match[3] ?? "";
+  if (!numberPatternChars(pattern)) return { error: numberPatternQuoteError(whole) };
+  const section = numberPatternSection(pattern);
+  if (!section) return { error: `Number format '${whole}' needs a numeric part of '#' and '0' characters.` };
+  const { numeric } = section;
+  const prefix = numberPatternText(section.prefix);
+  const suffix = numberPatternText(section.suffix);
+  // Only a '%' written as itself scales; a quoted or escaped '%' prints as text.
+  const percent = [...section.prefix, ...section.suffix].some((literal) => !literal.quoted && literal.text.includes("%"));
   const [integerPattern = "", decimalPattern = ""] = numeric.split(".");
   const grouping = integerPattern.includes(",");
   const minInteger = [...integerPattern].filter((char) => char === "0").length;
   const minDecimals = [...decimalPattern].filter((char) => char === "0").length;
   const maxDecimals = decimalPattern.length;
   if (maxDecimals > 100) return { error: `Number format '${whole}' supports at most 100 decimal places.` };
-  const scaled = prefix.includes("%") || suffix.includes("%") ? value * 100 : value;
+  const scaled = percent ? value * 100 : value;
   if (!Number.isFinite(scaled)) return { error: `Number format '${whole}' scales the value beyond the finite number range.` };
   const absolute = Math.abs(scaled);
   // Round half away from zero in decimal, not binary, so 1.005 with two decimals is 1.01.

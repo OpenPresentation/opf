@@ -157,14 +157,19 @@ test('categorical histogram fallback uses broad bins and the composed histogram 
   }
 });
 
-test('native funnel reports the physical label-color limitation without altering its editable chart', async () => {
-  for (const [mode, labels, expected] of [['native', undefined, 1], ['auto', true, 1], ['native', false, 0], ['fallback', true, 0]]) {
+// DD-31: PowerPoint draws a funnel label white on a dark bar and dark on a light one, as the preview does, so a native funnel reports no
+// export-lossy label notice; a stage whose label reads under 3:1 (a mid-tone bar) is noted (funnel-label-contrast, info), and a funnel
+// without labels, or drawn as the fallback chart, notes nothing.
+test('native funnel notes a stage whose label reads under 3:1 without altering its editable chart', async () => {
+  const midTone = ['#40C0C0', '#0B3C5D'];
+  for (const [mode, labels, colors, expected] of [['native', undefined, midTone, 1], ['auto', true, midTone, 1], ['native', undefined, undefined, 0], ['native', false, midTone, 0], ['fallback', true, midTone, 0]]) {
     const diagnostics = [];
-    const source = {slides: [{chart: {type: 'funnel', data: {columns: ['Stage', 'Value'], rows: [['A', 42], ['B', 31]]}, ...(labels === undefined ? {} : {dataLabels: labels})}}]};
+    const source = {slides: [{chart: {type: 'funnel', data: {columns: ['Stage', 'Value'], rows: [['A', 42], ['B', 31]]}, ...(colors ? {colors} : {}), ...(labels === undefined ? {} : {dataLabels: labels})}}]};
     const bytes = await toPptx(source, {chartex: mode, onDiagnostic: issue => diagnostics.push(issue)});
-    const notices = diagnostics.filter(issue => issue.code === 'export-lossy' && issue.feature === 'funnel-label-color');
-    assert.equal(notices.length, expected);
-    if (expected) assert.match(notices[0].message, /PowerPoint.*white.*black.*editable.*XML/s);
+    assert.equal(diagnostics.filter(issue => issue.code === 'export-lossy' && /funnel/.test(issue.feature ?? '')).length, 0, `${mode}: no funnel export-lossy notice`);
+    const notes = diagnostics.filter(issue => issue.code === 'funnel-label-contrast');
+    assert.equal(notes.length, expected, `${mode} ${labels} ${colors ? 'mid-tone' : 'one color'}`);
+    if (expected) assert.match(notes[0].message, /funnel stage "A" reads at 2\.\d\d:1 on its bar \(#40C0C0\).*choose a darker color/s);
     const parts = unzipSync(bytes);
     assert.equal(Boolean(parts['ppt/charts/chartEx1.xml']), mode !== 'fallback');
     assert.equal(chartOf((await fromPptx(bytes)).slides[0]).type, mode === 'fallback' ? 'column' : 'funnel');

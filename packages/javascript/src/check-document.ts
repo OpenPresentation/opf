@@ -27,7 +27,7 @@ import type { JsonPrimitive, JsonSchema } from './json.js';
 import { validationDefinition } from './validation-definitions.js';
 import { unusedReferenceWarnings } from './annotation-validation.js';
 import { describeDurationRange, durationOutsideNarrative, durationRangeInverted, resolveNarrative, unknownBeatReferences } from './narrative-plan.js';
-import { chartNumberFixesByCell, suggestCellTypeFix, unusedDatasets, type ChartNumberFix } from './chart-data.js';
+import { chartNumberFixesByCell, repairNumberFormatQuotes, suggestCellTypeFix, unusedDatasets, type ChartNumberFix } from './chart-data.js';
 import { isRecord, pathFor, visitContentPayloads } from './content-walk.js';
 import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
@@ -170,8 +170,13 @@ export function issueFinding(
 		'Inspect this schema constraint and preserve unrelated content. Errors inside oneOf/anyOf branches may describe alternatives; retain the intended form.';
 	if (issue.keyword === 'required' && issue.params.missingProperty === 'id' && /^\/(organization|speaker)(\/\d+)?$/.test(issue.path))
 		help = `Add an "id" next to "name": organizations and speakers are found by id (speaker.organization, {{organization.<id>.name}}, the editor and the PPTX round trip), for example "id": "acme" (letters, digits, "-" and "_", unique in the deck).`;
-	else if (issue.keyword === 'required')
-		help = `Add the required ${JSON.stringify(issue.params.missingProperty)} field in this object, using the intended schema form.`;
+	else if (issue.keyword === 'required') {
+		// A union of forms that each require one field ("series" or "categories") names them all.
+		const either = /^must have required property ('[^']+'(?:, '[^']+')* or '[^']+')$/.exec(issue.message)?.[1];
+		help = either
+			? `Add one of the required fields ${either.replaceAll("'", '"')} in this object, using the intended schema form.`
+			: `Add the required ${JSON.stringify(issue.params.missingProperty)} field in this object, using the intended schema form.`;
+	}
 	else if (issue.keyword === 'additionalProperties')
 		help = `Review ${JSON.stringify(issue.params.additionalProperty)} against this object's schema. Preserve custom metadata in document.extensions where appropriate; do not delete authored content to clear this error.`;
 	else if (issue.keyword === 'enum') {
@@ -596,7 +601,7 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'image-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on an image block ({ "image": ... }); it has no meaning on another kind of content.`;
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
-	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition.";
+	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
 	if (params.code === 'caption-unsupported-payload') return 'Put the caption on the image, chart, table, video, embed or diagram it describes, or write it as a text block of its own.';
 	if (Array.isArray(params.incompatible) && params.incompatible.includes('bullets') && params.type === 'list') return 'For a list, write the entries under "items". To keep "bullets" (talking points, which belong to a text payload), remove "type" or write "type": "text".';
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
@@ -788,7 +793,11 @@ export function engineFindings(document: unknown, engine: SchemaCheckResult, ena
 	for (const issue of engine.errors) {
 		const ruleId = issueRuleId(issue);
 		if (!enabled(ruleId)) continue;
-		findings.push(issueFinding(issue, ruleId));
+		const found = issueFinding(issue, ruleId);
+		// FR-20: a quote that is not closed (or a backslash at the end) is read as a quote mark again, written `\"` (`\\`); safe, it prints what it printed before.
+		const repaired = ruleId === 'opf/number-format-invalid' ? repairNumberFormatQuotes(at(document, issue.path)) : undefined;
+		if (repaired !== undefined) found.fixes = [{ id: 'escape-format-quote', title: `Write the format as ${JSON.stringify(repaired)}`, kind: 'patch', safe: true, changesDrawing: true, patch: [{ op: 'replace', path: issue.path, value: repaired }] }];
+		findings.push(found);
 	}
 	collapseChartShape(document, findings);
 	collapseAuthoringShapes(document, findings);

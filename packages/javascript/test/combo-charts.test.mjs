@@ -159,3 +159,16 @@ describe("combo validation", () => {
     assert.equal(check(deck(combo({ secondaryAxis: ["Margin", "Margin"] }))).valid, false);
   });
 });
+
+// FR-20 (P7): every combo has composed value axes (not only one with reference lines), which both engines draw and the export writes.
+describe("combo value axes", () => {
+  test("a combo without reference lines is composed with its primary and secondary scales", async () => {
+    const { composeSlide } = await import("../dist/composition.js");
+    const chartOf = (chart) => composeSlide({ title: "T", chart }, { width: 1280, height: 720 }).items.find((item) => item.chart).chart;
+    const one = chartOf(combo({ lineSeries: ["Margin"] }));
+    assert.ok(one.valueAxis && one.valueAxis.max > one.valueAxis.min && one.valueAxis.majorUnit > 0, "the primary axis");
+    assert.equal(one.secondaryValueAxis, undefined, "no secondary axis without secondaryAxis");
+    const two = chartOf(combo({ lineSeries: ["Margin"], secondaryAxis: ["Margin"] }));
+    assert.ok(two.secondaryValueAxis && two.secondaryValueAxis.max <= 1, "the secondary axis takes the margin");
+  });
+});

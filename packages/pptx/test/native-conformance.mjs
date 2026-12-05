@@ -85,7 +85,10 @@ function audit(entries, deck, {label = 'deck'} = {}) {
     // A data label inside a mark takes core's contrast colour for the mark's literal fill (textColorForFill: the chart text
     // colour, else pure black or white). That black or white is chosen against a literal and stays literal even where it
     // equals a slot, so a theme edit cannot drop the label's contrast.
-    const xml = text(path).replace(/<c:dLbls?>[\s\S]*?<\/c:dLbls?>/g, labels => labels.replace(/<a:srgbClr val="(?:000000|FFFFFF)"/g, '<a:srgbClr val="contrast"'));
+    // DD-31 (opf#1628): a chartex part's text (cx:txPr, a title's cx:rich) is literal sRGB on purpose: PowerPoint does not resolve a
+    // mapped scheme value there the way it does in a classic chart (a funnel's bg1 labels came out yellow), so its text is not counted.
+    const xml = text(path).replace(/<c:dLbls?>[\s\S]*?<\/c:dLbls?>/g, labels => labels.replace(/<a:srgbClr val="(?:000000|FFFFFF)"/g, '<a:srgbClr val="contrast"'))
+      .replace(/<cx:txPr>[\s\S]*?<\/cx:txPr>|<cx:rich>[\s\S]*?<\/cx:rich>/g, '');
     counts.scheme += (xml.match(/<a:schemeClr\b/g) ?? []).length;
     for (const [, value] of xml.matchAll(/<a:srgbClr val="([0-9A-Fa-f]{6})"/g)) {
       counts.literal++;

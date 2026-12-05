@@ -46,3 +46,13 @@ test('a missing runtime point is omitted with a located finding and does not pin
  const input=slide({point:'missing'}),plain=composed({...input,shapes:[]}),result=composed(input);assert.equal(result.overlayShapes,undefined);assert.deepEqual(result.items,plain.items);assert.equal(result.diagnostics.find(d=>d.code==='shape-anchor-missing').path,'slides.0.shapes.0.at.point');
  const findings=validate({language:'en-US',slides:[input]}).findings;assert.ok(findings.some(f=>f.ruleId==='opf/shape-anchor-missing'));
 });
+test('FR-20 (E5): a horizontal bar chart with options (legend, colors, highlight, data labels) takes point anchors, stacked too',()=>{
+ for(const type of ['bar','stacked-bar','100pct-stacked-bar'])for(const options of [{legend:'none'},{legend:'none',colors:['#5B8C85','#C9A227']},{highlight:{categories:['FR']},legend:'bottom'},{dataLabels:true},{axisTitles:{value:'Cost'}}]){
+  const input=slide({point:'FR',series:0,edge:'end'});input.blocks[0].chart={type,data:{columns:['Country','A','B'],rows:[['US',20,5],['FR',8,15],['JP',10,25]]},...options};
+  const result=composed(input),overlay=result.overlayShapes?.[0],label=type+' '+JSON.stringify(options);
+  assert.equal(result.diagnostics.filter(d=>d.code==='shape-anchor-missing').length,0,label);
+  assert.ok(overlay?.attachedTo?.chartPoint,label);
+  const item=result.items.find(entry=>entry.chart);assert.ok(item.chart.layer.plot,label+': the plot both engines draw is pinned');
+  const point=overlay.attachedTo.chartPoint;near(overlay.box.x+overlay.box.width/2,point.position.x);assert.ok(point.position.x>item.box.x&&point.position.x<item.box.x+item.box.width,label);
+ }
+});

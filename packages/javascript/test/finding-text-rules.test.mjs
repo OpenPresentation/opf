@@ -67,7 +67,9 @@ const GOLDEN = {
   "missing-slide-title": ["Slide 2 (`intro`) has no title, and screen reader users find slides by title.", "write a `title` for it."],
   "duplicate-slide-title": ["Slides 1 and 3 share the title `results`.", "give one of them a title that tells it apart, so people can find each slide by title."],
   "link-text": ["The link text `click here` doesn't say where it goes.", "say what is at https://example.com/report, for example the page or file name."],
-  "chart-colors-adjusted-contrast": ["Chart color 2 (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`), so it is drawn lighter or darker to reach 3:1.", "pick a color with at least 3:1 contrast against `#011842`, or remove `colors` to use the palette."],
+  "chart-color-contrast-kept": ["Chart color 2 (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`); it is drawn as written, under the 3:1 a chart mark needs.", "pick a color with at least 3:1 contrast against `#011842`, or set `colorContrast` to `adjust`."],
+  "chart-color-contrast-adjust": ["Chart color 2 (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`), so it is drawn lighter or darker to reach 3:1.", "pick a color with at least 3:1 contrast against `#011842`, or remove `colors` to use the palette."],
+  "chart-color-contrast-highlight": ["The highlight color (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`); it is drawn as written, under the 3:1 a chart mark needs.", "pick a color with at least 3:1 contrast against `#011842`, or set `colorContrast` to `adjust`."],
   "chart-text-alternative": ["The chart on slide 1 has no text alternative.", "write the message it carries in `alt`, or add text beside it that states what it shows."],
   "missing-language": ["The deck doesn't declare its language.", "add `\"language\": \"en-US\"` (or the language the text is written in) to the deck."],
   "embed-credentials": ["This embed's address carries what looks like a credential (a query parameter named \"api_key\"), and anyone with the deck can read it.", "take the credential out of `src`: the host that shows the page holds it."],
@@ -113,11 +115,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 124 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 125 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 124);
+	assert.equal(RULE_IDS.length, 125);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

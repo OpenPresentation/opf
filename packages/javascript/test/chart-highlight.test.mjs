@@ -120,7 +120,9 @@ describe("validation", () => {
     }
     assert.equal(check(deck({ highlight: { series: ["Revenue", "Revenue"] } })).valid, false);
     assert.equal(check(deck({ highlight: { series: "Revenue" } })).valid, false);
-    assert.equal(check(deck({ highlight: { color: "#FF0000" } })).valid, false, "there is no color field");
+    // FR-20: a highlight has colors of its own, but it names a series or a category to color.
+    assert.equal(check(deck({ highlight: { color: "#FF0000" } })).valid, false, "colors alone name nothing");
+    assert.equal(check(deck({ highlight: { categories: ["Q1"], color: "#FF0000" } })).valid, true);
     assert.equal(check(deck({ highlight: { series: [3] } })).valid, false);
   });
 

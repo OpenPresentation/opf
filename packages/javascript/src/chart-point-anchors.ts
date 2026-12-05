@@ -100,7 +100,9 @@ export function chartPointGeometry(chart: unknown, composed: ComposedChart, refe
     if (composed.layer?.rows)
         return missing('point', 'Table-aligned chart rows are not yet qualified for point anchors; their native category pitch may differ.');
     const drawn = { ...record(chart), type }, data = { ...selected.data, columns: plan.columns, formats: plan.formats, types: plan.types, rows: plan.rows };
-    const inset = composed.layer?.plot ?? (horizontal ? horizontalBarPlot(drawn, data, composed.layer, axis, geometry.box, geometry) : chartPlotInset(drawn, data, composed, geometry));
+    // FR-20 (E5): a horizontal bar chart with chart options (a legend, data labels, axis titles) has no option-less plot (horizontalBarPlot
+    // refuses options); it takes chartPlotInset's bar branch, the plot the preview lays out for it, as its references and band labels do.
+    const inset = composed.layer?.plot ?? (horizontal ? horizontalBarPlot(drawn, data, composed.layer, axis, geometry.box, geometry) ?? chartPlotInset(drawn, data, composed, geometry) : chartPlotInset(drawn, data, composed, geometry));
     if (!inset)
         return missing('point', 'The chart has no finite shared inner plot for this point.');
     const outer = geometry.box, plot = { x: outer.x + inset.left, y: outer.y + inset.top, width: outer.width - inset.left - inset.right, height: outer.height - inset.top - inset.bottom };
