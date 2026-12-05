@@ -870,6 +870,14 @@
           "enum": ["top", "start"],
           "description": "Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size, aligned by titleAlignment. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions, which keep their own arrangement; a 'subtitle' region joins the title's group, and a layout without a title region gets the column for the slide's title. Content no region takes sits below them, across the slide. A layout whose title already shares a row with a body region keeps its own placement. On a slide without a layout the automatic composition fills the free area beside the column. A slide without body content (a cover), a slide whose blocks name cells of its grid ('region': start, center, end, top, middle, bottom: they name its columns themselves) and a portrait canvas (taller than wide) keep the title on top. Header and footer zones, placed pictures and footnotes keep their places: the column lies between them. A slide that gives up its layout for the automatic grid to set its text larger (the layout's recomposition) puts its title on top, taking the column's width for its body. Effective value: the slide's design, then the deck's design, then the theme's design.titlePosition, then the layout record's design.titlePosition, then 'top'. PPTX export: a layout record that sets 'start' (and every layout of a deck or theme that sets it) gets a slide layout with its title placeholder beside the body; a slide that sets it on another layout keeps its title's own position on that slide."
         },
+        "titleSize": {
+          "oneOf": [
+            { "type": "string", "enum": ["auto", "display"] },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
+          ],
+          "description": "The size of a slide title that sets no run fontSize (OPF 0.38). 'auto' (the default): the engine's size. 'display': the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout's title; every other slide keeps 'auto'. 'auto' grows such a title to the display size only while it keeps its line count; 'display' sets that size even when it takes more lines. A number: that many points on every slide. A title run's own fontSize wins over this. Effective value: the slide's design, then the deck's design, then the theme's design.titleSize, then the layout record's design.titleSize, then 'auto'. A requested size the slide cannot hold is drawn smaller and reported as opf/text-shrunk; 'display' in a slide's own design on a slide with body content is reported as opf/title-size-display-ignored. How the title box grows: docs/dynamic-composition.md.",
+          "examples": ["display", 60]
+        },
         "contentAlignment": {
           "type": "string",
           "enum": ["start", "center", "end"],
@@ -4519,7 +4527,8 @@
             "fontSize": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "description": "Run font size in points, the unit presenters know from PowerPoint. One point is 4/3 reference pixels at a 720-pixel short edge, so 12 points corresponds to 16 reference pixels (composition.minFontSizePx: 16). Other fields state their own units, including inches, reference pixels, fractional geometry and chart data-axis values."
+              "maximum": 4000,
+              "description": "Run font size in points, the unit presenters know from PowerPoint, up to PowerPoint's largest run size of 4000 points. One point is 4/3 reference pixels at a 720-pixel short edge, so 12 points corresponds to 16 reference pixels (composition.minFontSizePx: 16). Other fields state their own units, including inches, reference pixels, fractional geometry and chart data-axis values."
             },
             "fontFamily": {
               "type": "string",

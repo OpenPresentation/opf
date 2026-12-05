@@ -1,0 +1,238 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Display titles",
+  "language": "en-US",
+  "description": "Headings drawn at the size they request (OPF 0.38): a cover title run at 96 pt on two lines, a statement at display size through design.titleSize, a section title at 110 pt, a content slide whose title requests 48 pt, a title beside its list at 54 pt, a lone big numeral and a row of sized figures. Fictional studio.",
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": [
+        {
+          "text": "Lantern Works\nYear in Review",
+          "fontSize": 96
+        }
+      ],
+      "subtitle": "What a studio of nine people shipped in one year"
+    },
+    {
+      "id": "statement",
+      "layout": "statement",
+      "title": "Small teams ship the boldest ideas when they can say no",
+      "design": {
+        "titleSize": "display"
+      }
+    },
+    {
+      "id": "section",
+      "layout": "section",
+      "title": [
+        {
+          "text": "Part two",
+          "fontSize": 110
+        }
+      ],
+      "subtitle": "How the work changed"
+    },
+    {
+      "id": "numeral",
+      "title": "Releases this year",
+      "blocks": [
+        {
+          "text": [
+            {
+              "text": "38",
+              "bold": true,
+              "fontSize": 200
+            }
+          ]
+        },
+        {
+          "text": "Up from eleven the year before, with the same nine people."
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "Three habits made the difference across every project we ran",
+      "design": {
+        "titleSize": 48
+      },
+      "items": [
+        "A weekly demo, whatever the state of the work",
+        "One owner for every decision, named in the plan",
+        "A written note before any meeting longer than half an hour"
+      ]
+    },
+    {
+      "id": "beside",
+      "title": [
+        {
+          "text": "What we stopped doing",
+          "fontSize": 54
+        }
+      ],
+      "design": {
+        "titlePosition": "start"
+      },
+      "items": [
+        "Status meetings without a decision to make",
+        "Estimates longer than a page",
+        "Work in progress on more than two projects at once"
+      ]
+    },
+    {
+      "id": "figures",
+      "title": "The year in three figures",
+      "blocks": [
+        {
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "38",
+                  "fontSize": 72,
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "releases shipped"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "9",
+                  "fontSize": 72,
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "people on the team"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "4.6",
+                  "fontSize": 72,
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "average client rating out of five"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        }
+      }
+    }
+  }
+}

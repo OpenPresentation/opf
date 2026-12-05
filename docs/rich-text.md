@@ -2,7 +2,7 @@
 
 OPF text arrays preserve run formatting in the document. Text payloads now use a shared mixed-style layout for composition, SVG preview, and native PPTX export. Plain string text keeps its existing layout path.
 
-The shared fit accounts for each run's font family, weight, italic style, and requested point size. Run point sizes are converted to pixels at 96 DPI; default text sizes and composition minimum sizes remain canvas-relative. Fitting can shrink the run sizes together, preserving their relative sizes. Superscripts and subscripts use smaller glyphs and explicit baseline offsets. Line height accounts for the largest ascent/descent. Long tokens wrap at grapheme boundaries; spaces and explicit empty lines are retained.
+The shared fit accounts for each run's font family, weight, italic style, and requested point size. Run point sizes are converted to pixels at 96 DPI; default text sizes and composition minimum sizes remain canvas-relative. Fitting can shrink the run sizes together, preserving their relative sizes. A heading's run sizes are the author's (FR-19): the title, subtitle or tag box grows to hold them, and they shrink only when the slide cannot hold them ([dynamic composition](dynamic-composition.md)). Superscripts and subscripts use smaller glyphs and explicit baseline offsets. Line height accounts for the largest ascent/descent. Long tokens wrap at grapheme boundaries; spaces and explicit empty lines are retained.
 
 SVG displays bold, italic, underline, strikethrough, color, font family, size, superscript, subscript, and HTTP(S), mailto, tel and slide hyperlinks (see Links below). Other link schemes are not valid. Use the same loaded font files and measurement provider for SVG and PPTX.
 

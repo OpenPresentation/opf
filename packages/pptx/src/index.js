@@ -5080,7 +5080,9 @@ function fixedTitlePlan(item, family) {
   if (tight.some(paragraph => !(paragraph.lineSpacing > 0 && paragraph.lineSpacing < 1))) return {reject: 'line-pitch'};
   if (tight.length && residual === undefined && (count !== 2 || TITLE_TIGHT_WORST_RESIDUAL * lineSize(1) > TITLE_LINE_TOLERANCE)) return {reject: 'line-pitch'};
   const x = edge - width * factor;
-  return {x, top: lineTop, width, height: baseline(count - 1) - lineTop + height * lineSize(count - 1), size: fit.fontSize, paragraphs, align, hard, rtl, whole, trailing};
+  // The box holds its lines: the first paragraph's single line, then each later one a pitch below it (its space before plus its line).
+  // FR-19: before, it added the first line's ascent once more, so a 96 pt two-line cover title ran past the slide's bottom edge.
+  return {x, top: lineTop, width, height: baseline(count - 1) - baseline(0) + height * lineSize(0), size: fit.fontSize, paragraphs, align, hard, rtl, whole, trailing};
 }
 
 function addFixedTitle(slide, item, context, options, deckContext, plan) {

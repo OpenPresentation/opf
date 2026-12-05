@@ -23,6 +23,7 @@ import {
 	centeredBodyRule,
 	layoutMonotonyRule,
 	textShrunkRule,
+	titleSizeDisplayIgnoredRule,
 	tightSpacingRule,
 } from './validation-rule-info.js';
 
@@ -83,6 +84,19 @@ const textShrunk: ValidationRule = {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			if (!composition) continue;
+			// FR-19: a heading that requested a size (a run's fontSize, or design.titleSize) and is drawn smaller because the slide cannot hold it.
+			for (const item of composition.items) {
+				const requested = item.requestedSize;
+				if (!requested || !HEADINGS.has(item.field) || requested.drawn >= requested.size - 0.01) continue;
+				const what = item.field === 'tag' ? 'tag' : item.field;
+				context.report(textShrunkRule, {
+					path: pointerOfDotted(requested.path),
+					slide,
+					message: `The ${what} requests ${round(requested.size, 2)} pt and is drawn at ${round(requested.drawn, 2)} pt, ${Math.round((requested.drawn / requested.size) * 100)}% of it: the slide cannot hold it at the requested size.`,
+					help: 'Shorten the heading, request a smaller size, or give it more of the slide (a layout without a body region, or fewer blocks).',
+					measured: { requestedPt: round(requested.size, 2), drawnPt: round(requested.drawn, 2), ratio: round(requested.drawn / requested.size, 2) },
+				});
+			}
 			const scale = canvasScale(composition);
 			let worst: { item: ComposedItem; size: number; role: number; ratio: number } | undefined;
 			let count = 0;
@@ -105,6 +119,29 @@ const textShrunk: ValidationRule = {
 				message: `The ${worst.item.field === 'items' || worst.item.field === 'bullets' ? 'list' : worst.item.field} is fitted at ${sizePx} px, ${Math.round(worst.ratio * 100)}% of its ${worst.role} px starting size (reference slide); the slide is likely too dense.${others}`,
 				help: 'Split the slide (opf paginate), move detail to the speaker notes, or shorten the text so it can be drawn nearer its role size.',
 				measured: { sizePx, rolePx: worst.role, ratio: round(worst.ratio, 2), minimumRatio: SHRUNK_RATIO, blocks: count },
+			});
+		}
+	},
+};
+
+// ------------------------------------------------------------------ title-size-display-ignored
+
+// FR-19: `display` applies to a slide without body content and to a statement layout's title; set on a slide with a body, it changes
+// nothing. Reported only for the slide's own key: on the deck, a theme or a layout record it is meant for some slides only.
+const titleSizeDisplayIgnored: ValidationRule = {
+	info: titleSizeDisplayIgnoredRule,
+	run(context) {
+		for (const slide of context.slides) {
+			const composition = slide.composition;
+			const design = rec(slide.slide.design);
+			if (!composition || design.titleSize !== 'display') continue;
+			const title = composition.items.find((item) => item.field === 'title');
+			if (!title || title.requestedSize) continue;
+			context.report(titleSizeDisplayIgnoredRule, {
+				path: `${slide.path}/design/titleSize`,
+				slide,
+				message: 'display applies to slides without body content; use a number of points to size this title.',
+				help: 'Set `design.titleSize` to a number of points (for example 44) to size this title, or remove the key to keep `auto`.',
 			});
 		}
 	},
@@ -285,5 +322,5 @@ const layoutMonotony: ValidationRule = {
 	},
 };
 
-/** In report order: text-shrunk, centered-body, tight-spacing, layout-monotony. */
-export const layoutFindingRules: ValidationRule[] = [textShrunk, centeredBody, tightSpacing, layoutMonotony];
+/** In report order: text-shrunk, title-size-display-ignored, centered-body, tight-spacing, layout-monotony. */
+export const layoutFindingRules: ValidationRule[] = [textShrunk, titleSizeDisplayIgnored, centeredBody, tightSpacing, layoutMonotony];

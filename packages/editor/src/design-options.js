@@ -65,14 +65,20 @@ const ENUMS = Object.freeze({
   imageFit: ["cover", "contain", "stretch", "auto"],
 });
 
+/** FR-19: design.titleSize is a keyword or a number of points up to PowerPoint's largest run size. */
+const TITLE_SIZE_KEYWORDS = Object.freeze(["auto", "display"]);
+const TITLE_SIZE_MAX = 4000;
+
 /**
- * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean",
+ * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (`design.titleSize`: a
+ * keyword of `values` or a number of points up to `max`),
  * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
   { id: "titleAlignment", label: "Title alignment", type: "enum", values: ENUMS.titleAlignment, scopes: ["deck", "slide"], path: "design.titleAlignment" },
   { id: "titlePosition", label: "Title position", type: "enum", values: ENUMS.titlePosition, scopes: ["deck", "slide"], path: "design.titlePosition" },
+  { id: "titleSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.titleSize" },
   { id: "contentAlignment", label: "Content alignment", type: "enum", values: ENUMS.contentAlignment, scopes: ["deck", "slide"], path: "design.contentAlignment" },
   { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
   { id: "contentBox", label: "Content box", type: "boolean", scopes: ["deck", "slide"], path: "design.contentBox" },
@@ -313,6 +319,10 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
   let entries;
   if (descriptor.type === "enum") {
     if (value !== null && !ENUMS[option].includes(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${ENUMS[option].join(", ")}.`, { option, value });
+    entries = { [option]: value };
+  } else if (descriptor.type === "size") {
+    if (value !== null && !TITLE_SIZE_KEYWORDS.includes(value) && !(typeof value === "number" && Number.isFinite(value) && value > 0 && value <= TITLE_SIZE_MAX))
+      throw fail("invalid-design-value", `${descriptor.label} is ${TITLE_SIZE_KEYWORDS.join(" or ")}, or a number of points above 0 and at most ${TITLE_SIZE_MAX}.`, { option, value });
     entries = { [option]: value };
   } else if (descriptor.type === "boolean") {
     if (value !== null && typeof value !== "boolean") throw fail("invalid-design-value", `${descriptor.label} is true or false.`, { option, value });

@@ -411,7 +411,9 @@ async function checkLayoutDesignHints(opfSchema) {
       continue;
     }
     const hintRefs = refs(hint)?.filter((ref) => !layoutOnly.has(ref));
-    if (hint.type !== counterpart.type || !same(hint.enum, counterpart.enum) || !same(hintRefs, refs(counterpart))) {
+    // FR-19: a oneOf of plain schemas (design.titleSize) must match entry for entry, descriptions aside.
+    const plain = (schema) => schema.oneOf?.every((entry) => entry.$ref === undefined) ? schema.oneOf.map(({ description, ...rest }) => rest) : undefined;
+    if (hint.type !== counterpart.type || !same(hint.enum, counterpart.enum) || !same(hintRefs, refs(counterpart)) || !same(plain(hint), plain(counterpart))) {
       fail(`[i] DesignHints.${key} type/values differ from Design.${key}`);
     }
   }

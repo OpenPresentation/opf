@@ -415,6 +415,15 @@ const imageResolution: RuleText = (finding) => {
 };
 
 const textShrunk: RuleText = (finding) => {
+  // FR-19: a heading drawn under the size it requested.
+  const requested = measuredNumber(finding, "requestedPt"), drawn = measuredNumber(finding, "drawnPt");
+  if (requested !== undefined && drawn !== undefined) {
+    const what = match(finding.message, /^The (.+?) requests/)?.[1] ?? "heading";
+    return {
+      message: `The ${what}${onSlide(finding)} requests ${num(requested, 2)} pt and is drawn at ${num(drawn, 2)} pt, because the slide cannot hold it at that size.`,
+      next: "shorten the heading, request a smaller size, or give it more of the slide.",
+    };
+  }
   const size = measuredNumber(finding, "sizePx");
   const role = measuredNumber(finding, "rolePx");
   const ratio = measuredNumber(finding, "ratio");
@@ -449,6 +458,12 @@ const variableOverflow: RuleText = (finding) => {
   if (items === undefined || maxItems === undefined) return undefined;
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
 };
+
+// FR-19: design.titleSize display set on a slide with body content.
+const titleSizeDisplayIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} keeps its automatic size: ${code('titleSize: "display"')} applies only to slides without body content.`,
+  next: `set ${code("design.titleSize")} to a number of points to size this title, or remove it.`,
+});
 
 const centeredBody: RuleText = (finding) => {
   const lines = measuredNumber(finding, "lines");
@@ -807,6 +822,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
+  "opf/title-size-display-ignored": titleSizeDisplayIgnored,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,

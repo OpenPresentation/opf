@@ -167,7 +167,8 @@ with no panel; `textPlacement` picks its anchor. In a run that measured nothing 
 Such a title grows to display size by steps of the type scale (LH-129, up to 75 px). A title that fits one line at its role
 size may take a second line on the way (LH-130) when the two lines read as one balanced block: the shorter at least half the
 longer, and no line but the last ending in a one-letter word or an article. A title that already wraps keeps the breaks its
-role size balanced (LH-148). Nothing is set smaller than without the growth.
+role size balanced (LH-148). Nothing is set smaller than without the growth. A title whose run sets a `fontSize`, or a slide whose
+`design.titleSize` requests a size, keeps that size instead (FR-19): its area grows to hold it, on as many lines as it takes.
 
 #### Placing the whole group
 
@@ -452,7 +453,7 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 ## Design keys
 
 Per key: the slide's `design`, the deck's `design`, the theme record's `design` (new in 0.19: `titleAlignment`,
-`titlePosition`, `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
+`titlePosition`, `titleSize`, `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
 default. `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.
 
@@ -468,6 +469,11 @@ whose blocks are in cells and a portrait canvas keep the title on top, and so do
 automatic grid (the recomposition exists to set its text larger, so its body takes the column's width). The gallery's `cycle`, `matrix` and `vertical-process` are column records (title over
 body) whose `design` sets `titlePosition: "start"`; an `agenda` slide with `titlePosition: "start"` draws a short agenda
 beside its title. A slide without `layout` is composed automatically.
+
+`design.titleSize` (OPF 0.38, FR-19) is `auto` (the default), `display` or a number of points: the size a slide title requests when
+no run of it sets one. A layout record may set it (a cover record that wants display titles sets `display`). The title area's heading
+row then takes what the requested size needs, up to the whole content box when the headings stand alone and half of it over a body; see
+[dynamic composition](dynamic-composition.md).
 
 ## Composition output
 

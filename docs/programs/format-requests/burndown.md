@@ -459,6 +459,8 @@ Acceptance:
 
 Progress log:
 
+- 2026-12-04: opf#1607 (`codex/fr-19-display-titles`) implements it, with the schema review applied (`opf/title-size-display-ignored`, `TextRun.fontSize` maximum 4000, "requested" wording) and the exported fixed-break title box sized to its lines. Follow-up, not in this item: the gap between a display title and its subtitle stays the role gap; let it grow with the title size, so a 96 pt cover title does not sit as close to its subtitle as a 54 pt one.
+
 ## FR-20: chart colors as written (F8)
 
 The engine darkened pale author colors until muddy, replaced one author color two ways in sibling charts, and the export computed against another background than the preview.

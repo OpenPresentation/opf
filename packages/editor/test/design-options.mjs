@@ -56,10 +56,15 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["titleAlignment", "titlePosition", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
+    ["titleAlignment", "titlePosition", "titleSize", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], design[option.id].enum, `${option.id} values follow the schema`);
+  // FR-19: the size option's keywords and its largest number are the schema's.
+  const size = DESIGN_OPTIONS.find((entry) => entry.id === "titleSize");
+  assert.equal(size.type, "size");
+  assert.deepEqual([...size.values], design.titleSize.oneOf[0].enum);
+  assert.equal(size.max, design.titleSize.oneOf[1].maximum);
   assert.deepEqual([...LOGO_SHAPES], Object.keys(schemas.presentation.$defs.OrganizationLogo.properties), "logo shapes follow the schema");
   assert.deepEqual([...LOGO_BACKGROUNDS], ["both", "onLight", "onDark"]);
   assert.equal(schemas.presentation.$defs.LogoSet, undefined, "the 12-field LogoSet is gone");
@@ -186,6 +191,21 @@ for (const entry of cases) {
   setDesignOption(editor, "titlePosition", "top", { slideIndex: 1 });
   assert.equal(svg(editor.presentation, 1), list, "top on the slide wins over the deck's start");
   assert.throws(() => setDesignOption(editor, "titlePosition", "left"), (error) => error.code === "invalid-design-value");
+}
+
+// FR-19 titleSize: a keyword or points, per deck or slide; the slide's title is drawn at the requested size, and bad values are refused.
+{
+  const editor = session();
+  const data = svg(editor.presentation, 2);
+  const change = setDesignOption(editor, "titleSize", 40, { slideIndex: 2 });
+  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/2/design", value: { titleSize: 40 } }]);
+  assert.deepEqual(getDesignOption(editor.presentation, "titleSize", { slideIndex: 2 }), { value: 40, scope: "slide", inherited: false });
+  assert.notEqual(svg(editor.presentation, 2), data, "the slide's title is drawn at 40 pt");
+  setDesignOption(editor, "titleSize", "display");
+  assert.deepEqual(getDesignOption(editor.presentation, "titleSize", { slideIndex: 1 }), { value: "display", scope: "deck", inherited: true });
+  setDesignOption(editor, "titleSize", null, { slideIndex: 2 });
+  assert.equal(svg(editor.presentation, 2), data, "display keeps a slide with a body at its automatic title");
+  for (const bad of ["large", 0, -4, 4001, "60"]) assert.throws(() => setDesignOption(editor, "titleSize", bad), (error) => error.code === "invalid-design-value", String(bad));
 }
 
 // Validation: bad values never reach the document.
