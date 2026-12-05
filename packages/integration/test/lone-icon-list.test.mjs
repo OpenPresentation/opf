@@ -8,6 +8,10 @@
 // The slide's direction then chooses how the list is drawn (the owner, 2026-11-18): a row (composition.mode "row") or no direction
 // draws LH-165's icon cards side by side; a column ("column") draws the ruled rows of the list without icons, each entry's chip at the start of its row (the end in a right-to-left
 // deck). A grid is a grid of cards. The choice reads the arrangement composition resolved, so the precedence stays in one place.
+//
+// The deck was written when the engine default font scheme was Aptos, and names `fontScheme: "aptos"` since DD-07b made the default
+// studio's Figtree: in Figtree's wider set the column's ruled rows would set the list smaller than the stacked list, so the `list-rows`
+// guard rightly keeps the stacked list, and the ruled rows this file tests are the ones the deck was reported with.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';

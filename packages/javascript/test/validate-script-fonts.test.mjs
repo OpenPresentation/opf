@@ -72,8 +72,8 @@ describe('validate measures script text with the fonts handle\'s script faces (o
 		// The slide's profile names the language's complex-script families (Times New Roman and Arial), as the engines' profile does.
 		assert.equal(profiles[0].bcp47, 'ar-SA');
 		assert.equal(profiles[0].rtl, true);
-		assert.deepEqual(profiles[0].heading, { latin: 'Aptos Display', eastAsian: 'Aptos Display', complexScript: 'Times New Roman' });
-		assert.deepEqual(profiles[0].body, { latin: 'Aptos', eastAsian: 'Aptos', complexScript: 'Arial' });
+		assert.deepEqual(profiles[0].heading, { latin: 'Figtree', eastAsian: 'Figtree', complexScript: 'Times New Roman' });
+		assert.deepEqual(profiles[0].body, { latin: 'Figtree', eastAsian: 'Figtree', complexScript: 'Arial' });
 	});
 
 	test('an ar-SA run in an en-US deck is planned with its own language\'s profile: no opf/layout-failed', () => {
@@ -82,7 +82,7 @@ describe('validate measures script text with the fonts handle\'s script faces (o
 		assert.deepEqual(layoutFailures(report), []);
 		// The deck profile keeps the Latin family in the complex-script slot; the run's own profile names the Arabic one.
 		assert.equal(profiles[0].bcp47, 'en-US');
-		assert.equal(profiles[0].body.complexScript, 'Aptos');
+		assert.equal(profiles[0].body.complexScript, 'Figtree');
 		const own = profiles.find((profile) => profile.bcp47 === 'ar-SA');
 		assert.ok(own, 'the ar-SA run asks for its own profile');
 		assert.equal(own.languageSource, 'option');

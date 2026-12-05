@@ -148,7 +148,8 @@ test('opf/text-contrast: large text needs 3:1, normal text 4.5:1', () => {
 
 test('opf/text-contrast: a dark gradient behind default text, and a gradient that is fine', () => {
 	const gradient = (a, b) => ({ background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: a, position: 0 }, { color: b, position: 1 }] } } });
-	const bad = only(deck([{ title: 'Gradient', text: 'Body' }], { design: gradient('#000000', '#10103A') }), 'text-contrast');
+	// Black default text (the engine default's dark1 before DD-07b), so the two elements share one ratio and are reported as one.
+	const bad = only(deck([{ title: 'Gradient', text: 'Body' }], { design: { ...gradient('#000000', '#10103A'), colorScheme: { dark1: '#000000' } } }), 'text-contrast');
 	assert.equal(bad.length, 1);
 	assert.match(bad[0].message, /more text element/);
 	assert.equal(bad[0].measured.alsoAffected, 1);
