@@ -5,6 +5,7 @@ const moduleURL =
   process.env.OPF_RR114_FONT_MODULE ??
   new URL('../dist/fonts-node.js', import.meta.url).href;
 const galleryURL = new URL('../../gallery/dist/index.js', import.meta.url).href;
+// DD-07b: the initial deck names the Aptos scheme (the default this test was written for; studio's Figtree is the engine default now).
 const code = String.raw`
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import module,{syncBuiltinESMExports} from 'node:module';
 const mode=process.argv[1],fontURL=process.argv[2];let armed=false,protectedFile,protectedBefore,blockedResolutions=0;
@@ -15,7 +16,7 @@ const original=fs.readFile;fs.readFile=async function(file,...args){const bytes=
 const {loadFonts}=await import(fontURL),{gallery}=await import(process.argv[3]);
 const catalog={...gallery,source:'https://catalog.example/activation',fontSchemes:{...gallery.fontSchemes,activation:{name:'Activation',app:'powerpoint',scriptGroup:'latin',languages:[],major:'Noto Sans',minor:'Noto Sans',textSample:'Text',type:'sans-serif'}}},renderOptions={catalogs:[catalog]};
 const caller=mode==='activation'?[{path:path.join(path.dirname(require.resolve('@expo-google-fonts/noto-sans/package.json')),'400Regular/NotoSans_400Regular.ttf'),family:'Noto Sans',weight:400,scripts:['Latn'],fallbackOnly:true,embed:'used'}]:[];
-const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:{slides:[{title:'Initial',text:'Body'}]},renderOptions,faces:caller});
+const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:{design:{fontScheme:{major:'Aptos Display',minor:'Aptos'}},slides:[{title:'Initial',text:'Body'}]},renderOptions,faces:caller});
 const originalDescribe=fonts.registry.describeFaces;const {lazyFontList}=await import(new URL('./lazy-font-list.js',fontURL));const id=face=>[face.family,face.weight,!!face.italic].join('/');
 const cached=fonts.embeddedFonts,beforeFiles=fonts.fontFiles.length,beforeHeld=fonts.registry.describeFaces();
 const edit=mode!=='activation'?{language:'ja',design:{fontScheme:'open-sans'},slides:[{title:'New family',text:'ASCII これは啰です'}]}:{design:{fontScheme:'activation'},slides:[{code:'const value = 1;'}]};

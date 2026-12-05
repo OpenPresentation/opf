@@ -116,7 +116,7 @@ export const CASES = [
 	{ name: 'link-text', rule: 'opf/link-text', input: deck([{ title: 'T', text: ['See ', { text: 'click here', link: 'https://example.com/report' }] }]) },
 	{ name: 'chart-color-only', rule: 'opf/chart-color-only', input: deck([{ title: 'T', chart: { type: 'line', data: { columns: ['Quarter', ...Array.from({ length: 14 }, (_, i) => `S${i + 1}`)], rows: [['Q1', ...Array.from({ length: 14 }, (_, i) => i + 1)]] } } }], { design: white }) },
 	{ name: 'chart-colors-adjusted', rule: 'opf/chart-colors-adjusted', input: deck([{ title: 'T', chart: { type: 'column', data: chartData, colors: ['var:missing', '#7B241C'] } }]), pick: (f) => /resolved/.test(f.message) },
-	{ name: 'chart-colors-adjusted-contrast', rule: 'opf/chart-colors-adjusted', input: deck([{ title: 'T', chart: { type: 'column', data: chartData, colors: ['var:missing', '#7B241C'] } }]), pick: (f) => /contrast/.test(f.message) },
+	{ name: 'chart-colors-adjusted-contrast', rule: 'opf/chart-colors-adjusted', input: deck([{ title: 'T', chart: { type: 'column', data: chartData, colors: ['var:missing', '#7B241C'] } }], { design: { background: '#011842' } }), pick: (f) => /contrast/.test(f.message) },
 	{ name: 'chart-text-alternative', rule: 'opf/chart-text-alternative', input: deck([{ title: 'Revenue', chart: { type: 'column', data: chartData } }]) },
 	{ name: 'chart-text-alternative-decorative', rule: 'opf/chart-text-alternative', input: deck([{ title: 'Revenue', text: 'x', chart: { type: 'column', alt: '', data: chartData } }]) },
 	{ name: 'missing-language', rule: 'opf/missing-language', input: { name: 'x', slides: [{ title: 'T', text: 'x' }] } },

@@ -166,7 +166,8 @@ const dynamic = { slides: [{ title: "Visible title", layout: "text-2x", blocks: 
 const geometry = host.resolvePresentation(dynamic).slides[0].geometry;
 assert.equal(geometry.items.length, 5);
 assert.match(host.toSvg(dynamic, 1), /Visible title/);
-assert.equal(resolvePresentation({ slides: [{ text: "Contrast" }], design: { background: "#000" } }).slides[0].design.colors.text, "#FFFFFF");
+// The light text on a black ground is the engine default light1 (DD-07b: studio's).
+assert.equal(resolvePresentation({ slides: [{ text: "Contrast" }], design: { background: "#000" } }).slides[0].design.colors.text, "#F8F5EF");
 assert.deepEqual(resolvePresentation({ slides: [{ text: "Portrait" }], design: { dimensions: { widthInches: 7.5, heightInches: 40 / 3 } } }).slides[0].design.dimensions, { width: 720, height: 1280 });
 const overflowMessages = [];
 const overflowing = toSvg({ slides: [{ text: "Preserve this sentence. ".repeat(1000) }] }, 1, { onDiagnostic: value => overflowMessages.push(value) });

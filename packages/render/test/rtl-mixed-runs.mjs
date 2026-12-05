@@ -11,10 +11,13 @@ import assert from 'node:assert/strict';
 import {catalogs, toSvg} from './catalog-harness.mjs';
 import {loadFonts} from '../dist/fonts-node.js';
 import {resolvePresentation} from '../dist/index.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const deck = {
   name: 'RR-59 mixed Arabic and Latin',
   language: 'ar-SA',
+  // The Aptos scheme (the default until DD-07b, named now): the Latin runs preview in Intos.
+  design: {fontScheme: APTOS_FONT_SCHEME},
   slides: [
     {id: 'paragraph', title: 'ملخص الإصدار PowerPoint 365',
       text: ['تم تصدير هذا العرض إلى ', {text: 'PowerPoint 365', bold: true}, ' بنجاح. زر الموقع ', {text: 'https://openpresentation.org/docs', underline: true}, ' وراجع الملف ', {text: 'report-2026.pptx', bold: true}, ' المرفق.']},

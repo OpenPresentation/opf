@@ -15,6 +15,9 @@ assert.equal(expected.design.titleAlignment, 'left');
 expected.design.titleAlignment = 'start';
 assert.deepEqual(Object.keys(expected.design.footer), ['right']);
 expected.design.footer = {end: expected.design.footer.right};
+// The archive was exported on the then-default navy ground, whose master map (dark2) is no longer the default one since DD-07b (studio's
+// light1), so the import states the variant.
+expected.design.variant = 'dark2';
 for (const shape of expected.slides[0].shapes) {
   for (const key of ['width', 'height']) if (shape.at[key] > 1) {
     shape.at[key + 'Px'] = shape.at[key]; delete shape.at[key];

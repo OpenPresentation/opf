@@ -73,7 +73,8 @@ assert.deepEqual(back.slides.map(slide => ({title: slide.title, text: slide.text
 // takes the title export's later-paragraph spacing under single). Every tier is the Title placeholder in both body-text modes, and every
 // title imports back with no finding about the tracking.
 const titles = {
-  $schema: 'https://openpresentation.org/schema/opf/v1', name: 'LH-189 titles', design: {dimensions: {preset: '4:3'}},
+  // The titles were chosen to fall in each tier on the aptos scheme (DD-07b: the engine default is Figtree), so the deck names it.
+  $schema: 'https://openpresentation.org/schema/opf/v1', name: 'LH-189 titles', design: {dimensions: {preset: '4:3'}, fontScheme: 'aptos'},
   slides: [
     {title: 'Ship in March'},
     {title: 'Ledger migration plan for the next fiscal year'},

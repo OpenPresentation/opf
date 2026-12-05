@@ -2,40 +2,40 @@
   "deck": "technical/table-color-scale.opf.json",
   "entries": {
     "technical/table-color-scale.opf.json#0": {
-      "sha256": "e30c8f2ddadf12e30b5eaa1f785991e2863800742995f6604b31e9f76becb9db",
-      "bytes": 7961
+      "sha256": "ae4db28eab5d6f4910ef8a3abdc12a50e8d0cc2b8668e1b5ea2c3a76c4f8dfaa",
+      "bytes": 7897
     },
     "technical/table-color-scale.opf.json#1": {
-      "sha256": "09530f3d9aa27e1b3a738b665261d8b9f0b9e95619dd57175ffeaf63fbad0106",
-      "bytes": 4644
+      "sha256": "c68c4faa75f400f2188ae0511ec35379f52c006ca35f203a3ee47a8528257318",
+      "bytes": 4615
     },
     "technical/table-color-scale.opf.json#2": {
-      "sha256": "25953c806519426df4f7cedbc32fbcca84e9638db124570693af0719796a4285",
-      "bytes": 8153
+      "sha256": "fd44a19af2ce0925b5d3d6cf19252300261289bfd08a452fdb09b8285bdda322",
+      "bytes": 8264
     },
     "technical/table-color-scale.opf.json#3": {
-      "sha256": "1d3a23293d6fbd7010dc4a102c2384eec6572b5c9eda3e71925437b56706f044",
-      "bytes": 12364
+      "sha256": "88dbaf519a771fd9b74cddb1d295ad2796da1071aaf627a1c798cb1ba503b049",
+      "bytes": 12496
     },
     "technical/table-color-scale.opf.json#4": {
-      "sha256": "13ec624977aa183d7988cfec19165cb767e3fffcefb0078f57a3d64576e30646",
-      "bytes": 5640
+      "sha256": "500664826a535d59a09a9b7dd1119667a66f36163bbbba8a368651c73b0bb2ef",
+      "bytes": 5559
     },
     "technical/table-color-scale.opf.json#5": {
-      "sha256": "23f1caeb32c627a1645a9f5865bb3d07c8dfb87d1722eadccd494c937b28c26f",
-      "bytes": 5912
+      "sha256": "6f33bccf64e9b27d3bc39059cc9e7387ef57b33899250cd6a985eee379fd1d31",
+      "bytes": 5889
     },
     "technical/table-color-scale.opf.json#6": {
-      "sha256": "cf095bbdb934b4f0546861faf5b379add5c76b08eef3595a0a0d7e98bd5e9699",
-      "bytes": 5670
+      "sha256": "d30dc5271d2dea95eb992323895f1ad46657e666d9761e8ea05f6285b9d94eb8",
+      "bytes": 5427
     },
     "technical/table-color-scale.opf.json#7": {
-      "sha256": "6ee5b4d00abbd749674e9ba62e4e0724a258afd656a25de1e09d55d0f87ece7f",
-      "bytes": 5509
+      "sha256": "0ca0884d735b4830cdbbe247fce0f43a729f14b792b39ea0a45c4d9783cc7687",
+      "bytes": 5491
     },
     "technical/table-color-scale.opf.json#8": {
-      "sha256": "5557a4025ece9dcfbb29b518f3061e2d8b528ebeb6eff43e3bdd01b95c02ab53",
-      "bytes": 5507
+      "sha256": "9594abaa481f16784af1398c46d27edc23a8439fee859b86a52048423aee9deb",
+      "bytes": 5455
     }
   }
 }
