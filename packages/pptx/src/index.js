@@ -27,7 +27,7 @@ import {applyChartLayerLayout,chartEmphasisPlan,chartFocusPlan,chartLayerOptions
 import {applyEndLabels,applySliceLabels,directLabelDefaults} from './chart-direct-labels.js';
 import {addChartMarks,applyStackValueDeletes,attachChartMarkTags,importChartMarks} from './chart-marks.js';
 import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,readNativeReferences,addReferenceOverlays,attachReferenceTags,importReferenceOverlays,ordinaryMixedGroups,sealReferenceBindings,coalesceOrdinaryLines,REFERENCE_URI} from './chart-references.js';
-import {addSteps,attachStepTags,importStepShapes,restoreStepNumbers} from './step-badges.js';
+import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
 import {addIcons,attachIconTags,importIconShapes,restoreIcons} from './icons.js';
@@ -88,7 +88,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, chartWaterfallColors
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
@@ -3046,8 +3046,12 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back');
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;
   let emphasisDrawn = false, previousFrame;
-  // LH-07: core's step badges, connectors and flows, under the text they number (src/step-badges.js).
-  addSteps(slide, geometry.steps, {...slideContext, stepNumeral: tagColor(slideContext)}, context.stepTags, geometry.direction === 'rtl');
+  // LH-07: core's step badges, connectors and flows, under the text they number (src/step-badges.js). DD-26: a sequence whose badges sit
+  // on a card or on the emphasis surface draws its connector, badges and arrows right after that frame (stepFrames, drawFramedSteps), so
+  // the card does not cover them, as the preview draws them.
+  const stepContext = {...slideContext, stepNumeral: tagColor(slideContext)}, framedSteps = stepFrames(geometry.steps, [...(geometry.emphasis ? [geometry.emphasis.box] : []), ...geometry.items.flatMap(item => item.frameBox ? [item.frameBox] : [])]);
+  const drawFramedSteps = frame => { for (const [sequence, held] of framedSteps) if (sameBox(held, frame)) { framedSteps.delete(sequence); addStepMarks(slide, geometry.steps, sequence, stepContext, context.stepTags, geometry.direction === 'rtl'); } };
+  addSteps(slide, geometry.steps, stepContext, context.stepTags, geometry.direction === 'rtl', new Map(framedSteps));
   // SH-09: core's pyramids and matrices, under their entries: live SmartArt (the entries are its nodes) or native shapes (src/smart-art.js).
   // SH-16: each live frame's fallback picture is cut from this slide's preview, drawn once.
   let preview;
@@ -3125,6 +3129,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
           fill: {color: normalizeHex(slideContext.colors.accent)}, line: {type: 'none'}, objectName});
         context.stepTags.set(objectName, {v: 1, path: emphasisPath, form: 'pair', sequence: 0, role: 'arrow'});
       }
+      drawFramedSteps(box);
     }
     const region = { x: item.box.x / 96, y: item.box.y / 96, w: item.box.width / 96, h: item.box.height / 96 };
     if(options.bodyText!=='native'&&!nativeTitle&&!fixedTitle&&!nativePlans.some(plan=>plan.item===item))context.nativeScalarFragments.rememberItem(slideIndex,item,geometry,options.textMeasurement,language=>context.nativeFragmentProfile(language,slideIndex));
@@ -3140,6 +3145,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       slide.addShape('roundRect',{x:frame.x/96,y:frame.y/96,w:frame.width/96,h:frame.height/96,
         rectRadius:8*Math.min(widthInches,heightInches)/720,
         fill:paint(surface),line:{...paint(itemContext.roles.neutrals?.cardBorder?.hex??`#${itemContext.colors.border}`),width:.75},objectName:`OPF card ${owner.path}`});
+      drawFramedSteps(frame);
     }
     if (nativeTitle) {
       addNativeTitle(slide, item, itemContext, options, context, nativeTitle);
@@ -3218,7 +3224,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else {
       // RR-34: a captioned item draws its media in item.box; the caption band follows as tagged text boxes linked to the media shape by name.
       const mediaNames = item.caption ? new Set([...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.tableHeaders.keys()]) : undefined;
-      await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.contentAlignment), direction: geometry.direction, tableGrowth: item.tableGrowth, tableHighlight: item.tableHighlight, metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
+      await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.contentAlignment), direction: geometry.direction, tableGrowth: item.tableGrowth, tableRowHeight: item.tableRowHeight, tableHighlight: item.tableHighlight, metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
       if (item.caption) {
         const mediaName = item.field === 'video' ? `OPF media ${item.path} frame` : item.field === 'embed' ? embedName(item.path) : [...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.tableHeaders.keys()].find(name => !mediaNames.has(name));
         addCaption(slide, item, mediaName, itemContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: item.caption.path}));
@@ -4638,15 +4644,20 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     ...tableNumberLanguage(presentation, path),
     // LH-48: a lone table that composition grew is laid out at the same growth as the preview.
     ...(context.tableGrowth ? {growth: context.tableGrowth} : {}),
+    // DD-23: a main-block table's stretched rows, as composition decided them: PowerPoint gets native rows of the same heights (rowH).
+    ...(context.tableRowHeight ? {rowHeight: context.tableRowHeight} : {}),
     // LH-113: the highlighted body rows composition gave the table (table.highlight, or the rows the slide's texts name).
     ...(context.tableHighlight ? {highlight: context.tableHighlight} : {}),
     // FR-07: the color scale's fills and text colors, resolved on the slide's colors as the preview resolves them.
     ...(table?.colorScale ? {colorScale: {resolve: name => `#${exportColor(name, context, '000000')}`.slice(0, 7).toUpperCase(), text: `#${context.colors.text}`, background: `#${context.colors.background}`}} : {})
   });
   const columnCount = layout.columnCount;
-  // LH-113: a highlighted row's cells take the accent tint of the surface the preview draws (core tableHighlightColor), an sRGB literal;
-  // their text keeps the body text's theme color where it is the same color as on the surface.
-  const highlightHex = layout.rows.some(row => row.cells.some(cell => cell.highlighted)) ? tableHighlightColor(`#${context.colors.surface}`, `#${context.colors.accent}`, `#${context.colors.text}`).replace(/^#/, '').toUpperCase() : undefined;
+  // DD-23: the ground the table sits on (its card's fill, else the slide background), as the preview takes it.
+  const groundHex = normalizeHex(context.cardFill ?? `#${normalizeHex(context.colors.background)}`).slice(0, 6).toUpperCase();
+  // LH-113: a highlighted row's cells take the accent tint of the ground the preview draws (core tableHighlightColor), an sRGB literal.
+  const highlightHex = layout.rows.some(row => row.cells.some(cell => cell.highlighted)) ? tableHighlightColor(`#${groundHex}`, `#${context.colors.accent}`, `#${context.colors.text}`).replace(/^#/, '').toUpperCase() : undefined;
+  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor), an sRGB literal; its text keeps the text color.
+  const headerHex = tableHeaderColor(`#${groundHex}`, `#${context.colors.text}`).replace(/^#/, '').toUpperCase();
   const rows = layout.rows.map(row => row.cells.map(cell => {
     const {header,rich,fit} = cell;
     const cellStyle = cell.style ?? {};
@@ -4654,20 +4665,22 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     const scaled = !header && cell.scaled && cellStyle.fill === undefined ? cell.scaled : undefined;
     const scaledFill = scaled?.fill.replace(/^#/, '').toUpperCase();
     const tinted = !scaled && cell.highlighted && cellStyle.fill === undefined && highlightHex !== undefined;
-    const defaultFillHex = header ? context.colors.accent : scaled ? scaledFill : tinted ? highlightHex : context.colors.surface;
+    // DD-23: a body cell with no fill of its own, no color scale and no highlight writes no fill (the ground shows); its text is read
+    // against the ground.
+    const defaultFillHex = header ? headerHex : scaled ? scaledFill : tinted ? highlightHex : groundHex;
     const baseFill = exportColor(cellStyle.fill ?? defaultFillHex, context, defaultFillHex);
-    // FF-24c: engine chrome resolves from scheme roles (header accent1, body surface), so it follows the deck theme like a named fill.
-    const fillReference = cellStyle.fill ?? (header ? 'accent1' : scaled ? `#${scaledFill}` : tinted ? `#${highlightHex}` : 'surface');
-    const keepsText = tinted && textColorForFill(`#${highlightHex}`, `#${context.colors.text}`) === textColorForFill(`#${context.colors.surface}`, `#${context.colors.text}`);
-    const fillValue = schemeColorValue(keepsText ? 'surface' : fillReference, keepsText ? context.colors.surface : baseFill, context);
-    // RR-96: header text is the role (bg1 or tx1) that reads better on the fill, as the preview chooses it (core readableSchemeColor).
-    const inheritedText = header && context.roles ? readableSchemeColor(`#${baseFill}`, context.roles).hex : scaled ? scaled.text : textColorForFill(`#${baseFill}`, header ? "#FFFFFF" : `#${context.colors.text}`);
+    const fillReference = cellStyle.fill ?? (header ? `#${headerHex}` : scaled ? `#${scaledFill}` : tinted ? `#${highlightHex}` : undefined);
+    const fillValue = fillReference === undefined ? undefined : schemeColorValue(fillReference, baseFill, context);
+    const inheritedText = scaled ? scaled.text : textColorForFill(`#${baseFill}`, `#${context.colors.text}`);
     const baseColor = exportColor(cellStyle.color ?? inheritedText.replace(/^#/, ""), context, inheritedText.replace(/^#/, ""));
     // Default cell text follows the theme only with a theme-referenced fill: paired slot on a light or dark fill, light1/dark1 on an accent fill.
     // FR-07: a scaled cell's computed text color is named as a color reference, so a theme color it equals is written as that theme color.
     const scaledTextHex = scaled ? scaled.text.replace(/^#/, '').toUpperCase() : undefined;
     const textReference = cellStyle.color ?? (scaled ? [context.roles?.map?.tx1, context.roles?.map?.bg1].find(slot => slot && schemeColorValue(slot, scaledTextHex, context, {vendor: true})) ?? scaled.text : undefined);
-    const defaultText = cellStyle.color === undefined && !scaled ? tableTextSchemeValue(fillValue, baseColor, context) : undefined;
+    // Default text on a theme fill pairs with it (tableTextSchemeValue). DD-23: on the engine's own soft header band or on no fill it is the
+    // text slot where it is that color; on an authored literal fill it stays literal.
+    const engineGround = cellStyle.fill === undefined && (header || fillReference === undefined);
+    const defaultText = cellStyle.color === undefined && !scaled ? (fillValue ? tableTextSchemeValue(fillValue, baseColor, context) : engineGround ? schemeColorValue('text', baseColor, context, {vendor: true}) : undefined) : undefined;
     const alpha = value => value.length === 8 ? (1 - parseInt(value.slice(6), 16) / 255) * 100 : 0;
     const text = stringifyText(cell.value), style = cell.textStyle;
     assertXmlText(text, cell.path ?? path);
@@ -4706,14 +4719,15 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
         lineSpacing: fit.lineHeight * 0.75,
         paraSpaceAfter: 0,
         align: physicalAlignment(cell.alignment, cell.direction),
-        valign: cellStyle.anchor ?? 'top',
+        // DD-23: text with no anchor of its own sits in the middle of its row, as the preview sets it.
+        valign: cellStyle.anchor ?? 'middle',
         ...(cell.colSpan > 1 ? {colspan:cell.colSpan} : {}),
         ...(cell.rowSpan > 1 ? {rowspan:cell.rowSpan} : {}),
         color: nativeColor(textReference, baseColor, context, defaultText),
         // Rich runs carry resolved alpha. A translucent cell default would
         // overwrite an explicit opaque run because PptxGenJS inherits falsy 0.
         ...(cellStyle.color && !rich ? {transparency:alpha(baseColor)} : {}),
-        fill: { color: tinted ? highlightHex : nativeColor(fillReference, baseFill, context), ...(cellStyle.fill ? {transparency:alpha(baseFill)} : {}) },
+        fill: fillReference === undefined ? {type: 'none'} : { color: tinted ? highlightHex : nativeColor(fillReference, baseFill, context), ...(cellStyle.fill ? {transparency:alpha(baseFill)} : {}) },
       },
     };
   }));
@@ -4747,8 +4761,9 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     color: context.colors.text,
     // WI-5 (P20): horizontal rules only (top and bottom of every cell), as the preview draws them; an explicit cell border is written over this.
     border: [{ type: "solid", color: context.colors.border, pt: 0.75 }, { type: "none" }, { type: "solid", color: context.colors.border, pt: 0.75 }, { type: "none" }],
-    margin: [6 * scale, 7.5 * scale, 3 * scale, 7.5 * scale],
-    valign: "top"
+    // core TABLE_CELL_PADDING (reference pixels) in points.
+    margin: [TABLE_CELL_PADDING.top * .75 * scale, TABLE_CELL_PADDING.right * .75 * scale, TABLE_CELL_PADDING.bottom * .75 * scale, TABLE_CELL_PADDING.left * .75 * scale],
+    valign: "middle"
   });
 }
 
@@ -7085,7 +7100,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
             cellXml = cellXml.replace(/<a:tcPr\b([^>]*)\/>/, '<a:tcPr$1></a:tcPr>');
             return cellXml.replace(/<a:tcPr\b([^>]*)>([\s\S]*?)<\/a:tcPr>/, (properties, attributes, contents) => {
               if (style.padding) {
-                const padding = {top:8, right:10, bottom:4, left:10, ...style.padding};
+                const padding = {...TABLE_CELL_PADDING, ...style.padding};
                 for (const [edge, key] of [['top','marT'],['right','marR'],['bottom','marB'],['left','marL']]) {
                   attributes = attributes.replace(new RegExp(` ${key}="[^"]*"`), '');
                   attributes += ` ${key}="${Math.round(padding[edge] * table.scale * 9525)}"`;
