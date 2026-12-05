@@ -136,12 +136,12 @@ export interface Composition {
   /** LH-144: the largest body text size in reference pixels (paragraphs, lists, quotes, metrics, timelines); `paginate` sets it on continuation pages. */
   maxFontSizePx?: number;
   overflow?: "warn" | "error";
-  /** FR-15: where every block sits across the main axis in its own cell (BLOCK_PLACES); a block's own `place` wins. */
+  /** FR-15: where every block sits on the cross axis of its own cell (BLOCK_PLACES); a block's own `place` wins. */
   place?: BlockPlace;
   /** FR-15: where the main-axis space the blocks do not need goes (BLOCK_DISTRIBUTIONS). */
   distribute?: BlockDistribution;
   /** FR-15: sibling groups side by side line up their n-th blocks. */
-  tracks?: 'shared';
+  tracks?: BlockTracks;
 }
 /** FR-15: the values of Composition.place and a block's `place` (schema BlockPlace). */
 export const BLOCK_PLACES = ['stretch', 'start', 'center', 'end'] as const;
@@ -149,6 +149,9 @@ export type BlockPlace = typeof BLOCK_PLACES[number];
 /** FR-15: the values of Composition.distribute (schema BlockDistribute). */
 export const BLOCK_DISTRIBUTIONS = ['start', 'center', 'end', 'between'] as const;
 export type BlockDistribution = typeof BLOCK_DISTRIBUTIONS[number];
+/** FR-15: the values of Composition.tracks. */
+export const BLOCK_TRACKS = ['shared'] as const;
+export type BlockTracks = typeof BLOCK_TRACKS[number];
 export const MAX_COMPOSITION_DEPTH = 32;
 export interface LayoutBox { x: number; y: number; width: number; height: number }
 export interface LayoutDiagnostic {
@@ -5168,7 +5171,7 @@ function assertComposition(value: Composition) {
   if (value.mode !== undefined && !["auto", "grid", "row", "column"].includes(value.mode)) throw new RangeError("Unknown composition mode.");
   if (value.place !== undefined && !BLOCK_PLACES.includes(value.place)) throw new RangeError("Unknown composition.place.");
   if (value.distribute !== undefined && !BLOCK_DISTRIBUTIONS.includes(value.distribute)) throw new RangeError("Unknown composition.distribute.");
-  if (value.tracks !== undefined && value.tracks !== 'shared') throw new RangeError("Unknown composition.tracks.");
+  if (value.tracks !== undefined && !BLOCK_TRACKS.includes(value.tracks)) throw new RangeError("Unknown composition.tracks.");
   for (const [key, min, max] of [["gap", 0, 0.1], ["padding", 0, 0.2], ["minFontSizePx", 8, 32], ["maxFontSizePx", 8, 200], ["columns", 1, 12]] as const) {
     const number = value[key];
     if (number !== undefined && (!Number.isFinite(number) || number < min || number > max || key === "columns" && !Number.isInteger(number))) throw new RangeError(`Invalid composition.${key}.`);

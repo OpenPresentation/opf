@@ -1108,6 +1108,7 @@ _No named properties._
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
+| `place` | no | `ref:BlockPlace` | This block's or group's place in its own cell, overriding its container's composition.place. On a slide with a layout it places the only block of a region instead of the region's anchor. See docs/dynamic-composition.m... |
 | `emphasis` | no | `boolean` | true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on i... |
 | `icon` | no | `ref:IconReference` | Groups only: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one: "<set>:<name>" ("lucide:shield-check"), a name from the deck's icons, or an SVG source. A li... |
 
@@ -1923,3 +1924,24 @@ _No named properties._
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `maxFontSizePx` | no | `number` | Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their s... |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
+| `place` | no | `ref:BlockPlace` | Where every block of this container sits across the main axis in its own cell: up and down in a row or a grid, side to side in a column. A block's own place wins. Omitted: the automatic placement (short blocks in full... |
+| `distribute` | no | `ref:BlockDistribute` | How the blocks of this container share the main axis when they need less than it: down a column, across a single row. Blocks take the size they need and the space left over is placed. Omitted: the automatic sizes. See... |
+| `tracks` | no | `enum:shared` | shared: the child groups of this container that sit side by side in one row line up their blocks, each group's n-th block starting at the same height (the tallest n-th block sets the track). Omitted: each group stacks... |
+
+
+### BlockPlace
+
+- Type: `enum:stretch | start | center | end`
+- Required fields: none
+- Purpose: A block's place in its cell across its container's main axis: stretch fills the cell, start, center and end take the size the block needs at the top, middle or bottom of the cell (in a column: at the start, middle or end of the line, for a block of fixed proportions such as a picture or a shape).
+
+_No named properties._
+
+
+### BlockDistribute
+
+- Type: `enum:start | center | end | between`
+- Required fields: none
+- Purpose: Where the space the blocks of a container do not need goes along its main axis: after them (start), equally before and after them (center), before them (end), or equally between them (between).
+
+_No named properties._

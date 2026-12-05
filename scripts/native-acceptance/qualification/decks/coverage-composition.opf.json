@@ -372,6 +372,47 @@
           "owner": "ben"
         }
       }
+    },
+    {
+      "id": "block-place",
+      "title": "Placed and distributed blocks",
+      "composition": {
+        "mode": "row",
+        "place": "stretch"
+      },
+      "blocks": [
+        {
+          "composition": {
+            "mode": "column",
+            "distribute": "center",
+            "place": "start"
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent1"
+            },
+            {
+              "text": "A mark above its caption."
+            }
+          ]
+        },
+        {
+          "composition": {
+            "mode": "column",
+            "distribute": "end"
+          },
+          "blocks": [
+            {
+              "text": "First note of the column."
+            },
+            {
+              "text": "Second note of the column."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
