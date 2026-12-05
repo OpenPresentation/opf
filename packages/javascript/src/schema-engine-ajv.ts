@@ -16,7 +16,7 @@ const branches = new WeakMap<object, ValidateFunction>();
 
 function getAjv(): Ajv2020 {
 	if (ajv) return ajv;
-	const instance = new Ajv2020({ allErrors: true, verbose: true, strict: false, allowUnionTypes: true, loopEnum: 16 });
+	const instance = new Ajv2020({ allErrors: true, verbose: true, strict: false, allowUnionTypes: true });
 	addFormats(instance);
 	for (const schema of Object.values(schemas)) instance.addSchema(schema);
 	ajv = instance;

@@ -13678,7 +13678,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const left = Math.min(...outer.map(box => box.x)), right = Math.max(...outer.map(box => box.x + box.width)), top = Math.min(...outer.map(box => box.y));
     addIcon(pending.path, pending.owner, pending.icon, rtl ? right - r : left + r, top - lift - r, pending.diameter, placed.some(item => item.emphasis === true));
   }
-  // Every icon of the slide that resolves and is not drawn: the guard turned the chips off (no room without setting text smaller), or it
+  // Every icon of the slide that resolves and is not drawn: the guard turned the chips off (no room even on floor chips at one step of the type scale), or it
   // marks something icons do not draw on (a nested or numbered entry). The text stays; the finding says why the chip is missing.
   // What bounds the space of the block an icon marks, so the finding names what the author can change: a share the author set
   // (`composition.weights` of the slide or of a group around the block), the layout region or the cell of the slide's grid it is placed in, or the slide.

@@ -86,11 +86,8 @@ function expressions(schemas) {
 /**
  * Ajv's options for the OPF schemas. Keep them equal to `schema-engine-ajv.ts`: the verbose errors are the input of the union
  * analysis, and `allErrors` decides which errors a document gets. test/precompiled-validators.test.mjs compares the two builds.
- * FR-12: `loopEnum: 16` checks an enum of 16 values or more with one loop over the schema's own `enum` instead of a chain of
- * comparisons written out at every inlined copy (ShapePreset's 187 presets were written out at each chip, the bullet and every
- * shape). The result and the error (`enum`, its `allowedValues`) are the same; the validators are 25,704 bytes smaller.
  */
-export const ajvOptions = { allErrors: true, verbose: true, strict: false, allowUnionTypes: true, loopEnum: 16 };
+export const ajvOptions = { allErrors: true, verbose: true, strict: false, allowUnionTypes: true };
 
 /**
  * RR-111: the error each failed keyword adds, built by one function instead of an object literal at every site.
