@@ -977,6 +977,9 @@ async function exportPptx(deck: unknown, request: { signal: AbortSignal; onProgr
 	const bytes = await toPptx(whole as never, {
 		fonts,
 		catalogs,
+		// DD-30: the open faces the file names travel with it (the bytes the preview draws), so PowerPoint shows the deck in its own
+		// fonts where they are not installed; licensed fonts are never embedded. The note below then names only the fonts left out.
+		embedFonts: "open",
 		// The example images the preview draws (read_example_files). Any other file path is refused here, so the exporter does not try
 		// to read it (in a browser that is a request to the view's own origin): it exports the placeholder and notes why.
 		imageResolver: (src: string) => examplePictures.resolve(src) ?? refuseFilePath(src),

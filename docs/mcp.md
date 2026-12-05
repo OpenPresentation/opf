@@ -182,7 +182,7 @@ Try it locally: run the server in Claude Desktop (the setup above) and ask Claud
 1. The agent calls `start_here { goal: "a board update with a revenue chart" }` (or reads `opf://docs/format-card`, or runs the `learn_opf` prompt).
 2. It reads what the path names, finds layouts with `search_catalog { kind: "layouts", query: "two columns" }` and reads one with `get_catalog_record`.
 3. It writes the deck and calls `validate_deck` with `failOn: "warning"`; each finding names a rule, a JSON Pointer and a hint. It fixes the findings and repeats until `ok` is true. A field it is unsure of comes from `get_schema { name: "Chart" }`.
-4. It shows the deck with `show_deck`: in a client with MCP Apps the user sees the slides, can edit them, and the edits come back to the agent. Or it uses `convert` to hand the deck over as YAML or Markdown. In a host that advertises file saving, the viewer's Export menu hands PowerPoint, PDF and PNG files to the host. The local `opf convert deck.opf.json deck.pdf` (or `.pptx`) is another way to write an export.
+4. It shows the deck with `show_deck`: in a client with MCP Apps the user sees the slides, can edit them, and the edits come back to the agent. Or it uses `convert` to hand the deck over as YAML or Markdown. In a host that advertises file saving, the viewer's Export menu hands PowerPoint, PDF and PNG files to the host; its PowerPoint file embeds the deck's open fonts, as `opf convert` does (DD-30). The local `opf convert deck.opf.json deck.pdf` (or `.pptx`) is another way to write an export.
 
 Validation checks the file. It does not render the deck, so it is not proof of how the deck looks.
 

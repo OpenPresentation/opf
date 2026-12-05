@@ -112,3 +112,6 @@ await copyFile(new URL('src/chart-bands.js', root), new URL('chart-bands.js', di
 
 // NT-09: the option set each `reader` stands for, on its own line for the same reason.
 await copyFile(new URL('src/reader-options.js', root), new URL('reader-options.js', dist));
+
+// DD-30: the open fonts a PPTX embeds (embedFonts: "open"), on its own line for the same reason.
+await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', dist));
