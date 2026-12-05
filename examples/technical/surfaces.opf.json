@@ -100,8 +100,14 @@
         },
         {
           "surface": {
-            "fill": "light2",
-            "padding": 24
+            "preset": "card",
+            "shadow": "soft",
+            "padding": {
+              "top": 24,
+              "bottom": 24,
+              "start": 32,
+              "end": 24
+            }
           },
           "metric": {
             "value": "12",

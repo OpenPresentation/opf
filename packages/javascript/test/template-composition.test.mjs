@@ -16,8 +16,10 @@ const statementBefore = { id: 'statement', design: { titleAlignment: 'center', c
 // Every body region (only the named ones when `only` is given) of a region list keeps its space when empty.
 const keepAll = (list, only) => list.map((entry) => entry.regions ? { ...entry, regions: keepAll(entry.regions, only) } : ['title', 'subtitle'].includes(entry.name) || (only && !only.includes(entry.name)) ? entry : { ...entry, empty: 'keep' });
 const near = (a, b, tolerance = 1e-3) => Math.abs(a - b) <= tolerance;
-// LH-06: these blocks test region geometry, so they opt out of the automatic foot band and pill (`surface: 'none'`).
+// LH-06: these blocks test region geometry, so they opt out of the automatic foot band and pill (`surface: 'none'`; on a carded slide
+// `surface: 'card'`, which keeps the card: FR-14's `none` takes a block off it).
 const text = (value) => ({ text: value, surface: 'none' });
+const carded = (blocks) => blocks.map((block) => ({ ...block, surface: 'card' }));
 const short = (count) => Array.from({ length: count }, (_, index) => text(`Point ${index + 1}`));
 const long = 'Our customers told us the onboarding flow took too long, so we rebuilt it around three steps, measured every one of them and removed the two that nobody needed. The result is a flow that takes four minutes instead of twenty.';
 const compose = (slide, layout, options = {}) => composeSlide(slide, { layout, ...options });
@@ -37,7 +39,7 @@ describe('the grid flow by count', () => {
   });
 
   test('pillars draws 5 blocks as 3 + 2, the short row stretched to the full width (LH-47)', () => {
-    const result = compose({ title: 'Five', blocks: short(5) }, layouts.pillars);
+    const result = compose({ title: 'Five', blocks: carded(short(5)) }, layouts.pillars);
     const items = cells(result, 'body');
     assert.equal(rows(items), 2);
     assert.ok(items.every(item => item.frameBox !== undefined), 'pillars draws its entries on cards (layout harvest)');
@@ -330,7 +332,7 @@ describe('design keys: theme level and precedence', () => {
   });
 
   test('resolveSlideContext passes the theme\'s design and composition draws boxed content', () => {
-    const deck = { design: { theme: 'house' }, catalogs: { custom: { themes: { house: { name: 'House', design: { surface: 'card' } } } } }, slides: [{ title: 'x', blocks: short(2) }] };
+    const deck = { design: { theme: 'house' }, catalogs: { custom: { themes: { house: { name: 'House', design: { surface: 'card' } } } } }, slides: [{ title: 'x', blocks: carded(short(2)) }] };
     assert.deepEqual(validate(deck, { only: ['format', 'references'] }).findings.filter((entry) => entry.severity === 'error'), []);
     const context = resolveSlideContext(deck, 0);
     assert.deepEqual(context.options.themeDesign, { surface: 'card' });
@@ -398,8 +400,8 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
     }
     // A filled two-line verdict on a carded slide is exactly as tall as the layout's verdict placeholder.
     const verdict = 'The new plan wins on cost and on time to market, and the old plan wins only on what we already know how to run well.';
-    // LH-170: `surface: 'none'` keeps the verdict in its region (it would be the foot band), whose placeholder this compares.
-    const filled = composeSlide({ title: 'Title', subtitle: 'Subtitle', blocks: [{ text: 'A' }, { text: 'B' }, { text: verdict, surface: 'none' }], design: {surface: 'card'} }, { layout: layouts.comparison, fill: false });
+    // LH-170: `surface: 'card'` keeps the verdict in its region on its card (it would be the foot band), whose placeholder this compares.
+    const filled = composeSlide({ title: 'Title', subtitle: 'Subtitle', blocks: [{ text: 'A' }, { text: 'B' }, { text: verdict, surface: 'card' }], design: {surface: 'card'} }, { layout: layouts.comparison, fill: false });
     const verdictItem = filled.items.find((item) => item.region === 'aside');
     assert.equal(verdictItem.text.lines.length, 2);
     assert.ok(verdictItem.frameBox, 'carded');
