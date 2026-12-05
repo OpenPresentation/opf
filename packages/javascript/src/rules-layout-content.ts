@@ -1,10 +1,10 @@
-import { imageBackground } from './composition.js';
+import { imageBackground, isShapeBlock, writtenRunSizes } from './composition.js';
 import { intrinsicImageSize } from './image-aspect.js';
 import { resolveReference } from './catalog-refs.js';
 import type { FindingFix } from './generated/types/finding.js';
 import type { RuleSlide, ValidationContext, ValidationRule } from './rule-context.js';
 import { layoutRegionNames, renamedRegion } from './stale-records.js';
-import { plainText, pointerOfDotted, runsOf, slidePayloads } from './rule-content.js';
+import { plainText, pointerOfDotted, runsOf, slidePayloads, type TextValue } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { resolveNarrative, unreferencedBeats } from './narrative-plan.js';
 import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule } from './validation-rule-info.js';
@@ -89,9 +89,18 @@ const layoutRules: ValidationRule[] = [
 						context.report(unresolvedRule, { path, slide: path.startsWith('/slides/') ? slide : undefined, message: diagnostic.message, help: 'Fix the diagram source where the message points. OPF refuses what it does not draw: write it in the form the diagrams guide lists for that syntax, or remove it.' });
 					else context.report(unresolvedRule, { path, slide: path.startsWith('/slides/') ? slide : undefined, message: diagnostic.message, help: 'Supply what the message asks for, or remove the setting that cannot be honored.' });
 				}
-				for (const tv of slide.texts)
-					for (const run of runsOf(tv))
-						if (typeof run.style.fontSize === 'number' && run.style.fontSize < context.thresholds.minFontSizePt)
+				// E3: a size written on a run of a shape (a shape block or an overlay shape) or a table cell is drawn as written, under the floor
+				// composition sizes text down to too (composition.minFontSizePx), as PowerPoint draws it: one under the minimum is a warning, one
+				// between the minimum and that floor is noted. Overlay shapes are checked as blocks are.
+				const overlayTexts: TextValue[] = (Array.isArray(slide.slide.shapes) ? (slide.slide.shapes as unknown[]) : []).flatMap((entry, index) =>
+					Array.isArray(rec(entry).text) ? [{ path: `${slide.path}/shapes/${index}/text`, value: rec(entry).text as unknown[], role: 'body' as const, payload: `${slide.path}/shapes/${index}`, field: 'text' }] : []);
+				const shapeBlocks = new Set(slide.payloads.filter((payload) => isShapeBlock(payload.node)).map((payload) => payload.path));
+				const asWritten = (tv: TextValue) => tv.field === 'table' || overlayTexts.includes(tv) || shapeBlocks.has(tv.payload);
+				const floorPt = round((slide.layoutError ? 16 : slide.composition?.composition.minFontSizePx ?? 16) * PX_TO_PT, 2);
+				for (const tv of [...slide.texts, ...overlayTexts])
+					for (const run of runsOf(tv)) {
+						if (typeof run.style.fontSize !== 'number') continue;
+						if (run.style.fontSize < context.thresholds.minFontSizePt)
 							context.report(minFontRule, {
 								path: `${run.path}/fontSize`,
 								slide,
@@ -100,6 +109,17 @@ const layoutRules: ValidationRule[] = [
 								measured: { sizePt: run.style.fontSize, minimumPt: context.thresholds.minFontSizePt },
 								fixes: [{ id: 'focus-font-size', title: 'Edit the size', kind: 'focus', safe: true, focus: { path: `${run.path}/fontSize`, field: 'fontSize' } }],
 							});
+						else if (run.style.fontSize < floorPt - 1e-9 && asWritten(tv))
+							context.report(minFontRule, {
+								path: `${run.path}/fontSize`,
+								slide,
+								severity: 'info',
+								message: `Text run is set to ${run.style.fontSize} pt, under the ${floorPt} pt floor composition sizes text down to; it is drawn at the size written, as PowerPoint draws it.`,
+								help: 'Keep it for fine print, or raise it if the text should read across a room.',
+								measured: { sizePt: run.style.fontSize, minimumPt: floorPt },
+								fixes: [{ id: 'focus-font-size', title: 'Edit the size', kind: 'focus', safe: true, focus: { path: `${run.path}/fontSize`, field: 'fontSize' } }],
+							});
+					}
 				const composition = slide.composition;
 				if (!composition) continue;
 				// Fitted sizes are canvas-relative: divide by the canvas scale to compare them with the 13.33 x 7.5 in reference slide.
@@ -119,6 +139,8 @@ const layoutRules: ValidationRule[] = [
 				};
 				for (const item of composition.items) {
 					if (item.field === 'code' || item.field === 'table' || item.type === 'code' || item.type === 'table') continue;
+					// E3: a shape whose every visible run has a written size draws those sizes; the run check above reports one under the minimum.
+					if (item.field === 'shape' && writtenRunSizes(rec(item.payload).text)?.unsized === false) continue;
 					const layout = item.quoteLayout ?? item.metricLayout ?? item.timelineLayout;
 					if (layout) small(pointerOfDotted(item.path), (layout.parts as readonly Rec[]).map((part) => (part.visible === false ? undefined : part.fit?.fontSize)), 'The smallest text');
 					else small(pointerOfDotted(item.path), [item.text?.fontSize], item.field === 'title' ? 'Title' : 'Text');
