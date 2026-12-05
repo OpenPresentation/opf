@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "cover-split",
+  "name": "Cover split",
+  "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
+  "tags": [
+    "Openers and closers"
+  ],
+  "design": {
+    "titleAlignment": "start",
+    "contentAlignment": "start",
+    "imageFit": "cover",
+    "mirror": true,
+    "variant": "brand"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "size": 5,
+      "anchor": "middle",
+      "rule": true
+    },
+    {
+      "name": "media",
+      "size": 4,
+      "accepts": [
+        "image",
+        "video"
+      ],
+      "role": "media",
+      "max": 1,
+      "bleed": true
+    }
+  ],
+  "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
+  }
+}
