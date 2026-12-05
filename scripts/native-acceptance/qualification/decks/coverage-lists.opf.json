@@ -323,7 +323,9 @@
           },
           "color": "accent1",
           "size": 48
-        }
+        },
+        "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
+        "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
       },
       "items": [
         {
@@ -348,6 +350,7 @@
     {
       "id": "list-glyphs-no-chip",
       "title": "Glyphs without a chip",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
       "blocks": [
         {
           "chip": "none",
@@ -386,7 +389,9 @@
           "character": "▪",
           "color": "accent2",
           "size": 1.5
-        }
+        },
+        "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
+        "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
       },
       "items": [
         "Close the quarter by Friday",
@@ -400,6 +405,7 @@
     {
       "id": "list-numbering-levels",
       "title": "Numbered steps on badges over bulleted details",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
       "items": [
         "Collect the requirements",
         {
@@ -429,6 +435,7 @@
     {
       "id": "list-numbering-color",
       "title": "Numbers in the accent",
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
       "bullets": [
         "Measure twice",
         "Cut once",

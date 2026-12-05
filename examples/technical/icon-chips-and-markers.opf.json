@@ -4,7 +4,9 @@
   "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.chip), a list of larger glyphs with no chip (chip.shape none), square bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (icon and iconColor on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
   "language": "en-US",
   "design": {
-    "background": "light1"
+    "background": "light1",
+    "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
+    "fontScheme": "aptos"
   },
   "slides": [
     {
@@ -126,7 +128,8 @@
             "wrench": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
           }
         }
-      }
+      },
+      "fontSchemes": {"aptos":{"name":"Aptos","app":"powerpoint","scriptGroup":"latin","languages":[],"major":"Aptos Display","minor":"Aptos","textSample":"Modern clean design","type":"sans-serif","description":"Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."}}
     }
   }
 }
