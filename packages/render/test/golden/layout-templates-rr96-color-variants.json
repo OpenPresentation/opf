@@ -2,8 +2,8 @@
  "version": 1,
  "source": {
   "fixture": "@openpresentation/gallery layouts (see layout-template-fixture.mjs)",
-  "sha256": "c9b021adb11254ca4fcd06f92c2a33b909b10d6801590f7663a4dc28896d5687",
-  "templates": 38
+  "sha256": "17da178a08f58046d0844be0d07642090f44b7d25a24725a54e63ac0f3d0c0e6",
+  "templates": 44
  },
  "format": "svg-png-sha256",
  "scale": 0.25,
@@ -70,6 +70,66 @@
    "png": "0f39a5c49ffba102c6aad2256c3e8d6e509589ae3abfc174b2c1ece568d61de5",
    "bytes": 34804
   },
+  "cover-split 1 short": {
+   "svg": "f3ff49dcbfede5a75b60d9dec039aecfb148734b90d0e01c14f84f289492e43c",
+   "png": "3dc488da99112f5d4b14233ae9dfef41b4d88a92e71b2a95b8ff35c898ae0094",
+   "bytes": 19822
+  },
+  "cover-split 2 short": {
+   "svg": "6ee7346d5a5eae123ae05f9fc08f409883c1b0844d755e40849f9fb01e9ca30f",
+   "png": "9fbe55cbc7dc55375ca86b840d1fa2112773eb916d7655246dfb5193136b42ce",
+   "bytes": 28587
+  },
+  "cover-split 3 short": {
+   "svg": "522fb8b410236b4b7257a1e020f3921fc85cd03125d0df40a6a28dba4f56b7fa",
+   "png": "8217083f688d5e97b21f024296f9c72a68eb630c2dd59da212c7854896f7f047",
+   "bytes": 26770
+  },
+  "cover-split 4 short": {
+   "svg": "bcffb4f52e84d3599477e5cd3da9be9db0f37e4ac8567cedc67bfa6406a823ff",
+   "png": "df8c0400bd1da50c255848280dc980493b7065ccff962ed63b55c071eba50500",
+   "bytes": 27548
+  },
+  "cover-split 5 short": {
+   "svg": "d3b25c31afbd1fb19c8ec735d15e5f5989adf8bc53f448b7173864dd76fdebd4",
+   "png": "f696f30c03d1912840296cbd9ba32416d4fdfa270d9a5d1b732fa2d2d48e1050",
+   "bytes": 29234
+  },
+  "cover-split 6 short": {
+   "svg": "dabf1abc08afc8eaee2d24da6752365425f03d8a6493d27c0d8fb65db3157d6f",
+   "png": "caee0bae61fb9df025ae0828f71eac9dade9ea5af2876aa7f1f7194422614fca",
+   "bytes": 29679
+  },
+  "cover-split 1 long": {
+   "svg": "48b97be9dbc4ee8e31cae8fe85dbf386b926e85fd53e8e3b18b004acbe06e544",
+   "png": "c47f1db3271aceba00e3eeccaab482247c4419120816d275d554cf8b940df29e",
+   "bytes": 23112
+  },
+  "cover-split 2 long": {
+   "svg": "5def0764916f7aa00492ddc48d09cb031538386e0568937556489629c74d81a6",
+   "png": "85bdf011c8191fcd5437206034db9e4a3ac1446c033e7267088e46bcfd41d4db",
+   "bytes": 31947
+  },
+  "cover-split 3 long": {
+   "svg": "1dabe86922d3c0bd15e432d44f685a9faefccb82bbf8540904e8b4fd4290f748",
+   "png": "a5070f0c082131caed6779c045d8888ea93ce9ccbc759dfee9d19abb975a7e6b",
+   "bytes": 30136
+  },
+  "cover-split 4 long": {
+   "svg": "b3696731b12080edd0b1df732fc2f7b7e4a0af906e454ef6a108538738e8437d",
+   "png": "2cf1da8c2a3d4d526311159ed8fdc075b6bc7b2eeda4b2722611919a30bd4568",
+   "bytes": 30911
+  },
+  "cover-split 5 long": {
+   "svg": "2b9091675f028c230a04ce5d4c170fd6619c0f57a45d84ed279ea5e419302ba8",
+   "png": "27420be845ad217bda97848e16f54d4c506d616bb0e7230454dbc632daa4c04e",
+   "bytes": 32552
+  },
+  "cover-split 6 long": {
+   "svg": "0498d0aa7324d999d03e11e4e79078de004bb05ff355e576b9d73b2a2952c0b9",
+   "png": "74cd083118a82c651977baf09e8334e678d37c86e615ff0fcf129ef2ae0d2770",
+   "bytes": 33052
+  },
   "section 1 short": {
    "svg": "6f6a8b91197eb036f979789383f78d05e9fbbca593f440857d5e482e610f646a",
    "png": "b9e8a9c9d0eb1f3ae8a09bbc1891516e5310c66108ee27585abac3ef6501cad3",
@@ -130,6 +190,66 @@
    "png": "6925cd34726ba3c5ccf2bdc60e8cdb28ee5925c474558a7bf358670ad1dc6851",
    "bytes": 20336
   },
+  "section-picture 1 short": {
+   "svg": "aa1e3a00031ffae3dd8b58beedacb473a6ae4975e66d8de4931e6c5e3c47cfea",
+   "png": "95820d4253f7a582742786303cc2007eb9a4164165e8c3fc58c01d204a36442b",
+   "bytes": 18428
+  },
+  "section-picture 2 short": {
+   "svg": "893e78bc3074d4c281b0245779c00193d2e0d6aad062bef110481642a18512f3",
+   "png": "6802f19540840d3637c7f0dbb88a023602c2281ae20b26d63da67e219982075f",
+   "bytes": 24848
+  },
+  "section-picture 3 short": {
+   "svg": "d07d5542a558037bf5f0bb9fb9f40e24692ef99dff274bff94d08af038e95132",
+   "png": "5f48985fdd2f9fd3cbf327c35f68e128c4d911efc92ba08b7dbb5d033d5d6651",
+   "bytes": 25010
+  },
+  "section-picture 4 short": {
+   "svg": "1a829dc95394105033542a409ebd2566217e1de38167c2a8f2f68dff8b5de97c",
+   "png": "6f45f3db83b4bf44d74ec1ead4a9c531e0a4888bcfbc6378acc656a6b309a25e",
+   "bytes": 26064
+  },
+  "section-picture 5 short": {
+   "svg": "7b2f196984c9fef09bdd72042567c2ac2f1659256c1b1300338c7604cf6b7925",
+   "png": "58cde95028fc8af669c63366092dfab0dd338dcf9e2e02e1aae862627a8b30b7",
+   "bytes": 25042
+  },
+  "section-picture 6 short": {
+   "svg": "d615c4da5c00a68278b95ff6e156640b0e4c430edeaf3837bb740a8612c204a5",
+   "png": "e80e74faaaa0eeb3db6e081992e319542ddd18802ab13d93a040fae15532aacf",
+   "bytes": 27234
+  },
+  "section-picture 1 long": {
+   "svg": "44944330c10974ac10c19e5686212d080a8b54d9be04ce02323760a850114534",
+   "png": "850f23328438ee2dd9869412365d85ef572221f0cef8be9b297e1741d88b9a76",
+   "bytes": 21245
+  },
+  "section-picture 2 long": {
+   "svg": "89795b41b8cfecbe2712181afbd4650edfde7fd896b6d40136725b3a4c4ffab2",
+   "png": "b48ae37f7cc02809d19b90a9fc1dceb9b21057e0a52c2a47b03b351f5beef54b",
+   "bytes": 27750
+  },
+  "section-picture 3 long": {
+   "svg": "8a2115be4a392fe1a3f6afb947ed220591527ae39c34a1d57bbbc3c7cc0822fd",
+   "png": "1d7b5da0499f8f9c413e8bc55dbf846e2e5b4b6020f0d0335730fefa2ffd8f95",
+   "bytes": 27918
+  },
+  "section-picture 4 long": {
+   "svg": "e026536fdb84332eff1811cef0650b604cdca8cc780af78953020283ed30d49c",
+   "png": "3981d8c78f21d7cb5c9112acc4943a2ccfa84e35620c1c5a0e1ded7e635be609",
+   "bytes": 28971
+  },
+  "section-picture 5 long": {
+   "svg": "318cfa6da63687f9ad548940dc5753d810ec08c94a2781857b7c38d977a45c02",
+   "png": "0ddd908b488178a8e5effe3d311863f97aafb80a6f4a6abe26488fae48eccffb",
+   "bytes": 27961
+  },
+  "section-picture 6 long": {
+   "svg": "a0948d18dec279949ae5e1ae86975c98a86f9efed5488032ab802a0e257607f3",
+   "png": "af37f198f6004b2a52b0d197c8f24674a35e567e142ee97f3939622a78b473fb",
+   "bytes": 30144
+  },
   "agenda 1 short": {
    "svg": "9fcf7ac34ae57e6fd269301df841bfd8c5f5feae32ba99ac402374a02aad1934",
    "png": "b15bd3761e9e983f9e6a6b833e5c07cce2e13d70d607f56a5ae5a53cb8bc470e",
@@ -189,6 +309,66 @@
    "svg": "997715cd4f04ad43a1f7b7aea574b5a08852e91387687e0667d42f2a326eff3c",
    "png": "6145394f59271bc4b14ee5266fdb3d0a8f9224bd2e0a600256af4fbc588d23c1",
    "bytes": 23982
+  },
+  "agenda-beside 1 short": {
+   "svg": "ef479483fa8ce2d90dce93d332fc81f1ad8e9dddc75cbe964282b8d9cf5047e5",
+   "png": "88c46767b2a1f1eea963a4b92c254b51aaeefb60100ad7b1c814c561fb7c0ed1",
+   "bytes": 4335
+  },
+  "agenda-beside 2 short": {
+   "svg": "e30d0e069f6c5a1a67605dea033b0ab733415fbfbda6da8a4b77fbfd3ce50fdc",
+   "png": "273d77ddae6d0a2959fe78ac480d360783f330efafdd741ab0675644adbad874",
+   "bytes": 21414
+  },
+  "agenda-beside 3 short": {
+   "svg": "1f99e2acc5c4abbee91a607ebb76e2ab10aa76c316613e625ba87cf305879525",
+   "png": "3f41eabd32bcd480ab7edff7047f39052073def66f77fe5b96790b662b250000",
+   "bytes": 22620
+  },
+  "agenda-beside 4 short": {
+   "svg": "8a31393880899417ffd95a017c3a354ed4661c1db0a00cb6585457d56654edea",
+   "png": "99a899131fa732e62461787bfc750a334886f666adefb9800713473dbaa9e8a0",
+   "bytes": 21581
+  },
+  "agenda-beside 5 short": {
+   "svg": "ee21ab4ced7d12447189fb59778f07f121774705c94b6ace5c9d47022154ce9d",
+   "png": "de7423bb1d76fc62d131684f7ffb431ce05d5f2002de3acdcbd275b3c79fb193",
+   "bytes": 22598
+  },
+  "agenda-beside 6 short": {
+   "svg": "dc427caa212e440461636daa177c5eed30a10e9f7fe20a91ecb416aa0b2690bf",
+   "png": "e86dd7f5d0c20713ae7c8eb2e7e432c6029a16773235cec970c6d12b6a4c9037",
+   "bytes": 20305
+  },
+  "agenda-beside 1 long": {
+   "svg": "b8f3b2ab06f134a7de4fb942c23c08e9f2a505cef08b57916e32be45d0c2e79a",
+   "png": "272547bf0cb9bb4b3bee74a11b2831b540a06e29ba043dba3f25622a4ca1f0e0",
+   "bytes": 16261
+  },
+  "agenda-beside 2 long": {
+   "svg": "5c897539cee8bb4738bb26650da54c2bd28c3ca3b0181654f8a267f9d4332df9",
+   "png": "3647d4588e2402a7503ec06e3e97f5db35398dccfb769434fbcddabf307b6ae4",
+   "bytes": 26313
+  },
+  "agenda-beside 3 long": {
+   "svg": "846ff33d23cbd29b539eb7650a2f3cdc9c386cd6673688554d9a06c9eb0ce4f3",
+   "png": "e9b99a5f75825fc97f255ae593e7740d6aaa6f2e89fcdaeefeb44a381691de5c",
+   "bytes": 32771
+  },
+  "agenda-beside 4 long": {
+   "svg": "80030a604d71071abe740afad99a689b0d99f2ba6c668029ce9c02752f93f93a",
+   "png": "30f9db9363f08504346d9a27531c20ef8c1ba18f0a31a87d5d52ce1ac3857747",
+   "bytes": 31624
+  },
+  "agenda-beside 5 long": {
+   "svg": "486e67d8c68ee66260a8244bc9976bb24e829f38f36402b32329bbb39a3fd246",
+   "png": "3fe1e86727b158fc72e7cc08378255ab6eec37fc3c958a6238f5291deb1f5c79",
+   "bytes": 34417
+  },
+  "agenda-beside 6 long": {
+   "svg": "7cb4cdf9c07590994a6028bda75a9a3493e741006f7315d12dba22110ebcc379",
+   "png": "3bc7cf0f6797ee0ffed956478b7f961fcc62a5f7550ec728a59bf178eb5fb075",
+   "bytes": 33288
   },
   "statement 1 short": {
    "svg": "b4b2636d459a10f7f92d04ea2ddad9dfadf2ae2c51ee7f73472a03044af7ffe0",
@@ -429,6 +609,66 @@
    "svg": "f074e0b485b89af864bec4911ac35a0218762bc90f4def180a134596c85646b7",
    "png": "582155d00c570c307c81d05fb455b9620ba7573496b00440052cff2cae2cf9d0",
    "bytes": 24599
+  },
+  "list-beside 1 short": {
+   "svg": "5b236e6eea32decc8e7be022873a3b296e55713d564655aaa361b8ecf6272fbc",
+   "png": "8a97db410f80a76d5b58e293ec1839c0857a81e578db76fa7bde609aef4cd89b",
+   "bytes": 2915
+  },
+  "list-beside 2 short": {
+   "svg": "66b6ad517f6be516d585e58945e35f5cd10d85b4045dd5941218148da4306e7a",
+   "png": "df4b48430a4e97ee6be45da9890f4a271e258fce901821b64e47469cadfc405f",
+   "bytes": 5581
+  },
+  "list-beside 3 short": {
+   "svg": "b114c969cb746093b3fad7b88a5a6b6a0b44662424f4bf6e3b3e19fead162982",
+   "png": "5af763911bb5c1e776160f5a80779aa44910677d61d7d2d1b70762470b818cfb",
+   "bytes": 4117
+  },
+  "list-beside 4 short": {
+   "svg": "638a425b16bdff2c1ba2c743a1c4d9355142ee9105bce493faffbc84e57e3c93",
+   "png": "a39ee5b07175ee3e10dadd21055f9de83f77ccb5063e73ccd93ebc01cb43cd8d",
+   "bytes": 6205
+  },
+  "list-beside 5 short": {
+   "svg": "b9cb0405ee09da32e92032fc8ad51fa7cdcbbe9b5bcdad57caaee05b6ac97377",
+   "png": "d82986935f795c4558b95a3645384417a66289bd9483fd7882a52296fc3591dc",
+   "bytes": 5457
+  },
+  "list-beside 6 short": {
+   "svg": "ed1d275e9b9704b8dc778e7e0ae1df2027781e70fff34123e1d0c03fe7c0d0b0",
+   "png": "17a07148bfa8158f4e58c93b627f5ff8f39580fec3c597371bc18ac415d0a203",
+   "bytes": 7427
+  },
+  "list-beside 1 long": {
+   "svg": "a42ca287c6de05109631b42bf4af9738994452729d1a6c337223e94de13ab15e",
+   "png": "150dd33b17c24d3b7b4792e9c305ec8195c1beb7ffe985e800736337d030943a",
+   "bytes": 15383
+  },
+  "list-beside 2 long": {
+   "svg": "a2bb423a24bf85fce85dd0abf40f705f4ef6dc827ad83838f33d68ba345a0206",
+   "png": "232b362d62335f4763f291335e29ca01ad1d611b273dfc3421d8d830b5871715",
+   "bytes": 16435
+  },
+  "list-beside 3 long": {
+   "svg": "ed6893141c0c09f951d32322deb0f5e34004b2f1e1298ae9b8a9b76a429df2f9",
+   "png": "fcca066307b455ab0f919fbd021b8ce7eed376b2f85cac97b2e8661bc626fcb0",
+   "bytes": 18055
+  },
+  "list-beside 4 long": {
+   "svg": "e4ac68dc4bcf1d9a5e47bdd49b7124b988de9a6455cc1d17d493d16e0c484df9",
+   "png": "c6cac87b0b2b53f286973b97726af7ecf65fd6170289879b3b6791a1554b5503",
+   "bytes": 17696
+  },
+  "list-beside 5 long": {
+   "svg": "69fc721503bbcc3df4f7a9033c3027eea46fd1291ba85115af3ddda3c09c0a11",
+   "png": "ac4a1d8fe115055bacaadbfcc1ce706206511d083cd0d077cc6a15e20646a60f",
+   "bytes": 23727
+  },
+  "list-beside 6 long": {
+   "svg": "f17fecc7f63605617ce0a45248bd6c862c9c5df1584766ce0bab8a44f5cff6ce",
+   "png": "80f82e8549f0840f9f0fb6fd229e38fd711d9d59ba5f0b03e8fdbaa6ada2ec04",
+   "bytes": 19690
   },
   "quote 1 short": {
    "svg": "541a03af66db22bc6e69fba9995c4e30355de3c64535c3e7d252616872cd0dcf",
@@ -1510,6 +1750,126 @@
    "png": "5cc634e46ca0d3301f1d08acc1bc2cfb93864fab057c55155b57ebd8c031a58e",
    "bytes": 16498
   },
+  "metrics-beside 1 short": {
+   "svg": "9cf4e54c853c08db4cb29307915b582767b1215473fdad18f5090ea113ee108d",
+   "png": "e1e462d741e3c8c660356ead36f5feda72459d5bb341df5f06c12335d862d4e9",
+   "bytes": 4663
+  },
+  "metrics-beside 2 short": {
+   "svg": "c2d48c5379b1e783afc915c3b5b4078312ae438fabb5aa8e5ac7f833976469bb",
+   "png": "91f74a0020e7bad4f9071da1fc478328f361b7b4fbe889da1cd86c5b60d527b6",
+   "bytes": 4660
+  },
+  "metrics-beside 3 short": {
+   "svg": "018d075f16a8f1af13d4d1cb852456475a350aec42217b18a2c61484c7e55aca",
+   "png": "bd150ee226a6800d1c0326b0a4e7a362267811417d6dcbf9bdb4ccf08e678ff9",
+   "bytes": 4918
+  },
+  "metrics-beside 4 short": {
+   "svg": "e133533a0d6033aeeef96b220a93515fe3065b8d6d8f96a193fb1aeeeb8c2b7f",
+   "png": "ba59a213c1105b26a6adb5c0c9a875e5c3015602e150b715c109325e3eecca2c",
+   "bytes": 6338
+  },
+  "metrics-beside 5 short": {
+   "svg": "cfdf6eef4789319d53326e91a930e5224234756035ab5d512296dbfe26390013",
+   "png": "7569bb5490d6d6a5e1a0d334f306be7eb2c9613ce8ae94df62c1ce5d96cd6daa",
+   "bytes": 5467
+  },
+  "metrics-beside 6 short": {
+   "svg": "94c9a888b643c1d10c4fbd5a7f0e6c9ecb8fafa3b9d6558d30e9e203b87418e3",
+   "png": "b9aa6bd8dbc0a03f0e5602ea335dfa09f9b7912a32f604962aff6699131cbf50",
+   "bytes": 5772
+  },
+  "metrics-beside 1 long": {
+   "svg": "cb7d61756dd33bae08e8a124e7ec8e312208d7371b046b27cf87e1bbe679ad9d",
+   "png": "a94bf5088c27210985da239dc09c194152c5dd317d9639e966e3807f552ec150",
+   "bytes": 8118
+  },
+  "metrics-beside 2 long": {
+   "svg": "d055bb46e7e2c237ce21616e980121c30dda7b4a727c9f2ea8fbe0c0a1a57ab4",
+   "png": "9788a61d94e2cfe9bb81d159b47ea2eaf0a5bdcd043990bbfc7820013931f18d",
+   "bytes": 9023
+  },
+  "metrics-beside 3 long": {
+   "svg": "a51bb78259d80f604fcf7cfede94df0c7e5d62ca462ee6d49241f4a8bd31d9b7",
+   "png": "2d1ab763f8bd5f9633e7a21537b6b4bfa593a81ba007b644c01d737b25b5dcdc",
+   "bytes": 10178
+  },
+  "metrics-beside 4 long": {
+   "svg": "05fc9b09579bdae8740f7bfb66c4ed98c93d68640ec20fcd53142a76fa7934f9",
+   "png": "ab546228d9efbd80cc7720bbc3a5357b47a7aaea6867308e0ce0f2d7bd92e349",
+   "bytes": 10216
+  },
+  "metrics-beside 5 long": {
+   "svg": "977a77b693df58930316388b44bc6c5a7be649409e9101df3f123f0fb3796c2c",
+   "png": "ec0e733b6cf042a890d7c824d5edc812ac4e03eada68d2197d323dcd51c39122",
+   "bytes": 9695
+  },
+  "metrics-beside 6 long": {
+   "svg": "621ce09d2088fda1fcf34432d834fb611a97bb0a628bd73a941398df8f3165fb",
+   "png": "2a3fad72b8bddfa63d305ac7c4257ae7b76748152bce6a3ff6e4ab1e5f3d1d6b",
+   "bytes": 16039
+  },
+  "numbers 1 short": {
+   "svg": "2a9cc7227910edf342e6e864911f295905d837292c35790a6ed38a290293a04a",
+   "png": "6afede3da9bbe24b44881a40ab7132ff41c6fd0816aaeb6d9552fd926e385ce4",
+   "bytes": 4108
+  },
+  "numbers 2 short": {
+   "svg": "1476066595d5cb66ebe63a0b67f31c525c61ccc771c8dfb081912a507e6a373f",
+   "png": "7111b3bc0f4b2ce6d67bb0933cf48f917781847178aaaa3de08833ca12d5c1a6",
+   "bytes": 3803
+  },
+  "numbers 3 short": {
+   "svg": "869ffb293c9b220266972fc1afc69e9fbac4417f8aa3fd8e28f24bc724df8c66",
+   "png": "bf4385de8d49414344a2f27352c80468fae567e2d0a0030211f68827f6cbdf03",
+   "bytes": 5138
+  },
+  "numbers 4 short": {
+   "svg": "6ba172fa791cce1afae885a67a8ec264e72e29bf986838033931e9144f75f91e",
+   "png": "51450450bcb1fd2042e6a626bd00f25fbd7206430382ddd1e8f430c4a3548205",
+   "bytes": 5667
+  },
+  "numbers 5 short": {
+   "svg": "cb5ccbaa661831c2b6dbd00a10c7b1aa41a310e227c717faa808e89cdf0f76b7",
+   "png": "4bd9f29ba5f8daabfe046086ed01f11376685a25f37b3dcef75a9e1e7cdd1ebe",
+   "bytes": 7264
+  },
+  "numbers 6 short": {
+   "svg": "d6eea5fb691621d221697ce93842823254631bbaf38d1e35ce701e5d696f56ae",
+   "png": "1fc9126968705c01f8098c92a1a590b72e2592835c33bdbed906b54027433945",
+   "bytes": 7201
+  },
+  "numbers 1 long": {
+   "svg": "d2a48d0af22071983fb95a8dc2096eac45036ef612d772406bb0c654b87e6db4",
+   "png": "b638f28d946fb51883f2367c08811fba8e9c3d05c3d6d6480b7ce79f1fb0309b",
+   "bytes": 7067
+  },
+  "numbers 2 long": {
+   "svg": "78218512ec406c30d68c5288f81a62de98379cbe3eff57c197d9af88eee1d2db",
+   "png": "eea9a03872cc304c1829c851403b3a3494042093504895ea4a9018d3ad06fe0d",
+   "bytes": 7510
+  },
+  "numbers 3 long": {
+   "svg": "4031f65e50489ae08938adda118668ddab316d24c80cef041ead5af8ace291bb",
+   "png": "fc6acebc8a9c93e9e6b9c4eab3a0e2950700a0e5f915064d276e1061aea45ef3",
+   "bytes": 9992
+  },
+  "numbers 4 long": {
+   "svg": "ed23fce73d9bc441e0213728d571c114764ffac6359e3cc96bd43ac7d9631207",
+   "png": "9671913c0485f9fe4011ebe0c9b91dccf60d9f2c0c930f7a7a2e34757309fd16",
+   "bytes": 12054
+  },
+  "numbers 5 long": {
+   "svg": "ff26bda278fe7399d1def074afa3b2ed3b02f2672c58356d2be51feee25d466d",
+   "png": "35145cb7e06762958e1679b85b1b80191b0d401dc58a2deb062b1f54c21d9895",
+   "bytes": 13080
+  },
+  "numbers 6 long": {
+   "svg": "319619862b650d2a98a59a4e560544c414db4024fe367395c0e300bdd4526240",
+   "png": "c775fbc68b9ca4dfd26acedd77a8d3ebcb62872c7fa02a9b25bcebf1e717d1e2",
+   "bytes": 17701
+  },
   "scorecard 1 short": {
    "svg": "9ab291ca7081741d7078fb83671322a092b74c9d2160b85a5121982545203c6f",
    "png": "18b3aa499ee38dec3b5f17822338d5c7731028980d2753dd77f36e93c5e1a901",
@@ -2530,6 +2890,71 @@
    "png": "38708e2de13701986cbd996f26116163c07487822c2a107ddc1f316f67145f10",
    "bytes": 13361
   },
+  "paginated agenda-beside 3 long page 1": {
+   "svg": "8adcc30ada41e4b4d8b80997805838408355c70b9221b39202cea1365eef9f62",
+   "png": "cd94d2472683b765334da14255bbb9b125ee9bc3878d45d557b32ffbe2acf889",
+   "bytes": 28352
+  },
+  "paginated agenda-beside 3 long page 2": {
+   "svg": "3d7a37a365cfecd8a62fddff004b73210ffef0cefa5dcc0960985a628e635ca6",
+   "png": "b263ff0aa2b0d102603cf015d57c574b8c4a0458c81bf418c5dd123d4d02f772",
+   "bytes": 16423
+  },
+  "paginated agenda-beside 4 long page 1": {
+   "svg": "1613c0ea421908893a51746a110deec1bb5af74cdcabb082c8768130fc3dd4c7",
+   "png": "24beccfcb903b8f14032e7cd4a0aa15a49f3aaa3cdeff24498a5da257ad99acb",
+   "bytes": 13771
+  },
+  "paginated agenda-beside 4 long page 2": {
+   "svg": "7852d945bc4ebbfc6bdfc87c62bce98993b0f5118c9984503489147a3e90b24a",
+   "png": "2b917d5eb4bec920c609b7bde3096ba4d6861de2eb0d7e648d3aa1de2a41019d",
+   "bytes": 30255
+  },
+  "paginated agenda-beside 4 long page 3": {
+   "svg": "c8113a9b22c513d4c9a5d58cd1ff937a6bc667ef8c198a0a9efa8c3287f034da",
+   "png": "7f310012676651341ba4953569a570868c5993ae2324cbe5a965c8bd3bafd844",
+   "bytes": 23198
+  },
+  "paginated agenda-beside 5 long page 1": {
+   "svg": "8adcc30ada41e4b4d8b80997805838408355c70b9221b39202cea1365eef9f62",
+   "png": "cd94d2472683b765334da14255bbb9b125ee9bc3878d45d557b32ffbe2acf889",
+   "bytes": 28352
+  },
+  "paginated agenda-beside 5 long page 2": {
+   "svg": "c8bb11d6b8ff750718985344bd8a596a397ce2f9189147c6db1af5740cf7f048",
+   "png": "23234af7d2d10fa237cab5258bcb0bad11f918b780786a38808d6df0de5453b1",
+   "bytes": 12254
+  },
+  "paginated agenda-beside 5 long page 3": {
+   "svg": "17d639a8ed8a354c4550166938a7a3ed714450857467c754af559cd7bd08d0ca",
+   "png": "f1f85f6aa2385daaea61c44b7d81e4e700475245fe1e09fa94968b976db58b88",
+   "bytes": 26991
+  },
+  "paginated agenda-beside 5 long page 4": {
+   "svg": "549dcc26c850c06a202ae26514927909b8b0232ee6c25be66631597f6692719f",
+   "png": "789816b727e53a83fc9eb3e6d96205a2276cb84ed7c3b35aed91566809e23134",
+   "bytes": 4825
+  },
+  "paginated agenda-beside 6 long page 1": {
+   "svg": "1613c0ea421908893a51746a110deec1bb5af74cdcabb082c8768130fc3dd4c7",
+   "png": "24beccfcb903b8f14032e7cd4a0aa15a49f3aaa3cdeff24498a5da257ad99acb",
+   "bytes": 13771
+  },
+  "paginated agenda-beside 6 long page 2": {
+   "svg": "71df36023e54447118e6039bba83b6fddec1ee59668dd62223f764e369ba7da6",
+   "png": "8236334a074cafcfac4ede82b52e1354937efab1cdf981d0ac7fd83eb4e08129",
+   "bytes": 29684
+  },
+  "paginated agenda-beside 6 long page 3": {
+   "svg": "deb4764b4d87be23953c8ba31e174f47c19c7df88b06e38f6b01f5d57ff51deb",
+   "png": "addfb815c78c634d090f29043620350af0c6fce23404e29df36851cc44a1deb4",
+   "bytes": 27004
+  },
+  "paginated agenda-beside 6 long page 4": {
+   "svg": "f4e55fece2904f877fafb51d6239978f18959afd834f9e950399c26972175fbe",
+   "png": "347dc2ecea263511d9da39c61f4eb39c85c3c403626c96a28e6513a09a150174",
+   "bytes": 26860
+  },
   "paginated list 4 long page 1": {
    "svg": "90b5bbce51a6d13c9c5213744985ea84169a13dbd2f1cee5c8888d9e27872b25",
    "png": "52f30c51c58d324df95390afd334088b6416db5d3d670ec113884ea473c6c440",
@@ -2594,6 +3019,81 @@
    "svg": "f1b2b6a1ba720037eed9664fe8a216e7e8e3d7e621da5240b5abd0860a621105",
    "png": "52f30c51c58d324df95390afd334088b6416db5d3d670ec113884ea473c6c440",
    "bytes": 13853
+  },
+  "paginated list-beside 4 long page 1": {
+   "svg": "d162f60725776db781b4a2272b3a32b24a37e56d29a62e4955ec6dea9022a5f5",
+   "png": "f7b2aa197d3d535d97f85592a6ba301ebb4152771fc93a1f969ec657e271716a",
+   "bytes": 13868
+  },
+  "paginated list-beside 4 long page 2": {
+   "svg": "d268417d9ec76c50c0595af4968327017e1cd9eff1c180c30304fcac2f81b834",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 4 long page 3": {
+   "svg": "aab1f78fa3f7f6ff4ab19ef7f0e7fcc2ceb4da48b525cb625ac10a1df9a12041",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 4 long page 4": {
+   "svg": "7c5043a85f8d2433ecaa7ef6b21a6b755373eca5307ead98e6f37455559e8a2f",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 5 long page 1": {
+   "svg": "56763c60c2f999561f99239ac520f5729a1cb148020494d5ba68042babddcfcb",
+   "png": "150dd33b17c24d3b7b4792e9c305ec8195c1beb7ffe985e800736337d030943a",
+   "bytes": 15383
+  },
+  "paginated list-beside 5 long page 2": {
+   "svg": "173496c7f9bfbc0c75897c7f04209581fdbc8fef5d12ed39739b2c40b685916f",
+   "png": "150dd33b17c24d3b7b4792e9c305ec8195c1beb7ffe985e800736337d030943a",
+   "bytes": 15383
+  },
+  "paginated list-beside 5 long page 3": {
+   "svg": "47c77f27345c8d767ef9f8eacded139fccdcd903327b7ea23fb5f57519a30ea5",
+   "png": "150dd33b17c24d3b7b4792e9c305ec8195c1beb7ffe985e800736337d030943a",
+   "bytes": 15383
+  },
+  "paginated list-beside 5 long page 4": {
+   "svg": "3878b3e64b965f922bcbe8e23068a68d5cb84fe2062a33d05dc898b289605d4d",
+   "png": "150dd33b17c24d3b7b4792e9c305ec8195c1beb7ffe985e800736337d030943a",
+   "bytes": 15383
+  },
+  "paginated list-beside 5 long page 5": {
+   "svg": "74c1aac02f2e3f162cf59e84f45a5f0da485270ecb23adb849657a78e0db0222",
+   "png": "150dd33b17c24d3b7b4792e9c305ec8195c1beb7ffe985e800736337d030943a",
+   "bytes": 15383
+  },
+  "paginated list-beside 6 long page 1": {
+   "svg": "d162f60725776db781b4a2272b3a32b24a37e56d29a62e4955ec6dea9022a5f5",
+   "png": "f7b2aa197d3d535d97f85592a6ba301ebb4152771fc93a1f969ec657e271716a",
+   "bytes": 13868
+  },
+  "paginated list-beside 6 long page 2": {
+   "svg": "d268417d9ec76c50c0595af4968327017e1cd9eff1c180c30304fcac2f81b834",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 6 long page 3": {
+   "svg": "aab1f78fa3f7f6ff4ab19ef7f0e7fcc2ceb4da48b525cb625ac10a1df9a12041",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 6 long page 4": {
+   "svg": "7c5043a85f8d2433ecaa7ef6b21a6b755373eca5307ead98e6f37455559e8a2f",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 6 long page 5": {
+   "svg": "374d34574075b5575bd4d048862acd0fbcafd252b578b688c33accd6c11add4e",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
+  },
+  "paginated list-beside 6 long page 6": {
+   "svg": "7a5c9d47bdabe9ab911465e192063aae69588a4bf6722260eae3febbad5d8923",
+   "png": "26bbd374dca98720621b46abab037347fd6e433ee93cd59d7d96d31902594b47",
+   "bytes": 14353
   },
   "paginated process 4 long page 1": {
    "svg": "82998b48a1eb44d42e3dec41424e7c29461845c01bcfbc570b53cd8a82228a7d",

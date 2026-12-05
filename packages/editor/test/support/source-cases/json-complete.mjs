@@ -3,6 +3,10 @@
 // [id, requirement, title, format, doc, steps, expect, options?]; see support/source-keyboard.mjs.
 import { K, M, T, WAIT } from '../source-keyboard.mjs';
 import { phase4Json } from './phase4-extras.mjs';
+import { gallery } from '@openpresentation/gallery';
+
+// The layout list offers every layout of the registered catalog: its count follows the catalog, not a constant.
+const LAYOUTS = Object.keys(gallery.layouts).length;
 
 const KEY = '{\n  "slides": [],\n  |\n}';
 const OBJ = KEY;
@@ -16,7 +20,7 @@ export const jsonTriggers = [
   ['J-TRG-005', 'R-CMP-02', 'typing : after a key opens the value list (enum)', 'json', '{\n  "slides": [],\n  "design": {\n    "titleAlignment"|\n  }\n}', [T(':')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['J-TRG-006', 'R-CMP-02', 'typing : after an object key offers a template', 'json', '{\n  "slides": [],\n  "design"|\n}', [T(':')], { popup: { open: 1, has: ['{}'] } }],
   ['J-TRG-007', 'R-CMP-02', 'a space after the colon opens the value list', 'json', '{\n  "slides": [],\n  "template":|\n}', [T(' ')], { popup: { open: 1, has: ['true', 'false'] } }],
-  ['J-TRG-008', 'R-CMP-02', 'a quote at a catalog value position opens the catalog ids', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('"')], { popup: { open: 1, has: ['pillars', 'agenda', 'cover'], count: [20, 40] } }],
+  ['J-TRG-008', 'R-CMP-02', 'a quote at a catalog value position opens the catalog ids', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('"')], { popup: { open: 1, has: ['pillars', 'agenda', 'cover'], count: [LAYOUTS, LAYOUTS] } }],
   ['J-TRG-009', 'R-CMP-04', 'free text never opens a list', 'json', '{\n  "slides": [{"title": |}]\n}', [T('"Rev')], { popup: { open: 0 } }],
   ['J-TRG-010', 'R-CMP-04', 'notes never open a list', 'json', '{\n  "slides": [{"notes": |}]\n}', [T('"He said ')], { popup: { open: 0 } }],
   ['J-TRG-011', 'R-CMP-04', 'a number field opens nothing', 'json', '{\n  "slides": [],\n  "duration": |\n}', [T('4')], { popup: { open: 0 } }],
@@ -37,8 +41,8 @@ const CTRL = [
   ['enum after the colon', '{\n  "slides": [],\n  "design": {"titleAlignment": |}\n}', ['start', 'center', 'end'], [3, 3]],
   ['enum in empty quotes', '{\n  "slides": [],\n  "design": {"titleAlignment": "|"}\n}', ['start', 'center', 'end'], [3, 3]],
   ['enum partial', '{\n  "slides": [],\n  "design": {"titleAlignment": "ce|"}\n}', ['center'], [1, 1]],
-  ['catalog ref in empty quotes', '{\n  "slides": [{"layout": "|"}]\n}', ['agenda', 'chart', 'closing', 'cover'], [20, 40]],
-  ['catalog ref after the colon', '{\n  "slides": [{"layout": |}]\n}', ['agenda', 'chart', 'closing', 'cover'], [20, 40]],
+  ['catalog ref in empty quotes', '{\n  "slides": [{"layout": "|"}]\n}', ['agenda', 'chart', 'closing', 'cover'], [LAYOUTS, LAYOUTS]],
+  ['catalog ref after the colon', '{\n  "slides": [{"layout": |}]\n}', ['agenda', 'chart', 'closing', 'cover'], [LAYOUTS, LAYOUTS]],
   ['object-valued key after the colon', '{\n  "slides": [],\n  "design": |\n}', ['{}'], null],
   ['inside an existing {}', '{\n  "slides": [],\n  "design": {|}\n}', ['theme', 'colorScheme', 'fontScheme', 'background'], null],
   ['array item (audience)', '{\n  "slides": [],\n  "audience": ["|"]\n}', ['board', 'customer'], null],
