@@ -2,6 +2,7 @@ import {XMLParser} from 'fast-xml-parser';
 import {normalizeCrop, withoutSvgBlip} from './svg-image.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentTags, upgradeTag} from './legacy-tags.js';
+import {BLOCK_SIZE_KEY} from '@openpresentation/opf/composition';
 
 // FA-23 (OPF 0.15): image blocks and image backgrounds as native pictures.
 //
@@ -28,8 +29,8 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 export const canonical = value => JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().filter(key => !(key === '#text' && typeof item[key] === 'string' && !item[key].trim())).map(key => [key, item[key]])) : item);
 
-/** An image block's own fields (everything but its type, asset, id, caption and extensions). */
-export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adjust', 'stroke', 'opacity', 'recolor', 'overlay', 'aspectRatio', 'placement', 'portrait']);
+/** An image block's own fields (everything but its type, asset, id, caption and extensions). FR-21's size is one: an unchanged picture reads back with it. */
+export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adjust', 'stroke', 'opacity', 'recolor', 'overlay', 'aspectRatio', 'placement', 'portrait', BLOCK_SIZE_KEY]);
 /** An image background's own fields besides its source. */
 export const BACKGROUND_IMAGE_KEYS = Object.freeze(['alt', 'fit', 'focus', 'opacity', 'recolor', 'overlay']);
 

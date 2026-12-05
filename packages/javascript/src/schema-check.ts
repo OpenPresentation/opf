@@ -13,6 +13,7 @@ import { layoutTemplateIssues } from "./layout-template.js";
 import { annotationIssues } from "./annotation-validation.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
+import { BLOCK_SIZE_KEY } from "./block-size.js";
 import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
@@ -172,9 +173,9 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
 // RR-34: payload kinds whose blocks may carry a caption.
 const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "embed", "diagram"]);
 // FA-22: fit, focus, the image treatments and placement belong to image payloads only (LH-132: and a person's `portrait`).
-const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"] as const;
-// SH-02: the image options a shape block also takes, and the keys only a shape block takes.
-const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity"]);
+const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
+// SH-02: the image options a shape block also takes (FR-21: and its size), and the keys only a shape block takes.
+const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity", BLOCK_SIZE_KEY]);
 const shapeOptionFields = SHAPE_BLOCK_KEYS.filter((field) => field !== "path");
 
 function isSchemaName(value: unknown): value is SchemaName {
@@ -320,7 +321,7 @@ function validateContentPayload(
   const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
   // FA-22: image options on anything but an image payload, and a placement anywhere but a top-level block.
   const imageOptionIssues = (reason: string, params: Record<string, unknown> = {}, except: ReadonlySet<string> = new Set()) => {
-    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on an image payload; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
+    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${shapeImageFields.has(field) ? "an image or shape block" : "an image payload"}; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
   };
   // SH-02: shape options on anything but a shape block.
   const shapeOptionIssues = (reason: string, params: Record<string, unknown> = {}) => {
@@ -329,6 +330,14 @@ function validateContentPayload(
   };
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
+  }
+  // FR-21: a placed picture's band along the slide edge is its frame, so it takes no size.
+  if (hasOwn(value, "placement") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a placed picture: its band along the slide edge is its frame. Remove ${BLOCK_SIZE_KEY}, or remove placement to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY }));
+  }
+  // FR-21: a person's portrait takes the size its card gives it (LH-132), so it takes no size of its own either.
+  if (hasOwn(value, "portrait") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a person's portrait: the person's card sizes it. Remove ${BLOCK_SIZE_KEY}, or remove portrait to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY, beside: "portrait" }));
   }
   if (hasBlocks || explicitType === "group") {
     if (hasOwn(value, "caption")) issues.push(captionIssue("a group cannot carry one"));

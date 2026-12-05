@@ -354,3 +354,19 @@ Decisions about where the items of Report 1 of the decks study are built and tra
 | F5's weights | They land in phase 1 (the study put them in phase 2). `weight` draws the nearest face the pack has and reports a substitution, so the pack's new cuts (design defaults DD-03) work with no further change | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
 | F5's `chip` on the eyebrow | It comes with FR-12 (F4, which defines the chip), not FR-13 | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
 | Other programs' items | F17 (title-less slides) is the format audit program's item; L3 (and L1, L2, L4, L5) the layout harvest's; I1, I2, I7, X1, X2, F24 and D2 the shapes program's; I3 to I6 and P1 to P7 native testing's. Each is a row in that program's burndown | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
+
+### FR-21: a size on picture and shape blocks (F25)
+
+The calls of opf#1613. Each was taken as the schema review of opf#1613 (Fable 5.2, 2026-12-04) recommends, while the merge waits for the owner. He can overrule any of them.
+
+| Subject | Call | Who |
+| --- | --- | --- |
+| Where a sized block sits | Centered across its cell. Down the cell it sits where a block without a size would: at the top unless the cell or row is centered or bottom-aligned; in the middle when `height` is a fraction (a share of the cell). Once FR-15 is on main, `place` moves it on the cross axis | Builder, 2026-12-04, as the review recommends (its question 3) |
+| Both sides given | The sized box is the frame (a `rect` at 320 by 180 is 320 by 180, a round picture an oval), unless the block sets `aspectRatio`, which still wins inside the box | Builder, 2026-12-04, as the review recommends (its question 2) |
+| A side left out | It follows the block's known proportions (`aspectRatio`, a round picture's, a preset's, an embedded contained picture's); a picture whose proportions core cannot read keeps the cell's side, and the docs say to give it `aspectRatio` | Builder, 2026-12-04 |
+| Fractions | `width` and `height` are at most 1, the image callout's limit; 1 draws the block as without a size, with no finding | Builder, 2026-12-04 |
+| A pixel size larger than the cell | Drawn at the cell's size with the warning `opf/block-size-clamped`, not an error, so a strict slide is not refused for it | Builder, 2026-12-04 |
+| `size` with `placement` or `portrait` | An error, `opf/image-placement-invalid` at the size: a placed picture's band is its frame and a portrait's card sizes it. The schema states both (`not` in the size's dependent schema) | Builder, 2026-12-04, as the review recommends (its question 4) |
+| Team portraits and the picture track | A sized picture is never a team portrait and never takes the automatic picture track; one sized picture turns the automatic team off for every card. The docs say so and a test pins it; there is no warning | Builder, 2026-12-04 |
+| Where the cell gives room back | Only in a column (a size that fixes the height) and in an automatic row of two or three blocks (a size that fixes the width); elsewhere the cell keeps its size. To revisit with FR-15's `distribute` | Builder, 2026-12-04, as the review recommends (its question 5) |
+| The name | `size`, an object, on the block; no flat `width` or `widthPx` keys | Builder, 2026-12-04, as the review recommends (its question 1) |

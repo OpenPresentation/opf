@@ -36,7 +36,8 @@ const deck = () => ({
     // LH-132: how a person's picture is drawn in a team (it changes nothing on a lone picture).
     portrait: "side",
   };
-  assert.deepEqual(Object.keys(fields).sort(), [...IMAGE_TREATMENT_FIELDS].sort());
+  // FR-21: a placed picture takes no size (its band is its frame), so size is set in fr-21-block-size.mjs.
+  assert.deepEqual(Object.keys(fields).sort(), IMAGE_TREATMENT_FIELDS.filter((key) => key !== "size").sort());
   const change = setImageTreatment(editor, "slides.0.blocks.0", fields);
   assert.equal(change.changed, true);
   assert.equal(editor.snapshot().undoDepth, 1);

@@ -26,7 +26,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
 | FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | in-progress |
 | FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | todo |
-| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | todo |
+| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | in-progress |
 | FR-22 | F9: Chart axes, gridlines, data labels and chart title. Phase 2 (0.39.0) | [Below](#fr-22-chart-axes-gridlines-data-labels-and-chart-title-f9) | todo |
 | FR-23 | F7: Metric value color, label place, ring and bar gauges. Phase 2 (0.39.0) | [Below](#fr-23-metric-value-color-label-place-and-gauges-f7) | todo |
 | FR-24 | F10: Pictures on the overlay layer and per-side picture inset (breaking: `inset` boolean to number or object). Phase 2 (0.39.0) | [Below](#fr-24-pictures-on-the-overlay-layer-and-per-side-inset-f10) | todo |
@@ -478,10 +478,12 @@ Small pictures in groups were steered with group padding at its maximum or with 
 
 Acceptance:
 
-- `size: { width, height, widthPx, heightPx }` on picture and shape blocks (the names `OverlayAnchor` uses): fractions of the cell or reference px; composition keeps the rest of the cell and places the block by `place` (FR-15).
-- PowerPoint: geometry only; the importer needs no change.
+- `size: { width, height, widthPx, heightPx }` on picture and shape blocks (the names `OverlayAnchor` uses): fractions of the cell or reference px. Composition keeps the rest of the cell empty and centers the block across it; down the cell the block keeps the anchor a block without a size has. Whichever of FR-15 and FR-21 lands second makes `place` (FR-15) move a sized block on the cross axis.
+- PowerPoint: the picture or shape is exported at its sized frame. The importer reads `size` back while the block is unchanged: a picture from its image tag, a shape block from the slide's content record.
 
 Progress log:
+
+- 2026-12-04: in progress, opf#1613. Built in core, PowerPoint export and import, and the editor, with docs, an example deck, conformance cases and a coverage slide. The picture review and the schema review (both Fable 5.2) asked for changes; they are in the same pull request. The calls are under 0.38.0 in [decisions.md](decisions.md). The merge waits for the owner.
 
 ## FR-22: chart axes, gridlines, data labels and chart title (F9)
 

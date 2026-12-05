@@ -7,7 +7,7 @@ import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
 import { isAuthoringColorRef } from "./color-authoring.js";
-import { SHAPE_PRESETS } from "@openpresentation/opf/composition";
+import { BLOCK_SIZE_KEY, SHAPE_PRESETS } from "@openpresentation/opf/composition";
 
 export const IMAGE_FITS = Object.freeze(["cover", "contain", "stretch", "auto"]);
 /** SH-02: a frame's mask is any of the 187 DrawingML presets (rect, roundRect, ellipse, hexagon, chevron, ...). */
@@ -16,7 +16,7 @@ export const IMAGE_EDGES = Object.freeze(["start", "end", "top", "bottom"]);
 /** LH-132: how a person's picture is drawn in a team: the avatar, beside the text, or across the top of the card. */
 export const IMAGE_PORTRAITS = Object.freeze(["avatar", "side", "top"]);
 /** The fields an image block carries besides its `image`, in schema order. */
-export const IMAGE_TREATMENT_FIELDS = Object.freeze(["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"]);
+export const IMAGE_TREATMENT_FIELDS = Object.freeze(["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const bad = (message, details) => fail("invalid-image-treatment", message, details);
@@ -57,6 +57,27 @@ export function normalizeRecolor(value) {
   if (value === "grayscale") return value;
   if (isObject(value)) return { dark: colorRef(value.dark, "The duotone dark color"), light: colorRef(value.light, "The duotone light color") };
   throw bad('Recolor is "grayscale" or a duotone { dark, light }.', { field: "recolor", value });
+}
+
+/**
+ * FR-21: a block size `{ width?, height?, widthPx?, heightPx? }`, shared by image and shape blocks: each dimension a fraction of the
+ * block's cell (above 0, at most 1) or reference pixels (above 0, at most 1280), not both. Blank members are left out; a size with no
+ * member left is `null` (remove the key).
+ */
+export function normalizeBlockSize(value, error = bad) {
+  if (!isObject(value)) throw error("A size is { width, height } as fractions of the cell, or { widthPx, heightPx } in reference pixels, for example { widthPx: 150 }.", { field: BLOCK_SIZE_KEY, value });
+  const out = {};
+  for (const [key, max] of [["width", 1], ["height", 1], ["widthPx", 1280], ["heightPx", 1280]]) {
+    const raw = value[key];
+    if (raw === undefined || raw === null || raw === "") continue;
+    const number = Number(raw);
+    if (!(Number.isFinite(number) && number > 0 && number <= max)) throw error(max === 1 ? `The size's ${key} is a fraction of the cell above 0 and at most 1.` : `The size's ${key} is reference pixels above 0 and at most 1280.`, { field: BLOCK_SIZE_KEY, value });
+    out[key] = number;
+  }
+  for (const key of Object.keys(value)) if (!["width", "height", "widthPx", "heightPx"].includes(key)) throw error(`A size has width, height, widthPx and heightPx, not ${key}.`, { field: BLOCK_SIZE_KEY, value });
+  if (out.width !== undefined && out.widthPx !== undefined) throw error("Give the size's width as a fraction (width) or in pixels (widthPx), not both.", { field: BLOCK_SIZE_KEY, value });
+  if (out.height !== undefined && out.heightPx !== undefined) throw error("Give the size's height as a fraction (height) or in pixels (heightPx), not both.", { field: BLOCK_SIZE_KEY, value });
+  return Object.keys(out).length ? out : null;
 }
 
 /** A placement `{ edge, size?, inset? }`: the block bleeds to that slide edge and takes `size` (0.1 to 0.9, default 0.5) of the slide. */
@@ -115,6 +136,8 @@ function normalizeField(key, value) {
       return normalizeOverlay(value);
     case "placement":
       return normalizePlacement(value);
+    case BLOCK_SIZE_KEY:
+      return normalizeBlockSize(value);
     case "portrait":
       if (!IMAGE_PORTRAITS.includes(value)) throw bad(`A person's portrait is one of ${IMAGE_PORTRAITS.join(", ")}.`, { field: key, value });
       return value;
@@ -187,6 +210,11 @@ export function imageTreatmentPatches(presentation, blockPath, fields) {
       continue;
     }
     const value = normalizeField(key, raw);
+    // FR-21: a size with every member blank removes the key.
+    if (value === null) {
+      if (payload[key] !== undefined) patches.push({ op: "remove", path: at });
+      continue;
+    }
     if (key === "placement") {
       if (!placeable(parts)) throw fail("placement-not-top-level", "Only an image block directly in the slide's blocks can bleed to an edge, not one inside a group or region or the slide's own image.", { path: blockPath });
       if (usedEdges(presentation, parts).has(value.edge)) throw fail("placement-edge-taken", `Another image already bleeds to the ${value.edge} edge of this slide. Choose another edge or move that image first.`, { path: blockPath, edge: value.edge });

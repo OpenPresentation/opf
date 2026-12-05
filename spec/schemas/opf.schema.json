@@ -3279,12 +3279,54 @@
       "required": ["image"]
     },
     "ImageOrShapeBlockOption": {
-      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
+      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity, size): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
+    },
+    "BlockSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The size of a shape or image block in its cell, when the shape or picture should be smaller than the cell. 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Give each side one way. With both sides, the box is the block's frame, unless the block sets aspectRatio. A side left out follows the block's known proportions: its aspectRatio, a round picture's (shape: ellipse), a shape preset's, or a contained picture's own when its file is embedded as a data: URL. A picture of unknown proportions keeps the cell's other side. The block is centered across its cell and sits down it where a block without a size would, in the middle when 'height' is a fraction. A pixel size larger than the cell is drawn at the cell's size (opf/block-size-clamped). Not with placement or portrait.",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's width as a fraction of its cell's width, up to 1. For a width in pixels use 'widthPx'; not both."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's height as a fraction of its cell's height, up to 1. For a height in pixels use 'heightPx'; not both."
+        },
+        "widthPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's width in reference pixels at a 720-pixel short edge, whatever size its cell has. Instead of 'width'."
+        },
+        "heightPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's height in reference pixels at a 720-pixel short edge. Instead of 'height'."
+        }
+      },
+      "allOf": [
+        { "not": { "required": ["width", "widthPx"] } },
+        { "not": { "required": ["height", "heightPx"] } }
+      ],
+      "examples": [
+        { "widthPx": 150 },
+        { "width": 0.6 },
+        { "widthPx": 320, "heightPx": 180 },
+        { "height": 0.5 }
+      ]
     },
     "ContentPayload": {
       "type": "object",
@@ -3321,6 +3363,12 @@
         },
         "opacity": {
           "$ref": "#/$defs/ImageOrShapeBlockOption"
+        },
+        "size": {
+          "allOf": [
+            { "$ref": "#/$defs/ImageOrShapeBlockOption" },
+            { "not": { "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }] } }
+          ]
         },
         "fill": {
           "$ref": "#/$defs/ShapeBlockOption"
@@ -3518,6 +3566,11 @@
           "exclusiveMinimum": 0,
           "maximum": 10,
           "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest centered box with this ratio inside the block's region, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
+        },
+        "size": {
+          "$ref": "#/$defs/BlockSize",
+          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block fills its cell. See BlockSize.",
+          "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
         },
         "shape": {
           "$ref": "#/$defs/ShapePreset",

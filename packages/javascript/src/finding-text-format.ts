@@ -8,6 +8,7 @@
  */
 import type { Finding } from "./generated/types/finding.js";
 import { describeFinding } from "./finding-text.js";
+import { BLOCK_SIZE_KEY } from "./block-size.js";
 import {
   type RuleText,
   KIND_WORDS,
@@ -119,10 +120,15 @@ const captionUnsupportedPayload: RuleText = (finding) => {
 };
 
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
-  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image payload/)?.[1];
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   const kind = type ?? (/a group cannot carry them/.test(finding.message) ? "group" : undefined);
   if (!field) return undefined;
+  // FR-21: an option shape blocks take too (schema-check's shapeImageFields) names both.
+  if (/ is only valid on an image or shape block/.test(finding.message)) return {
+    message: `${code(field)} only applies to pictures and shapes; this block is ${kind ? kindPhrase(kind) : "neither"}.`,
+    next: `remove ${code(field)}, or move it onto an image or shape block.`,
+  };
   return {
     message: `${code(field)} only applies to pictures; this block is ${kind ? kindPhrase(kind) : "not a picture"}.`,
     next: `remove ${code(field)}, or move it onto an image.`,
@@ -203,7 +209,12 @@ const connectorEndMissing: RuleText = (finding) => {
 };
 
 const imagePlacementInvalid: RuleText = (finding) => {
-  const { edge, blocks } = params(finding);
+  const { edge, blocks, field } = params(finding);
+  // FR-21: a size beside a placement.
+  if (field === BLOCK_SIZE_KEY) return {
+    message: `A placed picture takes no ${code(BLOCK_SIZE_KEY)}: its band along the slide edge is its frame.`,
+    next: `remove ${code(BLOCK_SIZE_KEY)}, or remove ${code("placement")} to draw the picture at its size in its cell.`,
+  };
   if (typeof edge === "string" && Array.isArray(blocks) && blocks.length === 2) {
     return {
       message: `Blocks ${Number(blocks[0]) + 1} and ${Number(blocks[1]) + 1} are both placed on the ${edge} edge, and a slide edge takes one placed image.`,

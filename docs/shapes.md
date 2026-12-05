@@ -21,7 +21,26 @@ This page covers [shape blocks](#a-shape-block) and their properties, [overlay s
 
 A block with `shape` and no `image`, or with a custom `path`, is a shape block (`type: "shape"`). It composes like any other block: automatic composition and layout regions give it a cell, and the shape takes the largest frame of its own proportions centered in that cell (the region's anchor places it vertically). The proportions are the block's `aspectRatio`, else the preset's: 1:1 for the round and regular shapes (`ellipse`, `star5`, `hexagon`, `heart`, the flowchart connectors), 2:1 for horizontal arrows and bands (`rightArrow`, `chevron`, `ribbon`, `wave`), 1:2 for vertical ones (`upArrow`, `can`, `leftBrace`) and 3:2 otherwise (`rect`, `roundRect`, the callouts and most flowchart shapes). A layout region that takes pictures (`image`) also takes shapes; a region can name `shape` in `accepts` too.
 
+A shape block can also take a `size` (FR-21, below): then its frame is drawn at that size in the cell rather than at the cell's.
+
 A shape draws its own fill and outline, so it is never drawn on a card. `composeSlide` reports it as an item with `field: "shape"` and `ComposedItem.shape`: the frame, the evaluated paths in slide coordinates, the text rectangle, the effective fill, stroke and text color, and the effects.
+
+### Sizing a block
+
+`size` sets how large an image or shape block is drawn in its cell (FR-21), when the cell is larger than the block should be: a 150-pixel round portrait over a bio, an arrow at 60% of its column's width. Each side is a fraction of the cell (`width`, `height`, above 0 and at most 1) or reference pixels (`widthPx`, `heightPx`, at most 1280, the units of a 720-pixel short edge), one of the two per side.
+
+```json
+{ "image": { "src": "asset:lead", "alt": "Portrait of the team lead" }, "shape": "ellipse", "size": { "widthPx": 150 } }
+{ "shape": "rightArrow", "size": { "width": 0.6 }, "text": "Step three" }
+```
+
+- The sized box is centered across the cell. Down the cell it sits where a block without a size would: at the top, unless the cell or row is centered (an automatic row of a badge beside a paragraph is) or bottom-aligned. A `height` fraction is a share of the cell, so that box sits in the middle. The rest of the cell stays empty.
+- A side the size leaves out follows the block's known proportions: its `aspectRatio`, a round picture's (`shape: "ellipse"`), the preset's, or a contained picture's own when its file is embedded (a `data:` URL core can read). So `{ "widthPx": 150 }` on a round picture is a 150-pixel circle, and on a `rightArrow` a 150 by 75 arrow. A picture whose proportions core cannot read (a file by path or URL, or `fit: "cover"` with no `aspectRatio`) keeps the cell's other side: a strip as tall as the cell, with its caption at the cell's foot. Give such a picture its `aspectRatio`.
+- With both sides given, the box is the frame: `{ "widthPx": 320, "heightPx": 180 }` on a `rect` is 320 by 180, and on a round picture or an `ellipse` shape an oval. A block's own `aspectRatio` still wins: its frame is the largest box of that ratio inside the sized box.
+- In a column (a group with `mode: "column"`, or an automatic column) a size that fixes the block's height asks only for that height, so the blocks under it take the rest: `heightPx`, or a width when the frame's proportions are known (a shape, a round picture (`shape: "ellipse"`) or one with `aspectRatio`, or a contained picture whose file proportions core can read). In an automatic row of two or three blocks a size that fixes the width asks only for that width. Anywhere else (a layout region, a grid cell, a `weights` track) the cell keeps the size composition gave it.
+- A fraction is at most the cell. A pixel size larger than the cell is drawn at the cell's size and reported as the warning `opf/block-size-clamped` at `<block>/size` (strict composition does not refuse it).
+- A sized picture's caption sits right under the picture, starting at its edge and as wide as it. A sized picture never takes the automatic picture track (LH-80), and it is never a team portrait: one sized picture among people turns the automatic team off for every card, so the others are drawn as plain pictures too. `size` with `placement` or with `portrait` is an error (`opf/image-placement-invalid` at `<block>/size`): a placed picture's band is its frame, and a portrait's card sizes it.
+- PowerPoint gets the geometry only: the native picture or shape at the sized frame. An unchanged picture reads back with its size from its image tag, and an unchanged shape block from the slide's content record; an edited one reads back as drawn.
 
 ### Text inside
 
