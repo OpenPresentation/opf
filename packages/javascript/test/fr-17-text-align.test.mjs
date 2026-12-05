@@ -169,7 +169,7 @@ describe("FR-17 text alignment: run warnings", () => {
   });
 
   test("no warning where a run's align works", () => {
-    const found = warningsOf({ title: "Plan", blocks: [{ text: [{ text: "A", align: "center" }] }, { shape: "rect", text: [{ text: "B", align: "end" }] }], shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, text: [{ text: "C", align: "end" }] }] });
+    const found = warningsOf({ title: "Plan", blocks: [{ text: [{ text: "A", align: "center" }] }, { shape: "rect", text: [{ text: "B", align: "end" }] }], shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, text: [{ text: "C", align: "end" }] }, { shape: "rect", x: 0.4, y: 0.1, width: 0.2, height: 0.1, align: "end", text: "D" }] });
     assert.deepEqual(found.filter((finding) => finding.ruleId.startsWith("opf/run-align")), []);
   });
 

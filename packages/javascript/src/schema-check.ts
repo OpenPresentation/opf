@@ -951,7 +951,8 @@ function runAlignWarnings(root: unknown): ValidationIssue[] {
   const visit = (node: unknown, path: string, depth = 0): void => {
     if (depth > 40) return; // a deeper value is data, not a slide; it never holds a run
     if (Array.isArray(node)) {
-      const runs = node.filter(isAlignedRun);
+      const entries = /[/](shapes|blocks|slides)$/u.test(path) ? [] : node; // blocks and overlay shapes carry `text` and `align` too, but are not runs
+      const runs = entries.filter(isAlignedRun);
       if (runs.length > 0 && runs.some((run) => hasOwn(run, "align"))) {
         if (RUN_ALIGN_TEXT_PATH.test(path)) {
           // The paragraphs are the text between two line breaks; a run's text can span several, and it counts in each.
