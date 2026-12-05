@@ -330,7 +330,7 @@ function validateContentPayload(
   // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
   // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
   // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
-  // surface emphasis is found by composition (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect).
+  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect).
   if (hasOwn(value, "surface") && !options.slideRoot) {
     const surface = value.surface, at = pathFor(path, "surface");
     const ignored = (reason: string, why: string) => issues.push(semanticIssue(at, `surface is not drawn: ${why}`, { code: "surface-ignored", reason }));

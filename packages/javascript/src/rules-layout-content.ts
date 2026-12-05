@@ -15,8 +15,6 @@ const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 
 // ------------------------------------------------------------------ layout
 
 const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
-// FR-14: a block's own surface in a layout region of surface emphasis (the rest of opf/surface-ignored is found in schema-check).
-const surfaceIgnoredRule = ruleInfo('opf/surface-ignored');
 const REGION_RULES = { 'region-unknown': regionUnknownRule, 'region-kind': regionKindRule, 'region-full': regionFullRule, 'layout-unplaced': unplacedRule } as const;
 
 /**
@@ -41,7 +39,7 @@ const layoutRules: ValidationRule[] = [
 		info: overflowRule,
 		// Format validates anchor identities in schema-check without composition. Geometry may add
 		// the same located finding during an enabled layout audit, but must not trigger one.
-		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, surfaceIgnoredRule],
+		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule],
 		run(context) {
 			// Diagnostics about deck-level settings (header, footer, design) repeat on every slide; report each once.
 			const deckLevel = new Set<string>();
@@ -74,8 +72,10 @@ const layoutRules: ValidationRule[] = [
 						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (labelPosition 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
 					// FR-07: band labels listed in the legend because they do not fit inside their bands: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'chart-band-labels-in-legend') continue;
+					// FR-14: a block's own surface in a layout region of surface emphasis, which only composition knows (the format rule
+					// opf/surface-ignored reads the document alone, so `only: ['format']` composes nothing): content not drawn as authored.
 					else if (diagnostic.code === 'surface-ignored')
-						context.report(surfaceIgnoredRule, { path, slide, message: diagnostic.message, help: 'Remove the surface, or move the block out of the emphasis region (its region pin) if it needs a surface of its own.' });
+						context.report(unresolvedRule, { path, slide, message: diagnostic.message, help: 'Remove the surface, or move the block out of the emphasis region (its region pin) if it needs a surface of its own.' });
 					// FR-07, part 3: a gauge its region cannot hold, drawn as a plain metric: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'metric-gauge-dropped') continue;
 					// RR-105: a timeline period shorter than its marker (geometry, not overflow).

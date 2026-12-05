@@ -470,7 +470,7 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 
 Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
 
-**Why.** The `surface` of a block is not drawn inside a block, group or layout region on the emphasis surface (`none` there is not reported), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
