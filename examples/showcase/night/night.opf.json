@@ -1,0 +1,982 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Osterly Valley skyglow survey 2026",
+  "description": "Showcase deck for the night theme: the results of a night-sky brightness survey by an invented volunteer association. Every slide names a layout and nothing else; the theme decides the grounds, the type and the colors. The organization, the places and every number are invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "night"
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "How dark is our night?",
+      "subtitle": "Osterly Valley skyglow survey 2026",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/river-lights-from-orbit.jpg",
+            "alt": "A thin trail of city lights along a river at night seen from orbit."
+          }
+        }
+      ]
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda-beside",
+      "title": "Tonight",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "What we measured",
+            "Where the light comes from",
+            "What three councils agreed"
+          ]
+        },
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/dune-sundown.jpg",
+            "alt": "The sun setting on a dark dune horizon under a streak of cloud."
+          }
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "layout": "statement",
+      "title": "From the valley floor we count 400 stars. Our grandparents counted 2,500."
+    },
+    {
+      "id": "part-one",
+      "layout": "section-picture",
+      "title": "What we measured",
+      "subtitle": "Part one: 48 sites, 61 clear nights",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/city-beyond-forest.jpg",
+            "alt": "A city skyline at dusk seen across a dark forest valley."
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The survey in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "48",
+            "label": "Measuring sites",
+            "description": "Fell top to town center"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "61",
+            "label": "Clear nights",
+            "description": "January to October"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2,920",
+            "label": "Readings",
+            "description": "Taken by 37 volunteers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trend",
+      "layout": "chart-beside",
+      "title": "The sky over Osterly is half again as bright",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Year",
+                "Brightness overhead (2019 = 100)"
+              ],
+              "rows": [
+                [
+                  "2019",
+                  100
+                ],
+                [
+                  "2020",
+                  105
+                ],
+                [
+                  "2021",
+                  112
+                ],
+                [
+                  "2022",
+                  118
+                ],
+                [
+                  "2023",
+                  126
+                ],
+                [
+                  "2024",
+                  133
+                ],
+                [
+                  "2025",
+                  141
+                ],
+                [
+                  "2026",
+                  150
+                ]
+              ]
+            },
+            "legend": "none",
+            "dataLabels": true,
+            "alt": "Sky brightness straight overhead at Osterly village green, as an index with 2019 at 100: it rises every year and reaches 150 in 2026.",
+            "highlight": {
+              "categories": [
+                "2026"
+              ]
+            }
+          }
+        },
+        {
+          "text": "Brightness straight overhead has risen about six percent a year since our first readings in 2019."
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "layout": "metrics-beside",
+      "title": "Three sites, one valley",
+      "subtitle": "Stars visible to the naked eye on a clear night.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "2,300",
+            "label": "Harrow Fell reservoir"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "900",
+            "label": "Osterly village green"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "140",
+            "label": "Mill Street car park"
+          }
+        }
+      ]
+    },
+    {
+      "id": "orbit",
+      "layout": "image",
+      "title": "Every lamp in this picture is lighting the sky",
+      "blocks": [
+        {
+          "image": {
+            "src": "./photos/city-lights-from-orbit.jpg",
+            "alt": "A large city at night seen from orbit, split by a dark river."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "layout": "chart",
+      "title": "Where the light comes from",
+      "blocks": [
+        {
+          "diagram": {
+            "source": "flowchart LR\n  A[Street lamps] --> S[Skyglow over Osterly]\n  B[Sports floodlights] --> S\n  C[Shop fronts and signs] --> S\n  D[Homes and gardens] --> S",
+            "syntax": "mermaid",
+            "alt": "Four sources feed the skyglow over Osterly: street lamps, sports floodlights, shop fronts and signs, and homes and gardens."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixes",
+      "layout": "pillars",
+      "title": "Three fixes that cost little",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shield",
+              "description": "A hood sends the light down to the pavement.",
+              "icon": "lucide:lamp-ceiling"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Warm",
+              "description": "Amber light scatters far less than blue-white.",
+              "icon": "lucide:sunset"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Dim",
+              "description": "Half power once the streets are empty.",
+              "icon": "lucide:moon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mill-street",
+      "layout": "hero",
+      "title": "Mill Street went first",
+      "blocks": [
+        {
+          "region": "lead",
+          "metric": {
+            "value": "58%",
+            "label": "less light sent upward"
+          }
+        },
+        {
+          "region": "body",
+          "text": "Forty-two lamps were shielded in May. Nobody has asked for the old ones back."
+        },
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/forest-road-dusk.jpg",
+            "alt": "An empty road curving into dark trees at dusk."
+          }
+        }
+      ]
+    },
+    {
+      "id": "agreed",
+      "layout": "list-beside",
+      "title": "What three councils agreed",
+      "subtitle": "Signed at Osterly on 9 October.",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Audit every public lamp",
+              "description": "All 1,860 lamps in the valley, by March."
+            },
+            {
+              "text": "Shield before replacing",
+              "description": "A hood costs a tenth of a new lamp."
+            },
+            {
+              "text": "Dim from midnight to five",
+              "description": "On every road without a night bus."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "residents",
+      "layout": "image-beside",
+      "title": "Darkness has residents",
+      "blocks": [
+        {
+          "image": {
+            "src": "./photos/flower-on-dark.jpg",
+            "alt": "A single pale violet flower on a stem against a dark background."
+          }
+        },
+        {
+          "text": "Moths feed on the valley's night-opening flowers. Under a bright lamp they circle until dawn and feed on nothing."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Turn one light down tonight",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A lamp audit is free for every household in the valley.\naudit@osterlydarksky.example"
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "agenda-beside": {
+          "name": "Agenda beside",
+          "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "direction": "column",
+              "size": 3,
+              "regions": [
+                {
+                  "name": "title"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "list",
+                    "text"
+                  ],
+                  "flow": "column",
+                  "arrangement": "numbered",
+                  "anchor": "middle"
+                }
+              ]
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "List the parts of a talk beside a picture that fills its side of the slide to the edges. Keep the agenda to one short list; a long agenda reads better on the agenda layout, which flows into columns.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda-beside.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "section-picture": {
+          "name": "Section picture",
+          "summary": "A divider between parts with a picture beside the section title.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover",
+            "variant": "accent1"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "image": {
+          "name": "Image",
+          "summary": "One picture, filling the slide or shown whole, under an optional title.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video",
+                "diagram"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Let one picture carry the message. A photo close to the frame's shape fills it with a light crop (at most 7.5% off each edge); any other picture, a diagram or an SVG is shown whole at its own proportions (fit auto). Add a short title or caption to explain what the audience should notice. For a full-bleed crop of any picture, set the image block's fit to cover; to never crop, contain.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
+          },
+          "design": {
+            "imageFit": "auto"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "hero": {
+          "name": "Hero",
+          "summary": "A lead message and its supporting points beside a full-height picture.",
+          "tags": [
+            "Mixed"
+          ],
+          "direction": "row",
+          "regions": [
+            {
+              "direction": "column",
+              "size": 3,
+              "regions": [
+                {
+                  "name": "title"
+                },
+                {
+                  "name": "lead",
+                  "size": "auto",
+                  "accepts": [
+                    "text",
+                    "quote",
+                    "metric"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "group"
+                  ],
+                  "role": "supporting",
+                  "flow": "auto"
+                }
+              ]
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video",
+                "diagram"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Combine a prominent visual or message with supporting content. Use it when one element should lead the audience into the details.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/hero.svg"
+          }
+        },
+        "list-beside": {
+          "name": "List beside",
+          "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "listStyle": "rows"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list-beside.svg"
+          }
+        },
+        "image-beside": {
+          "name": "Image beside",
+          "summary": "A picture or video beside text.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "media",
+                  "accepts": [
+                    "image",
+                    "video",
+                    "diagram"
+                  ],
+                  "role": "media",
+                  "max": 1,
+                  "anchor": "middle"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "group"
+                  ],
+                  "flow": "auto",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
+          },
+          "design": {
+            "imageFit": "contain"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "themes": {
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
+            },
+            {
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      }
+    }
+  }
+}

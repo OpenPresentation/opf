@@ -224,10 +224,11 @@ async function examplesGuide() {
   const lines = [
     "# OPF Examples Guide",
     "",
-    "The `examples/` directory has two shipped layers, plus a docs fixture kept outside the catalog:",
+    "The `examples/` directory has three shipped layers, plus a docs fixture kept outside the catalog:",
     "",
     "- `examples/technical/` contains compact fixtures that isolate one or two schema behaviors.",
     "- `examples/gallery/` contains scenario-oriented decks that show OPF working across industries, functions, education, government, international, presentation-type, and design/media use cases.",
+    "- `examples/showcase/` contains one deck per theme (`studio`, `night`, `gazette`) that names only the theme and a layout per slide, on an invented subject with photographs from `packages/photos`: what the defaults draw with no per-slide design. `pnpm check:defaults-metrics` measures them against `scripts/defaults-targets.json`.",
     `- The representative deck for [the published-package quickstart](quickstart.md) lives at [\`docs/quickstart/developer-quickstart.opf.json\`](quickstart/developer-quickstart.opf.json), outside the catalog, so it does not ship in \`@openpresentation/opf/examples\`.`,
     "- The runnable first deck lives at [`docs/first-deck/`](first-deck/README.md), also outside the catalog: six slides (bullets, a metric, a chart, a styled table, a local image) and a README that goes from install to validate, PNG, PPTX and opening the file in PowerPoint or Keynote, with the known limits.",
     "- `examples/markdown/` holds decks written in the [Markdown dialect](markdown.md) (`.opf.md`, not `.opf.json`, so they are outside the catalog count): `quarterly-review.opf.md` is a Markdown deck that every command reads (`opf validate examples/markdown/quarterly-review.opf.md`); it uses every block kind and is canonical, and `diagrams.opf.md` shows the `mermaid` fence (a diagram, with and without an `alt`). `outline.md` is a plain outline, not a deck (a plain `.md` file is never taken for one), read with `opf convert outline.md deck.opf.json` (a plain `.md` input is OPF Markdown, and an outline with no `---` is cut at its headings). The tests convert, validate, compose and round trip them.",

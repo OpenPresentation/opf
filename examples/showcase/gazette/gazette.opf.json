@@ -1,0 +1,957 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Fenwick Grain Trust: harvest report 2026",
+  "description": "Showcase deck for the gazette theme: the harvest report of an invented trust that brought an old wheat back to its valley. Every slide names a layout and nothing else; the theme decides the grounds, the type and the colors. The organization, the places and every number are invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "gazette"
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover-split",
+      "title": "Old wheat, new fields",
+      "subtitle": "Fenwick Grain Trust, harvest report 2026",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/wheat-hills.jpg",
+            "alt": "Rolling wheat fields with a combine cutting a line across the slope."
+          }
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "layout": "statement",
+      "title": "A wheat that fed this valley for three centuries was down to one jar of seed."
+    },
+    {
+      "id": "part-one",
+      "layout": "section-picture",
+      "title": "From one jar",
+      "subtitle": "Part one: how the seed came back",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/clay-jar.jpg",
+            "alt": "A tall pale clay storage jar on a gray ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "layout": "timeline",
+      "title": "Six years from a jar to a harvest",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "2020",
+                "what": "412 grains sown"
+              },
+              {
+                "when": "2022",
+                "what": "First half hectare"
+              },
+              {
+                "when": "2024",
+                "what": "Eleven farms join"
+              },
+              {
+                "when": "2026",
+                "what": "A mill buys the crop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The 2026 harvest in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "186",
+            "label": "Grain brought in",
+            "description": "Up from 128 t in 2025",
+            "unit": "t"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "64",
+            "label": "Land sown",
+            "description": "On chalk and on clay",
+            "unit": "ha"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "11",
+            "label": "Farms",
+            "description": "All near Fenwick"
+          }
+        }
+      ]
+    },
+    {
+      "id": "income",
+      "layout": "chart-beside",
+      "title": "Per hectare, the old wheat now earns more",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Year",
+                "Modern wheat",
+                "Fenwick Red"
+              ],
+              "rows": [
+                [
+                  "2024",
+                  1480,
+                  1390
+                ],
+                [
+                  "2025",
+                  1510,
+                  1720
+                ],
+                [
+                  "2026",
+                  1460,
+                  1940
+                ]
+              ]
+            },
+            "dataLabels": true,
+            "alt": "Income per hectare in dollars for modern wheat and Fenwick Red in 2024, 2025 and 2026. Modern wheat stays near 1,500. Fenwick Red rises from 1,390 to 1,940 and leads from 2025."
+          }
+        },
+        {
+          "text": "Fenwick Red yields a third less grain. The mill pays almost double for it, and the straw sells as well."
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section-picture",
+      "title": "From field to loaf",
+      "subtitle": "Part two: millers, bakers and straw",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/woven-basket.jpg",
+            "alt": "A dark woven basket with a looped handle on a light gray ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "Four steps, all inside the valley",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Cut",
+              "description": "In late July, when the straw turns gold.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Clean",
+              "description": "At the shared barn in Cold Ash.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Mill",
+              "description": "On stone, at Wetherby Mill.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Bake",
+              "description": "By four bakeries, twice a week.",
+              "start": 4
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "straw",
+      "layout": "hero",
+      "title": "The straw pays too",
+      "blocks": [
+        {
+          "region": "lead",
+          "metric": {
+            "value": "1.4",
+            "label": "of straw on every stem",
+            "unit": "m"
+          }
+        },
+        {
+          "region": "body",
+          "text": "Two thatchers buy all of it. Modern wheat is bred too short to roof a house."
+        },
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/stubble-close-up.jpg",
+            "alt": "Cut crop stubble seen from ground level under a bright cloudy sky."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bakers",
+      "layout": "metrics-beside",
+      "title": "What the bakers report",
+      "subtitle": "From the four bakeries that take our flour.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "2,300",
+            "label": "Loaves a week"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "13.1%",
+            "label": "Protein in the flour"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "48",
+            "label": "Slow rise before baking",
+            "unit": "h"
+          }
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "layout": "image",
+      "title": "Cold Ash upper field, the day after cutting",
+      "blocks": [
+        {
+          "image": {
+            "src": "./photos/field-after-harvest.jpg",
+            "alt": "A harvested field on a slope under heavy gray clouds."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lessons",
+      "layout": "pillars",
+      "title": "Three things we got wrong",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Sown thick",
+              "description": "Crowded plants fell over in the June rain.",
+              "icon": "lucide:sprout"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Cut late",
+              "description": "A week of waiting cost a tenth of the grain.",
+              "icon": "lucide:calendar-clock"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One buyer",
+              "description": "A single mill sets a single price.",
+              "icon": "lucide:store"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "layout": "image-beside",
+      "title": "Next year, more land",
+      "blocks": [
+        {
+          "image": {
+            "src": "./photos/storm-over-meadow.jpg",
+            "alt": "Dark storm clouds over a wide green meadow and low hills."
+          }
+        },
+        {
+          "items": [
+            {
+              "text": "Twenty hectares more",
+              "description": "Old pasture offered by three farms."
+            },
+            {
+              "text": "Half the seed held back",
+              "description": "Insurance against one bad summer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Sow a strip of it next autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Seed is free to any valley farm that returns double after harvest.\nseed@fenwickgrain.example"
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover-split": {
+          "name": "Cover split",
+          "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover",
+            "mirror": true,
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 5,
+              "anchor": "middle",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "size": 4,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "section-picture": {
+          "name": "Section picture",
+          "summary": "A divider between parts with a picture beside the section title.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover",
+            "variant": "accent1"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
+                "diagram"
+              ],
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "hero": {
+          "name": "Hero",
+          "summary": "A lead message and its supporting points beside a full-height picture.",
+          "tags": [
+            "Mixed"
+          ],
+          "direction": "row",
+          "regions": [
+            {
+              "direction": "column",
+              "size": 3,
+              "regions": [
+                {
+                  "name": "title"
+                },
+                {
+                  "name": "lead",
+                  "size": "auto",
+                  "accepts": [
+                    "text",
+                    "quote",
+                    "metric"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "group"
+                  ],
+                  "role": "supporting",
+                  "flow": "auto"
+                }
+              ]
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video",
+                "diagram"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Combine a prominent visual or message with supporting content. Use it when one element should lead the audience into the details.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/hero.svg"
+          }
+        },
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "image": {
+          "name": "Image",
+          "summary": "One picture, filling the slide or shown whole, under an optional title.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video",
+                "diagram"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Let one picture carry the message. A photo close to the frame's shape fills it with a light crop (at most 7.5% off each edge); any other picture, a diagram or an SVG is shown whole at its own proportions (fit auto). Add a short title or caption to explain what the audience should notice. For a full-bleed crop of any picture, set the image block's fit to cover; to never crop, contain.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
+          },
+          "design": {
+            "imageFit": "auto"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "image-beside": {
+          "name": "Image beside",
+          "summary": "A picture or video beside text.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "media",
+                  "accepts": [
+                    "image",
+                    "video",
+                    "diagram"
+                  ],
+                  "role": "media",
+                  "max": 1,
+                  "anchor": "middle"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "group"
+                  ],
+                  "flow": "auto",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
+          },
+          "design": {
+            "imageFit": "contain"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "themes": {
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      }
+    }
+  }
+}
