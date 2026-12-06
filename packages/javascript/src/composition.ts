@@ -1873,6 +1873,15 @@ const WRAP_TOLERANCE = .01;
 interface WrappedLine { start: number; end: number; hard: boolean }
 /** A sentence or clause end (with closing marks): a break after it reads better than one in the middle of a phrase. */
 const SENTENCE_END = /[.!?\u2026\u3002\uff01\uff1f]["'\u201d\u2019)\]\u00bb]*$/u, CLAUSE_END = /[,;:\u2013\u2014\u060c\u061b\uff0c\u3001\uff1b\uff1a]["'\u201d\u2019)\]\u00bb]*$/u;
+/**
+ * DD-44: what a line that ends a sentence is worth to the balancer, in its cost (the sum over the lines of the squared share by which a
+ * line misses the mean width): the cost of two lines of which the shorter is half the longer (each misses the mean by a third, 2/9 in
+ * all), which is where LH-130 stops reading two lines as one even block (EVEN_LINE_SHARE). So a heading of two sentences breaks between
+ * them while its lines are even in that sense, and breaks for even widths when the sentences are less alike ("Go. Then tell every team
+ * what the pilot showed."). The former 0.02 lost to any nearly even pair of lines: with a face's real widths "A smaller pilot. A /
+ * clearer decision." (413 and 400 px) beat "A smaller pilot. / A clearer decision." (362 and 450 px).
+ */
+const SENTENCE_BREAK_CREDIT = 2 / 9;
 /** The balancer reads at most this many words per paragraph; a longer heading keeps its greedy wrap. */
 const BALANCE_MAX_WORDS = 48;
 /**
@@ -1886,7 +1895,8 @@ const AUTHORED_GAP = /\t|[^\S\r\n\u00a0\u202f\ufeff]{2}/u;
 /**
  * WI-4 (P15), the `text-wrap: balance` rule for headings. Each wrapped paragraph of a greedy wrap keeps its line count (and so its
  * size); the balancer picks the break set of that many lines that minimizes the variance of the line widths, with a small credit
- * for a line that ends a sentence or a clause, so "A smaller pilot. A clearer decision." breaks after "pilot." and not after "A".
+ * for a line that ends a clause and a larger one for a line that ends a sentence (SENTENCE_BREAK_CREDIT), so "A smaller pilot. A clearer
+ * decision." breaks after "pilot." and not after "A".
  * Every line stays within `boxWidth`. Returns the word-start offsets that begin a new line, `undefined` when nothing wraps.
  */
 function balancedBreaks(text:string,lines:readonly WrappedLine[],widthOf:(start:number,end:number)=>number,boxWidth:number):Set<number>|undefined {
@@ -1910,7 +1920,7 @@ function balancedBreaks(text:string,lines:readonly WrappedLine[],widthOf:(start:
     };
     const target=span(0,total)/count;
     if (!(target>0)) return;
-    const credit=(last:number)=>last>=total?0:SENTENCE_END.test(words[last-1]!.text)?.02:CLAUSE_END.test(words[last-1]!.text)?.01:0;
+    const credit=(last:number)=>last>=total?0:SENTENCE_END.test(words[last-1]!.text)?SENTENCE_BREAK_CREDIT:CLAUSE_END.test(words[last-1]!.text)?.01:0;
     // best[line][last]: the least cost of setting words[0, last) in `line` lines.
     const best:number[][]=Array.from({length:count+1},()=>Array<number>(total+1).fill(Infinity)),from_:number[][]=Array.from({length:count+1},()=>Array<number>(total+1).fill(-1));
     best[0]![0]=0;
@@ -8046,7 +8056,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // that label bold inside the band, as Claude Design draws it (runInOf, under the guarded `run-in`); a pill's one short line stays as written.
     const bandRuns = pill ? undefined : runInOf(value), drawn = bandRuns ?? value;
     const measured = fitPlacedText('text', drawn, text, { x: x + padX, y: 0, width: inner, height: Math.max(scale, bodyBottom - y) }, size, minSize, textPath, pill ? 'center' : undefined);
-    const textHeight = 'richLines' in measured ? (measured as RichTextFit).height : measured.placement?.height ?? measured.lines.length * measured.lineHeight;
+    // DD-44: the height the placed lines take, which with measured outlines (a font handle) is more than the line boxes of a rich text
+    // (the label's bold run): the band's text box holds that height, or the same text set again in it steps down a size.
+    const textHeight = Math.max('richLines' in measured ? (measured as RichTextFit).height : measured.lines.length * measured.lineHeight, measured.placement?.height ?? 0);
     const height = round(textHeight + 2 * padY), top = round(bodyBottom - height);
     const lines = 'richLines' in measured ? (measured as RichTextFit).richLines.length : measured.lines.length;
     if (height <= EMPHASIS_BAND_MAX_SHARE * (bodyBottom - y) && !(autoEmphasis.note && (lines > EMPHASIS_NOTE_LINES || measured.overflow))) {

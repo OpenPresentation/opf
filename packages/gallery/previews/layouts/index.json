@@ -6,12 +6,12 @@
     {
       "id": "cover",
       "file": "cover.svg",
-      "bytes": 2294
+      "bytes": 2345
     },
     {
       "id": "cover-split",
       "file": "cover-split.svg",
-      "bytes": 2371
+      "bytes": 2373
     },
     {
       "id": "section",
@@ -81,7 +81,7 @@
     {
       "id": "comparison",
       "file": "comparison.svg",
-      "bytes": 3466
+      "bytes": 3567
     },
     {
       "id": "process",
