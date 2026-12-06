@@ -1,0 +1,70 @@
+{
+  "name": "Orchard season review: one title box",
+  "language": "en-US",
+  "slides": [
+    {
+      "title": "The orchard season in review",
+      "layout": "cover"
+    },
+    {
+      "title": "Planting",
+      "layout": "list",
+      "items": [
+        "Planting ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Pruning",
+      "layout": "list",
+      "items": [
+        "Pruning ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Watering",
+      "layout": "list",
+      "items": [
+        "Watering ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Pests",
+      "layout": "list",
+      "items": [
+        "Pests ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Harvest",
+      "layout": "list",
+      "items": [
+        "Harvest ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Volunteers",
+      "layout": "list",
+      "items": [
+        "Volunteers ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Grants",
+      "layout": "list",
+      "items": [
+        "Grants ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Plant one tree with us",
+      "layout": "closing"
+    }
+  ]
+}

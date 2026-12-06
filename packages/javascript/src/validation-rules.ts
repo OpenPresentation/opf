@@ -4,6 +4,7 @@ import { languageTagRules } from './rules-language.js';
 import { layoutContentRules } from './rules-layout-content.js';
 import { layoutFindingRules } from './rules-layout-findings.js';
 import { chartFindingRules } from './rules-chart-findings.js';
+import { rhythmFindingRules } from './rules-rhythm-findings.js';
 import { variableOverflowRules } from './rules-variable-overflow.js';
 
 /**
@@ -20,4 +21,4 @@ export {
 } from './validation-rule-info.js';
 
 /** The rule implementations of the accessibility, layout and content categories, in report order. */
-export const ruleImplementations: readonly ValidationRule[] = [...accessibilityRules, ...layoutContentRules, ...languageTagRules, ...layoutFindingRules, ...variableOverflowRules, ...chartFindingRules];
+export const ruleImplementations: readonly ValidationRule[] = [...accessibilityRules, ...layoutContentRules, ...languageTagRules, ...layoutFindingRules, ...rhythmFindingRules, ...variableOverflowRules, ...chartFindingRules];

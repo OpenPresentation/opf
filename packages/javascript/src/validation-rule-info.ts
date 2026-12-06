@@ -602,6 +602,58 @@ export const layoutMonotonyRule = rule(
 		approximations: 'Compares the layout reference of each slide (a catalog prefix is ignored). Cover, section and closing slides, slides with no body content and slides without a layout record (automatic composition) break a run and are not counted; hidden slides are skipped. One finding per run, at its first slide.',
 	},
 );
+// rules-rhythm-findings.ts (DD-27): info findings on the rhythm of the slide sequence (design defaults, Report 2).
+
+/** `opf/background-monotony`: this many visible slides in a row on one background tone. */
+export const ONE_TONE_RUN = 8;
+/** `opf/background-monotony`: two grounds within this CIE76 difference of the run's first are one tone. */
+export const ONE_TONE_DELTA_E = 5;
+/** `opf/background-monotony`: a picture covering at least this share of the slide is a ground of its own. */
+export const PICTURE_GROUND_SHARE = 0.5;
+/** `opf/title-monotony`: the title box's top-left corner is snapped to this grid, in pixels of the 1280 x 720 reference slide (the study's 8 pt of a 540 pt slide is 10.7 px). */
+export const SAME_TITLE_BOX_GRID_PX = 8;
+/** `opf/title-monotony`: checked in a deck of at least this many content slides. */
+export const SAME_TITLE_BOX_MIN_SLIDES = 6;
+/** `opf/title-monotony`: reported when one title box holds more than this share of the content slides. */
+export const SAME_TITLE_BOX_SHARE = 0.5;
+/** `opf/many-words`: a slide with more visible words than this. */
+export const DENSE_SLIDE_WORDS = 40;
+
+export const backgroundMonotonyRule = rule(
+	'background-monotony',
+	'layout',
+	'info',
+	`${ONE_TONE_RUN} or more slides in a row are drawn on one background tone.`,
+	'A change of ground tells the audience that the story has turned: a new part, a statement, a picture. Designed decks change it every few slides; a long run on one tone flattens the deck into one continuous page.',
+	{
+		cost: 'composition',
+		standard: `Counted on the slide sequence: ${ONE_TONE_RUN} or more consecutive visible slides whose composed ground is within a CIE76 color difference of ${ONE_TONE_DELTA_E} of the run's first slide (about twice the just-noticeable difference of two flat fields, so a white and a near white, or two near blacks, are one tone, and a tint or dark variant is another). The run length is the design-defaults study's: its designed decks change the ground at least every seven slides.`,
+		approximations: `The ground is the slide background after the theme, the deck, the layout record's variant and a message slide's accent surface resolve: a solid color, the mean of a gradient's stops, the ground color of a pattern. A picture is a ground of its own (it ends a run and starts none): a background picture, or a picture block that covers at least ${PICTURE_GROUND_SHARE * 100}% of the slide. Cards and shapes on the slide do not change its ground. Hidden slides are skipped. One finding per run, at its first slide; \`measured.deltaE\` is the largest difference within the run.`,
+	},
+);
+export const titleMonotonyRule = rule(
+	'title-monotony',
+	'layout',
+	'info',
+	`The title is drawn in the same place on more than ${SAME_TITLE_BOX_SHARE * 100}% of the content slides.`,
+	'When every slide puts its title in the same place, every slide looks like the one before it and the arrangement stops carrying meaning. Designed decks move the title with the content: beside a list or the numbers, over a picture, alone on a statement.',
+	{
+		cost: 'composition',
+		standard: `The top-left corner of the composed title box on the 1280 x 720 reference slide, snapped to ${SAME_TITLE_BOX_GRID_PX} px (the design-defaults study's same-title-box measure, target T8: at most ${SAME_TITLE_BOX_SHARE * 100}%, against a median of 26% in 200 designed decks), compared across the content slides of a deck of at least ${SAME_TITLE_BOX_MIN_SLIDES} of them; reported when one place holds more than ${SAME_TITLE_BOX_SHARE * 100}% of them.`,
+		approximations: "A content slide is a visible slide with body content besides its headings that is not on a cover, section, closing, quote or statement layout (cover-split and section-picture included) and is not drawn as a message on the accent surface. A content slide without a title counts toward the deck but holds no place. The place is where the title's composed cell starts, not the ink of its text; its height (the title's line count) and width (the layout's measure) are not compared. One finding per deck, at the first slide in the most common place; the message lists the slides.",
+	},
+);
+export const manyWordsRule = rule(
+	'many-words',
+	'content',
+	'info',
+	`A slide carries more than ${DENSE_SLIDE_WORDS} words.`,
+	'An audience cannot read and listen at once: a slide of many words is read instead of heard, and the speaker competes with it. The designed decks of the design-defaults study keep most slides to a few dozen words; detail belongs in the speaker notes or on a slide of its own.',
+	{
+		standard: `Words a reader counts on the slide (more than ${DENSE_SLIDE_WORDS}): the visible text of the title, subtitle, tag, body, lists, table cells, quotes, metrics, timelines and picture callouts, never the speaker notes.`,
+		approximations: "A word is a run of characters between spaces that holds a letter or a digit, so a hyphenated word or a number is one word and a dash or a bullet character is none. Text in Chinese, Japanese, Thai, Lao, Khmer or Burmese, written without spaces, is counted with the platform's word segmenter (Intl.Segmenter). Chart and diagram labels and header and footer furniture are not counted; a variable is counted as written. Hidden slides are skipped. One finding per slide.",
+	},
+);
 // rules-variable-overflow.ts (FR-09): a variable's value is longer than its declaration allows.
 export const variableOverflowRule = rule(
 	'variable-overflow',
@@ -686,6 +738,9 @@ const implementedRules: ValidationRuleInfo[] = [
 	centeredBodyRule,
 	tightSpacingRule,
 	layoutMonotonyRule,
+	backgroundMonotonyRule,
+	titleMonotonyRule,
+	manyWordsRule,
 	variableOverflowRule,
 	chartDualAxisRule,
 	chartPieManySlicesRule,

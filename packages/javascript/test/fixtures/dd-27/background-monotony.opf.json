@@ -1,0 +1,73 @@
+{
+  "name": "Orchard season review: one ground",
+  "language": "en-US",
+  "slides": [
+    {
+      "title": "The orchard season in review",
+      "layout": "cover"
+    },
+    {
+      "title": "Planting",
+      "items": [
+        "Planting ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Pruning",
+      "items": [
+        "Pruning ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Watering",
+      "items": [
+        "Watering ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Pests",
+      "items": [
+        "Pests ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Harvest",
+      "items": [
+        "Harvest ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Volunteers",
+      "items": [
+        "Volunteers ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Grants",
+      "items": [
+        "Grants ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Next season",
+      "items": [
+        "Next season ran on schedule",
+        "Two crews shared the work"
+      ]
+    },
+    {
+      "title": "Tools",
+      "items": [
+        "Tools ran on schedule",
+        "Two crews shared the work"
+      ]
+    }
+  ]
+}

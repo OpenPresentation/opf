@@ -494,6 +494,38 @@ const layoutMonotony: RuleText = (finding) => {
   };
 };
 
+const backgroundMonotony: RuleText = (finding) => {
+  const slides = measuredNumber(finding, "slides");
+  const first = measuredNumber(finding, "first");
+  const last = measuredNumber(finding, "last");
+  if (slides === undefined || first === undefined || last === undefined) return undefined;
+  return {
+    message: `Slides ${first} to ${last} (${slides} in a row) are drawn on one background tone, so the deck reads as one long page.`,
+    next: `give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint ${code("design.variant")}.`,
+  };
+};
+
+const titleMonotony: RuleText = (finding) => {
+  const slides = measuredNumber(finding, "slides");
+  const content = measuredNumber(finding, "contentSlides");
+  if (slides === undefined || content === undefined) return undefined;
+  return {
+    message: `The title sits in the same place on ${slides} of ${content} content slides (${Math.round((slides / content) * 100)}%), so the slides look alike.`,
+    next: `move it with the arrangement on some of them: a statement, quote or section slide, or ${code("list-beside")}, ${code("metrics-beside")}, ${code("agenda-beside")} or ${code("numbers")}.`,
+  };
+};
+
+const manyWords: RuleText = (finding) => {
+  const words = measuredNumber(finding, "words");
+  const maximum = measuredNumber(finding, "maximumWords");
+  if (words === undefined) return undefined;
+  const slide = slideNumber(finding);
+  return {
+    message: `${slide === undefined ? "This slide" : `Slide ${slide}`} carries ${words} words${maximum === undefined ? "" : `, more than ${maximum}`}; the audience reads it instead of listening.`,
+    next: "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide.",
+  };
+};
+
 const chartDualAxis: RuleText = (finding) => {
   const names = match(finding.message, /^The combo chart plots (.+) on a second value axis/)?.[1];
   return {
@@ -811,6 +843,9 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,
   "opf/layout-monotony": layoutMonotony,
+  "opf/background-monotony": backgroundMonotony,
+  "opf/title-monotony": titleMonotony,
+  "opf/many-words": manyWords,
   "opf/chart-dual-axis": chartDualAxis,
   "opf/chart-pie-many-slices": chartPieManySlices,
 };
