@@ -7,7 +7,7 @@ import "@openpresentation/opf/precompiled";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { GetPromptResult, ReadResourceResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { catalogDisplay, gallery } from "@openpresentation/gallery";
-import { type Catalog, type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, catalogDisplayKinds, catalogKinds, ensureDiagrams, ensureIcons, ensureShapes, schemaEntries, stringify, validate } from "@openpresentation/opf";
+import { type Catalog, type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, catalogDisplayKinds, catalogKinds, ensureDiagrams, ensureIcons, ensureShapes, schemaEntries, starterDeck, stringify, validate } from "@openpresentation/opf";
 import { fromMarkdown, toMarkdown } from "@openpresentation/opf/markdown";
 import { presetAspect } from "@openpresentation/opf/composition";
 import { getAtPointer } from "@openpresentation/opf/patch";
@@ -948,21 +948,13 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 
 		// The direct entry point (Claude's Artifacts, a pinned app): the viewer's editor with a deck to edit at once, from no arguments.
 		const STARTER_TITLE = "Untitled deck";
-		const starterDeck = (title: string) => ({
-			name: title,
-			language: "en-US",
-			slides: [
-				{ id: "opening", title, blocks: [{ text: "Select any text on the slide to change it, or switch to Source to edit the whole deck." }] },
-				{ id: "points", title: "Three points to make", blocks: [{ items: ["The first point", "The second point", "The third point"] }] },
-			],
-		});
 		const exampleList = () => sources.examples.map((example) => ({ slug: example.slug, name: ((example.deck as { name?: unknown }).name as string | undefined) ?? null }));
 		server.registerTool(
 			"open_editor",
 			{
 				title: "OpenPresentation",
 				description:
-					"Create and edit slide decks in OpenPresentation: a starter deck (optionally with a title), or one of the bundled example decks by slug.\nAll inputs are optional; with none it opens a two-slide starter deck. In the editor the user can edit it at once, open a local OPF file, browse bundled examples, or paste a deck into Source. In a client that supports MCP Apps the viewer's own tools (read_deck, select_slide, edit_deck) then read and change that deck in place. list_examples lists the slugs. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both.",
+					"Create and edit slide decks in OpenPresentation: a starter deck (optionally with a title), or one of the bundled example decks by slug.\nAll inputs are optional; with none it opens the seven-slide starter deck (cover, agenda, one idea, numbers, a chart, a statement, closing; its words say what goes where). In the editor the user can edit it at once, open a local OPF file, browse bundled examples, or paste a deck into Source. In a client that supports MCP Apps the viewer's own tools (read_deck, select_slide, edit_deck) then read and change that deck in place. list_examples lists the slugs. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both.",
 				inputSchema: {
 					example: z.string().max(100).optional().describe("A bundled example deck to open, by slug (list_examples). Leave it out for the starter deck."),
 					title: z.string().max(120).optional().describe('The deck\'s name: the starter deck\'s title, or a new name for the example. Default "Untitled deck" for the starter deck.'),
@@ -989,7 +981,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				const found = example === undefined ? undefined : sources.examples.find((item) => item.slug === example);
 				const named = title?.trim();
 				const name = named || STARTER_TITLE;
-				const deck = (found ? structuredClone(found.deck) : starterDeck(name)) as Record<string, unknown>;
+				// Core's starter (DD-08), the deck opf create writes: a title names the deck and its cover slide.
+				const deck = (found ? structuredClone(found.deck) : starterDeck(named ? { title: named } : { name })) as unknown as Record<string, unknown>;
 				// A title with an example renames the example deck (its slides keep their own titles).
 				if (found && named) deck.name = named;
 				const viewer = await viewerKey(session, deck.id, deck.name);

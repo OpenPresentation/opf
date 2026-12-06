@@ -571,7 +571,7 @@ try {
 		const key = "authoring";
 		await open(key, "open_editor", { session: key });
 		const frame = view(key);
-		const title = frame.getByRole("button", { name: "Edit title: Untitled deck" });
+		const title = frame.getByRole("button", { name: "Edit title: Your title in two to five words" });
 		await title.click();
 		const field = frame.getByRole("textbox", { name: "Edit title inline" });
 		await field.fill("Library");
@@ -609,23 +609,23 @@ try {
 		assert.equal(await actions.count(), 1);
 		await actions.click();
 		await frame.getByRole("menuitem", { name: "Delete slide" }).click();
-		assert.equal((await read()).slideCount, 4);
+		assert.equal((await read()).slideCount, 9);
 		assert.match(await frame.locator("#deck-status").innerText(), /^Deleted slide \d+$/);
 		await frame.locator("#deck-edit-undo").click();
-		assert.equal((await read()).slideCount, 5);
+		assert.equal((await read()).slideCount, 10);
 		await frame.locator(".opf-thumbs-item").last().click();
 		await frame.locator(".opf-thumbs-item[aria-current=true]").click({ button: "right" });
 		await frame.getByRole("menuitem", { name: "Duplicate slide" }).click();
 		const duplicate = await read();
-		assert.equal(duplicate.slideCount, 6);
+		assert.equal(duplicate.slideCount, 11);
 		await frame.locator(".opf-thumbs-item[aria-current=true]").press("Alt+ArrowLeft");
 		assert.equal((await read()).selected.index, duplicate.selected.index - 1);
 		const edit = await call(key, "edit_deck", { expectedRevision: (await read()).revision, operations: [{ op: "add", path: "/slides/-", value: { title: "Pilot decision" } }] });
-		assert.equal(edit.selected.index, 6);
-		assert.equal(await frame.locator("#deck-status").textContent(), "Added slide 7");
+		assert.equal(edit.selected.index, 11);
+		assert.equal(await frame.locator("#deck-status").textContent(), "Added slide 12");
 		assert.equal(await frame.locator(".deck-foot #deck-sync, .deck-foot #deck-version").count(), 0);
 		await frame.locator("#deck-edit-undo").click();
-		assert.equal((await read()).slideCount, 6);
+		assert.equal((await read()).slideCount, 11);
 		await remove(key);
 	});
 
@@ -634,11 +634,11 @@ try {
 		assert.equal(result.structuredContent.editor, true);
 		const state = await call("start", "read_deck");
 		assert.equal(state.name, "Untitled deck");
-		assert.equal(state.slideCount, 2);
+		assert.equal(state.slideCount, 7);
 		assert.equal(state.checks.error, 0, JSON.stringify(state.checks));
 		// The model's first context says what opened, and carries the deck (no deck of the model's was sent).
 		const first = (await host("start")).context[0];
-		assert.match(first.content[0].text, /^The OPF viewer's editor opened a starter deck "Untitled deck" \(2 slides/);
+		assert.match(first.content[0].text, /^The OPF viewer's editor opened a starter deck "Untitled deck" \(7 slides/);
 		assert.equal(first.structuredContent.document.name, "Untitled deck");
 		assert.match(first.content[0].text, /"name": "Untitled deck"/);
 		await view("start").locator("#deck-open").click();
