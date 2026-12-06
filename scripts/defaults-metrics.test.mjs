@@ -158,7 +158,8 @@ test("the targets file: owner-gated, one entry per measure, the blocking item na
   assert.deepEqual(targets.themes.gazette.ranges.dark_share, [0.02, 0.32]);
   const showcase = targets.decks.find((d) => d.kind === "showcase");
   assert.equal(showcase.gate, "enforce");
-  assert.ok(Array.isArray(expandPattern(showcase.pattern)), "the showcase pattern expands (to nothing until DD-11 adds a deck)");
+  assert.ok(Array.isArray(expandPattern(showcase.pattern)), "the showcase pattern expands");
+  assert.deepEqual(expandPattern(showcase.pattern), ["gazette", "night", "studio"].map((theme) => `examples/showcase/${theme}/${theme}.opf.json`), "DD-11: one showcase deck per wave 1 theme; a file beside the theme folders (README.md) is not a folder to read");
   assert.deepEqual(expandPattern("examples/no-such-folder/*/*.opf.json"), []);
 });
 
@@ -196,4 +197,15 @@ test("the fixture deck measures what its design says", async () => {
   assert.equal(dm.type.cover_title_words, 2);
   assert.equal(dm.rhythm.page_number_recurrence, 0, "no furniture");
   assert.equal(measured.theme, null);
+});
+
+test("a deck that names a theme without embedding its records is measured in that theme's faces", async () => {
+  // DD-11: night (Red Hat Display) and gazette (Lora) select faces the default scheme does not; the font loader needs the catalogs to
+  // prepare them, or drawing fails with "the selected face is not prepared".
+  for (const theme of ["night", "gazette"]) {
+    const measured = await measureDeck({ $schema: "https://openpresentation.org/schema/opf/v1", name: "Theme faces", design: { theme }, slides: [{ layout: "title-content", title: "A title in the theme's heading face", text: "A sentence in the theme's body face." }, { layout: "title-content", title: "A second slide", text: "With a second sentence." }] });
+    assert.equal(measured.theme, theme);
+    assert.equal(measured.slides.length, 2);
+    assert.equal(measured.findings, 0);
+  }
 });
