@@ -1,0 +1,424 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Engine defects 2 (E7)",
+  "description": "E7 coverage: filled table cells without seams, arrowheads on thin lines at PowerPoint's size, a quote over an authored byline row, rounded pictures bled to a slide edge (square on the edges they bleed off), and a picture background whose text sits on an opaque band (no scrim).",
+  "language": "en-US",
+  "design": {
+    "background": "light1"
+  },
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "picture-corner": {
+          "name": "A picture in a bled region",
+          "direction": "row",
+          "regions": [
+            {
+              "name": "picture",
+              "size": 1,
+              "bleed": true,
+              "accepts": [
+                "image"
+              ]
+            },
+            {
+              "name": "body",
+              "size": 1,
+              "anchor": "middle"
+            }
+          ]
+        },
+        "quote-byline": {
+          "name": "A quote over a byline row",
+          "direction": "column",
+          "regions": [
+            {
+              "name": "body",
+              "size": 1,
+              "anchor": "middle",
+              "accepts": [
+                "quote"
+              ]
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "spacer",
+                  "size": 3,
+                  "empty": "keep"
+                },
+                {
+                  "name": "byline",
+                  "size": 1,
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slides": [
+    {
+      "title": "Release stages by owner",
+      "table": {
+        "columns": [
+          "Stage",
+          "Owner",
+          "Month"
+        ],
+        "rows": [
+          [
+            {
+              "value": "Plan",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Ana",
+            "May"
+          ],
+          [
+            {
+              "value": "Build",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Ben",
+            "June"
+          ],
+          [
+            {
+              "value": "Test",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Cy",
+            "July"
+          ],
+          [
+            {
+              "value": "Review",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Dee",
+            "August"
+          ],
+          [
+            {
+              "value": "Ship",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Eli",
+            "September"
+          ],
+          [
+            {
+              "value": "Support",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Fay",
+            "October"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Arrowheads on thin lines",
+      "shapes": [
+        {
+          "id": "plan",
+          "x": 0.1,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Plan"
+        },
+        {
+          "id": "build",
+          "x": 0.43,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Build"
+        },
+        {
+          "id": "ship",
+          "x": 0.76,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Ship"
+        },
+        {
+          "connector": {
+            "from": "plan",
+            "to": "build"
+          },
+          "stroke": {
+            "color": "#333333",
+            "width": 1,
+            "end": {
+              "type": "triangle",
+              "width": "large",
+              "length": "large"
+            }
+          }
+        },
+        {
+          "connector": {
+            "from": "build",
+            "to": "ship"
+          },
+          "stroke": {
+            "color": "#333333",
+            "width": 2,
+            "start": {
+              "type": "oval",
+              "width": "small",
+              "length": "small"
+            },
+            "end": {
+              "type": "triangle",
+              "width": "large",
+              "length": "large"
+            }
+          }
+        },
+        {
+          "x": 0.1,
+          "y": 0.78,
+          "width": 0.8,
+          "height": 0,
+          "shape": "line",
+          "stroke": {
+            "color": "#333333",
+            "width": 4,
+            "end": {
+              "type": "stealth",
+              "width": "medium",
+              "length": "medium"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layout": "quote-byline",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Good tools disappear into the work they make possible."
+          }
+        },
+        {
+          "region": "byline",
+          "composition": {
+            "mode": "row",
+            "weights": [
+              1,
+              3
+            ]
+          },
+          "blocks": [
+            {
+              "image": "asset:photo",
+              "fit": "cover",
+              "shape": "ellipse"
+            },
+            {
+              "text": "A workshop note"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "picture-corner",
+      "title": "A picture in a bled region",
+      "blocks": [
+        {
+          "region": "picture",
+          "image": "asset:photo",
+          "fit": "cover",
+          "shape": "roundRect",
+          "adjust": {
+            "adj": 0.08
+          }
+        },
+        {
+          "region": "body",
+          "text": "The picture bleeds off the left and bottom of the slide: the corners there are square, and the one inside the slide stays round."
+        }
+      ]
+    },
+    {
+      "title": "A picture bled to the start edge",
+      "blocks": [
+        {
+          "image": "asset:photo",
+          "placement": {
+            "edge": "start",
+            "size": 0.45
+          },
+          "shape": "roundRect",
+          "adjust": {
+            "adj": 0.08
+          }
+        },
+        {
+          "text": "Every corner of this band lies on an edge of the slide, so the rounded picture is drawn square."
+        }
+      ]
+    },
+    {
+      "title": "A cover on a picture",
+      "subtitle": "The title sits on an opaque band, so no scrim fades the picture",
+      "design": {
+        "background": {
+          "type": "image",
+          "src": "./assets/cover-image.png",
+          "alt": "Harbor at dusk with cranes and containers"
+        }
+      },
+      "shapes": [
+        {
+          "x": 0,
+          "y": 0.25,
+          "width": 1,
+          "height": 0.5,
+          "shape": "rect",
+          "fill": "light1",
+          "layer": "back",
+          "decorative": true
+        }
+      ]
+    }
+  ]
+}
