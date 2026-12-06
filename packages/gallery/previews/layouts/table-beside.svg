@@ -1,13 +1,13 @@
 <svg aria-label="Team B needs targeted support" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="776.412" x="57.844" xml:space="preserve" y="111.6">Team B needs targeted support</text></g>
-<g><rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="99.764" x="57.6" y="288.701"/>
+<g><rect aria-hidden="true" fill="#E7E6E1" height="90.08" shape-rendering="crispEdges" width="99.764" x="57.6" y="288.701"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="346.221">Team</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="198.004" x="157.364" y="288.701"/>
+<rect aria-hidden="true" fill="#E7E6E1" height="90.08" shape-rendering="crispEdges" width="198.004" x="157.364" y="288.701"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="345.368" xml:space="preserve" y="346.221">Participants</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="193.044" x="355.368" y="288.701"/>
+<rect aria-hidden="true" fill="#E7E6E1" height="90.08" shape-rendering="crispEdges" width="193.044" x="355.368" y="288.701"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="538.412" xml:space="preserve" y="346.221">Completion</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="193.668" x="548.412" y="288.701"/>
+<rect aria-hidden="true" fill="#E7E6E1" height="90.08" shape-rendering="crispEdges" width="193.668" x="548.412" y="288.701"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="739.696" xml:space="preserve" y="326.701">Median </text>
 <text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="365.741">time (min)</text></g>
 <rect aria-hidden="true" fill="none" height="69.12" width="99.764" x="57.6" y="378.781"/>
@@ -18,13 +18,13 @@
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="538.412" xml:space="preserve" y="425.821">89%</text></g>
 <rect aria-hidden="true" fill="none" height="69.12" width="193.668" x="548.412" y="378.781"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="425.821">5.8</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="99.764" x="57.6" y="447.901"/>
+<rect aria-hidden="true" fill="#D3E0D8" height="69.12" shape-rendering="crispEdges" width="99.764" x="57.6" y="447.901"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="494.941">B</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="198.004" x="157.364" y="447.901"/>
+<rect aria-hidden="true" fill="#D3E0D8" height="69.12" shape-rendering="crispEdges" width="198.004" x="157.364" y="447.901"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="345.368" xml:space="preserve" y="494.941">24</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="193.044" x="355.368" y="447.901"/>
+<rect aria-hidden="true" fill="#D3E0D8" height="69.12" shape-rendering="crispEdges" width="193.044" x="355.368" y="447.901"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="538.412" xml:space="preserve" y="494.941">79%</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="193.668" x="548.412" y="447.901"/>
+<rect aria-hidden="true" fill="#D3E0D8" height="69.12" shape-rendering="crispEdges" width="193.668" x="548.412" y="447.901"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="494.941">6.7</text></g>
 <line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="157.364" y1="288.701" y2="288.701"/>
 <line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="157.364" y1="378.781" y2="378.781"/>
