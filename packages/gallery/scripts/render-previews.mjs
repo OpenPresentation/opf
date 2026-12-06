@@ -6,7 +6,8 @@
 //   node scripts/render-previews.mjs            write previews/layouts/<id>.svg and previews/layouts/index.json
 //   node scripts/render-previews.mjs --check    fail when a committed preview is not what the pinned renderer draws
 //
-// The drawing uses core's portable text measurement and no font files, so it is the same on every OS. Regenerate the
+// The text is laid out with the bundled faces' real measurements (opf-render's loadFonts, office pack, no system fonts), as `opf convert`, the
+// MCP viewer and the editor lay it out, and the SVG names the fonts without embedding them; so it is the same on every OS. Regenerate the
 // previews whenever a layout record or the renderer pin changes.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -25,8 +26,9 @@ const previewsRoot = path.join(packageRoot, "previews", "layouts");
 async function loadEngines() {
   const require = createRequire(path.join(packageRoot, "package.json"));
   const { toSvg } = await import(pathToFileURL(require.resolve("@openpresentation/opf-render")).href);
+  const { loadFonts } = await import(pathToFileURL(require.resolve("@openpresentation/opf-render/fonts-node")).href);
   const version = (name) => JSON.parse(readFileSync(require.resolve(`${name}/package.json`), "utf8")).version;
-  return { toSvg, versions: { core: version("@openpresentation/opf"), render: version("@openpresentation/opf-render") } };
+  return { toSvg, loadFonts, versions: { core: version("@openpresentation/opf"), render: version("@openpresentation/opf-render") } };
 }
 
 export const PREVIEW_INDEX_SCHEMA = "https://openpresentation.org/schema/opf-layout-preview-index/v1";
@@ -34,11 +36,15 @@ export const PREVIEW_INDEX_SCHEMA = "https://openpresentation.org/schema/opf-lay
 /** The preview of every layout of the catalog, in catalog order: { id, file, svg }. */
 export async function renderPreviews() {
   const { gallery } = await readCatalog();
-  const { toSvg, versions } = await loadEngines();
+  const { toSvg, loadFonts, versions } = await loadEngines();
+  const fonts = await loadFonts({ pack: "office", substitutionPolicy: "visual" });
   const previews = [];
   for (const [id, record] of Object.entries(gallery.layouts)) {
     const deck = editorialDeck(id, record);
-    const [svg] = toSvg({ ...deck, slides: deck.slides.slice(0, 1) }, { catalogs: [gallery] });
+    const first = { ...deck, slides: deck.slides.slice(0, 1) };
+    await fonts.ensure(first, { catalogs: [gallery] });
+    // Measurement only: the faces are not embedded, so a preview stays a few KB.
+    const [svg] = toSvg(first, { catalogs: [gallery], fonts: { textMeasurement: fonts.textMeasurement } });
     previews.push({ id, file: `${id}.svg`, svg: `${svg.trimEnd()}\n` });
   }
   return { previews, versions };
