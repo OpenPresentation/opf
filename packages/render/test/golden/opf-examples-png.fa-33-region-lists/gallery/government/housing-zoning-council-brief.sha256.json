@@ -2,44 +2,44 @@
   "deck": "gallery/government/housing-zoning-council-brief.opf.json",
   "entries": {
     "gallery/government/housing-zoning-council-brief.opf.json#0": {
-      "sha256": "d7aab7fc2533048eac2fa943b810c94ac61bbf38fa9836ebc3ea71bc02f34419",
-      "bytes": 7579
+      "sha256": "8bc6ba3aed00e87e9888214a1108b6bb3207483c9487049b4cd9d5d2f69178ca",
+      "bytes": 6307
     },
     "gallery/government/housing-zoning-council-brief.opf.json#1": {
-      "sha256": "410c3bc506211fd9df681d7bc5c1d45224395f25fdcf1f89a3091c3086be71c1",
-      "bytes": 12253
+      "sha256": "9fbd8f241d1ba819aa17a7a8108b41c75b2d9a3dc27af4970aca919b4f4d8166",
+      "bytes": 11325
     },
     "gallery/government/housing-zoning-council-brief.opf.json#2": {
-      "sha256": "bf190303a8c2b8a990ca283dd8d6abaabf7b5977310fafe299d18640afaf0705",
-      "bytes": 5993
+      "sha256": "8952b6b77d7096144f9925f59e54cade2803d3b426c7968a10411ae53111d5f8",
+      "bytes": 5298
     },
     "gallery/government/housing-zoning-council-brief.opf.json#3": {
-      "sha256": "c41bc2731fae14fbaca0528e970e2577ec2ff0e6c44250e3409ec81115126220",
-      "bytes": 9554
+      "sha256": "b304cf1343e7ae9ca68f34f1c8ad87070baa5d2ff779a1a899586e51a8c17afc",
+      "bytes": 8453
     },
     "gallery/government/housing-zoning-council-brief.opf.json#4": {
-      "sha256": "201ce55952b557e1f2587b8db9bf45243fa84b32a5427324053890755e5b2f31",
-      "bytes": 13760
+      "sha256": "d5f17229cc8876b89c47a1d2c7865f007de9f7e150a93075006e61ed78fc550f",
+      "bytes": 12975
     },
     "gallery/government/housing-zoning-council-brief.opf.json#5": {
-      "sha256": "1593aa4f7055c42ba85095bbe4977f0121ed71d1d428246508ef066670119c3f",
-      "bytes": 17616
+      "sha256": "b372895b4616ffa79bc14c79b52957f3d25853a08f86f072288d53450c42a234",
+      "bytes": 16873
     },
     "gallery/government/housing-zoning-council-brief.opf.json#6": {
-      "sha256": "2f92a4dbc1b09234caad9ce63d4d39803471721a828e702fe293c4086578e29c",
-      "bytes": 11271
+      "sha256": "bd4a435d1c11927672baf021e8dcccd12ee9c5f67b2137d16589baab9b33ab69",
+      "bytes": 11004
     },
     "gallery/government/housing-zoning-council-brief.opf.json#7": {
-      "sha256": "0c2823fa4e033549be1414ba37a3875e02108678603f898b480faacccae5defe",
-      "bytes": 16261
+      "sha256": "e4cf0f7d7a4bca1ef74ffc31a889f7f3bac531e9dd99a51a31bcbffdd3e61f65",
+      "bytes": 15841
     },
     "gallery/government/housing-zoning-council-brief.opf.json#8": {
-      "sha256": "d6b2bf2bec7cef3f525e3ce3388e40180a52daff63decd4aae74a128601ab19d",
-      "bytes": 6468
+      "sha256": "03774d9e16379f5233ae3230c23cc51ecba01a22fe811428389aa6bd33d68988",
+      "bytes": 5474
     },
     "gallery/government/housing-zoning-council-brief.opf.json#9": {
-      "sha256": "6192892423b5a3ecbf181dd9ac0fdbd15d392b22090bd87fc0e9d409df79a4b8",
-      "bytes": 12062
+      "sha256": "847c978ad3e996ec02386a0ee39563ef987f26af5c6d2bce22ff46df83f102ae",
+      "bytes": 11023
     }
   }
 }

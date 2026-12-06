@@ -2,44 +2,44 @@
   "deck": "gallery/business-functions/model-governance-review.opf.json",
   "entries": {
     "gallery/business-functions/model-governance-review.opf.json#0": {
-      "sha256": "826be5add0aeede6f5978b1f9c0d96d66718aaff0f2b688b27a97ba3ddd510df",
-      "bytes": 10328
+      "sha256": "d9f53b9811ba62676de2a0a15f87aeb1b768782e69a61a996f4d92354995245e",
+      "bytes": 8570
     },
     "gallery/business-functions/model-governance-review.opf.json#1": {
-      "sha256": "e5cd8543a34de0452832228552a41c1541acc347105e4485d856d4a6d3c4ad20",
-      "bytes": 16991
+      "sha256": "6e3cdb0d512b005cbc240515d8aa9edc1d9f5b007f8ce228cfd786a31fab5fd5",
+      "bytes": 15161
     },
     "gallery/business-functions/model-governance-review.opf.json#2": {
-      "sha256": "c74fa1a823372bcd5adb6ae00682e32570c2563e7b768215ee3208fe3756ead9",
-      "bytes": 7328
+      "sha256": "f7b226c0418a9240b015257e039a797cfd8d15e54b4011b2bb0f312ed2477d29",
+      "bytes": 6385
     },
     "gallery/business-functions/model-governance-review.opf.json#3": {
-      "sha256": "c45f6cb23445b1aa1c8165e624bb53925fa6bb63c179f8dd1d4961b57009c9cd",
-      "bytes": 11628
+      "sha256": "ecd35c005cc885b1d46ee493dc565cb2c7ab87070e2237d79261df7dc126bc98",
+      "bytes": 11576
     },
     "gallery/business-functions/model-governance-review.opf.json#4": {
-      "sha256": "2625a0b7fc601336052ef50b8b574a0d0f998c59efd94e7514d33cc771daffee",
-      "bytes": 18191
+      "sha256": "e827652fab1bc60e8f40376d89791f29d007e21466a47b233142edc7099e7a99",
+      "bytes": 16645
     },
     "gallery/business-functions/model-governance-review.opf.json#5": {
-      "sha256": "04c0243f1a8f04bdad162aa1ee94b5f424c6e20025333b3d9892ea45101a4013",
-      "bytes": 19621
+      "sha256": "7b95d0deeff8782ed2f48dd0a79ffd7000f07e5885fca267e2ac8aed92759f1b",
+      "bytes": 18139
     },
     "gallery/business-functions/model-governance-review.opf.json#6": {
-      "sha256": "6364804ec33c4cff82523cdd60de51d80810b654b85d81730dcfa92e2903e41a",
-      "bytes": 14320
+      "sha256": "6a6fd2d0d2ebf4931147cf84ce1aa14456e4c0b360c25b1ebe6e8e89d59783f8",
+      "bytes": 13693
     },
     "gallery/business-functions/model-governance-review.opf.json#7": {
-      "sha256": "6703e8aa6632ae81933c30287cd3e77e9e08357f9c9ee0118d5772057fd7c5f1",
-      "bytes": 14989
+      "sha256": "7c79464c79b2902ce2afae5145d7361c33b82fda353f7bfa7d002d0a0156c7ae",
+      "bytes": 14754
     },
     "gallery/business-functions/model-governance-review.opf.json#8": {
-      "sha256": "85d068724a4bd4be041230a563a3b972eca1cd8bf56b544d404f8b6f7839c1f1",
-      "bytes": 8652
+      "sha256": "5acd9868b9f153b4efa7efacc82928eeb7ad1583723fb3b84794d02f6324e639",
+      "bytes": 7818
     },
     "gallery/business-functions/model-governance-review.opf.json#9": {
-      "sha256": "0d9fe0d2d84c51d528b60aed6174db49cae016abbffeb6beee4965d0ad57edab",
-      "bytes": 16688
+      "sha256": "37dfb5d86bf63a1df0f5fcf12cf1a6b8539930069d1cf355cfdd03ed3c0dc3ac",
+      "bytes": 15261
     }
   }
 }

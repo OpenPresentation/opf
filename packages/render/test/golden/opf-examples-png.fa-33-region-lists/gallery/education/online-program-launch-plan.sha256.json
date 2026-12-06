@@ -2,28 +2,28 @@
   "deck": "gallery/education/online-program-launch-plan.opf.json",
   "entries": {
     "gallery/education/online-program-launch-plan.opf.json#0": {
-      "sha256": "d24365d43458c889a160dfab25a2a22068e452a72a72dec8cb609c8f8f3e8a2a",
-      "bytes": 21839
+      "sha256": "0488bbd7f92cfe6d0ff2caa04b269a98c7543b32b5af408b0cb7e5bb93845bc4",
+      "bytes": 19695
     },
     "gallery/education/online-program-launch-plan.opf.json#1": {
-      "sha256": "2fb65e2366b3b9cc3b63c2839f0ca751df11260dee407e7ed869480d1d269ca9",
-      "bytes": 30139
+      "sha256": "22a49cd97f92028ba00491fe6d6e45dd0536a262dfae3ac6a5a9da345311f088",
+      "bytes": 27848
     },
     "gallery/education/online-program-launch-plan.opf.json#2": {
-      "sha256": "d7d4a949f8cf4c20f89064d318c3e022d218150b1d417d869cf30538cd9ef056",
-      "bytes": 17157
+      "sha256": "ec765f07fffbc4a7f74463e10be0984f9cfd88dd7687f9cee2be6369a47e17e4",
+      "bytes": 15553
     },
     "gallery/education/online-program-launch-plan.opf.json#3": {
-      "sha256": "3516bf1b97c45b59a971bd2846a8bd201364b5ff5a06917e92fb3f01bd8f69cc",
-      "bytes": 23738
+      "sha256": "945244d0dfcac48fd91b7f2849cf54e4d5aa10d3b74477fffd4a0eafd05177ca",
+      "bytes": 21707
     },
     "gallery/education/online-program-launch-plan.opf.json#4": {
-      "sha256": "1cc8d7d662c2d0a92d4a48b364a7f2bd74f3ed5411e5a1087f4d57d4b5a9ea66",
-      "bytes": 31480
+      "sha256": "cf1bd5013e963f460cb2795875d64dc3e09a185d51ac73c3b3b210b001162c18",
+      "bytes": 29686
     },
     "gallery/education/online-program-launch-plan.opf.json#5": {
-      "sha256": "1631b129490cdc20f3a05d72b7cabfed873efb703ced2cd33c7c27dcbdcd61df",
-      "bytes": 24039
+      "sha256": "bf292b61ca9ac3b27bdf6a0c0f0b8786894715ff0b75c37bf67b35a788bbeed9",
+      "bytes": 22136
     }
   }
 }

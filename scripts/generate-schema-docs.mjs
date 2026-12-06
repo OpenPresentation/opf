@@ -262,7 +262,7 @@ async function examplesGuide() {
     "- Technical fixtures that isolate validator and renderer behavior.",
     "- Sparse gallery documents that use shorthand catalog references and a small slide list.",
     "- Medium documents with schema ids, metadata, organization and speaker records, design overrides, assets, and richer slide payloads.",
-    "- Dense documents with their own records in `catalogs.custom`, blocks placed in the cells of the slide grid, `blocks`, media assets, code payloads, header/footer configuration, organization logo shapes, watermarks, and extensions.",
+    "- Dense documents with their own records in `catalogs.custom`, blocks placed in the cells of the slide grid, `blocks`, media assets, code payloads, organization logo shapes, and extensions (no header, footer or watermark: DD-06; the furniture example is `technical/header-footer-logo-set`).",
     "- Mixed content payloads across text, bullets, lists, image, video, chart, table, code, metric, quote, timeline, and diagram slides.",
     "- Catalog references across narratives, layouts, themes, color schemes, font schemes, audiences, purposes and tones, every record embedded under `catalogs.default` or `catalogs.custom`, so each deck validates and renders with no catalog registered; chart types, languages and social platforms as engine vocabularies.",
     "",
