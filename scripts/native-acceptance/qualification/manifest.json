@@ -3387,7 +3387,8 @@
       "title": "Format coverage: Styled table cells, borders, spans, formats, dataset tables",
       "changes": [
         "fa-34-line-style",
-        "fa-37-start-end"
+        "fa-37-start-end",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-tables",
       "checks": [
@@ -3778,7 +3779,8 @@
       "changes": [
         "fa-35-placement-units",
         "sh-25-chart-point-overlays",
-        "sh-27-offslide-overlays"
+        "sh-27-offslide-overlays",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-overlays",
       "checks": [
@@ -3840,7 +3842,8 @@
       "title": "Format coverage: All 48 cells of the slide grid (a block's region) and region tiles",
       "changes": [
         "fa-37-start-end",
-        "lh-69-placed-tiles"
+        "lh-69-placed-tiles",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-regions",
       "checks": [
@@ -3865,7 +3868,8 @@
       "title": "Format coverage: Composition modes and limits, nested groups, block types, timelines, slide fields",
       "changes": [
         "lh-16-duration-timeline",
-        "lh-46-closing-lead"
+        "lh-46-closing-lead",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-composition",
       "checks": [
