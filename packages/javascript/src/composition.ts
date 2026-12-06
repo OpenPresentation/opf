@@ -85,7 +85,7 @@ export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isR
 export {ARROW_ADJUST,CHEVRON_ADJUST,FLOW_ROUND_ADJUST,LINEAR_ARRANGEMENTS,LINEAR_TEXT_MARGINS,SMART_ART_SCALES,chevronNodes,flowNodes,isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_ARROW_LENGTH,OPF_ARROW_ROOM,OPF_ARROW_THICKNESS,OPF_CHEVRON_DEPTH,OPF_COLUMN_ARROW_LENGTH,OPF_COLUMN_ARROW_THICKNESS,OPF_COLUMN_ROOM,OPF_LINES_MAX,verticalFlowNodes,type LinearArrangement,type LinearGeometry} from './linear-arrangements.js';
 export {emphasisSurface, EMPHASIS_TEXT_MIN_CONTRAST, EMPHASIS_SURFACE_MIN_CONTRAST} from './color.js';
 export type {EmphasisSurface} from './color.js';
-export {BUILT_IN_MASKS, composeShape, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
+export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
 export type {ComposedArrowhead, ComposedFill, ComposedGradient, ComposedShape, ComposedShapePath, ComposedStroke, ShapeEnd, ShapeStyleLook, ShapeStyleName} from './shape-block.js';
 export {CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
 export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, ConnectionSite, ConnectorEnd, ConnectorFrame, ConnectorPreset, ConnectorRoute, ConnectorRouteGeometry, OverlayEdge, OverlayIssue, OverlayLayer} from './overlay-shapes.js';
@@ -114,7 +114,7 @@ export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitma
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
 import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
-import {composeShape,composeStroke,isPresetShape,isShapeBlock,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
+import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,documentIcons,iconColors,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
@@ -824,7 +824,8 @@ export type ImageEdge = 'left' | 'right' | 'top' | 'bottom';
 export interface ImageFocus { x: number; y: number }
 /**
  * A frame mask (SH-02: any of the 187 DrawingML presets). `path` is SH-01's evaluated preset outline at the frame, in reference pixels;
- * `kind` and `preset` are the preset name.
+ * `kind` and `preset` are the preset name. E7: a roundRect frame that reaches the slide's edge is squared on that edge (edgeSquaredMask),
+ * as `rect`, `round2SameRect` or, where no preset draws the corners left, `custom`: no preset, `path` is the outline (a:custGeom in PPTX).
  */
 export interface ImageShape {
   kind: string;
@@ -1416,7 +1417,7 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number } }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
@@ -1442,7 +1443,8 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   if (context.anchor && fit === 'contain' && !aspect && box.height < frameArea.height) box.y = frameArea.y + anchoredOffset(frameArea.height - box.height, context.anchor);
   box = roundBox(box);
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
-  const shape = imageShape(kindName, box, record(host.adjust));
+  // E7: a rounded frame that reaches the slide's edge draws no rounded corner on that edge: a bled picture is square where it bleeds.
+  const shape = edgeSquaredMask(imageShape(kindName, box, record(host.adjust)), box, context.canvas);
   const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape };
   // SH-02: the picture's line takes the whole stroke vocabulary; a stroke without a color is the slide's neutral line (engines' border color).
   const stroke = host.stroke === undefined ? undefined : composeStroke(host.stroke, scale, { width: PICTURE_STROKE_WIDTH, join: 'miter' });
@@ -5220,7 +5222,9 @@ function regionBox(parts: [number[], number[]], area: LayoutBox, requestedGap: n
 }
 function gridGeometry(count: number, area: LayoutBox, cols: number, gap: number, weights: number[], vertical: boolean) {
   const rowCount = Math.ceil(count / cols);
-  gap = Math.min(gap, area.width / (cols * 2), area.height / (rowCount * 2));
+  // A gap is held to half a track only along an axis it separates: one row of blocks has no gap between rows, so a short row keeps its
+  // gap between blocks (E7: an authored row measured at one block's height, not at its stacked height, kept the slide's gap).
+  gap = Math.min(gap, cols > 1 ? area.width / (cols * 2) : Infinity, rowCount > 1 ? area.height / (rowCount * 2) : Infinity);
   const tracks = (length: number, total: number, weighted: boolean) => {
     const values = Array.from({ length }, (_, i) => weighted ? weights[i] ?? 1 : 1);
     const sum = values.reduce((a, b) => a + b, 0);
@@ -5968,7 +5972,15 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   if (options.messageSurface) result.surface = options.messageSurface;
   // SH-04: the overlay goes on the slide's final composition (every arrangement, growth and recomposition settled), so it never moves
   // content and follows the blocks it is attached to; its text is fitted by the slide's own fitter (composeLayout's overlay pass).
-  if (hasOverlayShapes(input)) composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
+  if (hasOverlayShapes(input)) {
+    composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
+    // E7: the automatic scrim was measured before the overlay existed; text on an opaque shape of the overlay needs none, so it is measured again.
+    if (result.backgroundImage?.scrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
+      const { scrims: _scrims, ...background } = result.backgroundImage;
+      result.backgroundImage = background;
+      withPictureScrim(input, options, result);
+    }
+  }
   return result;
 }
 function composeSlideOnce(input: unknown, options: ComposeSlideOptions): SlideComposition {
@@ -6094,6 +6106,12 @@ export function textInkBox(item: ComposedItem, measurement: TextMeasurement | un
     return item.box;
   }
 }
+/** E7: an overlay shape behind the content that hides the picture under its whole frame: an unrotated, visible rectangle with an opaque solid fill. */
+function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
+  const shape = entry.shape, fill = shape.fill;
+  if (entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
+  return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
+}
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -6112,8 +6130,12 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
   let accent = false, muted = false, line = 0;
   // LH-158: the heading group on its panel reads on the panel's solid background color, so it needs no scrim of its own.
   const panel = result.pictureText?.panel, onPanel = (box: LayoutBox) => !!panel && box.x >= panel.box.x - .5 && box.x + box.width <= panel.box.x + panel.box.width + .5;
+  // E7: text drawn on an opaque rectangle of the slide's own shapes (an overlay shape behind the content) reads on that shape, not on the
+  // picture, so it gets no scrim: its scrim only washed the picture around the shape.
+  const backdrops = (result.overlayShapes ?? []).flatMap(entry => entry.kind === 'shape' && opaqueBackdrop(entry) ? [entry.shape.box] : []);
+  const onBackdrop = (box: LayoutBox) => backdrops.some(back => box.x >= back.x - .5 && box.y >= back.y - .5 && box.x + box.width <= back.x + back.width + .5 && box.y + box.height <= back.y + back.height + .5);
   for (const item of result.items) {
-    if (onPanel(item.box)) continue;
+    if (onPanel(item.box) || onBackdrop(result.direction === 'rtl' ? item.box : textInkBox(item, options.textMeasurement)) && (!item.caption || onBackdrop(item.caption.box))) continue;
     if (item.caption) body.push(item.caption.box);
     if (item.text && !item.frameBox && !item.emphasis) line = Math.max(line, item.text.lineHeight);
     if (item.frameBox || item.emphasis || item.codeLayout || ['image', 'video', 'embed', 'code', 'table', 'diagram'].includes(item.field)) continue;
@@ -7737,7 +7759,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     area = { ...area, y: area.y + dy }; fit = translateTextFit(fit, dy);
     return { path: calloutPath, text, box, textBox: area, fit, textStyle: styleFor('text', calloutPath) };
   };
-  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}) });
+  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}) });
   // FA-22 placement. The top-level image nodes are the image blocks of `blocks` (not groups) or the root image; promoted
   // regions have none. The n-th takes its own placement, else the n-th layout image placeholder's (FA-26: image regions are
   // counted in reading order through placeholder groups, and only a top-level one carries a placement). Each band takes its
@@ -9965,6 +9987,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         return sum + (row ? between : 0) + Math.max(0, ...members.map(child => naturalHeight(child, share, cards, undefined, naturalSettings, atFloor)));
       }, 0);
     }
+    // E7: an authored row (composition.mode "row") is as tall as its tallest block in its share of the width (its weights), not as the
+    // stack of its blocks: a short attribution row of a picture beside a name asked for both heights, and the auto row it sat in took
+    // the height from the region above it.
+    if (node.children && !node.synthetic && !node.orient && node.children.length > 1 && node.composition?.mode === 'row') {
+      const width = cards && cardedNode(node) ? inner : cellWidth, between = node.gap ?? gap;
+      const shares = gridBoxes(node.children.length, {x: 0, y: 0, width, height: 1e6}, node.children.length, between, node.composition.weights ?? [], false);
+      const content = Math.max(0, ...node.children.map((child, index) => naturalHeight(child, shares[index]!.width, false, undefined, naturalSettings, atFloor))) + (node.eyebrow ? groupEyebrow(node, inner).band : 0) + groupChip(node, inner) * (1 + ICON_CHIP_GAP);
+      return content + verticalPad(content);
+    }
     // LH-152: a group's eyebrow band above its children.
     if (node.children) { const width = cards && cardedNode(node) ? inner : cellWidth, content = node.children.reduce((sum, child) => sum + naturalHeight(child, width, false, undefined, naturalSettings, atFloor), 0) + gap * Math.max(0, node.children.length - 1) + (node.eyebrow ? groupEyebrow(node, inner).band : 0) + groupChip(node, inner) * (1 + ICON_CHIP_GAP); return content + verticalPad(content); }
     const floorSize = snapFontSizeUp((naturalSettings.minFontSizePx ?? 16) * scale);
@@ -9995,6 +10026,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-41: laid out as the region will (a band, compact, at its role sizes or the floor): its name, label bands and markers.
     else if (node.field === 'timeline') content = measureTimeline(node, {x:0,y:0,width:inner,height:1e6}, naturalSettings, atFloor ? 'floor' : 'role', undefined, true).bounds.height + scale;
     else if (node.field === 'table') content = (atFloor ? measureTable(node, inner, naturalSettings, true)?.height : measureTable(node, inner, naturalSettings)?.naturalHeight) ?? ((Array.isArray(record(node.value).rows) ? record(node.value).rows.length : 4) + 1) * 36 * scale * (atFloor ? Math.min(1, floorSize / startSize) : 1);
+    // E7: a picture with its own proportions (aspectRatio, or a circle) is as tall as its frame at the cell's width.
+    else if (node.field === 'image' && (node.host?.shape === 'ellipse' || Number(node.host?.aspectRatio) > 0)) content = inner / (node.host?.shape === 'ellipse' ? 1 : Number(node.host!.aspectRatio));
     else content = inner / 1.6;
     if (atFloor && !tierMetricPaths.has(node.path) && !(node.field === 'text' || node.field === 'items' || node.field === 'bullets' || node.field === 'table' || node.field === 'timeline')) content *= Math.min(1, floorSize / startSize);
     // LH-14: a metric's chip band above it.

@@ -24,9 +24,9 @@
 <g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="494.914" xml:space="preserve" y="521.899">5,800</text></g>
 <g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="570.971" xml:space="preserve" y="560.055">3,300</text></g>
 <line stroke="#5D5A56" stroke-width="1.333" x1="76.6" x2="609" y1="625.4" y2="625.4"/></g></g>
-<g><rect aria-hidden="true" fill="#2E2C29" height="54" width="340.018" x="652" y="368.254"/>
+<g><rect aria-hidden="true" fill="#2E2C29" height="54" shape-rendering="crispEdges" width="340.018" x="652" y="368.254"/>
 <g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="25" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="405.004">Gate</text></g>
-<rect aria-hidden="true" fill="#2E2C29" height="54" width="230.382" x="992.018" y="368.254"/>
+<rect aria-hidden="true" fill="#2E2C29" height="54" shape-rendering="crispEdges" width="230.382" x="992.018" y="368.254"/>
 <g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="25" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="405.004">Walkers</text></g>
 <rect aria-hidden="true" fill="none" height="54" width="340.018" x="652" y="422.254"/>
 <g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="459.004">Scar Cove</text></g>

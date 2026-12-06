@@ -702,6 +702,56 @@
         }
       ],
       "notes": "Region key: start+center+end."
+    },
+    {
+      "layout": "e7-picture-corner",
+      "title": "A picture in a bled region",
+      "blocks": [
+        {
+          "region": "picture",
+          "image": "asset:photo",
+          "fit": "cover",
+          "shape": "roundRect",
+          "adjust": {
+            "adj": 0.08
+          }
+        },
+        {
+          "region": "body",
+          "text": "The picture bleeds off the left and bottom of the slide: the corners there are square, and the one inside the slide stays round."
+        }
+      ]
     }
-  ]
+  ],
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "e7-picture-corner": {
+          "name": "A picture in a bled region",
+          "direction": "row",
+          "regions": [
+            {
+              "name": "picture",
+              "size": 1,
+              "bleed": true,
+              "accepts": [
+                "image"
+              ]
+            },
+            {
+              "name": "body",
+              "size": 1,
+              "anchor": "middle"
+            }
+          ]
+        }
+      }
+    }
+  }
 }

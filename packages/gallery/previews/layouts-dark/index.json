@@ -191,12 +191,12 @@
     {
       "id": "table",
       "file": "table.svg",
-      "bytes": 8179
+      "bytes": 8266
     },
     {
       "id": "table-beside",
       "file": "table-beside.svg",
-      "bytes": 6218
+      "bytes": 6334
     },
     {
       "id": "code",
@@ -211,7 +211,7 @@
     {
       "id": "dashboard",
       "file": "dashboard.svg",
-      "bytes": 10837
+      "bytes": 10895
     },
     {
       "id": "team",
