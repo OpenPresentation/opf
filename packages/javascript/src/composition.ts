@@ -5220,7 +5220,9 @@ function regionBox(parts: [number[], number[]], area: LayoutBox, requestedGap: n
 }
 function gridGeometry(count: number, area: LayoutBox, cols: number, gap: number, weights: number[], vertical: boolean) {
   const rowCount = Math.ceil(count / cols);
-  gap = Math.min(gap, area.width / (cols * 2), area.height / (rowCount * 2));
+  // A gap is held to half a track only along an axis it separates: one row of blocks has no gap between rows, so a short row keeps its
+  // gap between blocks (E7: an authored row measured at one block's height, not at its stacked height, kept the slide's gap).
+  gap = Math.min(gap, cols > 1 ? area.width / (cols * 2) : Infinity, rowCount > 1 ? area.height / (rowCount * 2) : Infinity);
   const tracks = (length: number, total: number, weighted: boolean) => {
     const values = Array.from({ length }, (_, i) => weighted ? weights[i] ?? 1 : 1);
     const sum = values.reduce((a, b) => a + b, 0);
