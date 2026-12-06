@@ -1,297 +1,214 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Apprenticeship Partnership Deck",
-  "description": "Apprenticeship Partnership Deck is a fictional OPF example for workforce education teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "apprenticeship-partnership-deck",
+  "description": "A fictional 8-slide deck for Lakeview Tech Institute (Workforce education) in the night theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-US",
   "audience": [
-    "academic",
-    {
-      "id": "customer",
-      "attentionBudgetMinutes": 28,
-      "technicalFluency": "low",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "focus"
-      ],
-      "recommendedTones": [
-        "casual"
-      ]
-    }
+    "academic"
   ],
-  "purpose": {
-    "id": "decide",
-    "outcome": "Recruit employers into a paid apprenticeship consortium",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
+  "purpose": "decide",
   "tone": {
     "id": "casual",
     "voiceCues": [
       "Make the decision visible.",
       "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
     ]
   },
-  "narrative": "focus",
-  "design": {
-    "theme": "studio",
-    "colorScheme": {
-      "id": "golden-yellow",
-      "primary": "#6B27D5",
-      "secondary": "#035B8C",
-      "accent": "#334155",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "constantia",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "letter",
-    "background": "light1",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Workforce education",
-      "title": "Apprenticeship Partnership Deck",
-      "subtitle": "Lakeview Tech Institute Workforce education",
-      "notes": "Open by naming the decision: Recruit employers into a paid apprenticeship consortium."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Lakeview Tech Institute should focus the next cycle on ",
-        {
-          "text": "recruit employers into a paid apprenticeship consortium",
-          "bold": true,
-          "color": "#6B27D5"
-        },
-        " while making the operating tradeoffs clear to workforce education stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "funnel",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              25
-            ],
-            [
-              "Q2",
-              29
-            ],
-            [
-              "Q3",
-              32
-            ],
-            [
-              "Q4",
-              36
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Workforce education",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Workforce education execution path",
-        "description": "Major milestones for Lakeview Tech Institute.",
-        "events": [
-          {
-            "when": "Sep",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Oct",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "May",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jun",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for recruit employers into a paid apprenticeship consortium.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
   "organization": {
     "id": "lakeview-tech-institute",
     "name": "Lakeview Tech Institute",
-    "legalName": "Lakeview Tech Institute",
-    "logo": {
-      "full": {
-        "onLight": "asset:brand-logo",
-        "onDark": "asset:brand-logo-light"
-      },
-      "icon": "asset:brand-icon",
-      "wordmark": "asset:brand-logo"
-    },
-    "domain": "lakeview-tech-institute.example",
-    "email": "hello@lakeview-tech-institute.example",
-    "phone": "+15551000064",
-    "tagline": "Recruit employers into a paid apprenticeship consortium",
-    "role": "primary",
-    "socials": {
-      "linkedin": "@lakeview-tech-institute",
-      "tiktok": "https://tiktok.example/lakeview-tech-institute"
-    }
+    "domain": "lakeview-tech-institute.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Evan Brooks",
-    "title": "Product Lead",
-    "organization": "lakeview-tech-institute",
-    "bio": "Leads workforce education planning for Lakeview Tech Institute.",
-    "socials": {
-      "linkedin": "@lakeview-tech-institute-speaker"
-    }
-  },
-  "author": [
-    "OPF Example Generator",
-    "Open Presentation"
-  ],
   "takeaway": "Recruit employers into a paid apprenticeship consortium",
-  "duration": 22,
-  "tags": [
-    "education",
-    "workforce-education",
-    "decide",
-    "casual",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEIUlEQVR42u3dP2sbZxzAcWd86KBRi9XB2QQeMjWr4XkHZ/CmgPALMAaDs2rLnCwOIaMHb4Gnq3ZBhd5ApwTi8YZOmdReOYc2YFrZz6NTcp8P/PaDu/ty/29vDwAAAAAAAAAAAAAAAAAAAAAAAL5fqQoHqQqzVIV5qsJqw1mmKtykKkxKL2cd46SO8aaOcVnHuNpw5nWMszrGA2scuIvfearCOtMsUhUOC4TvsI5xUce4zjTn1jyIX8743c2nVIVRxviN6hg/ZYyfCIL4/X3auy401xkDeF0gfnfjdBh6GsBZwQA2s58hfvsF49fMzJYA/QzgvHAAjzME8LhwAOe2BOhnAFeFA3iaIYCnhQO4siWAAAogIIAC2I3BcHwxGI5/GwzHXwbD8dqY73i+tNvyhQAK4H+F72m7sdhxzI84zbb9VAAF8L4Aip/54SMogAJ432mvHcT0YS4EUAAd/RlHgQIogG0A3fAwvbkxIoAC+G0A7RimNyOAAugI0DgCFEABdA3QuAYogO4C2zGMu8CdBHBZOIDTDAGcFg7g0nOAxvTzOcCbwgE8yhDAo8IBvPEmiDH9fBNkUjB+t7mWs47xtmAAJ7uyPrwLbLwLvP0ILgoF8CxjAM8KxW+xB/RX8wOj9h8eOeN3lXs56xivMsev+cfIoS0ARHDU/MMjx2lvziO/e44Ec5wON/8YGVnzwD9DuN98xr55fGXDmea44bHhjZFp+4jMJtN8Xn/fmgYAAAAAAAAAAAAAAODhBsPx88FwfDkYjt8OhuP3phfztl3nz+0B9Dl+J2LQ+zmxJ/AvqQq/pCq8TFV4narwptC8SlU4SVV40uGRnwCY944EuQvfz6kKHwp/rfrb+Zyq8KKDAF7a8U07l/Z+8Wvi9/uW41fkQ67/M4Cu+Zmv1wQVQAA/dBi/u3m2xQDa8c3XUQDX/NY7MO8cARpHgD3TfCy0/Wjoph8abT5OepQhgC93JIAfXQM0rgH2J3yj9jPxj/3UfPO5+rNHBPD1jgRw7S6wcRe4H/E7bH8QlPOHQ1cPDOCbvgVwz3OAxnOAnQZwUeiXk2cCuPGRoDdBvAnCFuM3KfjD8VsBBHY5gDcFA7je9MaIAALbDOCycACnAgjsagBXhQN4KoCAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAIPCuC8cACPBRDY1QDOCgdwXwCBXQ3gQcH4XW+6PAIIbDuC5wXi1/xjZCSAQN8i2Pxj5PAhyyGAQJenw7P2xshqw1m2n9efPGYZUhVe7UgA/7BFAFuVqnCyIwGcWxvAtgP4JFXh8w4EcGptAF1E8EXH8fvVWgC6jOBZV/FLVfjJGgC6juCzVIV3f52Ofix9w6O55ue0FwAAAAAAAAAAAAAAAKC0PwG9/b1rW0rtKgAAAABJRU5ErkJggg==",
-      "alt": "Lakeview Tech Institute logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-logo-light": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAADqElEQVR42u3dv2ocRwDH8XOdV5BSyLUKV66FX0Hg7gyHGndCoCLtdS5F0hhcq1DnIo2Lcy3IcS/gygbrAVKp+iWCkQuDCHeZ2V1pPh+YVp717n7ZP7e7sxkAAAAAAAAAAAAAAAAAAAAAAAA8XkkOkiyTrJJsthzrJFdJ5gPMc17+rfUO81yVZTywxoH7qJylnuskhw3meFj+di1n1jyIX8343fuWZL/iHPfL36xNBKHz095WLivO87LhPJ0OQ6cBXKatvQpz3Gs8x6UtAfoM4KpxXI4rzPG48RxXtgToM4CbxnE5qTDHk8Zz3NgSQAAFEBBAARxtfZwn+SvJbeBxuy3b8rkACuB/LePzsrHAU3S3bT8XQAF8aBnFjycfQQEUwIdOe6EH5wIogI7+cBQogAJYls8ND3pxK4AC+PPyQTcEUAAdAeIIUAAF0DVAXAMUQHeBoQ+Tuwu8brzAiwpzXDSe49rvAKGzo7+y4101XuijCnM8ajzHK0+CQNv4TfVJkHnDhb6pOM+bhvOcT2h9eBaYp2L6zwKXne660X/AacU5njaa4/UM6Ff52FDt7228bzDP95Xn+K3Fx5uAxxfB/Urf3bipeeT3wJFgjdPhy5ofbQKeRgj3yivoT7Ycixo3PLa8MbLYYZ7HNb5TAgAAAAAAAAAAAAAAQM+SvEpykeRTks9GF+NTWeev7AH0HL+3YtD9eGtP4OcwvEzyW5Lfk/zRaLxL8jrJsxGP/ATA+OxIkPso/Jrk48AvcPye5M0Iy3phxzfKuLD3i99d/L6M+Cbb04GX1zU/48c1QQUQwI8TeJ33iwGX145v/BgK4JrfFHxwBGg4AuwvQKO+ELXc8JiCr64BGq4B9hO+SbwSv9ztnQR3gQ13gfuI32Q+ilR+ltJVAGd+B2j4HeCoAZzMZzF7DeDMkyCeBGGU+E3qw+g9BxAYPoBXjTtytOV8BBAYLIDrxh1ZCCAw1QBuGnfkRAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQR2CuCqcUeOBRCYagCXjTuyJ4DAVAN40LAhlzvMRwCBQSN41qAfd98Y2RdAoLcI3n1j5HDHeQggMNrp8LLcGNlsOdbl9frz/zmHdxPp39+2CGDoCL+eSABX1gYwdACfJfk+gQAurA1gjAi+GTl+f1oLwJgRPB0rfkl+sQaAsSP4IsmHf09Hv7a+4VFu/DjtBQAAAAAAAAAAAAAAAGjqH1WvXngLQ6b/AAAAAElFTkSuQmCC",
-      "alt": "Lakeview Tech Institute light logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-icon": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFjklEQVR42u2dTYgcRRiG+zh99JLDhOQyueUmrOBlIh4EvUnjYQg6mEMUNKAyCBHUnAbxsqAgDJ4yhBwyB/fQEDfExWTjRLIaiUpi4v8k0dWFhLgZicZMyRd6wzJkN/1T1dVd/bzwnrf2+56u369qPA8hhBBCyJDCwG+Ggd8JA78fBv4wDPxRGPjjMPAnYeCrinsSxWIUxaYfxapZ9qS3wsAfRP+cwqk8jmLYKkvS62Hgd8PAXyF52r0SxbZexMTXosbRpeczZEisa0Xq6kckJnePrA8NYeD3SIR192wkvhHNWElAMSy5aOSV/Bm6/MIOCTN5JJ8ZfrFXCjMmu32+/HL0BA0TADDml2hOwGwf93Su8wloOd3SscPHuF/u+UAtCwBdglh6d7Mc7LC378bZQZ2vn14gMQBs+Di0QcTMH7eSADAgYM55kAQAyrgcLC9LUsBJwNx0Mw4AHQLlrDtxAOgTKGfd59SPU8IHAsDev8NnA6wAWAk8EAD2/x0+F4gDAIFy2KUBYOGlneqz/Y8l8C51fO8O4+063t6uFl9+WJ1K4IU9DQCI63MfvKhWR+dVWl27+LlaeucZ7e068/rj6s8jPfXv4mIqX5s7pL5662kA2Mw/he8rXTp/cL+2dn3bfTZ14qf9/XuvAsBGX75unX77ycztGr7yqLbkr9lmT1BYALJ0+xtp+UyYuV1XD76rHQAZDgBgasJnQndu/5O5bbc+XdAOgNjWxLCQAMgs3pTm21tTt2t+9xYjyRfL6gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKBSAOwyCEC9kAAsAsC6Kpu9O4wk//b4Rua2/f3JvBEApLIIANZZKnl068qJw5nb9euHB7QnXyqLOA6espRx6dbJ1x7J3K4TL+zUDoCUlwHAfSxlXLp0dratrV1fvPGUtuRLeRklYZtYyrikkkeKOdKM+dLt6/jy79cTyHCQZk4gRSVSWSTlZRSFJpmFt7cmcD2/du3eksjcC8AAgAEAAwAGAAwAGAAwAGAAwACAAaCQPjv7nPr99Edq9fIFdfPqJa1evXJR/fHlx+rr3j4AKJqPth5Sy0uhykvXLy3dvR0NAAVxnslf042fzwFAUbp9W/ru8AEAsH3sKmO+Lf31yzcAsPYmjxRPpHmZQ4o1pGhDijdSPVNz+YI1ACZ3/gMAna9xSRlX0r8vM3SbqjQAUiipu/gyaU8AABYByPII40aW4QAAynAxpL3dyOULmRMAQAkAkGtSpq5gJVkdAIAlAE4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgPM/GbOnYST5UlTCYVBZXgmbO6QdAKksAoCSACA/paYbgKRv8gCA5ZIw+VFFm69xAUABikKlJ8gyHEhlUdp3+OTGjr2q0AkATE8Mk/xAsxSVZH1+Va5r2dLN334AANuWu3q29OPcbGEAmFQZArmrl7duXV9Wx57flsf/N4kDwLjKAMhFTbmrl2fyh28+kdf/N44DwIjr4f7du3pyXUtu7JiY8MmYL91+Tl/+mkdxABgCgLMexgGgT6CcdT8OAB0C5aw7cQBoEihn3fTiqOorAUc99uIqDPwBAXPOgyQAtAiYc255SRQG/gpBc8YrXlKFgd8lcM64mwaAetXPBRyx5LDupRG9QEW//nUA1DgbKLUldzUvi1gRVGjmvwkEPYJZOvc8neKU0LFTvxQANJgPlGbcb3gmFAb+DBtExd7wkRx5JhVBQE9QzC/fbPKnhgPmBAUa8411+6wOKjbbT7lPwJBgp8tveUVQtGPY5ewgt739buYdPkMg1KPGsVIwM8Pvpj7YsTQ0DCgvy1bGFcWw5ZVZUaFpJyo5H0bj15gh416XPo5iMoxi1IldwIkQQgghlEL/A+2c71LPyoOpAAAAAElFTkSuQmCC",
-      "alt": "Lakeview Tech Institute icon",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/lakeview-tech-institute-demo.mp4",
-      "title": "Workforce education walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/apprenticeship-partnership-deck.csv",
-      "mediaType": "text/csv",
-      "title": "Apprenticeship Partnership Deck data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Apprenticeship Partnership Deck",
+      "subtitle": "Lakeview Tech Institute, first-quarter readout",
+      "notes": "Open by naming the decision: recruit employers into a paid apprenticeship consortium."
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "The job in one line: recruit employers into a paid apprenticeship consortium."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The first phase in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "29%",
+            "label": "Shorter cycle time",
+            "description": "Against last year"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "86%",
+            "label": "Weekly targets met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "94",
+            "label": "Satisfaction score",
+            "description": "Up from 82"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Every site got faster",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Site",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "North",
+                  14,
+                  10
+                ],
+                [
+                  "Harbor",
+                  12,
+                  9
+                ],
+                [
+                  "Central",
+                  21,
+                  12
+                ],
+                [
+                  "Valley",
+                  15,
+                  12
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "After"
+              ]
+            },
+            "alt": "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most."
+          }
+        },
+        {
+          "text": "Days per case fell everywhere. Central, once the slowest, improved the most."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "What changes",
+      "subtitle": "Part two: three changes"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three workstreams",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Simpler process",
+              "description": "Fewer handoffs between request and answer.",
+              "icon": "lucide:route"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Fewer tools",
+              "description": "One queue replaces five trackers.",
+              "icon": "lucide:wrench"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Coached teams",
+              "description": "Help on site for six weeks.",
+              "icon": "lucide:message-circle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "Three steps for every site",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Prepare",
+              "description": "Name a lead, gather baseline data.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Launch",
+              "description": "Run the routine for six weeks.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Hand over",
+              "description": "The site owns its review.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Fund the pilot, then decide",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "We return with results in ninety days.\nhello@lakeview-tech-institute.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "education",
-      "density": "medium",
       "scenario": "apprenticeship-partnership-deck",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -299,126 +216,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "focus": {
-          "name": "Focus",
-          "summary": "Long-term, principle-driven business arc inspired by Jeff Bezos's 1997 letter to shareholders: name the focus, account for performance, articulate the framework, and commit to the discipline that will keep the company on track. For founder letters, all-hands narratives, and any deck where the audience needs to feel the through-line.",
-          "audienceFit": [
-            "shareholders",
-            "leadership",
-            "all-hands",
-            "board"
-          ],
-          "duration": {
-            "min": 20,
-            "max": 45
-          },
-          "tags": [
-            "inspirational",
-            "leadership",
-            "principles",
-            "all-hands"
-          ],
-          "beats": [
-            {
-              "id": "welcome",
-              "name": "Welcome",
-              "description": "Open with a brief framing of what this update is for and what you intend to leave the audience with. Set the tone — long-term, candid, principle-driven.",
-              "instructions": "Overview and objectives",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "accomplishments",
-              "name": "Accomplishments",
-              "description": "Showcase the period's most material wins, briefly. The audience came for what's next; wins earn permission for the harder slides ahead, but they aren't the headline.",
-              "instructions": "Showcase recent achievements",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "potential",
-              "name": "Potential",
-              "description": "Detail the market and customer opportunities ahead. Size them honestly and connect them to the work already underway. Potential without specifics reads as wishful.",
-              "instructions": "Detail market opportunities",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "competitive-edge",
-              "name": "Competitive Edge",
-              "description": "Reveal the strategic positioning that gives the business its advantage. Frame it as a structural moat, not a list of features. The audience should be able to repeat the moat in their own words.",
-              "instructions": "Reveal strategic positioning",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "long-term-vision",
-              "name": "Long-Term Vision",
-              "description": "Emphasize the long-term view that anchors decisions. Quarters serve years; years serve decades. Anchor the audience in the time horizon you actually run the business on.",
-              "instructions": "Emphasize focused future orientation",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "performance-metrics",
-              "name": "Performance Metrics",
-              "description": "Illuminate the indicators that show the long-term thesis is working. Choose metrics that compound — retention, NPS, unit economics — over those that flatter.",
-              "instructions": "Illuminate growth indicators",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "growth-achievement",
-              "name": "Growth Achievement",
-              "description": "Certify the tangible progress against the long-term plan. Year-over-year, cohort behavior, expanded reach. Growth, in this beat, is evidence that the strategy is real.",
-              "instructions": "Certify tangible progress",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "strategic-framework",
-              "name": "Strategic Framework",
-              "description": "Explain the principles that guide decisions. Customer obsession, long-term thinking, frugality, ownership — whatever the actual operating discipline is. Principles are the connective tissue between strategy and behavior.",
-              "instructions": "Explain decision principles",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "expansion",
-              "name": "Expansion",
-              "description": "Detail the next areas of growth: products, segments, geographies. Tie each to the principles above so the audience sees expansion as continuity rather than scatter.",
-              "instructions": "Detail growth potential",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "future-objectives",
-              "name": "Future Objectives",
-              "description": "Forecast the targets and commitments for the period ahead. Be specific enough to be held accountable. Vague objectives are how strategies erode.",
-              "instructions": "Forecast upcoming targets",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "acknowledgment",
-              "name": "Acknowledgment",
-              "description": "Recognize the contributions of teams, customers, and partners that made the period possible. Specific names land harder than blanket thanks.",
-              "instructions": "Recognize contributions and successes",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "closing-remarks",
-              "name": "Closing Remarks",
-              "description": "Recap the focus, thank the audience, and inspire the work ahead. End with the line you most want quoted in tomorrow's newsletter.",
-              "layout": "closing",
-              "instructions": "Recap, thank, inspire",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "academic": {
           "name": "Academic",
@@ -440,29 +237,6 @@
             "research",
             "education",
             "analytical"
-          ]
-        },
-        "customer": {
-          "name": "Customer",
-          "summary": "End customers receiving product demos, onboarding presentations, or business reviews.",
-          "description": "Customers receiving product demos, onboarding, or business reviews. Speak in their language, focus on the value they realize, keep visuals simple, and use strong product screenshots. Keep chart density low; 10-20 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "casual",
-            "persuasive",
-            "conversational"
-          ],
-          "tags": [
-            "external",
-            "customer",
-            "product"
           ]
         }
       },
@@ -530,135 +304,63 @@
         }
       },
       "themes": {
-        "studio": {
-          "name": "Studio",
-          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
-          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
-          "colorScheme": "studio",
-          "fontScheme": "figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Off-white",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "sand",
-              "name": "Sand",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Sea green",
-              "variant": "accent1"
-            },
-            {
-              "id": "ink",
-              "name": "Ink",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "default",
-            "modern",
-            "calm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "golden-yellow": {
-          "name": "Golden Yellow",
-          "accent1": "#8E6400",
-          "accent2": "#B38703",
-          "accent3": "#3D506B",
-          "accent4": "#329A9A",
-          "accent5": "#B92C46",
-          "accent6": "#949063",
-          "dark1": "#342F27",
-          "dark2": "#43340E",
-          "followedHyperlink": "#3D506B",
-          "hyperlink": "#8E6400",
-          "light1": "#FAF7EF",
-          "light2": "#F2EBD4",
-          "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
-          "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
-          "tags": [
-            "optimistic",
-            "bright",
-            "friendly",
-            "creative",
-            "visible"
-          ]
-        },
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "constantia": {
-          "name": "Constantia",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Constantia",
-          "minor": "Constantia",
-          "textSample": "Elegant modern serif",
-          "type": "serif",
-          "description": "Constantia is a serif OPF font scheme for Latin presentations, using Constantia for both headings and body text."
-        },
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -697,72 +399,77 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
-              "accepts": [
-                "text",
-                "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
               "size": "auto",
               "accepts": [
-                "text"
+                "text",
+                "quote",
+                "metric"
               ],
-              "role": "supporting",
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -778,7 +485,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -789,88 +497,217 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
+              "name": "body",
               "accepts": [
-                "text"
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
             },
             {
               "name": "body",
               "accepts": [
                 "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
                 "diagram"
               ],
-              "flow": "column"
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
             },
             {
-              "name": "aside",
+              "name": "body",
               "size": "auto",
               "accepts": [
                 "text",
                 "list",
-                "metric"
+                "image"
               ],
               "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
           "tags": [
-            "Text"
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "list",
-                "text",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "message-circle": "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
+            "route": "M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15M15 19A3 3 0 1 0 21 19A3 3 0 1 0 15 19ZM3 5A3 3 0 1 0 9 5A3 3 0 1 0 3 5Z",
+            "wrench": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
           }
         }
       }

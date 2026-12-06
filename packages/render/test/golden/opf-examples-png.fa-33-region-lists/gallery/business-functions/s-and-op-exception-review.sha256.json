@@ -2,44 +2,36 @@
   "deck": "gallery/business-functions/s-and-op-exception-review.opf.json",
   "entries": {
     "gallery/business-functions/s-and-op-exception-review.opf.json#0": {
-      "sha256": "4fbf0715902c580fb3f9512ec505dc2193785314c0fceff32a345cf922be1019",
-      "bytes": 18894
+      "sha256": "2debb4ebee7f19cd431a66e428181db9ccfe150686fba128d51c9f4e29427562",
+      "bytes": 4870
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#1": {
-      "sha256": "c6a256554b37b362726928590dff281dbc63bdbf7215874f06e2387625365860",
-      "bytes": 27639
+      "sha256": "e576db26688915d01a1de13621fd266228f04e0e90eed9ff874e49af8867e84e",
+      "bytes": 9393
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#2": {
-      "sha256": "7ff6ad6c572eef0650880b6dadfc4db423c06847bdc4967ad2f13e576a3a885c",
-      "bytes": 15497
+      "sha256": "57d7559923025c4a8d54b25a9539c5b3733fea94f7aa5681fb2548c984b2df73",
+      "bytes": 9092
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#3": {
-      "sha256": "4f8c06470b306571025cc515916c7a24cec26872e426587dfcd0b85922998b9d",
-      "bytes": 21654
+      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
+      "bytes": 2830
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#4": {
-      "sha256": "93dbab95e8b8f34f502b6abd4fa3d0c33c98937952e4531c540299dc1cda38c2",
-      "bytes": 29013
+      "sha256": "d722e7b12f3234746bc12ed7a2f62fcfda26b9367acdbd1a43beb7ffcb96c9f1",
+      "bytes": 9881
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#5": {
-      "sha256": "dab5be6d339d358a9bc7df265570a2cb83951bd9cff19402f618bd7336173cbe",
-      "bytes": 32455
+      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
+      "bytes": 7028
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#6": {
-      "sha256": "9dc0b187e2abce1621ab754f21a2734302a8b5d6bb4b2aa4f7b094c746b3430a",
-      "bytes": 20844
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
     },
     "gallery/business-functions/s-and-op-exception-review.opf.json#7": {
-      "sha256": "c48a787486ecda4b4ac6e7b4fa9d9c97a58819334622bd0edf326b5c34bc228b",
-      "bytes": 8277
-    },
-    "gallery/business-functions/s-and-op-exception-review.opf.json#8": {
-      "sha256": "eb6e69a80dc6ea159a31a0ce70690d157f281235fe8efc10701c5ef2e005db02",
-      "bytes": 15346
-    },
-    "gallery/business-functions/s-and-op-exception-review.opf.json#9": {
-      "sha256": "5aac3b12812aca965f7d16956c119a19ecd0a02591029fe347b7f5bfb4658e16",
-      "bytes": 28124
+      "sha256": "796db444cba52c98f15295f42990c7be91eadcc8ede76d148be892bdbdcaf887",
+      "bytes": 6116
     }
   }
 }

@@ -1,280 +1,340 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Court Backlog Reduction Plan",
-  "description": "Court Backlog Reduction Plan is a fictional OPF example for justice administration teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "court-backlog-reduction-plan",
-  "language": "en-GB",
+  "description": "A fictional 12-slide deck for County Court Administration (Justice administration) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "investor",
-    {
-      "id": "regulatory",
-      "attentionBudgetMinutes": 19,
-      "technicalFluency": "medium",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "persuade"
-      ],
-      "recommendedTones": [
-        "formal"
-      ]
-    }
+    "investor"
   ],
-  "purpose": {
-    "id": "decide",
-    "outcome": "Reduce case backlog through calendar redesign",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "formal",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "persuade",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "burnt-orange",
-      "primary": "#7AB7A6",
-      "secondary": "#D6A078",
-      "accent": "#E297A9",
-      "background": "#0F172A",
-      "text": "#F8FAFC",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "segoe-ui",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:9",
-    "background": "dark1",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Justice administration",
-      "title": "Court Backlog Reduction Plan",
-      "subtitle": "County Court Administration Justice administration",
-      "notes": "Open by naming the decision: Reduce case backlog through calendar redesign."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "County Court Administration should focus the next cycle on ",
-        {
-          "text": "reduce case backlog through calendar redesign",
-          "bold": true,
-          "color": "#7AB7A6"
-        },
-        " while making the operating tradeoffs clear to justice administration stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "stacked-area",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              17,
-              14
-            ],
-            [
-              "Q2",
-              21,
-              16
-            ],
-            [
-              "Q3",
-              24,
-              18
-            ],
-            [
-              "Q4",
-              28,
-              20
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Justice administration",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Justice administration execution path",
-        "description": "Major milestones for County Court Administration.",
-        "events": [
-          {
-            "when": "Jun",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Jul",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Aug",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Sep",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for reduce case backlog through calendar redesign.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "decide",
+  "tone": "formal",
   "organization": {
     "id": "county-court-administration",
     "name": "County Court Administration",
-    "legalName": "County Court Administration",
-    "logo": "asset:brand-logo",
-    "domain": "county-court-administration.example",
-    "email": "hello@county-court-administration.example",
-    "phone": "+15551000073",
-    "tagline": "Reduce case backlog through calendar redesign",
-    "role": "primary",
-    "socials": {
-      "instagram": "@county-court-administration",
-      "threads": "https://threads.example/county-court-administration"
-    }
+    "domain": "county-court-administration.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Samira Okafor",
-    "title": "Chief of Staff",
-    "organization": "county-court-administration",
-    "bio": "Leads justice administration planning for County Court Administration.",
-    "socials": {
-      "instagram": "@county-court-administration-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Reduce case backlog through calendar redesign",
-  "duration": 30,
-  "tags": [
-    "government",
-    "justice-administration",
-    "decide",
-    "formal",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPUlEQVR42u3dvWobWRiAYas+xSnVJC42nSCFKrvdewioi0CkHsSCB7tNp1puNogpU2znwq36hQ25gVRaUC5ATJFKGy2zhg1YsRzPzMnoeeCrLZgzL/PvkxMAAAAAAAAAAAAAAAA6KObZJObZMubZJubZtsZZxTxbxDwbHvobyyIMyyIsyiKsyiJsa5xNWYTl178zsTKg2+ELMc9ua47efTM9IH7TmqN339yWRQhWCnQzgG3F778ZPyB+45bidxdBKwW6edq7bXnWMc96e+LXK4uwbjmAW6fD0L0ALhMI4G5GewI4SiB+u1laMdCtAG4SCeBsTwBniQRwY8VAtwK4TWSu9wTwOpEAbq0YEEABBARQAAEBFEBAAAUQEEABBARQAAEBFMDHbaP+4CL2B3/F/uBL7A+2xvzE86VayxcCKIDfC9+LarHYcUwXZ7e2XwigAN4XQPEznY+gAArgfae9dhBzDHMhgALo6M84ChRAAawC6IaHOZobIwIogN8G0I5hjmYEUAAdARpHgAIogK4BGtcABdBdYDuGcRdYAD0HaIyjPwH0Jogx3gQRQO8CG+NdYAH0NRhAAAUQ+JkDON8TwLkAAnUEcJVIAK/2BPAqkQCurBjoVgAXiQTwbE8AzxIJ4MKKgW4FcJhA/G6+9zvLItwkEMChFQPdi+C0xfh9inl2+oAAnpZF+NRi/KZWCnQ3guOYZ+umj/weEr9vItj0keC6LMLYCoHuR7AX82wU82y2eyylppnvbnjsu+b3gBCeVTdG5tUjMnXMrCzCqCxCz8oAAAAAAAB4YrE/OI/9wWXsD97F/qAwRzHvqm1+bg/gmOM3EoOjn5E9gf+HIc/Oqkdp5jU+rjOrHgnqtRS/czu/qcaRIP+G77R6eLrJh7V3D4ePWwjgpR3fVHNp7xe/0+q1ubZe2Zs2HEDX/MzdNUEFEMCbBD7aMGwwgHZ8czcK4JpfCp/sWjQYQEeAxhFgCsoiPCuL8KoswpsDZ1IW4dcnCOBVIgFcNRhA1wCNa4Ath+95WYT3T/BFlc8/8jmp6m5vEp/udxfYuAt8HPF7WRbh7yf+tNTvjwzg9bEF8MRzgMZzgK0G8M9UPix6rAE88SaIN0FoJX6va/zA6GcBBFIO4B81f2X5oBsjAgg0GcAPNQdwIoBAqgH8WHMA3wggIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKIDAowK4rDmArwQQSDWAb2sO4DMBBFIN4C81xu/9ob9HAIGmI/hbDfHb/Y+R5wIIHFsEd/9j5OVjfocAAm2eDr+tbox8PHA+VJ/Xf/0jvyHm2SyRAG6sCKBRMc9GiQRwaWsATQewF/NsnUAAJ7YG0EYExy3H79ZWANqM4LSt+MU8C7YA0HYEhzHPFl9PR1d13/DYXfNz2gsAAAAAAAAAAAAAAABQt38A3wSBFOkGvwkAAAAASUVORK5CYII=",
-      "alt": "County Court Administration logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/county-court-administration-demo.mp4",
-      "title": "Justice administration walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/court-backlog-reduction-plan.csv",
-      "mediaType": "text/csv",
-      "title": "Court Backlog Reduction Plan data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Court Backlog Reduction Plan",
+      "subtitle": "County Court Administration, midyear review",
+      "notes": "Open by naming the decision: reduce case backlog through calendar redesign."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Last quarter",
+              "description": "What the numbers say."
+            },
+            {
+              "text": "This quarter",
+              "description": "The work ahead."
+            },
+            {
+              "text": "Your call",
+              "description": "One decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "5",
+            "label": "Open risks",
+            "description": "Ahead of target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "23%",
+            "label": "Shorter cycle time",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "95%",
+            "label": "Weekly targets met",
+            "description": "Target met"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "One step causes half the delay",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Step",
+                "Share of waiting time"
+              ],
+              "rows": [
+                [
+                  "Handoffs",
+                  47
+                ],
+                [
+                  "Approvals",
+                  24
+                ],
+                [
+                  "Rework",
+                  20
+                ],
+                [
+                  "Other",
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Handoffs"
+              ]
+            },
+            "alt": "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest."
+          }
+        },
+        {
+          "text": "Handoffs cause about half of all waiting. Fix them first."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "questions",
+      "layout": "faq",
+      "title": "Three fair questions",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Does this add work?",
+              "description": "Ten minutes a week."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Who sees the numbers?",
+              "description": "Everyone, on one page."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Can a site opt out?",
+              "description": "Yes, after the first review."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "This quarter",
+      "subtitle": "Part two: the work ahead"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What each team commits to",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Commit time",
+              "description": "A lead and one hour a week.",
+              "icon": "lucide:flag"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Share numbers",
+              "description": "Report them, even when they dip.",
+              "icon": "lucide:eye"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Improve weekly",
+              "description": "Change one thing after every review.",
+              "icon": "lucide:repeat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "A voice from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "For the first time, the weekly review ends with a decision.",
+            "attribution": "Steering group member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "From approval to first result",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Week 1",
+                "what": "Owner named"
+              },
+              {
+                "when": "Week 3",
+                "what": "Baseline complete"
+              },
+              {
+                "when": "Week 6",
+                "what": "Pilot running"
+              },
+              {
+                "when": "Week 12",
+                "what": "First results"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "layout": "metrics-beside",
+      "title": "Early results",
+      "subtitle": "From the first two sites.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "77%",
+            "label": "Adoption after sixty days"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "83%",
+            "label": "Teams on the new routine"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "24",
+            "label": "Days to the first result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-chart",
+      "layout": "chart",
+      "title": "Every site got faster",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Site",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "North",
+                  15,
+                  11
+                ],
+                [
+                  "Harbor",
+                  13,
+                  10
+                ],
+                [
+                  "Central",
+                  22,
+                  13
+                ],
+                [
+                  "Valley",
+                  12,
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "After"
+              ]
+            },
+            "alt": "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Let us start with two sites",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@county-court-administration.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "government",
-      "density": "medium",
       "scenario": "court-backlog-reduction-plan",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -282,100 +342,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "persuade": {
-          "name": "Persuade",
-          "summary": "Argument-driven keynote arc inspired by Ken Robinson: grip the audience, challenge the status quo, define the problem, anchor it in story and statistic, deliver a major revelation, propose change, and end on a question that stays with them.",
-          "audienceFit": [
-            "general-audience",
-            "policymakers",
-            "industry-peers"
-          ],
-          "duration": {
-            "min": 15,
-            "max": 30
-          },
-          "tags": [
-            "keynote",
-            "persuasive",
-            "advocacy",
-            "talk"
-          ],
-          "beats": [
-            {
-              "id": "gripping-introduction",
-              "name": "Gripping Introduction",
-              "description": "Open with a moment, image, or claim the audience can't easily look away from. The first sixty seconds buy you the next twenty minutes — spend them on something specific and emotionally charged, not on housekeeping.",
-              "instructions": "Draw in the audience with a compelling opener",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "challenge-status-quo",
-              "name": "Challenge the Status Quo",
-              "description": "Call out the system, norm, or assumption that needs examination. Be precise about what you're disagreeing with so the rest of the talk can be specific in response. Avoid strawmen — name the strongest version of the view you're contesting."
-            },
-            {
-              "id": "present-problem",
-              "name": "Present the Problem",
-              "description": "Define the issue the audience needs to care about. Concrete, scoped, attributable. The clearer the problem, the more credible the eventual solution."
-            },
-            {
-              "id": "personal-story",
-              "name": "Personal Story",
-              "description": "Anchor the issue in a specific person, place, or moment. Story is what gets the argument past the audience's defenses. Pick a story that personalizes the data without overstating it.",
-              "instructions": "Share significant stories to illuminate the issue",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "statistic-shock",
-              "name": "Statistic Shock",
-              "description": "Drop in a single statistic that recasts the scale of the problem. One number, presented well, lands harder than a dashboard. Cite the source so the audience can repeat it with confidence.",
-              "instructions": "Use impactful stats to highlight the gravity of the issue",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "historical-context",
-              "name": "Historical Context",
-              "description": "Show how the issue evolved. Why it has the shape it does today, what was tried, what was missed. Historical context turns 'this is broken' into 'this stayed broken for these reasons.'",
-              "instructions": "Show the evolution or history of the issue",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "weave-narrative",
-              "name": "Weave a Narrative",
-              "description": "Connect the threads — story, statistic, history — into a single argument. The audience should feel the case clicking together. This is the slide where rhetoric becomes architecture."
-            },
-            {
-              "id": "major-revelation",
-              "name": "Major Revelation",
-              "description": "Deliver the surprising or significant turn. The fact, finding, or reframing the rest of the talk has been earning. The revelation should redirect, not merely confirm.",
-              "instructions": "Deliver a surprising or significant discovery",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "propose-solution",
-              "name": "Propose Solution",
-              "description": "Advocate for the change you want. Concrete enough to be acted on, broad enough to inspire. Pair the solution with the smallest credible first step.",
-              "instructions": "Advocate for change or propose an actionable solution",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "final-question",
-              "name": "Final Question",
-              "description": "Close on a question rather than a summary. The right closing question follows the audience out of the room and into their conversations afterward.",
-              "layout": "statement",
-              "instructions": "Finish with a thought-provoking question to stimulate audience thinking",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "investor": {
           "name": "Investor",
@@ -398,29 +364,6 @@
             "external",
             "capital",
             "fundraising"
-          ]
-        },
-        "regulatory": {
-          "name": "Regulatory / Compliance",
-          "summary": "Government agencies, auditors, or compliance bodies reviewing adherence to rules and standards.",
-          "description": "Government agencies, auditors, and compliance bodies reviewing adherence to rules and standards. Lead with evidence, date-stamp material, cite document references, and map each claim to the requirement it satisfies. Moderate chart density; 20-40 slides with an appendix.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 60,
-          "recommendedNarratives": [
-            "situation-complication-resolution",
-            "pyramid-principle"
-          ],
-          "recommendedTones": [
-            "formal",
-            "technical",
-            "authoritative"
-          ],
-          "tags": [
-            "external",
-            "compliance",
-            "policy"
           ]
         }
       },
@@ -488,134 +431,63 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Paper",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Brick",
-              "variant": "accent1"
-            },
-            {
-              "id": "moss",
-              "name": "Moss",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#A64600",
-          "accent2": "#BA841C",
-          "accent3": "#26506E",
-          "accent4": "#9B8E5D",
-          "accent5": "#B63230",
-          "accent6": "#918A85",
-          "dark1": "#372E29",
-          "dark2": "#49301F",
-          "followedHyperlink": "#26506E",
-          "hyperlink": "#A64600",
-          "light1": "#FBF6F1",
-          "light2": "#F5E8DB",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm palette built around a deep burnt orange, with amber, navy, sand and red support on cream neutrals and a deep brown ground. It feels active without losing structure.",
-          "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "segoe-ui": {
-          "name": "Segoe UI",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Segoe UI Semibold",
-          "minor": "Segoe UI",
-          "textSample": "Modern interface font",
-          "type": "sans-serif",
-          "description": "Segoe UI is a sans serif OPF font scheme for Latin presentations, using Segoe UI Semibold for headings with Segoe UI for body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -654,11 +526,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -668,58 +540,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -735,7 +603,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -746,17 +615,137 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "faq": {
+          "name": "FAQ",
+          "summary": "Questions with their answers.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column"
+            }
+          ],
+          "description": "Answer the questions an audience is likely to ask. Pair each question with a direct answer and group related questions together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/faq.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
           }
         },
         "timeline": {
@@ -804,11 +793,44 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
           "tags": [
-            "Text"
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
           ],
           "direction": "column",
           "regions": [
@@ -818,16 +840,132 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "chart",
+                "group",
+                "diagram"
               ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "eye": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z",
+            "flag": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+            "repeat": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"
           }
         }
       }

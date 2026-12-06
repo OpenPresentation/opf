@@ -2,28 +2,52 @@
   "deck": "gallery/business-functions/workplace-occupancy-reset.opf.json",
   "entries": {
     "gallery/business-functions/workplace-occupancy-reset.opf.json#0": {
-      "sha256": "dd62aecdc2b3671f1c9f25c612dec900f8ec59bd70dff9ee28ff520cdb56d389",
-      "bytes": 5624
+      "sha256": "275c344856aebf128a82445fea884d3934a7105f4fda14b3cdcafc8378e54db5",
+      "bytes": 5333
     },
     "gallery/business-functions/workplace-occupancy-reset.opf.json#1": {
-      "sha256": "cfd25587e83009a0a4622ed695337d52403f9887e9a6fa156e0c09c2372ad6df",
-      "bytes": 12068
+      "sha256": "1c7d16d0ff819ac9cdea7dfa7f0ee78faf2f27c650144549cd6832887801b40e",
+      "bytes": 6234
     },
     "gallery/business-functions/workplace-occupancy-reset.opf.json#2": {
-      "sha256": "722348efc6ed53f324c965b027180cc3d1ebdfc18ac1dda8086521f82debbd2d",
-      "bytes": 7878
+      "sha256": "be4c796ebfe7c835176884d13b228df323ff12a0b4ec8bc1ce98d6c684f07864",
+      "bytes": 6906
     },
     "gallery/business-functions/workplace-occupancy-reset.opf.json#3": {
-      "sha256": "2ae6ce598827a1c07dcb596863c63beeb5c14ca67297bec62e6e0206e0ae87a2",
-      "bytes": 8721
+      "sha256": "14f57a93ec9a8b0990a4ea8e47027a5b3df9265a4227319ab08e258e8d635a38",
+      "bytes": 7044
     },
     "gallery/business-functions/workplace-occupancy-reset.opf.json#4": {
-      "sha256": "572f9495a7f621ddbb6e21f997ff2032cbaa23d344407a84112ffa19bd1a1a5c",
-      "bytes": 14154
+      "sha256": "cad7314977779a824ed474321a5e8d97e741a66a0fdf25a414d2565e9ffd99f6",
+      "bytes": 9680
     },
     "gallery/business-functions/workplace-occupancy-reset.opf.json#5": {
-      "sha256": "0eb8cd7b03c239b376f2ec17b118329ea11bda20dd2d4e983fa761cf501eabeb",
-      "bytes": 8144
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "gallery/business-functions/workplace-occupancy-reset.opf.json#6": {
+      "sha256": "4c1a7a69692c938b81aeca89ceaf7cf54edf639ffff2dfd4d8e4324a45bf8820",
+      "bytes": 11510
+    },
+    "gallery/business-functions/workplace-occupancy-reset.opf.json#7": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "gallery/business-functions/workplace-occupancy-reset.opf.json#8": {
+      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
+      "bytes": 8412
+    },
+    "gallery/business-functions/workplace-occupancy-reset.opf.json#9": {
+      "sha256": "c53ebd9b067d6bf85c169ff246171d361aaaf2166002daf632a009986841ddc9",
+      "bytes": 6770
+    },
+    "gallery/business-functions/workplace-occupancy-reset.opf.json#10": {
+      "sha256": "e7b98264de0a815f2ac5922e7c019ade5537bc2f5209f2ac4142134ca339d546",
+      "bytes": 4516
+    },
+    "gallery/business-functions/workplace-occupancy-reset.opf.json#11": {
+      "sha256": "c9e0b15423e4c686e8a0402953ba4337380684e2a51b45480623e6e011996685",
+      "bytes": 6064
     }
   }
 }

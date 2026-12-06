@@ -2,28 +2,36 @@
   "deck": "gallery/presentation-types/executive-workshop-facilitation.opf.json",
   "entries": {
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#0": {
-      "sha256": "002097862d0ad7180ffa6f0cbea014b8281fe815686f733465bb0cb5933ae78f",
-      "bytes": 6029
+      "sha256": "7d145100f22410cde11b1a2c8ce98b49d6808f6db0e5d9631751aebdb03aac7a",
+      "bytes": 5480
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#1": {
-      "sha256": "8ef4d5847577cf55ec38f0322dbc46a0b67a896d1cf3b4788636034531604b0d",
-      "bytes": 10852
+      "sha256": "6c5725b17b27a77c12bd72703d521c90301d88827df726bc185d0fd1a0297e89",
+      "bytes": 6146
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#2": {
-      "sha256": "008e123fb638050e302255ba11bf5ae34c29970fc4ada9d771a7250af48de9d6",
-      "bytes": 4149
+      "sha256": "a0e4cf23b7653c84b0dec1811e3f4efd40aeb7cbf6e3b8fa2d9b2f989dcb2456",
+      "bytes": 7089
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#3": {
-      "sha256": "1ccf6ae389332eff1ba3f493d1dc852705ee647eda87d60f387acf6cc796ca80",
-      "bytes": 8068
+      "sha256": "19e9be346c4aba3fca21ca62d11c2a6a968a20b206b4b90e3152639fef60ae3e",
+      "bytes": 7851
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#4": {
-      "sha256": "1cce7bd17767a7b4cfa932bb970701bbea7a2d488a4ccbd62310b84b43b60191",
-      "bytes": 12642
+      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
+      "bytes": 4043
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#5": {
-      "sha256": "de8927ecce8e2ef0cdf3258d8f630b3353dc3b7154d0bda791d7a12fb8b0277a",
-      "bytes": 8372
+      "sha256": "7fd3645d8d126c4e75930e125a5c6d098a7519130902afcf36f9eeb3864a2024",
+      "bytes": 9783
+    },
+    "gallery/presentation-types/executive-workshop-facilitation.opf.json#6": {
+      "sha256": "0a654af14aa0ee524cb4a2f41fb1ceb5f75cb302b3cba3b0170c17be2d92957d",
+      "bytes": 9410
+    },
+    "gallery/presentation-types/executive-workshop-facilitation.opf.json#7": {
+      "sha256": "4b7da18ca23f9ff19ef32f3538198c80374df21f5d25d8d9c511f11aa67a71fb",
+      "bytes": 6223
     }
   }
 }

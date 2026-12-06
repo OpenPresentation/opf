@@ -2,20 +2,36 @@
   "deck": "gallery/business-functions/onboarding-experience-redesign.opf.json",
   "entries": {
     "gallery/business-functions/onboarding-experience-redesign.opf.json#0": {
-      "sha256": "421b4f309602d4bd39035e102594e99a3b0fcf4cd0e635cbfbdaac53b7c907ae",
-      "bytes": 6550
+      "sha256": "51def5a67180909cc56eb7307ec2ab12c056cb7523363fa3643ca475ad074f69",
+      "bytes": 5787
     },
     "gallery/business-functions/onboarding-experience-redesign.opf.json#1": {
-      "sha256": "a34995f22f86f88234ae678b33963fe2187f31b6bf154258036e66a08218d64e",
-      "bytes": 11106
+      "sha256": "352e91afe0b15b456c83d2c1c05a2e5f6b49ee4eec8019eaa5a4b593d2d13a0c",
+      "bytes": 7863
     },
     "gallery/business-functions/onboarding-experience-redesign.opf.json#2": {
-      "sha256": "3b4250c1ddb1aa69a95f363cf9b2010a28cb7af543bb83116b34281e241f0bb2",
-      "bytes": 3856
+      "sha256": "d22c2197f9a80dd47c5248312b7b2f9a6ba3fde37a3b9d2918c9bf0928bda177",
+      "bytes": 7041
     },
     "gallery/business-functions/onboarding-experience-redesign.opf.json#3": {
-      "sha256": "43c3770ce48b800077cb391d5794dae42b268f55100b355f6dae205bd6c522b5",
-      "bytes": 7993
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "gallery/business-functions/onboarding-experience-redesign.opf.json#4": {
+      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
+      "bytes": 12174
+    },
+    "gallery/business-functions/onboarding-experience-redesign.opf.json#5": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "gallery/business-functions/onboarding-experience-redesign.opf.json#6": {
+      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
+      "bytes": 9691
+    },
+    "gallery/business-functions/onboarding-experience-redesign.opf.json#7": {
+      "sha256": "438b7856533d965408b456f921fda6ce090716fc9b59201ca0a576e9ad1e3966",
+      "bytes": 6097
     }
   }
 }

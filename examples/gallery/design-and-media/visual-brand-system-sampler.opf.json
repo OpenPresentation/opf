@@ -1,283 +1,262 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Visual Brand System Sampler",
-  "description": "Visual Brand System Sampler is a fictional OPF example for design system teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "visual-brand-system-sampler",
-  "language": "en-AU",
+  "description": "A fictional 10-slide deck for Framewell Studio (Design system) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "technical",
-    {
-      "id": "candidates",
-      "attentionBudgetMinutes": 23,
-      "technicalFluency": "mixed",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "underdog-victory"
-      ],
-      "recommendedTones": [
-        "inspirational"
-      ]
-    }
+    "technical"
   ],
-  "purpose": {
-    "id": "pitch",
-    "outcome": "Demonstrate OPF design controls across a reusable brand system",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "inspirational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "underdog-victory",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "slate-gray",
-      "primary": "#0F172A",
-      "secondary": "#1B49CB",
-      "accent": "#036247",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "bookman",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": {
-      "type": "pattern",
-      "pattern": {
-        "preset": "wdUpDiag",
-        "foregroundColor": "#CBD5E1",
-        "backgroundColor": "#FFFFFF"
-      },
-      "opacity": 0.18
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Design system",
-      "title": "Visual Brand System Sampler",
-      "subtitle": "Framewell Studio Design system",
-      "notes": "Open by naming the decision: Demonstrate OPF design controls across a reusable brand system."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Framewell Studio should focus the next cycle on ",
-        {
-          "text": "demonstrate opf design controls across a reusable brand system",
-          "bold": true,
-          "color": "#0F172A"
-        },
-        " while making the operating tradeoffs clear to design system stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "pareto",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              22
-            ],
-            [
-              "Q2",
-              26
-            ],
-            [
-              "Q3",
-              29
-            ],
-            [
-              "Q4",
-              33
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Design system",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Design system execution path",
-        "description": "Major milestones for Framewell Studio.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for demonstrate opf design controls across a reusable brand system.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "pitch",
+  "tone": "inspirational",
   "organization": {
     "id": "framewell-studio",
     "name": "Framewell Studio",
-    "legalName": "Framewell Studio, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "framewell-studio.example",
-    "email": "hello@framewell-studio.example",
-    "phone": "+15551000095",
-    "tagline": "Demonstrate OPF design controls across a reusable brand system",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@framewell-studio",
-      "x": "https://x.example/framewell-studio"
-    }
+    "domain": "framewell-studio.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "framewell-studio",
-    "bio": "Leads design system planning for Framewell Studio.",
-    "socials": {
-      "mastodon": "@framewell-studio-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Demonstrate OPF design controls across a reusable brand system",
-  "duration": 20,
-  "tags": [
-    "design-and-media",
-    "design-system",
-    "pitch",
-    "inspirational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPUlEQVR42u3dP0scWxjAYW2mSbHlNpoi6RYsrHLacL5CYDuFJR9AAoK2dtbaJEjKFHYWmXJ7D1dspkxlwHyAVKn23rmsEgQ3bpizO+48D7z9wJz5MX9319YAAAAAAAAAAAAAAAAAAAAAAADg+YohvYohHcWQxjGk6znnKoZ0HkPayb2dRVntFGV1XpTVVVFW13POuCiro6KsXtnjwF38PsSQJg3NZQxpK0P4toqyuizKatLQfLDnQfyajN/dfI8hbTYYv82irL43GD8RBPH7/7J3kmm+NBjALxnidzcuh6GjATzKGMB6NhqI30bG+NVzZCVANwM4zhzAdw0E8F3mAI6tBOhmAK8zB/B9AwF8nzmA11YCCKAAAgIogMvR6w/2e/3BP73+4FevP5gY84zn13Qt7wugAP4pfK+ni8WBY1Zx6rX9WgAF8LEAip9Z+QgKoAA+dtnrADFdmH0BFEBnf8ZZoAAK4DSAHniYzjwYEUABfBhAB4bpzAigADoDNM4ABVAA3QM07gEKoKfADgzjKfBSAniVOYCjBgI4yhzAK+8BGtPN9wDPMwfwbQMBfJs5gOe+BDGmm1+C7GSM34+mtrMoqx8ZA7jTlv3hW2DjW+DFR/AyUwD3GgzgXqb4Xa4B3VX/gdH0PzyajN/HprezKKuPDcev/o+RLSsARHCz/g+PJi57mzzze+RMsInL4fo/RjbteeD3EG7UP2Nfv74y54yaeOAx54OR0fQVmXmm/nn9DXsaAAAAAAAAAAAAAACAv9frD0KvPzjo9Qefev3BZ9OJ+TTd58ERQJfjNxSDzs/QkbAgRVmtF2U1LMrquCir00xzUpTVYVFWb/52O2NIb2JIhzGkkxjSaaY5jiENY0jrSzzzEwDz2ZngYuK3W5TVbeZfWX44F0VZvZwjfC9jSBeZf6364dzGkHaXEMADB76ZzoFC5Y3f3oLD9/t8e0oEp/H7tuD4Zfkh1ycG0D0/c39PUKXyxW97ifG7PxN8QgAvlhi/u9leYAAd+OZ+lCpfAM9aEMDJrHuC03t+kxbMmTNA4wxwtQJ405IAHs4I4GFLAnjjHqBxD3C1AjhpyZzMCOBJSwI48RTYeAosgDnmdEYAT7sWQO8BGu8BCmCnA7jmSxBfgiCAXQ4gIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKIAggAIogCCAAiiAIIACKIAggAIogCCAAiiAIIACCAigAAICKIDAswzgz5YE8HhGAI9bEsCfVgysVgDHLQngcEYAhy0J4NiKgdUK4KgF8bstymp9RgDXY0i3LQjgyIqB1Yvg1yUHcPdP2xhD2l1y/L5aKbCaAXyxxAjuPXU7Y0h7y4pfDOmFlQKrfzk8XsCDkZuirM6KstqedxtjSNsxpLP/Lkdvcj/wqO/5uewFAAAAAAAAAAAAAAAAyO1fy4i7Hqt9qHgAAAAASUVORK5CYII=",
-      "alt": "Framewell Studio logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/framewell-studio-demo.mp4",
-      "title": "Design system walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/visual-brand-system-sampler.csv",
-      "mediaType": "text/csv",
-      "title": "Visual Brand System Sampler data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Visual Brand System Sampler",
+      "subtitle": "Framewell Studio, second-half plan",
+      "notes": "Open by naming the decision: demonstrate OPF design controls across a reusable brand system."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "75%",
+            "label": "Adoption after sixty days"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "95%",
+            "label": "Teams on the new routine"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "26",
+            "label": "Days to the first result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  65,
+                  56
+                ],
+                [
+                  "Feb",
+                  69,
+                  63
+                ],
+                [
+                  "Mar",
+                  73,
+                  71
+                ],
+                [
+                  "Apr",
+                  77,
+                  80
+                ],
+                [
+                  "May",
+                  81,
+                  88
+                ],
+                [
+                  "Jun",
+                  85,
+                  96
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "Three options, one recommendation",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Option",
+              "Cost",
+              "First result"
+            ],
+            "rows": [
+              [
+                "Hold the current course",
+                "Lowest",
+                "None"
+              ],
+              [
+                "Pilot at two sites",
+                "Moderate",
+                "One quarter"
+              ],
+              [
+                "Roll out everywhere",
+                "Highest",
+                "Three quarters"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "layout": "cycle",
+      "title": "The weekly rhythm",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Collect the number",
+            "Review it together",
+            "Agree one change",
+            "Try it for a week"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@framewell-studio.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "design-and-media",
-      "density": "medium",
       "scenario": "visual-brand-system-sampler",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -285,93 +264,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "underdog-victory": {
-          "name": "Underdog Victory",
-          "summary": "Story arc of someone or something overlooked who triumphs in the end. Useful for founder narratives, brand stories, and team-building decks where the lesson is about resilience and unexpected wins.",
-          "audienceFit": [
-            "general-audience",
-            "internal-teams",
-            "candidates"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "storytelling",
-            "inspirational",
-            "founder",
-            "team"
-          ],
-          "beats": [
-            {
-              "id": "origin",
-              "name": "Origin",
-              "description": "Establish the opening scene: who the underdog is and the world that overlooked them. Specific details make the rest of the journey feel real.",
-              "instructions": "Establish opening scene",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "struggles",
-              "name": "Struggles",
-              "description": "Highlight the early setbacks. What didn't work, who said no, where the path closed up. The audience needs to feel the doubt before they can feel the win.",
-              "instructions": "Highlight initial setbacks",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "determination",
-              "name": "Determination",
-              "description": "Showcase the enduring passion that kept the underdog going. What they refused to give up on, and why. Determination, in this beat, is the only resource the underdog has.",
-              "instructions": "Showcase enduring passion",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "crisis",
-              "name": "Crisis",
-              "description": "Identify the lowest point of the journey. The moment the dream nearly ended. Don't soften — the contrast with the triumph ahead depends on the depth of this slide.",
-              "instructions": "Identify lowest point",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "resolve",
-              "name": "Resolve",
-              "description": "Articulate the choice the underdog made to keep going. The strong will, the small bet, the borrowed faith. Resolve is where the protagonist becomes someone the audience roots for.",
-              "instructions": "Articulate strong will",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "breakthrough",
-              "name": "Breakthrough",
-              "description": "Show the reward of perseverance: the customer who said yes, the door that opened, the fortune that turned. The breakthrough should feel earned, not granted.",
-              "instructions": "Reward of perseverance",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "triumph",
-              "name": "Triumph",
-              "description": "Reveal the ultimate success. Concrete outcomes, named milestones. The triumph is the audience's emotional payoff — let it land.",
-              "instructions": "Reveal ultimate success",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "legacy",
-              "name": "Legacy",
-              "description": "Share the lasting impact. What the underdog's victory makes possible for those who come after. The legacy beat is what turns a story into a lesson.",
-              "layout": "closing",
-              "instructions": "Share long-lasting impact",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "technical": {
           "name": "Technical",
@@ -394,31 +286,6 @@
             "internal",
             "technical",
             "practitioner"
-          ]
-        },
-        "candidates": {
-          "name": "Candidates",
-          "summary": "Potential hires evaluating company, role, and people.",
-          "description": "Candidates are weighing a major life decision and have many alternatives. Lead with mission and why-now, show the team they'll work with, and be honest about the stage. Avoid generic recruiting copy — specifics build trust faster than polish.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "company-intro",
-            "golden-circle",
-            "rags-to-riches",
-            "venture-pitch"
-          ],
-          "recommendedTones": [
-            "inspirational",
-            "casual",
-            "authoritative"
-          ],
-          "tags": [
-            "external",
-            "hiring",
-            "recruiting"
           ]
         }
       },
@@ -486,143 +353,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "slate-gray": {
-          "name": "Slate Gray",
-          "accent1": "#566875",
-          "accent2": "#7990A0",
-          "accent3": "#454F58",
-          "accent4": "#8C8781",
-          "accent5": "#525C64",
-          "accent6": "#7E90A6",
-          "dark1": "#2A2F34",
-          "dark2": "#2A3843",
-          "followedHyperlink": "#454F58",
-          "hyperlink": "#566875",
-          "light1": "#F5F7FA",
-          "light2": "#E6ECF0",
-          "summary": "Slate grays and soft near-black text for understated executive communication.",
-          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
-          "tags": [
-            "neutral",
-            "minimal",
-            "mature",
-            "analytical",
-            "restrained"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
-            "modern",
-            "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "bookman": {
-          "name": "Bookman",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Bookman Old Style",
-          "minor": "Bookman Old Style",
-          "textSample": "Classic serif style",
-          "type": "serif",
-          "description": "Bookman is a serif OPF font scheme for Latin presentations, using Bookman Old Style for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
@@ -661,11 +439,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -675,26 +453,28 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Visuals"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -703,30 +483,31 @@
             {
               "name": "body",
               "accepts": [
-                "chart",
-                "group",
-                "diagram"
+                "metric",
+                "group"
               ],
-              "flow": "grid"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text"
+                "text",
+                "list"
               ],
               "role": "supporting",
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -742,7 +523,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -753,24 +535,26 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
           "tags": [
-            "Groups of items"
+            "Visuals"
           ],
           "direction": "column",
           "regions": [
@@ -778,19 +562,9 @@
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
               "name": "body",
               "accepts": [
-                "timeline",
-                "diagram"
+                "table"
               ],
               "flow": "column"
             },
@@ -798,25 +572,114 @@
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text",
-                "list",
-                "metric"
+                "text"
               ],
               "role": "supporting",
-              "flow": "auto"
+              "max": 1
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
           "tags": [
             "Text"
           ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "cycle": {
+          "name": "Cycle",
+          "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
@@ -825,16 +688,122 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "cycle"
+            }
+          ],
+          "description": "Show 2 to 8 steps that repeat, where the last leads back to the first (a review loop, a product lifecycle, a feedback cycle). Write one short list entry per step, in order; the first is drawn at the top and the rest clockwise, with an arrow from each to the next.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cycle.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

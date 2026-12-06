@@ -1,296 +1,253 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Data Incident Postmortem",
-  "description": "Data Incident Postmortem is a fictional OPF example for incident review teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "data-incident-postmortem",
-  "language": "en-GB",
+  "description": "A fictional 10-slide deck for Granite ID (Incident review) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "engineering-team",
-    {
-      "id": "investor",
-      "attentionBudgetMinutes": 31,
-      "technicalFluency": "medium",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "situation-complication-resolution"
-      ],
-      "recommendedTones": [
-        "casual"
-      ]
-    }
+    "engineering-team"
   ],
-  "purpose": {
-    "id": "persuade",
-    "outcome": "Explain what happened and what changes prevent recurrence",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "casual",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "situation-complication-resolution",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "bold-red",
-      "primary": "#036247",
-      "secondary": "#8C4107",
-      "accent": "#AB1036",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "trebuchet-ms",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:9",
-    "background": {
-      "type": "gradient",
-      "gradient": {
-        "angle": 35,
-        "stops": [
-          {
-            "color": "#E6F2EE",
-            "position": 0
-          },
-          {
-            "color": "#F0EAFB",
-            "position": 1
-          }
-        ]
-      },
-      "opacity": 0.94
-    },
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Incident review",
-      "title": "Data Incident Postmortem",
-      "subtitle": "Granite ID Incident review",
-      "notes": "Open by naming the decision: Explain what happened and what changes prevent recurrence."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Granite ID should focus the next cycle on ",
-        {
-          "text": "explain what happened and what changes prevent recurrence",
-          "bold": true,
-          "color": "#036247"
-        },
-        " while making the operating tradeoffs clear to incident review stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "bar",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              12,
-              9
-            ],
-            [
-              "Q2",
-              16,
-              11
-            ],
-            [
-              "Q3",
-              19,
-              13
-            ],
-            [
-              "Q4",
-              23,
-              15
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Incident review",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Incident review execution path",
-        "description": "Major milestones for Granite ID.",
-        "events": [
-          {
-            "when": "Jun",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Jul",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Aug",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Sep",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for explain what happened and what changes prevent recurrence.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "persuade",
+  "tone": "casual",
   "organization": {
     "id": "granite-id",
     "name": "Granite ID",
-    "legalName": "Granite ID, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "granite-id.example",
-    "email": "hello@granite-id.example",
-    "phone": "+15551000085",
-    "tagline": "Explain what happened and what changes prevent recurrence",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@granite-id",
-      "x": "https://x.example/granite-id"
-    }
+    "domain": "granite-id.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "granite-id",
-    "bio": "Leads incident review planning for Granite ID.",
-    "socials": {
-      "mastodon": "@granite-id-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Explain what happened and what changes prevent recurrence",
-  "duration": 18,
-  "tags": [
-    "presentation-types",
-    "incident-review",
-    "persuade",
-    "casual",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEU0lEQVR42u3dsUocWxzA4Vif4pTb6C2SbsHC6qbNOwh2Cov1IAEH06az1iZBTmlhlyLt9oErvkAqA/oAcopUexnYyCU3Jqh7do7O98H/AXbnzI/ZmdmZFy8AAAAAAAAAAAAAAAB4hmLbTGLbTGPb3MS2mRWcy9g2J7FtNnzrQN/hC7FtPheO3l2zZwsAfQawr/j9mB1bAejrZ++s57mKbbNiawDLDuC0ggB2s2VrAMsO4E0lATx8zOfIKWznFM5yCuc5hYt7zjSn8D6n8NKKgGEFcFbJHD8wfOs5hS85hdmC5q1VAQJYfQBzCms5hW8LjJ8IggA+mQCeFojfj/FzGASwzgDmFFYLxq+b91YHCGCtAdwsHMCp1QECWGsAdwsH8MLqAAEUQEAABbCnbTQa78fR+J84Gn+Po/HMmCc83+dreV8ABfBP4Xs1Xyx2HPMcp1vbrwRQAO8KoPiZZx9BARTAu3722kHMEGZfAAXQ0Z9xFCiAAjgPoAseZjAXRgRQAH8OoB3DDGYEUAAdARpHgAIogM4BGucABdBVYDuGcRVYAO8I4KRwAM/dB2iM+wBrDeCbwgE8808QY/wTpOYHol4XDOC2/wIb47/ANQdwr1D8vnhMBgzAM3gp0ocFx697x8i6lQECuMw5euhnmB8JLuLncPeOkTWrAoYTwMtKAvjusZ9lfmFkMr9F5j7TPV5/1WqA4QXwpJIA/m1rAMsO4EYF8ftkSwB9RXCvx/h9jW3zl60A9BnBndg2V8s+8hM/oJYIrsS22Yptc9jdllJojroLHs75AQAAAAAADFgcjV/H0fggjsYf42iczCDm43ybv7YHMOT4bYnB4GfLnrAkOYWVnMJWTuEwp3BcaI5yCu9yCm6D+fORnwCY5EhwOfHbySlcFX7K8s/zKafgRuhfB/DAjm/mc2CPKBu/vSWH77/zVQR/GUDn/MztOUF7RLn4bfQYv9sjQVvifwG045vbsUeUC+BJBQGcOSfoCNA4AuwjgJeVBPDRD0SNbfMmts0kts3uPWczts1qZQF0DtA4B7iEAM4qmaNHhK97nNf1Ap5OcxrbZq2SALoKbFwFHlAAjx8Yvw8LfkTXt9g265VE0H2Axn2AAvjbI78Szyms5rWY/gninyAI4F0BvC74sNZtqwMEsMoAzi94lHxa9ZnVAQJYawAnhQN4bnWAANYawN3CAbywOkAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQF8UAA3CwdwanWAANYawNXCAXxvdYAA1vxA1NOCAXxpdYAA1hzAtfk7PBYdv7dWBgjgU3gp0nr3Dg/xAx4SwJtKAnj4mM/RvcOje4x99yTn7gruPWfanfPzsxeGF8BpJQH0+j9g6QGcVBC/q5zCiq0B9BHBzz0HcMdWAPoKYOgxgnu2AFDLz+HpEi6MXOYUTnIKG751AAAAAAAAAAAAAAAAgKH7F1iI30Q1Ib64AAAAAElFTkSuQmCC",
-      "alt": "Granite ID logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/granite-id-demo.mp4",
-      "title": "Incident review walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/data-incident-postmortem.csv",
-      "mediaType": "text/csv",
-      "title": "Data Incident Postmortem data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Data Incident Postmortem",
+      "subtitle": "Granite ID, midyear review",
+      "notes": "Open by naming the decision: explain what happened and what changes prevent recurrence."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Last quarter",
+              "description": "What the numbers say."
+            },
+            {
+              "text": "This quarter",
+              "description": "The work ahead."
+            },
+            {
+              "text": "Your call",
+              "description": "One decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "95%",
+            "label": "Records complete",
+            "description": "Ahead of target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "13",
+            "label": "Sites in the pilot",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "15%",
+            "label": "Lower cost per case",
+            "description": "Target met"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "One step causes half the delay",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Step",
+                "Share of waiting time"
+              ],
+              "rows": [
+                [
+                  "Handoffs",
+                  51
+                ],
+                [
+                  "Approvals",
+                  24
+                ],
+                [
+                  "Rework",
+                  16
+                ],
+                [
+                  "Other",
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Handoffs"
+              ]
+            },
+            "alt": "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest."
+          }
+        },
+        {
+          "text": "Handoffs cause about half of all waiting. Fix them first."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "list",
+      "layout": "list",
+      "title": "Conditions for the rollout",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "A named owner at every site",
+            "Two weeks of baseline data",
+            "Training done before the start date",
+            "A review after thirty days"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "This quarter",
+      "subtitle": "Part two: the work ahead"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "A voice from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "For the first time, the weekly review ends with a decision.",
+            "attribution": "Steering group member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "Three steps for every site",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Prepare",
+              "description": "Name a lead, gather baseline data.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Launch",
+              "description": "Run the routine for six weeks.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Hand over",
+              "description": "The site owns its review.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Let us start with two sites",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@granite-id.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "presentation-types",
-      "density": "medium",
       "scenario": "data-incident-postmortem",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -298,62 +255,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "situation-complication-resolution": {
-          "name": "Situation-Complication-Resolution",
-          "summary": "McKinsey-style structure that builds tension before delivering insights.",
-          "description": "A McKinsey-style structure that builds tension before delivering the insight. Establish the context everyone already agrees on, introduce what has changed or what challenge has emerged, name the key question that change raises, then deliver the recommendation that resolves it. The tone is logical: a tight causal chain from context to recommendation. Best for strategy presentations, consulting decks, and analytical reports; typical decks run 4-10 slides (management consulting report, strategic recommendation, board update).",
-          "audienceFit": [
-            "senior-leadership",
-            "consultants",
-            "strategy-teams"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "strategy",
-            "consulting",
-            "minto",
-            "recommendation"
-          ],
-          "beats": [
-            {
-              "id": "situation",
-              "name": "Situation",
-              "description": "Set the scene with relevant background and context everyone agrees on.",
-              "instructions": "State the shared context the audience already accepts.",
-              "type": "list",
-              "layout": "list"
-            },
-            {
-              "id": "complication",
-              "name": "Complication",
-              "description": "Introduce what has changed or what challenge has emerged.",
-              "instructions": "Introduce the change, risk, or tension.",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "question",
-              "name": "Question",
-              "description": "Articulate the key question that the complication raises.",
-              "instructions": "Frame the decision question raised by the complication.",
-              "type": "text",
-              "layout": "statement"
-            },
-            {
-              "id": "answer",
-              "name": "Answer",
-              "description": "Deliver your recommendation or insight that resolves the question.",
-              "instructions": "Deliver the recommendation that resolves the question.",
-              "type": "timeline",
-              "layout": "timeline"
-            }
-          ]
-        }
-      },
       "audiences": {
         "engineering-team": {
           "name": "Engineering Team",
@@ -378,29 +279,6 @@
             "internal",
             "engineering",
             "practitioner"
-          ]
-        },
-        "investor": {
-          "name": "Investor",
-          "summary": "Angel investors, VCs, or institutional investors evaluating financial viability, market opportunity, and team.",
-          "description": "Angel, venture, and institutional investors judging financial viability, market opportunity, and the team. Lead with traction, size the market (TAM, SAM, SOM), make the moat and differentiation explicit, and show financial projections with their assumptions stated. Moderate chart density; 12-20 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "persuasive",
-            "authoritative",
-            "inspirational"
-          ],
-          "tags": [
-            "external",
-            "capital",
-            "fundraising"
           ]
         }
       },
@@ -467,134 +345,63 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Paper",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Brick",
-              "variant": "accent1"
-            },
-            {
-              "id": "moss",
-              "name": "Moss",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "bold-red": {
-          "name": "Bold Red",
-          "accent1": "#9D3730",
-          "accent2": "#2A99A7",
-          "accent3": "#3A4B7A",
-          "accent4": "#D87234",
-          "accent5": "#8F6110",
-          "accent6": "#949063",
-          "dark1": "#352D2B",
-          "dark2": "#48302E",
-          "followedHyperlink": "#3A4B7A",
-          "hyperlink": "#9D3730",
-          "light1": "#FAF6F4",
-          "light2": "#F1E7E4",
-          "summary": "Confident red and teal accents for urgent, high-salience stories.",
-          "description": "A bold red-led scheme with teal and navy support. Use it when the deck needs urgency, contrast, and clear emphasis.",
-          "tags": [
-            "bold",
-            "urgent",
-            "energetic",
-            "decisive",
-            "impactful"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "trebuchet-ms": {
-          "name": "Trebuchet MS",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Trebuchet MS",
-          "minor": "Trebuchet MS",
-          "textSample": "Casual web style",
-          "type": "sans-serif",
-          "description": "Trebuchet MS is a sans serif OPF font scheme for Latin presentations, using Trebuchet MS for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -633,11 +440,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -647,58 +454,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -714,7 +517,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -725,62 +529,19 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
-            }
-          ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
         "list": {
@@ -807,6 +568,234 @@
           "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
+                "diagram"
+              ],
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

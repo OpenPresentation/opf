@@ -527,18 +527,14 @@ describe("validation findings", () => {
     walk(path.join(repoRoot, "docs/fixtures"));
     assert.ok(files.length > 50);
     const dataCodes = new Set(["dataset-unknown", "dataset-field-unknown", "data-column-duplicate", "chart-mapping-unknown-column", "number-format-invalid", "chart-value-not-numeric", "chart-mapping-adapted"]);
-    // The gallery's Pareto charts plot one numeric series since the 0.35 examples (they had two and were adapted to
-    // clustered columns, opf/chart-mapping-adapted), so no example or fixture has a data finding at all.
-    let pareto = 0;
+    // No example or fixture has a data finding at all.
     for (const file of files) {
       const document = JSON.parse(readFileSync(file, "utf8"));
       const result = dataReport(document);
       const relative = path.relative(repoRoot, file).split(path.sep).join("/");
-      pareto += JSON.stringify(document).split('"type":"pareto"').length - 1;
       const actual = result.findings.filter((entry) => dataCodes.has(entry.ruleId.slice(4))).filter((entry) => entry.severity !== "info").map(({ ruleId, severity, path }) => ({ ruleId, severity, path }));
       assert.deepEqual(actual, [], relative);
     }
-    assert.ok(pareto >= 1, "the examples still draw a Pareto chart");
   });
 });
 

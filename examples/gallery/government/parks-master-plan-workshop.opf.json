@@ -1,286 +1,234 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Parks Master Plan Workshop",
-  "description": "Parks Master Plan Workshop is a fictional OPF example for parks and recreation teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "parks-master-plan-workshop",
-  "language": "en-AU",
+  "description": "A fictional 10-slide deck for Greenway Parks Department (Parks and recreation) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "media",
-    {
-      "id": "technical",
-      "attentionBudgetMinutes": 21,
-      "technicalFluency": "mixed",
-      "decisionPower": "informational",
-      "recommendedNarratives": [
-        "pitch-deck"
-      ],
-      "recommendedTones": [
-        "persuasive"
-      ]
-    }
+    "media"
   ],
-  "purpose": {
-    "id": "inform",
-    "outcome": "Gather resident input on park access and maintenance",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "persuasive",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "pitch-deck",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "corporate-blue",
-      "primary": "#AB1036",
-      "secondary": "#6B27D5",
-      "accent": "#035B8C",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "raleway",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:10",
-    "background": {
-      "type": "theme",
-      "slot": "light2"
-    },
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Parks and recreation",
-      "title": "Parks Master Plan Workshop",
-      "subtitle": "Greenway Parks Department Parks and recreation",
-      "notes": "Open by naming the decision: Gather resident input on park access and maintenance."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Greenway Parks Department should focus the next cycle on ",
-        {
-          "text": "gather resident input on park access and maintenance",
-          "bold": true,
-          "color": "#AB1036"
-        },
-        " while making the operating tradeoffs clear to parks and recreation stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "stacked-column",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              19,
-              16
-            ],
-            [
-              "Q2",
-              23,
-              18
-            ],
-            [
-              "Q3",
-              26,
-              20
-            ],
-            [
-              "Q4",
-              30,
-              22
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Parks and recreation",
-            "Program lead",
-            "On track",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "Watch",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "At risk",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Parks and recreation execution path",
-        "description": "Major milestones for Greenway Parks Department.",
-        "events": [
-          {
-            "when": "Aug",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Sep",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Oct",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "May",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for gather resident input on park access and maintenance.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "inform",
+  "tone": "persuasive",
   "organization": {
     "id": "greenway-parks-department",
     "name": "Greenway Parks Department",
-    "legalName": "Greenway Parks Department",
-    "logo": "asset:brand-logo",
-    "domain": "greenway-parks-department.example",
-    "email": "hello@greenway-parks-department.example",
-    "phone": "+15551000075",
-    "tagline": "Gather resident input on park access and maintenance",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@greenway-parks-department",
-      "x": "https://x.example/greenway-parks-department"
-    }
+    "domain": "greenway-parks-department.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "greenway-parks-department",
-    "bio": "Leads parks and recreation planning for Greenway Parks Department.",
-    "socials": {
-      "mastodon": "@greenway-parks-department-speaker"
-    }
+  "takeaway": "Gather resident input on park access and maintenance",
+  "design": {
+    "theme": "studio"
   },
-  "author": "OPF Example Generator",
-  "takeaway": [
-    "Gather resident input on park access and maintenance",
-    "The next decision and owner should be visible on the final slide."
-  ],
-  "duration": 10,
-  "tags": [
-    "government",
-    "parks-and-recreation",
-    "inform",
-    "persuasive",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPUlEQVR42u3dsWoUWxzAYcOUFltuoxbHbsEiVWx9h8B2J7CkmS4IgdimSx0bJQinSWFnYbvdFMINeQGrCMkDpLJaHZgbLkLW7HXO7jjzffCvDXjmx+zM7jmPHgEAAAAAAAAAAAAAANBDRZlmRZnmRZluizItMs5VUaazokzbq/6NoYrboYpnoYpXoYqLjHMbqjj/+e/MrAzod/geF2X6nDl6983BCvE7yBy9++ZzqOJjKwX6GcBNxe/f2XtA/PY2FL+7CFop0M+PvYsNz3VRpq0l8dsKVbzecAAXPg5D/wI470AA65kuCeC0A/GrZ27FQL8CeNuRAJ4sCeBJRwJ4a8VAvwK46Mi8XRLAtx0J4MKKAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAH8X0bjyeFoPPlnNJ58H40nC2P+4vnerOVDARTA34XvebNYXDimj1Ov7ecCKID3BVD8TO8jKIACeN/HXheIGcIcCqAAuvsz7gIFUACbAHrhYQbzYkQABfDXALowzGBGAAXQHaBxByiAAugZoPEMUAC9BXZhGG+BBdD3AI1x9yeAfglijF+CCKDfAhvjt8ACaDcYQAAFEPibA3i6JICnAgjkCOBVRwL4ZkkA33QkgFdWDPQrgGcdCeDOkgDudCSAZ1YM9CuA2x2I36ff/Z2hip86EMBtKwb6F8GDDcbva1GmZw8I4LNQxa8bjN+BlQL9jeBeUabrdd/5PSR+v0Rw3XeC16GKe1YI9D+CW0WZpkWZTuqvpWSa0/qFx7Jnfg8I4U7zYuS0+YpMjjkJVZyGKm5ZGQAAAAAAAC0bjScvR+PJ0Wg8eT8aTz6YQcz75v/8pSuAIcdvKgaDn6krgaHe+QmA+eBOkCEG8MiFb5o5ckUwtAB65mfungm6IhhaAF345m5cEbgDNO4AWb9QxSehiruhivsrzixU8dW6/s6iTK+KMs2KMu2vOLtFmZ54Bmg8A+S/4Xsaqnjewo4qNzm3k2q287ppYXea86JMTzsSQG+BjbfAG4zfi1DFby1vLfUuQ/zetbxF17eiTC86EkHfAzS+B7ihAH7p+saiGTdy/dKhj8J+CeKXIKw5fjHjBqM3LQbwJuNmrdFKgGEG8GPmXZb/+MVI88Ij527VH60EGGYALzIHcNZCAGeZA3hhJcAwA3iZOYD7LQRwP3MAL60EEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFECggwGcZw7gbgsB3M0cwLmVAMMM4HHmAP7x+Rv1GR6ZA3hsJcAwAxgyxu+8rb+zOcMjVwCDlQDDjeDrDPGrzxhp7dCh+gCj5gyPtuP32goAEWwzgvUZI60fNlQfYFSf4SF+QK6Pw8fNi5HLFeei2V4/+/ka9Rke9Tb29U7O9RvcFWdeP/PzsRcAAAAAAAAAAAAAAAAAAAAAAACAlvwAMAImdL6aCi0AAAAASUVORK5CYII=",
-      "alt": "Greenway Parks Department logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Parks Master Plan Workshop",
+      "subtitle": "Greenway Parks Department, year-end review",
+      "notes": "Open by naming the decision: gather resident input on park access and maintenance."
     },
-    "demo-video": {
-      "src": "./media/greenway-parks-department-demo.mp4",
-      "title": "Parks and recreation walkthrough",
-      "mediaType": "video/mp4"
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The problem",
+              "description": "What the data shows."
+            },
+            {
+              "text": "The approach",
+              "description": "How we fix it."
+            },
+            {
+              "text": "The ask",
+              "description": "One decision today."
+            }
+          ]
+        }
+      ]
     },
-    "metric-data": {
-      "src": "./data/parks-master-plan-workshop.csv",
-      "mediaType": "text/csv",
-      "title": "Parks Master Plan Workshop data"
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "9.5",
+            "label": "Days saved per case"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2.2x",
+            "label": "Return on phase one"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2",
+            "label": "Open risks",
+            "description": "Down from 12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Unplanned work is shrinking",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Planned work",
+                "Unplanned work"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  60,
+                  34
+                ],
+                [
+                  "Q2",
+                  61,
+                  27
+                ],
+                [
+                  "Q3",
+                  60,
+                  20
+                ],
+                [
+                  "Q4",
+                  61,
+                  13
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Unplanned work"
+              ]
+            },
+            "alt": "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter."
+          }
+        },
+        {
+          "text": "Unplanned work fell every quarter. That is time handed back to the teams."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "matrix",
+      "layout": "matrix",
+      "title": "Where each request belongs",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Urgent and simple",
+            "Urgent and complex",
+            "Routine and simple",
+            "Routine and complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The approach",
+      "subtitle": "Part two: how we fix it"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "In their words",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Give us one owner and one measure, and we will do the rest.",
+            "attribution": "Frontline team, kickoff workshop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "vertical-process",
+      "title": "How a decision is made",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "The site proposes",
+            "The owner decides",
+            "The group reviews"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Back the plan through autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@greenway-parks-department.example"
+        }
+      ]
     }
-  },
+  ],
   "extensions": {
     "example": {
       "folder": "government",
-      "density": "medium",
       "scenario": "parks-master-plan-workshop",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -288,113 +236,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "pitch-deck": {
-          "name": "Startup Pitch Deck",
-          "summary": "The canonical investor-pitch arc, drawn from Sequoia and Y Combinator's templates. Optimized for 10–20 minute meetings with VCs and angels. Each beat answers the question an investor will ask next.",
-          "audienceFit": [
-            "investors",
-            "venture-capitalists",
-            "angels",
-            "advisors"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 20
-          },
-          "tags": [
-            "startup",
-            "fundraising",
-            "pitch",
-            "investor"
-          ],
-          "beats": [
-            {
-              "id": "opening",
-              "name": "Opening",
-              "description": "Open with the company name, logo, and a one-line tagline that doubles as a positioning statement. Set the visual tone for the deck. Keep it confident and uncluttered — this is the cover.",
-              "layout": "cover"
-            },
-            {
-              "id": "purpose",
-              "name": "Company Purpose",
-              "description": "State in a single sentence what the company does and why it exists. Should be immediately understandable without industry jargon. Often doubles as the answer to 'so what do you do?'"
-            },
-            {
-              "id": "problem",
-              "name": "Problem",
-              "description": "Describe the pain point you solve. Make it concrete with a specific user or customer scenario. The more visceral and recognizable the problem, the stronger the rest of the pitch lands."
-            },
-            {
-              "id": "why-now",
-              "name": "Why Now",
-              "description": "Explain the technological, regulatory, behavioral, or market shift that makes this opportunity possible today and impossible five years ago. Investors want to know why this is a window, not just an idea."
-            },
-            {
-              "id": "market",
-              "name": "Market Size",
-              "description": "Size the opportunity. Top-down (TAM/SAM/SOM) or bottom-up (units × price). Show how big the prize is if you win, and why this market is attractive to a venture-scale outcome."
-            },
-            {
-              "id": "competition",
-              "name": "Competition",
-              "description": "Map the competitive landscape honestly. A 2x2 matrix or feature-comparison grid is fine; what matters is showing you understand the alternatives and where you uniquely fit. Naïve 'no competition' answers tank credibility."
-            },
-            {
-              "id": "solution",
-              "name": "Solution",
-              "description": "Show how you solve the problem and why your approach is uniquely better. Lead with the outcome for the customer, then show the mechanism. This is where you connect problem to product."
-            },
-            {
-              "id": "product",
-              "name": "Product",
-              "description": "Give the product its own moment. Screenshots or a key visual that captures what users actually see and feel. Pick one strong frame over a montage of small ones."
-            },
-            {
-              "id": "demo",
-              "name": "Demo",
-              "description": "Walk through the core user flow end-to-end. Show real software solving a real problem in a real workflow — not a marketing reel. If a live demo is too risky, use a tightly edited recording with narration."
-            },
-            {
-              "id": "traction",
-              "name": "Traction",
-              "description": "Prove momentum with one credible headline metric. Revenue, users, growth rate, customer logos — whatever best shows the business is working. One strong chart beats five vanity numbers."
-            },
-            {
-              "id": "growth",
-              "name": "Growth Drivers",
-              "description": "Show how the headline metric got there and where it's going. Cohorts, retention, expansion, channel mix — whatever explains the engine behind the number. Investors back the trajectory, not the snapshot."
-            },
-            {
-              "id": "business-model",
-              "name": "Business Model",
-              "description": "Explain how the company makes money. Pricing, unit economics, sales motion, payback period. Should answer: what does it cost to acquire a customer, and what do they pay you?"
-            },
-            {
-              "id": "team",
-              "name": "Team",
-              "description": "Establish why this team uniquely wins this market. Founder backgrounds, relevant experience, prior outcomes, key advisors. Investors back people first; make the case."
-            },
-            {
-              "id": "financials",
-              "name": "Financials",
-              "description": "Show the financial picture: historical revenue, burn, runway, and forward projection. Be conservative-but-credible — investors will discount aggressive numbers and reward defensible ones."
-            },
-            {
-              "id": "ask",
-              "name": "The Ask",
-              "description": "State the round size, intended use of funds, and what milestones the capital takes you to. Be specific — investors should leave knowing exactly what you want and what they get.",
-              "layout": "list"
-            },
-            {
-              "id": "closing",
-              "name": "Closing",
-              "description": "Close on a strong final image: logo, contact info, and the one line you most want the investor to remember. Leave space for the conversation that follows.",
-              "layout": "closing"
-            }
-          ]
-        }
-      },
       "audiences": {
         "media": {
           "name": "Media & Press",
@@ -416,29 +257,6 @@
             "external",
             "press",
             "analyst"
-          ]
-        },
-        "technical": {
-          "name": "Technical",
-          "summary": "Engineers, data scientists, and technical specialists requiring precision, methodology details, and system-level understanding.",
-          "description": "Engineers, data scientists, and technical specialists who expect precision, methodology, and system-level understanding. Show the methodology and cite data sources, prefer technical diagrams to metaphors, and do not shy away from dense information. Chart density can be high; 20-40 slides is normal.",
-          "seniority": "ic",
-          "technicalFluency": "high",
-          "decisionPower": "advisory",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "data-story",
-            "situation-complication-resolution"
-          ],
-          "recommendedTones": [
-            "technical",
-            "authoritative",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "technical",
-            "practitioner"
           ]
         }
       },
@@ -506,143 +324,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
               "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "corporate-blue": {
-          "name": "Corporate Blue",
-          "accent1": "#4441A1",
-          "accent2": "#1591E3",
-          "accent3": "#3A3DAE",
-          "accent4": "#808D9D",
-          "accent5": "#4C6B89",
-          "accent6": "#7788E1",
-          "dark1": "#2C2E3A",
-          "dark2": "#28345E",
-          "followedHyperlink": "#3A3DAE",
-          "hyperlink": "#4441A1",
-          "light1": "#F5F7FB",
-          "light2": "#E7EBF4",
-          "summary": "Deep royal blue and bright azure for conservative business contexts.",
-          "description": "A corporate blue scheme led by a deep royal blue that carries text and section grounds, with a bright azure second accent, steel and slate support, pale blue neutrals and a navy ground.",
-          "tags": [
-            "corporate",
-            "stable",
-            "trustworthy",
-            "conservative",
-            "professional"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
+            "default",
             "modern",
             "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "raleway": {
-          "name": "Raleway",
-          "app": "google-slides",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Raleway",
-          "minor": "Raleway",
-          "textSample": "Stylish and modern",
-          "type": "sans-serif",
-          "description": "Raleway is a sans serif OPF font scheme for Latin presentations, using Raleway for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "light"
           ]
         }
       },
@@ -681,11 +410,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -695,26 +424,28 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Visuals"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -723,30 +454,31 @@
             {
               "name": "body",
               "accepts": [
-                "chart",
-                "group",
-                "diagram"
+                "metric",
+                "group"
               ],
-              "flow": "grid"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text"
+                "text",
+                "list"
               ],
               "role": "supporting",
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -762,7 +494,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -773,70 +506,146 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "matrix": {
+          "name": "Matrix",
+          "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
+              "name": "body",
               "accepts": [
-                "text"
+                "list"
               ],
-              "role": "supporting",
-              "max": 1
+              "max": 1,
+              "arrangement": "matrix"
+            }
+          ],
+          "description": "Show four parts that together make a whole, or the four cases of two choices, as a 2 x 2 matrix. Write four short list entries, in the order top left, top right, bottom left, bottom right; another count is drawn as a grid of cards.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/matrix.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
             },
             {
               "name": "body",
               "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text",
                 "list",
-                "metric"
+                "metric",
+                "image",
+                "group"
               ],
-              "role": "supporting",
-              "flow": "auto"
+              "flow": "grid"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
           "tags": [
             "Text"
           ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "vertical-process": {
+          "name": "Vertical process",
+          "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
@@ -845,16 +654,123 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "vertical-process"
+            }
+          ],
+          "description": "Show 1 to 8 steps that follow one another from top to bottom, each a box with an arrow to the next, beside the title. Write one short list entry per step, in order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/vertical-process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

@@ -2,28 +2,44 @@
   "deck": "gallery/presentation-types/data-incident-postmortem.opf.json",
   "entries": {
     "gallery/presentation-types/data-incident-postmortem.opf.json#0": {
-      "sha256": "0be5f08f887cef7aa7d33cc33c07bdd2cc4e721585af2792891a638a1d709620",
-      "bytes": 15577
+      "sha256": "26bf2bd3bbb177848847a933506d66c445b95c3a875ccd422a267385b685f03b",
+      "bytes": 4584
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#1": {
-      "sha256": "2124fb4ce90c349017d0d97bfae6d8117e9f4d08f260395bb6421c5b7882a78f",
-      "bytes": 22738
+      "sha256": "374072f6c55f8cfa18ec3fc0c9afec3394297fca27cf2b911cbccd6380e737e8",
+      "bytes": 7086
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#2": {
-      "sha256": "2059623238fcbea15a40ecc25bc5087c2091325018d66019ec9b1a0cab1496d1",
-      "bytes": 11953
+      "sha256": "3ffd3b58763e9493601ccf213afb57503e39893a6917786b2b93cce4c794ac91",
+      "bytes": 9343
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#3": {
-      "sha256": "dbf676614743d5b7a9dcd6df63107b42077620a11f619cd124899313b1299acf",
-      "bytes": 18842
+      "sha256": "6e604e2e4f86e96ef79f1e0c5240640adfc31e5a23526a5c724e6f0addfc8c3a",
+      "bytes": 7035
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#4": {
-      "sha256": "5501d5984ff07d6766b213e21fc9bd81b4faf9dc6b8fe3f00eeac44d0437fd43",
-      "bytes": 26727
+      "sha256": "cad7314977779a824ed474321a5e8d97e741a66a0fdf25a414d2565e9ffd99f6",
+      "bytes": 9680
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#5": {
-      "sha256": "18bb0e2bf9634090ababe981bec35e1f742d54adce52bb7b3a19079967063c21",
-      "bytes": 19591
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "gallery/presentation-types/data-incident-postmortem.opf.json#6": {
+      "sha256": "75e1edd801c7a1031e743f7d68f8a692ec6e161b8e3c7d8f6a3fdbecb9722286",
+      "bytes": 11446
+    },
+    "gallery/presentation-types/data-incident-postmortem.opf.json#7": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "gallery/presentation-types/data-incident-postmortem.opf.json#8": {
+      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
+      "bytes": 8412
+    },
+    "gallery/presentation-types/data-incident-postmortem.opf.json#9": {
+      "sha256": "43ccfd2c0b8f18a0ce3eb94b3ed75b9eeef8139d4b95f15cf23fef24aa28c005",
+      "bytes": 5988
     }
   }
 }
