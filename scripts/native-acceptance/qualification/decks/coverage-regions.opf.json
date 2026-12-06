@@ -731,6 +731,27 @@
           "image": "asset:photo"
         }
       ]
+    },
+    {
+      "title": "A picture bled to the start edge from its cell, a list in the cells beside it",
+      "blocks": [
+        {
+          "region": "start",
+          "image": "asset:photo",
+          "placement": {
+            "edge": "start",
+            "size": 0.4
+          }
+        },
+        {
+          "region": "center+end",
+          "items": [
+            "The band takes the start edge, top to bottom",
+            "Its column of the grid gives its space away",
+            "The list takes the rest of the slide"
+          ]
+        }
+      ]
     }
   ],
   "assets": {

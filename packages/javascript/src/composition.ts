@@ -5910,9 +5910,15 @@ const AUTHORED_KEYS: ReadonlySet<string> = new Set(['value', 'payload', 'host'])
  */
 function cellComposition(input: unknown, options: ComposeSlideOptions): { slide: Record<string, unknown>; path: (value: string) => string } | undefined {
   if (options.layout !== null && typeof options.layout === 'object') return undefined;
-  const source = record(input), placed = cellBlocks(source);
-  if (!placed) return undefined;
+  const source = record(input), cells = cellBlocks(source);
+  if (!cells) return undefined;
+  // E9 (opf#1591): a picture placed on a slide edge (`placement`, its cell along that edge) takes its band there as on any slide and is
+  // no block of the grid: it stays in the engine's `blocks` (composeLayout places it and gives its cell's columns or rows away), and
+  // the headings and the other cells compose in the free area beside it. A slide of nothing but placed pictures composes as blocks.
+  const bands = cells.filter(({ block }) => edgePicture(block)), placed = cells.filter(entry => !bands.includes(entry));
+  if (!placed.length) return undefined;
   const { blocks: _blocks, ...slide } = source as Record<string, unknown>;
+  if (bands.length) slide.blocks = bands.map(entry => entry.block);
   const base = `slides.${options.slideIndex ?? 0}`, single = new Map<string, number>(), many = new Map<string, number[]>();
   const authored = ({ block }: CellBlock): Record<string, unknown> => { const { region: _region, ...rest } = block; return rest; };
   for (const cell of cellsInReadingOrder(placed)) {
@@ -5922,14 +5928,18 @@ function cellComposition(input: unknown, options: ComposeSlideOptions): { slide:
   }
   const escape = (text: string) => text.replace(/[.+]/g, match => `\\${match}`);
   const pattern = new RegExp(`^${escape(base)}\\.(${[...single.keys(), ...many.keys()].map(escape).join('|')})(?=\\.|$)(\\.blocks\\.(\\d+)(?=\\.|$))?`);
-  const path = (value: string): string => value.replace(pattern, (whole, cell: string, nested: string | undefined, index: string | undefined) => {
-    const own = single.get(cell);
-    if (own !== undefined) return `${base}.blocks.${own}${nested ?? ''}`;
-    const block = index !== undefined ? many.get(cell)?.[Number(index)] : undefined;
-    return block !== undefined ? `${base}.blocks.${block}` : whole;
-  });
+  const band = new RegExp(`^${escape(base)}\\.blocks\\.(\\d+)(?=\\.|$)`);
+  const path = (value: string): string => band.test(value) ? value.replace(band, (whole, index: string) => { const own = bands[Number(index)]?.index; return own !== undefined ? `${base}.blocks.${own}` : whole; })
+    : value.replace(pattern, (whole, cell: string, nested: string | undefined, index: string | undefined) => {
+      const own = single.get(cell);
+      if (own !== undefined) return `${base}.blocks.${own}${nested ?? ''}`;
+      const block = index !== undefined ? many.get(cell)?.[Number(index)] : undefined;
+      return block !== undefined ? `${base}.blocks.${block}` : whole;
+    });
   return { slide, path };
 }
+/** A top-level image block placed on a slide edge (FA-22): composeLayout's placement takes it out of the flow. */
+const edgePicture = (block: Record<string, unknown>): boolean => block.placement !== undefined && block.image !== undefined && !Array.isArray(block.blocks);
 /** Rewrite every path string of a composition in place (cellComposition), leaving the author's payloads and objects alone. */
 function rewritePaths(value: unknown, path: (value: string) => string, authored: WeakSet<object>, seen = new WeakSet<object>()): void {
   if (value === null || typeof value !== 'object' || seen.has(value) || authored.has(value)) return;
@@ -7732,7 +7742,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics);
   measuredPicture = backgroundImage !== undefined && typeof options.pictureLuminance === 'function';
   const regions = Object.keys(slide).filter(key => regionParts(key)).sort();
-  const regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
+  let regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
   const assets = record(options.presentation).assets;
   // WI-3 (P33): a slide composed with no layout shows its pictures whole unless a design or the block sets a fit: the default
   // fit of automatic composition is `contain`, a placed (edge) picture and every layout keep the engine default `cover`.
@@ -7766,7 +7776,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // share of the slide along its axis and the free area across it, in block order, at most one per edge (a second
   // block on a used edge flows). Headings and the body compose in the free area that remains.
   const area = { left: 0, top: 0, right: width, bottom: height };
-  const topImages: { host: Record<string, any>; hostPath: string; block?: number }[] = regions.length ? []
+  // E9: on a slide of cells, `blocks` holds only the pictures placed on a slide edge (cellComposition).
+  const topImages: { host: Record<string, any>; hostPath: string; block?: number }[] = regions.length && !Array.isArray(slide.blocks) ? []
     : Array.isArray(slide.blocks) ? slide.blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block).image !== undefined ? [{ host: record(block), hostPath: `${path}.blocks.${index}`, block: index }] : [])
     : slide.image !== undefined ? [{ host: { type: 'image', image: slide.image }, hostPath: path }] : [];
   type Placed = { host: Record<string, any>; hostPath: string; block?: number; placement: ComposedPlacement; region: LayoutBox };
@@ -7807,6 +7818,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     placed.push({ ...node, placement, region });
     if (!spans) underHeadings.push(placed[placed.length - 1]!);
   });
+  // E9: a placed picture's cell gives its columns (a band at the start or end edge) or its rows (at the top or bottom edge) away, so the
+  // other cells share the free area beside the band; validation keeps the picture's cell along its edge and every other cell off it.
+  if (regions.length) for (const entry of placed) {
+    const parts = typeof entry.host.region === 'string' ? regionParts(entry.host.region) : undefined, edge = logicalEdge(record(entry.host.placement).edge);
+    if (!parts || !edge) continue;
+    const across = edge === 'left' || edge === 'right' ? 1 : 0;
+    regionTracks = across ? { ...regionTracks, columns: regionTracks.columns.map((dropped, index) => dropped || parts[1].includes(index)) }
+      : { ...regionTracks, rows: regionTracks.rows.map((dropped, index) => dropped || parts[0].includes(index)) };
+  }
   const placedBlocks = new Set(placed.flatMap(entry => entry.block !== undefined ? [entry.block] : []));
   const placedRoot = placed.some(entry => entry.block === undefined);
   const items: ComposedItem[] = [], diagnostics: LayoutDiagnostic[] = [];
