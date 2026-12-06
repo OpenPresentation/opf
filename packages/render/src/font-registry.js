@@ -5,6 +5,7 @@ import { create } from "fontkit";
 import { FONT_COMPATIBILITY, disabledFeaturesFor } from "./font-compatibility.js";
 import { adjustedFontSize, createScriptFonts, hasSymbolNotation, openTypeLanguage, scriptFontAliases, sizeAdjustFor } from "./script-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
+import { ENGINE_DEFAULT_FONT_SCHEME } from "@openpresentation/opf/composition";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { SYMBOL_SCRIPT, isSymbolEncodedFamily, symbolEncodingFamily, symbolPreviewFaces } from "./symbol-fonts.js";
 
@@ -85,6 +86,9 @@ export function pinGlyphCodePoints(font) {
  * fallback family, or an OPFFontError when none applies. Shared by the registry's resolution and by the lazy loader's face
  * planning (lazy-fonts.js), so the browser loads exactly the faces Node would draw with everything loaded.
  */
+// DD-29: the families of the engine default font scheme, and the base pack face that previews them visually when they are not held.
+const DEFAULT_SCHEME_FAMILIES = new Set([ENGINE_DEFAULT_FONT_SCHEME.major, ENGINE_DEFAULT_FONT_SCHEME.minor].filter(family => typeof family === "string" && !fontPolicyFor(family)?.replacement).map(family => family.toLowerCase()));
+export const DEFAULT_SCHEME_VISUAL_ALTERNATE = "Roboto";
 export function pickFace(faces, family, style, {policy = "none", aliases = new Map(), fallbackFamily} = {}) {
   const findFamily = name => faces.filter(face=>face.family.toLowerCase()===name.toLowerCase() || face.familyGroup.toLowerCase()===name.toLowerCase());
   const weight = style.fontWeight ?? 400;
@@ -127,6 +131,16 @@ export function pickFace(faces, family, style, {policy = "none", aliases = new M
         if (available.length) { matching=available; compatibility=substituteTier; rule={...candidate, substituteIndex:index}; targetWeight=wanted; via="replacement"; break; }
       }
     }
+  }
+  // DD-29: the engine default font scheme's families are open and bundled as themselves, so the policy declares no replacement for
+  // them. A registry that does not hold them (the base pack is Roboto only) draws them, under the visual policy, with its Roboto:
+  // their declared visual alternate, reported as a visual substitution. So a deck that names no font scheme renders with
+  // loadFonts({ substitutionPolicy: 'visual' }); under the metric and none policies it still fails explicitly.
+  if (!matching.length && policy==="visual" && DEFAULT_SCHEME_FAMILIES.has(family.toLowerCase())) {
+    const pool = findFamily(DEFAULT_SCHEME_VISUAL_ALTERNATE).filter(face=>!face.fallbackOnly);
+    let available = pool.filter(face=>face.italic===!!style.italic);
+    if (!available.length && pool.length) { available = pool.filter(face=>!face.italic); styleFallback = available.length>0; }
+    if (available.length) { matching=available; compatibility="visual"; via="replacement"; rule={requestedFamily:family,substitutes:[DEFAULT_SCHEME_VISUAL_ALTERNATE],compatibility:"visual",substituteIndex:0,note:`Approximate appearance; expect reflow against the real font. The engine default font scheme's visual alternate; load '${family}' (the office pack, or its bundled faces) to draw it exactly.`}; }
   }
   // FF-45: Cambria Math previews with STIX Two Math (the math pack, loaded as a script face: the alias above resolves it
   // under every policy). Without the pack the policy error below names the pack; the former `math-font-required` failure is gone.

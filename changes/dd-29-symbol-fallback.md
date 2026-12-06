@@ -10,6 +10,7 @@ PDF use that face. Such text reports the `Zsym` script, so `scripts: 'auto'`, `f
 `ensureScripts` load the symbol faces it needs; without them `missing-glyph` names what to load (`details.scripts:
 ['Zsym']`). A list bullet its face lacks is drawn in Arial (previewed with Arimo) when that has it, else along the same
 chain, and the PPTX writes that family as its `a:buFont`, so PowerPoint and the preview draw one glyph (opf#1636; new
-`scriptFonts.bulletFace`, `BULLET_FONT_FAMILY` and `hasSymbolNotation`). Text runs keep the deck's font names. The `base`
-pack also holds the bundled faces of the engine default font scheme, so a deck that names no font scheme renders with
-`loadFonts()`.
+`scriptFonts.bulletFace`, `BULLET_FONT_FAMILY` and `hasSymbolNotation`). Text runs keep the deck's font names. Under `substitutionPolicy:
+'visual'` the `base` pack previews a deck that names no font scheme: the engine default font scheme's families (Figtree) draw
+with Roboto, their declared visual alternate, reported as a visual substitution; under the metric policy that deck still
+fails with `font-unavailable`.

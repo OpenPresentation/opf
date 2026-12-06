@@ -1,19 +1,19 @@
 // DD-29: a symbol the run's face lacks (U+2713 in Figtree, U+2192 in Roboto, U+2714 in Intos) draws from a loaded open face that
 // has it, as a script character already does: measurement, SVG, PNG and PDF agree on that face, and the demand loaders (scripts:
 // 'auto', fonts.ensure, the browser's pending scripts) ask for the symbol faces a deck's text needs. opf#1636: a list's bullet
-// character takes the face the engines pick for it. The base pack holds the engine default font scheme's bundled faces.
+// character takes the face the engines pick for it. The base pack previews the engine default font scheme with Roboto (visual).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ENGINE_DEFAULT_FONT_SCHEME } from '@openpresentation/opf/composition';
-import { BUNDLED_FONT_MANIFEST, autoScriptSelection, loadFonts } from '../dist/fonts-node.js';
+import { autoScriptSelection, loadFonts } from '../dist/fonts-node.js';
 import { BULLET_FONT_FAMILY, createScriptFonts, detectScripts } from '../dist/fonts.js';
-import { packPackages } from '../dist/font-demand.js';
 import { toPdf } from '../dist/pdf.js';
 import { toPng } from '../dist/png.js';
 import { toSvg } from '../dist/svg.js';
 
-// The characters the DD-07b probe found missing from Figtree, Roboto, Lato or Intos (the Aptos preview face).
-const SYMBOLS = [...'→←↑↓↔⇒≈∞√∑∆✓✔✗★☆●○■□▲►◆♦'];
+// The characters the DD-07b probe found missing from Figtree, Roboto, Lato or Intos (the Aptos preview face), and the bullet
+// characters FR-12 found missing from Figtree (▪ ◦ ▸).
+const SYMBOLS = [...'→←↑↓↔⇒≈∞√∑∆✓✔✗★☆●○■□▲►◆♦▪◦▸'];
 const FAMILIES = ['Figtree', 'Roboto', 'Lato', 'Aptos'];
 const SYMBOL_FACES = ['Noto Sans Symbols 2', 'Noto Sans Symbols', 'Noto Sans Math'];
 const office = { pack: 'office', substitutionPolicy: 'visual' };
@@ -103,26 +103,22 @@ test('opf#1636: a bullet its face lacks is drawn in Arial (Arimo), else along th
   assert.deepEqual(markers, [['•', 'Noto Sans Math'], ['–', 'Arimo']]);
 });
 
-test('the base pack holds the bundled faces of the engine default font scheme', async () => {
-  const wanted = new Set([ENGINE_DEFAULT_FONT_SCHEME.major, ENGINE_DEFAULT_FONT_SCHEME.minor].map(name => name.toLowerCase()));
-  const bundled = BUNDLED_FONT_MANIFEST.packages.filter(pkg => pkg.vendored && pkg.pack === 'open' && pkg.faces.some(face => wanted.has(face.family.toLowerCase())));
-  assert.deepEqual(packPackages('base').map(pkg => pkg.name), [...BUNDLED_FONT_MANIFEST.packages.filter(pkg => pkg.pack === 'base'), ...bundled].map(pkg => pkg.name));
-  const base = await loadFonts({ pack: 'base', substitutionPolicy: 'visual' });
-  const held = new Set(base.registry.describeFaces().map(face => face.family));
-  for (const pkg of bundled) for (const face of pkg.faces) assert.ok(held.has(face.family), face.family);
-  // A deck that names no font scheme renders with the base pack; when the default's faces are bundled, under every policy and exactly.
-  const plain = { name: 'Plain', slides: [{ title: 'Quarterly review', text: ['One ≈ two'] }] };
-  for (const policy of bundled.length ? ['none', 'metric', 'visual'] : ['visual']) {
-    const fonts = await loadFonts({ pack: 'base', substitutionPolicy: policy, scripts: 'auto', presentation: plain });
-    const svg = toSvg(plain, 1, { fonts });
-    if (bundled.length) assert.ok(families(svg).includes(ENGINE_DEFAULT_FONT_SCHEME.minor), `${policy}: the default's own face draws`);
-  }
-  // The office pack loads such a face once, through the open pack, also without the base pack's Roboto.
-  for (const options of [office, { ...office, includeOpenFonts: false }]) {
-    const fonts = await loadFonts(options);
-    const faces = fonts.registry.describeFaces().map(face => `${face.family}:${face.weight}:${face.italic}`);
-    assert.equal(new Set(faces).size, faces.length);
-  }
+test('a deck that names no font scheme renders with the base pack under the visual policy', async () => {
+  // The base pack stays Roboto only (its files are also every raster's bundled fonts). The engine default's families have no policy
+  // replacement, so the visual policy declares the base pack's Roboto as their visual alternate and reports the substitution.
+  const plain = { name: 'Plain', slides: [{ title: 'Quarterly review', text: ['One and two'] }] };
+  const visual = await loadFonts({ pack: 'base', substitutionPolicy: 'visual' });
+  assert.deepEqual(new Set(families(toSvg(plain, 1, { fonts: visual }))), new Set(['Roboto']));
+  const substitutions = visual.registry.substitutions.filter(item => item.requestedFamily === ENGINE_DEFAULT_FONT_SCHEME.minor);
+  assert.ok(substitutions.length && substitutions.every(item => item.compatibility === 'visual' && item.resolvedFamily === 'Roboto'), JSON.stringify(visual.registry.substitutions));
+  assert.ok((await toPng(plain, 1, { fonts: visual })).byteLength > 1000);
+  // The metric policy keeps failing explicitly: Roboto makes no metric claim for the default's families.
+  const metric = await loadFonts({ pack: 'base', substitutionPolicy: 'metric' });
+  assert.throws(() => toSvg(plain, 1, { fonts: metric }), { code: 'font-unavailable' });
+  // A registry that holds the default's faces draws them exactly, and other families are unaffected.
+  const office = await loadFonts({ pack: 'office', substitutionPolicy: 'visual' });
+  assert.ok(families(toSvg(plain, 1, { fonts: office })).includes(ENGINE_DEFAULT_FONT_SCHEME.minor));
+  assert.throws(() => visual.registry.resolveFont({ fontFamily: 'Lora', fontWeight: 400 }), { code: 'font-unavailable' });
 });
 
 test('the browser loader asks for the symbol faces and draws the symbols with them', async () => {

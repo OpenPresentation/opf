@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { createNodeDemand, packPackages } from "./font-demand.js";
+import { createNodeDemand } from "./font-demand.js";
 import { createFontRegistry, OPFFontError } from "./font-registry.js";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { lazyFontList } from "./lazy-font-list.js";
@@ -95,8 +95,7 @@ async function loadPackages(packages, skipped, {fallbackOnly = false, what = "Th
 const renamedAliases = () => Object.fromEntries(BUNDLED_FONT_MANIFEST.packages.filter(item => item.pack === "open" && item.renamedFrom).map(item => [item.renamedFrom, item.faces[0].family]));
 // The vendored faces this registry holds that are embed "used": a host that serves fonts itself lists them to copy their files.
 const lazyOf = registry => lazyFontList().filter(face => registry.describeFaces().some(held => held.family === face.family && held.weight === face.weight && held.italic === face.italic));
-// `held`: packages already loaded (the office pack holds the base pack's Figtree through the open pack).
-const loadPack = (pack, held = []) => loadPackages(packPackages(pack).filter(item => !held.includes(item.name)), undefined, {what: `The '${pack}' font pack`});
+const loadPack = pack => loadPackages(BUNDLED_FONT_MANIFEST.packages.filter(item => item.pack === pack), undefined, {what: `The '${pack}' font pack`});
 
 /**
  * Adds the script pack. `scripts` is 'all', ISO 15924 codes, or 'auto' (FF-19): detect the scripts the
@@ -186,13 +185,13 @@ async function buildRegistry(pack, {scripts, faces, presentation, onDiagnostic, 
   // RR-63: name every npm font package the pack needs at once, before loading any of them.
   if (pack === "base" || pack === "office") {
     const packs = pack === "base" ? ["base"] : ["office", ...(options.includeBaseFonts === false ? [] : ["base"])];
-    requireInstalled([...packs.flatMap(packPackages), ...(pack === "office" ? scriptFontPackages(["Latn"]) : [])], `The '${pack}' font pack`);
+    requireInstalled([...BUNDLED_FONT_MANIFEST.packages.filter(item => packs.includes(item.pack)), ...(pack === "office" ? scriptFontPackages(["Latn"]) : [])], `The '${pack}' font pack`);
   }
   if (pack === "office") {
     const {entries, fontFiles, packages} = await loadPack("office");
     for (const [include, name] of [[options.includeOpenFonts, "open"], [options.includeBaseFonts, "base"]]) {
       if (include === false) continue;
-      const extra = await loadPack(name, packages);
+      const extra = await loadPack(name);
       fontFiles.push(...extra.fontFiles);
       entries.push(...extra.entries);
       packages.push(...extra.packages);
