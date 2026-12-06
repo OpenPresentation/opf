@@ -1,17 +1,14 @@
-<svg aria-label="What the pilot involves" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
+<svg aria-label="Before you adopt a kilometer" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="570.51" x="58.168" xml:space="preserve" y="111.6">What the pilot involves</text></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="192.82">Who takes part?</text></g>
-<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="560.52" xml:space="preserve" y="192.82">Two field teams, with 52 participants in </text>
-<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="560.52" xml:space="preserve" y="237.96">total.</text></g></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="394.1">How long does it run?</text></g>
-<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="560.52" xml:space="preserve" y="394.1">Six weeks, including a baseline </text>
-<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="560.52" xml:space="preserve" y="439.24">measurement.</text></g>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="1222.4" y1="301.6" y2="301.6"/></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="595.38">What happens next?</text></g>
-<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="560.52" xml:space="preserve" y="595.38">Review completion and task time </text>
-<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="560.52" xml:space="preserve" y="640.52">before expanding.</text></g>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="1222.4" y1="502.88" y2="502.88"/></g>
-<g/>
-<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="246.912" x="58.112" xml:space="preserve" y="686">Illustrative example • fictional data</text></g></g></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="720.684" x="57.6" xml:space="preserve" y="111.6">Before you adopt a kilometer</text></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="43" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="191.048">How long does it take?</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="191.048">Three hours a month: one walk, </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="243.508">one report.</text></g></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="43" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="421.494">Must I know the path?</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="421.494">No. You walk it twice with a guide.</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="1222.4" y1="315.73" y2="315.73"/></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="43" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="599.48">What if I find damage?</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="599.48">Report it. The working party </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="651.94">repairs it.</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="1222.4" y1="493.72" y2="493.72"/></g>
 </svg>

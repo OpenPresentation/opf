@@ -546,7 +546,9 @@ Short content steps up instead of sitting small at the top of an empty body, as 
 
 - **A lone block.** When a slide's whole body is one paragraph, list, quote, code panel, metric or table (the only block of
   an automatic slide, or a template slide's only block, with nothing below the grid), its region's cell reaches the foot of
-  the content box when every other region is empty, and the block takes the body. When it fills under half of that height
+  the content box when every other region is empty and no heading area lies below it, and the block takes the body. A record
+  that lists a region before its `title` region in a column (a picture above the title) keeps that region to its own size, so
+  the block never reaches over the title (E9). When it fills under half of that height
   at its role sizes it steps up: a paragraph or a list by the steps of the type scale above its size, a quote, code panel,
   metric or table by the scale's ratio on every role, to the largest step at which it fills at most 60% of the body and
   every part keeps the size it asks for. No role grows past its display size (`LONE_DISPLAY_SIZES`: text 43 px, a list 37,

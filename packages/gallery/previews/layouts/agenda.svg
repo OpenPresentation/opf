@@ -1,16 +1,17 @@
-<svg aria-label="From the problem to the next decision" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
+<svg aria-label="This evening at the boat shed" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><line aria-hidden="true" stroke="#C3CED6" stroke-width="2" x1="89.975" x2="89.975" y1="310.59" y2="491.88999999999993"/>
-<circle aria-hidden="true" cx="89.975" cy="310.59" fill="#046B56" r="32.375"/>
-<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="323.54">1</text>
-<circle aria-hidden="true" cx="89.975" cy="401.23999999999995" fill="#046B56" r="32.375"/>
-<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="414.19">2</text>
-<circle aria-hidden="true" cx="89.975" cy="491.88999999999993" fill="#046B56" r="32.375"/>
-<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="504.84">3</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="946.89" x="57.6" xml:space="preserve" y="111.6">From the problem to the next decision</text></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="323.54">Define the problem</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="414.19">Review the pilot evidence</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="504.84">Agree the next decision</text></g></g>
-<g/>
-<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="246.912" x="58.112" xml:space="preserve" y="686">Illustrative example • fictional data</text></g></g></g>
+<g><line aria-hidden="true" stroke="#C3CED6" stroke-width="2" x1="89.975" x2="89.975" y1="267.776" y2="539.7259999999999"/>
+<circle aria-hidden="true" cx="89.975" cy="267.776" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="280.726">1</text>
+<circle aria-hidden="true" cx="89.975" cy="358.426" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="371.376">2</text>
+<circle aria-hidden="true" cx="89.975" cy="449.07599999999996" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="462.026">3</text>
+<circle aria-hidden="true" cx="89.975" cy="539.7259999999999" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="552.676">4</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="726.57" x="57.844" xml:space="preserve" y="111.6">This evening at the boat shed</text></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="280.726">The season in numbers</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="371.376">What the January storms cost</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="462.026">Three repairs for 2027</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="552.676">How to adopt a kilometer</text></g></g>
 </svg>

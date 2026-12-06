@@ -457,9 +457,26 @@ function intersects(left: readonly number[], right: readonly number[]): boolean 
 
 /**
  * OPF 0.35: the cells of a slide without a layout. A slide places every block in a cell or none, so a block that names none beside one
- * that does is an error; two blocks may name the same cell (they stack in it), but two different cells may not overlap, and a block in a
- * cell has no slide edge to bleed to (`placement`).
+ * that does is an error; two blocks may name the same cell (they stack in it), but two different cells may not overlap, and a
+ * picture placed on a slide edge (`placement`) names a cell along that edge (placedCellConflict, E9).
  */
+/**
+ * E9 (opf#1591): a picture placed on a slide edge in a cell of the slide's grid takes its band at that edge, and the other cells compose
+ * beside the band. Its cell says which side of the grid the band takes: it lies along the edge (`start` and `start+center` for the start
+ * edge, `top` and `top+middle` for the top) and runs its whole length (every row for a start or end band, every column for a top or
+ * bottom one), leaving at least one column (row) for the other cells. Undefined when it does; otherwise why not.
+ */
+function placedCellConflict(cell: string, edge: string): { reason: "off-edge" | "part" | "whole"; message: string } | undefined {
+  const span = gridCellSpan(cell);
+  if (!span || !["start", "end", "top", "bottom"].includes(edge)) return undefined;
+  const sideways = edge === "start" || edge === "end", across = sideways ? span.columns : span.rows, along = sideways ? span.rows : span.columns;
+  const fix = `name the cell '${edge}' (or '${sideways ? (edge === "start" ? "start+center" : "center+end") : edge === "top" ? "top+middle" : "middle+bottom"}'), or remove 'placement' to keep the picture in its cell`;
+  if (!across.includes(edge === "start" || edge === "top" ? 0 : 2)) return { reason: "off-edge", message: `the picture is placed on the ${edge} edge but names the cell '${cell}', which does not lie along that edge: ${fix}` };
+  if (along.length < 3) return { reason: "part", message: `the picture is placed on the ${edge} edge but names the cell '${cell}', which runs along only part of it, and a placed picture takes the whole edge: ${fix}` };
+  if (across.length === 3) return { reason: "whole", message: `the picture is placed on the ${edge} edge but names the cell '${cell}', which covers the whole grid and leaves no cell beside the band: ${fix}` };
+  return undefined;
+}
+
 function validateSlideCells(slide: Record<string, unknown>, slidePath: string): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   if (slide.layout !== undefined || !Array.isArray(slide.blocks)) return issues;
@@ -477,7 +494,9 @@ function validateSlideCells(slide: Record<string, unknown>, slidePath: string): 
       : `a slide places every block in a cell of its grid or none: give this block a 'region' cell too (the other blocks use ${cells.map((cell) => `'${cell}'`).join(", ")})`, { cells }));
   }
   for (const { block, index } of placed) {
-    if (hasOwn(block, "placement")) issues.push(semanticIssue(pathFor(pathFor(pathFor(slidePath, "blocks"), String(index)), "placement"), "placement is only valid on a top-level block of a slide whose blocks are not in cells; a block in a cell of the slide's grid cannot bleed to a slide edge", { code: "image-placement-invalid" }));
+    const edge = isRecord(block.placement) ? block.placement.edge : undefined;
+    const conflict = hasOwn(block, "image") && !Array.isArray(block.blocks) && typeof edge === "string" ? placedCellConflict(String(block.region), edge) : undefined;
+    if (conflict) issues.push(semanticIssue(pathFor(pathFor(pathFor(pathFor(slidePath, "blocks"), String(index)), "placement"), "edge"), conflict.message, { code: "image-placement-invalid", cell: block.region, edge, reason: conflict.reason }));
   }
   for (let left = 0; left < cells.length; left += 1) {
     for (let right = left + 1; right < cells.length; right += 1) {

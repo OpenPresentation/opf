@@ -110,8 +110,10 @@ resolving again.
 | `catalogIndexes` | Each kind's `index.json` |
 | `catalogManifest` | A content hash per kind, and the pptx.gallery commit of the one-time 1.x snapshot (never re-synced: records have been authored in the gallery package since 2.0.0) |
 
-`@openpresentation/gallery/previews` exports the static HTML layout previews: `layoutPreviews`, `layoutPreviewIndex`,
-`layoutPreviewSlugs`, `getLayoutPreview` and `hasLayoutPreview`.
+`@openpresentation/gallery/previews` exports the static SVG layout previews: `layoutPreviews`, `layoutPreviewIndex`,
+`layoutPreviewSlugs`, `getLayoutPreview` and `hasLayoutPreview` for each layout's sample slide on the default theme, and
+`darkLayoutPreviews`, `darkLayoutPreviewIndex` and `getLayoutPreview(id, "dark")` for the same slide on the dark theme.
+`layoutPreviewSamples` names the photographs a preview embeds, with their license.
 
 The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 4` (exported from core).
 This package compatibility generation is separate from the layout schema URI: layout records retain
