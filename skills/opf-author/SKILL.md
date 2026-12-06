@@ -25,7 +25,7 @@ Deliver ordinary `*.opf.json` that the user can edit, validate, preview, and exp
 
 Find the host project's installed `@openpresentation/opf` version. The schemas that ship with that version are authoritative: run `opf schemas` to list them and `opf schema presentation '/$defs/Slide'` to read one part (the same schemas are exported by the package, and in an OPF source checkout they are `spec/schemas/`). The 38 layout records come from the installed `@openpresentation/gallery` package that matches the core schema (`opf catalog layouts` lists them). A repository checkout needs its normal package build before package APIs are available. Read only the definitions relevant to the task. Current source APIs can differ from older published releases.
 
-Use the [content guide](references/content.md) for payload shapes and the [storyline guide](references/storyline.md) for titles, structure and placeholders. [The starter](assets/decision-brief.opf.json) is a valid complete document; its example content is illustrative, not evidence for the user's presentation.
+Use the [content guide](references/content.md) for payload shapes, the [storyline guide](references/storyline.md) for titles, structure and placeholders, and the [design standard](references/design-standard.md) for how the deck should look: the measured ranges of a designed deck, the themes and a slide-by-slide plan. [The starter](assets/decision-brief.opf.json) is a valid complete document; its example content is illustrative, not evidence for the user's presentation.
 
 ## CLI workflow
 
@@ -62,6 +62,7 @@ Read the [storyline guide](references/storyline.md) before you write a deck from
 - **Never invent a figure or a quote.** A missing one is a bracketed placeholder such as `[€__]`, and you list every placeholder back to the user. `opf/placeholder-text` warns on `[Name]`, `[Date]`, `[TBD]` and `[Insert ...]` but not on `[€__]`, so a clean `--fail-on warning` does not prove the figures are in: the guide says how the two interact.
 - **Speaker notes are a script.** When the user wants notes, write what the speaker says aloud, in sentences, not bullets that repeat the slide.
 - **Ask before adding** slides, statistics or sections the user did not give.
+- **Design by naming, not by styling.** Read the [design standard](references/design-standard.md) before you fill the slides: name one theme (`studio` is the default, `night` is dark, `gazette` editorial) and a layout on every slide, keep a slide to 15 to 36 words, open with `cover-split` or `cover`, put a `section` divider and one `statement` between the content slides, end with `closing`, use a picture on at least four slides in ten when you have pictures, and never use one layout twice in a row. Set no colors, font sizes, header or footer.
 
 ## Authoring decisions
 
