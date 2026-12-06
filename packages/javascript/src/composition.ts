@@ -9965,6 +9965,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         return sum + (row ? between : 0) + Math.max(0, ...members.map(child => naturalHeight(child, share, cards, undefined, naturalSettings, atFloor)));
       }, 0);
     }
+    // E7: an authored row (composition.mode "row") is as tall as its tallest block in its share of the width (its weights), not as the
+    // stack of its blocks: a short attribution row of a picture beside a name asked for both heights, and the auto row it sat in took
+    // the height from the region above it.
+    if (node.children && !node.synthetic && !node.orient && node.children.length > 1 && node.composition?.mode === 'row') {
+      const width = cards && cardedNode(node) ? inner : cellWidth, between = node.gap ?? gap;
+      const shares = gridBoxes(node.children.length, {x: 0, y: 0, width, height: 1e6}, node.children.length, between, node.composition.weights ?? [], false);
+      const content = Math.max(0, ...node.children.map((child, index) => naturalHeight(child, shares[index]!.width, false, undefined, naturalSettings, atFloor))) + (node.eyebrow ? groupEyebrow(node, inner).band : 0) + groupChip(node, inner) * (1 + ICON_CHIP_GAP);
+      return content + verticalPad(content);
+    }
     // LH-152: a group's eyebrow band above its children.
     if (node.children) { const width = cards && cardedNode(node) ? inner : cellWidth, content = node.children.reduce((sum, child) => sum + naturalHeight(child, width, false, undefined, naturalSettings, atFloor), 0) + gap * Math.max(0, node.children.length - 1) + (node.eyebrow ? groupEyebrow(node, inner).band : 0) + groupChip(node, inner) * (1 + ICON_CHIP_GAP); return content + verticalPad(content); }
     const floorSize = snapFontSizeUp((naturalSettings.minFontSizePx ?? 16) * scale);
@@ -9995,6 +10004,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-41: laid out as the region will (a band, compact, at its role sizes or the floor): its name, label bands and markers.
     else if (node.field === 'timeline') content = measureTimeline(node, {x:0,y:0,width:inner,height:1e6}, naturalSettings, atFloor ? 'floor' : 'role', undefined, true).bounds.height + scale;
     else if (node.field === 'table') content = (atFloor ? measureTable(node, inner, naturalSettings, true)?.height : measureTable(node, inner, naturalSettings)?.naturalHeight) ?? ((Array.isArray(record(node.value).rows) ? record(node.value).rows.length : 4) + 1) * 36 * scale * (atFloor ? Math.min(1, floorSize / startSize) : 1);
+    // E7: a picture with its own proportions (aspectRatio, or a circle) is as tall as its frame at the cell's width.
+    else if (node.field === 'image' && (node.host?.shape === 'ellipse' || Number(node.host?.aspectRatio) > 0)) content = inner / (node.host?.shape === 'ellipse' ? 1 : Number(node.host!.aspectRatio));
     else content = inner / 1.6;
     if (atFloor && !tierMetricPaths.has(node.path) && !(node.field === 'text' || node.field === 'items' || node.field === 'bullets' || node.field === 'table' || node.field === 'timeline')) content *= Math.min(1, floorSize / startSize);
     // LH-14: a metric's chip band above it.
