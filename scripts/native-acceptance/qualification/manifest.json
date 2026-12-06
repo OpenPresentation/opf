@@ -575,11 +575,6 @@
       "description": "Wrapped Arabic and Hebrew text aligned to start, center and end, and mixed-direction lines (changelog row M16, right to left); kn-flush-lines-hang and kn-mixed-direction-order name it, the second only this deck."
     },
     {
-      "id": "e7-engine-defects",
-      "source": "scripts/native-acceptance/qualification/decks/e7-engine-defects.opf.json",
-      "description": "E7: a filled table column, arrowheads on 1, 2 and 4 px lines, a quote over an authored byline row, a rounded picture in a bled layout region and one in a start band, and a picture background whose title sits on an opaque band."
-    },
-    {
       "id": "layouts-little",
       "source": "scripts/native-acceptance/qualification/decks/layouts/layouts-little.opf.json",
       "group": "gallery-layouts",
@@ -3392,7 +3387,8 @@
       "title": "Format coverage: Styled table cells, borders, spans, formats, dataset tables",
       "changes": [
         "fa-34-line-style",
-        "fa-37-start-end"
+        "fa-37-start-end",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-tables",
       "checks": [
@@ -3783,7 +3779,8 @@
       "changes": [
         "fa-35-placement-units",
         "sh-25-chart-point-overlays",
-        "sh-27-offslide-overlays"
+        "sh-27-offslide-overlays",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-overlays",
       "checks": [
@@ -3845,7 +3842,8 @@
       "title": "Format coverage: All 48 cells of the slide grid (a block's region) and region tiles",
       "changes": [
         "fa-37-start-end",
-        "lh-69-placed-tiles"
+        "lh-69-placed-tiles",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-regions",
       "checks": [
@@ -3870,7 +3868,8 @@
       "title": "Format coverage: Composition modes and limits, nested groups, block types, timelines, slide fields",
       "changes": [
         "lh-16-duration-timeline",
-        "lh-46-closing-lead"
+        "lh-46-closing-lead",
+        "e7-engine-defects-2"
       ],
       "deck": "coverage-composition",
       "checks": [
@@ -4924,23 +4923,6 @@
           "note": "Native body placeholders; Korean wraps at other places (kn-korean-native-wrap)."
         }
       }
-    },
-    {
-      "id": "E7",
-      "title": "Engine defects 2: table seams, arrowhead sizes, a quote over a byline row, bled rounded pictures, no scrim on an opaque band",
-      "changes": [
-        "e7-engine-defects-2"
-      ],
-      "deck": "e7-engine-defects",
-      "checks": [
-        "opens",
-        "slides",
-        "noOverflow",
-        "noShrink",
-        "visual",
-        "roundtrip"
-      ],
-      "check": "Slide 1: no light line between the filled cells. Slide 2: each arrowhead is as large as in the preview (the 1 and 2 px lines' heads about 13 px wide). Slide 3: the quote sits in the middle of the slide above a short byline row. Slide 4: the picture is square on the left and bottom edges it bleeds off and round at its top right corner. Slide 5: the start band is square on every corner. Slide 6: the picture shows evenly around the band, with no fade."
     }
   ]
 }

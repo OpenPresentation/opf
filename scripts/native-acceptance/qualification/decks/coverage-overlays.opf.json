@@ -482,6 +482,127 @@
           "decorative": true
         }
       ]
+    },
+    {
+      "title": "Arrowheads on thin lines",
+      "shapes": [
+        {
+          "id": "e7-plan",
+          "x": 0.1,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Plan"
+        },
+        {
+          "id": "e7-build",
+          "x": 0.43,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Build"
+        },
+        {
+          "id": "e7-ship",
+          "x": 0.76,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Ship"
+        },
+        {
+          "connector": {
+            "from": "e7-plan",
+            "to": "e7-build"
+          },
+          "stroke": {
+            "color": "#333333",
+            "width": 1,
+            "end": {
+              "type": "triangle",
+              "width": "large",
+              "length": "large"
+            }
+          }
+        },
+        {
+          "connector": {
+            "from": "e7-build",
+            "to": "e7-ship"
+          },
+          "stroke": {
+            "color": "#333333",
+            "width": 2,
+            "start": {
+              "type": "oval",
+              "width": "small",
+              "length": "small"
+            },
+            "end": {
+              "type": "triangle",
+              "width": "large",
+              "length": "large"
+            }
+          }
+        },
+        {
+          "x": 0.1,
+          "y": 0.78,
+          "width": 0.8,
+          "height": 0,
+          "shape": "line",
+          "stroke": {
+            "color": "#333333",
+            "width": 4,
+            "end": {
+              "type": "stealth",
+              "width": "medium",
+              "length": "medium"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "A cover on a picture",
+      "subtitle": "The title sits on an opaque band, so no scrim fades the picture",
+      "design": {
+        "background": {
+          "type": "image",
+          "src": "./assets/cover-image.png",
+          "alt": "Harbor at dusk with cranes and containers"
+        }
+      },
+      "shapes": [
+        {
+          "x": 0,
+          "y": 0.25,
+          "width": 1,
+          "height": 0.5,
+          "shape": "rect",
+          "fill": "light1",
+          "layer": "back",
+          "decorative": true
+        }
+      ]
     }
   ]
 }
