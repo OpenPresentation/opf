@@ -1,32 +1,26 @@
 import type { SlideComposition } from './composition.js';
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText } from './rule-content.js';
-import { type Backdrop, type Rec, blend, colorDifference } from './rule-design.js';
+import { type Backdrop, blend, colorDifference } from './rule-design.js';
 import {
 	DENSE_SLIDE_WORDS,
 	ONE_TONE_DELTA_E,
 	ONE_TONE_RUN,
 	PICTURE_GROUND_SHARE,
-	SAME_TITLE_BOX_GRID_PX,
-	SAME_TITLE_BOX_MIN_SLIDES,
-	SAME_TITLE_BOX_SHARE,
-	manyWordsRule,
 	backgroundMonotonyRule,
-	titleMonotonyRule,
+	manyWordsRule,
 } from './validation-rule-info.js';
 
 /**
- * DD-27: info findings on the rhythm of a deck, read from the slide sequence: one background tone over many slides in a row, the same
- * title box on most content slides, and slides that carry more than a reader takes in at a glance. Measured on 200 designed decks
- * (design defaults, Report 2): a designed deck changes its ground every few slides, moves its title with the arrangement, and keeps
- * a slide to a few dozen words. None of them changes what is drawn. Internal module.
+ * DD-27: info findings on the rhythm of a deck, read from the slide sequence: one background tone over many slides in a row, and slides
+ * that carry more than a reader takes in at a glance. Measured on 200 designed decks (design defaults, Report 2): a designed deck changes
+ * its ground every few slides and keeps a slide to a few dozen words. None of them changes what is drawn. Internal module. (The plan's
+ * third finding, the same title box on most content slides, waits for layouts with other title positions, L3.)
  */
 
-/** The bare id of a layout reference (`default:list` and `list` are the same record of the default catalog). */
-const layoutId = (slide: Rec): string | undefined => (typeof slide.layout === 'string' && slide.layout ? slide.layout.slice(slide.layout.indexOf(':') + 1) : undefined);
 const visible = (slide: RuleSlide) => slide.slide.hidden !== true;
 
-/** The layouts a hint suggests: the role layouts and the second treatments (`list-beside` and the others), which move the title and change the ground. */
+/** The layouts a hint suggests: the role layouts and the second treatments (`list-beside` and the others), which change the ground and the arrangement. */
 const ROLE_LAYOUTS_HINT = 'a role layout (cover, section, statement, quote) or a second treatment (list-beside, metrics-beside, cover-split, section-picture, agenda-beside, numbers)';
 
 // ------------------------------------------------------------------ background-monotony
@@ -91,52 +85,6 @@ const backgroundMonotony: ValidationRule = {
 	},
 };
 
-// ------------------------------------------------------------------ title-monotony
-
-/** Layout records that open, divide or close a deck or carry one message: not content slides. */
-const ROLE_LAYOUTS = new Set(['cover', 'cover-split', 'section', 'section-picture', 'closing', 'quote', 'statement']);
-
-/** A content slide: visible, with a body besides its headings, not on a role layout and not drawn as a message on the accent surface. */
-function contentSlide(slide: RuleSlide): boolean {
-	if (!visible(slide) || ROLE_LAYOUTS.has(layoutId(slide.slide) ?? '')) return false;
-	const composition = slide.composition;
-	if (!composition || composition.surface !== undefined) return false;
-	return composition.items.some((item) => !['title', 'subtitle', 'tag'].includes(item.field));
-}
-
-const titleMonotony: ValidationRule = {
-	info: titleMonotonyRule,
-	run(context) {
-		const content = context.slides.filter(contentSlide);
-		if (content.length < SAME_TITLE_BOX_MIN_SLIDES) return;
-		const boxes = new Map<string, { slides: RuleSlide[]; box: { x: number; y: number } }>();
-		for (const slide of content) {
-			const composition = slide.composition!;
-			const title = composition.items.find((item) => item.field === 'title');
-			if (!title) continue;
-			// The box's top-left corner on the 1280 x 720 reference slide, snapped to a grid: where the eye finds the title. Its height follows
-			// the title's line count and its width the layout's measure, so neither tells two arrangements apart (the study's definition, T8).
-			const scale = Math.min(composition.width, composition.height) / 720;
-			const snap = (value: number) => Math.round(value / scale / SAME_TITLE_BOX_GRID_PX) * SAME_TITLE_BOX_GRID_PX;
-			const box = { x: snap(title.box.x), y: snap(title.box.y) };
-			const key = `${box.x},${box.y}`;
-			const entry = boxes.get(key) ?? { slides: [], box };
-			entry.slides.push(slide);
-			boxes.set(key, entry);
-		}
-		const top = [...boxes.values()].sort((a, b) => b.slides.length - a.slides.length || a.slides[0]!.index - b.slides[0]!.index)[0];
-		if (!top || top.slides.length / content.length <= SAME_TITLE_BOX_SHARE) return;
-		const share = Math.round((top.slides.length / content.length) * 100);
-		const first = top.slides[0]!;
-		context.report(titleMonotonyRule, {
-			path: `${first.path}/title`,
-			message: `The title is drawn in the same place on ${top.slides.length} of the ${content.length} content slides (${share}%: slides ${top.slides.map((slide) => slide.index + 1).join(', ')}), so the deck reads as one arrangement repeated.`,
-			help: `Move the title with the arrangement on some of them: put them on ${ROLE_LAYOUTS_HINT}, or on a picture that fills the slide.`,
-			measured: { slides: top.slides.length, contentSlides: content.length, share: Math.round((top.slides.length / content.length) * 100) / 100, maximumShare: SAME_TITLE_BOX_SHARE, ...top.box, first: first.index + 1 },
-		});
-	},
-};
-
 // ------------------------------------------------------------------ many-words
 
 /** Scripts written without spaces between words: their words are counted with the platform's word segmenter. */
@@ -182,5 +130,5 @@ const manyWords: ValidationRule = {
 	},
 };
 
-/** In report order: background-monotony, title-monotony, many-words. */
-export const rhythmFindingRules: ValidationRule[] = [backgroundMonotony, titleMonotony, manyWords];
+/** In report order: background-monotony, many-words. */
+export const rhythmFindingRules: ValidationRule[] = [backgroundMonotony, manyWords];

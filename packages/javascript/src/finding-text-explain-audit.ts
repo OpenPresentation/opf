@@ -193,9 +193,4 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, items: ["One point", "Another point"] })) },
     { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, items: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, items: ["One point", "Another point"] }))] },
   ),
-  "opf/title-monotony": ex(
-    "Move the title with the arrangement on some content slides: a second treatment puts it beside the content (`list-beside`, `metrics-beside`, `agenda-beside`, `numbers`), and a statement or quote slide has no content title at all.",
-    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })) },
-    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support"].map((title, index) => ({ title, layout: index % 2 ? "list-beside" : "list", items: ["One point", "Another point"] })) },
-  ),
 };

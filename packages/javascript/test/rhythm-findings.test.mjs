@@ -1,4 +1,4 @@
-// DD-27: the rhythm findings (opf/background-monotony, opf/title-monotony, opf/many-words). Each rule fires on its fixture
+// DD-27: the rhythm findings (opf/background-monotony, opf/many-words). Each rule fires on its fixture
 // (test/fixtures/dd-27/), keeps its guards, and stays info, so no example deck stops validating.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { gallery } from '@openpresentation/gallery';
 import { validate } from '../dist/index.js';
 import { describeFinding, explain } from '../dist/source.js';
 
-const RULES = ['background-monotony', 'title-monotony', 'many-words'];
+const RULES = ['background-monotony', 'many-words'];
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/dd-27/${name}.opf.json`, import.meta.url), 'utf8'));
 const deck = (slides, extra = {}) => ({ name: 'Rhythm findings', language: 'en-US', ...extra, slides });
 const findings = (document, rule) => validate(document, { catalogs: [gallery], only: [rule] }).findings;
@@ -48,25 +48,6 @@ test('opf/background-monotony: eight or more slides on one ground; a role slide,
 	assert.ok(kept.measured.deltaE > 0 && kept.measured.deltaE <= 5);
 });
 
-test('opf/title-monotony: one title place on more than half of six or more content slides; role slides and second treatments do not count', () => {
-	const [box, ...rest] = findings(fixture('title-monotony'), 'opf/title-monotony');
-	assert.equal(rest.length, 0);
-	assert.equal(box.severity, 'info');
-	assert.equal(box.path, '/slides/1/title');
-	assert.deepEqual([box.measured.slides, box.measured.contentSlides, box.measured.share], [7, 7, 1]);
-	assert.match(box.help, /list-beside/);
-	// Five content slides are too few to judge, whatever the cover, section and closing slides add.
-	const few = deck([{ title: 'Review', layout: 'cover' }, ...TOPICS.slice(0, 5).map((title) => ({ ...plain(title), layout: 'list' })), { title: 'Part two', layout: 'section' }, { title: 'Thanks', layout: 'closing' }]);
-	assert.deepEqual(findings(few, 'opf/title-monotony'), []);
-	// Half the content slides on a second treatment that moves the title: no box holds more than half.
-	const varied = deck(TOPICS.slice(0, 8).map((title, index) => ({ ...plain(title), layout: index % 2 ? 'list-beside' : 'list' })));
-	assert.deepEqual(findings(varied, 'opf/title-monotony'), []);
-	// Statements and quotes are not content slides: they neither hold the box nor dilute the share.
-	const statements = deck([...TOPICS.slice(0, 6).map((title) => ({ ...plain(title), layout: 'list' })), ...['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'].map((title) => ({ title, layout: 'statement', text: 'The orchard fed four schools this year.' }))]);
-	const [share] = findings(statements, 'opf/title-monotony');
-	assert.equal(share?.measured.contentSlides, 6);
-});
-
 test('opf/many-words: more than 40 visible words on a slide; the speaker notes are not counted', () => {
 	const [dense, ...rest] = findings(fixture('many-words'), 'opf/many-words');
 	assert.equal(rest.length, 0);
@@ -93,7 +74,6 @@ test('opf/many-words: more than 40 visible words on a slide; the speaker notes a
 test('the rhythm findings read in plain words and explain their fix with the role layouts', () => {
 	const cases = [
 		['background-monotony', fixture('background-monotony'), /^Slides 2 to 10 \(9 in a row\) are drawn on one background tone/],
-		['title-monotony', fixture('title-monotony'), /^The title sits in the same place on 7 of 7 content slides \(100%\)/],
 		['many-words', fixture('many-words'), /^Slide 1 carries \d+ words, more than 40/],
 	];
 	for (const [rule, document, message] of cases) {
@@ -119,13 +99,13 @@ test('the explain examples: the problem side fires and the fixed side does not',
 	}
 });
 
-test('info only: every example, showcase and technical deck still validates, and the showcase has no background-monotony run', () => {
+test('info only: every example, showcase and technical deck still validates, and the showcase decks are silent', () => {
 	const root = new URL('../../../examples/', import.meta.url);
 	const walk = (url) => readdirSync(url, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(new URL(`${entry.name}/`, url)) : entry.name.endsWith('.opf.json') ? [new URL(entry.name, url)] : []));
 	for (const file of walk(root)) {
 		const report = validate(JSON.parse(readFileSync(file, 'utf8')), { catalogs: [gallery], only: RULES });
 		assert.equal(report.valid, true, file.pathname);
 		for (const finding of report.findings) assert.equal(finding.severity, 'info', file.pathname);
-		if (file.pathname.includes('/showcase/')) assert.deepEqual(report.findings.filter((finding) => finding.ruleId === 'opf/background-monotony'), [], file.pathname);
+		if (file.pathname.includes('/showcase/')) assert.deepEqual(report.findings, [], file.pathname);
 	}
 });

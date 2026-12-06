@@ -505,16 +505,6 @@ const backgroundMonotony: RuleText = (finding) => {
   };
 };
 
-const titleMonotony: RuleText = (finding) => {
-  const slides = measuredNumber(finding, "slides");
-  const content = measuredNumber(finding, "contentSlides");
-  if (slides === undefined || content === undefined) return undefined;
-  return {
-    message: `The title sits in the same place on ${slides} of ${content} content slides (${Math.round((slides / content) * 100)}%), so the slides look alike.`,
-    next: `move it with the arrangement on some of them: a statement, quote or section slide, or ${code("list-beside")}, ${code("metrics-beside")}, ${code("agenda-beside")} or ${code("numbers")}.`,
-  };
-};
-
 const manyWords: RuleText = (finding) => {
   const words = measuredNumber(finding, "words");
   const maximum = measuredNumber(finding, "maximumWords");
@@ -844,7 +834,6 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/tight-spacing": tightSpacing,
   "opf/layout-monotony": layoutMonotony,
   "opf/background-monotony": backgroundMonotony,
-  "opf/title-monotony": titleMonotony,
   "opf/many-words": manyWords,
   "opf/chart-dual-axis": chartDualAxis,
   "opf/chart-pie-many-slices": chartPieManySlices,

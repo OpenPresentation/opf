@@ -326,7 +326,6 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
 | [`opf/layout-monotony`](#opflayout-monotony) | Layout | info | structure | 4 or more content slides in a row use the same layout record. |
 | [`opf/background-monotony`](#opfbackground-monotony) | Layout | info | composition | 8 or more slides in a row are drawn on one background tone. |
-| [`opf/title-monotony`](#opftitle-monotony) | Layout | info | composition | The title is drawn in the same place on more than 50% of the content slides. |
 | [`opf/variable-overflow`](#opfvariable-overflow) | Layout | warning | composition | A variable's value is longer than the room its declaration allows. |
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
 | [`opf/chart-value-not-numeric`](#opfchart-value-not-numeric) | Content | warning | structure | A chart value is text, not a number. |
@@ -1165,16 +1164,6 @@ Default severity: **info**. Cost: composition. 8 or more slides in a row are dra
 **Basis.** Counted on the slide sequence: 8 or more consecutive visible slides whose composed ground is within a CIE76 color difference of 5 of the run's first slide (about twice the just-noticeable difference of two flat fields, so a white and a near white, or two near blacks, are one tone, and a tint or dark variant is another). The run length is the design-defaults study's: its designed decks change the ground at least every seven slides.
 
 **Approximations.** The ground is the slide background after the theme, the deck, the layout record's variant and a message slide's accent surface resolve: a solid color, the mean of a gradient's stops, the ground color of a pattern. A picture is a ground of its own (it ends a run and starts none): a background picture, or a picture block that covers at least 50% of the slide. Cards and shapes on the slide do not change its ground. Hidden slides are skipped. One finding per run, at its first slide; `measured.deltaE` is the largest difference within the run.
-
-### `opf/title-monotony`
-
-Default severity: **info**. Cost: composition. The title is drawn in the same place on more than 50% of the content slides.
-
-**Why.** When every slide puts its title in the same place, every slide looks like the one before it and the arrangement stops carrying meaning. Designed decks move the title with the content: beside a list or the numbers, over a picture, alone on a statement.
-
-**Basis.** The top-left corner of the composed title box on the 1280 x 720 reference slide, snapped to 8 px (the design-defaults study's same-title-box measure, target T8: at most 50%, against a median of 26% in 200 designed decks), compared across the content slides of a deck of at least 6 of them; reported when one place holds more than 50% of them.
-
-**Approximations.** A content slide is a visible slide with body content besides its headings that is not on a cover, section, closing, quote or statement layout (cover-split and section-picture included) and is not drawn as a message on the accent surface. A content slide without a title counts toward the deck but holds no place. The place is where the title's composed cell starts, not the ink of its text; its height (the title's line count) and width (the layout's measure) are not compared. One finding per deck, at the first slide in the most common place; the message lists the slides.
 
 ### `opf/variable-overflow`
 

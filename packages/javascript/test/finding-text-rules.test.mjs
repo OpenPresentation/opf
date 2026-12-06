@@ -102,7 +102,6 @@ const GOLDEN = {
   "tight-spacing-margin": ["A block on slide 1 is 0.15 in from the slide edge, closer than 0.5 in.", "raise `composition.padding`, or place a picture meant to reach the edge with `placement`."],
   "layout-monotony": ["Slides 1 to 5 (5 in a row) all use layout `list`, so they look alike.", "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides."],
   "background-monotony": ["Slides 1 to 8 (8 in a row) are drawn on one background tone, so the deck reads as one long page.", "give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint `design.variant`."],
-  "title-monotony": ["The title sits in the same place on 6 of 6 content slides (100%), so the slides look alike.", "move it with the arrangement on some of them: a statement, quote or section slide, or `list-beside`, `metrics-beside`, `agenda-beside` or `numbers`."],
   "many-words": ["Slide 1 carries 49 words, more than 40; the audience reads it instead of listening.", "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide."],
   "chart-dual-axis": ["\"Margin\" is on a second value axis, so two scales share one plot and its crossings mean nothing.", "show the secondary series in a chart of its own beside this one, or drop `secondaryAxis` when the series share a unit."],
   "variable-group-omitted": ["A group on slide 1 is left out when `quote` has no value, with its pictures, cards and other text.", "give it a value to draw the group, or move what should always show out of the group."],
@@ -116,11 +115,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 127 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 126 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 127);
+	assert.equal(RULE_IDS.length, 126);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {
