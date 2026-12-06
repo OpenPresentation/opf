@@ -976,6 +976,32 @@
             "one-family"
           ]
         }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "lamp-ceiling": "M12 2v5M14.829 15.998a3 3 0 1 1-5.658 0M20.92 14.606A1 1 0 0 1 20 16H4a1 1 0 0 1-.92-1.394l3-7A1 1 0 0 1 7 7h10a1 1 0 0 1 .92.606z",
+            "moon": "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+            "sunset": "M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0"
+          }
+        }
       }
     }
   }
