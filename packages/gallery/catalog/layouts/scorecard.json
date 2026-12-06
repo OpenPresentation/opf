@@ -7,7 +7,7 @@
     "Numbers"
   ],
   "design": {
-    "contentBox": true
+    "surface": "card"
   },
   "direction": "column",
   "anchor": "middle",

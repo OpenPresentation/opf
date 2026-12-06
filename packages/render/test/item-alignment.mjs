@@ -91,8 +91,8 @@ assert.ok(metricLines >= 12);
 assert.ok(tabbedAligned >= 2, "tabbed centered/right lines keep their accepted origins");
 
 // Content cards belong to their item: traced previews attribute the card to the item path.
-const carded = toSvg({design: {contentBox: true}, slides: [{title: 'Cards', blocks: [{text: 'One'}, {text: 'Two'}]}]}, 1, {trace: true});
+const carded = toSvg({design: {surface: 'card'}, slides: [{title: 'Cards', blocks: [{text: 'One'}, {text: 'Two'}]}]}, 1, {trace: true});
 for (const path of ['slides.0.blocks.0.text', 'slides.0.blocks.1.text']) assert.match(carded, new RegExp(`<rect\\b[^>]*data-opf-path="${path.replace(/\./g, '\\.')}"[^>]*rx=`), `${path}: traced card`);
-assert.ok(!toSvg({design: {contentBox: true}, slides: [{text: 'Untraced'}]}, 1).includes('data-opf-path'), 'Untraced output stays unchanged');
+assert.ok(!toSvg({design: {surface: 'card'}, slides: [{text: 'Untraced'}]}, 1).includes('data-opf-path'), 'Untraced output stays unchanged');
 
 console.log(`Item alignment passed: ${checked} preview anchors follow core item.alignment; ${metricLines} metric lines anchor at their alignment edge; traced content cards carry their item path.`);

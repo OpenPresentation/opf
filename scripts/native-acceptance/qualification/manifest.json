@@ -242,6 +242,10 @@
       "source": "examples/technical/embed.opf.json"
     },
     {
+      "id": "surfaces",
+      "source": "examples/technical/surfaces.opf.json"
+    },
+    {
       "id": "diagrams",
       "source": "examples/technical/diagrams.opf.json",
       "variants": [

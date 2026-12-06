@@ -28,7 +28,7 @@ const fonts = (major) => ({ name: major, major, minor: major });
 const gallery = {
   source: GALLERY,
   layouts: {
-    'two-column': { ...layout('Two column', 'title', 'text', 'text'), design: { contentBox: true }, 'x-gallery': { category: 'Text' } },
+    'two-column': { ...layout('Two column', 'title', 'text', 'text'), design: { surface: 'card' }, 'x-gallery': { category: 'Text' } },
     'chart-left': layout('Chart left', 'title', 'chart', 'text'),
     'title-only': layout('Title', 'title'),
   },
@@ -251,9 +251,9 @@ describe('embed', () => {
   });
 
   test('layout defaults stay defaults: embedding never writes layout design keys into slide.design', () => {
-    const { document: out } = embed(deck({ design: { contentBox: false }, slides: [{ layout: 'two-column', title: 'x' }] }), { catalogs: [gallery] });
+    const { document: out } = embed(deck({ design: { surface: 'none' }, slides: [{ layout: 'two-column', title: 'x' }] }), { catalogs: [gallery] });
     assert.equal(out.slides[0].design, undefined);
-    assert.deepEqual(out.design, { contentBox: false });
+    assert.deepEqual(out.design, { surface: 'none' });
   });
 
   test('a reference that resolves nowhere is reported and left as written', () => {

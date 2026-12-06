@@ -31,7 +31,7 @@ test('tracked source retains 28 primary fixtures, all nine chart modes, measured
   assert.deepEqual(source.decks['furniture-layouts'],furniture);
   assert.deepEqual(await actionPlanFor('furniture-layouts'),[]);
   const witness=source.decks['layout-bleed-card'];
-  assert.equal(witness.design.contentBox,true);
+  assert.equal(witness.design.surface,'card');
   assert.equal(witness.catalogs.custom.layouts['bleed-card'].regions[0].bleed,true);
   assert.equal(witness.catalogs.custom.layouts['bleed-card'].direction,'row');
   assert.deepEqual(await actionPlanFor('layout-bleed-card'),[]);

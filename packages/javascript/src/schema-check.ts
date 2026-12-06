@@ -310,7 +310,7 @@ function isImplicitBlocksComposition(
 function validateContentPayload(
   value: Record<string, unknown>,
   path: string,
-  options: { slideRoot?: boolean; topLevel?: boolean; canvas?: { width: number; height: number } } = {},
+  options: { slideRoot?: boolean; topLevel?: boolean; onEmphasis?: boolean; canvas?: { width: number; height: number } } = {},
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const explicitType = value.type;
@@ -327,6 +327,23 @@ function validateContentPayload(
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
+  // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
+  // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
+  // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
+  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect).
+  if (hasOwn(value, "surface") && !options.slideRoot) {
+    const surface = value.surface, at = pathFor(path, "surface");
+    const ignored = (reason: string, why: string) => issues.push(semanticIssue(at, `surface is not drawn: ${why}`, { code: "surface-ignored", reason }));
+    if (options.onEmphasis && surface !== "none") ignored("emphasis", "the block is inside a block or group on the emphasis surface, and nothing on that surface takes a surface of its own");
+    else if (surface !== "none" && isShapeBlock(value)) ignored("shape", "a shape block draws its own fill and outline");
+    else if (surface !== "none" && hasOwn(value, "placement")) ignored("placement", "a placed block is drawn at the slide's edge, on no surface");
+    if (isRecord(surface)) {
+      if (hasOwn(surface, "opacity") && (surface.fill === "none" || (!hasOwn(surface, "fill") && !hasOwn(surface, "variant") && !hasOwn(surface, "preset"))))
+        issues.push(semanticIssue(pathFor(at, "opacity"), surface.fill === "none" ? "opacity changes nothing: it is the opacity of the surface's fill, and this surface's fill is 'none'" : "opacity changes nothing: it is the opacity of the surface's fill, and this surface has none (no fill, variant or preset)", { code: "surface-ignored", reason: "opacity" }));
+      const frame = { shape: typeof surface.shape === "string" ? surface.shape : "roundRect", ...(surface.adjust !== undefined ? { adjust: surface.adjust } : {}) };
+      for (const issue of shapeIssues(frame, (...keys) => keys.reduce((point, key) => pathFor(point, key), at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
+    }
+  }
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
   }
@@ -340,7 +357,7 @@ function validateContentPayload(
     if (incompatible.length) issues.push(semanticIssue(path, "blocks cannot be mixed with leaf payload fields", { fields: incompatible }));
     if (!Array.isArray(value.blocks) || (value.blocks.length === 0 && !options.slideRoot)) issues.push(semanticIssue(pathFor(path, "blocks"), "a group requires at least one block"));
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => {
-      if (isRecord(block)) issues.push(...validateContentPayload(block, `${pathFor(path, "blocks")}/${index}`, { topLevel: options.slideRoot === true, ...(options.canvas ? { canvas: options.canvas } : {}) }));
+      if (isRecord(block)) issues.push(...validateContentPayload(block, `${pathFor(path, "blocks")}/${index}`, { topLevel: options.slideRoot === true, ...(options.onEmphasis || (!options.slideRoot && value.surface === "emphasis") ? { onEmphasis: true } : {}), ...(options.canvas ? { canvas: options.canvas } : {}) }));
     });
     // FA-22: at most one placed block per slide edge.
     if (options.slideRoot && Array.isArray(value.blocks)) {

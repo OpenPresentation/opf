@@ -349,7 +349,7 @@ function chartContext(item, box, bound, options, svg, { rows, columns, formats, 
   // RR-90: core's chart text size (20 px, shrunk only for a small box, never below minFontSizePx), the size core's value-axis density assumes.
   const requested = chartTextSize({ width: box.width, height: box.height, scale: u, minFontSizePx: composition.minFontSizePx }), fontPx = requested * u;
   // LH-03, LH-105: a chart has no panel, so its colors are judged against what it stands on: the card, or the slide background.
-  const surface = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
+  const surface = item.frameBox && item.blockSurface === undefined ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
   // RR-96: every neutral comes from the slide's variant (core `roles.neutrals`: tx1 mixed into bg1, the colors the PPTX export writes as
 // scheme colors): chart text, gridlines, axis lines and the outline between marks (bg1).
 const neutrals = bound.design.roles.neutrals;

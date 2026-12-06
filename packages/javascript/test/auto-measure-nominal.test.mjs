@@ -15,11 +15,11 @@ const textMeasurement = {
 };
 const note = 'Next step: agree the pilot owner by Friday.';
 // LH-129: the closing is composed with `fill: false`, since its stacked body otherwise grows by steps of the type scale.
-// LH-06: the notes opt out of the automatic foot band (`emphasis: false`), which would otherwise draw this short last text.
+// LH-06: the notes opt out of the automatic foot band (`surface: 'none'`), which would otherwise draw this short last text.
 
 for (const [id, regionName, slide, size] of [
-  ['metrics', 'aside', { title: 'Metrics', blocks: [{ metric: { value: '42%', label: 'Growth' } }, { text: note, emphasis: false }] }, 28],
-  ['chart', 'aside', { title: 'Chart', blocks: [{ chart: { type: 'column', data: { columns: ['Q', 'V'], rows: [['Q1', 1], ['Q2', 2]] } } }, { text: note, emphasis: false }] }, 28],
+  ['metrics', 'aside', { title: 'Metrics', blocks: [{ metric: { value: '42%', label: 'Growth' } }, { text: note, surface: 'none' }] }, 28],
+  ['chart', 'aside', { title: 'Chart', blocks: [{ chart: { type: 'column', data: { columns: ['Q', 'V'], rows: [['Q1', 1], ['Q2', 2]] } } }, { text: note, surface: 'none' }] }, 28],
   ['closing', 'body', { title: 'Thank you', text: note }, 32],
 ]) {
   test(`${id}: a single-line auto note composes at exactly ${size} px`, () => {

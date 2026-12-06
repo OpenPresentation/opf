@@ -688,6 +688,177 @@ export function emphasisSurface(colorScheme: Record<string, unknown>, slide: Pic
   return best!.surface;
 }
 
+/** FR-14: the line width of a card's border, in reference pixels (the engines draw a card's border at 1 px, 0.75 pt). */
+export const CARD_STROKE_WIDTH = 1;
+
+/**
+ * FR-14: a SurfaceStyle with its `preset` expanded: `preset: "card"` starts from the card (the card neutral's fill, its border at
+ * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults) and the style's other keys
+ * replace what they name. A style without a preset is returned as it is.
+ */
+export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>): Record<string, unknown> {
+  if (style.preset !== 'card') return style;
+  const { preset: _preset, ...own } = style;
+  return { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH }, ...own };
+}
+
+/** `color` over `behind` at `alpha` (0..1), in sRGB as every renderer composites. */
+function overColor(color: string, behind: string, alpha: number): string {
+  const front = opaqueChannels(color), back = opaqueChannels(behind);
+  if (!front || alpha >= 1 || !back) return normalizeHexColor(color) ?? color;
+  return mixChannels(back, front, Math.max(0, alpha));
+}
+
+/**
+ * FR-14: what the content of a SurfaceStyle sits on, as opaque colors over `behind` (`slide.background`: the slide's background, or the
+ * fill of the surface it lies on, see {@link blockSurfaceLayers}): `colors` every color it may
+ * sit on (one for a solid fill, every stop of a gradient, both colors of a pattern, a translucent fill blended over `behind`, a picture's
+ * whole-frame scrim over white and over black, the worst cases of an unknown picture); `unknown` when it cannot be read (a stop that does
+ * not resolve, a picture without a whole-frame scrim and without a fill); `none` when the surface paints nothing. A picture without a
+ * whole-frame scrim but with a fill has the fill's colors (its text is chosen for the fill); they are `measured` only for `fit: contain`,
+ * where the fill shows around the picture, and not where the picture covers the fill (`cover`, `stretch`).
+ */
+function surfacePaint(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, style: Record<string, unknown>, variables?: Record<string, unknown>): { colors: string[]; measured: boolean } | 'unknown' | 'none' {
+  const behind = normalizeHexColor(slide.background) ?? slide.background;
+  // The alpha a ColorRef carries: an eight-digit hex literal's alpha byte, also through a transform and a scheme slot written with one.
+  const alphaOf = (reference: unknown): number => {
+    const transform = colorTransform(reference);
+    if (transform) return alphaOf(transform.color);
+    if (typeof reference !== 'string') return 1;
+    const own = reference.trim(), slot = typeof colorScheme[own] === 'string' ? String(colorScheme[own]).trim() : '';
+    const literal = /^#[0-9a-f]{8}$/i.test(own) ? own : /^#[0-9a-f]{8}$/i.test(slot) ? slot : '';
+    return literal ? Number.parseInt(literal.slice(7), 16) / 255 : 1;
+  };
+  const color = (reference: unknown, opacity: number): string | undefined | null => {
+    if (reference === undefined || reference === 'none') return null;
+    if (typeof reference !== 'string' && colorTransform(reference) === undefined) return undefined;
+    const value = resolveColorRef(reference, { colorScheme, roles: slide, variables, fallback: '' });
+    if (!value) return undefined;
+    const alpha = alphaOf(reference) * opacity;
+    if (alpha <= 0) return null;
+    return overColor(normalizeHexColor(value) ?? value, behind, alpha);
+  };
+  const overlay = style.overlay !== null && typeof style.overlay === 'object' && !Array.isArray(style.overlay) ? style.overlay as Record<string, unknown> : undefined;
+  const opacity = typeof style.opacity === 'number' ? style.opacity : 1;
+  if (style.image !== undefined) {
+    if (!overlay || overlay.edge !== undefined) {
+      const under = style.fill !== null && typeof style.fill === 'object' ? undefined : color(style.fill, opacity);
+      return under ? { colors: [under], measured: style.fit === 'contain' } : 'unknown';
+    }
+    const scrimOpacity = typeof overlay.opacity === 'number' ? overlay.opacity : 1;
+    const scrim = color(overlay.color, 1);
+    if (!scrim) return 'unknown';
+    return { colors: scrimOpacity >= 1 ? [scrim] : [...new Set([overColor(scrim, '#FFFFFF', scrimOpacity), overColor(scrim, '#000000', scrimOpacity)])], measured: true };
+  }
+  const fill = style.fill;
+  if (fill !== null && typeof fill === 'object' && !Array.isArray(fill) && colorTransform(fill) === undefined) {
+    const own = fill as Record<string, unknown>;
+    const gradient = own.gradient as { stops?: { color?: unknown }[] } | undefined, pattern = own.pattern as Record<string, unknown> | undefined;
+    const references = Array.isArray(gradient?.stops) ? gradient.stops.map(stop => stop?.color) : pattern ? [pattern.foregroundColor, pattern.backgroundColor ?? 'background'] : [];
+    if (!references.length) return 'unknown';
+    const colors = references.map(reference => color(reference, opacity));
+    if (colors.some(entry => entry === undefined)) return 'unknown';
+    return { colors: [...new Set(colors.map(entry => entry ?? behind))], measured: true };
+  }
+  const solid = color(fill, opacity);
+  if (solid === undefined) return 'unknown';
+  if (solid) return { colors: [solid], measured: true };
+  // An explicit 'none' draws no fill, also with a variant (the variant's background is only the fill a style without one takes).
+  if (fill === 'none') return 'none';
+  const variant = normalizeColorVariant(style.variant);
+  if (variant) { const background = resolveColorRoles(colorScheme, { variant }).background; return { colors: [overColor(normalizeHexColor(background) ?? background, behind, opacity)], measured: true }; }
+  return 'none';
+}
+
+/**
+ * FR-14: the backdrop of the content on a block's, group's or layout region's own surface, for the contrast check: the colors its text may
+ * sit on (see {@link blockSurfaceColors}), `unmeasurable` when they cannot be known (a picture without a whole-frame scrim that covers its
+ * frame, `cover` or `stretch`, or has no fill; a gradient or pattern with a stop that does not resolve), undefined when the surface paints
+ * nothing (what is behind it is the backdrop). A `contain` picture without a whole-frame scrim is measured against its fill.
+ */
+export function blockSurfaceBackdrop(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, surface: unknown, variables?: Record<string, unknown>): string[] | 'unmeasurable' | undefined {
+  if (surface === 'emphasis') return [emphasisSurface(colorScheme, slide).fill];
+  if (surface === 'card') return [slide.neutrals.card.hex];
+  if (surface === null || typeof surface !== 'object' || Array.isArray(surface)) return undefined;
+  const paint = surfacePaint(colorScheme, slide, surfacePresetStyle(surface as Record<string, unknown>, slide), variables);
+  return paint === 'unknown' || (paint !== 'none' && !paint.measured) ? 'unmeasurable' : paint === 'none' ? undefined : paint.colors;
+}
+
+/**
+ * FR-14: the colors of the content on a block's, group's or layout region's own surface (opf.schema.json Surface), in the shape of the
+ * emphasis surface's: `fill` the color its text is drawn on and `roles` the roles of that content. The preset `emphasis` is
+ * {@link emphasisSurface}; `card` (and a SurfaceStyle's `preset: "card"`, see {@link surfacePresetStyle}) is the slide's roles on the card
+ * neutral. The colors a SurfaceStyle's content sits on are read honestly: a translucent fill (opacity, or an alpha below FF) blended over the
+ * slide's background, every stop of a gradient and both colors of a pattern, a picture's whole-frame scrim over white and over black (the
+ * worst cases of the picture under it), and a picture without a whole-frame scrim on the fill it is drawn on. A style with a `variant` takes that variant's roles; one without takes the first of the slide's own
+ * variant, light1 and dark1 whose text reaches {@link EMPHASIS_TEXT_MIN_CONTRAST} on every one of those colors (else the one whose weakest
+ * contrast is highest), and `fill` is the color its text reads worst on. As on the emphasis surface, a secondary text, primary, secondary or
+ * accent role under 4.5:1 there is replaced by the text color. Undefined when the surface changes no color (it paints nothing, or a picture
+ * without a whole-frame scrim, a fill or a variant, or a gradient or pattern that does not resolve): its content keeps the slide's colors.
+ */
+export function blockSurfaceColors(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, surface: unknown, variables?: Record<string, unknown>): EmphasisSurface | undefined {
+  if (surface === 'emphasis') return emphasisSurface(colorScheme, slide);
+  if (surface === 'card') return { variant: slide.variant, fill: slide.neutrals.card.hex, roles: { ...slide, background: slide.neutrals.card.hex } };
+  if (surface === null || typeof surface !== 'object' || Array.isArray(surface)) return undefined;
+  const style = surfacePresetStyle(surface as Record<string, unknown>, slide);
+  const paint = surfacePaint(colorScheme, slide, style, variables);
+  const variant = normalizeColorVariant(style.variant);
+  const colors = typeof paint === 'object' ? paint.colors : [];
+  const textOf = (roles: ResolvedColorRoles) => normalizeHexColor(roles.text) ?? roles.text;
+  const worst = (roles: ResolvedColorRoles): { on: string; contrast: number } => colors.reduce<{ on: string; contrast: number }>((low, on) => { const contrast = colorContrast(textOf(roles), on) ?? 0; return contrast < low.contrast ? { on, contrast } : low; }, { on: colors[0]!, contrast: Infinity });
+  const readableOn = (roles: ResolvedColorRoles, on: string): EmphasisSurface => {
+    const readable = (color: string) => (colorContrast(normalizeHexColor(color) ?? color, on) ?? 0) >= EMPHASIS_TEXT_MIN_CONTRAST;
+    return {
+      variant: roles.variant, fill: on,
+      roles: { ...roles, background: on, textSecondary: readable(roles.textSecondary) ? roles.textSecondary : roles.text, primary: readable(roles.primary) ? roles.primary : roles.text, secondary: readable(roles.secondary) ? roles.secondary : roles.text, accent: readable(roles.accent) ? roles.accent : roles.text },
+    };
+  };
+  if (variant) {
+    if (!colors.length) { const roles = resolveColorRoles(colorScheme, { variant }); return readableOn(roles, normalizeHexColor(roles.background) ?? roles.background); }
+    const roles = resolveColorRoles(colorScheme, { variant, background: colors[0]! });
+    return readableOn(roles, worst(roles).on);
+  }
+  if (!colors.length) return undefined;
+  const accents = slide.map.accents;
+  const candidates: ColorVariant[] = [slide.variant, { background: 'light1', accents: [...accents] }, { background: 'dark1', accents: [...accents] }];
+  let best: { roles: ResolvedColorRoles; low: { on: string; contrast: number } } | undefined;
+  for (const candidate of candidates) {
+    const roles = resolveColorRoles(colorScheme, { variant: candidate, background: colors[0]! });
+    const low = worst(roles);
+    if (low.contrast >= EMPHASIS_TEXT_MIN_CONTRAST) return readableOn(roles, low.on);
+    if (!best || low.contrast > best.low.contrast) best = { roles, low };
+  }
+  return readableOn(best!.roles, best!.low.on);
+}
+
+/** FR-14: one authored surface's colors in its stack (see {@link blockSurfaceLayers}). */
+export interface BlockSurfaceLayer {
+  /** The colors of its content ({@link blockSurfaceColors}); undefined when neither it nor a surface under it changes a color. */
+  on: EmphasisSurface | undefined;
+  /** What its text sits on ({@link blockSurfaceBackdrop}); undefined when neither it nor a surface under it paints (the slide is behind). */
+  backdrop: string[] | 'unmeasurable' | undefined;
+  /** The color a translucent fill of it is blended over: the slide's background, or the fill of the surface it lies on. */
+  behind: string;
+}
+
+/**
+ * FR-14: the colors of every authored surface of a slide (SlideComposition.blockSurfaces, outer before inner) in one pass, as the engines
+ * draw them and the contrast check reads them. A surface that lies on another (`parent`) is read over that surface, not over the slide: a
+ * translucent fill is blended over the outer surface's fill (the color the outer surface's text reads worst on), and a surface that paints
+ * nothing keeps the outer surface's colors and backdrop. The emphasis surface is the slide's wherever it lies.
+ */
+export function blockSurfaceLayers(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, entries: readonly { surface: unknown; parent?: number }[], variables?: Record<string, unknown>): BlockSurfaceLayer[] {
+  const layers: BlockSurfaceLayer[] = [];
+  entries.forEach((entry, index) => {
+    const outer = entry.parent !== undefined && entry.parent < index ? layers[entry.parent] : undefined;
+    const behind = outer ? outer.on?.fill ?? outer.behind : slide.background;
+    const roles = !outer || entry.surface === 'emphasis' ? slide : { ...slide, background: behind };
+    const on = blockSurfaceColors(colorScheme, roles, entry.surface, variables), backdrop = blockSurfaceBackdrop(colorScheme, roles, entry.surface, variables);
+    layers.push({ on: on ?? outer?.on, backdrop: backdrop ?? outer?.backdrop, behind });
+  });
+  return layers;
+}
+
 /**
  * The scheme color, bg1 or tx1 of the roles, that reads best on `fill`: for table header text, text on a mark and anything else that
  * sits on a color the scheme does not name. Returned as a {@link SchemeColor} (slot `bg1` or `tx1`) so the export can write a theme color.

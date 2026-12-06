@@ -256,7 +256,7 @@
         "Groups of items"
       ],
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "direction": "column",
       "regions": [
@@ -284,7 +284,7 @@
         "Groups of items"
       ],
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "direction": "column",
       "regions": [
@@ -342,7 +342,7 @@
         "Groups of items"
       ],
       "design": {
-        "contentBox": true,
+        "surface": "card",
         "contentDirection": "horizontal"
       },
       "direction": "column",
@@ -403,7 +403,7 @@
         "Groups of items"
       ],
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "direction": "column",
       "regions": [
@@ -465,7 +465,7 @@
         "Numbers"
       ],
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "direction": "column",
       "regions": [
@@ -803,7 +803,7 @@
         "Mixed"
       ],
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "direction": "column",
       "regions": [

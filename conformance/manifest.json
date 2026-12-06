@@ -101,6 +101,22 @@
       "basis": "opf.schema.json#/$defs/TextVariable/properties/translations, DateVariable/properties/translations"
     },
     {
+      "id": "core.valid.surfaces",
+      "file": "core/valid/surfaces.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A surface on a leaf block, a group and a metric (OPF 0.38): the presets card, emphasis and none, a frame with a fill, a stroke and padding per side, an accent variant with a shadow, and a picture with a scrim.",
+      "basis": "opf.schema.json#/$defs/Surface, SurfaceStyle"
+    },
+    {
+      "id": "core.valid.region-surface",
+      "file": "core/valid/region-surface.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A layout region drawn on a surface of its own (OPF 0.38), in a layout the deck defines.",
+      "basis": "layout.schema.json#/$defs/Region/properties/surface"
+    },
+    {
       "id": "core.valid.group-nesting-at-limit",
       "file": "core/valid/group-nesting-at-limit.opf.json",
       "levels": ["reader", "writer"],
@@ -899,6 +915,70 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.surface-unknown-preset",
+      "file": "core/invalid/surface-unknown-preset.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface preset that does not exist: the presets are card, emphasis and none; anything else is a surface object.",
+      "basis": "opf.schema.json#/$defs/Surface"
+    },
+    {
+      "id": "core.invalid.surface-overlay-without-image",
+      "file": "core/invalid/surface-overlay-without-image.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface overlay (the scrim) without the picture it lies on: fit, focus and overlay need an image.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/dependentSchemas"
+    },
+    {
+      "id": "core.invalid.surface-empty",
+      "file": "core/invalid/surface-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with no key draws nothing: write a preset or at least one key.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/minProperties"
+    },
+    {
+      "id": "core.invalid.surface-image-callouts",
+      "file": "core/invalid/surface-image-callouts.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface's picture with callouts: a picture tile draws no callouts.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/properties/image"
+    },
+    {
+      "id": "core.invalid.region-bleed-surface",
+      "file": "core/invalid/region-bleed-surface.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/panel" },
+      "description": "A bled layout region with a surface: a region that reaches the slide's edge takes no surface.",
+      "basis": "layout.schema.json#/$defs/Region"
+    },
+    {
+      "id": "core.invalid.surface-unknown-key",
+      "file": "core/invalid/surface-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with a key the format does not define (the corner is the preset shape's adjust handle).",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/additionalProperties"
+    },
+    {
+      "id": "core.invalid.key-emphasis-old",
+      "file": "core/invalid/key-emphasis-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/1/emphasis" },
+      "description": "0.37 spelling: a block asks for the emphasis surface with `surface: \"emphasis\"`. OPF 0.38 replaced `emphasis`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/surface"
+    },
+    {
+      "id": "core.invalid.key-content-box-old",
+      "file": "core/invalid/key-content-box-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/contentBox" },
+      "description": "0.37 spelling: a deck draws every body block on a card with `design.surface: \"card\"`. OPF 0.38 replaced `contentBox`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Design/properties/surface"
     }
   ]
 }

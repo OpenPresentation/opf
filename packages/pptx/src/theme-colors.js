@@ -230,6 +230,27 @@ export function schemeColorTable(context) {
 }
 
 /**
+ * FR-14: the theme's base colors (dk1, lt1, dk2, lt2) that items on a slide's surfaces are colored with and the slide's own map does not
+ * reach (`table` is the slide's {@link schemeColorTable}), keyed by RRGGBB with the theme color written directly: the black text of a
+ * light surface on a dark slide is dk1, which no role of the dark slide's map names. `contexts` are the export contexts of the slide's
+ * surfaces (their `roles`). Applied to the slide part only: a chart label's contrast black or white stays literal. Empty for a slide whose
+ * colors stay literal.
+ */
+export function surfaceSchemeColors(table, contexts, colorScheme) {
+  const extra = new Map();
+  if (!table.size) return extra;
+  const slots = themeSlotColors(colorScheme), base = new Map();
+  for (const [slot, element] of THEME_SLOTS.slice(0, 4)) if (slots[slot] && !base.has(slots[slot])) base.set(slots[slot], element);
+  for (const context of contexts) {
+    for (const value of Object.values(context?.roles ?? {})) {
+      const key = typeof value === 'string' ? hex6Of(value) : undefined;
+      if (key && base.has(key) && !table.has(key)) extra.set(key, {value: base.get(key)});
+    }
+  }
+  return extra;
+}
+
+/**
  * Rewrite the literal `a:srgbClr` colors of a finished slide, chart or master part that are scheme colors to `a:schemeClr`: the role with its
  * `lumMod` and `lumOff` for a derived neutral, keeping any child the literal carried (an alpha). `table` is {@link schemeColorTable}; `keep` holds the
  * RRGGBB colors the author wrote literally on the slide, which stay literal even when a scheme color happens to equal them, and a literal that

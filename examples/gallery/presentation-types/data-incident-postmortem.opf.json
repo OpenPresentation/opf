@@ -78,7 +78,7 @@
       "opacity": 0.94
     },
     "titleAlignment": "center",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "contain",
     "listBullet": "image",
     "watermark": {

@@ -7,7 +7,7 @@
     "Mixed"
   ],
   "design": {
-    "contentBox": false
+    "surface": "none"
   },
   "direction": "column",
   "regions": [

@@ -42,7 +42,7 @@ for (const direction of ['ltr', 'rtl']) {
     // Automatic composition, groups with no region or composition of their own: LH-152 heads each group with its label (it takes no
     // eyebrows in a layout's regions or an explicit arrangement); the same tiers without labels are tier cards there too.
     const strip = ({ composition: _composition, region: _region, ...group }) => group;
-    const bare = { ...slide, design: { contentBox: true }, blocks: slide.blocks.map(strip) };
+    const bare = { ...slide, design: { surface: 'card' }, blocks: slide.blocks.map(strip) };
     assert.ok(metrics(composeSlide(bare, { direction })).every((item) => item.metricLayout.eyebrow), 'without labels: tier cards');
     slide.blocks = bare.blocks.map((group, index) => ({ ...group, blocks: [{ text: ['Basic', 'Plus', 'Max'][index] }, ...group.blocks] }));
     const result = composeSlide(slide, { direction });

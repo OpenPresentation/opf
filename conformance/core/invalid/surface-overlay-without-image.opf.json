@@ -1,0 +1,19 @@
+{
+  "slides": [
+    {
+      "title": "Tile",
+      "blocks": [
+        {
+          "surface": {
+            "fill": "dark1",
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.5
+            }
+          },
+          "text": "A scrim with no picture"
+        }
+      ]
+    }
+  ]
+}

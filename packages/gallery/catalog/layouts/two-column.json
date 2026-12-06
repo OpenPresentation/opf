@@ -8,7 +8,7 @@
   ],
   "design": {
     "imageFit": "contain",
-    "contentBox": true
+    "surface": "card"
   },
   "direction": "column",
   "anchor": "middle",

@@ -161,6 +161,15 @@ const shapeAdjustRange: RuleText = (finding) => {
   };
 };
 
+const surfaceIgnored: RuleText = (finding) => {
+  const { reason } = params(finding);
+  if (reason === "emphasis") return { message: "This surface is inside a block or group on the emphasis surface, so it is not drawn.", next: "remove the surface, or move the block out of the group with `surface: emphasis`." };
+  if (reason === "shape") return { message: "A shape block draws its own fill and outline, so its `surface` is not drawn.", next: "remove the surface and set the shape's `fill` and `stroke`." };
+  if (reason === "placement") return { message: "A placed block is drawn at the slide's edge, so its `surface` is not drawn.", next: "remove the surface, or remove `placement`." };
+  if (reason === "opacity") return { message: "This surface has no fill, so its `opacity` changes nothing.", next: "add a `fill`, a `variant` or a `preset`, or remove `opacity`." };
+  return undefined;
+};
+
 const shapeLinkHidden: RuleText = () => ({
   message: "This shape is hidden, so its `link` can never be clicked.",
   next: "remove `hidden`, or remove the `link`.",
@@ -809,6 +818,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/shape-option-unsupported-payload": shapeOptionUnsupportedPayload,
   "opf/shape-adjust-unknown": shapeAdjustUnknown,
   "opf/shape-adjust-range": shapeAdjustRange,
+  "opf/surface-ignored": surfaceIgnored,
   "opf/shape-link-hidden": shapeLinkHidden,
   "opf/shape-path-units": shapePathUnits,
   "opf/shape-anchor-size-unit": shapeAnchorSizeUnit,

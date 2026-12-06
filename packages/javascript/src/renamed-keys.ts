@@ -1,5 +1,6 @@
 /**
- * OPF 0.37: the keys and values of 0.36 that were renamed for consistency, in one table that validation and `fix` both read. Before 1.0 OPF
+ * OPF 0.37 and 0.38: the keys and values that were renamed, in one table that validation and `fix` both read (0.37 renamed eight keys of 0.36
+ * for consistency; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values). Before 1.0 OPF
  * keeps no alias, so a deck that still writes the old name fails its schema; validation says what the name became and offers the safe
  * fix that renames it (`rename-key`, `rename-value`). Nothing else in core accepts an old name. The PowerPoint importer passes the records
  * it restores through the same table (`renameRecordKeys`), so files written before 0.37 still import.
@@ -8,20 +9,68 @@
  * the importer.
  */
 import { isRecord } from "./finding-text-util.js";
+import { resolveReference, type CatalogOptions } from "./catalog-refs.js";
+import { resolveDesignRecords } from "./design-records.js";
 
 /** One renamed key: where it applies is decided by the segments of its path (several old names are also valid keys elsewhere). */
 export interface KeyRename {
-  /** The 0.36 name. */
+  /** The old name. */
   from: string;
-  /** The 0.37 name. */
+  /** The new name. */
   to: string;
+  /** The release that renamed it. Default "0.37". */
+  since?: string;
+  /**
+   * The new value for an old one, where the rename maps values (0.38: `emphasis: true` is `surface: "emphasis"`); `undefined` when the old
+   * value has no unambiguous new one, so the finding offers no fix. `document` and `segments` (the old key's path) let a value depend on
+   * where it sits, and `options` the catalogs its records resolve in. Absent: the value is kept.
+   */
+  value?: (old: unknown, document?: unknown, segments?: readonly string[], options?: CatalogOptions) => unknown;
   /** Whether a key of this name at `segments` (the path of the key itself) is the renamed one. Absent: wherever the name appears. */
   at?: (segments: readonly string[]) => boolean;
   /** One line of what else changed with the key, appended to the finding's help. */
   note?: string;
 }
 
-/** The ten renames of OPF 0.37 (eight keys, listed in the migration note). */
+/** Whether a design object draws cards: `surface: "card"`, or 0.37's `contentBox: true`; undefined when it says nothing. */
+const designCards = (design: unknown): boolean | undefined => {
+  if (!isRecord(design)) return undefined;
+  if (design.surface === "card" || design.contentBox === true) return true;
+  if (design.surface === "none" || design.contentBox === false) return false;
+  return undefined;
+};
+
+/**
+ * Whether the block at `segments` is drawn where the design draws cards: the first of the slide's design, the deck's design, the theme's
+ * design and the slide's layout record's design that says (design.surface, or 0.37's design.contentBox), resolved in the document's catalogs
+ * and the host's (`options`). A path outside a slide reads the document's own design (a record's).
+ */
+function drawsCards(document: unknown, segments: readonly string[], options: CatalogOptions = {}): boolean {
+  if (!isRecord(document)) return false;
+  const index = segments[0] === "slides" && /^\d+$/.test(segments[1] ?? "") ? Number(segments[1]) : undefined;
+  const slide = index !== undefined && Array.isArray(document.slides) && isRecord(document.slides[index]) ? document.slides[index] as Record<string, unknown> : undefined;
+  const theme = (): unknown => { try { return resolveDesignRecords(document, index, options).theme.design; } catch { return undefined; } };
+  const layout = (): unknown => {
+    const reference = slide?.layout;
+    if (isRecord(reference)) return reference.design;
+    try { return typeof reference === "string" ? (resolveReference(document, "layouts", reference, options)?.record as Record<string, unknown> | undefined)?.design : undefined; } catch { return undefined; }
+  };
+  for (const design of [() => slide?.design, () => document.design, theme, layout]) {
+    const cards = designCards(design());
+    if (cards !== undefined) return cards;
+  }
+  return false;
+}
+
+/**
+ * OPF 0.38: `emphasis: true` is `surface: "emphasis"`. `emphasis: false` kept a block out of the automatic emphasis rules and on the
+ * design's card where the design draws cards: `surface: "card"` where it does (a card, out of the rules), `surface: "none"` where it does not.
+ */
+const emphasisValue = (old: unknown, document?: unknown, segments: readonly string[] = [], options?: CatalogOptions): unknown =>
+  old === true ? "emphasis" : old === false ? (drawsCards(document, segments, options) ? "card" : "none") : undefined;
+const designSurfaceValue = (old: unknown): unknown => old === true ? "card" : old === false ? "none" : undefined;
+
+/** The ten renames of OPF 0.37 (eight keys, listed in the migration note) and the two of OPF 0.38 (`surface`). */
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
   { from: "verticalAlign", to: "anchor" },
@@ -31,7 +80,12 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "url", to: "link", at: (segments) => segments.at(-3) === "references", note: 'A reference link is an http or https address, a "mailto:" or a "tel:" link.' },
   { from: "tone", to: "appearance", at: (segments) => segments.at(-2) === "background" },
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },
+  { from: "emphasis", to: "surface", since: "0.38", value: emphasisValue, at: (segments) => segments.at(-2) !== "design", note: 'true is "emphasis"; false is "card" where the design draws cards, else "none".' },
+  { from: "contentBox", to: "surface", since: "0.38", value: designSurfaceValue, at: (segments) => segments.at(-2) === "design", note: 'true is "card", false is "none".' },
 ]);
+
+/** The release that renamed `entry`. */
+export const renamedSince = (entry: KeyRename): string => entry.since ?? "0.37";
 
 /** The renamed key a key at `segments` (its own path) is, or `undefined`. */
 export function renamedKeyAt(segments: readonly string[]): KeyRename | undefined {
@@ -51,7 +105,7 @@ export function renamedScriptGroupValue(value: unknown): string | undefined {
 }
 
 /** The finding text of a renamed key (the validator's message in place of the generic unknown-key text). */
-export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF 0.37${bothPresent ? `, and this object has both: remove one` : ""}.`;
+export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF ${renamedSince(entry)}${bothPresent ? `, and this object has both: remove one` : ""}.`;
 
 /** The finding text of an old short value of `scriptGroup`. */
 export const renamedValueMessage = (from: string, to: string): string => `"${from}" is written "${to}" since OPF 0.37.`;
@@ -63,13 +117,14 @@ export const LOOKS_LIKE_HOST_AND_PATH = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+)?
  * Applies the safe rewrites of the table to a record the importer restored: every renamed key of a record `value` (a whole record or any
  * part of one) is renamed in place of the old one unless the new key is already there, and a font scheme's short `scriptGroup` values
  * are written long. Returns the same object when nothing needs rewriting (nothing is copied), else a rewritten copy; the input is never
- * mutated. `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit.
+ * mutated. `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit, and `root` the whole
+ * record (a deck, or a theme or layout record), whose design a mapped value may depend on (0.38's `emphasis: false`).
  */
-export function renameRecordKeys<T>(value: T, segments: readonly string[] = []): T {
+export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], root: unknown = value): T {
   if (Array.isArray(value)) {
     let changed = false;
     const next = value.map((entry, index) => {
-      const rewritten = renameRecordKeys(entry, [...segments, String(index)]);
+      const rewritten = renameRecordKeys(entry, [...segments, String(index)], root);
       if (rewritten !== entry) changed = true;
       return rewritten;
     });
@@ -81,8 +136,9 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = []):
   for (const [key, child] of Object.entries(value)) {
     const path = [...segments, key];
     const rename = renamedKeyAt(path);
-    const name = rename && !Object.hasOwn(value, rename.to) ? rename.to : key;
-    let rewritten = AUTHORED_KEYS.has(key) ? child : renameRecordKeys(child, path);
+    const mapped = rename?.value ? rename.value(child, root, path) : child;
+    const name = rename && !Object.hasOwn(value, rename.to) && mapped !== undefined ? rename.to : key;
+    let rewritten = name !== key && rename?.value ? mapped : AUTHORED_KEYS.has(key) ? child : renameRecordKeys(child, path, root);
     if (name === "scriptGroup") {
       const long = renamedScriptGroupValue(rewritten);
       if (long !== undefined) rewritten = long;

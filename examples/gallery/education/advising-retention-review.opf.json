@@ -71,7 +71,7 @@
       "opacity": 0.2
     },
     "titleAlignment": "start",
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "cover",
     "listBullet": "character",
     "watermark": {

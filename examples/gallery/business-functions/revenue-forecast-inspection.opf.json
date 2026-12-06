@@ -67,7 +67,7 @@
       "opacity": 0.2
     },
     "titleAlignment": "center",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character",
     "watermark": {
@@ -1004,7 +1004,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [

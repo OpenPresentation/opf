@@ -51,7 +51,7 @@ describe('LH-54 cards on a dark slide', () => {
 	test('the preview and the validator read the card: a run colour that passes on the slide but not on the card is reported', () => {
 		const color = '#5F7396';
 		assert.ok(colorContrast(color, NAVY) >= 3, 'readable on the bare slide');
-		const deck = { design: { contentBox: true, colorScheme: { ...SCHEME }, variant: 'dark2' }, slides: [{ title: 'Cards', blocks: [{ text: [{ text: 'Muted note', color }] }, { text: 'Plain' }] }] };
+		const deck = { design: { surface: 'card', colorScheme: { ...SCHEME }, variant: 'dark2' }, slides: [{ title: 'Cards', blocks: [{ text: [{ text: 'Muted note', color }] }, { text: 'Plain' }] }] };
 		const findings = validate(deck, { only: ['text-contrast'] }).findings;
 		const card = resolveColorRoles(SCHEME, { variant: 'dark2' }).neutrals.card.hex;
 		assert.ok(findings.some((f) => f.ruleId === 'opf/text-contrast' && f.path === '/slides/0/blocks/0/text/0/color' && f.message.includes(card)), JSON.stringify(findings));

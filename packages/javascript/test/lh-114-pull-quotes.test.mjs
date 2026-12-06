@@ -68,7 +68,7 @@ test('LH-114: a quote beside one compact block, a long quote and a quote in the 
   const long = { quote: { text: `${'The findings are fixable, but only if one named owner carries each of them. '.repeat(2)}`, attribution: 'Audit lead' } };
   assert.equal(pull(composeSlide({ title: 'T', blocks: [table, long] })), undefined, 'over 140 characters');
   assert.equal(pull(composeSlide({ title: 'T', blocks: [table, quote, list(3)] })), undefined, 'a quote in the middle');
-  assert.equal(pull(composeSlide({ title: 'T', blocks: [table, { ...quote, emphasis: true }] })), undefined, 'its own emphasis');
+  assert.equal(pull(composeSlide({ title: 'T', blocks: [table, { ...quote, surface: 'emphasis' }] })), undefined, 'its own emphasis');
 });
 
 test('LH-114: layoutQuote draws a pull line as rule, body and one caption line', () => {

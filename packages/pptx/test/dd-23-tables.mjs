@@ -16,7 +16,7 @@ const deck = {
   slides: [
     {layout: 'table', title: 'Two furnaces now share the work', blocks: [{table}]},
     {layout: 'table', design: {background: 'light1'}, title: 'Two furnaces now share the work', blocks: [{table}]},
-    {layout: 'table', design: {contentBox: true}, title: 'Two furnaces now share the work', blocks: [{table}]},
+    {layout: 'table', design: {surface: 'card'}, title: 'Two furnaces now share the work', blocks: [{table}]},
   ],
 };
 const resolved = resolvePresentation(deck), zip = unzipSync(await toPptx(deck));
@@ -47,7 +47,7 @@ for (const [index, slide] of resolved.slides.entries()) {
 }
 
 // DD-26: the agenda's badges sit on its card: the card shape comes first, then the badges.
-const agenda = {slides: [{layout: 'agenda', design: {contentBox: true}, title: 'What this report covers', blocks: [{items: ['The casting year', 'Tuning and tone', 'The apprentices', 'Next year’s ring']}]}]};
+const agenda = {slides: [{layout: 'agenda', design: {surface: 'card'}, title: 'What this report covers', blocks: [{items: ['The casting year', 'Tuning and tone', 'The apprentices', 'Next year’s ring']}]}]};
 const [{geometry}] = resolvePresentation(agenda).slides, [steps] = geometry.steps;
 const agendaXml = parser.parse(new TextDecoder().decode(unzipSync(await toPptx(agenda))['ppt/slides/slide1.xml']));
 const names = list(agendaXml['p:sld']['p:cSld']['p:spTree']['p:sp']).map(shape => shape['p:nvSpPr']['p:cNvPr'].name);

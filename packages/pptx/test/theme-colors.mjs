@@ -198,7 +198,7 @@ assert.equal(resolve(runFill(translucent.xml, 'Pair'), translucent.colors, clrMa
 // Theme backgrounds are limited to light1/light2/dark1/dark2 by the schema, so every
 // theme background has a semantic text pair.
 // Card text sits on a literal card fill and stays literal.
-const card = await pairing({theme: 'night', contentBox: true}, {title: 'Cards', composition: {mode: 'row'}, blocks: [{text: 'Inside card'}, {text: 'Second'}]});
+const card = await pairing({theme: 'night', surface: 'card'}, {title: 'Cards', composition: {mode: 'row'}, blocks: [{text: 'Inside card'}, {text: 'Second'}]});
 assert.ok(card.xml.includes('name="OPF card'), 'cards exported');
 assert.equal(runFill(card.xml, 'Cards'), '<a:schemeClr val="tx1"/>', 'the heading outside the card still pairs');
 // RR-96: card text is the text role too, so it follows the deck's variant like the rest.

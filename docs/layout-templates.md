@@ -195,7 +195,7 @@ Content that does not fit retains its allocation and overflow diagnostics. Neste
 charts, tables and explicit slide composition overrides keep their existing allocation behavior; an anchor is not
 a promise to measure arbitrary content.
 
-On a slide that draws content cards (`design.contentBox`), a row of cards is one row of a region's grid, or the lone blocks
+On a slide that draws content cards (`design.surface: "card"`), a row of cards is one row of a region's grid, or the lone blocks
 of regions side by side (two-column, three-column). The anchor sets how the row stands:
 
 - `middle` or `bottom`: a card fills its cell (starting half a gap down, clear of the heading) and the anchor places its
@@ -469,7 +469,7 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 ## Design keys
 
 Per key: the slide's `design`, the deck's `design`, the theme record's `design` (new in 0.19: `titleAlignment`,
-`titlePosition`, `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
+`titlePosition`, `contentAlignment`, `surface`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
 default. `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.
 
@@ -620,7 +620,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   height (LH-22's full-height cards) and every item of a tier shares the tier's `frameBox`, so a card is drawn once. The prices that
   reach their 76 px role size read at one size; each tier's details keep the size they fit at. The guard holds every block to the
   size it had as two cards, so a price too wide for the narrower card (a four-tier row with "$1,200/mo") keeps them. A group with
-  `emphasis: true` keeps LH-06's surface and the other tiers are cards. The group's `composition` is read as a column.
+  `surface: "emphasis"` keeps LH-06's surface and the other tiers are cards. The group's `composition` is read as a column.
 - **Rows of figures (LH-169).** A list of 2 to 4 first-level entries that each lead with a short figure (`figureText`: a number with
   its unit or comparison, after an optional sign and currency symbol, at most 4 words: "62 minutes a day", "1 in 6 reports", "$3.2M",
   "٦٢ دقيقة يوميًا"; not a step number, a clock time, a year or a day of a month) and carry a description (`figureList`) draws as a row

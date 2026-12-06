@@ -9,7 +9,7 @@ import { layouts, sampleSlide } from './support/template-samples.mjs';
 test('the pages of a long four-block FAQ keep their list columns', () => {
   const record = layouts.faq;
   const slide = sampleSlide(record, 4, 'long');
-  const { presentation } = paginate({ catalogs: { custom: { layouts: { faq: record } } }, slides: [{ ...slide, layout: 'faq', design: { contentBox: true } }] });
+  const { presentation } = paginate({ catalogs: { custom: { layouts: { faq: record } } }, slides: [{ ...slide, layout: 'faq', design: { surface: 'card' } }] });
   assert.ok(presentation.slides.length > 1, 'the slide is paginated');
   for (const [index, page] of presentation.slides.entries()) {
     const result = composeSlide(page, { layout: record });

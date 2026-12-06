@@ -15,7 +15,7 @@
     "dimensions": "4:3",
     "background": "dark1",
     "titleAlignment": "end",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character"
   },

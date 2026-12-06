@@ -50,7 +50,7 @@ const characterLooks = list => runsOf(list).flatMap(run => [...run.text].filter(
 const alignments = list => new Set(list.flatMap(shape => shape.paragraphs.map(paragraph => paragraph.align)));
 
 const minimal = {
-  list: {name: 'EX-06 native list centered', language: 'en-US', design: {contentBox: true, contentAlignment: 'center'},
+  list: {name: 'EX-06 native list centered', language: 'en-US', design: {surface: 'card', contentAlignment: 'center'},
     slides: [{title: 'Carded Content Override', items: ['Content can opt into card rendering.', 'Alignment can change per slide.']}]},
   weight: {name: 'EX-05 native bullets inherit the layout\'s bold', language: 'en-US', slides: [
     {title: 'Market Shift', blocks: [{region: 'start', text: 'Signal'}, {region: 'center+end', items: ['Demand moved upmarket', 'Procurement cycles shortened']}]},
@@ -81,11 +81,11 @@ test('opf#1551: a native list keeps its own alignment under the slide\'s content
 
 test('opf#1551: neighbors, a list under every content alignment and numbering, text, nested and right-to-left lists', async () => {
   const pair = await exportBoth({name: 'Native list alignment neighbors', language: 'en-US', slides: [
-    {title: 'End aligned content', design: {contentBox: true, contentAlignment: 'end'}, bullets: ['Content can opt into card rendering.', 'Alignment can change per slide.']},
-    {title: 'Centered numbered list', design: {contentBox: true, contentAlignment: 'center'}, items: ['Content can opt into card rendering.', 'Alignment can change per slide.'], numbering: 'arabic'},
-    {title: 'Centered text stays centered', design: {contentBox: true, contentAlignment: 'center'}, text: 'Alignment can change per slide for a plain paragraph.'},
-    {title: 'Centered nested list', design: {contentBox: true, contentAlignment: 'center'}, items: ['Content can opt into card rendering.', {text: 'A nested entry keeps its level.', level: 1}, 'Alignment can change per slide.']},
-    {title: 'قائمة محاذاة', language: 'ar-SA', design: {contentBox: true, contentAlignment: 'center'}, items: ['يمكن أن يختار المحتوى عرض البطاقات.', 'يمكن أن تتغير المحاذاة لكل شريحة.']}]});
+    {title: 'End aligned content', design: {surface: 'card', contentAlignment: 'end'}, bullets: ['Content can opt into card rendering.', 'Alignment can change per slide.']},
+    {title: 'Centered numbered list', design: {surface: 'card', contentAlignment: 'center'}, items: ['Content can opt into card rendering.', 'Alignment can change per slide.'], numbering: 'arabic'},
+    {title: 'Centered text stays centered', design: {surface: 'card', contentAlignment: 'center'}, text: 'Alignment can change per slide for a plain paragraph.'},
+    {title: 'Centered nested list', design: {surface: 'card', contentAlignment: 'center'}, items: ['Content can opt into card rendering.', {text: 'A nested entry keeps its level.', level: 1}, 'Alignment can change per slide.']},
+    {title: 'قائمة محاذاة', language: 'ar-SA', design: {surface: 'card', contentAlignment: 'center'}, items: ['يمكن أن يختار المحتوى عرض البطاقات.', 'يمكن أن تتغير المحاذاة لكل شريحة.']}]});
   const align = (slide, mode) => [...alignments(bodies(pair[mode].entries, slide, mode))];
   assert.deepEqual(align(0, 'native'), ['l'], 'a bulleted list under end alignment');
   assert.deepEqual(align(0, 'default'), ['l']);

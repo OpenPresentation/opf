@@ -115,17 +115,17 @@ test('P1: a heading line on one card: the row hugs its tallest card and centers,
   assert.equal(new Set(items.map((item) => item.box.y)).size, 1, 'the content starts on one line');
 });
 
-// LH-04: a top-anchored region drawn on cards (here a deck with contentBox) hugs its content instead of filling the cell, with
+// LH-04: a top-anchored region drawn on cards (here a deck with surface card) hugs its content instead of filling the cell, with
 // one height per row, in a grid (process) and in regions side by side (comparison).
 test('LH-04: top-anchored cards hug their content with one height per row', () => {
-  const steps = compose('process', { title: 'Four steps', blocks: [{ text: 'Frame the decision.' }, { text: 'Collect the baseline and agree what counts as success.' }, { text: 'Run the pilot.' }, { text: 'Decide.' }] }, { contentBox: true });
+  const steps = compose('process', { title: 'Four steps', blocks: [{ text: 'Frame the decision.' }, { text: 'Collect the baseline and agree what counts as success.' }, { text: 'Run the pilot.' }, { text: 'Decide.' }] }, { surface: 'card' });
   assert.equal(steps.diagnostics.length, 0);
   const cards = carded(steps).map((item) => item.frameBox), body = bodyOf(steps)[0];
   assert.equal(cards.length, 4);
   assert.equal(new Set(cards.map((card) => card.height)).size, 1, 'one height per row');
   assert.ok(cards[0].height < body.height / 2, `the cards hug (${cards[0].height} of ${body.height})`);
   assert.ok(cards[0].y - body.y < 13, 'from the top of the body');
-  const options = compose('comparison', { title: 'Two options', blocks: [{ region: 'first', text: 'Option A: a focused pilot.' }, { region: 'second', text: 'Option B: a broad rollout with every team at once, starting next quarter.' }] }, { contentBox: true });
+  const options = compose('comparison', { title: 'Two options', blocks: [{ region: 'first', text: 'Option A: a focused pilot.' }, { region: 'second', text: 'Option B: a broad rollout with every team at once, starting next quarter.' }] }, { surface: 'card' });
   const sides = carded(options).map((item) => item.frameBox);
   assert.equal(sides.length, 2);
   assert.deepEqual([sides[0].y, sides[0].height], [sides[1].y, sides[1].height], 'the two options share a top edge and a height');

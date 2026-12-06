@@ -78,7 +78,7 @@
       "slot": "light2"
     },
     "titleAlignment": "start",
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "contain",
     "listBullet": "image",
     "watermark": {

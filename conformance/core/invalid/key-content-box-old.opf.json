@@ -1,0 +1,18 @@
+{
+  "design": {
+    "contentBox": true
+  },
+  "slides": [
+    {
+      "title": "Results",
+      "blocks": [
+        {
+          "text": "Revenue grew."
+        },
+        {
+          "text": "Margins held."
+        }
+      ]
+    }
+  ]
+}

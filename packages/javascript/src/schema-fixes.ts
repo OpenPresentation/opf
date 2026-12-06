@@ -14,7 +14,7 @@ import { REMOVED_DESIGN_KEYS } from "./design-hints.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
-import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedValueMessage } from "./renamed-keys.js";
+import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
 
 /** The most "Change to ..." fixes one enum finding carries. */
 const MAX_CHANGES = 5;
@@ -194,12 +194,13 @@ export interface KeyRepair {
 }
 
 /**
- * OPF 0.37: a key or value that was renamed (renamed-keys.ts). An old key fails the closed schema as an unknown property: the finding says
- * what it became, and the safe fix `rename-key` moves it (none when the new key is already there: the author removes one). An old short
+ * OPF 0.37 and 0.38: a key or value that was renamed (renamed-keys.ts). An old key fails the closed schema as an unknown property: the finding
+ * says what it became, and the safe fix `rename-key` moves it (none when the new key is already there: the author removes one), writing the
+ * new value where the rename maps values (0.38's `emphasis` and `design.contentBox` to `surface`; none for a value with no new form). An old short
  * `scriptGroup` value (`ea`, `cs`) fails the enum: the safe fix `rename-value` writes the long name. A reference `link` that lacks its
  * scheme gets the fix `add-https`, which is not safe. `undefined` for any other finding.
  */
-export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair | undefined {
+export function renamedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const segments = segmentsOf(finding.path);
@@ -209,11 +210,16 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
     const parent = segments.slice(0, -1), owner = readAt(document, parent);
     if (!isRecord(owner) || !Object.hasOwn(owner, rename.from)) return undefined;
     const both = Object.hasOwn(owner, rename.to);
-    const note = rename.note ? ` ${rename.note}` : "";
+    const note = rename.note ? ` ${rename.note}` : "", since = renamedSince(rename);
+    const old = owner[rename.from], value = rename.value ? rename.value(old, document, segments, options) : old;
     const help = both
-      ? `OPF 0.37 renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
-      : `OPF 0.37 renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
-    const fixes = both ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }], true)];
+      ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
+      : value === undefined ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} ${JSON.stringify(old)} has no new form: write "${rename.to}" yourself.`
+      : `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
+    const operations: JsonPatchOperation[] = rename.value
+      ? [{ op: "remove", path: finding.path }, { op: "add", path: pointerOf([...parent, rename.to]), value }]
+      : [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }];
+    const fixes = both || value === undefined ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}${rename.value ? ` (${JSON.stringify(value)})` : ""}`, operations, true)];
     return { help, message: renamedKeyMessage(rename, both), dropSuggestions: true, exclusive: true, fixes };
   }
   if (validation.keyword === "enum" && segments.at(-1) === "scriptGroup") {
@@ -241,7 +247,7 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
 export function removedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
-  const renamed = renamedKeyRepair(finding, document);
+  const renamed = renamedKeyRepair(finding, document, options);
   if (renamed) return renamed;
   const segments = segmentsOf(finding.path);
   if (validation.keyword === "additionalProperties" && segments.length === 3 && segments[0] === "slides" && readAt(document, segments) !== undefined && nearestGridCell(segments[2]!) !== undefined) return cellKeyRepair(document, segments.slice(0, 2), segments[2]!, options);

@@ -30,8 +30,8 @@ const png = (width, height) => {
 test('every rule has a stable id, a category, a cost, a rationale and an entry in docs/validate.md', () => {
 	const doc = readFileSync(new URL('../../../docs/validate.md', import.meta.url), 'utf8');
 	// OPF 0.19 (RR-79) added the template rules (layout-template, layout-region) and the binding warnings (region-unknown,
-	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped.
-	assert.equal(validationRules.length, 124);
+	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped; FR-14 added surface-ignored.
+	assert.equal(validationRules.length, 125);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);
@@ -370,7 +370,7 @@ test('opf/missing-language: only the presentation-level language is checked', ()
 
 test('opf/text-overflow and strict composition', () => {
 	const long = 'word '.repeat(600);
-	const tight = (extra = {}) => deck([{ title: 'T', composition: { minFontSizePx: 16, ...extra }, blocks: [{ text: long }, { text: 'b', emphasis: false }] }]);
+	const tight = (extra = {}) => deck([{ title: 'T', composition: { minFontSizePx: 16, ...extra }, blocks: [{ text: long }, { text: 'b', surface: 'none' }] }]);
 	const found = only(tight(), 'text-overflow');
 	assert.ok(found.length >= 1);
 	assert.equal(found[0].severity, 'warning');
