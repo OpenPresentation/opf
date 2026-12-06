@@ -1,52 +1,39 @@
-<svg aria-label="Team B needs targeted support" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
+<svg aria-label="Where the 2026 budget went" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="776.412" x="57.844" xml:space="preserve" y="111.6">Team B needs targeted support</text></g>
-<g><rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="99.764" x="57.6" y="288.701"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="346.221">Team</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="198.004" x="157.364" y="288.701"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="345.368" xml:space="preserve" y="346.221">Participants</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="193.044" x="355.368" y="288.701"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="538.412" xml:space="preserve" y="346.221">Completion</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="90.08" width="193.668" x="548.412" y="288.701"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="739.696" xml:space="preserve" y="326.701">Median </text>
-<text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="365.741">time (min)</text></g>
-<rect aria-hidden="true" fill="none" height="69.12" width="99.764" x="57.6" y="378.781"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="425.821">A</text></g>
-<rect aria-hidden="true" fill="none" height="69.12" width="198.004" x="157.364" y="378.781"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="345.368" xml:space="preserve" y="425.821">28</text></g>
-<rect aria-hidden="true" fill="none" height="69.12" width="193.044" x="355.368" y="378.781"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="538.412" xml:space="preserve" y="425.821">89%</text></g>
-<rect aria-hidden="true" fill="none" height="69.12" width="193.668" x="548.412" y="378.781"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="425.821">5.8</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="99.764" x="57.6" y="447.901"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="494.941">B</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="198.004" x="157.364" y="447.901"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="345.368" xml:space="preserve" y="494.941">24</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="193.044" x="355.368" y="447.901"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="538.412" xml:space="preserve" y="494.941">79%</text></g>
-<rect aria-hidden="true" fill="#D3E0D8" height="69.12" width="193.668" x="548.412" y="447.901"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="494.941">6.7</text></g>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="157.364" y1="288.701" y2="288.701"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="157.364" y1="378.781" y2="378.781"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="157.364" x2="355.368" y1="288.701" y2="288.701"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="157.364" x2="355.368" y1="378.781" y2="378.781"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="355.368" x2="548.412" y1="288.701" y2="288.701"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="355.368" x2="548.412" y1="378.781" y2="378.781"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="548.412" x2="742.08" y1="288.701" y2="288.701"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="548.412" x2="742.08" y1="378.781" y2="378.781"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="157.364" y1="447.901" y2="447.901"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="157.364" x2="355.368" y1="447.901" y2="447.901"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="355.368" x2="548.412" y1="447.901" y2="447.901"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="548.412" x2="742.08" y1="447.901" y2="447.901"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="157.364" y1="517.021" y2="517.021"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="157.364" x2="355.368" y1="517.021" y2="517.021"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="355.368" x2="548.412" y1="517.021" y2="517.021"/>
-<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="548.412" x2="742.08" y1="517.021" y2="517.021"/></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="453.213" x="766.673" xml:space="preserve" y="325.701">Test with two teams for six </text>
-<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="348.17" x="766.71" xml:space="preserve" y="370.841">weeks. Measure task </text>
-<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="350.723" x="766.08" xml:space="preserve" y="415.981">completion and time </text>
-<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="407.111" x="766.08" xml:space="preserve" y="461.121">before deciding what to </text>
-<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="92.167" x="766.08" xml:space="preserve" y="506.261">scale.</text></g>
-<g/>
-<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="246.912" x="58.112" xml:space="preserve" y="686">Illustrative example • fictional data</text></g></g></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="732.51" x="58.168" xml:space="preserve" y="111.6">Where the 2026 budget went</text></g>
+<g><rect aria-hidden="true" fill="#E7E6E1" height="51.64" width="501.696" x="57.6" y="276.151"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="314.451">Spent on</text></g>
+<rect aria-hidden="true" fill="#E7E6E1" height="51.64" width="182.784" x="559.296" y="276.151"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="314.451">Amount</text></g>
+<rect aria-hidden="true" fill="#D3E0D8" height="51.64" width="501.696" x="57.6" y="327.791"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="366.091">Timber and stone</text></g>
+<rect aria-hidden="true" fill="#D3E0D8" height="51.64" width="182.784" x="559.296" y="327.791"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="366.091">$14,200</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="501.696" x="57.6" y="379.431"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="417.731">Tools and repairs to them</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="182.784" x="559.296" y="379.431"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="417.731">$3,100</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="501.696" x="57.6" y="431.071"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="469.371">Gate counters</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="182.784" x="559.296" y="431.071"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="469.371">$2,400</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="501.696" x="57.6" y="482.711"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="521.011">Training and insurance</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="182.784" x="559.296" y="482.711"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="521.011">$1,900</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="276.151" y2="276.151"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="327.791" y2="327.791"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="276.151" y2="276.151"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="327.791" y2="327.791"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="379.431" y2="379.431"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="379.431" y2="379.431"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="431.071" y2="431.071"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="431.071" y2="431.071"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="482.711" y2="482.711"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="482.711" y2="482.711"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="534.351" y2="534.351"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="534.351" y2="534.351"/></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="460.65" x="766.673" xml:space="preserve" y="313.151">Two dollars in three bought </text>
+<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="441.706" x="766.414" xml:space="preserve" y="358.291">timber and stone. Nobody </text>
+<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="384.948" x="766.71" xml:space="preserve" y="403.431">was paid to carry them.</text></g>
 </svg>
