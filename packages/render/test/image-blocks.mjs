@@ -91,9 +91,11 @@ checked++;
   checked++;
 }
 
-// Masks use exactly the core outline in a clipPath around the picture; rectangles need none.
+// Masks use exactly the core outline in a clipPath around the picture; rectangles need none. The rounded picture is inset: a band
+// bled to the slide's edges has every corner on an edge and is drawn square (E7).
+const inset = { placement: { edge: 'start', size: 0.5, inset: true } };
 for (const shape of ['roundRect', 'ellipse', 'hexagon', 'star5']) {
-  const deck = deckWith({ shape });
+  const deck = deckWith({ shape, ...(shape === 'roundRect' ? inset : {}) });
   const item = imageOf(deck), svg = toSvg(deck, 1);
   const id = `opf-s1-image-${item.path.replace(/[^A-Za-z0-9]+/g, '-')}-clip`;
   const clip = svg.match(new RegExp(`<clipPath id="${id}"><path d="([^"]+)"/></clipPath>`));
@@ -102,10 +104,16 @@ for (const shape of ['roundRect', 'ellipse', 'hexagon', 'star5']) {
   checked++;
 }
 assert.doesNotMatch(toSvg(deckWith({}), 1), /clipPath/);
+{
+  const item = imageOf(deckWith({ shape: 'roundRect' }));
+  assert.equal(item.image.shape.preset, 'rect', 'a bled rounded band is square');
+  assert.doesNotMatch(toSvg(deckWith({ shape: 'roundRect' }), 1), /clipPath/);
+  checked++;
+}
 
 // Border: centered stroke on the same outline, width scaled with the canvas; alpha as stroke-opacity.
 {
-  const deck = deckWith({ shape: 'roundRect', stroke: { color: '#10182080', width: 12 } }, { dimensions: { widthInches: 20, heightInches: 11.25 } });
+  const deck = deckWith({ shape: 'roundRect', ...inset, stroke: { color: '#10182080', width: 12 } }, { dimensions: { widthInches: 20, heightInches: 11.25 } });
   const item = imageOf(deck), stroke = element(toSvg(deck, 1), 'path', 'stroke=');
   assert.equal(attr(stroke, 'd'), item.image.shape.path);
   assert.equal(attr(stroke, 'stroke'), '#101820');
