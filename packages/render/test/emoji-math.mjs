@@ -79,7 +79,8 @@ for (const text of ['x \u2264 y', '\u2211 \u222B \u221A', '\u2192', '\u2122', 'E
 assert.deepEqual(detectPresentationScripts(deck(`Launch ${EMOJI.rocket}`)), ['Zsye']);
 assert.deepEqual(detectPresentationScripts(deck(`I ${EMOJI.heartVS16} math \u{1D465}`)), ['Zmth', 'Zsye']);
 assert.deepEqual(detectPresentationScripts(deck('\u211D is the real line')), ['Zmth']);
-assert.deepEqual(detectPresentationScripts(deck('x \u2264 y \u2192 z')), []);
+assert.deepEqual(detectPresentationScripts(deck('x \u2264 y \u2192 z')), ['Zsym'], 'DD-29: arrows and operators ask for the symbol faces (Roboto has no arrows), not the math pack');
+assert.deepEqual(detectPresentationScripts(deck('x < y, \u00b1 1')), []);
 assert.deepEqual(detectPresentationScripts(deck('Review', 'Body', scheme('Segoe UI Emoji'))), [], 'detection reports drawn text; the scheme font is a design script');
 
 // 3. Loading: scripts 'auto' loads the packs a deck needs, by text or by its font scheme; every face resolves under the metric policy.
@@ -97,9 +98,11 @@ assert.deepEqual(detectPresentationScripts(deck('Review', 'Body', scheme('Segoe 
   assert.equal(math.registry.resolveFont({fontFamily: 'Cambria Math', fontWeight: 700}).resolvedFamily, 'STIX Two Math');
   const latin = await loadFonts({pack: 'office', scripts: 'auto', presentation: deck('Quarterly review', 'Plain text, x \u2264 y')});
   assert.deepEqual(latin.registry.scriptSelection.packages, [], 'Latin text with plain operators loads nothing');
-  // Without the packs the policy says what to load; nothing falls through to body text silently.
-  assert.throws(() => latin.registry.resolveFont({fontFamily: 'Segoe UI Emoji', fontWeight: 400}), error => error.code === 'font-unavailable' && error.details.replacement === 'Noto Color Emoji' && error.details.packs.includes('scripts'));
-  assert.throws(() => latin.registry.resolveFont({fontFamily: 'Cambria Math', fontWeight: 400}), error => error.code === 'font-unavailable' && error.details.replacement === 'STIX Two Math');
+  // Without the packs the policy says what to load; nothing falls through to body text silently. (DD-29: an operator selects the
+  // symbol faces, which include Noto Sans Math, so these checks use a deck of plain text.)
+  const plain = await loadFonts({pack: 'office', scripts: 'auto', presentation: deck('Quarterly review', 'Plain text')});
+  assert.throws(() => plain.registry.resolveFont({fontFamily: 'Segoe UI Emoji', fontWeight: 400}), error => error.code === 'font-unavailable' && error.details.replacement === 'Noto Color Emoji' && error.details.packs.includes('scripts'));
+  assert.throws(() => plain.registry.resolveFont({fontFamily: 'Cambria Math', fontWeight: 400}), error => error.code === 'font-unavailable' && error.details.replacement === 'STIX Two Math');
 }
 const fonts = await loadFonts({pack: 'office', scripts: 'all'});
 const {registry} = fonts, raw = registry.textMeasurement;
