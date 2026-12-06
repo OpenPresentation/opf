@@ -136,6 +136,13 @@ export interface ScriptFonts {
   /** Font runs for text drawn in a resolved latin style. */
   plan(text: string, style: TextStyle): PlannedRun[];
   runWidths(runs: PlannedRun[], size: number, style: TextStyle): number[] | undefined;
+  /**
+   * DD-29 (opf#1636): the face a list's bullet character is drawn in when the style's own face lacks it: Arial (`BULLET_FONT_FAMILY`,
+   * drawn with its replacement) when a loaded face draws it and has the character, else the first loaded face along the glyph fallback
+   * chain that has it. `family` is what the PPTX writes as a:buFont, `drawn` the loaded face the preview draws. Undefined when the
+   * style's face has the character, no loaded face has it, or without a measurement provider. The measurement carries it too.
+   */
+  bulletFace(text: string, style: TextStyle): { family: string; drawn: string } | undefined;
   /** Script-aware measurement; undefined without a measurement provider. */
   readonly textMeasurement?: TextMeasurement;
 }
@@ -154,7 +161,7 @@ export interface ScriptFontsOptions {
   onFallback?: (note: GlyphFallbackNote) => void;
 }
 export declare function createScriptFonts(profile?: ScriptFontProfile, measurement?: TextMeasurement, options?: ScriptFontsOptions): ScriptFonts;
-/** Designated open families a preview tries, in order, for a character its face lacks (own script, deck script, Noto Sans, other CJK, other Noto scripts). */
+/** Designated open families a preview tries, in order, for a character its face lacks (own script, deck script, Noto Sans, other CJK, other Noto scripts, then the symbol faces). */
 export declare function glyphFallbackFamilies(character: string, profile?: ScriptFontProfile, serif?: boolean): string[];
 
 /** Symbol-encoded families (FF-45): Symbol, Wingdings, Wingdings 2, Wingdings 3 and Webdings preview through code-to-Unicode tables. */
@@ -179,6 +186,10 @@ export declare const EMOJI_FONT_FAMILIES: readonly string[];
 export declare function hasEmojiPresentation(text: string): boolean;
 /** True when the text holds mathematical notation that text faces lack (math alphanumerics, letterlike math sets, rarer operator blocks). */
 export declare function hasMathNotation(text: string): boolean;
+/** DD-29: true when the text holds a symbol text faces often lack (arrows, mathematical operators, geometric shapes, dingbats, ...): it asks for the open symbol faces (Zsym). */
+export declare function hasSymbolNotation(text: string): boolean;
+/** DD-29 (opf#1636): the family a bullet its own face lacks tries first, PowerPoint's own bullet face (Arial). */
+export declare const BULLET_FONT_FAMILY: "Arial";
 /** Color faces of the manifest: resvg draws their monochrome stand-in (`rasterFamily`); browsers draw them in color. */
 export declare const COLOR_FONT_FACES: readonly { family: string; file: string; package: string; format: string; rasterFamily: string }[];
 /** opf#1472: glyphs a bundled face draws wrongly; the preview draws each from the first loaded family of `replacement` at the bad glyph's advance. */
