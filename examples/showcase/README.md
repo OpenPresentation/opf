@@ -10,4 +10,6 @@ One deck per theme that shows what the theme draws when a deck names only the th
 
 The decks are the reference for `pnpm check:defaults-metrics`, which measures every deck matching `examples/showcase/*/*.opf.json` against `scripts/defaults-targets.json` and fails outside a target.
 
+The decks are in the repository only: they are not in the examples catalog of `@openpresentation/opf` (`opf create --example`) or in the MCP server, because each carries copies of its photographs (18 files, 3.3 MB; no photograph is used by two decks). Follow-up: when the photo package (DD-10) is published, the decks name its files instead of copies and ship with the other examples.
+
 Each deck embeds the records it references (`opf embed -i`), so it validates and renders without a registered catalog. After a change to a theme or layout record, run `opf embed -i` on the three decks again to take the current records.

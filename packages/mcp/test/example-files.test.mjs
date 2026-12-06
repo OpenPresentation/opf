@@ -47,7 +47,7 @@ test("the default sources carry each example's image files, byte for byte the fi
 			assert.ok(text.includes(JSON.stringify(name)), `${example.slug} names ${name}`);
 			const key = path.posix.join(folder, name);
 			assert.ok(files.has(key), `${key} is a file core ships`);
-			assert.match(uri, /^data:image\/(png|jpeg|svg\+xml);base64,/);
+			assert.match(uri, /^data:image\/(png|svg\+xml);base64,/);
 			assert.deepEqual(bytesOf(uri), files.get(key), `${example.slug} ${name}`);
 			used.add(key);
 		}
