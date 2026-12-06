@@ -6106,6 +6106,12 @@ export function textInkBox(item: ComposedItem, measurement: TextMeasurement | un
     return item.box;
   }
 }
+/** E7: an overlay shape behind the content that hides the picture under its whole frame: an unrotated, visible rectangle with an opaque solid fill. */
+function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
+  const shape = entry.shape, fill = shape.fill;
+  if (entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
+  return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
+}
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -6113,12 +6119,6 @@ export function textInkBox(item: ComposedItem, measurement: TextMeasurement | un
  * slide's text color reaches 4.5:1 there, the muted color of header and footer text and of a quote, metric or timeline's footer too,
  * and the primary color of a metric value or timeline 3:1 (display sizes). An `overlay` key on the background (an overlay of the author's, or `false`) means no scrim.
  */
-/** E7: an overlay shape behind the content that hides the picture under its whole frame: an unrotated, visible rectangle with an opaque solid fill. */
-function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
-  const shape = entry.shape, fill = shape.fill;
-  if (entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
-  return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
-}
 function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
   const background = result.backgroundImage;
   if (!background) return result;
