@@ -117,10 +117,11 @@ export function editableEmbeddingAllowed(fsType) {
 
 // The Windows pitch and family byte for `p:font pitchFamily` (fixed 1 or variable 2, plus roman 0x10, swiss 0x20, modern 0x30,
 // script 0x40, decorative 0x50), from the face's PANOSE and post table, as PowerPoint writes it (Carlito: 34).
-function pitchFamilyOf(info) {
+// PANOSE Latin Text serif styles 2 to 10 are serifed (roman); 11 to 15 (normal, obtuse and perpendicular sans, flared, rounded) are sans (swiss).
+export function pitchFamilyOf(info) {
   const [kind, serif, , proportion] = info.panose;
   const fixed = info.fixedPitch || (kind === 2 && proportion === 9);
-  const family = fixed ? 0x30 : kind === 3 ? 0x40 : kind === 4 ? 0x50 : kind === 2 && serif >= 11 && serif <= 13 ? 0x20 : kind === 2 && serif >= 2 ? 0x10 : 0;
+  const family = fixed ? 0x30 : kind === 3 ? 0x40 : kind === 4 ? 0x50 : kind === 2 && serif >= 11 && serif <= 15 ? 0x20 : kind === 2 && serif >= 2 ? 0x10 : 0;
   return family | (fixed ? 1 : 2);
 }
 
