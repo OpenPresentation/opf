@@ -1,17 +1,17 @@
 <svg aria-label="Today" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><line aria-hidden="true" stroke="#C3CED6" stroke-width="2" x1="85.6" x2="85.6" y1="325.18" y2="481.97999999999996"/>
-<circle aria-hidden="true" cx="85.6" cy="325.18" fill="#046B56" r="28"/>
-<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="32" font-weight="700" text-anchor="middle" x="85.6" y="336.38">1</text>
-<circle aria-hidden="true" cx="85.6" cy="403.58" fill="#046B56" r="28"/>
-<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="32" font-weight="700" text-anchor="middle" x="85.6" y="414.78">2</text>
-<circle aria-hidden="true" cx="85.6" cy="481.97999999999996" fill="#046B56" r="28"/>
-<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="32" font-weight="700" text-anchor="middle" x="85.6" y="493.18">3</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">Today</text></g>
-<g><g><text font-family="Figtree, sans-serif" font-size="32" font-weight="400" text-anchor="start" x="129.6" xml:space="preserve" y="336.38"><tspan fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-style="normal" font-weight="400" xml:space="preserve">Define the problem</tspan></text></g>
-<g><text font-family="Figtree, sans-serif" font-size="32" font-weight="400" text-anchor="start" x="129.6" xml:space="preserve" y="414.78"><tspan fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-style="normal" font-weight="400" xml:space="preserve">Review the pilot evidence</tspan></text></g>
-<g><text font-family="Figtree, sans-serif" font-size="32" font-weight="400" text-anchor="start" x="129.6" xml:space="preserve" y="493.18"><tspan fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-style="normal" font-weight="400" xml:space="preserve">Agree the next decision</tspan></text></g></g>
+<g><line aria-hidden="true" stroke="#C3CED6" stroke-width="2" x1="85.6" x2="85.6" y1="324.624" y2="481.424"/>
+<circle aria-hidden="true" cx="85.6" cy="324.624" fill="#046B56" r="28"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="32" font-weight="700" text-anchor="middle" x="85.6" y="335.824">1</text>
+<circle aria-hidden="true" cx="85.6" cy="403.024" fill="#046B56" r="28"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="32" font-weight="700" text-anchor="middle" x="85.6" y="414.224">2</text>
+<circle aria-hidden="true" cx="85.6" cy="481.424" fill="#046B56" r="28"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="32" font-weight="700" text-anchor="middle" x="85.6" y="492.624">3</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="150.606" x="57.844" xml:space="preserve" y="111.6">Today</text></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" text-rendering="geometricPrecision" x="129.6" xml:space="preserve" y="335.824">Define the problem</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" text-rendering="geometricPrecision" x="129.6" xml:space="preserve" y="414.224">Review the pilot evidence</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" text-rendering="geometricPrecision" x="129.6" xml:space="preserve" y="492.624">Agree the next decision</text></g></g>
 <image aria-label="Illustrative landscape with two green ridges" height="720" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YWE3ZTYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZmUwZjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDYyIFE0MCA0MCA4MCA1OCBUMTYwIDUwIFYxMDAgSDAgWiIgZmlsbD0iIzNmOGE1NSIvPjxwYXRoIGQ9Ik0wIDc4IFE1MCA2NCAxMDAgNzYgVDE2MCA3MiBWMTAwIEgwIFoiIGZpbGw9IiMyZjZiNDIiLz48L3N2Zz4=" preserveAspectRatio="xMidYMid slice" role="img" width="513.92" x="766.08" y="0"/>
 <g/>
-<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="687.68">Illustrative example • fictional data</text></g></g></g>
+<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="246.912" x="58.112" xml:space="preserve" y="686">Illustrative example • fictional data</text></g></g></g>
 </svg>

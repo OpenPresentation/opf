@@ -1,38 +1,38 @@
 <svg aria-label="Completion rose through the pilot" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">Completion rose through the pilot</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="163.48">Share of tasks completed, by week of the pilot</text></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="700" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="226.44">Task completion by week</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="286.45" xml:space="preserve" y="520.16">1</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="548.15" xml:space="preserve" y="520.16">2</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="809.85" xml:space="preserve" y="520.16">3</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="1071.55" xml:space="preserve" y="520.16">4</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="497.36" y2="497.36"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="505.16">0%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="449.616" y2="449.616"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="457.416">20%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="401.872" y2="401.872"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="409.672">40%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="354.128" y2="354.128"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="361.928">60%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="306.384" y2="306.384"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="314.184">80%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="258.64" y2="258.64"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="266.44">100%</text></g>
-<rect fill="#097D65" height="162.33" width="104.68" x="234.11" y="335.03"/>
-<rect fill="#097D65" height="171.878" width="104.68" x="495.81" y="325.482"/>
-<rect fill="#097D65" height="181.427" width="104.68" x="757.51" y="315.933"/>
-<rect fill="#035343" height="200.525" width="104.68" x="1019.21" y="296.835"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="286.45" xml:space="preserve" y="327.83">68%</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="548.15" xml:space="preserve" y="318.282">72%</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="809.85" xml:space="preserve" y="308.733">76%</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="1071.55" xml:space="preserve" y="289.635">84%</text></g>
-<line stroke="#B8C5CE" stroke-width="1.333" x1="155.6" x2="155.6" y1="258.64" y2="497.36"/>
-<line stroke="#B8C5CE" stroke-width="1.333" x1="155.6" x2="1202.4" y1="497.36" y2="497.36"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="679" xml:space="preserve" y="560.16">Week</text></g>
-<g transform="rotate(-90 72.6 378)"><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="72.6" xml:space="preserve" y="385.8">Task completion</text></g></g></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="619.36">Test with two teams for six weeks. Measure task completion and time </text>
-<text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="653.52">before deciding what to scale.</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="843.102" x="57.6" xml:space="preserve" y="111.6">Completion rose through the pilot</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="580.58" x="57.6" xml:space="preserve" y="164.102">Share of tasks completed, by week of the pilot</text></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="227.838">Task completion by week</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="287.867" xml:space="preserve" y="517.704">1</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="549.162" xml:space="preserve" y="517.704">2</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="810.457" xml:space="preserve" y="517.704">3</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1071.752" xml:space="preserve" y="517.704">4</text></g>
+<line stroke="#CFD8DE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="494.904" y2="494.904"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="150.22" xml:space="preserve" y="502.704">0%</text></g>
+<line stroke="#CFD8DE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="447.931" y2="447.931"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="150.22" xml:space="preserve" y="455.731">20%</text></g>
+<line stroke="#CFD8DE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="400.958" y2="400.958"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="150.22" xml:space="preserve" y="408.758">40%</text></g>
+<line stroke="#CFD8DE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="353.984" y2="353.984"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="150.22" xml:space="preserve" y="361.784">60%</text></g>
+<line stroke="#CFD8DE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="307.011" y2="307.011"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="150.22" xml:space="preserve" y="314.811">80%</text></g>
+<line stroke="#CFD8DE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="260.038" y2="260.038"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="150.22" xml:space="preserve" y="267.838">100%</text></g>
+<rect fill="#097D65" height="159.709" width="104.518" x="235.608" y="335.195"/>
+<rect fill="#097D65" height="169.104" width="104.518" x="496.904" y="325.8"/>
+<rect fill="#097D65" height="178.498" width="104.518" x="758.198" y="316.406"/>
+<rect fill="#035343" height="197.287" width="104.518" x="1019.493" y="297.617"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="287.868" xml:space="preserve" y="327.995">68%</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="549.163" xml:space="preserve" y="318.6">72%</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="810.457" xml:space="preserve" y="309.206">76%</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1071.752" xml:space="preserve" y="290.417">84%</text></g>
+<line stroke="#B8C5CE" stroke-width="1.333" x1="157.22" x2="157.22" y1="260.038" y2="494.904"/>
+<line stroke="#B8C5CE" stroke-width="1.333" x1="157.22" x2="1202.4" y1="494.904" y2="494.904"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="679.81" xml:space="preserve" y="557.704">Week</text></g>
+<g transform="rotate(-90 72.6 377.471)"><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="72.6" xml:space="preserve" y="385.271">Task completion</text></g></g></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="961.716" x="58.292" xml:space="preserve" y="616.904">Test with two teams for six weeks. Measure task completion and time before </text>
+<text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="287.98" x="57.6" xml:space="preserve" y="651.064">deciding what to scale.</text></g>
 <g/>
-<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="687.68">Illustrative example • fictional data</text></g></g></g>
+<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="246.912" x="58.112" xml:space="preserve" y="686">Illustrative example • fictional data</text></g></g></g>
 </svg>
