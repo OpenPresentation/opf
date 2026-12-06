@@ -1,13 +1,13 @@
 <svg aria-label="Compare outcomes on consistent measures" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="1085.67" x="57.6" xml:space="preserve" y="111.6">Compare outcomes on consistent measures</text></g>
-<g><rect aria-hidden="true" fill="#E7E6E1" height="52.04" width="149.027" x="57.6" y="267.188"/>
+<g><rect aria-hidden="true" fill="#E7E6E1" height="52.04" shape-rendering="crispEdges" width="149.027" x="57.6" y="267.188"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="305.688">Team</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="52.04" width="295.777" x="206.627" y="267.188"/>
+<rect aria-hidden="true" fill="#E7E6E1" height="52.04" shape-rendering="crispEdges" width="295.777" x="206.627" y="267.188"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="492.404" xml:space="preserve" y="305.688">Participants</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="52.04" width="288.368" x="502.404" y="267.188"/>
+<rect aria-hidden="true" fill="#E7E6E1" height="52.04" shape-rendering="crispEdges" width="288.368" x="502.404" y="267.188"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="780.772" xml:space="preserve" y="305.688">Completion</text></g>
-<rect aria-hidden="true" fill="#E7E6E1" height="52.04" width="431.628" x="790.772" y="267.188"/>
+<rect aria-hidden="true" fill="#E7E6E1" height="52.04" shape-rendering="crispEdges" width="431.628" x="790.772" y="267.188"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="305.688">Median time (min)</text></g>
 <rect aria-hidden="true" fill="none" height="52.04" width="149.027" x="57.6" y="319.228"/>
 <g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="357.728">A</text></g>
