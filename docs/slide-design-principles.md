@@ -4,6 +4,8 @@ Precise slide design makes ideas easy to understand through clear hierarchy, del
 
 Use these principles to design individual slides, build reusable layouts, and review automatic composition. Judge the rendered result in its intended viewing conditions. Content, meaning, and legibility take priority over a template's preferred shape.
 
+These are the criteria for judging a rendered slide. The numbers a whole deck should land in (words per slide, grounds by slide role, pictures, one accent), the three default themes and a slide-by-slide plan are in the [design standard](../skills/opf-author/references/design-standard.md) of the opf-author skill; read it when you write a deck. The two pages agree: where this page gives a starting value, it is the standard's.
+
 ## Layout and space
 
 | Criterion | Standard |
@@ -51,13 +53,14 @@ Use these principles to design individual slides, build reusable layouts, and re
 
 For an ordinary live business presentation at standard widescreen size, approximately 13.33 by 7.5 inches, begin with these values and adjust through visual review:
 
-- Outer margins: about 5–6 percent of width on either side and 6–8 percent of height above and below.
-- Type: around 36–44 pt for titles, 24–28 pt for body text, and 18–22 pt for supporting labels. Grow essential labels when the display or room requires it. A document read closely can use a different scale.
+- Outer margins: 5 to 10 percent of the width on either side (48 to 100 pt), 6 to 11 percent of the height above the content (33 to 60 pt) and at least 10 percent below it (55 pt or more). A content title starts within 50 pt of the top edge.
+- Type: 36 to 40 pt for titles and 16 to 18 pt for body text, so a title is about twice the body (1.9 to 2.6 times); supporting labels sit a step under the body. This is one scale for every deck: there is no larger scale for talks. Grow essential labels when the display or room requires it.
 - Display type: on a slide with one message, let the message grow with its brevity, up to about 16% of the short edge for a statement of a few words, 11% for one of up to 60 characters and 12% for a short quote, and about a third of it for a lone figure, while every line stays well inside 70 characters and no word breaks. In scripts with case, track a one-line display text slightly tighter (about -1.5%), and set two display lines about one em apart only when that lets them grow a step; keep three lines or more at the body's line spacing; track labels in capitals wider (about +8%).
 - Spacing: choose a base gap; begin with roughly one unit within a group, two units between groups, and three or four units between major regions.
 - Proportions: start with equal columns for equivalent items or one third and two thirds when one region supports another. Let the content determine the final allocation.
 - Typography: begin with one font family and regular and semibold weights.
-- Color: begin with neutral background and text plus one accent; introduce semantic colors when the content calls for them.
+- Color: begin with a tinted neutral background and text plus one accent; introduce semantic colors when the content calls for them. Avoid pure black on pure white: body text reads at 7:1 to 13:1 on a light ground and 11:1 to 15:1 on a dark one, and never under WCAG AA.
+- Density: 15 to 36 words and 4 to 10 pieces of text on a slide, with about half to three quarters of it empty.
 
 These are starting values. Coordinate systems, slide sizes, font metrics, and viewing conditions change their application. Judge actual text size, wrapping, and visible balance. There is no required whitespace percentage or universal column ratio.
 
