@@ -18,6 +18,14 @@ async function patch(operations) {await writeFile(path.join(temp,'patch.json'),J
 try {
   assert.match(run(['--version']).json.cli,/^0\./);
   assert.equal(run(['create','deck.opf.json','--title','Decision']).json.ok,true);
+  // DD-08: create writes core's seven-slide starter: the title names the deck and its cover, and nothing but the theme is designed.
+  const starter=JSON.parse(await readFile(path.join(temp,'deck.opf.json'),'utf8'));
+  assert.deepEqual(starter.slides.map(s=>s.id),['cover','agenda','idea','numbers','chart','statement','closing']);
+  assert.equal(starter.name,'Decision');assert.equal(starter.slides[0].title,'Decision');assert.deepEqual(starter.design,{theme:'studio'});
+  assert.ok(starter.slides.every(s=>typeof s.layout==='string'&&!s.design&&!s.composition));
+  assert.deepEqual(run(['validate','deck.opf.json','--fail-on','warning']).json.findings,[]);
+  // The rest of this harness edits a one-slide deck.
+  await writeFile(path.join(temp,'deck.opf.json'),`${JSON.stringify({$schema:starter.$schema,id:starter.id,name:'Decision',language:'en-US',slides:[{id:'slide-1',title:'Decision'}]},null,2)}\n`);
   const original=await readFile(path.join(temp,'deck.opf.json'),'utf8');
   run(['create','deck.opf.json'],{status:1});assert.equal(await readFile(path.join(temp,'deck.opf.json'),'utf8'),original);
   assert.equal(run(['create','-','--title','Piped']).json.slides[0].title,'Piped');
