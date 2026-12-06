@@ -2,44 +2,44 @@
   "deck": "gallery/design-and-media/photo-essay-portfolio.opf.json",
   "entries": {
     "gallery/design-and-media/photo-essay-portfolio.opf.json#0": {
-      "sha256": "4ae4ff37df40d8c95eb917a0d700e52dce15764fb95a66fc51dbd228dbb8dd16",
-      "bytes": 6572
+      "sha256": "f1102083b605ddb69cfe2b8c51e9b684c90cf949d32e47a6fc5d891c51894d56",
+      "bytes": 5255
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#1": {
-      "sha256": "fec9eee5ebbad5fabc4181152f300f0944b121b15336b0b302540a0597c65e06",
-      "bytes": 12160
+      "sha256": "d6f8d082587c716622689c5fa2cdedeb331a777ac1ca6c527372b46596d81ad6",
+      "bytes": 10003
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#2": {
-      "sha256": "19cb9d0edecf21d8c4bd7530a282b6524afcb0e3d4ff6b961a7c94d94317838a",
-      "bytes": 10120
+      "sha256": "5ca803ab113f1bdf769bfbcc274e44735e263ef1d7bfc42278e8c14908757f97",
+      "bytes": 8383
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#3": {
-      "sha256": "d58b662fd9bc0bf26bca6d6412b39120ed60d72d8e7cc26946eedbb5703c2e25",
-      "bytes": 10299
+      "sha256": "7ae46681cbcdf08a1cb0f73e26ceef3ef35e876d9ab2ce6ba647cc74ac67c132",
+      "bytes": 8621
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#4": {
-      "sha256": "46312d63757c065f24e60e0ec9cd8dd5b697559764c160baf66c69122da2f021",
-      "bytes": 14116
+      "sha256": "83755dca197e8f2191954d575331e041c3a48ad935c5fd98b8afaf80a4bdf276",
+      "bytes": 13580
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#5": {
-      "sha256": "e44ed8d144c6d2a1b0c56a5ade573da7f60bd57ea20071125763ab30c5a6e7a2",
-      "bytes": 17380
+      "sha256": "bdd6c88efeaeb1572b6c155ab8711029a1efbd9abeebc7d0a155c3a91a5e359c",
+      "bytes": 15552
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#6": {
-      "sha256": "c891feef6d8dd9f8a8789dfd1f578a44437d76b92503728c665081acde400be6",
-      "bytes": 10802
+      "sha256": "c5adb3123b469e5187459f29637776d1f13fe1ce0f757848495107c362ec7991",
+      "bytes": 9505
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#7": {
-      "sha256": "182edd4317a056563ca6c590881d5fa17f8a6431e009c925353a9c4ab87d8db1",
-      "bytes": 4022
+      "sha256": "43fbc22164f97a22395ce88c4700c46c1ace15a7f8f9151322f651279c58de41",
+      "bytes": 3255
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#8": {
-      "sha256": "71b54a499037df661433b98ad8675f4a078d4d785c256834dbfe873476cc2a59",
-      "bytes": 6888
+      "sha256": "08fc8159434eb365da22fcea0a11916d85515b10b0ff7f38f621d99731c34e51",
+      "bytes": 5936
     },
     "gallery/design-and-media/photo-essay-portfolio.opf.json#9": {
-      "sha256": "a1c68b26fa47ae68545e5982eef84aee6cef83655da8e5b43493173430c2127d",
-      "bytes": 12530
+      "sha256": "a6e965a37b8e5d3e06469e0a7d4571d57e445a5ccc996f6534c1a65178172039",
+      "bytes": 10613
     }
   }
 }
