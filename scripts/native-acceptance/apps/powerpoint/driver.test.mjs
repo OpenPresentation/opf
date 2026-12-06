@@ -117,6 +117,7 @@ test('one clean file: one powershell.exe call, every verb and edit case done, re
   assert.equal(result.file.path, 'pptx/pricing.pptx');
   assert.deepEqual(result.verbs.open, { status: 'done', seconds: 0.4, message: OPEN_NOTE, slideCount: 2, warnings: { status: 'not-read', source: null, lines: [] } });
   assert.deepEqual(result.verbs.render.pixelSize, [1, 1], 'the size the picture has (the fake writes 1 x 1)');
+  assert.deepEqual(result.details.render, { method: 'SaveCopyAs ppSaveAsPNG, resampled', savedPixelSize: [2933, 1650] }, 'how the pictures were made');
   assert.deepEqual(result.verbs.resave, { status: 'done', seconds: 0.3, path: 'resaved.pptx' });
   assert.deepEqual(
     result.verbs.edits.map((edit) => [edit.id, edit.status, edit.path]),
@@ -124,7 +125,7 @@ test('one clean file: one powershell.exe call, every verb and edit case done, re
   );
   const [one, two] = result.slides;
   assert.equal(two.hidden, true);
-  assert.equal(two.picture, 'slides/slide-002.png', 'PowerPoint exports a picture of a hidden slide');
+  assert.equal(two.picture, 'slides/slide-002.png', 'a hidden slide has its picture');
   assert.equal(two.notes, 'Speaker\nnotes');
   assert.deepEqual(
     one.objects.map((object) => object.kind),
@@ -170,6 +171,8 @@ test('a render that does not return mid-file: that verb is timeout, probe and th
   const ctx = await ready(fakeExec({ files: { 'a.pptx': { hang: 'render' } } }));
   const [result] = (await runFiles(ctx, inputs(['a']), { opf: OPF })).results;
   assert.equal(result.verbs.render.status, 'timeout');
+  assert.match(result.verbs.render.message, /^PowerPoint did not answer Ppt-Render within /u, 'one call for the whole file, no slide named');
+  assert.deepEqual(result.slides.map((slide) => slide.picture), [null, null]);
   assert.equal(result.verbs.probe.status, 'not-run');
   assert.equal(result.verbs.edits, undefined);
   assert.deepEqual(validateResult(result).errors, []);
@@ -184,11 +187,11 @@ test('a failed open keeps PowerPoint\'s message; the next file still runs', asyn
   assert.equal(done.stopped, false);
 });
 
-test('one slide that fails to export is a null picture and a failed render naming it, not a failed file', async () => {
-  const ctx = await ready(fakeExec({ files: { 'a.pptx': { exportFail: [1] } } }));
+test('one slide whose picture cannot be resampled is a null picture and a failed render naming it, not a failed file', async () => {
+  const ctx = await ready(fakeExec({ files: { 'a.pptx': { resampleFail: [1] } } }));
   const [result] = (await runFiles(ctx, inputs(['a']), { opf: OPF })).results;
   assert.equal(result.verbs.render.status, 'failed');
-  assert.match(result.verbs.render.message, /slide 1: Slide\.Export failed/u);
+  assert.match(result.verbs.render.message, /slide 1: the picture PowerPoint wrote could not be resampled/u);
   assert.deepEqual(
     result.slides.map((slide) => slide.picture),
     [null, 'slides/slide-002.png'],
