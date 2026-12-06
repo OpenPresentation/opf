@@ -721,6 +721,16 @@
           "text": "The picture bleeds off the left and bottom of the slide: the corners there are square, and the one inside the slide stays round."
         }
       ]
+    },
+    {
+      "layout": "e9-picture-over-title",
+      "title": "A picture region listed before the title keeps its share, and the title stays below it",
+      "blocks": [
+        {
+          "region": "picture",
+          "image": "asset:photo"
+        }
+      ]
     }
   ],
   "assets": {
@@ -750,6 +760,30 @@
               "anchor": "middle"
             }
           ]
+        },
+        "e9-picture-over-title": {
+          "name": "A picture region above the title",
+          "direction": "column",
+          "regions": [
+            {
+              "name": "picture",
+              "size": 0.42,
+              "accepts": [
+                "image"
+              ],
+              "anchor": "bottom",
+              "max": 1
+            },
+            {
+              "name": "title",
+              "size": 0.58,
+              "anchor": "top"
+            }
+          ],
+          "design": {
+            "titleAlignment": "center",
+            "imageFit": "contain"
+          }
         }
       }
     }

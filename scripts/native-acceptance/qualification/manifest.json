@@ -3843,7 +3843,8 @@
       "changes": [
         "fa-37-start-end",
         "lh-69-placed-tiles",
-        "e7-engine-defects-2"
+        "e7-engine-defects-2",
+        "e9-engine-defects-3"
       ],
       "deck": "coverage-regions",
       "checks": [

@@ -18,6 +18,8 @@ after(() => rm(temp, { recursive: true, force: true }));
 // The warnings each deck shows on purpose (a deliberate case, or a known finding recorded for the release); any other warning fails.
 const EXPECTED_WARNINGS = {
 	"coverage-images": ["opf/reading-order"],
+	// E9: slide 27's layout lists its picture region above the title region, so the picture is drawn above the title it is read after.
+	"coverage-regions": ["opf/reading-order"],
 	"coverage-languages": ["opf/language-tag"],
 	"coverage-charts": ["opf/chart-mapping-adapted"],
 	"coverage-template": ["opf/variable-unfilled"],

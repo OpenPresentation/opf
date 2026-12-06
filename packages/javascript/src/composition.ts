@@ -11508,6 +11508,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const key = `${rect.row}:${rect.rowSpan}`, need = regionNeed(region.name, spanWidth(rect)) + units.length * (2 * rasterPadding + scale + (hasCards ? gap * CARD_FILL_SPACE : 0));
       centerNeeds.set(key, Math.max(centerNeeds.get(key) ?? 0, need));
     }
+    // E9 (opf#1591): a heading area below a region's cell (a record that lists a media region before its title region, in a column)
+    // keeps its rows, so the lone block of that region does not reach the foot of the content box over the title.
+    const headingBelow = (rect: CellRect): boolean => [...rects].some(([name, other]) => (name === 'title' || name === 'subtitle') && other.row >= rect.row + rect.rowSpan
+      && other.column < rect.column + rect.columnSpan && other.column + other.columnSpan > rect.column);
     const regionCell = (rect: CellRect): LayoutBox => {
       const cell = physical(logical(rect)), need = centerNeeds.get(`${rect.row}:${rect.rowSpan}`);
       return need !== undefined && need < cell.height - 1e-6 ? { ...cell, y: cell.y + (cell.height - need) / 2, height: need } : cell;
@@ -11541,7 +11545,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const whole = !!(region.bleed && rect && cell.width > 0 && lone && (lone.caption !== undefined || intrinsicImageAspect(lone.host?.image, assets) !== undefined && composeImage(lone.host ?? {}, lone.hostPath ?? lone.path, bleed(cell), bleed(cell), { ...imageContext(undefined, 'middle'), diagnostics: [], callout: undefined }).fit !== 'cover'));
       if (region.bleed && rect && cell.width > 0 && !whole) cell = bleed(cell);
       if (whole) wholePictures.add(lone!);
-      else if (rect && loneUnit && units[0] === loneUnit && plan.regions.every(other => other === region || empty.has(other.name))) cell = { ...cell, height: Math.max(cell.height, frame.y + frame.height - cell.y) };
+      else if (rect && loneUnit && units[0] === loneUnit && plan.regions.every(other => other === region || empty.has(other.name)) && !headingBelow(rect)) cell = { ...cell, height: Math.max(cell.height, frame.y + frame.height - cell.y) };
       leafItems = [];
       const arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined;
       if (arrangement && rect) {
