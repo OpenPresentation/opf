@@ -1,0 +1,227 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout-preview-index/v1",
+  "version": "2",
+  "description": "One SVG preview per layout of the catalog, keyed by the layout id, in catalog order: the layout's sample slide (scripts/editorial-previews.mjs) on the night theme (dark), drawn by the @openpresentation/opf-render this package pins with nothing set but the theme and the layout. The content is invented: Brindle Coast Path Trust: the 2026 season (an invented organization; every place, person and number is invented). ../layouts/ holds the same samples on the default theme, and ../samples.json names the photographs each sample shows. Each preview is a self-contained <svg> element with a 16:9 viewBox; scale it to any thumbnail. Written by scripts/render-previews.mjs; never edit by hand.",
+  "records": [
+    {
+      "id": "cover",
+      "file": "cover.svg",
+      "bytes": 24585
+    },
+    {
+      "id": "cover-split",
+      "file": "cover-split.svg",
+      "bytes": 43832
+    },
+    {
+      "id": "section",
+      "file": "section.svg",
+      "bytes": 997
+    },
+    {
+      "id": "section-picture",
+      "file": "section-picture.svg",
+      "bytes": 9921
+    },
+    {
+      "id": "agenda",
+      "file": "agenda.svg",
+      "bytes": 2632
+    },
+    {
+      "id": "agenda-beside",
+      "file": "agenda-beside.svg",
+      "bytes": 44849
+    },
+    {
+      "id": "statement",
+      "file": "statement.svg",
+      "bytes": 1691
+    },
+    {
+      "id": "closing",
+      "file": "closing.svg",
+      "bytes": 1620
+    },
+    {
+      "id": "text",
+      "file": "text.svg",
+      "bytes": 4704
+    },
+    {
+      "id": "list",
+      "file": "list.svg",
+      "bytes": 6229
+    },
+    {
+      "id": "list-beside",
+      "file": "list-beside.svg",
+      "bytes": 2708
+    },
+    {
+      "id": "quote",
+      "file": "quote.svg",
+      "bytes": 1659
+    },
+    {
+      "id": "two-column",
+      "file": "two-column.svg",
+      "bytes": 2122
+    },
+    {
+      "id": "three-column",
+      "file": "three-column.svg",
+      "bytes": 3397
+    },
+    {
+      "id": "pillars",
+      "file": "pillars.svg",
+      "bytes": 6269
+    },
+    {
+      "id": "comparison",
+      "file": "comparison.svg",
+      "bytes": 2590
+    },
+    {
+      "id": "process",
+      "file": "process.svg",
+      "bytes": 3759
+    },
+    {
+      "id": "timeline",
+      "file": "timeline.svg",
+      "bytes": 4233
+    },
+    {
+      "id": "faq",
+      "file": "faq.svg",
+      "bytes": 2866
+    },
+    {
+      "id": "pyramid",
+      "file": "pyramid.svg",
+      "bytes": 2178
+    },
+    {
+      "id": "inverted-pyramid",
+      "file": "inverted-pyramid.svg",
+      "bytes": 2190
+    },
+    {
+      "id": "matrix",
+      "file": "matrix.svg",
+      "bytes": 3154
+    },
+    {
+      "id": "cycle",
+      "file": "cycle.svg",
+      "bytes": 2751
+    },
+    {
+      "id": "chevrons",
+      "file": "chevrons.svg",
+      "bytes": 2323
+    },
+    {
+      "id": "vertical-process",
+      "file": "vertical-process.svg",
+      "bytes": 2380
+    },
+    {
+      "id": "org-chart",
+      "file": "org-chart.svg",
+      "bytes": 2705
+    },
+    {
+      "id": "hierarchy",
+      "file": "hierarchy.svg",
+      "bytes": 4378
+    },
+    {
+      "id": "venn",
+      "file": "venn.svg",
+      "bytes": 2010
+    },
+    {
+      "id": "metrics",
+      "file": "metrics.svg",
+      "bytes": 3441
+    },
+    {
+      "id": "metrics-beside",
+      "file": "metrics-beside.svg",
+      "bytes": 4218
+    },
+    {
+      "id": "numbers",
+      "file": "numbers.svg",
+      "bytes": 4334
+    },
+    {
+      "id": "scorecard",
+      "file": "scorecard.svg",
+      "bytes": 3471
+    },
+    {
+      "id": "image",
+      "file": "image.svg",
+      "bytes": 43212
+    },
+    {
+      "id": "image-beside",
+      "file": "image-beside.svg",
+      "bytes": 33966
+    },
+    {
+      "id": "gallery",
+      "file": "gallery.svg",
+      "bytes": 60697
+    },
+    {
+      "id": "chart",
+      "file": "chart.svg",
+      "bytes": 5574
+    },
+    {
+      "id": "chart-beside",
+      "file": "chart-beside.svg",
+      "bytes": 4532
+    },
+    {
+      "id": "table",
+      "file": "table.svg",
+      "bytes": 8266
+    },
+    {
+      "id": "table-beside",
+      "file": "table-beside.svg",
+      "bytes": 6334
+    },
+    {
+      "id": "code",
+      "file": "code.svg",
+      "bytes": 3536
+    },
+    {
+      "id": "hero",
+      "file": "hero.svg",
+      "bytes": 30298
+    },
+    {
+      "id": "dashboard",
+      "file": "dashboard.svg",
+      "bytes": 10895
+    },
+    {
+      "id": "team",
+      "file": "team.svg",
+      "bytes": 3421
+    },
+    {
+      "id": "logos",
+      "file": "logos.svg",
+      "bytes": 2309
+    }
+  ]
+}

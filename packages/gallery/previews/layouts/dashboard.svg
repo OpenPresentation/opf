@@ -1,59 +1,59 @@
-<svg aria-label="Pilot performance at a glance" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
+<svg aria-label="The season at a glance" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
 <rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="729.54" x="57.6" xml:space="preserve" y="111.6">Pilot performance at a glance</text></g>
-<g><g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="76" font-weight="700" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="243.733" xml:space="preserve" y="224.102"><tspan>52</tspan></text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="23" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="243.733" xml:space="preserve" y="275.822"><tspan>Trial participants</tspan></text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="243.733" xml:space="preserve" y="309.422"><tspan>Illustrative six-week pilot</tspan></text></g></g>
-<g><g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="76" font-weight="700" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="224.102"><tspan>84%</tspan></text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="23" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="275.822"><tspan>Task completion</tspan></text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="309.422"><tspan>Up from 68% at baseline</tspan></text></g></g>
-<g><g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="76" font-weight="700" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="993.125" xml:space="preserve" y="224.102"><tspan>6.2</tspan></text></g>
-<g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="45.333" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1095.293" xml:space="preserve" y="224.102"><tspan>min</tspan></text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="23" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1036.267" xml:space="preserve" y="275.822"><tspan>Median task time</tspan></text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1036.267" xml:space="preserve" y="308.882"><tspan>Down from 9.4 min</tspan></text></g></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="396.981">Task completion by week</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="205.851" xml:space="preserve" y="614.52">1</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="321.036" xml:space="preserve" y="614.52">2</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="436.222" xml:space="preserve" y="614.52">3</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="551.407" xml:space="preserve" y="614.52">4</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="148.258" x2="609" y1="594" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="141.958" xml:space="preserve" y="601.02">0%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="148.258" x2="609" y1="510.481" y2="510.481"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="141.958" xml:space="preserve" y="517.501">50%</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="148.258" x2="609" y1="426.961" y2="426.961"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="141.958" xml:space="preserve" y="433.981">100%</text></g>
-<rect fill="#097D65" height="113.586" width="46.074" x="182.814" y="480.414"/>
-<rect fill="#097D65" height="120.268" width="46.074" x="297.999" y="473.732"/>
-<rect fill="#097D65" height="126.949" width="46.074" x="413.185" y="467.051"/>
-<rect fill="#035343" height="140.313" width="46.074" x="528.37" y="453.687"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="205.851" xml:space="preserve" y="473.934">68%</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="321.036" xml:space="preserve" y="467.252">72%</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="436.222" xml:space="preserve" y="460.571">76%</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="551.407" xml:space="preserve" y="447.207">84%</text></g>
-<line stroke="#B8C5CE" stroke-width="1.333" x1="148.258" x2="148.258" y1="426.961" y2="594"/>
-<line stroke="#B8C5CE" stroke-width="1.333" x1="148.258" x2="609" y1="594" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="378.629" xml:space="preserve" y="651.52">Week</text></g>
-<g transform="rotate(-90 71.1 510.481)"><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="71.1" xml:space="preserve" y="517.501">Task completion</text></g></g></g>
-<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="396.981">Median task time (min) by team</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="683.186" xml:space="preserve" y="475.741">A</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="683.186" xml:space="preserve" y="559.26">B</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="688.186" x2="688.186" y1="426.961" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="688.186" xml:space="preserve" y="614.52">0.0</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="814.74" x2="814.74" y1="426.961" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="814.74" xml:space="preserve" y="614.52">2.0</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="941.293" x2="941.293" y1="426.961" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="941.293" xml:space="preserve" y="614.52">4.0</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="1067.847" x2="1067.847" y1="426.961" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1067.847" xml:space="preserve" y="614.52">6.0</text></g>
-<line stroke="#CFD8DE" stroke-width="1.333" x1="1194.4" x2="1194.4" y1="426.961" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1194.4" xml:space="preserve" y="614.52">8.0</text></g>
-<rect fill="#046B56" height="33.408" width="367.005" x="688.186" y="452.017"/>
-<rect fill="#C2C3C0" height="33.408" width="423.954" x="688.186" y="535.536"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1072.264" xml:space="preserve" y="475.741">5.8</text></g>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1128.439" xml:space="preserve" y="559.26">6.7</text></g>
-<line stroke="#B8C5CE" stroke-width="1.333" x1="688.186" x2="688.186" y1="426.961" y2="594"/>
-<line stroke="#B8C5CE" stroke-width="1.333" x1="688.186" x2="1194.4" y1="594" y2="594"/>
-<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="941.293" xml:space="preserve" y="651.52">Median task time (min)</text></g></g>
-<g/>
-<g><g><g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="16" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="246.912" x="58.112" xml:space="preserve" y="686">Illustrative example • fictional data</text></g></g></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="558.576" x="57.844" xml:space="preserve" y="111.6">The season at a glance</text></g>
+<g><g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="76" font-weight="700" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="243.733" xml:space="preserve" y="224.102"><tspan>41,200</tspan></text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="23" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="243.733" xml:space="preserve" y="275.822"><tspan>Walkers counted</tspan></text></g></g>
+<g><g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="76" font-weight="700" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="224.102"><tspan>212</tspan></text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="23" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="275.822"><tspan>Warden reports</tspan></text></g></g>
+<g><g><text fill="#046B56" font-family="Figtree, sans-serif" font-size="76" font-weight="700" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1036.267" xml:space="preserve" y="224.102"><tspan>1,940</tspan></text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="23" font-weight="500" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1036.267" xml:space="preserve" y="275.822"><tspan>Volunteer hours</tspan></text></g></g>
+<g aria-label="Walkers counted at the four gates each month from April to October 2026: 3,100 in April, rising to 9,600 in August, then 3,300 in October." role="img"><g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="398.741">Walkers by month</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="114.629" xml:space="preserve" y="645.92">Apr</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="190.686" xml:space="preserve" y="645.92">May</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="266.743" xml:space="preserve" y="645.92">Jun</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="342.8" xml:space="preserve" y="645.92">Jul</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="418.857" xml:space="preserve" y="645.92">Aug</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="494.914" xml:space="preserve" y="645.92">Sep</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="570.971" xml:space="preserve" y="645.92">Oct</text></g>
+<polyline fill="none" points="114.629,578.079 190.686,550.602 266.743,530.758 342.8,498.701 418.857,478.857 494.914,536.864 570.971,575.026" stroke="#097D65" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.667"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="114.629" xml:space="preserve" y="563.099">3,100</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="190.686" xml:space="preserve" y="535.622">4,900</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="266.743" xml:space="preserve" y="515.778">6,200</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="342.8" xml:space="preserve" y="483.721">8,300</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="418.857" xml:space="preserve" y="463.877">9,600</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="494.914" xml:space="preserve" y="521.884">5,800</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="18" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="570.971" xml:space="preserve" y="560.046">3,300</text></g>
+<line stroke="#B8C5CE" stroke-width="1.333" x1="76.6" x2="609" y1="625.4" y2="625.4"/></g></g>
+<g><rect aria-hidden="true" fill="#E7E6E1" height="54" shape-rendering="crispEdges" width="348.741" x="652" y="368.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="404.971">Gate</text></g>
+<rect aria-hidden="true" fill="#E7E6E1" height="54" shape-rendering="crispEdges" width="221.659" x="1000.741" y="368.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="404.971">Walkers</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="348.741" x="652" y="422.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="458.971">Scar Cove</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="221.659" x="1000.741" y="422.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="458.971">13,800</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="348.741" x="652" y="476.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="512.971">Skerry Harbor</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="221.659" x="1000.741" y="476.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="512.971">11,900</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="348.741" x="652" y="530.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="566.971">Tern Head</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="221.659" x="1000.741" y="530.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="566.971">9,200</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="348.741" x="652" y="584.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="662" xml:space="preserve" y="620.971">Harlmouth</text></g>
+<rect aria-hidden="true" fill="none" height="54" width="221.659" x="1000.741" y="584.221"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="25" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="1212.4" xml:space="preserve" y="620.971">6,300</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="652" x2="1000.741" y1="368.221" y2="368.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="652" x2="1000.741" y1="422.221" y2="422.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="1000.741" x2="1222.4" y1="368.221" y2="368.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="1000.741" x2="1222.4" y1="422.221" y2="422.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="652" x2="1000.741" y1="476.221" y2="476.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="1000.741" x2="1222.4" y1="476.221" y2="476.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="652" x2="1000.741" y1="530.221" y2="530.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="1000.741" x2="1222.4" y1="530.221" y2="530.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="652" x2="1000.741" y1="584.221" y2="584.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="1000.741" x2="1222.4" y1="584.221" y2="584.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="652" x2="1000.741" y1="638.221" y2="638.221"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="1000.741" x2="1222.4" y1="638.221" y2="638.221"/></g>
 </svg>
