@@ -88,6 +88,22 @@ test('every COM touch is inside a Com-* function; the main thread only waits on 
   assert.match(body('Wait-PowerPointExit'), /\.WaitForExit\(\$remaining\)/u, 'a bounded wait, no loop and nothing ended');
 });
 
+test('render: one SaveCopyAs ppSaveAsPNG per file, resampled to the asked size; Slide.Export is not used', () => {
+  // Slide.Export ignores the fonts embedded in the file (PowerPoint 16.0 build 20625, 2026-12-06): it draws a fallback face
+  // laid out with the embedded face's metrics. SaveCopyAs ppSaveAsPNG draws the embedded face.
+  assert.doesNotMatch(code, /\.Export\(/u, 'no Slide.Export, and no other Export call');
+  assert.doesNotMatch(code, /Com-ExportSlide|Ppt-Export\b/u);
+  assert.match(body('Com-SavePictures'), /\$Pres\.SaveCopyAs\(\$Folder, 18\)/u, 'ppSaveAsPNG is 18');
+  assert.equal((code.match(/SaveCopyAs\(\$Folder, 18\)/gu) ?? []).length, 1);
+  const render = body('Ppt-Render');
+  assert.match(render, /Com-SavePictures \$global:NtPres \$Folder/u);
+  assert.match(render, /Ppt-ResizePicture \$byIndex\[\$i\] \(Join-Path \$Slides \('slide-\{0:D3\}\.png' -f \$i\)\) \$Width \$Height/u);
+  assert.match(render, /\} finally \{\s+if \(Test-Path -LiteralPath \$Folder\) \{ Remove-Item -LiteralPath \$Folder -Recurse -Force/u, 'the folder PowerPoint wrote is removed');
+  assert.match(body('Ppt-ResizePicture'), /InterpolationMode\]::HighQualityBicubic/u);
+  assert.doesNotMatch(code, /HKCU:|HKLM:|ExportBitmapResolution/u, 'no registry value is read or changed');
+  assert.match(code, /Invoke-Worker 'Ppt-Render' @\{[^\n]*\} \(\[double\]\$limits\.slide \* \[math\]::Max\(1, \$count\)\)/u, 'the per-slide limit times the slide count');
+});
+
 test('change-link edits a hyperlink from Slide.Hyperlinks; the probe lists them too', () => {
   const edit = body('Com-ApplyEdit');
   assert.match(edit, /foreach \(\$link in \$slide\.Hyperlinks\) \{[\s\S]*\$link\.Address = \$new/u);
@@ -142,6 +158,12 @@ function selfTestFolder(files, extra = {}) {
   return { root, runDir, plan, scenario, entries };
 }
 
+/** Width and height of a PNG file, from its IHDR chunk. */
+function pngSize(file) {
+  const bytes = readFileSync(file);
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+}
+
 const callsOf = (scenario) => (existsSync(`${scenario}.calls`) ? readFileSync(`${scenario}.calls`, 'utf8').replace(/^﻿/u, '').trim().split(/\r?\n/u) : []);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/u, ''));
 const slides = [{ layout: 'Title Only', notes: 'n', shapes: [{ name: 'Title 1', type: 14, placeholder: { type: 1 }, left: 1, top: 2, width: 3, height: 4, text: 'Hello' }] }, { hidden: true, layout: 'Blank', shapes: [] }];
@@ -157,6 +179,7 @@ test('self-test: a clean run quits PowerPoint only after every presentation clos
     'new-app',
     'open a.pptx',
     'save-copy resaved.pptx',
+    'save-pictures a.pptx',
     'close a.pptx',
     'open a.pptx',
     'save-copy retype-cell.pptx',
@@ -176,39 +199,66 @@ test('self-test: a clean run quits PowerPoint only after every presentation clos
   assert.deepEqual([raw.open.status, raw.resave.status, raw.render.status, raw.probe.status, raw.close.status], ['done', 'done', 'done', 'done', 'done']);
   assert.deepEqual(raw.render.pixelSize, [1920, 1080]);
   assert.deepEqual(raw.slides.map((slide) => slide.picture), ['slides/slide-001.png', 'slides/slide-002.png']);
+  assert.deepEqual([raw.render.method, raw.render.savedPixelSize], ['SaveCopyAs ppSaveAsPNG, resampled', [1, 1]]);
+  // The fake writes 1 x 1 pictures; the script resamples each to the size it asked for and removes PowerPoint's folder.
+  for (const name of ['slide-001.png', 'slide-002.png']) assert.deepEqual(pngSize(path.join(folder.entries[0].dir, 'slides', name)), [1920, 1080]);
+  assert.equal(existsSync(path.join(folder.entries[0].dir, 'saved-pictures')), false);
   assert.equal(raw.sha256Before, raw.sha256After);
   assert.match(raw.sha256Before, /^[0-9a-f]{64}$/u);
 });
 
 test('self-test: a call that does not return is a timeout, the rest not-run, and PowerPoint is neither closed nor quit', { skip }, () => {
   const folder = selfTestFolder({
-    'a.pptx': { slideSize: [960, 540], slides, exportFail: [2], edits: { 'add-row': { applies: false, why: 'the file has no table' } } },
+    'a.pptx': { slideSize: [960, 540], slides, pictureBad: [2], edits: { 'add-row': { applies: false, why: 'the file has no table' } } },
     'b.pptx': { openError: "PowerPoint can't read b.pptx." },
-    'c.pptx': { slideSize: [960, 540], slides, exportHang: 1 },
+    'c.pptx': { slideSize: [960, 540], slides, saveHang: true },
     'd.pptx': { slideSize: [960, 540], slides },
   });
   const started = Date.now();
   const answer = powershell(['-File', SCRIPT, '-Plan', folder.plan, '-SelfTest', '-Fake', folder.scenario]);
   assert.equal(answer.status, 4, answer.stdout + answer.stderr);
-  assert.ok(Date.now() - started < 5600, 'the script exits on its limit, not when the hung call returns');
-  assert.match(answer.stdout, /NT16 done exit 4: PowerPoint did not answer Ppt-Export within 1\.5 s/u);
+  assert.ok(Date.now() - started < 9500, 'the script exits on its limit, not when the hung call returns');
+  assert.match(answer.stdout, /NT16 done exit 4: PowerPoint did not answer Ppt-Render within 3 s/u);
   const calls = callsOf(folder.scenario);
   assert.ok(!calls.some((call) => /^(quit|release|collect|wait-exit)/u.test(call)), 'nothing more is sent to PowerPoint after a timeout, and no wait');
   assert.ok(!calls.includes('close c.pptx'));
   const raw = (id) => readJson(path.join(folder.runDir, 'files', id, 'powerpoint-raw.json'));
   const a = raw('a~default');
   assert.equal(a.render.status, 'failed');
-  assert.match(a.render.message, /slide 2: Slide\.Export failed for slide 2 \(fake\)/u);
+  assert.match(a.render.message, /^PowerPoint exported no picture of 1 slide\(s\): slide 2: the picture PowerPoint wrote could not be resampled: /u);
+  assert.deepEqual(a.slides.map((slide) => slide.picture), ['slides/slide-001.png', null]);
   assert.deepEqual(a.edits.map((edit) => [edit.id, edit.status, edit.message ?? null]), [['retype-cell', 'done', null], ['add-row', 'not-run', 'not applicable: the file has no table']]);
   assert.deepEqual([raw('b~default').open.status, raw('b~default').open.message], ['failed', "PowerPoint can't read b.pptx."]);
   const c = raw('c~default');
   assert.deepEqual([c.open.status, c.resave.status, c.render.status, c.probe.status, c.close.status], ['done', 'done', 'timeout', 'not-run', 'not-run']);
   assert.match(c.render.message, /a POWERPNT\.EXE process may be left for the supervisor to look at/u);
   assert.ok(c.edits.every((edit) => edit.status === 'not-run'));
-  assert.deepEqual([raw('d~default').open.status, raw('d~default').open.message], ['not-run', 'not run: the run stopped earlier (PowerPoint did not answer Ppt-Export within 1.5 s)']);
+  assert.deepEqual([raw('d~default').open.status, raw('d~default').open.message], ['not-run', 'not run: the run stopped earlier (PowerPoint did not answer Ppt-Render within 3 s)']);
   const run = readJson(path.join(folder.runDir, 'powerpoint-run.json'));
   assert.equal(run.powerpointMayBeLeft, true);
   assert.equal(run.finish.status, 'not-run');
+});
+
+test('self-test: localized picture names are read by number; a wrong set of pictures or a failed save leaves every picture null', { skip }, () => {
+  const folder = selfTestFolder({
+    'a.pptx': { slideSize: [960, 540], slides, picturePrefix: 'Folie' },
+    'b.pptx': { slideSize: [960, 540], slides, pictureMissing: [1] },
+    'c.pptx': { slideSize: [960, 540], slides, saveError: 'SaveCopyAs failed (fake)' },
+  });
+  const answer = powershell(['-File', SCRIPT, '-Plan', folder.plan, '-SelfTest', '-Fake', folder.scenario]);
+  assert.equal(answer.status, 0, answer.stdout + answer.stderr);
+  const raw = (id) => readJson(path.join(folder.runDir, 'files', id, 'powerpoint-raw.json'));
+  const a = raw('a~default');
+  assert.equal(a.render.status, 'done');
+  assert.deepEqual(a.slides.map((slide) => slide.picture), ['slides/slide-001.png', 'slides/slide-002.png']);
+  const b = raw('b~default');
+  assert.deepEqual([b.render.status, b.slides.map((slide) => slide.picture)], ['failed', [null, null]]);
+  assert.match(b.render.message, /^PowerPoint saved no pictures of the slides: SaveCopyAs ppSaveAsPNG wrote 1 file\(s\) for 2 slide\(s\); which picture shows which slide is not known, so none is used$/u);
+  const c = raw('c~default');
+  assert.deepEqual([c.render.status, c.render.message, c.slides.map((slide) => slide.picture)], ['failed', 'PowerPoint saved no pictures of the slides: SaveCopyAs failed (fake)', [null, null]]);
+  for (const entry of folder.entries) assert.equal(existsSync(path.join(entry.dir, 'saved-pictures')), false);
+  // A failed render is not a failed file: the probe, the close and the edit cases still run.
+  assert.deepEqual([b.probe.status, b.close.status, c.probe.status, c.close.status], ['done', 'done', 'done', 'done']);
 });
 
 test('self-test: Office already running refuses before anything starts', { skip }, () => {
