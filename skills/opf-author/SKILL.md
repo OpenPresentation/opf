@@ -25,7 +25,7 @@ Deliver ordinary `*.opf.json` that the user can edit, validate, preview, and exp
 
 Find the host project's installed `@openpresentation/opf` version. The schemas that ship with that version are authoritative: run `opf schemas` to list them and `opf schema presentation '/$defs/Slide'` to read one part (the same schemas are exported by the package, and in an OPF source checkout they are `spec/schemas/`). The 38 layout records come from the installed `@openpresentation/gallery` package that matches the core schema (`opf catalog layouts` lists them). A repository checkout needs its normal package build before package APIs are available. Read only the definitions relevant to the task. Current source APIs can differ from older published releases.
 
-Use the [content guide](references/content.md) for payload shapes the [storyline guide](references/storyline.md) for titles, structure and placeholders, and the [design standard](references/design-standard.md) for how the deck should look: the measured ranges of a designed deck, the themes and a slide-by-slide plan. [The starter](assets/decision-brief.opf.json) is a valid complete document; its example content is illustrative, not evidence for the user's presentation.
+Use the [content guide](references/content.md) for payload shapes, the [storyline guide](references/storyline.md) for titles, structure and placeholders, and the [design standard](references/design-standard.md) for how the deck should look: the measured ranges of a designed deck, the themes and a slide-by-slide plan. [The starter](assets/decision-brief.opf.json) is a valid complete document; its example content is illustrative, not evidence for the user's presentation.
 
 ## CLI workflow
 
