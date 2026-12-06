@@ -2,44 +2,36 @@
   "deck": "gallery/business-functions/data-platform-migration-plan.opf.json",
   "entries": {
     "gallery/business-functions/data-platform-migration-plan.opf.json#0": {
-      "sha256": "f04cb203d2029d5c8b2dbca9030f6509b33bbeeb8dc40223e33727ae09dfde65",
-      "bytes": 6321
+      "sha256": "0b5d9a24fb71c6449edfeac376478f667e6b69c13b05807d500ef5907c7a35cc",
+      "bytes": 5014
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#1": {
-      "sha256": "56eacf09794d4aa5790b283c9f87b5cb55515caa71048560d4bdbdd89fa35b2c",
-      "bytes": 9851
+      "sha256": "57cdbdfa9a347f0b6f241b778ef2f928e26d925035f8cd9b0a3ff331f33fb80d",
+      "bytes": 7832
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#2": {
-      "sha256": "9957f22bdbd491c7b3979ddf568d0ef7252c7fc6bb892fca1958fd6b18644547",
-      "bytes": 5075
+      "sha256": "2d236bc45f99c85e31ec1d5380edcfdd6116848d0affac51c8c6bfe08d253f7d",
+      "bytes": 9789
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#3": {
-      "sha256": "705b9e163cc42015e2397c7705aeb55571ee334871ccfdaeada7f775678af760",
-      "bytes": 6434
+      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
+      "bytes": 3228
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#4": {
-      "sha256": "993d52326b9616c9c1a7058244e08dd5d01d74cb37fa5c777c2be39dd94dad26",
-      "bytes": 10581
+      "sha256": "7fd3645d8d126c4e75930e125a5c6d098a7519130902afcf36f9eeb3864a2024",
+      "bytes": 9783
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#5": {
-      "sha256": "224da94999bcff8528ae21bd1a63332f643bcf8149661a19aaea01d9b0afa535",
-      "bytes": 12910
+      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
+      "bytes": 8010
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#6": {
-      "sha256": "d92bfa01ddda9acaa3a2c6081fe827d6dc9178c44ec9818293ee086d3f563f9d",
-      "bytes": 9113
+      "sha256": "57e4aa1ad8cd43a42ad4b0f1486cfe26b39ef8734f74ce6090560b891d45592f",
+      "bytes": 10060
     },
     "gallery/business-functions/data-platform-migration-plan.opf.json#7": {
-      "sha256": "db1065caf055fec40558fa89c2a74b4f75effc49acbe6bc0e2e341c0db06113c",
-      "bytes": 3474
-    },
-    "gallery/business-functions/data-platform-migration-plan.opf.json#8": {
-      "sha256": "cfd23576e103febb6fd11bf2bde3845bf403bbda88d784134249a80bea8c31c4",
-      "bytes": 4937
-    },
-    "gallery/business-functions/data-platform-migration-plan.opf.json#9": {
-      "sha256": "57b26a0aada4dde5865b6e13f63c67c424e54d49b5a98583ee8d903fd52b6867",
-      "bytes": 9817
+      "sha256": "b7cd36d0eb3312ae04ec8e9f3fb79574f6db9df7fc5c560593212784f6850c1b",
+      "bytes": 6197
     }
   }
 }

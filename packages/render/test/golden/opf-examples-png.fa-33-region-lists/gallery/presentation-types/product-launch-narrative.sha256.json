@@ -2,44 +2,36 @@
   "deck": "gallery/presentation-types/product-launch-narrative.opf.json",
   "entries": {
     "gallery/presentation-types/product-launch-narrative.opf.json#0": {
-      "sha256": "0f376332fea91791b3ea4291139ed03f68fcb4e7b1ea805f00a32ddb7a0259a8",
-      "bytes": 8972
+      "sha256": "a40ee3ff91cd6af247ebbb40ed26042a035d477634e1d614d88cf15c8ceb9691",
+      "bytes": 4620
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#1": {
-      "sha256": "76cd5d06d15a7d6b3dab6af91577554315925f8cc7eb6e47499fb85e43226533",
-      "bytes": 14574
+      "sha256": "e6f9133f0244c0ad7405327ef2b54865e621b284e8676d622fc1655b5fc9801b",
+      "bytes": 5843
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#2": {
-      "sha256": "d5c0a0cadcfc66249e3d53f497a3b4c373edfa3d2e1e068bbe7661cff1f551c6",
-      "bytes": 7053
+      "sha256": "655005155f1919d71e8dd170ef2421b4ea4d0409eab6ffc88e8a8a83fce57005",
+      "bytes": 7333
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#3": {
-      "sha256": "5c86ace62144c04d57d1bb1ede75ee920398be3682e3ac364390cfe744390d40",
-      "bytes": 11612
+      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
+      "bytes": 6787
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#4": {
-      "sha256": "f510d15aae7ac8e25f874111fec7c0b39d50a27a4b007ec5a01a25a518217a3c",
-      "bytes": 16645
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#5": {
-      "sha256": "a83beb6f824af9ede222187a4e2a6476b0172550ea4f7d677a58f2fc31f10f01",
-      "bytes": 18267
+      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
+      "bytes": 12423
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#6": {
-      "sha256": "a85a118772785193749742539d6aac122f0e0c9737a59c67d2b2a53dc3334cfe",
-      "bytes": 14277
+      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
+      "bytes": 7705
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#7": {
-      "sha256": "ee3eb331b29d97e0adddfe3ad8cd8ee1f2152887aa4f66b75fe91e105885ecca",
-      "bytes": 14202
-    },
-    "gallery/presentation-types/product-launch-narrative.opf.json#8": {
-      "sha256": "8886ef9e7edba556256992637fcf90768190a3f47b24ff31452c9ce4715d3e74",
-      "bytes": 7798
-    },
-    "gallery/presentation-types/product-launch-narrative.opf.json#9": {
-      "sha256": "e6dd380e4c88c82c768dd25d1c39b45f98d458b27efd3518f5eb71a05f44c43f",
-      "bytes": 14942
+      "sha256": "48f11862f59234c54c086812466def586a225765a0013c97876cc21f5e0b7480",
+      "bytes": 5797
     }
   }
 }

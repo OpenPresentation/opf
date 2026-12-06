@@ -2,20 +2,36 @@
   "deck": "gallery/industries/branch-modernization-investment-case.opf.json",
   "entries": {
     "gallery/industries/branch-modernization-investment-case.opf.json#0": {
-      "sha256": "4cafd7aa34d5c316b3acf65d5b2abc21e4390e4ed11b70307869e7214baa1cc4",
-      "bytes": 6933
+      "sha256": "68f1393cd44038603b1d55fe884951bda2153322ca10d0ec5e535dcfe9340942",
+      "bytes": 6075
     },
     "gallery/industries/branch-modernization-investment-case.opf.json#1": {
-      "sha256": "274409c258e2fd659d49ce8827a5ade106c21ead53f067bd77af89d5e414074b",
-      "bytes": 10882
+      "sha256": "62da17abca9a557ad8fca590f36978db4001774f336aa502461159626f64a207",
+      "bytes": 8349
     },
     "gallery/industries/branch-modernization-investment-case.opf.json#2": {
-      "sha256": "b30d47bf42c9b69fb6577626902c9d91edd84fef5baaa700179fbd9c8b8fd0fe",
-      "bytes": 4301
+      "sha256": "f58b1eb4b006bd101f01d278e116efa118e5fa8f66034891b56c3f67c880c89b",
+      "bytes": 7069
     },
     "gallery/industries/branch-modernization-investment-case.opf.json#3": {
-      "sha256": "e502aebf5b45e9cbc92fef7df231d7a5a1e579609a57386e8bd511428196486d",
-      "bytes": 8084
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "gallery/industries/branch-modernization-investment-case.opf.json#4": {
+      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
+      "bytes": 12174
+    },
+    "gallery/industries/branch-modernization-investment-case.opf.json#5": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "gallery/industries/branch-modernization-investment-case.opf.json#6": {
+      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
+      "bytes": 8412
+    },
+    "gallery/industries/branch-modernization-investment-case.opf.json#7": {
+      "sha256": "b8d18c9133434a75b6e337a695964d6ccaa4da80d3319ea8e89371e83fd57993",
+      "bytes": 6136
     }
   }
 }

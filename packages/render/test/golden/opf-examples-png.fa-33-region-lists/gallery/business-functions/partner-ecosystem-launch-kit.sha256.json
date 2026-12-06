@@ -2,20 +2,36 @@
   "deck": "gallery/business-functions/partner-ecosystem-launch-kit.opf.json",
   "entries": {
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#0": {
-      "sha256": "3133d496b4a9acefa8f65db6de55605ee4fda0b607a7fc4f7cbe68f10bde4f1e",
-      "bytes": 5795
+      "sha256": "e306570226fb7d74d025c9203be4b045d7040e6599ba713e55184a5c8719fe6a",
+      "bytes": 5201
     },
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#1": {
-      "sha256": "e4778dcd3fa6382e4cd19a849380d7f23ce5b17edd121f3aac1b25655b05b1c7",
-      "bytes": 12108
+      "sha256": "a449bcada230d7f42f302025a5d47e542b048b07c7db7dadc408302d30009283",
+      "bytes": 9469
     },
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#2": {
-      "sha256": "831955b1351f57f5574d0dabf3974d7e40390c282aab9b7f3cdd94115553a4b3",
-      "bytes": 6569
+      "sha256": "57d7559923025c4a8d54b25a9539c5b3733fea94f7aa5681fb2548c984b2df73",
+      "bytes": 9092
     },
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#3": {
-      "sha256": "4e32cd2aaf98a7cb98474fb04dd333b77a8c30b3a9d62b877ba1c9580281cf77",
-      "bytes": 6938
+      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
+      "bytes": 2830
+    },
+    "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#4": {
+      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
+      "bytes": 12423
+    },
+    "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#5": {
+      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
+      "bytes": 7028
+    },
+    "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#6": {
+      "sha256": "ec258d1908ed086919ed290221e178ce24278f42b8877ad8ce8dbb5252e8729d",
+      "bytes": 5729
+    },
+    "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#7": {
+      "sha256": "cba0ed66b924a7b7963336905b2a0ad5bab2e4c783de9533ea5b3bf18156ecf1",
+      "bytes": 6115
     }
   }
 }

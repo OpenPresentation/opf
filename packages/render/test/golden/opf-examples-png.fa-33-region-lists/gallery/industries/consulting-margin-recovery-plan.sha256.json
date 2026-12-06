@@ -2,28 +2,36 @@
   "deck": "gallery/industries/consulting-margin-recovery-plan.opf.json",
   "entries": {
     "gallery/industries/consulting-margin-recovery-plan.opf.json#0": {
-      "sha256": "b557a2245837a4da735ee78337460a2a309792489ae197a65eec9f4e876e7689",
-      "bytes": 11070
+      "sha256": "f18fb9e8cf1934b25f713de3125e20b36b511914ec10a733e63fa8bfff7cc828",
+      "bytes": 5955
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#1": {
-      "sha256": "2d90ac8ba4d647e01fd0dcd492a1413dd8453e62cc5eeaba13c082337ba33a70",
-      "bytes": 14018
+      "sha256": "7079041c61f565c80a23bcabc44f30010d49b8f39cc0e0a257f538feb5f1caba",
+      "bytes": 6101
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#2": {
-      "sha256": "f253e73d4f22259c72c0a460f5bfbf6795bd795fd7aa3bd65f4b8574a03099d6",
-      "bytes": 8030
+      "sha256": "98681e12a57f8f0183395185f5987f7bb98c56ccbb8e52089a1567f4c26f24c3",
+      "bytes": 6979
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#3": {
-      "sha256": "100bb55a028054b1949499348dee3c2805891687f81905d116262d998fe966e9",
-      "bytes": 10555
+      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
+      "bytes": 6787
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#4": {
-      "sha256": "4e1df8362c09e48851eff7438fe003eefd74346a227fc764064de935f04f38f6",
-      "bytes": 16973
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#5": {
-      "sha256": "6a213d07f2fe753f7dc29fc5d66e7f0be092a2875a37b04d23142f1aba7cf415",
-      "bytes": 10979
+      "sha256": "d722e7b12f3234746bc12ed7a2f62fcfda26b9367acdbd1a43beb7ffcb96c9f1",
+      "bytes": 9881
+    },
+    "gallery/industries/consulting-margin-recovery-plan.opf.json#6": {
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
+    },
+    "gallery/industries/consulting-margin-recovery-plan.opf.json#7": {
+      "sha256": "0c3209f393e9826e0a33d02b3dd18a0170b5cc6f55530392d63731bb7407e11e",
+      "bytes": 6166
     }
   }
 }
