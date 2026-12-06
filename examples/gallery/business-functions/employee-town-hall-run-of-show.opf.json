@@ -1,163 +1,237 @@
 {
+  "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Employee Town Hall Run of Show",
+  "description": "A fictional 10-slide deck for Copperline Health (Corporate communications) in the night theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-US",
   "audience": [
     "internal-team"
   ],
   "purpose": "persuade",
-  "tone": "persuasive",
-  "narrative": "strategic-narrative",
+  "tone": {
+    "id": "persuasive",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ]
+  },
+  "organization": {
+    "id": "copperline-health",
+    "name": "Copperline Health",
+    "domain": "copperline-health.example"
+  },
+  "takeaway": "Align leaders on narrative, timing, and live questions",
   "design": {
-    "theme": "studio",
-    "colorScheme": "steel-blue",
-    "fontScheme": "impact",
-    "dimensions": "letter",
-    "background": "#FFFFFF",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
+    "theme": "night"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "Corporate communications",
       "title": "Employee Town Hall Run of Show",
-      "subtitle": "Copperline Health Corporate communications",
-      "notes": "Open by naming the decision: Align leaders on narrative, timing, and live questions."
+      "subtitle": "Copperline Health, first-quarter readout",
+      "notes": "Open by naming the decision: align leaders on narrative, timing, and live questions."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Copperline Health should focus the next cycle on ",
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Today",
+      "blocks": [
         {
-          "text": "align leaders on narrative, timing, and live questions",
-          "bold": true,
-          "color": "#6B27D5"
-        },
-        " while making the operating tradeoffs clear to corporate communications stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "line-with-markers",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              18,
-              15
-            ],
-            [
-              "Q2",
-              22,
-              17
-            ],
-            [
-              "Q3",
-              25,
-              19
-            ],
-            [
-              "Q4",
-              29,
-              21
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Next",
-      "layout": "list",
-      "title": "Next Steps",
-      "items": [
-        "Agree on the owner for corporate communications.",
-        "Confirm the reporting cadence.",
-        "Return with the first progress readout."
-      ]
-    }
-  ],
-  "catalogs": {
-    "default": {
-      "source": "https://www.pptx.gallery",
-      "narratives": {
-        "strategic-narrative": {
-          "name": "Strategic Narrative",
-          "summary": "The change-driven founder/sales arc: a tectonic shift creates winners and losers, the audience must respond, and your product is the only credible way to land in the winners' camp. Used for top-of-funnel sales pitches, board re-positioning, and high-stakes founder talks.",
-          "audienceFit": [
-            "customers",
-            "prospects",
-            "board",
-            "investors",
-            "executives"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 30
-          },
-          "tags": [
-            "strategic",
-            "sales",
-            "positioning",
-            "category"
-          ],
-          "beats": [
+          "region": "body",
+          "items": [
             {
-              "id": "shift",
-              "name": "The Shift",
-              "description": "Open by naming a large, undeniable change in the world that the audience already half-believes. Technology, regulation, customer behavior, economics — pick the shift that recasts the audience's reality. The shift, not your product, is the protagonist of the first half of the deck."
+              "text": "What we measured",
+              "description": "The pilot in numbers."
             },
             {
-              "id": "stakes",
-              "name": "Winners and Losers",
-              "description": "Make the consequences of the shift concrete. Who wins, who loses, by how much, on what timeframe. Use specific examples — companies, products, segments — that have already moved or are about to. The audience should feel that standing still is the riskiest choice."
+              "text": "What changes",
+              "description": "Three moves and their sequence."
             },
             {
-              "id": "promised-land",
-              "name": "Promised Land",
-              "description": "Paint a vivid picture of the future state your audience could occupy if they navigate the shift well. Describe outcomes, not features. The promised land must feel desirable, achievable, and meaningfully different from where they are today."
-            },
-            {
-              "id": "obstacles",
-              "name": "Old Game",
-              "description": "Show why the existing playbook can't get the audience to the promised land. Name the legacy approach honestly and credit what it once did, then explain why the shift has rendered it insufficient. Avoid strawmen — the more fairly you state the old game, the more credible your new game becomes."
-            },
-            {
-              "id": "mechanism",
-              "name": "New Game",
-              "description": "Introduce your category-defining approach as the way to play the new game. Show the principles or capabilities that make it possible only now. Emphasize what's structurally different from the old game, not what's marginally better."
-            },
-            {
-              "id": "evidence",
-              "name": "Evidence",
-              "description": "Prove the new game works. Customer outcomes, named logos, before/after data, third-party validation. Choose evidence that maps directly to the shift you opened with — proof that other audiences in the same boat made it to the promised land."
-            },
-            {
-              "id": "ask",
-              "name": "Call to Action",
-              "description": "Close with the single decision you want the audience to make. Frame it as the obvious next move given the shift, the stakes, and the new game. Make it small enough to say yes to today and large enough to start a real engagement.",
-              "layout": "list"
+              "text": "What happens next",
+              "description": "The first step."
             }
           ]
         }
-      },
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "The job in one line: align leaders on narrative, timing, and live questions."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The first phase in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "1,880",
+            "label": "Cases handled in the pilot"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "80%",
+            "label": "Adoption after sixty days"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "92%",
+            "label": "Teams on the new routine"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Every site got faster",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Site",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "North",
+                  14,
+                  10
+                ],
+                [
+                  "Harbor",
+                  12,
+                  9
+                ],
+                [
+                  "Central",
+                  21,
+                  12
+                ],
+                [
+                  "Valley",
+                  15,
+                  12
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "After"
+              ]
+            },
+            "alt": "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most."
+          }
+        },
+        {
+          "text": "Days per case fell everywhere. Central, once the slowest, improved the most."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "What changes",
+      "subtitle": "Part two: three changes"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "vertical-process",
+      "title": "How a site joins",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Nominate a lead",
+            "Train the team",
+            "Start the routine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "layout": "matrix",
+      "title": "Four ways to run the rollout",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Small and fast",
+            "Small and slow",
+            "Broad and fast",
+            "Broad and slow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Fund the pilot, then decide",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "We return with results in ninety days.\nhello@copperline-health.example"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "example": {
+      "folder": "business-functions",
+      "scenario": "employee-town-hall-run-of-show",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
       "audiences": {
         "internal-team": {
           "name": "Internal Team",
@@ -247,135 +321,63 @@
         }
       },
       "themes": {
-        "studio": {
-          "name": "Studio",
-          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
-          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
-          "colorScheme": "studio",
-          "fontScheme": "figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Off-white",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "sand",
-              "name": "Sand",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Sea green",
-              "variant": "accent1"
-            },
-            {
-              "id": "ink",
-              "name": "Ink",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "default",
-            "modern",
-            "calm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "steel-blue": {
-          "name": "Steel Blue",
-          "accent1": "#4C5D8B",
-          "accent2": "#5690C2",
-          "accent3": "#224E89",
-          "accent4": "#5198A4",
-          "accent5": "#596982",
-          "accent6": "#948797",
-          "dark1": "#2C2F3A",
-          "dark2": "#2B3651",
-          "followedHyperlink": "#224E89",
-          "hyperlink": "#4C5D8B",
-          "light1": "#F6F7FB",
-          "light2": "#E7EAF4",
-          "summary": "Cool steel blues for credible, data-forward presentations.",
-          "description": "A steel-blue palette that combines credibility, precision, and calm. Useful for analysis-heavy decks.",
-          "tags": [
-            "calm",
-            "precise",
-            "measured",
-            "professional",
-            "analytical"
-          ]
-        },
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "impact": {
-          "name": "Impact",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Impact",
-          "minor": "Grandview",
-          "textSample": "Strong bold headline",
-          "type": "sans-serif",
-          "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."
-        },
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -414,11 +416,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -428,23 +430,90 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -454,35 +523,106 @@
               "name": "title"
             },
             {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "vertical-process": {
+          "name": "Vertical process",
+          "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
@@ -491,16 +631,150 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "vertical-process"
+            }
+          ],
+          "description": "Show 1 to 8 steps that follow one another from top to bottom, each a box with an arrow to the next, beside the title. Write one short list entry per step, in order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/vertical-process.svg"
+          }
+        },
+        "matrix": {
+          "name": "Matrix",
+          "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "matrix"
+            }
+          ],
+          "description": "Show four parts that together make a whole, or the four cases of two choices, as a 2 x 2 matrix. Write four short list entries, in the order top left, top right, bottom left, bottom right; another count is drawn as a grid of cards.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/matrix.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

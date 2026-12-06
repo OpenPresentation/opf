@@ -1,298 +1,289 @@
 {
+  "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Ambulatory Access Recovery Plan",
+  "description": "A fictional 10-slide deck for Northstar Care Network (Healthcare operations) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-US",
   "audience": [
     "academic"
   ],
   "purpose": "align",
-  "tone": "authoritative",
-  "narrative": "board-meeting",
+  "tone": {
+    "id": "authoritative",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ]
+  },
+  "organization": {
+    "id": "northstar-care-network",
+    "name": "Northstar Care Network",
+    "domain": "northstar-care-network.example"
+  },
+  "takeaway": "Reduce missed appointments while protecting clinician capacity",
   "design": {
-    "theme": "studio",
-    "colorScheme": "slate-gray",
-    "fontScheme": "aptos",
-    "dimensions": {
-      "preset": "16:10",
-      "widthInches": 13.333,
-      "heightInches": 8.333
-    },
-    "background": "light1",
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "cover",
-    "listBullet": "character"
+    "theme": "studio"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "Healthcare operations",
       "title": "Ambulatory Access Recovery Plan",
-      "subtitle": "Northstar Care Network Healthcare operations",
-      "notes": "Open by naming the decision: Reduce missed appointments while protecting clinician capacity."
+      "subtitle": "Northstar Care Network, spring review",
+      "notes": "Open by naming the decision: reduce missed appointments while protecting clinician capacity."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Northstar Care Network should focus the next cycle on ",
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Today",
+      "blocks": [
         {
-          "text": "reduce missed appointments while protecting clinician capacity",
-          "bold": true,
-          "color": "#1B49CB"
-        },
-        " while making the operating tradeoffs clear to healthcare operations stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "100pct-stacked-area",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              12,
-              9
-            ],
-            [
-              "Q2",
-              16,
-              11
-            ],
-            [
-              "Q3",
-              19,
-              13
-            ],
-            [
-              "Q4",
-              23,
-              15
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Next",
-      "layout": "list",
-      "title": "Next Steps",
-      "items": [
-        "Agree on the owner for healthcare operations.",
-        "Confirm the reporting cadence.",
-        "Return with the first progress readout."
-      ]
-    }
-  ],
-  "catalogs": {
-    "default": {
-      "source": "https://www.pptx.gallery",
-      "narratives": {
-        "board-meeting": {
-          "name": "Board Meeting",
-          "summary": "Comprehensive board update covering CEO commentary, key metrics, financials, functional updates, and forward-looking topics. Designed to keep directors informed, aligned, and ready to advise. Use the full set for in-person quarterly meetings; trim sections for monthly checkpoints.",
-          "audienceFit": [
-            "board",
-            "directors",
-            "executives",
-            "investors"
-          ],
-          "duration": {
-            "min": 60,
-            "max": 180
-          },
-          "tags": [
-            "rhythm-of-business",
-            "board",
-            "governance",
-            "executive"
-          ],
-          "beats": [
+          "region": "body",
+          "items": [
             {
-              "id": "introduction",
-              "name": "Introduction",
-              "description": "Set the tone for the meeting and walk through the agenda in one slide. Signal which sections are for discussion versus information so directors know where their time is most valuable.",
-              "layout": "cover",
-              "instructions": "Set the tone",
-              "type": "text"
+              "text": "Where we stand",
+              "description": "Three numbers and one chart."
             },
             {
-              "id": "ceo-update",
-              "name": "CEO Update",
-              "description": "Deliver the CEO's view of the period: what changed, what mattered, where the company stands. Two or three sentences in the speaker's voice — board members read this slide first.",
-              "instructions": "Deliver company insights",
-              "type": "text",
-              "layout": "text"
+              "text": "What we propose",
+              "description": "The changes, in order."
             },
             {
-              "id": "highlights",
-              "name": "Highlights",
-              "description": "Share major successes across the business. Customer wins, launches, hires, milestones. Specific and brief; this is the slide that sets the tone, not the slide that proves the case.",
-              "instructions": "Share major successes",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "challenges",
-              "name": "Challenges",
-              "description": "Address the obstacles facing the business honestly. Boards earn their value when surfaced to real problems; under-disclosure here erodes trust faster than the problems themselves.",
-              "instructions": "Address potential obstacles",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "company-needs",
-              "name": "Company Needs",
-              "description": "Identify where the business needs the board's help: introductions, decisions, advice. Specific asks turn the meeting from a report into a working session.",
-              "instructions": "Identify support requirements",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "funnel-metrics",
-              "name": "Funnel Metrics",
-              "description": "Discuss the sales pipeline: leads, conversion, velocity, win rate. Use the metrics that match the company's current motion; resist the temptation to show the same chart you showed last quarter for continuity's sake.",
-              "instructions": "Discuss sales progress",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "engagement-metrics",
-              "name": "Engagement Metrics",
-              "description": "Analyze customer interaction: usage, retention, NPS, expansion. Show whether the product is being loved or only being bought.",
-              "instructions": "Analyze customer interaction",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "financial-metrics",
-              "name": "Financial Metrics",
-              "description": "Review fiscal health: revenue, gross margin, burn, runway, cash. One slide directors can scan in twenty seconds and trust the numbers on.",
-              "instructions": "Review fiscal health",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "performance-vs-plan",
-              "name": "Performance vs Plan",
-              "description": "Compare actuals to plan across the metrics that matter most. Variance is the slide directors will probe; show your work, name the drivers, propose adjustments.",
-              "instructions": "Compare objectives and actuals",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "org-chart",
-              "name": "Org Chart",
-              "description": "Present the team structure and any key changes since the last meeting. Directors track org evolution as a leading indicator; help them see hires, departures, and reshapes clearly.",
-              "instructions": "Present team structure",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "product-roadmap",
-              "name": "Product Roadmap",
-              "description": "Highlight the product plan and what ships when. Pair each major bet with the customer or business outcome it serves.",
-              "instructions": "Highlight future plans",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "quality",
-              "name": "Quality",
-              "description": "Showcase the product quality bar: reliability, defect rates, support outcomes. Directors take quality as a proxy for engineering culture; let the data speak.",
-              "instructions": "Showcase product's standards",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "engineering-update",
-              "name": "Engineering Update",
-              "description": "Communicate technical progress, key bets, and platform investments. Translate engineering work into business consequences directors can evaluate.",
-              "instructions": "Communicate technical progress",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "marketing-update",
-              "name": "Marketing Update",
-              "description": "Update on demand-gen, brand, and category-shaping efforts. Connect spend to pipeline and pipeline to revenue; avoid 'campaigns we ran' lists.",
-              "instructions": "Update on promotional efforts",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "business-development-update",
-              "name": "Business Development Update",
-              "description": "Speak to growth initiatives: partnerships, channels, alliances. Each entry should have a stage, an owner, and a credible upside.",
-              "instructions": "Speak on growth initiatives",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "operations-update",
-              "name": "Operations Update",
-              "description": "Discuss day-to-day operations: people ops, finance, legal, IT. Brief but explicit — directors notice when ops is missing.",
-              "instructions": "Discuss day-to-day activities",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "special-topic-1",
-              "name": "Special Topic 1",
-              "description": "Discuss the period's first deep-dive topic. This is where the board does its highest-leverage work; pose the question, show the analysis, ask for their view.",
-              "instructions": "Discuss selected subject",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "special-topic-2",
-              "name": "Special Topic 2",
-              "description": "Cover the second deep-dive topic, framed the same way. Two specials per meeting; more, and the meeting becomes a recital.",
-              "instructions": "Touch on additional topic",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "feedback",
-              "name": "Feedback",
-              "description": "Elicit the board's perspective with concrete prompts. The strength of board governance is in its candor — invite it explicitly.",
-              "instructions": "Elicit board's thoughts",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "formalities",
-              "name": "Formalities",
-              "description": "Conclude with the necessary governance items: votes, approvals, committee reports, document acknowledgments. Run them efficiently and document the outcomes.",
-              "instructions": "Conclude with necessary formalities",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "closing-remarks",
-              "name": "Closing Remarks",
-              "description": "Close with concluding observations and the agenda for the next meeting. End on a forward-looking note; directors should leave knowing what to watch.",
-              "layout": "closing",
-              "instructions": "Concluding observations",
-              "type": "text"
+              "text": "What we need",
+              "description": "One decision."
             }
           ]
         }
-      },
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "One goal this cycle: reduce missed appointments while protecting clinician capacity."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The first phase in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "18%",
+            "label": "Shorter cycle time",
+            "description": "Against last year"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "70%",
+            "label": "Weekly targets met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "66",
+            "label": "Satisfaction score",
+            "description": "Up from 54"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "The gain widens every quarter",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Last year",
+                "This year"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  40,
+                  44
+                ],
+                [
+                  "Q2",
+                  43,
+                  52
+                ],
+                [
+                  "Q3",
+                  46,
+                  60
+                ],
+                [
+                  "Q4",
+                  49,
+                  68
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "This year"
+              ]
+            },
+            "alt": "Columns for four quarters, last year and this year. This year is higher in every quarter and the gap grows from the first quarter to the fourth."
+          }
+        },
+        {
+          "text": "This year leads in every quarter, and the gap keeps growing."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "What we propose",
+      "subtitle": "Part two: the plan from here"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "Four steps to the first result",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Baseline",
+              "description": "Two weeks of numbers.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Pilot",
+              "description": "Two sites, one routine.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Review",
+              "description": "Compare with the baseline.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Decide",
+              "description": "Scale, adjust or stop.",
+              "start": 4
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "layout": "table-beside",
+      "title": "Who decides what",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Decision",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "Budget",
+                "Finance lead"
+              ],
+              [
+                "Staffing",
+                "Site managers"
+              ],
+              [
+                "Timing",
+                "Program office"
+              ]
+            ]
+          }
+        },
+        {
+          "region": "aside",
+          "text": "Every decision has one owner. Anything else goes to the steering group."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Approve the next milestone",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "We return with results in ninety days.\nhello@northstar-care-network.example"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "example": {
+      "folder": "industries",
+      "scenario": "ambulatory-access-recovery-plan",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
       "audiences": {
         "academic": {
           "name": "Academic",
@@ -431,87 +422,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "slate-gray": {
-          "name": "Slate Gray",
-          "accent1": "#566875",
-          "accent2": "#7990A0",
-          "accent3": "#454F58",
-          "accent4": "#8C8781",
-          "accent5": "#525C64",
-          "accent6": "#7E90A6",
-          "dark1": "#2A2F34",
-          "dark2": "#2A3843",
-          "followedHyperlink": "#454F58",
-          "hyperlink": "#566875",
-          "light1": "#F5F7FA",
-          "light2": "#E6ECF0",
-          "summary": "Slate grays and soft near-black text for understated executive communication.",
-          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
-          "tags": [
-            "neutral",
-            "minimal",
-            "mature",
-            "analytical",
-            "restrained"
-          ]
-        },
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "aptos": {
-          "name": "Aptos",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Aptos Display",
-          "minor": "Aptos",
-          "textSample": "Modern clean design",
-          "type": "sans-serif",
-          "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
-        },
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -547,11 +457,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -561,23 +471,90 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -587,35 +564,106 @@
               "name": "title"
             },
             {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
           "direction": "column",
           "regions": [
             {
@@ -624,16 +672,170 @@
             {
               "name": "body",
               "accepts": [
+                "timeline",
                 "list",
                 "text",
-                "group"
+                "metric",
+                "group",
+                "diagram"
               ],
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

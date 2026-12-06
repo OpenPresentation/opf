@@ -1,283 +1,363 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Developer Conference Talk",
-  "description": "Developer Conference Talk is a fictional OPF example for conference talk teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "developer-conference-talk",
-  "language": "en-AU",
+  "description": "A fictional 12-slide deck for VectorTrail (Conference talk) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "candidates",
-    {
-      "id": "general-public",
-      "attentionBudgetMinutes": 29,
-      "technicalFluency": "mixed",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "reveal"
-      ],
-      "recommendedTones": [
-        "technical"
-      ]
-    }
+    "candidates"
   ],
-  "purpose": {
-    "id": "educate",
-    "outcome": "Teach builders how to design observable agent workflows",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "technical",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "reveal",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "vibes",
-      "primary": "#0F172A",
-      "secondary": "#1B49CB",
-      "accent": "#036247",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "tenorite",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": {
-      "type": "theme",
-      "slot": "light2"
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Conference talk",
-      "title": "Developer Conference Talk",
-      "subtitle": "VectorTrail Conference talk",
-      "notes": "Open by naming the decision: Teach builders how to design observable agent workflows."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "VectorTrail should focus the next cycle on ",
-        {
-          "text": "teach builders how to design observable agent workflows",
-          "bold": true,
-          "color": "#0F172A"
-        },
-        " while making the operating tradeoffs clear to conference talk stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "100pct-stacked-column",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              27,
-              24
-            ],
-            [
-              "Q2",
-              31,
-              26
-            ],
-            [
-              "Q3",
-              34,
-              28
-            ],
-            [
-              "Q4",
-              38,
-              30
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Conference talk",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Conference talk execution path",
-        "description": "Major milestones for VectorTrail.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for teach builders how to design observable agent workflows.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "educate",
+  "tone": "technical",
   "organization": {
     "id": "vectortrail",
     "name": "VectorTrail",
-    "legalName": "VectorTrail, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "vectortrail.example",
-    "email": "hello@vectortrail.example",
-    "phone": "+15551000083",
-    "tagline": "Teach builders how to design observable agent workflows",
-    "role": "primary",
-    "socials": {
-      "instagram": "@vectortrail",
-      "threads": "https://threads.example/vectortrail"
-    }
+    "domain": "vectortrail.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Samira Okafor",
-    "title": "Chief of Staff",
-    "organization": "vectortrail",
-    "bio": "Leads conference talk planning for VectorTrail.",
-    "socials": {
-      "instagram": "@vectortrail-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Teach builders how to design observable agent workflows",
-  "duration": 16,
-  "tags": [
-    "presentation-types",
-    "conference-talk",
-    "educate",
-    "technical",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPklEQVR42u3dsWoUWxzAYdNMY7HlNmqh3YJFqpxWzisEtjOw5AGCEIhtutSxUYJlCjsLp9ze4YY0p7SKkDxAKqu9d2BuuAhZs9c5u+PM98G/NuCZH7Mzu+c8egQAAAAAAAAAAAAAAEAPxVDNYqjmMVS3MVSLjHMVQ3UWQ7W96t9YlGm7KNNZUaarokyLjHNblGn+z78zszKg3+F7HEP1JXP07puDFeJ3kDl6982XokyPrRToZwA3Fb9/Z+8B8dvbUPzuImilQD8/9i42PNcxVFtL4rdVlOl6wwFc+DgM/QvgvAMBrGe6JIDTDsSvnrkVA/0K4G1HAniyJIAnHQngrRUD/QrgoiPzbkkA33UkgAsrBgRQAAEBFEBAAAUQEEABBARQAAEBFEBAAAXwfxmNJ4ej8eSv0XjyYzSeLIz5g+dHs5YPBVAAfxW+F81iceGYPk69tl8IoADeF0DxM72PoAAK4H0fe10gZghzKIAC6O7PuAsUQAFsAuiFhxnMixEBFMCfA+jCMIMZARRAd4DGHaAACqBngMYzQAH0FtiFYbwFFkDfAzTG3Z8A+iWIMX4JIoB+C2yM3wILoN1gAAEUQOBPDuDpkgCeCiCQI4BXHQng2yUBfNuRAF5ZMdCvAJ51JIA7SwK405EAnlkx0K8Abncgfp9/9XcWZfrcgQBuWzHQvwgebDB+32Konj0ggM+KMn3bYPwOrBTobwT3Yqiu133n95D4/RTBdd8JXhdl2rNCoP8R3IqhmsZQndRfS8k0p/ULj2XP/B4Qwp3mxchp8xWZHHNSlGlalGnLygAAAAAAAGjZaDwJo/HkaDSefBiNJx/NIOZD838eXAEMOX5TMRj8TF0JDPXOTwDMR3eCDDGARy5808yRK4KhBdAzP3P3TNAVwdAC6MI3d+OKwB2gcQfI+hVlelKUabco0/6KMyvK9Gpdf2cM1asYqlkM1f6KsxtD9cQzQOMZIP8N39OiTOct7Khyk3M7qWY7r5sWdqc5j6F62pEAegtsvAXeYPxeFmX63vLWUu8zxO99y1t0fY+hetmRCPoeoPE9wA0F8GvXNxbNuJHr1w59FPZLEL8EYc3xe51xg9GbFgN4k3Gz1tdWAgwzgJ8y77L82y9GmhceOXer/mQlwDADeJE5gLMWAjjLHMALKwGGGcDLzAHcbyGA+5kDeGklgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACHQzgPHMAd1sI4G7mAM6tBBhmAI8zB/C3z9+oz/DIHMBjKwGGGcDnGeN33tbf2ZzhkSuAz60EGG4E32SIX33GSGuHDtUHGDVneLQdvzdWAIhgmxGszxhp/bCh+gCj+gwP8QNyfRw+bl6MXK44F832+tnP16jP8Ki3sa93cq7f4K448/qZn4+9AAAAAAAAAAAAAAAAAAAAAAAAALTkbxB9ux6xpas9AAAAAElFTkSuQmCC",
-      "alt": "VectorTrail logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/vectortrail-demo.mp4",
-      "title": "Conference talk walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/developer-conference-talk.csv",
-      "mediaType": "text/csv",
-      "title": "Developer Conference Talk data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Developer Conference Talk",
+      "subtitle": "VectorTrail, second-half plan",
+      "notes": "Open by naming the decision: teach builders how to design observable agent workflows."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "30%",
+            "label": "Lower cost per case"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "15",
+            "label": "Bottlenecks removed"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.9M",
+            "label": "Savings found so far"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  65,
+                  56
+                ],
+                [
+                  "Feb",
+                  69,
+                  63
+                ],
+                [
+                  "Mar",
+                  73,
+                  71
+                ],
+                [
+                  "Apr",
+                  77,
+                  80
+                ],
+                [
+                  "May",
+                  81,
+                  88
+                ],
+                [
+                  "Jun",
+                  85,
+                  96
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "What each site gets",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Site",
+              "Starts",
+              "Support"
+            ],
+            "rows": [
+              [
+                "North",
+                "March",
+                "Two coaches"
+              ],
+              [
+                "Harbor",
+                "April",
+                "One coach"
+              ],
+              [
+                "Central",
+                "June",
+                "Shared team"
+              ],
+              [
+                "Valley",
+                "September",
+                "Shared team"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What each team commits to",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Commit time",
+              "description": "A lead and one hour a week.",
+              "icon": "lucide:flag"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Share numbers",
+              "description": "Report them, even when they dip.",
+              "icon": "lucide:eye"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Improve weekly",
+              "description": "Change one thing after every review.",
+              "icon": "lucide:repeat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "layout": "chevrons",
+      "title": "From request to answer in three stages",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Log",
+            "Answer",
+            "Close"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "layout": "metrics-beside",
+      "title": "Early results",
+      "subtitle": "From the first two sites.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "5",
+            "label": "Open risks"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "24%",
+            "label": "Shorter cycle time"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "84%",
+            "label": "Weekly targets met"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-chart",
+      "layout": "chart",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  61,
+                  61
+                ],
+                [
+                  "2",
+                  62,
+                  65
+                ],
+                [
+                  "3",
+                  63,
+                  69
+                ],
+                [
+                  "4",
+                  61,
+                  73
+                ],
+                [
+                  "5",
+                  62,
+                  77
+                ],
+                [
+                  "6",
+                  63,
+                  81
+                ],
+                [
+                  "7",
+                  61,
+                  85
+                ],
+                [
+                  "8",
+                  62,
+                  89
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@vectortrail.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "presentation-types",
-      "density": "medium",
       "scenario": "developer-conference-talk",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -285,93 +365,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "reveal": {
-          "name": "Reveal",
-          "summary": "Insight-driven keynote arc inspired by Amy Cuddy's 2012 talk on body language: connect through personal story, ground in research, illustrate with anecdote, summarize, break stereotypes, advise, demonstrate authenticity, close with impact. For talks that aim to change how the audience sees something they thought they understood.",
-          "audienceFit": [
-            "general-audience",
-            "academics",
-            "professionals"
-          ],
-          "duration": {
-            "min": 15,
-            "max": 25
-          },
-          "tags": [
-            "keynote",
-            "research",
-            "talk",
-            "inspirational"
-          ],
-          "beats": [
-            {
-              "id": "personal-story",
-              "name": "Personal Story",
-              "description": "Open with a personal experience that establishes why the topic matters to you. Specificity earns intimacy; intimacy earns the audience's permission to be moved.",
-              "instructions": "Share personal experiences to connect with the audience",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "research-exposition",
-              "name": "Research Exposition",
-              "description": "Lay out the scientific or empirical data that backs the premise. Be rigorous but not academic — the audience needs to understand the evidence well enough to defend it later.",
-              "instructions": "Unravel scientific data backing the premise",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "real-life-anecdote",
-              "name": "Real-Life Anecdote",
-              "description": "Illustrate the research with a story from the field. Make the abstract finding feel like something that happens to people the audience could imagine being.",
-              "instructions": "Illustrate with stories to make the point relatable",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "critical-insights",
-              "name": "Critical Insights",
-              "description": "Summarize the two or three findings the audience must walk away with. Distill them into language a non-specialist could repeat without distortion.",
-              "instructions": "Summarize key points",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "break-stereotypes",
-              "name": "Break Stereotypes",
-              "description": "Question redundant norms or beliefs the research undermines. Be specific about what's being challenged so the audience knows what to update.",
-              "instructions": "Question redundant norms and belief systems",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "empowering-advice",
-              "name": "Empowering Advice",
-              "description": "Translate the insights into a small, actionable practice. The advice should be doable today, not only next quarter — the goal is movement, not aspiration.",
-              "instructions": "Motivational message to act upon",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "authenticity",
-              "name": "Authenticity",
-              "description": "Speak honestly about your own struggle with the topic. Vulnerability, used with restraint, is what turns research into a felt truth.",
-              "instructions": "Honest and real communication to demonstrate authenticity",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "close-with-impact",
-              "name": "Close With Impact",
-              "description": "End on a motivational high — the line, image, or invitation you want to follow the audience out of the room. Close the talk where it began, transformed.",
-              "layout": "closing",
-              "instructions": "End on a motivational high",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "candidates": {
           "name": "Candidates",
@@ -396,29 +389,6 @@
             "external",
             "hiring",
             "recruiting"
-          ]
-        },
-        "general-public": {
-          "name": "General Public",
-          "summary": "Mixed non-expert audience with no assumed domain knowledge.",
-          "description": "A mixed audience of non-experts with no assumed domain knowledge. Prefer analogies to data, use only simple charts, set large text for accessibility, and structure the talk as a story. Keep chart density low; 10-15 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "low",
-          "decisionPower": "informational",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "conversational",
-            "casual",
-            "inspirational"
-          ],
-          "tags": [
-            "public",
-            "education",
-            "accessible"
           ]
         }
       },
@@ -485,143 +455,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "vibes": {
-          "name": "Vibes",
-          "accent1": "#4720CF",
-          "accent2": "#739B24",
-          "accent3": "#982AC8",
-          "accent4": "#D17816",
-          "accent5": "#6B6861",
-          "accent6": "#21A279",
-          "dark1": "#302E37",
-          "dark2": "#383449",
-          "followedHyperlink": "#982AC8",
-          "hyperlink": "#4720CF",
-          "light1": "#F8F7FA",
-          "light2": "#EBE9F1",
-          "summary": "Expressive purple, green, and orange accents for creative decks.",
-          "description": "A vibrant mixed-accent scheme for presentations that need personality, motion, and visual variety.",
-          "tags": [
-            "creative",
-            "playful",
-            "vibrant",
-            "expressive",
-            "distinctive"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
-            "modern",
-            "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
@@ -660,11 +541,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -674,18 +555,280 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentAlignment": "center"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "grid",
+              "anchor": "middle"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "chevrons": {
+          "name": "Chevrons",
+          "summary": "Stages in order, as a row of chevrons.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "chevrons"
+            }
+          ],
+          "description": "Show 1 to 8 stages that follow one another, each leading into the next. Write one short list entry per stage, in order; a word or two reads best inside a chevron.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chevrons.svg"
+          }
+        },
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
           }
         },
         "chart": {
@@ -723,117 +866,111 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
-            }
-          ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
               "size": "auto",
               "accepts": [
                 "text",
                 "list",
-                "metric"
+                "image"
               ],
               "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "Text"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "list",
-                "text",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "eye": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z",
+            "flag": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+            "repeat": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"
           }
         }
       }

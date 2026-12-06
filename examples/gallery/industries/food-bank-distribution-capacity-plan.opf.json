@@ -1,190 +1,275 @@
 {
+  "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Food Bank Distribution Capacity Plan",
+  "description": "A fictional 10-slide deck for Common Table Network (Nonprofit food security) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-US",
   "audience": [
     "customer"
   ],
   "purpose": "educate",
-  "tone": "technical",
-  "narrative": "operational-review",
+  "tone": {
+    "id": "technical",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ]
+  },
+  "organization": {
+    "id": "common-table-network",
+    "name": "Common Table Network",
+    "domain": "common-table-network.example"
+  },
+  "takeaway": "Expand distribution throughput before the summer demand spike",
   "design": {
-    "theme": "studio",
-    "colorScheme": "deep-purple",
-    "fontScheme": "grandview",
-    "dimensions": "4:3",
-    "background": "dark1",
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
+    "theme": "gazette"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "Nonprofit food security",
       "title": "Food Bank Distribution Capacity Plan",
-      "subtitle": "Common Table Network Nonprofit food security",
-      "notes": "Open by naming the decision: Expand distribution throughput before the summer demand spike."
+      "subtitle": "Common Table Network, autumn planning round",
+      "notes": "Open by naming the decision: expand distribution throughput before the summer demand spike."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Common Table Network should focus the next cycle on ",
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Today",
+      "blocks": [
         {
-          "text": "expand distribution throughput before the summer demand spike",
-          "bold": true,
-          "color": "#E2E8F0"
-        },
-        " while making the operating tradeoffs clear to nonprofit food security stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "stacked-bar",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              15,
-              12
-            ],
-            [
-              "Q2",
-              19,
-              14
-            ],
-            [
-              "Q3",
-              22,
-              16
-            ],
-            [
-              "Q4",
-              26,
-              18
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Next",
-      "layout": "list",
-      "title": "Next Steps",
-      "items": [
-        "Agree on the owner for nonprofit food security.",
-        "Confirm the reporting cadence.",
-        "Return with the first progress readout."
-      ]
-    }
-  ],
-  "catalogs": {
-    "default": {
-      "source": "https://www.pptx.gallery",
-      "narratives": {
-        "operational-review": {
-          "name": "Operational Review",
-          "summary": "Logical management arc for reviewing how an operation is running: the situation, the complication that threatens it, the resolution, and the roadmap and action plan that deliver it. Built for operations, program and service reviews where the audience needs a decision and a plan, not a story.",
-          "audienceFit": [
-            "leadership",
-            "executives",
-            "managers",
-            "cross-functional-partners"
-          ],
-          "duration": {
-            "min": 20,
-            "max": 45
-          },
-          "tags": [
-            "management",
-            "operations",
-            "review",
-            "internal"
-          ],
-          "beats": [
+          "region": "body",
+          "items": [
             {
-              "id": "headline",
-              "name": "Headline",
-              "description": "Open with the operation under review and the one-sentence conclusion of the whole review, so the audience knows where it is going before the detail starts.",
-              "instructions": "State the conclusion first",
-              "type": "text",
-              "layout": "cover"
+              "text": "The evidence",
+              "description": "Numbers from the first phase."
             },
             {
-              "id": "situation",
-              "name": "Situation",
-              "description": "Describe how the operation runs today with the few metrics that define it: volume, quality, cost, time. Stick to facts the room will agree with.",
-              "instructions": "Establish the facts",
-              "type": "metric",
-              "layout": "metrics"
+              "text": "The options",
+              "description": "The plan we recommend."
             },
             {
-              "id": "complication",
-              "name": "Complication",
-              "description": "Name what has changed or is at risk: the trend, constraint or failure that makes the current way of running unsustainable. Quantify the cost of doing nothing.",
-              "instructions": "Show what is at stake",
-              "type": "chart",
-              "layout": "chart"
-            },
-            {
-              "id": "root-causes",
-              "name": "Root Causes",
-              "description": "Explain why the complication is happening. Separate causes the team controls from those it does not, and point to the evidence for each.",
-              "instructions": "Diagnose the cause",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "resolution",
-              "name": "Resolution",
-              "description": "Recommend the change that resolves the complication, with the expected effect on the metrics from the situation slide. One recommendation, stated plainly.",
-              "instructions": "Recommend the fix",
-              "type": "text",
-              "layout": "statement"
-            },
-            {
-              "id": "roadmap",
-              "name": "Roadmap",
-              "description": "Lay out the phases that deliver the resolution, with what each phase changes and the milestone that marks it done.",
-              "instructions": "Sequence the change",
-              "type": "timeline",
-              "layout": "timeline"
-            },
-            {
-              "id": "action-plan",
-              "name": "Action Plan",
-              "description": "List the immediate actions with an owner and a due date for each, plus the risks to watch. This is the slide people will screenshot.",
-              "instructions": "Assign owners and dates",
-              "type": "text",
-              "layout": "list"
-            },
-            {
-              "id": "decision",
-              "name": "Decision",
-              "description": "Close with the decision or support you need from this audience today, and what happens next once you have it.",
-              "instructions": "Ask for the decision",
-              "type": "text",
-              "layout": "closing"
+              "text": "The next steps",
+              "description": "Who does what."
             }
           ]
         }
-      },
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "Everything here serves one aim: expand distribution throughput before the summer demand spike."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The first phase in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "34%",
+            "label": "Less rework"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "4.0",
+            "label": "Days saved per case"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2.0x",
+            "label": "Return on phase one"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  52,
+                  52
+                ],
+                [
+                  "2",
+                  53,
+                  56
+                ],
+                [
+                  "3",
+                  54,
+                  60
+                ],
+                [
+                  "4",
+                  52,
+                  64
+                ],
+                [
+                  "5",
+                  53,
+                  68
+                ],
+                [
+                  "6",
+                  54,
+                  72
+                ],
+                [
+                  "7",
+                  52,
+                  76
+                ],
+                [
+                  "8",
+                  53,
+                  80
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        },
+        {
+          "text": "Both groups started level. The pilot group is still climbing."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The options",
+      "subtitle": "Part two: the choices in front of us"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "layout": "chevrons",
+      "title": "Three stages to full rollout",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Baseline",
+            "Pilot",
+            "Scale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "Three options, one recommendation",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Option",
+              "Cost",
+              "First result"
+            ],
+            "rows": [
+              [
+                "Hold the current course",
+                "Lowest",
+                "None"
+              ],
+              [
+                "Pilot at two sites",
+                "Moderate",
+                "One quarter"
+              ],
+              [
+                "Roll out everywhere",
+                "Highest",
+                "Three quarters"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Say yes to phase one",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "We return with results in ninety days.\nhello@common-table-network.example"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "example": {
+      "folder": "industries",
+      "scenario": "food-bank-distribution-capacity-plan",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
       "audiences": {
         "customer": {
           "name": "Customer",
@@ -273,12 +358,12 @@
         }
       },
       "themes": {
-        "studio": {
-          "name": "Studio",
-          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
-          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
-          "colorScheme": "studio",
-          "fontScheme": "figtree",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
@@ -287,22 +372,22 @@
           "variants": [
             {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "sand",
-              "name": "Sand",
+              "id": "cream",
+              "name": "Cream",
               "variant": "light2"
             },
             {
               "id": "accent",
-              "name": "Sea green",
+              "name": "Brick",
               "variant": "accent1"
             },
             {
-              "id": "ink",
-              "name": "Ink",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
                 "background": "dark2",
                 "accents": [
@@ -317,91 +402,10 @@
             }
           ],
           "tags": [
-            "default",
-            "modern",
-            "calm",
+            "editorial",
+            "serif",
+            "warm",
             "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "deep-purple": {
-          "name": "Deep Purple",
-          "accent1": "#7733A5",
-          "accent2": "#BB6FC6",
-          "accent3": "#523B9B",
-          "accent4": "#9E82A4",
-          "accent5": "#9B4285",
-          "accent6": "#9084D3",
-          "dark1": "#332D38",
-          "dark2": "#462B55",
-          "followedHyperlink": "#523B9B",
-          "hyperlink": "#7733A5",
-          "light1": "#F8F6FA",
-          "light2": "#EFE8F3",
-          "summary": "Purple-led palette for innovation and premium positioning.",
-          "description": "A focused purple palette for decks that need to feel creative, distinctive, and premium.",
-          "tags": [
-            "innovative",
-            "creative",
-            "premium",
-            "distinctive",
-            "modern"
-          ]
-        },
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "grandview": {
-          "name": "Grandview",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Grandview Display",
-          "minor": "Grandview",
-          "textSample": "Bold road sign",
-          "type": "sans-serif",
-          "description": "Grandview is a sans serif OPF font scheme for Latin presentations, using Grandview Display for headings with Grandview for body text."
-        },
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
           ]
         }
       },
@@ -440,11 +444,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -454,23 +458,218 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "chevrons": {
+          "name": "Chevrons",
+          "summary": "Stages in order, as a row of chevrons.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "chevrons"
+            }
+          ],
+          "description": "Show 1 to 8 stages that follow one another, each leading into the next. Write one short list entry per stage, in order; a word or two reads best inside a chevron.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chevrons.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
           "tags": [
             "Visuals"
           ],
@@ -482,11 +681,9 @@
             {
               "name": "body",
               "accepts": [
-                "chart",
-                "group",
-                "diagram"
+                "table"
               ],
-              "flow": "grid"
+              "flow": "column"
             },
             {
               "name": "aside",
@@ -498,35 +695,116 @@
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
+              "size": "auto",
               "accepts": [
-                "list",
                 "text",
-                "group"
+                "list",
+                "image"
               ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

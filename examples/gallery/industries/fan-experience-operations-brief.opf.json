@@ -1,288 +1,358 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Fan Experience Operations Brief",
-  "description": "Fan Experience Operations Brief is a fictional OPF example for sports venues teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "fan-experience-operations-brief",
-  "language": "en-AU",
+  "description": "A fictional 12-slide deck for Summit Park Arena (Sports venues) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "general-public",
-    {
-      "id": "media",
-      "attentionBudgetMinutes": 23,
-      "technicalFluency": "mixed",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "persuade"
-      ],
-      "recommendedTones": [
-        "conversational"
-      ]
-    }
+    "general-public"
   ],
-  "purpose": {
-    "id": "pitch",
-    "outcome": "Improve entry, concessions, and post-event transit flow",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "conversational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "persuade",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "luxury",
-      "primary": "#0F172A",
-      "secondary": "#1B49CB",
-      "accent": "#036247",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "skeena",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": {
-      "type": "pattern",
-      "pattern": {
-        "preset": "wdUpDiag",
-        "foregroundColor": "#CBD5E1",
-        "backgroundColor": "#FFFFFF"
-      },
-      "opacity": 0.18
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Sports venues",
-      "title": "Fan Experience Operations Brief",
-      "subtitle": "Summit Park Arena Sports venues",
-      "notes": "Open by naming the decision: Improve entry, concessions, and post-event transit flow."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Summit Park Arena should focus the next cycle on ",
-        {
-          "text": "improve entry, concessions, and post-event transit flow",
-          "bold": true,
-          "color": "#0F172A"
-        },
-        " while making the operating tradeoffs clear to sports venues stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "stacked-line-with-markers",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              18,
-              15
-            ],
-            [
-              "Q2",
-              22,
-              17
-            ],
-            [
-              "Q3",
-              25,
-              19
-            ],
-            [
-              "Q4",
-              29,
-              21
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Sports venues",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Sports venues execution path",
-        "description": "Major milestones for Summit Park Arena.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for improve entry, concessions, and post-event transit flow.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "pitch",
+  "tone": "conversational",
   "organization": {
     "id": "summit-park-arena",
     "name": "Summit Park Arena",
-    "legalName": "Summit Park Arena, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "summit-park-arena.example",
-    "email": "hello@summit-park-arena.example",
-    "phone": "+15551000023",
-    "tagline": "Improve entry, concessions, and post-event transit flow",
-    "role": "primary",
-    "socials": {
-      "instagram": "@summit-park-arena",
-      "threads": "https://threads.example/summit-park-arena"
-    }
+    "domain": "summit-park-arena.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Samira Okafor",
-    "title": "Chief of Staff",
-    "organization": "summit-park-arena",
-    "bio": "Leads sports venues planning for Summit Park Arena.",
-    "socials": {
-      "instagram": "@summit-park-arena-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Improve entry, concessions, and post-event transit flow",
-  "duration": 30,
-  "tags": [
-    "industries",
-    "sports-venues",
-    "pitch",
-    "conversational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAESklEQVR42u3dP2sbZxzAcXu5xYNGLYmHZhNk0ORnLfcWCtoiMH0BomCw12ya5aVBdOyQzYNv1J6Hhiw3elLBfQGeMqkRXE0JWLZk390T3ecDv9nCd/fl/jwnHRwAAAAAAAAAAAAAAABAK7KiHGZFOc+KcpkV5arGucuKcvHt75z6rwMpxG9Sc/QemuusKI9sAaCt+I1bit99BG0FoI34HWZFedtyAFcuh4E2AjhKIH7rWdga0CF5iD/lIb7PQ1zkIX7Zcj7nIX7MQ3z3zABOEwngnT0CuhO/3/IQVy80n/IQ3+4YwMtEAriyV4D47Tp/5yG+FkAg9cveVU3zpwACKQfwfY0BXM8rAQRSDeCi5gD+IoBAqgH8UnMAfxVAQAAFEBBAAXxIrz846/UHf/X6g6+9/mBlzA88X6t9+UwABfCx8L2pdhYHjtnHWe/bbwRQAB8KoPiZvY+gAArgQ5e9DhDThTkTQAF09mecBQqgAFYB9MDDdObBiAAK4PcBdGCYzowACqAzQOMMUAAF0D1A4x6gAHoK7MAwngK3EsDPNQfwVACdBRqT6jrAjzUH8GcB9CaIEb9U3wR5V2P8/tn283gX2LvAxrvATUfwU00BnAggkHoA31a/4fGS8ft9l88igEAbEXy9/g2Pl7js3eXM738BnAkg0FYIX62/xn69fGXLOd32gccDAbxIJIBLewPQqKwoTxIJ4NzWANqI4FUCARzaEkAbATzOivKmxfhNbAWg7Qg2fSZ4mxXl2H8fSCWEJ9WDkVm1RKaOmWZFOcqK8tB/HAAAAAAA4IX1+oPQ6w/Oe/3Bh15/8IfpxHyotnlwBNDl+I3EoPMzciQ0ZL3ko1r6Ma1xecmsWsJysuvnzEM8yUO8yEOc5SFe1jTTPMRRHuJhS/ELDn5TjTPBBuI3rhb9NrnIeL2o+XiL8B3nIV7V/G3V389tHuK4hQCeO/BNNecKVW/8Ji2+YnbzlAhW8btpOH7P+iLXZwbQPT9zf09QpeqL3zCBLxm4ekIAr1qM338zbDCADnxzP0pVXwDniXzV1Mkj9/xWCczcGaBxBrhfAVwmEsCLDQG8SCSAywYD6B6gcQ+wgQCuEpnZhgDOEglgkz+M7imw8RS4QwG83BDAy64F0DpAYx2gAHY6gAfeBPEmCALY5QACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggCKIACCAIogAIIAiiAAggCKIACCAIogAIIAiiAgAAKICCAAgj8kAG8SySA0w0BnCYSwDt7DOxXABeJBHC0IYCjRAK4sMfAfgXwNIH43WZFebghgId5iLcJBPDUHgP7F8HrlgM4fuwz5iGOW47ftT0F9jOARy1GcPLUz5mHOGkrfnmIR/YU2P/L4UUDD0aWWVHOs6IcbvsZ8xCHeYjzb5ejy7ofeKzv+bnsBQAAAAAAAAAAAAAAAKjbv7bQ0npw+y5nAAAAAElFTkSuQmCC",
-      "alt": "Summit Park Arena logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/summit-park-arena-demo.mp4",
-      "title": "Sports venues walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/fan-experience-operations-brief.csv",
-      "mediaType": "text/csv",
-      "title": "Fan Experience Operations Brief data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Fan Experience Operations Brief",
+      "subtitle": "Summit Park Arena, second-half plan",
+      "notes": "Open by naming the decision: improve entry, concessions, and post-event transit flow."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "96%",
+            "label": "Weekly targets met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "77",
+            "label": "Satisfaction score",
+            "description": "Up from 65"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "98%",
+            "label": "Records complete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  65,
+                  56
+                ],
+                [
+                  "Feb",
+                  69,
+                  63
+                ],
+                [
+                  "Mar",
+                  73,
+                  71
+                ],
+                [
+                  "Apr",
+                  77,
+                  80
+                ],
+                [
+                  "May",
+                  81,
+                  88
+                ],
+                [
+                  "Jun",
+                  85,
+                  96
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "comparison",
+      "layout": "comparison",
+      "title": "Two ways to start",
+      "blocks": [
+        {
+          "region": "first",
+          "text": "Two sites\nLow cost, a clean baseline, one quarter."
+        },
+        {
+          "region": "second",
+          "text": "Every site\nWider reach, harder to compare, three quarters."
+        },
+        {
+          "region": "aside",
+          "text": "We recommend two sites first."
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What each team commits to",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Commit time",
+              "description": "A lead and one hour a week.",
+              "icon": "lucide:flag"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Share numbers",
+              "description": "Report them, even when they dip.",
+              "icon": "lucide:eye"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Improve weekly",
+              "description": "Change one thing after every review.",
+              "icon": "lucide:repeat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "The next twelve months",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Q1",
+                "what": "Baseline and pilot"
+              },
+              {
+                "when": "Q2",
+                "what": "Review and decision"
+              },
+              {
+                "when": "Q3",
+                "what": "Rollout to all sites"
+              },
+              {
+                "when": "Q4",
+                "what": "Handover to operations"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "layout": "metrics-beside",
+      "title": "Early results",
+      "subtitle": "From the first two sites.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "34",
+            "label": "Days to the first result"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "49%",
+            "label": "Less rework"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "10.3",
+            "label": "Days saved per case"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-chart",
+      "layout": "chart",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  61,
+                  61
+                ],
+                [
+                  "2",
+                  62,
+                  65
+                ],
+                [
+                  "3",
+                  63,
+                  69
+                ],
+                [
+                  "4",
+                  61,
+                  73
+                ],
+                [
+                  "5",
+                  62,
+                  77
+                ],
+                [
+                  "6",
+                  63,
+                  81
+                ],
+                [
+                  "7",
+                  61,
+                  85
+                ],
+                [
+                  "8",
+                  62,
+                  89
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@summit-park-arena.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "industries",
-      "density": "medium",
       "scenario": "fan-experience-operations-brief",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -290,100 +360,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "persuade": {
-          "name": "Persuade",
-          "summary": "Argument-driven keynote arc inspired by Ken Robinson: grip the audience, challenge the status quo, define the problem, anchor it in story and statistic, deliver a major revelation, propose change, and end on a question that stays with them.",
-          "audienceFit": [
-            "general-audience",
-            "policymakers",
-            "industry-peers"
-          ],
-          "duration": {
-            "min": 15,
-            "max": 30
-          },
-          "tags": [
-            "keynote",
-            "persuasive",
-            "advocacy",
-            "talk"
-          ],
-          "beats": [
-            {
-              "id": "gripping-introduction",
-              "name": "Gripping Introduction",
-              "description": "Open with a moment, image, or claim the audience can't easily look away from. The first sixty seconds buy you the next twenty minutes — spend them on something specific and emotionally charged, not on housekeeping.",
-              "instructions": "Draw in the audience with a compelling opener",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "challenge-status-quo",
-              "name": "Challenge the Status Quo",
-              "description": "Call out the system, norm, or assumption that needs examination. Be precise about what you're disagreeing with so the rest of the talk can be specific in response. Avoid strawmen — name the strongest version of the view you're contesting."
-            },
-            {
-              "id": "present-problem",
-              "name": "Present the Problem",
-              "description": "Define the issue the audience needs to care about. Concrete, scoped, attributable. The clearer the problem, the more credible the eventual solution."
-            },
-            {
-              "id": "personal-story",
-              "name": "Personal Story",
-              "description": "Anchor the issue in a specific person, place, or moment. Story is what gets the argument past the audience's defenses. Pick a story that personalizes the data without overstating it.",
-              "instructions": "Share significant stories to illuminate the issue",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "statistic-shock",
-              "name": "Statistic Shock",
-              "description": "Drop in a single statistic that recasts the scale of the problem. One number, presented well, lands harder than a dashboard. Cite the source so the audience can repeat it with confidence.",
-              "instructions": "Use impactful stats to highlight the gravity of the issue",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "historical-context",
-              "name": "Historical Context",
-              "description": "Show how the issue evolved. Why it has the shape it does today, what was tried, what was missed. Historical context turns 'this is broken' into 'this stayed broken for these reasons.'",
-              "instructions": "Show the evolution or history of the issue",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "weave-narrative",
-              "name": "Weave a Narrative",
-              "description": "Connect the threads — story, statistic, history — into a single argument. The audience should feel the case clicking together. This is the slide where rhetoric becomes architecture."
-            },
-            {
-              "id": "major-revelation",
-              "name": "Major Revelation",
-              "description": "Deliver the surprising or significant turn. The fact, finding, or reframing the rest of the talk has been earning. The revelation should redirect, not merely confirm.",
-              "instructions": "Deliver a surprising or significant discovery",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "propose-solution",
-              "name": "Propose Solution",
-              "description": "Advocate for the change you want. Concrete enough to be acted on, broad enough to inspire. Pair the solution with the smallest credible first step.",
-              "instructions": "Advocate for change or propose an actionable solution",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "final-question",
-              "name": "Final Question",
-              "description": "Close on a question rather than a summary. The right closing question follows the audience out of the room and into their conversations afterward.",
-              "layout": "statement",
-              "instructions": "Finish with a thought-provoking question to stimulate audience thinking",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "general-public": {
           "name": "General Public",
@@ -406,28 +382,6 @@
             "public",
             "education",
             "accessible"
-          ]
-        },
-        "media": {
-          "name": "Media & Press",
-          "summary": "Journalists, analysts, and media professionals seeking newsworthy insights and quotable statistics.",
-          "description": "Journalists, analysts, and media professionals looking for newsworthy insight and quotable statistics. Make headline numbers prominent, attribute every figure clearly, design for print, and add embargo notes when needed. Moderate chart density; 8-12 slides in press-kit format.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "informational",
-          "attentionBudgetMinutes": 20,
-          "recommendedNarratives": [
-            "what-so-what-now-what",
-            "pyramid-principle"
-          ],
-          "recommendedTones": [
-            "authoritative",
-            "formal"
-          ],
-          "tags": [
-            "external",
-            "press",
-            "analyst"
           ]
         }
       },
@@ -495,143 +449,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "luxury": {
-          "name": "Luxury",
-          "accent1": "#7B661D",
-          "accent2": "#D1724D",
-          "accent3": "#922138",
-          "accent4": "#649492",
-          "accent5": "#2C584E",
-          "accent6": "#72909E",
-          "dark1": "#322E29",
-          "dark2": "#203B35",
-          "followedHyperlink": "#922138",
-          "hyperlink": "#7B661D",
-          "light1": "#F9F6F2",
-          "light2": "#EEE8DF",
-          "summary": "Muted metallic and deep tones for premium, high-stakes decks.",
-          "description": "A restrained luxury palette with gold, terracotta, dark green, and blue-gray support for premium narratives.",
-          "tags": [
-            "luxury",
-            "premium",
-            "sophisticated",
-            "grounded",
-            "exclusive"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
-            "modern",
-            "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "skeena": {
-          "name": "Skeena",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Skeena Display",
-          "minor": "Skeena",
-          "textSample": "Balanced contemporary style",
-          "type": "sans-serif",
-          "description": "Skeena is a sans serif OPF font scheme for Latin presentations, using Skeena Display for headings with Skeena for body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
@@ -670,11 +535,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -684,26 +549,28 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Visuals"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -712,30 +579,31 @@
             {
               "name": "body",
               "accepts": [
-                "chart",
-                "group",
-                "diagram"
+                "metric",
+                "group"
               ],
-              "flow": "grid"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text"
+                "text",
+                "list"
               ],
               "role": "supporting",
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -751,7 +619,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -762,17 +631,170 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "comparison": {
+          "name": "Comparison",
+          "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "first",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Compare alternatives using parallel information. Keep the same criteria and level of detail for every option.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/comparison.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
           }
         },
         "timeline": {
@@ -820,11 +842,44 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
           "tags": [
-            "Text"
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
           ],
           "direction": "column",
           "regions": [
@@ -834,16 +889,132 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "chart",
+                "group",
+                "diagram"
               ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "eye": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z",
+            "flag": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+            "repeat": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"
           }
         }
       }

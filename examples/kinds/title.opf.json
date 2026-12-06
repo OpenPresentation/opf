@@ -1,0 +1,227 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: title",
+  "description": "Slide-kind gallery for title: three treatments of the opening slide: a half split, a picture with the title on the theme's deep ground, and the title alone. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "split",
+      "layout": "cover-split",
+      "title": "A year on Kestrel Row",
+      "subtitle": "Kestrel Row Roasters, annual review",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/coffee-beans-dark.jpg",
+            "alt": "A dense layer of dark roasted coffee beans."
+          }
+        }
+      ],
+      "notes": "Treatment 1 of 3: a half split (cover-split): the picture fills one side to the edges, the title stands in the middle of the other."
+    },
+    {
+      "id": "picture",
+      "layout": "cover",
+      "title": "A year on Kestrel Row",
+      "subtitle": "Kestrel Row Roasters, annual review",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/hillside-lane.jpg",
+            "alt": "A narrow lane between tiled-roof houses with a city in the distance."
+          }
+        }
+      ],
+      "notes": "Treatment 2 of 3: the cover with a picture (cover with media)."
+    },
+    {
+      "id": "plain",
+      "layout": "cover",
+      "title": "A year on Kestrel Row",
+      "subtitle": "Kestrel Row Roasters, annual review",
+      "notes": "Treatment 3 of 3: no picture (cover): the title low on the theme's deep ground."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover-split": {
+          "name": "Cover split",
+          "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover",
+            "mirror": true,
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 5,
+              "anchor": "middle",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "size": 4,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
+          }
+        },
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

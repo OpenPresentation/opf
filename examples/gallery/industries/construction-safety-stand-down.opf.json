@@ -1,503 +1,249 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Construction Safety Stand Down",
-  "description": "Construction Safety Stand Down is a fictional OPF example for construction teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "construction-safety-stand-down",
-  "language": "en-GB",
+  "description": "A fictional 9-slide deck for Keystone Build Partners (Construction) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "all-hands",
-    {
-      "id": "engineering-team",
-      "attentionBudgetMinutes": 35,
-      "technicalFluency": "medium",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "innovation"
-      ],
-      "recommendedTones": [
-        "formal"
-      ]
-    }
+    "all-hands"
   ],
-  "purpose": {
-    "id": "sell",
-    "outcome": "Reset field safety practices before tower crane installation",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "formal",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "construction-safety-stand-down-arc",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "burnt-orange",
-      "primary": "#7EB3CF",
-      "secondary": "#A7ADB6",
-      "accent": "#F8FAFC",
-      "background": "#0F172A",
-      "text": "#F8FAFC",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "raleway",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": "dark1",
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Construction",
-      "title": "Construction Safety Stand Down",
-      "subtitle": "Keystone Build Partners Construction",
-      "notes": "Open by naming the decision: Reset field safety practices before tower crane installation."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Keystone Build Partners should focus the next cycle on ",
-        {
-          "text": "reset field safety practices before tower crane installation",
-          "bold": true,
-          "color": "#7EB3CF"
-        },
-        " while making the operating tradeoffs clear to construction stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "radar-with-markers",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              12,
-              9
-            ],
-            [
-              "Q2",
-              16,
-              11
-            ],
-            [
-              "Q3",
-              19,
-              13
-            ],
-            [
-              "Q4",
-              23,
-              15
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Construction",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Construction execution path",
-        "description": "Major milestones for Keystone Build Partners.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s18-regions",
-      "section": "Operating model",
-      "title": "Operating Model",
-      "blocks": [
-        {
-          "region": "top:start",
-          "metric": {
-            "value": "$4.8M",
-            "label": "Primary signal",
-            "description": "Reset field safety practices before tower crane installation",
-            "trend": "down"
-          }
-        },
-        {
-          "region": "top:center+end",
-          "text": [
-            "Keystone Build Partners should focus the next cycle on ",
-            {
-              "text": "reset field safety practices before tower crane installation",
-              "bold": true,
-              "color": "#7EB3CF"
-            },
-            " while making the operating tradeoffs clear to construction stakeholders."
-          ]
-        },
-        {
-          "region": "middle+bottom:start",
-          "quote": {
-            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
-            "attribution": "Construction working group",
-            "source": "Stakeholder interview"
-          }
-        },
-        {
-          "region": "middle+bottom:center+end",
-          "table": {
-            "columns": [
-              "Workstream",
-              "Owner",
-              "Status",
-              "Decision"
-            ],
-            "rows": [
-              [
-                "Construction",
-                "Program lead",
-                "At risk",
-                "Continue"
-              ],
-              [
-                "Data and reporting",
-                "Analytics",
-                "On track",
-                "Tighten metric definitions"
-              ],
-              [
-                "Field adoption",
-                "Operations",
-                "Watch",
-                "Add weekly office hours"
-              ]
-            ]
-          }
-        }
-      ],
-      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
-    },
-    {
-      "id": "s18-blocks",
-      "section": "Evidence",
-      "layout": "chart-beside",
-      "title": "Evidence Pack",
-      "blocks": [
-        {
-          "chart": {
-            "type": "world",
-            "data": {
-              "columns": [
-                "Quarter",
-                "Current",
-                "Baseline"
-              ],
-              "rows": [
-                [
-                  "Q1",
-                  21,
-                  18
-                ],
-                [
-                  "Q2",
-                  25,
-                  20
-                ],
-                [
-                  "Q3",
-                  28,
-                  22
-                ],
-                [
-                  "Q4",
-                  32,
-                  24
-                ]
-              ]
-            }
-          }
-        },
-        {
-          "quote": {
-            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
-            "attribution": "Program sponsor",
-            "source": "Planning interview"
-          }
-        },
-        {
-          "metric": {
-            "value": 2.4,
-            "unit": "x",
-            "delta": "+0.3x",
-            "trend": "up",
-            "label": "Illustrative result"
-          }
-        }
-      ]
-    },
-    {
-      "id": "s18-video",
-      "section": "Context",
-      "layout": "image-beside",
-      "title": "Demo Moment",
-      "type": "video",
-      "video": {
-        "src": "asset:demo-video",
-        "title": "Construction walkthrough",
-        "description": "Short clip demonstrating the proposed construction workflow."
-      }
-    },
-    {
-      "id": "s18-code",
-      "section": "Appendix",
-      "layout": "code",
-      "title": "Decision Rule",
-      "code": {
-        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
-        "language": "ts",
-        "filename": "construction-safety-stand-down-rule.ts"
-      },
-      "hidden": false
-    },
-    {
-      "id": "s10",
-      "section": "Close",
-      "layout": "list",
-      "title": "Decision and Follow Through",
-      "items": [
-        [
-          "Commit to ",
-          {
-            "text": "reset field safety practices before tower crane installation",
-            "bold": true
-          }
-        ],
-        {
-          "text": "Name the sponsor and operating owner.",
-          "description": "Keep one person accountable for momentum."
-        },
-        {
-          "text": "Publish the progress rhythm.",
-          "description": "Use the same metric definitions every week."
-        },
-        {
-          "text": "Return with proof.",
-          "description": "Bring customer, employee, resident, or learner evidence into the next review."
-        }
-      ]
-    }
-  ],
+  "purpose": "sell",
+  "tone": "formal",
   "organization": {
     "id": "keystone-build-partners",
     "name": "Keystone Build Partners",
-    "legalName": "Keystone Build Partners, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "keystone-build-partners.example",
-    "email": "hello@keystone-build-partners.example",
-    "phone": "+15551000017",
-    "tagline": "Reset field safety practices before tower crane installation",
-    "role": "primary",
-    "socials": {
-      "tiktok": "@keystone-build-partners",
-      "bluesky": "https://bluesky.example/keystone-build-partners"
-    }
+    "domain": "keystone-build-partners.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "keystone-build-partners",
-    "bio": "Leads construction planning for Keystone Build Partners.",
-    "socials": {
-      "tiktok": "@keystone-build-partners-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Reset field safety practices before tower crane installation",
-  "duration": 25,
-  "tags": [
-    "industries",
-    "construction",
-    "sell",
-    "formal",
-    "dense"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAELklEQVR42u3cL27jTBjA4YaYFASGlSwLC+pwHyIwUk8QUqk9QnCKVtF3h4Ia5gDWQsOigFwgaFF2LXkLVqqbrj7b0/HzSC9upI5/8p+xr64AAAAAAAAAAAAAAABIUB7KuzyU+zyUpzyU5w7nkIdyl4dy8dnfmBXVIiuqXVZUh6yozh3OKSuq/e+/c2dlQNrhu85D+dJx9N6b9Sfit+44eu/NS1ZU11YKpBnAoeL3Z1YXxG81UPzeImilQJqXveeB55iHctISv0lWVMeBA3h2OQzpBXAfQQDrWbYEcBlB/OrZWzGQVgBPkQRw0xLATSQBPFkxkFYAz5HMU0sAnyIJ4NmKAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAH8J9PZ/H46m/+YzuY/p7P52ZgvPD+btXwvgAL4Ufi+NYvFgWNSnHptfxNAAXwvgOJnko+gAArge5e9DhAzhrkXQAF09mecBQqgADYB9MDDjObBiAAK4N8BdGCY0YwACqAzQOMMUAAF0D1A4x6gAHoK7MAwngILoH2Axjj7E0BvghjjTRAB9C6wMd4FFkBfgwEEUACBrxzAbUsAtwIIdBHAQyQBfGwJ4GMkATxYMZBWAHeRBPC2JYC3kQRwZ8VAWgFcRBC/549+Z1ZUzxEEcGHFQHoRXA8Yv9c8lDcXBPAmK6rXAeO3tlIg3Qiu8lAe+z7zuyR+f0Ww7zPBY1ZUKysE0o/gJA/lMg/lpt6W0tFs6wcebff8LgjhbfNgZNtskeliNllRLbOimlgZAAAAAAAA/7PpbB6ms/nDdDb/Pp3N/zOjmO/N/zw4Ahhz/JZiMPpZOhJ6Um/5aLZ+bDrcXrJttrD88zaYegtNs5Vm2+F2nU2zJWgyUPyCg98040ywh/itmk2/fW4yrjc133wifDfN5uk+N2vXm8NXAwTwwYFvmnlQqG7jtx7wFbPXSyLYxO91wFf21j0H0D0/83ZPUKW6i98igo8MPF8QwOcIPtqw6DGADnzzNkrVXQB3kXxq6vaDe34xfLJr5wzQOANMK4CHSAL42BLAx0gCeOgxgO4BGvcAewjgOZLZtgRwG8un+z0FNp4CC2AX89QSwKexBdA+QGMfoACOOoBX3gTxJggCOOYAAgIogIAACiAggAIICKAAAgIogIAACiAggAIICKAAAgIogIAACiAggAIIAiiAAggCKIACCAIogAIIAiiAAggCKIACCAIogIAACiAggAIIfMkAniIJ4KYlgJtIAniyYiCtAO4jCeCyJYDLSAK4t2IgrQDeRRC/Y1ZUk5YATvJQHiMI4J0VA+lF8GXgAK4++o15KFcDx+/FSoE0A3g9YATXl/7OPJTroeKXh/LaSoH0L4f3PTwYOWRFtcuKavHZ35iHcpGHcvf7cvTQ9QOP+p6fy14AAAAAAAAAAAAAAACArv0CHmM3a52wkqMAAAAASUVORK5CYII=",
-      "alt": "Keystone Build Partners logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/keystone-build-partners-demo.mp4",
-      "title": "Construction walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/construction-safety-stand-down.csv",
-      "mediaType": "text/csv",
-      "title": "Construction Safety Stand Down data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Construction Safety Stand Down",
+      "subtitle": "Keystone Build Partners, second-half plan",
+      "notes": "Open by naming the decision: reset field safety practices before tower crane installation."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.3M",
+            "label": "Savings found so far",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "3,529",
+            "label": "Cases handled in the pilot",
+            "description": "Target met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "73%",
+            "label": "Adoption after sixty days",
+            "description": "Ahead of target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  55,
+                  46
+                ],
+                [
+                  "Feb",
+                  59,
+                  53
+                ],
+                [
+                  "Mar",
+                  63,
+                  61
+                ],
+                [
+                  "Apr",
+                  67,
+                  70
+                ],
+                [
+                  "May",
+                  71,
+                  78
+                ],
+                [
+                  "Jun",
+                  75,
+                  86
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "The next twelve months",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Q1",
+                "what": "Baseline and pilot"
+              },
+              {
+                "when": "Q2",
+                "what": "Review and decision"
+              },
+              {
+                "when": "Q3",
+                "what": "Rollout to all sites"
+              },
+              {
+                "when": "Q4",
+                "what": "Handover to operations"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@keystone-build-partners.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "industries",
-      "density": "dense",
       "scenario": "construction-safety-stand-down",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
   },
   "catalogs": {
-    "custom": {
-      "narratives": {
-        "construction-safety-stand-down-arc": {
-          "name": "Construction Decision Arc",
-          "summary": "A custom arc for Keystone Build Partners.",
-          "description": "Construction Safety Stand Down uses a compact evidence-to-decision arc for Keystone Build Partners.",
-          "beats": [
-            {
-              "id": "context",
-              "name": "Context",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "evidence",
-              "name": "Evidence",
-              "type": "chart",
-              "layout": "chart"
-            },
-            {
-              "id": "decision",
-              "name": "Decision",
-              "type": "list",
-              "layout": "list"
-            }
-          ]
-        }
-      },
-      "themes": {
-        "keystone-build-partners-theme": {
-          "name": "Keystone Build Partners Working Theme",
-          "colorScheme": "burnt-orange",
-          "fontScheme": "gautami",
-          "background": {
-            "type": "theme",
-            "slot": "light2"
-          },
-          "tags": [
-            "construction",
-            "example"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "keystone-build-partners-signal": {
-          "name": "Keystone Build Partners Signal Palette",
-          "accent1": "#0369A1",
-          "accent2": "#334155",
-          "accent3": "#F8FAFC",
-          "accent4": "#E2E8F0",
-          "accent5": "#F59E0B",
-          "accent6": "#14B8A6",
-          "dark1": "#0F172A",
-          "dark2": "#334155",
-          "light1": "#FFFFFF",
-          "light2": "#F8FAFC",
-          "hyperlink": "#2563EB",
-          "followedHyperlink": "#7C3AED"
-        }
-      }
-    },
     "default": {
       "source": "https://www.pptx.gallery",
       "audiences": {
@@ -525,31 +271,6 @@
           "tags": [
             "internal",
             "company-wide"
-          ]
-        },
-        "engineering-team": {
-          "name": "Engineering Team",
-          "summary": "Practitioners building the system; they want depth, mechanism, and tradeoffs.",
-          "description": "Engineers tune out generalities and tune in to specifics. Show benchmarks with conditions, architecture diagrams with constraints, and tradeoffs you actually considered. Internal jargon is fine — assume the room shares it. Leave room for questions; engineering audiences engage best when they can poke at the proposal.",
-          "seniority": "ic",
-          "technicalFluency": "high",
-          "decisionPower": "advisory",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "status-update",
-            "challenge-resolution",
-            "innovation",
-            "weekly-progress"
-          ],
-          "recommendedTones": [
-            "technical",
-            "casual",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "engineering",
-            "practitioner"
           ]
         }
       },
@@ -667,99 +388,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#A64600",
-          "accent2": "#BA841C",
-          "accent3": "#26506E",
-          "accent4": "#9B8E5D",
-          "accent5": "#B63230",
-          "accent6": "#918A85",
-          "dark1": "#372E29",
-          "dark2": "#49301F",
-          "followedHyperlink": "#26506E",
-          "hyperlink": "#A64600",
-          "light1": "#FBF6F1",
-          "light2": "#F5E8DB",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm palette built around a deep burnt orange, with amber, navy, sand and red support on cream neutrals and a deep brown ground. It feels active without losing structure.",
-          "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "raleway": {
-          "name": "Raleway",
-          "app": "google-slides",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Raleway",
-          "minor": "Raleway",
-          "textSample": "Stylish and modern",
-          "type": "sans-serif",
-          "description": "Raleway is a sans serif OPF font scheme for Latin presentations, using Raleway for both headings and body text."
-        },
-        "gautami": {
-          "name": "Gautami",
-          "app": "powerpoint",
-          "scriptGroup": "complexScript",
-          "languages": [
-            "te"
-          ],
-          "major": "Gautami",
-          "minor": "Gautami",
-          "textSample": "ఇది గౌతమి ఫాంట్‌లో వ్రాయబడింది",
-          "type": "sans-serif",
-          "description": "Gautami is a sans serif OPF font scheme for complex script presentations, using Gautami for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -795,11 +423,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -809,140 +437,49 @@
             {
               "name": "body",
               "accepts": [
+                "list",
+                "text"
+              ],
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
                 "text",
                 "list",
-                "quote",
-                "code",
                 "group"
               ],
-              "flow": "auto"
+              "flow": "grid",
+              "metrics": "tile"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            }
-          ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
-          }
-        },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
-            }
-          ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
-            }
-          ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
           }
         },
         "chart-beside": {
@@ -990,102 +527,43 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "image-beside": {
-          "name": "Image beside",
-          "summary": "A picture or video beside text.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "media",
-                  "accepts": [
-                    "image",
-                    "video",
-                    "diagram"
-                  ],
-                  "role": "media",
-                  "max": 1,
-                  "anchor": "middle"
-                },
-                {
-                  "name": "body",
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote",
-                    "group"
-                  ],
-                  "flow": "auto",
-                  "anchor": "middle"
-                }
-              ]
-            }
-          ],
-          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
-          },
           "design": {
-            "imageFit": "contain"
-          }
-        },
-        "code": {
-          "name": "Code",
-          "summary": "Source code with the explanation beside it.",
-          "tags": [
-            "Visuals"
-          ],
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
           "direction": "column",
           "regions": [
             {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "code"
-                  ],
-                  "flow": "column"
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list"
-                  ],
-                  "role": "supporting",
-                  "flow": "column",
-                  "anchor": "middle"
-                }
-              ]
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
             }
           ],
-          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
-            "Text"
+            "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
@@ -1093,16 +571,200 @@
             {
               "name": "body",
               "accepts": [
-                "list",
                 "text",
+                "list",
+                "metric",
+                "image",
                 "group"
               ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

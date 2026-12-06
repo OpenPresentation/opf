@@ -1,0 +1,253 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: agenda",
+  "description": "Slide-kind gallery for agenda: three treatments of the agenda: numbered parts, the parts beside a picture, and a longer agenda that flows into two columns. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "numbered",
+      "layout": "agenda",
+      "title": "This morning",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "The year in the roastery",
+            "What customers asked for",
+            "The new shop on Mill Lane"
+          ]
+        }
+      ],
+      "notes": "Treatment 1 of 3: three numbered parts (agenda)."
+    },
+    {
+      "id": "picture",
+      "layout": "agenda-beside",
+      "title": "This morning",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "The year in the roastery",
+            "What customers asked for",
+            "The new shop on Mill Lane"
+          ]
+        },
+        {
+          "region": "media",
+          "image": {
+            "src": "./photos/old-laboratory.jpg",
+            "alt": "An old laboratory room with two arched windows, a steel sink and peeling walls."
+          }
+        }
+      ],
+      "design": {
+        "mirror": true
+      },
+      "notes": "Treatment 2 of 3: the parts beside a picture that fills its side of the slide (agenda-beside)."
+    },
+    {
+      "id": "long",
+      "layout": "agenda",
+      "title": "This morning",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "The year in the roastery",
+            "What customers asked for",
+            "Prices and costs",
+            "The new shop on Mill Lane",
+            "The team",
+            "Your questions"
+          ]
+        }
+      ],
+      "notes": "Treatment 3 of 3: six parts: a longer agenda flows into two columns (agenda)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text"
+              ],
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "agenda-beside": {
+          "name": "Agenda beside",
+          "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "direction": "column",
+              "size": 3,
+              "regions": [
+                {
+                  "name": "title"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "list",
+                    "text"
+                  ],
+                  "flow": "column",
+                  "arrangement": "numbered",
+                  "anchor": "middle"
+                }
+              ]
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "List the parts of a talk beside a picture that fills its side of the slide to the edges. Keep the agenda to one short list; a long agenda reads better on the agenda layout, which flows into columns.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda-beside.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

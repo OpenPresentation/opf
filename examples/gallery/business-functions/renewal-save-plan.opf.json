@@ -1,288 +1,293 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Renewal Save Plan",
-  "description": "Renewal Save Plan is a fictional OPF example for customer success teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "renewal-save-plan",
-  "language": "en-AU",
+  "description": "A fictional 10-slide deck for Evergreen CRM (Customer success) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "candidates",
-    {
-      "id": "general-public",
-      "attentionBudgetMinutes": 35,
-      "technicalFluency": "mixed",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "situation-complication-resolution"
-      ],
-      "recommendedTones": [
-        "authoritative"
-      ]
-    }
+    "candidates"
   ],
-  "purpose": {
-    "id": "sell",
-    "outcome": "Recover at-risk renewals with executive sponsorship and value proof",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
+  "purpose": "sell",
+  "tone": "authoritative",
+  "organization": {
+    "id": "evergreen-crm",
+    "name": "Evergreen CRM",
+    "domain": "evergreen-crm.example"
   },
-  "tone": {
-    "id": "authoritative",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "situation-complication-resolution",
+  "takeaway": "Recover at-risk renewals with executive sponsorship and value proof",
   "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "forest-green",
-      "primary": "#0F172A",
-      "secondary": "#1B49CB",
-      "accent": "#036247",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "montserrat",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": {
-      "type": "theme",
-      "slot": "light2"
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
+    "theme": "gazette"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "Customer success",
       "title": "Renewal Save Plan",
-      "subtitle": "Evergreen CRM Customer success",
-      "notes": "Open by naming the decision: Recover at-risk renewals with executive sponsorship and value proof."
+      "subtitle": "Evergreen CRM, second-half plan",
+      "notes": "Open by naming the decision: recover at-risk renewals with executive sponsorship and value proof."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Evergreen CRM should focus the next cycle on ",
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
         {
-          "text": "recover at-risk renewals with executive sponsorship and value proof",
-          "bold": true,
-          "color": "#0F172A"
-        },
-        " while making the operating tradeoffs clear to customer success stakeholders."
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "doughnut",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              13,
-              10
-            ],
-            [
-              "Q2",
-              17,
-              12
-            ],
-            [
-              "Q3",
-              20,
-              14
-            ],
-            [
-              "Q4",
-              24,
-              16
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Customer success",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Customer success execution path",
-        "description": "Major milestones for Evergreen CRM.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "12%",
+            "label": "Lower cost per case"
           }
-        ]
-      }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "25",
+            "label": "Bottlenecks removed"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.9M",
+            "label": "Savings found so far"
+          }
+        }
+      ]
     },
     {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
         {
-          "text": "Approve the next milestone for recover at-risk renewals with executive sponsorship and value proof.",
-          "level": 0
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  65,
+                  56
+                ],
+                [
+                  "Feb",
+                  69,
+                  63
+                ],
+                [
+                  "Mar",
+                  73,
+                  71
+                ],
+                [
+                  "Apr",
+                  77,
+                  80
+                ],
+                [
+                  "May",
+                  81,
+                  88
+                ],
+                [
+                  "Jun",
+                  85,
+                  96
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
         },
         {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "table",
+      "layout": "table-beside",
+      "title": "Three sites go first",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Site",
+              "Start"
+            ],
+            "rows": [
+              [
+                "North",
+                "March"
+              ],
+              [
+                "Harbor",
+                "April"
+              ],
+              [
+                "Central",
+                "June"
+              ]
+            ]
+          }
         },
         {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
+          "region": "aside",
+          "text": "They volunteered, and together they cover a third of all cases."
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "How a request moves now",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Log",
+              "description": "Every request enters one queue.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Sort",
+              "description": "Urgent items surface first.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Answer",
+              "description": "An owner replies in two days.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Close",
+              "description": "The requester confirms.",
+              "start": 4
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@evergreen-crm.example"
         }
       ]
     }
   ],
-  "organization": [
-    {
-      "id": "evergreen-crm",
-      "name": "Evergreen CRM",
-      "logo": "asset:brand-logo",
-      "domain": "evergreen-crm.example",
-      "email": "hello@evergreen-crm.example",
-      "tagline": "Recover at-risk renewals with executive sponsorship and value proof",
-      "role": "primary",
-      "socials": {
-        "mastodon": "@evergreen-crm"
-      }
-    },
-    {
-      "id": "evergreen-crm-partner",
-      "name": "Customer Success Partner Office",
-      "role": "partner",
-      "domain": "partner-evergreen-crm.example"
-    }
-  ],
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "evergreen-crm",
-    "bio": "Leads customer success planning for Evergreen CRM.",
-    "socials": {
-      "mastodon": "@evergreen-crm-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
-  "takeaway": "Recover at-risk renewals with executive sponsorship and value proof",
-  "duration": 18,
-  "tags": [
-    "business-functions",
-    "customer-success",
-    "sell",
-    "authoritative",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEBElEQVR42u3dsWoiWxjA8VTTWtpok3SC/bSLrxDYzkLyABIIpPYtssWWKXyAKe0dVmzmDbbIM2zl5Vwmy+VCWGZzvuju+f3g6wXP/BkdPefqCgAAAAAAAAAAAAAAAAAAAAAAAP5ci7q9XtTtZlG3u0XdHgfOYVG320XdLqNfZ9V0y6rptlXTHaqmOw6cXdV0m6rprr3jwGv87hd1e8o0+0XdzgPCN6+abl813SnT3HvnQfxyxu91vi/qdpoxftOq6b5njJ8Igvj9+7H3FDTPGQP4HBC/1/FxGAoN4CYwgGkmGeI3CYxfmo2VAGUGcBccwNsMAbwNDuDOSoAyA3gMDuBdhgDeBQfwaCWAAAogIIACeB6j8exhNJ59G41nP0bj2cmYP3h+9Gv5QQAF8Ffhu+kXiwvH/I2T1vaNAArgWwEUP/PXR1AABfCtj70uEFPCPAigALr7M+4CBVAA+wB64GGKeTAigAL4/wC6MEwxI4AC6A7QuAMUQAH0HaDxHaAAegrswjCeAp8lgIfgAK4yBHAVHMCD3wEaU+bvALfBAfyUIYCfggO49U8QY8r8J8gyMH4vuV5n1XQvgQFcXsr74b/Axn+BPz6C+6AArjMGcB0Uv/0VUK50gFF/hkfO+D3lfp1V0z1ljl86Y2RuBYAITtMZHjk+9ua883vjTjDHx+F0xsjUOw/8N4STtI19+vnKwFnleOAx8MHIqv+JzJBJ2+tPvNMAAAAAAAAAAAAAAAD8vtF4Vo/Gs8fRePZlNJ59NUXMl/49r10BlBy/z2JQ/Hx2JVDqnZ8AmK/uBCkxgI8ufNPPoyuC0gLoOz/z8ztBVwSlBdCFb36OKwJ3gMYdIB8vbRbabxo6dKPRtDnph22ImjZf7TdhHbpxa9rsdXJhAfQdoPEd4JnDN+23iX/vVvNpu/p1YPjW/bb77926P23/P72QAHoKbDwFPmP85v0BQTkPHHoKiN9T5oOb0kFQ8wuJoN8BGr8DPFMA90FHTq4zxm8ddHTnxRyL6Z8g/gnCx8dvGXjg+EvGAL4EHuC+tBKgzABuAwN4yvFgpH/gcQqcrZUAZQbwEBzAVYYAroIDeLASoMwAHoMDeJchgHfBATxaCSCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAwAUGcBccwNsMAbwNDuDOSoAyA7gJDuC7z99IZ3gEB3BjJUCZAbwOjN9zrtfZn+ERFcBrKwHKjeB9QPzSGSPZDh1KBxj1Z3jkjt+9FQAimDOC6YyR7IcNpQOM0hke4gdEfRze9A9GjgPn0G+vH36+RjrDI21jn3ZyTk9wB84ufefnYy8AAAAAAAAAAAAAAAAAAAAAAAAAmfwDvaI+4CERHHYAAAAASUVORK5CYII=",
-      "alt": "Evergreen CRM logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/evergreen-crm-demo.mp4",
-      "title": "Customer success walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/renewal-save-plan.csv",
-      "mediaType": "text/csv",
-      "title": "Renewal Save Plan data"
-    }
-  },
   "extensions": {
     "example": {
       "folder": "business-functions",
-      "density": "medium",
       "scenario": "renewal-save-plan",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -290,62 +295,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "situation-complication-resolution": {
-          "name": "Situation-Complication-Resolution",
-          "summary": "McKinsey-style structure that builds tension before delivering insights.",
-          "description": "A McKinsey-style structure that builds tension before delivering the insight. Establish the context everyone already agrees on, introduce what has changed or what challenge has emerged, name the key question that change raises, then deliver the recommendation that resolves it. The tone is logical: a tight causal chain from context to recommendation. Best for strategy presentations, consulting decks, and analytical reports; typical decks run 4-10 slides (management consulting report, strategic recommendation, board update).",
-          "audienceFit": [
-            "senior-leadership",
-            "consultants",
-            "strategy-teams"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "strategy",
-            "consulting",
-            "minto",
-            "recommendation"
-          ],
-          "beats": [
-            {
-              "id": "situation",
-              "name": "Situation",
-              "description": "Set the scene with relevant background and context everyone agrees on.",
-              "instructions": "State the shared context the audience already accepts.",
-              "type": "list",
-              "layout": "list"
-            },
-            {
-              "id": "complication",
-              "name": "Complication",
-              "description": "Introduce what has changed or what challenge has emerged.",
-              "instructions": "Introduce the change, risk, or tension.",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "question",
-              "name": "Question",
-              "description": "Articulate the key question that the complication raises.",
-              "instructions": "Frame the decision question raised by the complication.",
-              "type": "text",
-              "layout": "statement"
-            },
-            {
-              "id": "answer",
-              "name": "Answer",
-              "description": "Deliver your recommendation or insight that resolves the question.",
-              "instructions": "Deliver the recommendation that resolves the question.",
-              "type": "timeline",
-              "layout": "timeline"
-            }
-          ]
-        }
-      },
       "audiences": {
         "candidates": {
           "name": "Candidates",
@@ -370,29 +319,6 @@
             "external",
             "hiring",
             "recruiting"
-          ]
-        },
-        "general-public": {
-          "name": "General Public",
-          "summary": "Mixed non-expert audience with no assumed domain knowledge.",
-          "description": "A mixed audience of non-experts with no assumed domain knowledge. Prefer analogies to data, use only simple charts, set large text for accessibility, and structure the talk as a story. Keep chart density low; 10-15 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "low",
-          "decisionPower": "informational",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "conversational",
-            "casual",
-            "inspirational"
-          ],
-          "tags": [
-            "public",
-            "education",
-            "accessible"
           ]
         }
       },
@@ -459,143 +385,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "forest-green": {
-          "name": "Forest Green",
-          "accent1": "#396E4A",
-          "accent2": "#4B96A1",
-          "accent3": "#2A5444",
-          "accent4": "#809470",
-          "accent5": "#646C40",
-          "accent6": "#9A8D6B",
-          "dark1": "#2A312C",
-          "dark2": "#223C2A",
-          "followedHyperlink": "#2A5444",
-          "hyperlink": "#396E4A",
-          "light1": "#F4F8F5",
-          "light2": "#E3EDE6",
-          "summary": "Organic green palette for growth, health, and sustainability stories.",
-          "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
-          "tags": [
-            "organic",
-            "healthy",
-            "sustainable",
-            "fresh",
-            "balanced"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
-            "modern",
-            "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "montserrat": {
-          "name": "Montserrat",
-          "app": "google-slides",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Montserrat",
-          "minor": "Montserrat",
-          "textSample": "This is beautiful",
-          "type": "sans-serif",
-          "description": "Montserrat is a sans serif OPF font scheme for Latin presentations, using Montserrat for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
@@ -634,11 +471,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -648,23 +485,61 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentAlignment": "center"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "grid",
+              "anchor": "middle"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -674,27 +549,37 @@
               "name": "title"
             },
             {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
         "table-beside": {
@@ -739,75 +624,232 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "name": "lead",
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
               "size": "auto",
               "accepts": [
-                "text"
+                "quote",
+                "group"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
             },
             {
               "name": "body",
               "accepts": [
                 "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
                 "diagram"
               ],
-              "flow": "column"
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
             },
             {
-              "name": "aside",
+              "name": "body",
               "size": "auto",
               "accepts": [
                 "text",
                 "list",
-                "metric"
+                "image"
               ],
               "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "Text"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "list",
-                "text",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

@@ -1,301 +1,266 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Brazil Climate Adaptation Brief",
-  "description": "Brazil Climate Adaptation Brief is a fictional OPF example for climate adaptation teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "brazil-climate-adaptation-brief",
+  "description": "A fictional 9-slide deck for Instituto Verde Norte (Climate adaptation) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-BR",
   "audience": [
-    "partner",
-    {
-      "id": "academic",
-      "attentionBudgetMinutes": 20,
-      "technicalFluency": "low",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "survival-story"
-      ],
-      "recommendedTones": [
-        "casual"
-      ]
-    }
+    "partner"
   ],
-  "purpose": {
-    "id": "educate",
-    "outcome": "Align municipal leaders on flood-readiness investments",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
+  "purpose": "educate",
   "tone": {
     "id": "casual",
     "voiceCues": [
       "Make the decision visible.",
       "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
     ]
   },
-  "narrative": "survival-story",
-  "design": {
-    "theme": "studio",
-    "colorScheme": {
-      "id": "golden-yellow",
-      "primary": "#545659",
-      "secondary": "#784D05",
-      "accent": "#0B6258",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "consolas",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "4:3",
-    "background": {
-      "type": "solid",
-      "color": "#FFFFFF",
-      "opacity": 1
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Climate adaptation",
-      "title": "Brazil Climate Adaptation Brief",
-      "subtitle": "Instituto Verde Norte Climate adaptation",
-      "notes": "Open by naming the decision: Align municipal leaders on flood-readiness investments."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Instituto Verde Norte should focus the next cycle on ",
-        {
-          "text": "align municipal leaders on flood-readiness investments",
-          "bold": true,
-          "color": "#545659"
-        },
-        " while making the operating tradeoffs clear to climate adaptation stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "histogram",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              19
-            ],
-            [
-              "Q2",
-              23
-            ],
-            [
-              "Q3",
-              26
-            ],
-            [
-              "Q4",
-              30
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Climate adaptation",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Climate adaptation execution path",
-        "description": "Major milestones for Instituto Verde Norte.",
-        "events": [
-          {
-            "when": "Jul",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Aug",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Sep",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Oct",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for align municipal leaders on flood-readiness investments.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
   "organization": {
     "id": "instituto-verde-norte",
     "name": "Instituto Verde Norte",
-    "legalName": "Instituto Verde Norte, Inc.",
-    "logo": {
-      "full": {
-        "onLight": "asset:brand-logo",
-        "onDark": "asset:brand-logo-light"
-      },
-      "icon": "asset:brand-icon",
-      "wordmark": "asset:brand-logo"
-    },
-    "domain": "instituto-verde-norte.example",
-    "email": "hello@instituto-verde-norte.example",
-    "phone": "+15551000092",
-    "tagline": "Align municipal leaders on flood-readiness investments",
-    "role": "primary",
-    "socials": {
-      "github": "@instituto-verde-norte",
-      "mastodon": "https://mastodon.example/instituto-verde-norte"
-    }
+    "domain": "instituto-verde-norte.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "instituto-verde-norte",
-    "bio": "Leads climate adaptation planning for Instituto Verde Norte.",
-    "socials": {
-      "github": "@instituto-verde-norte-speaker"
-    }
-  },
-  "author": [
-    "OPF Example Generator",
-    "Open Presentation"
-  ],
   "takeaway": "Align municipal leaders on flood-readiness investments",
-  "duration": 25,
-  "tags": [
-    "international",
-    "climate-adaptation",
-    "educate",
-    "casual",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAENklEQVR42u3dP0vcYBzAcZ073HiLOrRD4MDBqSVb30PhNoWjL+AoSCxkcnO2S4t07ODWoevtQsUXkE4W7JTJqdO1gSi0IOX+PHmems8Hfrtnki/5n40NAAAAAAAAAAAAAAAAHqEyrydlXs/KvL4t83oecK7LvD4r83rPfx2IHb4nZV5/CRy9h2ZqCQAxAxgrfndzYCkAsQ5755HnpszrTUsD6DqAswQC2MzY0gC6DuBtIgE8WeV3VFmxX2XFeZUVl1VWXC04syorjquseGqNgH4FcJ7IvFsyfLtVVlxUWTFf07yxVoAAJh/AKiu2q6z4vsb4iSAI4H8TwE8B4nc3DodBANMMYJUVWwHj18yxtQMEMNUAvgocwJm1AwQw1QC+DhzAK2sHCKAAAgIogHEMhqPDwXD0dTAc/RwMR3Nj/uP52a7LhwIogP8K37N2ZbHhmMc4zbr9TAAF8KEAip959BEUQAF86LDXBmL6MIcCKID2/oy9QAEUwDaALniY3lwYEUAB/DuANgzTmxFAAbQHaOwBCqAAOgdonAMUQFeBbRjGVWABfCCAk8ABvHQfoDHuA0w1gC8DB/DckyDGeBIk5Rei/ggYwH3PAhvjWeCUAzgNFL8Lr8mAHngEH0V6v+b4Nd8Y2bVmgAB2OafL/oZ2T3Adh8PNN0a2rRXQnwBeJxLAt6v+lvbCyKS9RWaRaV6vv2VtgP4F8CyRAD63NICuA7iXQPw+WxJArAhOI8bvW5nXO5YCEDOCB2Ve33S95yd+QCoR3Czzelzm9UlzW0qgOW0ueDjnBwAAAAAA0GOD4ejFYDg6GgxHHwbD0UfTi/nQLvMXtgD6HL+xGPR+xrYE/tDcQtPeSnMa8Hadk/aWoM2Ie34CYD7aE+QufDvtzdNd3qzd3Bx+ECGARzZ8086RrV/8dtrH5mI9sjftOIDO+Zn7c4IKIICfE3hpw16HAbThm/tRAOf8Unhl15k9QGMPsGeal4W2Lw1d9EWjzctJX64hgG8TCeC1c4DGOcD+hG+7fU38qq+ab15XP10hgKepvLrfVWDjKnA/4rfbfiBonR8cer9kAN/1LYAb7gM07gOMGsCLQJ+cnArgwnuCngTxJAgdxm8/4AfHfwggkHIAzwMGcL7ohREBBLoM4GXgAE4EEEg1gFeBA/haAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBJYK4CxwAF8JIJBqAI8DB3BLAIFUA/g0YPw+Lfr3CCDQdQTfBIhf842RbQEE+hbB5hsju8v8HQIIxDwcPm4vjFwtOJft6/X3V/kbyrw+SSSAt9YIoFNlXo8TCeDM0gC6DuBmmdc3CQRwYmkAMSJ4EDl+XywFIGYEp7HiV+b1E0sAiB3BvTKvz34fjl6HvuDRnPNz2AsAAAAAAAAAAAAAAAAQ2i8Stg/uN7P9WAAAAABJRU5ErkJggg==",
-      "alt": "Instituto Verde Norte logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-logo-light": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAD3UlEQVR42u3dr04dSwDHcdB9BUC0GoGqJn2FJjhICKbupAmiFock1DRBV+AqaiqoJinhBa7iJvAAKNSv3WRacZPm5hzO7Azs55OM7mxnz5c9+++srAAAAAAAAAAAAAAAAPAMJdlPcpHkPnXdJDlLsuV/HWgdvhdJvqaNmRUAWgawVfx+27MKQKuvva3dJlm1GsDYAbxIH3asBjB2AO87CeDxI7djN8l5kqsk13OO4Y/AUZKX9giYVgB78XHB+W8muVziPN7bK0AAuw9gkvUk/1aYiwiCAHYfwM8V5+PrMAhgnwFMslZ5Pkf2DhDAXgP4tvJ8LuwdIIC9BvCg8nyu7R0ggAIICKAANlujwyQ/kjwEnraHsi8fCqAA/t82vio7CzxHw779SgAF8G/bKH48+wgKoAD+7WsvTMGhAAqgoz8cBQqgAJbtc8GDqXgQQAHsdV2gOh80AXQEiCNAARRA5wBxDlAAXQWGaXAVeIEA1v4tkyv3AcIzPvp74gHcrjyfc0+CQN34eRJkwQCWud9VnM+uZ4Fh6TwLvMQAzirN5dJrMmACnnIAy/w/LXkew2+MbNozQADHdPqIbZgt6evw8Bsj6/YKmE4AbzoJ4IclbMt2uTp8MOcYXq+/Zm+A6QXwrJMAvrYawNgB3Oogfl+sBNAqgrOG8fsnyYZVAFpGcC/J7dhHfuIH9BLB1SQ7SY6H21IqjdPhgodzfgAAAAAAABOW5E2SkyTfknw3JjG+lTV/4xPAlOP3TgwmP975JPDfMLwut9KcVrxd57jcErTa8MhPAIzvjgT5HYWNcvP0mIabw/cabOuJD75RxolPv/htlMfmWpmNvL3O+Rl/zgkqgAB+6eClDVsjbq8PvvFnKIBzfj04cwRoOAKcXoDWyktD533R6PBy0u0l/PsfOgngjXOAhnOA0wnfenlN/GPdPeYcWrna2wVXgQ1XgacRv83yA0HL9GnBuXycWgBX3AdouA+waQAve7maOtUArngSxJMgNInfbsWG3Akg0HMAzyt3ZHvO+QggMFoAryp3ZF8AgV4DeF25IwcCCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogsFAALyp35K0AAr0G8KhyR9YEEOg1gC8rNuTzAvMRQGDUCL6v0I/hN0bWBRCYWgSH3xjZXHAeAgg0+zp8VC6MXM85rsrr9XcfOYfjTvp3b48Axo7wTicBvLAawNgBXE1y20EA960G0CKCe43j99UqAC0jOGsVvyQvrADQOoJbSc5+fR29qX3Bo1z48bUXAAAAAAAAAAAAAAAAoKqfPHDaTlXmhUYAAAAASUVORK5CYII=",
-      "alt": "Instituto Verde Norte light logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-icon": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFgElEQVR42u2dvYtcVRiHbzl/w7TzN2xzi4FgE4KNTWCwS2ORlFNeBCU7QQkWCQQGY+HACjpVtBC0SLEw2FkYiYnBJLPqaiYnJKxjMM7OCW88I8uC7v08X/f5wa+eO+/73PP5nnOTBCGEEEKoIWWp6mepGmapmmSpmmWpmmepWmapWmep0i332sRibmIzMbHqh570QZaqqflzGpfy0sRwEErSu1mqRlmqFiSvdi9MbLs+Jr5jHo4m3U6XIbHu+NTUz0mMdc+ddw1ZqsYkwrnHLhLfMyNWEuCHJRc9W8nfosn3tkvYspF8Rvh+zxS2mmz2efPDaAl6TQBAnx/QmIDRPh7XOc8noGF6UMcKH/1+2OOBThUARgQxeI+qbOywth/H3kGXt59WoDAALPhEtEDEyB8PigAwJWDReVoEAMq4IiwvK1LAScDidD8PAEMCFa2HeQCYEKhoPWHXj13CEwGwtvZ/6cwTvbvzXD/eW+n1Wteuw5XW+/dW+uvxnyTf7A14MwO4fv6ZPlCH2pb27670B2efMhPIAcDaxptvM/kb7X3/d+v3BfIA0PiDSLPvSjfe/6PVEHgBgPT5rnRn9qLSs793+pG+dna/kC+//jsAHHUTA768WjxYlXrmj8/9on/46I4++Oq7Ur6/c1t/dmEPAMQutXhYHIDPhw9LJ/64b777EwCEBMCHb/5aW/I3dtkSAEBBAL69+mPtAEh3AACBAPD0y1u1AyB2NTAEgAIAbL+2aCT5YpkdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIBzAC4CAJtBj79oZjNIKosAIAAAvrl8r/bkS2UR28GBAHDljd9qB0DKywAgoJKwT976ubbkS3lZ60vCDt0VBetH98sVhUpLIN1BmTGBFJVIZZGUl1EUmqpXx7Vc6dbNvyo/v8wOtguYcwHHLGf1XOnTtw84GOIagFetwF37rcDt3RetTr5XAMhBTTmrZzP575x6AgC+ALCxnNWT41pyYkdG6HVaBnzS57e92fcaAAwAGAAwAGAAwACAAcAPy9RRppAylax7eipTXpn6uriuBgBOsCwWyaKRzYurbN5eBgAn2Gbyj15hBwCeNPuuZOsyy6AAKLLlerGGbVfp811JtsgBwNzJI8UTZW7mkGINKdqQ4o0yvy0DPleSIpnWA1DnbVxSxlX092WE7lKtBkAKJesuvizaEgCAQwCqXML4X5buAAACAEAOSTRx+ELGBAAQAAByTKqpI1hFZgcAECEA2wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAwDy+ZQmki9FJWwGBbIdLB9SqhsAqSwCgEAAkE+p1Q1A0Tt5AMBxSZh8VNHlbVwA4EFRqLQEVboDqSwqew+fnNhxJfmcLgAcGxgW/Uhz1etX5biWK8kHtQHAseWsnivt7jz3BoB1myGweXHVRgfqUF86Y+UCq3UeAJZtBkAOatq8wk6Sf/38M1v/b5kHgDnHw/+5zFKOazVxra0M+KTPl2bf0pu/8TwPADMAiNazPABMCFS0nuQBYEigovUwDwB9AhWt+0ketX0mEKmXSV5lqZoSsOg8LQLAgIBF50FSRFmqFgQtGi+SospSNSJw0XhUBoBu2/cFIrHksJuUEa1AS9/+IwB02BsI2pK7TlJFzAhaNPL/HwjGBDM4j5M6xS5hZLt+JQDoMR4Ipt/vJU0oS9UWC0R+L/hIjpImZSCgJfDzzW82+ce6A8YEHvX5jTX7zA5aNtovuU5Al+CmyR8kPsisGI7YO7C2tj+qvMLXEAhd83DMFJoZ4Y9Kb+w46hqmlJdVK+MyMRwkIcsUmg5NyfnM9F9Luox/m/SlicnMxGiYu4ATIYQQQqiEXgLyPUBiky7M9AAAAABJRU5ErkJggg==",
-      "alt": "Instituto Verde Norte icon",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/instituto-verde-norte-demo.mp4",
-      "title": "Climate adaptation walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/brazil-climate-adaptation-brief.csv",
-      "mediaType": "text/csv",
-      "title": "Brazil Climate Adaptation Brief data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Brazil Climate Adaptation Brief",
+      "subtitle": "Instituto Verde Norte, autumn planning round",
+      "notes": "Open by naming the decision: align municipal leaders on flood-readiness investments."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Today",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The evidence",
+              "description": "Numbers from the first phase."
+            },
+            {
+              "text": "The options",
+              "description": "The plan we recommend."
+            },
+            {
+              "text": "The next steps",
+              "description": "Who does what."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "Everything here serves one aim: align municipal leaders on flood-readiness investments."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The first phase in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "10",
+            "label": "Sites in the pilot"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "15%",
+            "label": "Lower cost per case"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "20",
+            "label": "Bottlenecks removed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  52,
+                  52
+                ],
+                [
+                  "2",
+                  53,
+                  56
+                ],
+                [
+                  "3",
+                  54,
+                  60
+                ],
+                [
+                  "4",
+                  52,
+                  64
+                ],
+                [
+                  "5",
+                  53,
+                  68
+                ],
+                [
+                  "6",
+                  54,
+                  72
+                ],
+                [
+                  "7",
+                  52,
+                  76
+                ],
+                [
+                  "8",
+                  53,
+                  80
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        },
+        {
+          "text": "Both groups started level. The pilot group is still climbing."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The options",
+      "subtitle": "Part two: the choices in front of us"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "How a request moves now",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Log",
+              "description": "Every request enters one queue.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Sort",
+              "description": "Urgent items surface first.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Answer",
+              "description": "An owner replies in two days.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Close",
+              "description": "The requester confirms.",
+              "start": 4
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Say yes to phase one",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "We return with results in ninety days.\nhello@instituto-verde-norte.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "international",
-      "density": "medium",
       "scenario": "brazil-climate-adaptation-brief",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -303,109 +268,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "survival-story": {
-          "name": "Survival Story",
-          "summary": "Narrative arc of overcoming adversity through determination: catastrophe, backstory, plan, danger, effort, struggle, pivot, breakthrough, legacy, takeaway. For brand stories, founder histories, and leadership talks where the lesson lives in the comeback.",
-          "audienceFit": [
-            "general-audience",
-            "internal-teams",
-            "press"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 30
-          },
-          "tags": [
-            "storytelling",
-            "inspirational",
-            "founder",
-            "comeback"
-          ],
-          "beats": [
-            {
-              "id": "catastrophe",
-              "name": "Catastrophe",
-              "description": "Open in the middle of the disaster. Specific moment, specific stakes, specific damage. Drop the audience into the worst point of the story before walking them back.",
-              "instructions": "Present initial disaster",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "backstory",
-              "name": "Backstory",
-              "description": "Detail the events that led up to the catastrophe. Just enough for the audience to understand how the disaster could have happened. Avoid moralizing — the story does the work.",
-              "instructions": "Detail past events",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "blueprint",
-              "name": "Blueprint",
-              "description": "Illustrate the recovery plan. Specific moves, specific bets, specific people. The audience should see the strategy as more than 'try hard.'",
-              "instructions": "Illustrate recovery plans",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "danger",
-              "name": "Danger",
-              "description": "Highlight the emerging threats to the recovery plan. New risks, returning ones. Tension here makes the eventual triumph credible.",
-              "instructions": "Highlight emerging threats",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "endeavor",
-              "name": "Endeavor",
-              "description": "Show the determined effort underway. The hours, the trade-offs, the discipline. The audience must feel the work, not just hear about it.",
-              "instructions": "Show determination effort",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "struggles",
-              "name": "Struggles",
-              "description": "Showcase challenging moments along the way: the setbacks, the false starts, the hard calls. Honest setbacks make eventual success feel earned.",
-              "instructions": "Showcase challenging encounters",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "pivot",
-              "name": "Pivot",
-              "description": "Highlight the strategic shift that changed the trajectory. What got reconsidered, what got dropped, what got doubled down on. The pivot is the moment the protagonist became something new.",
-              "instructions": "Highlight strategy shift",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "breakthrough",
-              "name": "Breakthrough",
-              "description": "Emphasize the moment adversity finally broke. Concrete result, concrete date. Let the slide land — the audience came for this turn.",
-              "instructions": "Emphasize overcoming adversity",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "legacy",
-              "name": "Legacy",
-              "description": "Discuss the enduring impact. What survival made possible afterward, who benefited, what was built on top. Survival stories are most powerful when they create more than they restore.",
-              "instructions": "Discuss enduring impact",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "takeaway",
-              "name": "Takeaway",
-              "description": "Share the lesson the audience can carry away. One transferable insight, framed for their own challenges — not a general moral.",
-              "layout": "statement",
-              "instructions": "Share important lessons",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "partner": {
           "name": "Partner / Channel",
@@ -428,28 +290,6 @@
             "partner",
             "channel",
             "enablement"
-          ]
-        },
-        "academic": {
-          "name": "Academic",
-          "summary": "Researchers, professors, and students expecting rigorous methodology, citations, and evidence-based conclusions.",
-          "description": "Researchers, professors, and students who expect rigorous methodology, citations, and evidence-based conclusions. Cite every source, show confidence intervals, be transparent about method, and leave marketing language out. Chart density can be high; 20-50 slides with time reserved for questions.",
-          "seniority": "mixed",
-          "technicalFluency": "high",
-          "decisionPower": "advisory",
-          "attentionBudgetMinutes": 60,
-          "recommendedNarratives": [
-            "data-story",
-            "situation-complication-resolution"
-          ],
-          "recommendedTones": [
-            "technical",
-            "formal"
-          ],
-          "tags": [
-            "research",
-            "education",
-            "analytical"
           ]
         }
       },
@@ -516,12 +356,12 @@
         }
       },
       "themes": {
-        "studio": {
-          "name": "Studio",
-          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
-          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
-          "colorScheme": "studio",
-          "fontScheme": "figtree",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
@@ -530,22 +370,22 @@
           "variants": [
             {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "sand",
-              "name": "Sand",
+              "id": "cream",
+              "name": "Cream",
               "variant": "light2"
             },
             {
               "id": "accent",
-              "name": "Sea green",
+              "name": "Brick",
               "variant": "accent1"
             },
             {
-              "id": "ink",
-              "name": "Ink",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
                 "background": "dark2",
                 "accents": [
@@ -560,92 +400,10 @@
             }
           ],
           "tags": [
-            "default",
-            "modern",
-            "calm",
+            "editorial",
+            "serif",
+            "warm",
             "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "golden-yellow": {
-          "name": "Golden Yellow",
-          "accent1": "#8E6400",
-          "accent2": "#B38703",
-          "accent3": "#3D506B",
-          "accent4": "#329A9A",
-          "accent5": "#B92C46",
-          "accent6": "#949063",
-          "dark1": "#342F27",
-          "dark2": "#43340E",
-          "followedHyperlink": "#3D506B",
-          "hyperlink": "#8E6400",
-          "light1": "#FAF7EF",
-          "light2": "#F2EBD4",
-          "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
-          "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
-          "tags": [
-            "optimistic",
-            "bright",
-            "friendly",
-            "creative",
-            "visible"
-          ]
-        },
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "consolas": {
-          "name": "Consolas",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Consolas",
-          "minor": "Consolas",
-          "code": "Consolas",
-          "textSample": "Code block view",
-          "type": "monospace",
-          "description": "Consolas is a monospace OPF font scheme for Latin presentations, using Consolas for both headings and body text."
-        },
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
           ]
         }
       },
@@ -684,11 +442,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -698,58 +456,90 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -765,7 +555,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -776,88 +567,217 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
+              "name": "body",
               "accepts": [
-                "text"
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
             },
             {
               "name": "body",
               "accepts": [
                 "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
                 "diagram"
               ],
-              "flow": "column"
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
             },
             {
-              "name": "aside",
+              "name": "body",
               "size": "auto",
               "accepts": [
                 "text",
                 "list",
-                "metric"
+                "image"
               ],
               "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "Text"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "list",
-                "text",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

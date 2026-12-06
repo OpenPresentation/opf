@@ -2,9 +2,8 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gallery } from "@openpresentation/gallery";
-import { colorContrast } from "../packages/javascript/dist/composition.js";
-import { embed, validate } from "../packages/javascript/dist/index.js";
-import { galleryArtwork } from './gallery-artwork.mjs';
+import { galleryIconSets } from "@openpresentation/gallery/icon-sets";
+import { embed, embedIcons, ensureIcons, validate } from "../packages/javascript/dist/index.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const examplesRoot = path.join(repoRoot, "examples", "gallery");
@@ -125,17 +124,12 @@ if (scenarioSpecs.length !== 100) {
   throw new Error(`Expected 100 scenario specs, found ${scenarioSpecs.length}`);
 }
 
+// The icons the pillars slides name are embedded with the deck's other records (only the icons a deck draws).
+const ICON_SETS = galleryIconSets();
+
 const catalogKinds = {
   audiences: "audiences",
-  chartTypes: "chart-types",
-  colorSchemes: "color-schemes",
-  fontSchemes: "font-schemes",
-  languages: "languages",
-  layouts: "layouts",
-  narratives: "narratives",
   purposes: "purposes",
-  socialPlatforms: "social-platforms",
-  themes: "themes",
   tones: "tones",
 };
 
@@ -147,8 +141,7 @@ function slug(value) {
     .replace(/^-+|-+$/g, "");
 }
 
-// Deprecated catalog records (e.g. chart types outside the supported
-// set) stay resolvable but are never picked for new examples.
+// Deprecated catalog records stay resolvable but are never picked for new examples.
 async function loadCatalogIds(kind) {
   const entries = await readdir(path.join(catalogRoot, kind), { withFileTypes: true });
   const names = entries
@@ -163,334 +156,430 @@ async function loadCatalogIds(kind) {
   return ids.sort((a, b) => a.localeCompare(b));
 }
 
-/** Font schemes the gallery gained after the suite was designed (v0.35 script defaults): see loadCatalogs. */
-/** Chart types the gallery gained after the suite was designed (FR-07's bullet, which needs a target column): see loadCatalogs. */
-const CHART_TYPES_ADDED_SINCE = new Set(["bullet"]);
-const FONT_SCHEMES_ADDED_SINCE = new Set(["times-new-roman-arial", "leelawadee-ui", "ebrima", "segoe-ui-regular",
-  // DD-02 pairings
-  "playfair-source", "lora-figtree", "garamond-figtree", "bitter-roboto", "caslon-work", "montserrat-source", "bebas-source", "anton-work", "redhat", "raleway-source", "poppins-opensans", "figtree", "source-sans"]);
-/** Color schemes the gallery gained after the suite was designed (DD-01's theme schemes): see loadCatalogs. */
-const COLOR_SCHEMES_ADDED_SINCE = new Set(["gazette", "night", "studio"]);
-/** Retired color schemes and the scheme that takes their place in the choice (DD-01): see loadCatalogs. */
-const COLOR_SCHEMES_RETIRED = new Map([["black-and-white", "slate-gray"]]);
-
 function pick(values, index, offset = 0) {
   return values[(index + offset) % values.length];
 }
 
-function titleCase(value) {
-  return value
-    .split(/[-\s]+/)
-    .filter(Boolean)
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function orgId(name) {
-  return slug(name).slice(0, 36);
+/** A choice that moves through the decks at its own pace, so two slots of one deck do not rise and fall together. */
+function rot(values, index, pace = 1, offset = 0) {
+  return values[(index * pace + offset) % values.length];
 }
 
 function orgDomain(name) {
   return `${slug(name)}.example`;
 }
 
-function legalNameFor(spec) {
-  if (spec.folder === "government" || spec.folder === "education") return spec.org;
-  if (spec.area.toLowerCase().includes("nonprofit")) return spec.org;
-  if (spec.area.toLowerCase().includes("public")) return spec.org;
-  if (spec.org.includes("Foundation") || spec.org.includes("Commission") || spec.org.includes("Department")) return spec.org;
-  return `${spec.org}, Inc.`;
+function lowerFirst(text) {
+  return text[0].toLowerCase() + text.slice(1);
 }
 
-function metricValue(index) {
-  const values = ["18%", "$4.8M", "11 days", "2.4x", "91%", "42 pts", "$820K", "31%"];
-  return values[index % values.length];
+// DD-13: the decks follow the design standard (skills/opf-author/references/design-standard.md). A deck names one of the
+// three wave 1 themes and a layout per slide and sets no other design key: no color, font, size, alignment, background,
+// header or footer. The theme and the layout records draw the look.
+const THEMES = ["studio", "night", "gazette"];
+
+// Slides per deck. The standard's count rules are written for 8 to 14 slides; the short decks drop the agenda.
+const LENGTHS = [10, 8, 9, 12, 8];
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Content. Every deck is a fictional organization's operating review: where it stands, what it proposes and what it asks
+// for. The words are written for OPF. A content slide draws at most 30 words (the standard's budget is 15 to 36). Figures
+// are fictional and follow the deck's index, so two decks rarely show the same numbers.
+
+/** The three parts of a deck, each with the line the agenda says about it. The divider opens the second part. */
+const PARTS = [
+  { parts: [["Where we stand", "Three numbers and one chart."], ["What we propose", "The changes, in order."], ["What we need", "One decision."]], divider: "Part two: the plan from here" },
+  { parts: [["The situation", "The figures so far."], ["The plan", "What changes, and when."], ["The decision", "What we ask of you."]], divider: "Part two: what we will do" },
+  { parts: [["What we measured", "The pilot in numbers."], ["What changes", "Three moves and their sequence."], ["What happens next", "The first step."]], divider: "Part two: three changes" },
+  { parts: [["The problem", "What the data shows."], ["The approach", "How we fix it."], ["The ask", "One decision today."]], divider: "Part two: how we fix it" },
+  { parts: [["The evidence", "Numbers from the first phase."], ["The options", "The plan we recommend."], ["The next steps", "Who does what."]], divider: "Part two: the choices in front of us" },
+  { parts: [["Last quarter", "What the numbers say."], ["This quarter", "The work ahead."], ["Your call", "One decision."]], divider: "Part two: the work ahead" },
+];
+
+const PERIODS = ["spring review", "midyear review", "autumn planning round", "year-end review", "first-quarter readout", "second-half plan"];
+const AGENDA_TITLES = ["Today", "Three parts", "What we will cover", "In the next twenty minutes"];
+const STATEMENT_LEADS = ["One goal this cycle: ", "Everything here serves one aim: ", "The job in one line: "];
+
+const QUOTE_TITLES = ["In their words", "A voice from the pilot", "What we heard"];
+const QUOTES = [
+  ["We stopped arguing about the numbers once everyone could see the same ones.", "Site lead, pilot group"],
+  ["The new routine takes ten minutes, and it saves me most of a morning.", "Team supervisor, first pilot site"],
+  ["I finally know who decides, and by when.", "Program manager"],
+  ["Give us one owner and one measure, and we will do the rest.", "Frontline team, kickoff workshop"],
+  ["The pilot did not add work. It took away the work nobody wanted.", "Operations analyst"],
+  ["For the first time, the weekly review ends with a decision.", "Steering group member"],
+];
+
+const CLOSING_TITLES = ["Approve the next milestone", "Name one owner this week", "Fund the pilot, then decide", "Back the plan through autumn", "Say yes to phase one", "Let us start with two sites"];
+const CLOSING_LINES = ["We return with results in ninety days.", "A named owner can start on Monday.", "The first review is six weeks after approval.", "Two sites are ready to begin next month."];
+
+/** Sixteen fictional measures. A metric's value is the figure alone, with at most a symbol; the unit word is in the label. */
+const MEASURES = [
+  (i) => ({ value: `${18 + ((i * 7) % 23)}%`, label: "Shorter cycle time", description: "Against last year" }),
+  (i) => ({ value: `${3 + ((i * 5) % 9)}.${i % 10}`, label: "Days saved per case" }),
+  (i) => ({ value: `${80 + ((i * 3) % 18)}%`, label: "Teams on the new routine" }),
+  (i) => ({ value: `$${(1 + (i % 8) * 0.3).toFixed(1)}M`, label: "Savings found so far" }),
+  (i) => ({ value: `${6 + ((i * 5) % 19)}`, label: "Sites in the pilot" }),
+  (i) => ({ value: `${70 + ((i * 7) % 27)}%`, label: "Weekly targets met" }),
+  (i) => ({ value: `${(1.6 + (i % 9) * 0.2).toFixed(1)}x`, label: "Return on phase one" }),
+  (i) => ({ value: `${21 + ((i * 11) % 40)}`, label: "Days to the first result" }),
+  (i) => ({ value: (1200 + ((i * 137) % 2400)).toLocaleString("en-US"), label: "Cases handled in the pilot" }),
+  (i) => ({ value: `${12 + ((i * 3) % 21)}%`, label: "Lower cost per case" }),
+  (i) => ({ value: `${66 + ((i * 7) % 30)}`, label: "Satisfaction score", description: `Up from ${54 + ((i * 7) % 30)}` }),
+  (i) => ({ value: `${2 + (i % 5)}`, label: "Open risks", description: `Down from ${9 + (i % 4)}` }),
+  (i) => ({ value: `${24 + ((i * 5) % 30)}%`, label: "Less rework" }),
+  (i) => ({ value: `${70 + ((i * 9) % 25)}%`, label: "Adoption after sixty days" }),
+  (i) => ({ value: `${8 + ((i * 3) % 22)}`, label: "Bottlenecks removed" }),
+  (i) => ({ value: `${95 + (i % 5)}%`, label: "Records complete" }),
+];
+
+/** Three different measures; `set` gives a second figures slide of the same deck three others. */
+function measures(i, set = 0) {
+  return [0, 5, 10].map((step) => MEASURES[(i * 3 + step + set * 2) % MEASURES.length](i));
 }
 
-function evidenceMetric(index) {
-  // Fictional gallery data: keep each value, unit and change dimensionally consistent.
-  // Currency stays formatted in value because OPF's unit follows the value.
-  const samples = [
-    { value: 18, unit: "%", delta: "+6 pts", trend: "up" },
-    { value: "$4.8M", delta: "+$0.3M", trend: "up" },
-    { value: 11, unit: "days", delta: "-3 days", trend: "down" },
-    { value: 2.4, unit: "x", delta: "+0.3x", trend: "up" },
-    { value: 91, unit: "%", delta: "+6 pts", trend: "up" },
-    { value: 42, unit: "pts", delta: "+6 pts", trend: "up" },
-    { value: "$820K", delta: "+$20K", trend: "up" },
-    { value: 31, unit: "%", delta: "+6 pts", trend: "up" },
-  ];
-  return { ...samples[index % samples.length], label: "Illustrative result" };
-}
+const FIGURE_TITLES = {
+  numbers: ["The first phase in three numbers", "Where we stand in three numbers", "Three numbers from the pilot", "What ninety days produced"],
+  metrics: ["Three measures moved", "The pilot paid for itself", "Results after one quarter", "Progress since the last review"],
+  scorecard: ["Three targets, tracked weekly", "The scorecard after one quarter"],
+  "metrics-beside": [["What the pilot showed", "Three measures over one quarter."], ["Early results", "From the first two sites."]],
+};
+const SCORECARD_TARGETS = ["Target met", "Ahead of target", "Close to target"];
 
-function trend(index) {
-  return ["up", "flat", "down"][index % 3];
-}
-
-function color(index, offset = 0) {
-  const palette = [
-    "#0F172A",
-    "#1D4ED8",
-    "#047857",
-    "#B45309",
-    "#BE123C",
-    "#6D28D9",
-    "#0369A1",
-    "#334155",
-    "#F8FAFC",
-    "#E2E8F0",
-    "#F59E0B",
-    "#14B8A6",
-  ];
-  return pick(palette, index, offset);
-}
-
-function blendColor(from, to, amount) {
-  return '#' + [1, 3, 5].map(offset => Math.round(
-    Number.parseInt(from.slice(offset, offset + 2), 16) * (1 - amount) +
-    Number.parseInt(to.slice(offset, offset + 2), 16) * amount,
-  ).toString(16).padStart(2, '0')).join('').toUpperCase();
-}
-
-function darkGalleryBackground(index) {
-  return densityFor(index) === 'sparse' ? index % 3 === 2 : index % 8 === 1;
-}
-
-function galleryTextColor(index, offset) {
-  const dark = darkGalleryBackground(index), preferred = color(index, offset);
-  // Include panel fills and the darkest possible 20%-opacity image on white.
-  const backgrounds = dark ? ['#0F172A', '#334155'] : ['#CCCCCC', '#F8FAFC'];
-  for (let step = 0; step <= 100; step++) {
-    const candidate = blendColor(preferred, dark ? '#FFFFFF' : '#000000', step / 100);
-    if (backgrounds.every(background => colorContrast(candidate, background) >= 4.5)) return candidate;
-  }
-  throw new Error('No readable fictional-gallery color was found.');
-}
-
-function backgroundFor(index) {
-  const variants = [
-    "light1",
-    "dark1",
-    "#F8FAFC",
-    { type: "theme", slot: "light2" },
-    { type: "solid", color: "#FFFFFF", opacity: 1 },
-    {
-      type: "gradient",
-      gradient: {
-        angle: 35,
-        stops: [
-          { color: blendColor(color(index, 1), '#FFFFFF', .9), position: 0 },
-          { color: blendColor(color(index, 4), '#FFFFFF', .9), position: 1 },
-        ],
+// Charts say one thing: the title states it, the data is built so that it is true for every deck, and the note beside the
+// chart (chart-beside) says why it matters. Two series is the usual chart: the one that matters and the one it is compared
+// with.
+const CHARTS = [
+  (i) => {
+    const base = 40 + ((i * 7) % 30);
+    return {
+      title: "The gain widens every quarter",
+      note: "This year leads in every quarter, and the gap keeps growing.",
+      chart: {
+        type: "column",
+        data: { columns: ["Quarter", "Last year", "This year"], rows: ["Q1", "Q2", "Q3", "Q4"].map((quarter, n) => [quarter, base + n * 3, base + n * 3 + 4 + n * 5]) },
+        highlight: { series: ["This year"] },
+        alt: "Columns for four quarters, last year and this year. This year is higher in every quarter and the gap grows from the first quarter to the fourth.",
       },
-      opacity: 0.94,
-    },
-    {
-      type: "image",
-      src: "asset:cover-bg",
-      fit: "cover",
-      opacity: 0.2,
-    },
-    {
-      type: "pattern",
-      pattern: {
-        preset: "wdUpDiag",
-        foregroundColor: "#CBD5E1",
-        backgroundColor: "#FFFFFF",
+    };
+  },
+  (i) => {
+    const plan = 50 + ((i * 5) % 20);
+    return {
+      title: "Results passed the plan in April",
+      note: "A slow start, then three straight months above plan.",
+      chart: {
+        type: "line",
+        data: { columns: ["Month", "Plan", "Actual"], rows: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, n) => [month, plan + n * 4, plan + n * 4 + [-9, -6, -2, 3, 7, 11][n]]) },
+        highlight: { series: ["Actual"] },
+        alt: "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June.",
       },
-      opacity: 0.18,
-    },
-  ];
-  return pick(variants, index);
+    };
+  },
+  (i) => {
+    const before = [14, 11, 19, 12].map((days, n) => days + ((i + n) % 4));
+    return {
+      title: "Every site got faster",
+      note: "Days per case fell everywhere. Central, once the slowest, improved the most.",
+      chart: {
+        type: "bar",
+        data: { columns: ["Site", "Before", "After"], rows: ["North", "Harbor", "Central", "Valley"].map((site, n) => [site, before[n], before[n] - [4, 3, 9, 3][n]]) },
+        highlight: { series: ["After"] },
+        alt: "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most.",
+      },
+    };
+  },
+  (i) => {
+    const planned = 60 + ((i * 3) % 15);
+    return {
+      title: "Unplanned work is shrinking",
+      note: "Unplanned work fell every quarter. That is time handed back to the teams.",
+      chart: {
+        type: "stacked-column",
+        data: { columns: ["Quarter", "Planned work", "Unplanned work"], rows: ["Q1", "Q2", "Q3", "Q4"].map((quarter, n) => [quarter, planned + (n % 2), 34 - n * 7 + (i % 3)]) },
+        highlight: { series: ["Unplanned work"] },
+        alt: "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter.",
+      },
+    };
+  },
+  (i) => {
+    const pilot = 52 + ((i * 3) % 12);
+    return {
+      title: "The pilot group pulled away",
+      note: "Both groups started level. The pilot group is still climbing.",
+      chart: {
+        type: "line-with-markers",
+        data: { columns: ["Week", "Other sites", "Pilot group"], rows: [1, 2, 3, 4, 5, 6, 7, 8].map((week, n) => [`${week}`, pilot + (n % 3), pilot + n * 4]) },
+        highlight: { series: ["Pilot group"] },
+        alt: "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week.",
+      },
+    };
+  },
+  (i) => {
+    const first = 46 + (i % 8);
+    return {
+      title: "One step causes half the delay",
+      note: "Handoffs cause about half of all waiting. Fix them first.",
+      chart: {
+        type: "bar",
+        data: { columns: ["Step", "Share of waiting time"], rows: [["Handoffs", first], ["Approvals", 24], ["Rework", 100 - first - 24 - 9], ["Other", 9]] },
+        highlight: { categories: ["Handoffs"] },
+        alt: "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest.",
+      },
+    };
+  },
+];
+
+const TABLES = [
+  () => ({
+    title: "Three options, one recommendation",
+    table: { columns: ["Option", "Cost", "First result"], rows: [["Hold the current course", "Lowest", "None"], ["Pilot at two sites", "Moderate", "One quarter"], ["Roll out everywhere", "Highest", "Three quarters"]] },
+  }),
+  () => ({
+    title: "Four workstreams, one at risk",
+    table: { columns: ["Workstream", "Owner", "Status"], rows: [["Data and reporting", "Analytics", "On track"], ["Field adoption", "Operations", "On track"], ["Training", "People team", "Watch"], ["Supplier contracts", "Procurement", "At risk"]] },
+  }),
+  (i) => ({
+    title: "Where the budget goes",
+    table: { columns: ["Phase", "Cost", "Paid from"], rows: [["Pilot", `$${120 + (i % 7) * 20}K`, "This year's budget"], ["Rollout", `$${480 + (i % 9) * 40}K`, "Next year's plan"], ["Steady state", `$${60 + (i % 5) * 10}K a year`, "Operating budget"]] },
+  }),
+  () => ({
+    title: "Three risks, three answers",
+    table: { columns: ["Risk", "Chance", "Response"], rows: [["Slow adoption", "Medium", "Weekly coaching on site"], ["Data gaps", "High", "One shared definition"], ["Staff turnover", "Low", "Two people per role"]] },
+  }),
+  () => ({
+    title: "What each site gets",
+    table: { columns: ["Site", "Starts", "Support"], rows: [["North", "March", "Two coaches"], ["Harbor", "April", "One coach"], ["Central", "June", "Shared team"], ["Valley", "September", "Shared team"]] },
+  }),
+];
+
+const TABLES_BESIDE = [
+  {
+    title: "Who decides what",
+    table: { columns: ["Decision", "Owner"], rows: [["Budget", "Finance lead"], ["Staffing", "Site managers"], ["Timing", "Program office"]] },
+    note: "Every decision has one owner. Anything else goes to the steering group.",
+  },
+  {
+    title: "Three sites go first",
+    table: { columns: ["Site", "Start"], rows: [["North", "March"], ["Harbor", "April"], ["Central", "June"]] },
+    note: "They volunteered, and together they cover a third of all cases.",
+  },
+];
+
+const COMPARISONS = [
+  { title: "Before and after the change", first: "Before\nRequests wait for a weekly meeting.", second: "After\nOne queue, answered within two days.", aside: "Same team, same tools, a different rhythm." },
+  { title: "Two ways to start", first: "Two sites\nLow cost, a clean baseline, one quarter.", second: "Every site\nWider reach, harder to compare, three quarters.", aside: "We recommend two sites first." },
+];
+
+const MATRICES = [
+  { title: "Four ways to run the rollout", items: ["Small and fast", "Small and slow", "Broad and fast", "Broad and slow"] },
+  { title: "Where each request belongs", items: ["Urgent and simple", "Urgent and complex", "Routine and simple", "Routine and complex"] },
+];
+
+const FAQS = [
+  { title: "What people ask first", items: [["Who takes part?", "Two sites, about sixty people."], ["How long is it?", "One quarter, baseline included."], ["What happens after?", "We review before any rollout."]] },
+  { title: "Three fair questions", items: [["Does this add work?", "Ten minutes a week."], ["Who sees the numbers?", "Everyone, on one page."], ["Can a site opt out?", "Yes, after the first review."]] },
+];
+
+const LISTS = [
+  { title: "What we will stop doing", items: ["Reports nobody reads", "Approvals with three signatures", "Meetings without a decision", "Tracking the same number twice"] },
+  { title: "Conditions for the rollout", items: ["A named owner at every site", "Two weeks of baseline data", "Training done before the start date", "A review after thirty days"] },
+];
+
+const LISTS_BESIDE = [
+  { title: "What teams asked for", subtitle: "From forty interviews.", items: [["One place to look", "Status lives in five tools."], ["Fewer handoffs", "Each one adds about a day."], ["Clear owners", "Nobody knows who decides."]] },
+  { title: "What we learned", subtitle: "From the pilot.", items: [["Start with a baseline", "It made every later result comparable."], ["Review every week", "Short reviews caught problems early."], ["Name one owner", "Decisions moved faster."]] },
+  { title: "What stays the same", subtitle: "The plan protects three things.", items: [["Service hours", "No site closes earlier."], ["Team structure", "Reporting lines do not move."], ["Local judgment", "Leads can still say no."]] },
+];
+
+/** Three cards with one icon each (one icon set, on this one kind of slide). */
+const PILLARS = [
+  { title: "Three changes we propose", items: [["target", "One measure", "Every team tracks the same number."], ["users", "One owner", "Each decision has one accountable lead."], ["calendar-check", "One rhythm", "A short review, every week."]] },
+  { title: "What the plan rests on", items: [["database", "Shared data", "One definition for every measure."], ["graduation-cap", "Trained teams", "Two people per role, everywhere."], ["shield-check", "Clear guardrails", "Limits agreed before the rollout starts."]] },
+  { title: "Three workstreams", items: [["route", "Simpler process", "Fewer handoffs between request and answer."], ["wrench", "Fewer tools", "One queue replaces five trackers."], ["message-circle", "Coached teams", "Help on site for six weeks."]] },
+  { title: "Where the gains come from", items: [["timer", "Faster answers", "Requests answered in days, not weeks."], ["coins", "Lower cost", "Less rework and fewer repeat visits."], ["handshake", "More trust", "People see what happens to their request."]] },
+  { title: "What each team commits to", items: [["flag", "Commit time", "A lead and one hour a week."], ["eye", "Share numbers", "Report them, even when they dip."], ["repeat", "Improve weekly", "Change one thing after every review."]] },
+];
+
+const PROCESSES = [
+  { title: "Four steps to the first result", steps: [["Baseline", "Two weeks of numbers."], ["Pilot", "Two sites, one routine."], ["Review", "Compare with the baseline."], ["Decide", "Scale, adjust or stop."]] },
+  { title: "How a request moves now", steps: [["Log", "Every request enters one queue."], ["Sort", "Urgent items surface first."], ["Answer", "An owner replies in two days."], ["Close", "The requester confirms."]] },
+  { title: "Three steps for every site", steps: [["Prepare", "Name a lead, gather baseline data."], ["Launch", "Run the routine for six weeks."], ["Hand over", "The site owns its review."]] },
+];
+
+const TIMELINES = [
+  { title: "Four dates to full rollout", events: [["March", "Pilot starts"], ["June", "First review"], ["September", "Rollout begins"], ["December", "All sites live"]] },
+  { title: "The next twelve months", events: [["Q1", "Baseline and pilot"], ["Q2", "Review and decision"], ["Q3", "Rollout to all sites"], ["Q4", "Handover to operations"]] },
+  { title: "From approval to first result", events: [["Week 1", "Owner named"], ["Week 3", "Baseline complete"], ["Week 6", "Pilot running"], ["Week 12", "First results"]] },
+];
+
+// Three stages stay on one row; a fourth chevron wraps the row into two.
+const CHEVRONS = [
+  { title: "Three stages to full rollout", items: ["Baseline", "Pilot", "Scale"] },
+  { title: "From request to answer in three stages", items: ["Log", "Answer", "Close"] },
+];
+const VERTICAL_PROCESSES = [
+  { title: "How a site joins", items: ["Nominate a lead", "Train the team", "Start the routine"] },
+  { title: "How a decision is made", items: ["The site proposes", "The owner decides", "The group reviews"] },
+];
+const CYCLES = [
+  { title: "How each round feeds the next", items: ["Plan the round", "Run the pilot", "Measure the result", "Adjust the plan"] },
+  { title: "The weekly rhythm", items: ["Collect the number", "Review it together", "Agree one change", "Try it for a week"] },
+];
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Slides. One function per kind of slide; each returns a slide that names its layout and carries only content.
+
+const labelled = (items) => items.map(([text, description]) => ({ text, description }));
+
+function arrangement({ title, items }) {
+  return { title, blocks: [{ region: "body", items }] };
 }
 
-function assetsFor(spec, index) {
-  const id = orgId(spec.org);
-  const assets = {
-    "brand-logo": {
-      src: `./assets/${id}-logo.svg`,
-      alt: `${spec.org} logo`,
-      mediaType: "image/svg+xml",
-    },
-    "brand-logo-light": {
-      src: `./assets/${id}-logo-light.svg`,
-      alt: `${spec.org} light logo`,
-      mediaType: "image/svg+xml",
-    },
-    "brand-icon": {
-      src: `./assets/${id}-icon.svg`,
-      alt: `${spec.org} icon`,
-      mediaType: "image/svg+xml",
-    },
-    "cover-bg": {
-      src: `./assets/${id}-cover-${(index % 5) + 1}.jpg`,
-      alt: `${spec.area} background image`,
-      mediaType: "image/jpeg",
-    },
-    "supporting-photo": {
-      src: `./assets/${id}-field-photo.jpg`,
-      alt: `${spec.area} field context`,
-      mediaType: "image/jpeg",
-    },
-    "demo-video": {
-      src: `./media/${id}-demo.mp4`,
-      title: `${spec.area} walkthrough`,
-      mediaType: "video/mp4",
-    },
-    "metric-data": {
-      src: `./data/${slug(spec.title)}.csv`,
-      mediaType: "text/csv",
-      title: `${spec.title} data`,
-    },
-    watermark: {
-      src: `./assets/${id}-watermark.png`,
-      alt: `${spec.org} watermark`,
-      mediaType: "image/png",
-    },
-  };
-  for(const [name,png]of Object.entries(galleryArtwork(spec.org,index,{dark:darkGalleryBackground(index)}))){
-    assets[name]={...assets[name],src:`data:image/png;base64,${png.toString('base64')}`,mediaType:'image/png',description:'Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used.'};
+const SLIDES = {
+  cover: ({ spec, i }) => ({
+    id: "cover",
+    layout: "cover",
+    title: spec.title,
+    subtitle: `${spec.org}, ${pick(PERIODS, i)}`,
+    notes: `Open by naming the decision: ${lowerFirst(spec.outcome)}.`,
+  }),
+  agenda: ({ i, parts }) => ({ id: "agenda", layout: "agenda", title: rot(AGENDA_TITLES, i, 3), blocks: [{ region: "body", items: labelled(parts.parts) }] }),
+  statement: ({ spec, i }) => ({ id: "message", layout: "statement", title: `${rot(STATEMENT_LEADS, i, 2)}${lowerFirst(spec.outcome)}.` }),
+  quote: ({ i }) => {
+    const [text, attribution] = rot(QUOTES, i, 5);
+    return { id: "voice", layout: "quote", title: rot(QUOTE_TITLES, i, 1), blocks: [{ region: "body", quote: { text, attribution } }] };
+  },
+  section: ({ parts }) => ({ id: "part-two", layout: "section", title: parts.parts[1][0], subtitle: parts.divider }),
+  closing: ({ spec, i }) => ({
+    id: "closing",
+    layout: "closing",
+    title: rot(CLOSING_TITLES, i, 5),
+    blocks: [{ region: "body", text: `${rot(CLOSING_LINES, i, 3)}\nhello@${orgDomain(spec.org)}` }],
+  }),
+
+  numbers: ({ i }, set) => ({ id: "numbers", layout: "numbers", title: rot(FIGURE_TITLES.numbers, i, 3), blocks: measures(i, set).map((metric) => ({ region: "body", metric })) }),
+  metrics: ({ i }, set) => ({ id: "measures", layout: "metrics", title: rot(FIGURE_TITLES.metrics, i, 3), blocks: measures(i, set).map((metric) => ({ region: "body", metric })) }),
+  scorecard: ({ i }, set) => ({
+    id: "scorecard",
+    layout: "scorecard",
+    title: rot(FIGURE_TITLES.scorecard, i, 1),
+    blocks: measures(i, set).map((metric, n) => ({ region: "body", metric: { ...metric, description: pick(SCORECARD_TARGETS, i, n) } })),
+  }),
+  "metrics-beside": ({ i }, set) => {
+    const [title, subtitle] = rot(FIGURE_TITLES["metrics-beside"], i, 1);
+    return { id: "results", layout: "metrics-beside", title, subtitle, blocks: measures(i, set).map(({ value, label }) => ({ region: "body", metric: { value, label } })) };
+  },
+
+  "chart-beside": ({ i }, set) => {
+    const { title, note, chart } = rot(CHARTS, i, 5, set * 3)(i);
+    return { id: set ? "second-chart" : "chart", layout: "chart-beside", title, blocks: [{ chart }, { text: note }], notes: "Say the title, then point at the highlighted marks." };
+  },
+  chart: ({ i }, set) => {
+    const { title, chart } = rot(CHARTS, i, 5, set * 3)(i);
+    return { id: set ? "second-chart" : "chart", layout: "chart", title, blocks: [{ region: "body", chart }] };
+  },
+
+  table: ({ i }) => {
+    const { title, table } = rot(TABLES, i, 3)(i);
+    return { id: "table", layout: "table", title, blocks: [{ region: "body", table }] };
+  },
+  "table-beside": ({ i }) => {
+    const { title, table, note } = rot(TABLES_BESIDE, i, 1);
+    return { id: "table", layout: "table-beside", title, blocks: [{ region: "body", table }, { region: "aside", text: note }] };
+  },
+  comparison: ({ i }) => {
+    const { title, first, second, aside } = rot(COMPARISONS, i, 1);
+    return { id: "comparison", layout: "comparison", title, blocks: [{ region: "first", text: first }, { region: "second", text: second }, { region: "aside", text: aside }] };
+  },
+  matrix: ({ i }) => ({ id: "matrix", layout: "matrix", ...arrangement(rot(MATRICES, i, 1)) }),
+  faq: ({ i }) => {
+    const { title, items } = rot(FAQS, i, 1);
+    return { id: "questions", layout: "faq", title, blocks: items.map((item) => ({ region: "body", items: labelled([item]) })) };
+  },
+  list: ({ i }) => ({ id: "list", layout: "list", ...arrangement(rot(LISTS, i, 1)) }),
+  "list-beside": ({ i }) => {
+    const { title, subtitle, items } = rot(LISTS_BESIDE, i, 1);
+    return { id: "findings", layout: "list-beside", title, subtitle, blocks: [{ region: "body", items: labelled(items) }] };
+  },
+
+  pillars: ({ i }) => {
+    const { title, items } = rot(PILLARS, i, 3);
+    return { id: "pillars", layout: "pillars", title, blocks: items.map(([icon, text, description]) => ({ items: [{ text, description, icon: `lucide:${icon}` }] })) };
+  },
+  process: ({ i }) => {
+    const { title, steps } = rot(PROCESSES, i, 2);
+    return { id: "steps", layout: "process", title, blocks: steps.map(([text, description], n) => ({ items: [{ text, description, start: n + 1 }], numbering: "arabic" })) };
+  },
+  timeline: ({ i }) => {
+    const { title, events } = rot(TIMELINES, i, 2);
+    return { id: "dates", layout: "timeline", title, blocks: [{ timeline: { events: events.map(([when, what]) => ({ when, what })) } }] };
+  },
+  chevrons: ({ i }) => ({ id: "stages", layout: "chevrons", ...arrangement(rot(CHEVRONS, i, 1)) }),
+  "vertical-process": ({ i }) => ({ id: "steps", layout: "vertical-process", ...arrangement(rot(VERTICAL_PROCESSES, i, 1)) }),
+  cycle: ({ i }) => ({ id: "loop", layout: "cycle", ...arrangement(rot(CYCLES, i, 1)) }),
+};
+
+// The slots of a deck. Each takes its layout from its own list at its own pace, so the decks differ in every slot.
+const FIGURES = ["numbers", "metrics", "numbers", "scorecard"];
+const CHART_LAYOUTS = ["chart-beside", "chart-beside", "chart-beside", "chart"];
+const DETAILS = ["table", "comparison", "table-beside", "matrix", "faq", "list", "table"];
+const SEQUENCES = ["process", "timeline", "chevrons", "timeline", "vertical-process", "process", "cycle"];
+const BESIDES = ["list-beside", "metrics-beside"];
+
+/**
+ * The slides of deck `i`, by the standard's count rules: a cover, one divider and a closing on the theme's deep and accent
+ * grounds; one statement or one quote; never more than four content slides in a row; no layout twice in a row. A deck with
+ * an even index states its message at the start, one with an odd index lets a voice from the field speak in the plan.
+ * An entry is a slide kind, or [kind, set] for the second slide of that kind in the deck.
+ */
+function playbook(i) {
+  const n = pick(LENGTHS, i);
+  const early = i % 2 === 0;
+  const detail = rot(DETAILS, i, 3, 2);
+  const opening = ["cover", ...(n >= 9 ? ["agenda"] : []), ...(early ? ["statement"] : [])];
+  const chart = rot(CHART_LAYOUTS, i, 3, 1);
+  const evidence = [rot(FIGURES, i, 3), chart];
+  const plan = ["pillars", ...(early ? [] : ["quote"]), rot(SEQUENCES, i, 5)];
+  if (n === 10) (early ? plan : evidence).push(detail);
+  if (n === 12) {
+    evidence.push(detail);
+    // The one slide whose heading stands beside its content, and a second look at the data in the other chart layout.
+    plan.push([rot(BESIDES, i, 1), 1], [chart === "chart" ? "chart-beside" : "chart", 1]);
   }
-  return assets;
+  return [...opening, ...evidence, "section", ...plan, "closing"];
 }
 
-// RR-71: logos live on the organization. Every fourth deck gives the full logo for both backgrounds plus an icon and
-// a wordmark; the others one logo for every shape.
-function organizationLogo(index) {
-  return index % 4 === 0
-    ? {
-        full: { onLight: "asset:brand-logo", onDark: "asset:brand-logo-light" },
-        icon: "asset:brand-icon",
-        wordmark: "asset:brand-logo",
-      }
-    : "asset:brand-logo";
+const NOT_DRAWN = new Set(["id", "layout", "notes", "alt", "icon", "type", "region", "numbering", "highlight", "format"]);
+const ROLE_LAYOUTS = new Set(["cover", "section", "statement", "quote", "closing"]);
+
+/** The words a slide draws: its title, subtitle, texts, labels, descriptions, table cells and a chart's series and category names. */
+function drawnWords(value, key) {
+  if (NOT_DRAWN.has(key)) return 0;
+  if (typeof value === "string") return value.split(/s+/).filter(Boolean).length;
+  if (Array.isArray(value)) return value.reduce((sum, entry) => sum + drawnWords(entry), 0);
+  if (value && typeof value === "object") return Object.entries(value).reduce((sum, [name, entry]) => sum + drawnWords(entry, name), 0);
+  return 0;
 }
 
-// RR-96 (gallery 4): the catalog has no `dark` theme; dark is a `design.variant` of every theme. The 100 decks keep a
-// rotation of four slots; the third slot (the former `dark` decks) adds `variant: "dark1"` when the deck's own background
-// is dark1. The other backgrounds of those decks (light, picture, pattern) are drawn light, because design.background
-// overrides the theme's, so they get no variant. DD-07: the wave 1 themes replace the retired ones by look (bold -> studio,
-// classic -> gazette, minimal -> night).
-const EXAMPLE_THEMES = ["studio", "gazette", "gazette", "night"];
-
-function themeFor(catalogs, index, background) {
-  for (const id of EXAMPLE_THEMES) {
-    if (!catalogs.themes.includes(id)) throw new Error(`The gallery catalog has no "${id}" theme, which the example decks use.`);
+function slidesFor(spec, i) {
+  const context = { spec, i, parts: rot(PARTS, i, 5) };
+  const slides = playbook(i).map((entry) => {
+    const [kind, set] = Array.isArray(entry) ? entry : [entry, 0];
+    return SLIDES[kind](context, set);
+  });
+  for (const [n, slide] of slides.entries()) {
+    const words = drawnWords(slide);
+    if (!ROLE_LAYOUTS.has(slide.layout) && words > 30) throw new Error(`${spec.title}: slide ${n + 1} (${slide.layout}) draws ${words} words; a content slide draws at most 30`);
+    if (n && slide.layout === slides[n - 1].layout) throw new Error(`${spec.title}: layout "${slide.layout}" twice in a row (slides ${n} and ${n + 1})`);
   }
-  const slot = index % EXAMPLE_THEMES.length;
-  const formerDark = slot === 2;
-  return { theme: EXAMPLE_THEMES[slot], ...(formerDark && background === "dark1" ? { variant: "dark1" } : {}) };
-}
-
-// The catalog rotation, except that a scheme the Latin faces cannot draw is replaced by a Latin one (RR-97).
-function drawableFontScheme(catalogs, index) {
-  const id = pick(catalogs.fontSchemes, index);
-  return catalogs.latinFontSchemes.includes(id) ? id : pick(catalogs.latinFontSchemes, index);
-}
-
-function designFor(spec, index, catalogs, density) {
-  const compact = density === "sparse";
-  const background = compact ? pick(["light1", "#FFFFFF", "dark1"], index) : backgroundFor(index);
-  const base = {
-    ...themeFor(catalogs, index, background),
-    colorScheme: compact
-      ? pick(catalogs.colorSchemes, index)
-      : {
-          id: pick(catalogs.colorSchemes, index),
-          primary: galleryTextColor(index, 1),
-          secondary: galleryTextColor(index, 2),
-          accent: galleryTextColor(index, 3),
-          background: darkGalleryBackground(index) ? '#0F172A' : '#FFFFFF',
-          text: darkGalleryBackground(index) ? '#F8FAFC' : '#0F172A',
-          dark1: '#0F172A',
-          dark2: '#334155',
-          light1: '#FFFFFF',
-          light2: '#F8FAFC',
-        },
-    fontScheme: compact
-      ? drawableFontScheme(catalogs, index)
-      : {
-          id: drawableFontScheme(catalogs, index),
-          heading: "Aptos Display",
-          body: "Aptos",
-          code: "Consolas",
-        },
-    dimensions: index % 9 === 0
-      ? { preset: "16:10", widthInches: 13.333, heightInches: 8.333 }
-      : pick(["widescreen", "16:9", "4:3", "16:10", "letter", "a4"], index),
-    background,
-    titleAlignment: pick(["start", "center", "end"], index),
-    // LH-88: no deck-level contentAlignment. A deck value overrides every layout record, so a cycled "center" (a third of the decks) centred list and paragraph bodies (opf/centered-body); unset, the layout records decide: start-aligned bodies, centred cover, section, closing, statement and metrics.
-    contentBox: index % 3 === 0,
-    imageFit: pick(["cover", "contain"], index),
-    // Picture bullets draw the organization's logo; a sparse deck has no organization, so it keeps the character.
-    listBullet: compact ? "character" : pick(["character", "image"], index),
-  };
-
-  // DD-06 (P0.5): no page furniture. The decks carried a watermark, a header (section label and brand icon) and a footer
-  // (organization, a status line, the slide number) on most slides; designed decks rarely repeat any of them, so the examples
-  // set none and a theme's one small mark (the short accent rule of its display titles) is all that recurs. The furniture
-  // example is examples/technical/header-footer-logo-set.opf.json, which sets all three itself. An asset
-  // no slide names any more (the watermark, most brand icons) leaves the deck's asset list with it.
-  return base;
-}
-
-function chartRows(index) {
-  const base = 12 + (index % 17);
-  return [
-    ["Q1", base, base - 3],
-    ["Q2", base + 4, base - 1],
-    ["Q3", base + 7, base + 1],
-    ["Q4", base + 11, base + 3],
-  ];
-}
-
-// The chart types that plot one series: a second series would not be drawn (opf/chart-series-dropped), or a Pareto
-// chart of two would be drawn as clustered columns (opf/chart-mapping-adapted).
-const ONE_SERIES_CHARTS = new Set(["funnel", "histogram", "pareto", "treemap", "waterfall"]);
-
-function chartPayload(spec, index, catalogs, density) {
-  const chartType = pick(catalogs.chartTypes, index);
-  const one = ONE_SERIES_CHARTS.has(chartType);
-  return {
-    type: chartType,
-    data: {
-      columns: one ? ["Quarter", "Current"] : ["Quarter", "Current", "Baseline"],
-      rows: one ? chartRows(index).map((row) => row.slice(0, 2)) : chartRows(index),
-    },
-  };
-}
-
-function tablePayload(spec, index) {
-  return {
-    columns: ["Workstream", "Owner", "Status", "Decision"],
-    rows: [
-      [spec.area, "Program lead", pick(["On track", "Watch", "At risk"], index), "Continue"],
-      ["Data and reporting", "Analytics", pick(["On track", "Watch", "At risk"], index, 1), "Tighten metric definitions"],
-      ["Field adoption", "Operations", pick(["On track", "Watch", "At risk"], index, 2), "Add weekly office hours"],
-    ],
-  };
-}
-
-function timelinePayload(spec, index) {
-  const months = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-  return {
-    name: `${spec.area} execution path`,
-    description: `Major milestones for ${spec.org}.`,
-    events: [
-      { when: pick(months, index), what: "Baseline", description: "Confirm current state, owners, and constraints." },
-      { when: pick(months, index, 1), what: "Pilot", description: "Run a narrow pilot with visible success criteria." },
-      { when: pick(months, index, 2), what: "Scale", description: "Expand the approach after risk review." },
-      { when: pick(months, index, 3), what: "Embed", description: "Move reporting and routines into steady-state operations." },
-    ],
-  };
+  return slides;
 }
 
 // The deck's language is the language of its text. Every generated deck is written in English, so the international
-// scenarios name English as used in their region (en-JP, en-BR, en-DE, en-AE): they were tagged ja, pt, de and ar (the
-// Arabic one right-to-left) over English text. The technical fixtures carry the decks in other languages and scripts
-// (multilingual-slides, language-and-writing, localized-timeline, shape-overlays-rtl).
-function languageFor(spec, index, catalogs, density) {
+// scenarios name English as used in their region (en-JP, en-IN, en-BR, en-DE, en-AE). The technical fixtures carry the
+// decks in other languages and scripts (multilingual-slides, language-and-writing, localized-timeline, shape-overlays-rtl).
+function languageFor(spec) {
   const specific = [
     ["Japan", "en-JP"],
     ["India", "en-IN"],
@@ -498,558 +587,42 @@ function languageFor(spec, index, catalogs, density) {
     ["German", "en-DE"],
     ["Arabic", "en-AE"],
   ].find(([needle]) => spec.title.includes(needle));
-
-  if (specific) {
-    const id = specific[1];
-    if (id === "en-AE") {
-      return {
-        bcp47: id,
-        name: "English (United Arab Emirates)",
-        direction: "ltr",
-        script: "Latn",
-        tags: ["international", "region"],
-      };
-    }
-    return id;
-  }
-
-  if (density === "dense" && index % 11 === 0) {
-    return {
-      bcp47: "en-US",
-      name: "English (United States)",
-      direction: "ltr",
-      fontScheme: pick(catalogs.fontSchemes, index),
-      tags: [spec.folder, slug(spec.area)],
-    };
-  }
-
-  return pick(["en-US", "en-GB", "en-CA", "en-AU"], index);
-}
-
-function richText(spec, index) {
-  return [
-    `${spec.org} should focus the next cycle on `,
-    { text: spec.outcome.toLowerCase(), bold: true, color: galleryTextColor(index, 1) },
-    ` while making the operating tradeoffs clear to ${spec.area.toLowerCase()} stakeholders.`,
-  ];
-}
-
-function coverLayout(index) {
-  return "cover";
-}
-
-function textLayout(index) {
-  return "text";
-}
-
-function chartLayout(index) {
-  return "chart";
-}
-
-function listLayout(index) {
-  return "list";
-}
-
-/** An image layout, or undefined for a full-bleed photo, which is the slide's background rather than a layout (FA-22). */
-function imageLayout(index) {
-  return pick(["image", "image", "image", undefined], index);
-}
-
-function cellsSlide(spec, index, catalogs) {
-  return {
-    id: `s${index + 1}-regions`,
-    section: "Operating model",
-    title: "Operating Model",
-    // OPF 0.35: each block names its cell of the slide's 3 x 3 grid with `region` (a slide without a layout).
-    blocks: [
-      {
-        region: "top:start",
-        metric: {
-          value: metricValue(index),
-          label: "Primary signal",
-          description: spec.outcome,
-          trend: trend(index),
-        },
-      },
-      {
-        region: "top:center+end",
-        text: richText(spec, index),
-      },
-      {
-        region: "middle+bottom:start",
-        quote: {
-          text: `The path is workable if we keep the metric simple and the decision owner visible.`,
-          attribution: `${spec.area} working group`,
-          source: "Stakeholder interview",
-        },
-      },
-      {
-        region: "middle+bottom:center+end",
-        table: tablePayload(spec, index),
-      },
-    ],
-    notes: "Use this slide to slow the conversation down around ownership and operating rhythm.",
-  };
-}
-
-function blocksSlide(spec, index, catalogs) {
-  return {
-    id: `s${index + 1}-blocks`,
-    section: "Evidence",
-    // Half the decks keep the KPI overview (dashboard), half a full-height chart beside its notes (chart-beside), so a column of
-    // dashboard cells never splits the chart and quote into shallow strips.
-    layout: pick(["dashboard", "chart-beside"], index),
-    title: "Evidence Pack",
-    blocks: [
-      {
-        chart: chartPayload(spec, index + 9, catalogs, "medium"),
-      },
-      {
-        quote: {
-          text: `Teams already know where the friction is; the deck makes the sequence of choices explicit.`,
-          attribution: "Program sponsor",
-          source: "Planning interview",
-        },
-      },
-      {
-        metric: evidenceMetric(index + 2),
-      },
-    ],
-  };
-}
-
-function codeSlide(spec, index, catalogs) {
-  return {
-    id: `s${index + 1}-code`,
-    section: "Appendix",
-    layout: "code",
-    title: "Decision Rule",
-    code: {
-      source: [
-        "const score = urgency * confidence;",
-        "if (score >= threshold) {",
-        "  routeToSponsor(workstream);",
-        "} else {",
-        "  keepInWeeklyReview(workstream);",
-        "}",
-      ].join("\n"),
-      language: "ts",
-      filename: `${slug(spec.title)}-rule.ts`,
-    },
-    hidden: index % 3 === 0,
-  };
-}
-
-function mediaSlide(spec, index, catalogs) {
-  if (index % 2 === 0) {
-    const layout = imageLayout(Math.floor(index / 2));
-    const alt = `${spec.area} context photo for ${spec.org}`;
-    // A full-bleed photo is the slide's image background: it fills the slide behind the title and moves nothing.
-    if (layout === undefined) return {
-      id: `s${index + 1}-image`,
-      section: "Context",
-      title: "Field Context",
-      design: { background: { type: "image", src: "asset:supporting-photo", alt } },
-      notes: "Use the image as context, not decoration.",
-    };
-    return {
-      id: `s${index + 1}-image`,
-      section: "Context",
-      layout,
-      title: "Field Context",
-      type: "image",
-      image: {
-        src: "asset:supporting-photo",
-        alt,
-        title: `${spec.area} context`,
-      },
-      notes: "Use the image as context, not decoration.",
-    };
-  }
-
-  return {
-    id: `s${index + 1}-video`,
-    section: "Context",
-    layout: "image-beside",
-    title: "Demo Moment",
-    type: "video",
-    video: {
-      src: "asset:demo-video",
-      title: `${spec.area} walkthrough`,
-      description: `Short clip demonstrating the proposed ${spec.area.toLowerCase()} workflow.`,
-    },
-  };
-}
-
-function slidesFor(spec, index, catalogs, density) {
-  const slides = [
-    {
-      id: "s1",
-      section: "Opening",
-      layout: coverLayout(index),
-      tag: spec.area,
-      title: spec.title,
-      subtitle: `${spec.org} ${spec.deckType}`,
-      notes: `Open by naming the decision: ${spec.outcome}.`,
-    },
-    {
-      id: "s2",
-      section: "Context",
-      layout: textLayout(index),
-      title: "Why This Matters",
-      text: richText(spec, index),
-    },
-    {
-      id: "s3",
-      section: "Evidence",
-      layout: chartLayout(index),
-      title: "Signal Trend",
-      type: "chart",
-      chart: chartPayload(spec, index, catalogs, density),
-    },
-  ];
-
-  if (density === "sparse") {
-    slides.push({
-      id: "s4",
-      section: "Next",
-      layout: listLayout(index),
-      title: "Next Steps",
-      items: [
-        `Agree on the owner for ${spec.area.toLowerCase()}.`,
-        "Confirm the reporting cadence.",
-        "Return with the first progress readout.",
-      ],
-    });
-    return slides;
-  }
-
-  slides.push(
-    {
-      id: "s4",
-      section: "Options",
-      layout: "table-beside",
-      title: "Decision Options",
-      table: tablePayload(spec, index),
-    },
-    {
-      id: "s5",
-      section: "Plan",
-      layout: "timeline",
-      title: "Execution Timeline",
-      type: "timeline",
-      timeline: timelinePayload(spec, index),
-    },
-  );
-
-  if (density === "medium") {
-    slides.push({
-      id: "s6",
-      section: "Close",
-      layout: listLayout(index + 2),
-      title: "The Ask",
-      bullets: [
-        { text: `Approve the next milestone for ${spec.outcome.toLowerCase()}.`, level: 0 },
-        { text: "Assign an executive sponsor and one accountable owner.", level: 0 },
-        { text: "Review progress in the next operating meeting.", level: 0 },
-      ],
-    });
-    return slides;
-  }
-
-  slides.push(
-    cellsSlide(spec, index, catalogs),
-    blocksSlide(spec, index, catalogs),
-    mediaSlide(spec, index, catalogs),
-    codeSlide(spec, index, catalogs),
-    {
-      id: "s10",
-      section: "Close",
-      layout: listLayout(index + 3),
-      title: "Decision and Follow Through",
-      items: [
-        ["Commit to ", { text: spec.outcome.toLowerCase(), bold: true }],
-        { text: "Name the sponsor and operating owner.", description: "Keep one person accountable for momentum." },
-        { text: "Publish the progress rhythm.", description: "Use the same metric definitions every week." },
-        { text: "Return with proof.", description: "Bring customer, employee, resident, or learner evidence into the next review." },
-      ],
-    },
-  );
-
-  return slides;
-}
-
-// The deck's own records (OPF 0.15): catalogs.custom, keyed by id. Gallery records are referenced by bare id and
-// resolve in the default catalog; the example embedding script outside the repository embeds them.
-function catalogOverrides(spec, index, catalogs) {
-  const customId = `${slug(spec.title)}-arc`;
-  return {
-    custom: {
-      narratives: {
-        [customId]: {
-          name: `${titleCase(spec.area)} Decision Arc`,
-          summary: `A custom arc for ${spec.org}.`,
-          description: `${spec.title} uses a compact evidence-to-decision arc for ${spec.org}.`,
-          beats: [
-            { id: "context", name: "Context", type: "text", layout: "text" },
-            { id: "evidence", name: "Evidence", type: "chart", layout: "chart" },
-            { id: "decision", name: "Decision", type: "list", layout: "list" },
-          ],
-        },
-      },
-      themes: {
-        [`${slug(spec.org)}-theme`]: {
-          name: `${spec.org} Working Theme`,
-          colorScheme: pick(catalogs.colorSchemes, index),
-          fontScheme: pick(catalogs.fontSchemes, index),
-          // Catalog themes use slots. The deck's authored light2 is #F8FAFC;
-          // literal deck/slide backgrounds remain explicit design overrides.
-          background: { type: "theme", slot: pick(["light1", "dark1", "light2"], index) },
-          tags: [slug(spec.area), "example"],
-        },
-      },
-      colorSchemes: {
-        [`${slug(spec.org)}-signal`]: {
-          name: `${spec.org} Signal Palette`,
-          accent1: color(index, 1),
-          accent2: color(index, 2),
-          accent3: color(index, 3),
-          accent4: color(index, 4),
-          accent5: color(index, 5),
-          accent6: color(index, 6),
-          dark1: "#0F172A",
-          dark2: "#334155",
-          light1: "#FFFFFF",
-          light2: "#F8FAFC",
-          hyperlink: "#2563EB",
-          followedHyperlink: "#7C3AED",
-        },
-      },
-    },
-  };
-}
-
-/** A target duration in minutes: the rotation, kept inside the range the deck's gallery narrative suits. */
-function durationFor(index, range) {
-  const minutes = 8 + (index % 25);
-  if (!range) return minutes;
-  return Math.min(range.max ?? minutes, Math.max(range.min ?? minutes, minutes));
-}
-
-function densityFor(index) {
-  const position = index % 10;
-  if (position < 2) return "sparse";
-  if (position < 6) return "medium";
-  return "dense";
-}
-
-/** Remove the generated artwork a deck never references (`asset:<name>`), so it carries only the pictures it draws. */
-function dropUnusedArtwork(deck) {
-  const { assets, ...rest } = deck;
-  const used = new Set([...JSON.stringify(rest).matchAll(/"asset:([^"]+)"/g)].map((match) => match[1]));
-  for (const [name, asset] of Object.entries(assets)) {
-    if (asset.src?.startsWith("data:image/") && !used.has(name)) delete assets[name];
-  }
+  return specific ? specific[1] : "en-US";
 }
 
 function deckFor(rawSpec, index, catalogs) {
   const [folder, title, org, area, outcome] = rawSpec;
-  const density = densityFor(index);
-  const orgSlug = orgId(org);
-  const socialOne = pick(catalogs.socialPlatforms, index);
-  const socialTwo = pick(catalogs.socialPlatforms, index, 3);
-  const audienceOne = pick(catalogs.audiences, index);
-  const audienceTwo = pick(catalogs.audiences, index, 4);
-  const purpose = pick(catalogs.purposes, index);
-  const tone = pick(catalogs.tones, index);
-  const language = pick(catalogs.languages, index);
-  const narrative = pick(catalogs.narratives, index);
-  const spec = {
-    folder,
-    title,
-    org,
-    area,
-    outcome,
-    deckType: area,
-  };
-
-  const deck = density === "sparse" ? {
-    name: title,
-    language: languageFor(spec, index, catalogs, density),
-    audience: density === "sparse"
-      ? [audienceOne]
-      : [
-          audienceOne,
-          {
-            id: audienceTwo,
-            attentionBudgetMinutes: 18 + (index % 18),
-            technicalFluency: pick(["low", "medium", "high", "mixed"], index),
-            decisionPower: pick(["informational", "advisory", "decision-maker"], index),
-            recommendedNarratives: [narrative],
-            recommendedTones: [tone],
-          },
-        ],
-    purpose: density === "sparse"
-      ? purpose
-      : {
-          id: purpose,
-          outcome,
-          successCriteria: [
-            "The audience can state the decision in one sentence.",
-            "The owner and next checkpoint are explicit.",
-          ],
-        },
-    tone: density === "sparse"
-      ? tone
-      : {
-          id: tone,
-          voiceCues: [
-            "Make the decision visible.",
-            "Use concrete operating language.",
-          ],
-          avoid: [
-            "Do not bury the ask.",
-            "Do not over-explain obvious context.",
-          ],
-        },
-    // A dense deck points at its own record in catalogs.custom.narratives (see catalogOverrides).
-    narrative: density === "dense" ? `${slug(title)}-arc` : narrative,
-    design: designFor(spec, index, catalogs, density),
-    slides: slidesFor(spec, index, catalogs, density),
-  } : {
+  const spec = { folder, title, org, area, outcome };
+  const theme = pick(THEMES, index);
+  if (!catalogs.themes.includes(theme)) throw new Error(`The gallery catalog has no "${theme}" theme, which the example decks use.`);
+  const slides = slidesFor(spec, index);
+  const deck = {
     $schema: schemaId,
     name: title,
-    description: `${title} is a fictional OPF example for ${area.toLowerCase()} teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.`,
-    filename: slug(title),
-    language: languageFor(spec, index, catalogs, density),
-    audience: [
-      audienceOne,
-      {
-        id: audienceTwo,
-        attentionBudgetMinutes: 18 + (index % 18),
-        technicalFluency: pick(["low", "medium", "high", "mixed"], index),
-        decisionPower: pick(["informational", "advisory", "decision-maker"], index),
-        recommendedNarratives: [narrative],
-        recommendedTones: [tone],
-      },
-    ],
-    purpose: {
-      id: purpose,
-      outcome,
-      successCriteria: [
-        "The audience can state the decision in one sentence.",
-        "The owner and next checkpoint are explicit.",
-      ],
-    },
-    tone: {
-      id: tone,
-      voiceCues: [
-        "Make the decision visible.",
-        "Use concrete operating language.",
-      ],
-      avoid: [
-        "Do not bury the ask.",
-        "Do not over-explain obvious context.",
-      ],
-    },
-    // A dense deck points at its own record in catalogs.custom.narratives (see catalogOverrides).
-    narrative: density === "dense" ? `${slug(title)}-arc` : narrative,
-    design: designFor(spec, index, catalogs, density),
-    slides: slidesFor(spec, index, catalogs, density),
-  };
-
-  if (density !== "sparse") {
-    deck.organization = index % 7 === 0
-      ? [
-          {
-            id: orgSlug,
-            name: org,
-            logo: organizationLogo(index),
-            domain: orgDomain(org),
-            email: `hello@${orgDomain(org)}`,
-            tagline: outcome,
-            role: "primary",
-            socials: {
-              [socialOne]: `@${orgSlug}`,
-            },
-          },
-          {
-            id: `${orgSlug}-partner`,
-            name: `${titleCase(area)} Partner Office`,
-            role: "partner",
-            domain: `partner-${orgDomain(org)}`,
-          },
-        ]
-      : {
-          id: orgSlug,
-          name: org,
-          legalName: legalNameFor(spec),
-          logo: organizationLogo(index),
-          domain: orgDomain(org),
-          email: `hello@${orgDomain(org)}`,
-          phone: `+1555${String(1000000 + index).slice(0, 7)}`,
-          tagline: outcome,
-          role: "primary",
-          socials: {
-            [socialOne]: `@${orgSlug}`,
-            [socialTwo]: `https://${socialTwo}.example/${orgSlug}`,
-          },
-        };
-    deck.speaker = index % 6 === 0
-      ? [
-          {
-            id: "maya",
-            name: "Maya Chen",
-            title: "Program Sponsor",
-            photo: "asset:supporting-photo",
-            email: `maya@${orgDomain(org)}`,
-            organization: orgSlug,
-            socials: { [socialOne]: "@maya-chen" },
-          },
-          {
-            id: "jon",
-            name: "Jon Alvarez",
-            title: "Operating Lead",
-            organization: orgSlug,
-            socials: { [socialTwo]: "@jon-alvarez" },
-          },
-        ]
-      : {
-          id: "speaker",
-          name: pick(["Maya Chen", "Jon Alvarez", "Priya Raman", "Samira Okafor", "Evan Brooks"], index),
-          title: pick(["Program Sponsor", "Operating Lead", "Director of Strategy", "Chief of Staff", "Product Lead"], index),
-          organization: orgSlug,
-          bio: `Leads ${area.toLowerCase()} planning for ${org}.`,
-          socials: { [socialOne]: `@${orgSlug}-speaker` },
-        };
-    deck.author = index % 4 === 0 ? ["OPF Example Generator", "Open Presentation"] : "OPF Example Generator";
-    deck.takeaway = index % 3 === 0
-      ? [outcome, "The next decision and owner should be visible on the final slide."]
-      : outcome;
-    deck.duration = durationFor(index, density === "dense" ? undefined : catalogs.narrativeDurations[narrative]);
-    deck.tags = [folder, slug(area), slug(purpose), slug(tone), density];
-    deck.assets = assetsFor(spec, index);
-    deck.extensions = {
+    description: `A fictional ${slides.length}-slide deck for ${org} (${area}) in the ${theme} theme. It names the theme and a layout per slide and sets no other design key.`,
+    language: languageFor(spec),
+    audience: [pick(catalogs.audiences, index)],
+    purpose: pick(catalogs.purposes, index),
+    // One deck in four refines its tone in place: the record's id with the deck's own voice cues.
+    tone: index % 4 === 0 ? { id: pick(catalogs.tones, index), voiceCues: ["Make the decision visible.", "Use concrete operating language."] } : pick(catalogs.tones, index),
+    organization: { id: slug(org).slice(0, 36), name: org, domain: orgDomain(org) },
+    takeaway: outcome,
+    design: { theme },
+    slides,
+    extensions: {
       example: {
         folder,
-        density,
         scenario: slug(title),
         generatedBy: "scripts/generate-example-suite.mjs",
       },
-    };
-  }
-
-  if (density === "dense") {
-    deck.catalogs = catalogOverrides(spec, index, catalogs);
-  }
-  if (deck.assets) dropUnusedArtwork(deck);
-
+    },
+  };
   return { deck, folder, filename: `${slug(title)}.opf.json` };
 }
 
 const readme = `# OPF Example Gallery
 
-This folder contains broader OPF examples organized by scenario instead of by isolated schema feature.
+This folder contains 100 generated example decks organized by scenario, and one hand-authored deck.
 
 - \`industries/\`: vertical market and operating model examples.
 - \`business-functions/\`: department and function-specific decks.
@@ -1057,61 +630,38 @@ This folder contains broader OPF examples organized by scenario instead of by is
 - \`government/\`: public-sector, civic, regulator, and public engagement examples.
 - \`presentation-types/\`: common deck shapes such as pitches, QBRs, training, incident reviews, and reports.
 - \`international/\`: region-specific examples, written in English and tagged with the English of their region (\`en-JP\`, \`en-IN\`, \`en-BR\`, \`en-DE\`, \`en-AE\`). The decks in other languages and scripts are the technical fixtures (\`multilingual-slides\`, \`language-and-writing\`, \`localized-timeline\`, \`shape-overlays-rtl\`).
-- \`design-and-media/\`: examples that stress design, image, video, and data-storytelling choices.
+- \`design-and-media/\`: design, media and data-storytelling scenarios.
 
-The root-level examples one directory up remain compact regression fixtures. The gallery examples are intentionally more varied: some are sparse OPF documents, while others use catalog overrides, assets, metadata, blocks in the cells of the slide grid, blocks, and richer design configuration.
+The generated decks follow the [design standard](../../skills/opf-author/references/design-standard.md) (DD-13). Each names one of the three themes (\`studio\`, \`night\`, \`gazette\`, a third of the decks each) and a layout for every slide, and sets no other design key: no color, font, size, alignment, background, header or footer. A deck has 8 to 12 slides: a cover, one divider and a closing on the theme's deep and accent grounds, one statement or one quote, and content slides of at most 30 words that never repeat a layout back to back (figures, a chart that says one thing, a table or comparison, cards with icons, a sequence). The organizations, figures and quotations are fictional.
 
-The decks set no header, footer, slide number or watermark (DD-06: page furniture is off by default; \`technical/header-footer-logo-set.opf.json\` one directory up is the furniture example). Brand marks, cover artwork and supporting photos are original MIT-licensed abstract illustrations embedded as PNG data URIs. They work offline without fonts or an image resolver and can be regenerated with \`scripts/gallery-artwork.mjs\`. They are fictional demonstration artwork, not photographs or third-party logos: a supporting photo is an abstract landscape that stands in for a real photograph, which is what a deck of your own would carry there.
+The decks carry no pictures yet. They ship in \`@openpresentation/opf\` and in the MCP server, and photographs would grow both; the picture layouts (\`cover-split\`, \`section-picture\`, \`agenda-beside\`, \`hero\`, \`image-beside\`, \`image\`) join the decks when the photo package is published. Until then the [showcase decks](../showcase/README.md) and the [slide-kind galleries](../kinds/README.md) show the themes with photographs. The format's other features (design overrides, custom catalogs, assets, video, code, furniture) are shown by the fixtures in \`examples/technical/\`.
 
 One deck here is hand-authored rather than generated: \`design-and-media/data-story-academy-corporate-programs.opf.json\`, a 16-slide corporate programs deck for Data Story Academy (datastoryacademy.com). Its cover panels, squiggles, cards and lockup are the deck's own vector artwork, embedded as SVG assets, and it shows sections, speaker notes, highlighted charts and blocks in cells on image backgrounds. The generator leaves it alone, and \`pnpm check:examples-convert\` covers it like the generated decks.
 
-Every gallery deck converts to PNG and PPTX with \`opf convert\` as it is, and \`pnpm check:examples-convert\` keeps it so. Two kinds of reference remain authoring examples, because their files are not embedded and no conversion reads them: each deck's \`demo-video\` asset (\`./media/<organization>-demo.mp4\`) and its \`metric-data\` asset (\`./data/<title>.csv\`). The video slide draws its placeholder and the data asset feeds nothing on the page, so neither makes a conversion fail; playback and data resolution belong to the application that opens the deck.
+Every generated deck validates with no warning (\`opf validate --fail-on warning\`; the generator refuses to write one that does not) and converts to PNG and PPTX with \`opf convert\` as it is; \`pnpm check:examples-convert\` keeps it so.
 `;
 
 async function loadCatalogs() {
-  const catalogs = Object.fromEntries(
-    await Promise.all(Object.entries(catalogKinds).map(async ([name, kind]) => [name, await loadCatalogIds(kind)])),
+  // The icon sets load one icon at a time; embed (synchronous) embeds an icon once it is loaded, so load every icon the pillars name.
+  const icons = PILLARS.flatMap(({ items }) => items.map(([icon]) => ({ items: [{ text: icon, icon: `lucide:${icon}` }] })));
+  await ensureIcons({ slides: [{ blocks: icons }] }, { catalogs: [gallery, ICON_SETS] });
+  return Object.fromEntries(
+    await Promise.all(Object.entries({ ...catalogKinds, themes: "themes" }).map(async ([name, kind]) => [name, await loadCatalogIds(kind)])),
   );
-  // A deck takes its font scheme by position in this list (pick(catalogs.fontSchemes, index)), so a scheme added to the catalog
-  // would move the choice of every deck after it, and their golden pictures with it. Schemes added since the suite was designed
-  // stay out of the choice; they are script defaults, which draw no English deck anyway.
-  catalogs.fontSchemes = catalogs.fontSchemes.filter((id) => !FONT_SCHEMES_ADDED_SINCE.has(id));
-  catalogs.chartTypes = catalogs.chartTypes.filter((id) => !CHART_TYPES_ADDED_SINCE.has(id));
-  // The same holds for color schemes: new ones stay out of the choice, and a retired one keeps its place in the list under the
-  // id that replaced it, so no other deck moves to another scheme.
-  catalogs.colorSchemes = [...catalogs.colorSchemes.filter((id) => !COLOR_SCHEMES_ADDED_SINCE.has(id)), ...COLOR_SCHEMES_RETIRED.keys()]
-    .sort((a, b) => a.localeCompare(b))
-    .map((id) => COLOR_SCHEMES_RETIRED.get(id) ?? id);
-  // RR-97: the decks are English, so the font scheme they draw with must be one the bundled Latin faces cover. A complex
-  // script or East Asian scheme names proprietary faces (Aparajita, Meiryo) whose open replacements are optional
-  // @expo-google-fonts packages, so `opf convert` of such a deck fails with render/font-unavailable on a plain install.
-  const latin = [];
-  for (const id of catalogs.fontSchemes) {
-    const record = JSON.parse(await readFile(path.join(catalogRoot, catalogKinds.fontSchemes, `${id}.json`), "utf8"));
-    if (record.scriptGroup === "latin") latin.push(id);
-  }
-  const narrativeDurations = {};
-  for (const id of catalogs.narratives) {
-    const record = JSON.parse(await readFile(path.join(catalogRoot, catalogKinds.narratives, `${id}.json`), "utf8"));
-    if (record.duration) narrativeDurations[id] = record.duration;
-  }
-  return { ...catalogs, latinFontSchemes: latin, narrativeDurations };
 }
 
 /**
- * One finished gallery deck: deckFor's document with every record it references embedded under
- * catalogs.default by core `embed`, with the gallery 2.x catalog registered.
+ * One finished gallery deck: deckFor's document with every record it references embedded under catalogs.default by core
+ * `embed`, with the gallery catalog registered. A deck that draws a warning or an error is refused: the examples are what
+ * people and models copy.
  */
 function embeddedDeckFor(spec, index, catalogs) {
   const { deck, folder, filename } = deckFor(spec, index, catalogs);
-  const { document, unresolved } = embed(deck, { catalogs: [gallery] });
+  const { document: recorded, unresolved } = embed(deck, { catalogs: [gallery, ICON_SETS] });
+  const { document } = embedIcons(recorded, { catalogs: [gallery, ICON_SETS] });
   if (unresolved.length) throw new Error(`${folder}/${filename}: ${unresolved.map((entry) => entry.message).join("; ")}`);
-  // A lone text can draw on the theme's accent band, where the run's color may not read (opf/text-contrast): the run
-  // then keeps its bold and takes the band's text color.
-  for (const finding of validate(document, { only: ["opf/text-contrast"], catalogs: [] }).findings) {
-    const match = /^\/slides\/(\d+)\/text\/(\d+)\/color$/.exec(finding.path ?? "");
-    if (match) delete document.slides[Number(match[1])].text[Number(match[2])].color;
-  }
+  const findings = validate(document, { catalogs: [] }).findings.filter((finding) => finding.severity !== "info");
+  if (findings.length) throw new Error(`${folder}/${filename}: ${findings.map((finding) => `${finding.ruleId} ${finding.path ?? ""} ${finding.message}`).join("; ")}`);
   return { deck: document, folder, filename };
 }
 
@@ -1160,7 +710,7 @@ async function main(argv) {
   console.log(`wrote ${drift.length} of ${files.length} generated files (${scenarioSpecs.length} OPF gallery examples and the README)`);
 }
 
-export { scenarioSpecs, deckFor, embeddedDeckFor, generatedFiles, loadCatalogIds, loadCatalogs, catalogKinds };
+export { scenarioSpecs, deckFor, embeddedDeckFor, generatedFiles, loadCatalogIds, loadCatalogs, catalogKinds, playbook };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).catch((error) => {
