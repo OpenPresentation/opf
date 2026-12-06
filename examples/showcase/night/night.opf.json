@@ -277,22 +277,22 @@
       "id": "agreed",
       "layout": "list-beside",
       "title": "What three councils agreed",
-      "subtitle": "Signed at Osterly on 9 October.",
+      "subtitle": "Signed at Osterly, 9 October.",
       "blocks": [
         {
           "region": "body",
           "items": [
             {
               "text": "Audit every public lamp",
-              "description": "All 1,860 lamps in the valley, by March."
+              "description": "All 1,860, by March."
             },
             {
               "text": "Shield before replacing",
-              "description": "A hood costs a tenth of a new lamp."
+              "description": "Hoods cost a tenth as much."
             },
             {
               "text": "Dim from midnight to five",
-              "description": "On every road without a night bus."
+              "description": "Where no night bus runs."
             }
           ]
         }

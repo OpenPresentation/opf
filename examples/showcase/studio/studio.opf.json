@@ -145,22 +145,22 @@
       "id": "members",
       "layout": "list-beside",
       "title": "What members told us",
-      "subtitle": "From 412 answers to the autumn survey.",
+      "subtitle": "412 autumn survey answers.",
       "blocks": [
         {
           "region": "body",
           "items": [
             {
               "text": "Open one weekday evening",
-              "description": "Saturday mornings do not suit shift workers."
+              "description": "Shift workers miss Saturday mornings."
             },
             {
               "text": "Show us how",
-              "description": "New borrowers want ten minutes with a volunteer."
+              "description": "Newcomers want ten minutes with a volunteer."
             },
             {
-              "text": "Lend the small things too",
-              "description": "Clamps, drill bits and sanding blocks are in demand."
+              "text": "Lend small things too",
+              "description": "Clamps, drill bits, sanding blocks."
             }
           ]
         }
@@ -175,7 +175,7 @@
           "items": [
             {
               "text": "Counter loans",
-              "description": "One tool for a week, renewed once if nobody is waiting.",
+              "description": "One tool for a week, renewed once if nobody waits.",
               "icon": "lucide:hammer"
             }
           ]
@@ -184,7 +184,7 @@
           "items": [
             {
               "text": "Project kits",
-              "description": "Everything for one job in a crate: tiling, fencing, shelving.",
+              "description": "A crate per job: tiling, fencing, shelving.",
               "icon": "lucide:package"
             }
           ]
@@ -193,7 +193,7 @@
           "items": [
             {
               "text": "Repair nights",
-              "description": "Bring what is broken and mend it with a volunteer beside you.",
+              "description": "Mend what is broken with a volunteer beside you.",
               "icon": "lucide:wrench"
             }
           ]
