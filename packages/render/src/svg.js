@@ -1894,6 +1894,8 @@ function renderTable(item, box, bound, options) {
       x: stableNumber(cell.box.x), y: stableNumber(cell.box.y),
       width: stableNumber(cell.box.width), height: stableNumber(cell.box.height),
       fill: fill ?? "none",
+      // E7: a filled cell draws with crisp edges, so two filled cells that share a fractional edge leave no anti-aliased seam of the ground between them.
+      ...(fill ? {"shape-rendering": "crispEdges"} : {}),
       ...traceAttrs(options, own(cell.sourcePath ?? cell.path))
     }));
     {
