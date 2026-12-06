@@ -2,28 +2,28 @@
   "deck": "gallery/industries/drive-thru-throughput-playbook.opf.json",
   "entries": {
     "gallery/industries/drive-thru-throughput-playbook.opf.json#0": {
-      "sha256": "788887598152cae2adcfb3be4dacde69f47ff7a23cc1846225bbe0b98223835a",
-      "bytes": 8087
+      "sha256": "7283fd352d5872a0ba1abe2127039c7e743bb4ed952e9d5502ff176e05ab6b20",
+      "bytes": 7001
     },
     "gallery/industries/drive-thru-throughput-playbook.opf.json#1": {
-      "sha256": "35db3118bfc0c2d030fafdb2f65b99ac3bb0981e79876d3de54792eac26041e1",
-      "bytes": 11195
+      "sha256": "aa2a160fdf641287134251d7e77b1bfd501e79a89a0300e031b12d4f298db85a",
+      "bytes": 10482
     },
     "gallery/industries/drive-thru-throughput-playbook.opf.json#2": {
-      "sha256": "dbb6155d0a546b793c4accd6665178d20fa05937be387c14077476cec6e50448",
-      "bytes": 8862
+      "sha256": "f481e1ae0f3ef9824bcfc5f592d961a045f4252251c6fbaff53a6eef604f9951",
+      "bytes": 8463
     },
     "gallery/industries/drive-thru-throughput-playbook.opf.json#3": {
-      "sha256": "8a970231e4d874b2086cec1912a2f370ac120291b903477f7c77072bea395fe8",
-      "bytes": 7652
+      "sha256": "b601416aa9a3f5d2c4bede67db39a88d2a01753e85d9e0cb46fba8b188a50a51",
+      "bytes": 6858
     },
     "gallery/industries/drive-thru-throughput-playbook.opf.json#4": {
-      "sha256": "105ff3467fd38f5324d7de485afbb87aaebf605127b86c578e8d476241db303b",
-      "bytes": 11327
+      "sha256": "0ae39d226ca869bd92e29edf66beece91154e1422e6982ec5b5c16f111bf4565",
+      "bytes": 11003
     },
     "gallery/industries/drive-thru-throughput-playbook.opf.json#5": {
-      "sha256": "5378f81fe81ec50011fb264f62029da8392c17f7bb4bf8759df2a5f2aaeef51b",
-      "bytes": 8112
+      "sha256": "37ca747215319496e421e4f8c04c890f43a7f0f917312decf7d0b3a4d2dcd5af",
+      "bytes": 7224
     }
   }
 }

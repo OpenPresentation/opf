@@ -2,28 +2,28 @@
   "deck": "gallery/government/regulatory-risk-brief.opf.json",
   "entries": {
     "gallery/government/regulatory-risk-brief.opf.json#0": {
-      "sha256": "6594094781a1e22e865930c2ffeacdc2a6b0d81699f688a96936c3302776829a",
-      "bytes": 6981
+      "sha256": "cdb1fcae3cb0063a24ed1143b8a1fd0e4b5d16e95e143775fb383d1e5cffb8b0",
+      "bytes": 5973
     },
     "gallery/government/regulatory-risk-brief.opf.json#1": {
-      "sha256": "d2d00dc475ff109fdbb3357deeea3433422312bb436eacf7952c83539389affa",
-      "bytes": 13856
+      "sha256": "65e60c42f105c95858dbaaee34ed74f614dd1342377970bcc87006e533bf7e20",
+      "bytes": 12833
     },
     "gallery/government/regulatory-risk-brief.opf.json#2": {
-      "sha256": "a9197fe3268526d8cdb4c8cd54f35345a5c74474b83405c7f9f683c0390c0083",
-      "bytes": 4739
+      "sha256": "7588057cb64e6c90f27e46d8ae643e7090d40e50bd5819dada1ac64322293f25",
+      "bytes": 3661
     },
     "gallery/government/regulatory-risk-brief.opf.json#3": {
-      "sha256": "f68007bbf511177188f8e5f068e8529a27f052b846b303bd6d990bad4a9edaf3",
-      "bytes": 9235
+      "sha256": "e2b134eab4128e0c37006015d5744b4a79bcd0fc50cf1556dd495d289d4b3431",
+      "bytes": 8061
     },
     "gallery/government/regulatory-risk-brief.opf.json#4": {
-      "sha256": "31694a075d28564259e700b6793e0e4fc149b2285f9e7f012ffd5cbb42aa22ea",
-      "bytes": 14695
+      "sha256": "67e1ad65622d2aa64cb6afdc77e78b8db9e9cfd2eb0a4416d0dadcad2c43f799",
+      "bytes": 14334
     },
     "gallery/government/regulatory-risk-brief.opf.json#5": {
-      "sha256": "e513ac921d6bba90e7361f0e40f55c64bef91edf1127736e0d8979386a5ec102",
-      "bytes": 10953
+      "sha256": "381f8905c8f2091d07ca7ab5313bb78b892d9b77975a88c0e16cd6828b4b7dcb",
+      "bytes": 10159
     }
   }
 }
