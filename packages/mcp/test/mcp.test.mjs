@@ -581,7 +581,13 @@ describe("the bundled sources", () => {
 		// translations and embed are documented there) with FR-06, 14,616 over the limit above. The table color scale, bands with the bullet
 		// chart, the gauge and the key renames each document a new part of the format too, so the limit comes back to the 3% headroom,
 		// rounded up to 1,000 bytes: 1,542,000.
-		assert.ok(bytes < 1_542_000, `${bytes} bytes of documentation`);
+		// Reviewed for the 0.38.0 typography keys (FR-13) on 2026-12-05 (vetoable): 1,544,306 exact bytes in CI on the FR-13 branch (main
+		// at 2d4dd859a), 2,306 over the limit above. FR-13 documents a new part of the format (weight, tracking, capitals, spacing and the
+		// tag style), and the other 0.38.0 items (icon chips, surfaces, rules) document theirs too, so the limit comes back to the 3%
+		// headroom, rounded up to 1,000 bytes: 1,591,000.
+		// Re-measured on 2026-12-05 after merging DD-07b (main at 307656499) and FR-13's delta review (joining scripts, tag fontSize bounds;
+		// vetoable): 1,545,812 exact bytes, so the 3% headroom rounded up to 1,000 bytes is 1,593,000.
+		assert.ok(bytes < 1_593_000, `${bytes} bytes of documentation`);
 	});
 });
 

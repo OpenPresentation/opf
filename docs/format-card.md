@@ -37,7 +37,7 @@ Payload notes: chart (never the Chart.js `categories`/`series`/`labels`/`dataset
 
 ## Rich text and color references
 
-`text`, list items, bullets, and table cells accept `TextRun[]`: strings or `{ "text", "bold", "italic", "underline", "strikethrough", "color", "fontSize", "fontFamily", "code", "language", "link", "superscript", "subscript", "cite", "footnote" }`. `fontSize` is in points (12 points is 16 reference pixels), the one size in OPF that is not in reference pixels; an unknown key in a run is an error.
+`text`, list items, bullets, and table cells accept `TextRun[]`: strings or `{ "text", "bold", "italic", "underline", "strikethrough", "color", "fontSize", "fontFamily", "code", "language", "link", "superscript", "subscript", "cite", "footnote", "fontWeight", "tracking", "caps" }` (`fontWeight` 100 to 900 in steps of 100 wins over `bold`; `tracking` in em; `caps` `all`, `small` or `none`; the three also set a text block's, list's, shape's or overlay's default, `lineSpacing` and `paragraphSpacing` the spacing of a block with `text`, a shape or an overlay, and `design.tag` styles every slide tag). `fontSize` is in points (12 points is 16 reference pixels), the one size in OPF that is not in reference pixels; an unknown key in a run is an error.
 
 Every content color field (`TextRun.color`, table cell `style.fill` / `style.color`, cell border `color`) accepts four forms:
 

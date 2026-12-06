@@ -2,7 +2,7 @@ import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
 import {addNativeBody, nativeBodyDefaults, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
 import {autoNumScheme, deriveListNumbering, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
-import {isFaceStyleSuffix} from './font-weights.js';
+import {isFaceStyleSuffix, policyWeightFace, splitWeightFace, weightFace} from './font-weights.js';
 import {importTableFrames} from './table-import.js';
 import {applyChartFonts, applyPitchFamilies, finalizeFontsUsed, fontPitchFamilies} from './package-fonts.js';
 import {embedOpenFonts, embeddedTypefacesIn, openFaceRequests} from './embed-fonts.js';
@@ -2751,6 +2751,16 @@ function contrastRatio(first, second) {
 function tagHex(context) {
   return contrastRatio(context.colors.accent, context.colors.background) < TAG_MIN_CONTRAST ? context.colors.text : context.colors.accent;
 }
+// FR-13: the slide tag's own color: design.tag.color (a scheme slot or role where the deck theme holds it, the literal otherwise),
+// else the primary with its contrast fallback (tagColor). slideTagHex is its literal.
+function slideTagHex(context) {
+  const own = context.tagLook?.color;
+  return own === undefined ? tagHex(context) : normalizeHex(exportColor(own, context, tagHex(context)));
+}
+function slideTagColor(context) {
+  const own = context.tagLook?.color;
+  return own === undefined ? tagColor(context) : nativeColor(own, slideTagHex(context), context);
+}
 
 // The defaults a rich heading or quote body is exported with on every run (weight, color, size, family). The tag records them so that
 // import can tell the heading's own look from run formatting the author chose.
@@ -3031,6 +3041,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     options.onDiagnostic?.({code: 'export-lossy', feature: 'pattern-preset', path: `${backgroundPath}.pattern.preset`, message: `Pattern ${preset} has no DrawingML preset and exports as the closest one, ${native}, whose marks can differ in size and spacing from the preview.`});
   }
   slide.color = slideContext.textColor;
+  // FR-13: design.tag as core resolved it (slide, deck, theme, layout record); its color is the tag's, the other fields are in the tag's textStyle.
+  slideContext.tagLook = geometry.design?.tag;
+  reportWeightLoss(geometry, context, options);
   if (opfSlide.hidden === true) slide.hidden = true;
 
   for (const diagnostic of geometry.diagnostics) options.onDiagnostic?.(diagnostic);
@@ -3108,7 +3121,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       message: `This wrapped title cannot be one title box (${fixedPlan.reject.replaceAll('-', ' ')}${softReason && softReason !== fixedPlan.reject ? `; native wrap: ${softReason.replaceAll('-', ' ')}` : ''}); its measured lines were exported as separate text boxes, so it is not the slide's Title placeholder.`});
     // A one-line title, plain or rich, is its one measured line; the line binds as the whole title.
     if (titleSlide && item.field === 'title' && !item.text?.overflow && (nativeTitle || fixedTitle || (item.text?.richLines ?? item.text?.lines)?.length === 1 && (typeof item.value === 'string' || item.text.richLines && !item.runs))) {
-      context.placeholderBindings.set(`OPF heading ${item.path} line 0`, {slide: slideIndex, region: 'Title', object: 'title'});
+      // FR-13: a title with an author's weight writes b="0" on its unbolded runs once bound, as the Title placeholder's level style is bold.
+      context.placeholderBindings.set(`OPF heading ${item.path} line 0`, {slide: slideIndex, region: 'Title', object: 'title',
+        ...(Array.isArray(item.value) && item.value.some(run => run && typeof run === 'object' && Number.isInteger(run.fontWeight)) ? {explicitWeight: true} : {})});
       // RR-105 (opf#1291, PowerPoint probe 4): the end-of-paragraph mark's face sets where a bound title's first line sits. A title 0.33.0
       // wrote as free text boxes (wrapped, or rich on one line) inherited the body face there; written with it, each lands where its old
       // box did. A plain one-line title, bound in 0.33.0 with a faceless mark (the title style's heading face), stays as it was.
@@ -3166,7 +3181,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       context.nativeBodies.set(body.objectName, body.defaults);
       if (plan === nativeBody && !plan.carded) context.placeholderBindings.set(body.objectName, {slide: slideIndex, region: nativeBody.region, object: 'body'});
     } else if(['text','title','subtitle','tag'].includes(item.field)&&(item.text?.placement||item.text?.sourceLines)&&!item.text.richLines) {
-      addMeasuredPayloadText(slide,item.value,item.box,itemContext,options,{path:item.path,fit:item.text,textStyle:item.textStyle,sourceText:item.field==='text'&&!!item.text.sourceLines,align:item.alignment,diagnosticsHandled:true,heading:['title','subtitle','tag'].includes(item.field)?(item.titleSplit?'title':item.field):undefined,headingLines:titleSplitLines(item,geometry.items,opfSlide.title),color:item.field==='tag'?tagColor(itemContext):item.eyebrow?eyebrowColor(itemContext):itemContext.textColor});
+      addMeasuredPayloadText(slide,item.value,item.box,itemContext,options,{path:item.path,fit:item.text,textStyle:item.textStyle,sourceText:item.field==='text'&&!!item.text.sourceLines,align:item.alignment,diagnosticsHandled:true,heading:['title','subtitle','tag'].includes(item.field)?(item.titleSplit?'title':item.field):undefined,headingLines:titleSplitLines(item,geometry.items,opfSlide.title),color:item.field==='tag'?slideTagColor(itemContext):item.eyebrow?eyebrowColor(itemContext):itemContext.textColor});
     } else if (["title", "subtitle", "tag"].includes(item.field) && !item.text?.richLines) {
       // Estimated-font headings use one native text box, which still needs a
       // role tag. Role recovery must not depend on outline measurement support.
@@ -3176,7 +3191,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       slide.addText(item.text.lines.join("\n"), {
         ...textBoxOptions(region, itemContext, item.text.fontSize * 0.75),
         ...nativeFontOptions(item.textStyle), ...eyebrowOptions(item.textStyle, item.text.fontSize),
-        color: item.field === "tag" ? tagColor(itemContext) : itemContext.textColor,
+        color: item.field === "tag" ? slideTagColor(itemContext) : itemContext.textColor,
         align: physicalAlignment(item.alignment, item.text.directions?.[0]),
         ...(item.text.directions?.[0] === 'rtl' ? {rtlMode: true} : {}),
         objectName,
@@ -3208,16 +3223,19 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (["text", "title", "subtitle", "tag"].includes(item.field) && item.text?.richLines) {
       // FA-10: a TextRun[] heading draws and exports like rich body text; its lines are named and tagged as a heading (the body's are not).
       const heading = item.field !== 'text';
+      // FR-13: a plain text whose block sets lineSpacing or paragraphSpacing is one run laid out with its lines' own positions; like a
+      // run-in body its lines are tagged as plain text, so an unchanged export imports back as the authored string.
+      const plain = !!item.runs || (item.field === 'text' && typeof item.value === 'string');
       addRichFitLines(slide, item.text, item.box, itemContext, {
         value: item.runs ?? item.value, path: item.path, alignment: item.text.placement?.alignment ?? item.alignment ?? 'left', dropHang: heading || !!item.runs,
-        fallback: item.field === 'tag' ? tagColor(itemContext) : item.eyebrow ? eyebrowColor(itemContext) : itemContext.textColor,
+        fallback: item.field === 'tag' ? slideTagColor(itemContext) : item.eyebrow ? eyebrowColor(itemContext) : itemContext.textColor,
         ...(heading ? {
           objectName: index => `OPF heading ${item.path} line ${index}`,
-          tag: (name, index, count, boundary) => context.headingTags.set(name, {v: 1, group: item.path, field: item.field, line: index, count, ...boundary, base: richBase(item.text, item.textStyle, item.field === 'tag' ? tagHex(itemContext) : itemContext.colors.text)})
+          tag: (name, index, count, boundary) => context.headingTags.set(name, {v: 1, group: item.path, field: item.field, line: index, count, ...boundary, base: richBase(item.text, item.textStyle, item.field === 'tag' ? slideTagHex(itemContext) : itemContext.colors.text)})
         } : {}),
         // LH-63: a run-in heading's bold run is core's, not the author's: the lines are tagged as plain text (as an unformatted body's are), so an
         // unchanged export imports back as the authored string.
-        ...(item.runs ? {objectName: index => `OPF text ${item.path} line ${index}`, tag: (name, index, count, boundary) => context.plainTextTags.set(name, {v: 1, group: item.path, line: index, count, ...boundary}), keepEmpty: true} : {})
+        ...(plain ? {objectName: index => `OPF text ${item.path} line ${index}`, tag: (name, index, count, boundary) => context.plainTextTags.set(name, {v: 1, group: item.path, line: index, count, ...boundary}), keepEmpty: true} : {})
       });
     } else if (item.field === "text" && typeof item.value === "string") {
       slide.addText(item.text.lines.join("\n"), {...textBoxOptions(region, itemContext, item.text.fontSize * 0.75),...nativeFontOptions(item.textStyle),...eyebrowOptions(item.textStyle, item.text.fontSize),...(item.eyebrow ? {color: pptxColor(eyebrowColor(itemContext))} : {}),align:physicalAlignment(item.alignment, item.text.directions?.[0])});
@@ -3464,7 +3482,7 @@ function richLineRuns(line,color,native,context,path) {
     assertXmlText(fragment.run.text ?? fragment.text, path);
     const runColor=exportColor(fragment.run.color,context,fallback),color=nativeColor(fragment.run.color,runColor,context,native);
     colors.push(color);
-    return {text:fragment.text,options:{...nativeFontOptions(fragment.style),fontSize:(fragment.nominalSize??fragment.fontSize)*.75,color:linkColor(fragment.run,color,context),underline:fragment.run.underline?{style:'sng',color:linkColor(fragment.run,color,context)}:undefined,strike:fragment.run.strikethrough?'sngStrike':undefined,baseline:fragment.baselineShift?-fragment.baselineShift/(fragment.nominalSize??fragment.fontSize)*2000:undefined,hyperlink:exportHyperlink(fragment.run.link, context),...langOptions(context,fragment.style.lang)}};
+    return {text:fragment.text,options:{...nativeFontOptions(fragment.style),...eyebrowOptions(fragment.style,fragment.nominalSize??fragment.fontSize),fontSize:(fragment.nominalSize??fragment.fontSize)*.75,color:linkColor(fragment.run,color,context),underline:fragment.run.underline?{style:'sng',color:linkColor(fragment.run,color,context)}:undefined,strike:fragment.run.strikethrough?'sngStrike':undefined,baseline:fragment.baselineShift?-fragment.baselineShift/(fragment.nominalSize??fragment.fontSize)*2000:undefined,hyperlink:exportHyperlink(fragment.run.link, context),...langOptions(context,fragment.style.lang)}};
   }),colors);
 }
 // Every native line of a list, marker paragraph or not, is named for the list's
@@ -3687,7 +3705,11 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   const lineHeight = fit ? (fit.richLines?.[0]?.height ?? fit.lineHeight ?? fit.fontSize * 1.22) * .75 : undefined;
   const value = item.payload?.text, runs = [];
   const style = item.textStyle ?? {fontFamily: context.fonts.body, fontWeight: 400};
-  const base = {...nativeFontOptions(style), ...(shape.textBold ? {bold: true} : {}), fontSize: size, color: textHex};
+  const base = {...nativeFontOptions(style), ...eyebrowOptions(style, fit?.fontSize ?? 24), ...(shape.textBold ? {bold: true} : {}), fontSize: size, color: textHex};
+  // FR-13: the shape's or overlay's paragraphSpacing (a multiple of the size) as space before every paragraph after the first; its
+  // lineSpacing is already in the exact pitch (core's line height).
+  const paragraphGap = typeof item.payload?.paragraphSpacing === 'number' && fit ? Math.round(item.payload.paragraphSpacing * fit.fontSize * .75 * 100) / 100 : 0;
+  let paragraphStart = false;
   // E3: a written run size is written as the preview drew it (core fitShapeText): as written, or scaled with the whole text when its lines
   // did not fit the shape. A run's own fragment gives its size; a run without one (empty, or a superscript, drawn smaller) takes the text's
   // scale, read from a run drawn at its normal size.
@@ -3701,10 +3723,11 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   const push = (text, run = {}, at = -1) => {
     const lines = String(text).split(/\r\n|\r|\n/);
     lines.forEach((line, index) => {
-      const own = {...base, ...(run.bold !== undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
+      const own = {...base, ...runTypography(run, style, fit?.fontSize ?? 24), ...(run.bold !== undefined && run.fontWeight === undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
         ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
         ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
-        ...(index < lines.length - 1 ? {breakLine: true} : {})};
+        ...(index < lines.length - 1 ? {breakLine: true} : {}), ...(paragraphStart && paragraphGap ? {paraSpaceBefore: paragraphGap} : {})};
+      paragraphStart = index < lines.length - 1;
       // LH-11: a space core's line breaker never breaks at ("16 px") is written as a no-break space, so PowerPoint wraps the shape's text as the preview does.
       runs.push({text: bindNoBreak(line), options: own});
     });
@@ -4713,7 +4736,8 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       const rawColor = run.color !== undefined && run.color !== '' ? exportColor(run.color, context, baseColor) : baseColor;
       const color = nativeColor(run.color !== undefined && run.color !== '' ? run.color : textReference, rawColor, context, defaultText), transparency = rawColor.length === 8 ? (1 - parseInt(rawColor.slice(6), 16) / 255) * 100 : 0;
       const runOptions = {
-        ...nativeFontOptions(runStyle),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
+        // FR-13: a run's capitals and tracking (core's fragment style) as cap and spc, as every other text path writes them.
+        ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
         underline:run.underline ? {style:'sng',color:linkColor(run,color,context)} : undefined,strike:run.strikethrough ? 'sngStrike' : undefined,
         color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / fragment.fontSize * 2000 : undefined,
         hyperlink:exportHyperlink(run.link, context),
@@ -5979,8 +6003,50 @@ function langOptions(context, tag) {
 
 // LH-32: an eyebrow (core's style.caps and style.tracking: the slide tag, a label core sets as one) is written as PowerPoint draws
 // one, the authored text with cap="all" and the tracking as spc (points), so it stays editable as written and import reads its words.
+// FR-13: the same for the author's typography keys: caps "all" is cap="all", "small" cap="small" (core's style.smallCaps), and tracking
+// (em, negative allowed) is spc in points. Tracking 0 writes nothing (PowerPoint's default).
 function eyebrowOptions(style, fontSize) {
-  return style?.caps || style?.tracking ? {...(style.caps ? {caps: 'all'} : {}), ...(style.tracking ? {charSpacing: Math.round(style.tracking * fontSize * .75 * 100) / 100} : {})} : {};
+  const caps = style?.caps ? 'all' : style?.smallCaps ? 'small' : undefined;
+  return caps || style?.tracking ? {...(caps ? {caps} : {}), ...(style.tracking ? {charSpacing: Math.round(style.tracking * fontSize * .75 * 100) / 100} : {})} : {};
+}
+
+// FR-13: a weight the author asked for (a composed style's requestedWeight, at any depth of the slide's geometry: its items, their rich
+// fragments and list entries, its overlay shapes) that the PPTX cannot keep: no face of that weight is in OPF's font policy, so the family
+// is written regular (under 600) or bold (from 600) and PowerPoint draws 400 or 700. Reported once per deck, family and weight.
+function reportWeightLoss(geometry, context, options) {
+  const reported = context.weightLoss ??= new Set(), seen = new Set();
+  const visit = (value, depth) => {
+    if (!value || typeof value !== 'object' || depth > 24 || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) { for (const entry of value) visit(entry, depth + 1); return; }
+    const weight = value.requestedWeight;
+    if (Number.isInteger(weight) && weight !== 400 && weight !== 700 && typeof value.fontFamily === 'string') {
+      const family = typeof value.fontFace?.family === 'string' ? value.fontFace.family : value.fontFamily;
+      // A named face the policy or the font provider chose ("Segoe UI Light", "Raleway Light" of a bundled family) carries the weight.
+      const kept = weightFace(family, weight) || policyWeightFace(family)?.weight === weight || splitWeightFace(family)?.weight === weight;
+      const key = `${family.toLowerCase()}\u0000${weight}`;
+      if (!kept && !reported.has(key)) {
+        reported.add(key);
+        const drawn = weight >= 600 ? 700 : 400;
+        options.onDiagnostic?.({code: 'export-lossy', feature: 'font-weight', ...(typeof value.path === 'string' ? {path: value.path} : {}), fontFamily: family, weight, drawnWeight: drawn,
+          message: `OPF's font policy names no ${family} face of weight ${weight}, so the PPTX writes ${family} ${drawn === 700 ? 'bold' : 'regular'} and PowerPoint draws it at weight ${drawn}; the preview draws weight ${weight} (or its nearest face). Line widths can differ where the two faces are not metric-compatible.`});
+      }
+    }
+    for (const entry of Object.values(value)) visit(entry, depth + 1);
+  };
+  visit(geometry.items, 0);
+  visit(geometry.overlayShapes, 0);
+}
+
+// FR-13: a shape text run's own weight, tracking and caps over the text's style (the block's or overlay's defaults, core's textStyle).
+function runTypography(run, style, fontSize) {
+  const caps = run.caps, weighted = Number.isInteger(run.fontWeight), tracked = typeof run.tracking === 'number';
+  if (!weighted && caps === undefined && !tracked) return {};
+  const own = {...style, ...(weighted ? {requestedWeight: run.fontWeight, fontWeight: run.fontWeight} : {}),
+    ...(typeof run.fontFamily === 'string' ? {fontFamily: run.fontFamily} : {}),
+    ...(caps !== undefined ? {caps: caps === 'all', smallCaps: caps === 'small'} : {}), ...(tracked ? {tracking: run.tracking} : {})};
+  const font = nativeFontOptions(own);
+  return {...(weighted ? {fontFace: font.fontFace, bold: font.bold} : {}), ...(caps === 'none' ? {caps: 'none'} : {}), ...eyebrowOptions(own, fontSize)};
 }
 
 function nativeFontOptions(style) {
@@ -5988,9 +6054,20 @@ function nativeFontOptions(style) {
   if(face!==undefined) {
     if(!face || typeof face.family!=='string' || !face.family.trim() || typeof face.bold!=='boolean' || typeof face.italic!=='boolean')
       throw new OPFPptxError('invalid-font-selection','The font provider must supply a family and explicit bold/italic style-link flags.',{path:style.path});
+    // FR-13: an asked weight decides the face's bold flag too (the provider picks the nearest face it holds); a named weight face the
+    // provider chose ("Segoe UI Light") already carries its weight.
+    if(style.requestedWeight!==undefined){
+      const named=weightFace(face.family,style.requestedWeight);
+      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:style.requestedWeight>=600,italic:face.italic};
+    }
     return {fontFace:face.family,bold:face.bold,italic:face.italic};
   }
-  return {fontFace:style.fontFamily,bold:style.fontWeight>=600,italic:style.italic};
+  // FR-13: a weight the author asked for (style.requestedWeight) decides b: 600 and up is bold. A weight other than 400 and 700 writes
+  // the family's named face where the font policy knows it ("Segoe UI Semibold" for Segoe UI 600), which carries the weight itself (b="0").
+  const weight=style.requestedWeight??style.fontWeight;
+  const named=style.requestedWeight!==undefined?weightFace(style.fontFamily,style.requestedWeight):undefined;
+  if(named) return {fontFace:named,bold:false,italic:style.italic};
+  return {fontFace:style.fontFamily,bold:weight>=600,italic:style.italic};
 }
 
 // LH-12: every OPF text shape is a native text box (`txBox="1"`), so a screen reader announces text, not a graphic; a shape
@@ -6017,7 +6094,7 @@ function textBoxOptions(region, context, fontSize) {
 }
 
 // The private text helpers annotation-export.js writes captions and footnote lines with (RR-34).
-const exportHelpers = {textBoxOptions, nativeFontOptions, exportColor, nativeColor};
+const exportHelpers = {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor};
 
 function textRuns(value, context, fallbackFontSize, path) {
   const runs = Array.isArray(value) ? value : [value];

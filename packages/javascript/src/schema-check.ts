@@ -307,6 +307,8 @@ function isImplicitBlocksComposition(
   return inferred.length > 1;
 }
 
+const TEXT_OPTION_FIELDS = ["fontWeight", "tracking", "caps", "lineSpacing", "paragraphSpacing"] as const;
+
 function validateContentPayload(
   value: Record<string, unknown>,
   path: string,
@@ -327,6 +329,16 @@ function validateContentPayload(
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
+  // FR-13: the typography options belong to a payload with text: fontWeight, tracking and caps to its text, a list or a shape's text;
+  // lineSpacing and paragraphSpacing to its text only (a list keeps its own spacing).
+  const withText = hasOwn(value, "text"), withList = hasOwn(value, "items") || hasOwn(value, "bullets");
+  for (const field of TEXT_OPTION_FIELDS) {
+    if (!hasOwn(value, field)) continue;
+    const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+    if (spacing ? withText : withText || withList) continue;
+    const type = hasBlocks || explicitType === "group" ? "group" : isContentKind(explicitType) ? explicitType : inferredKinds(value)[0];
+    issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${spacing ? "a block with text" : "a block with text or a list"}; ${type ? `this payload is '${type}'` : "this payload has no text"}`, { code: "text-option-unsupported-payload", field, ...(type ? { type } : {}) }));
+  }
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
   }

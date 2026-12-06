@@ -63,6 +63,21 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: { type: "treemap", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
   ),
+  "opf/run-weight-bold": ex(
+    "Remove `bold` from a run that sets `fontWeight`, or set the weight you want: `bold: true` is weight 700, and a fontWeight decides the face on its own.",
+    { title: "Results", text: [{ text: "Up 12%", fontWeight: 300, bold: true }] },
+    { title: "Results", text: [{ text: "Up 12%", fontWeight: 300 }] },
+  ),
+  "opf/text-option-ignored": ex(
+    "Remove a text option that has nothing to act on: the text keys of an overlay shape without text, a slide's `design.tag` on a slide without a tag, or `tracking` on stacked text or on a joining script such as Arabic.",
+    { title: "Welcome", text: [{ text: "مرحبا بكم", tracking: 0.12 }] },
+    { title: "Welcome", text: [{ text: "مرحبا بكم" }] },
+  ),
+  "opf/tag-size-raised": ex(
+    "Set `design.tag.fontSize` (points) at or above the readability floor: 12 points (16 reference pixels) unless the slide lowers `composition.minFontSizePx`.",
+    { design: { tag: { fontSize: 9 } }, slides: [{ tag: "Update", title: "Status" }] },
+    { design: { tag: { fontSize: 12 } }, slides: [{ tag: "Update", title: "Status" }] },
+  ),
   "opf/embed-credentials": ex(
     "Take the user name, password or secret query parameter out of `src`. Anyone who has the deck can read the address, and every export links to it; the host that shows the page holds the credential.",
     { title: "Dashboard", embed: "https://app.example.com/dashboards/revenue?api_key=abc123" },

@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
@@ -27,7 +27,7 @@ import {
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
-import { disabledFeaturesStyle } from "./font-compatibility.js";
+import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
 import { renderCaption, renderFootnotes } from "./annotations.js";
 import { linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
@@ -302,6 +302,18 @@ function tagFill(design) {
   const background = design.backgroundColor ?? design.colors.background;
   return contrastRatio(design.colors.primary, background) < TAG_MIN_CONTRAST ? design.colors.text : design.colors.primary;
 }
+// FR-13: the slide tag's color: design.tag.color as the author gave it (core's SlideComposition.design.tag), else tagFill.
+function slideTagFill(bound) {
+  const color = bound.geometry?.design?.tag?.color;
+  return color === undefined ? tagFill(bound.design) : resolveColorRef(color, bound, tagFill(bound.design));
+}
+// FR-13: small capitals as core measures them (TextStyle.smallCaps): each stretch of lower-case letters drawn as its capitals at
+// SMALL_CAPS_SCALE of `size` in a tspan, the rest at the text's size. `content` is the escaped capitals of `text` (styledText); content
+// the script planner positioned (markup of its own) keeps full-size capitals.
+function smallCapsContent(content, text, style, size) {
+  if (!style?.smallCaps || typeof content !== "string" || content.includes("<")) return content;
+  return smallCapsParts(text).map(part => part.small ? tag("tspan", {"font-size": stableNumber(size * SMALL_CAPS_SCALE)}, escapeText(part.text)) : escapeText(part.text)).join("");
+}
 // LH-50: a label core draws as an eyebrow (item.eyebrow) takes the tag's color on its backdrop: its card's fill when it is on one.
 function eyebrowFill(design, item) {
   const backdrop = item.frameBox ? design.roles.neutrals.card.hex : design.backgroundColor ?? design.colors.background;
@@ -322,6 +334,12 @@ const LINK_URL = /^(https?:|mailto:|tel:|slide:)/i;
  * FR-03: whether a link opens outside the deck: the schemes the renderer draws as a link except `slide:<id>` (a viewer shows that slide itself).
  * A host that opens links for a read-only slide view asks this and ignores every other address (a `javascript:` or `data:` link is never opened).
  */
+/** FR-13: the role family resolved to an alternate of its policy row, not the row's declared replacement (substitutes[0]). */
+function resolvedToAlternate(named, resolved) {
+  const row = FONT_COMPATIBILITY.find(entry => entry.requestedFamily.toLowerCase() === named.toLowerCase());
+  return !!row && row.substitutes.slice(1).some(family => family.toLowerCase() === resolved.toLowerCase());
+}
+
 export function isOpenableLink(href) {
   return typeof href === "string" && LINK_URL.test(href) && !/^slide:/i.test(href);
 }
@@ -419,6 +437,36 @@ function scriptProfile(presentation, index, design, context, language) {
     rtl: resolved?.rtl === true,
     serif: design.fontScheme?.type === "serif"
   };
+}
+
+/**
+ * FR-13: a weight the author asked for (a run's, a block's or an overlay's `weight`, design.tag.weight: core's TextStyle.requestedWeight)
+ * that the loaded faces do not hold is drawn with the nearest face they do; reported once per resolvePresentation call, family and weight.
+ * The PPTX writes the named face of that weight where OPF's font policy knows one, else the family regular (under 600) or bold (from 600),
+ * which the PPTX export reports (export-lossy). Engine-chosen weights are not reported.
+ */
+function reportWeightSubstitutions(context, geometry, textMeasurement) {
+  if (typeof textMeasurement?.resolveFont !== "function") return;
+  const styles = [];
+  const visit = (style, fit) => {
+    if (style?.requestedWeight !== undefined) styles.push(style);
+    for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (fragment.kind !== "tab" && fragment.style?.requestedWeight !== undefined) styles.push(fragment.style);
+  };
+  for (const item of geometry.items ?? []) visit(item.textStyle, item.text);
+  for (const entry of geometry.overlayShapes ?? []) visit(entry.textStyle, entry.text);
+  context.weightDiagnostics ??= new Set();
+  for (const style of styles) {
+    const family = style.sourceFontFamily ?? style.fontFamily, weight = style.requestedWeight, key = `${family} ${weight}`;
+    if (context.weightDiagnostics.has(key)) continue;
+    let resolution;
+    try { resolution = textMeasurement.resolveFont({ ...style, fontFamily: family, fontWeight: weight }); } catch { continue; }
+    if (!Number.isFinite(resolution?.resolvedWeight) || resolution.resolvedWeight === weight) continue;
+    context.weightDiagnostics.add(key);
+    context.options.onDiagnostic?.({
+      code: "font-weight-substituted", ...(style.path ? { path: style.path } : {}), fontFamily: family, weight, drawnWeight: resolution.resolvedWeight,
+      message: `No loaded face of '${family}' has weight ${weight}; the preview draws its ${resolution.resolvedWeight} face (${resolution.resolvedFamily}). The PPTX writes the family's named face of weight ${weight} where OPF's font policy knows one (such as Segoe UI Light), else the family ${weight >= 600 ? 'bold' : 'regular'}, so PowerPoint can draw it heavier or lighter than the preview, and its line widths can differ where no metric-compatible face of that weight exists.`
+    });
+  }
 }
 
 /** Report a language diagnostic once per resolvePresentation call. */
@@ -592,10 +640,14 @@ function bindSlide(presentation, index, context) {
   // A symbol-encoded family (Symbol, Wingdings, Webdings; FF-45) keeps its name too: each run resolves it again and the script-font planner
   // maps the run's private-use codes through the symbol table (symbol-fonts.js), as it does for a symbol run. Resolving the role to the open
   // symbol face here would drop the encoding, and the codes would reach a face with no glyph for them (missing-glyph).
+  // FR-13: a role that resolved to an alternate of its policy row (Aptos Display to Carlito, because the registry holds no Intos Display
+  // 700 yet) keeps its name too, so each run resolves it again: a run at an author's weight (a title at 300) then finds the declared
+  // replacement's nearest face as a registry holding every face does, and a run at the role's own weight still draws the alternate.
   // The rule is core's resolveDrawnFontFamilies, which validate and paginate compose with too (WI-1, P24); the renderer decides
-  // the two exceptions from the font policy and symbol tables it already holds.
-  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase());
+  // the exceptions from the font policy and symbol tables it already holds.
+  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
   const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
+  reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
     scriptFonts,
     scriptFontsFor,
@@ -897,7 +949,11 @@ function shapeHelpers(item, bound, options) {
     resolveColorRef: (value, fallback) => resolveColorRef(value, bound, fallback),
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
     drawText: (shapeItem, area, fill) => {
-      const value = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
+      const drawn = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
+      // FR-13: a plain text with lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
+      // keeps the plain text box it always had.
+      const spaced = shapeItem.payload.lineSpacing !== undefined || shapeItem.payload.paragraphSpacing !== undefined;
+      const value = spaced && typeof drawn === "string" && shapeItem.text && "richLines" in shapeItem.text ? [drawn] : drawn;
       const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
       return Array.isArray(value) ? renderRichTextBox(value, area, bound, config) : renderTextBox(flattenText(value), area, bound, config);
     },
@@ -1175,7 +1231,8 @@ function renderPayload(item, box, bound, options) {
 function renderTextPayload(item, box, bound, options) {
   // LH-63: a text whose first line is a run-in heading draws core's runs (item.runs: the same characters, the heading bold).
   // The runs draw only with a fit core laid out from them (richLines); a plain fit draws the authored value.
-  const value = item.runs && (!item.text || "richLines" in item.text) ? item.runs : item.value;
+  // FR-13: a plain text whose block sets lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit): it draws as that run.
+  const value = item.runs && (!item.text || "richLines" in item.text) ? item.runs : typeof item.value === "string" && item.text && "richLines" in item.text ? [item.value] : item.value;
   return (Array.isArray(value) ? renderRichTextBox : renderTextBox)(Array.isArray(value) ? value : flattenText(value), box, bound, {
     path: item.path,
     // Core resolves one alignment per composed item for every engine, from the slide's design, the deck's design
@@ -1188,7 +1245,7 @@ function renderTextPayload(item, box, bound, options) {
     // The slide tag is the eyebrow label: it draws in the primary color (scheme accent1), as the
     // PPTX export writes it, or in the text color when the primary is under 4.5:1 against the
     // slide background (FF-61). Every other text payload here uses the text color.
-    fill: item.field === "tag" ? tagFill(bound.design) : item.eyebrow ? eyebrowFill(bound.design, item) : bound.design.colors.text,
+    fill: item.field === "tag" ? slideTagFill(bound) : item.eyebrow ? eyebrowFill(bound.design, item) : bound.design.colors.text,
     fit: item.text,
     textStyle: item.textStyle,
     diagnosticsHandled: Boolean(item.text),
@@ -2523,18 +2580,22 @@ function renderRichLines(value,fit,box,bound,config) {
     // LH-32: a tracked run (an eyebrow) keeps its natural advance: its letter spacing is in core's width, and a textLength would leave the
     // trailing spacing to each rasterizer's own reading.
     const tracked=fragment.kind!=='tab'&&!!fragment.style.tracking;
-    const drawnText=styledText(trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text,fragment.style),drawnWidth=fragment.width-gap-endGap;
+    // FR-13: nor does a run in small capitals: its smaller letters are tspans of another size, and resvg garbles a textLength over them.
+    const sourceText=trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text;
+    const drawnText=styledText(sourceText,fragment.style),drawnWidth=fragment.width-gap-endGap;
     // FA-13: an inline code run falls back to a monospace face, and a run with its own language declares it.
     const runLang=fragment.kind!=='tab'&&fragment.style.lang?(bound.scriptFontsFor?.(fragment.style.lang)?.profile.bcp47??fragment.style.lang):undefined;
     const scripted=fragment.kind==='tab'?{content:escapeText(fragment.text)}:scriptLine(drawnText,fragment.style,bound,run.code===true?'monospace':bound.design.fontScheme.type,{rtl:rtl&&!asFlow,numbers:rtl&&run.code!==true,
       placement:fixedAdvance&&!asFlow?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,
       runPlacement:measuredLine&&!fixedAdvance?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,fontSize:fragment.fontSize});
     if(scripted.positioned)fixedAdvance=false;
-    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${scripted.content}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
+    // FR-13: small capitals drawn as core measured them.
+    const capitals=fragment.kind==='tab'?scripted.content:smallCapsContent(scripted.content,sourceText,fragment.style,adjustedFontSize(fragment.fontSize,scripted.sizeAdjust));
+    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${capitals}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
-    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.tracking?stableNumber(fragment.style.tracking*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
+    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked&&!fragment.style.smallCaps?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked&&!fragment.style.smallCaps?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.tracking?stableNumber(fragment.style.tracking*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
     // RR-105 (2026-11-13): with a trace, the white space cut from a decorated fragment at a line end keeps a node of its own, undecorated
     // and outside the link, so every source offset still has a traced node whose text is its source text (an editor selects by offset;
     // a selection ending after that space found no node). Without a trace the output is unchanged.
@@ -2646,6 +2707,8 @@ function renderTextBox(text, box, bound, config) {
       // The whitespace that hangs at the wrap is core's measured hang (the advance its placement leaves for it).
       if(trimmed){const measureEdge=textWidthMeasurer(style,config.options.textMeasurement);trimWidth=measureEdge(trimmed[1],size)+(placed&&hang&&trimmed[3]?hang:measureEdge(trimmed[3],size));}
       ({content,family,positioned=false,sizeAdjust,baselineShift:shift=0}=scriptLine(styledText(trimmed?trimmed[2]:line,style),style,bound,type,{rtl,placement:placed?.width>0?{x:placed.x+trimWidth,width:placed.width-trimWidth,fontSize:size}:undefined,fontSize:size}));
+      // FR-13: small capitals drawn as core measured them.
+      content=smallCapsContent(content,trimmed?trimmed[2]:line,style,adjustedFontSize(size,sizeAdjust));
     }
     // Positioned script runs carry their own x and textLength (FF-19).
     const start=tabs||positioned;
@@ -2669,7 +2732,8 @@ function renderTextBox(text, box, bound, config) {
     // natural advance (no textLength: rasterizers differ on whether the spacing after the last letter counts toward it).
     "letter-spacing": style.tracking ? stableNumber(style.tracking * size) : undefined,
     'xml:space':'preserve',style:'white-space:pre','text-rendering':config.options.textMeasurement?.measure?'geometricPrecision':undefined,
-    textLength:!start&&placed?.width>0&&!style.tracking?stableNumber(placed.width-trimWidth):undefined,lengthAdjust:!start&&placed?.width>0&&!style.tracking?'spacingAndGlyphs':undefined,
+    // FR-13: nor does a line in small capitals: its smaller letters are tspans of another size, and resvg garbles a textLength over them.
+    textLength:!start&&placed?.width>0&&!style.tracking&&!style.smallCaps?stableNumber(placed.width-trimWidth):undefined,lengthAdjust:!start&&placed?.width>0&&!style.tracking&&!style.smallCaps?'spacingAndGlyphs':undefined,
     ...traceAttrs(config.options, config.path),
     ...(config.options.trace&&sourceLine?{'data-opf-source-start':sourceOffset+sourceLine.start,'data-opf-source-end':sourceOffset+sourceLine.end,'data-opf-source-next-start':sourceOffset+sourceLine.nextStart,'data-opf-line-boundary':sourceLine.boundary}:{}),
     // opf#1322: a line that starts at core's x still says how it is aligned and where its anchor point is (text-anchor no longer does):

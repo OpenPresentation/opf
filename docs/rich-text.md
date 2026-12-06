@@ -64,6 +64,48 @@ Verification: `node packages/javascript/test/rich-text.mjs`, composition/paginat
 { "title": ["Revenue grew ", { "text": "28%", "color": "accent1", "cite": "annual-report" }], "quote": { "text": ["Cut review time by ", { "text": "40%", "bold": true }, " in a quarter"], "attribution": "VP Operations" } }
 ```
 
+## Typography
+
+Five keys (FR-13) set the weight, letter spacing, capitals and spacing of text. A deck without them draws and exports exactly as before.
+
+| Key | Where | Value |
+| --- | --- | --- |
+| `fontWeight` | a `TextRun`; as the default of a text block's `text` or list, a shape block's text and an overlay's text | 100 to 900 in steps of 100 |
+| `tracking` | the same | letter spacing in em of the size, -0.1 to 0.5 |
+| `caps` | the same | `all` (capitals), `small` (small capitals), `none` (as written) |
+| `lineSpacing` | a text block with `text`, a shape block, an overlay | a multiple of the size, 0.7 to 3 |
+| `paragraphSpacing` | the same | space before each paragraph after the first, a multiple of the size, 0 to 4 |
+
+- **Where runs take them.** The three run keys work on every `TextRun`: the tag, title and subtitle, a slide's or block's text, list entries and their descriptions, bullets, a quote, footnotes, references, captions, table header and body cells, and a text variable used whole (`var:id`, which keeps its runs' keys). A `{{ }}` token inside a string takes its variable as plain text, so the keys of the run that holds the token apply to it. The block keys belong to blocks and overlays: a slide's own `text` takes the run keys on its runs but not `lineSpacing` or `paragraphSpacing`.
+- **Weight and bold.** `bold: true` is 700 and `bold: false` 400. When a run sets both, `fontWeight` wins, and validation warns (`run-weight-bold`) when they disagree (`fontWeight: 300` with `bold: true`), in the slides, the deck's `design`, references and variables. A run's own key wins over its block's default.
+- **Drawing.** The preview draws a weight with the nearest face the loaded fonts hold and reports each family and weight it could not draw exactly once per deck (`font-weight-substituted`, naming the family and both weights). A font pack that adds a cut is picked up without a change; the open families of the font policy (Raleway, Source Sans 3, Roboto and others) ship their Light, Medium and SemiBold faces. Small capitals are capitals drawn at 0.8 of the size for the lower-case letters. Tracking is applied as authored and measured in the fit, including the space PowerPoint adds after the last letter, so tracked or capitalized text that no longer fits shrinks like any other text; so does text whose line or paragraph spacing grows.
+- **Line spacing.** `lineSpacing` is a multiple of the font size, so `1` sets the lines as tight as the size itself. It is not PowerPoint's "single" spacing, which is about 1.2 times the size for most fonts; `1.2` is close to it.
+- **Tracking dropped.** Text that holds a letter of a script whose letters join (Arabic, Syriac, N'Ko, Mongolian and the like) and stacked text (`textDirection: "stacked"`) are drawn without the author's letter spacing, because spacing breaks the joins and the stack; so is a tag in such a script under `design.tag.tracking`. Everything else keeps it: line breaks, tabs, arrows and other symbols, emoji, and scripts that do not join (Hebrew, Chinese, Japanese, Thai). Validation warns when an author's `tracking` is dropped (`text-option-ignored`).
+- **Lists.** `lineSpacing` and `paragraphSpacing` belong to a block with `text`; a list keeps its own item spacing (`text-option-unsupported-payload` otherwise). `fontWeight`, `tracking` and `caps` apply to a list's items.
+- **Overlays.** An overlay with no text takes none of the five keys (nor `anchor` or `padding`); validation reports them in one `text-option-ignored` warning.
+- **PowerPoint.** `caps` is `cap`, `tracking` is `spc`, a weight from 600 is bold, and a weight with a named face is that face: the faces the font policy names (Segoe UI Light and Semibold, Calibri Light, Franklin Gothic Medium, Arial Black) and the weight faces of the bundled open families (Raleway Light, Roboto Medium, Source Sans 3 Semibold and others). A title or other heading with a weight under 600 writes `b="0"`, so PowerPoint does not draw it in the layout's bold. Any other weight is written as the family's regular or bold, and the export reports it once per family and weight (`export-lossy`, feature `font-weight`); its lines can be wider or narrower in PowerPoint than in the preview. A shape's or overlay's text writes its line pitch (`a:lnSpc`) and paragraph spacing (`a:spcBef`); a text block's lines are placed one by one, so they need neither. A text block with `lineSpacing` or `paragraphSpacing`, capitals or a weight of its own is not bound to the layout's Body placeholder: it is exported as positioned text boxes (`native-body-fallback`, reason `unsupported-text`), because PowerPoint would rewrap the placeholder and lose them. Details and what import restores: [document round trips](../packages/pptx/docs/document-roundtrip.md#typography-keys-fr-13).
+- **Markdown.** `[label]{weight=300 tracking=0.12 caps=small}` ([inline text](markdown.md#inline-text)) sets `fontWeight`, `tracking` and `caps`; block and overlay keys go in the block's attributes like any other key, and YAML writes them as written.
+
+### The eyebrow style: `design.tag`
+
+`design.tag` styles the slide's `tag` (the eyebrow over the title) with a run's keys and units: `fontSize` (points, any positive size as a run's; the default is 16.5, which is 22 px), `fontWeight`, `color` (a hex value, scheme slot or role), `tracking` and `caps`. Each field is resolved on its own: it takes the first level that sets it, from the slide's `design.tag` to the deck's, the theme's, the layout record's and then the engine default (16.5 pt, bold, the primary color with a contrast fallback, capitals with 0.08 em tracking; the tracking applies only while the tag is in capitals). A tag run's own keys win over `design.tag`. Nothing else uses it. A size under the slide's smallest text size (16 px, or `composition.minFontSizePx`) is raised to it, and validation warns (`tag-size-raised`); a slide's `design.tag` on a slide with no tag is reported as `text-option-ignored`.
+
+```json
+{
+  "design": { "tag": { "fontSize": 15, "fontWeight": 500, "color": "textSecondary", "caps": "none", "tracking": 0 } },
+  "slides": [
+    {
+      "tag": "Quarterly review",
+      "title": [{ "text": "A quieter quarter", "fontWeight": 300 }],
+      "blocks": [
+        { "text": "Orders held steady.\nMargins rose by two points.", "lineSpacing": 1.3, "paragraphSpacing": 0.6 },
+        { "items": ["North", "South"], "caps": "small", "tracking": 0.08 }
+      ]
+    }
+  ]
+}
+```
+
 ## Headless range editing
 
 Any agent or application can use the same immutable helpers, without a browser or AI service:

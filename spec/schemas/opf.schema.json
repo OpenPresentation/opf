@@ -897,6 +897,11 @@
         "mirror": {
           "type": "boolean",
           "description": "Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change. Effective value: the slide's design, then the deck's design, then the layout record's design.mirror, then false. Slides without a template layout ignore it, except that it moves a title beside the body (titlePosition 'start') to the end side."
+        },
+        "tag": {
+          "$ref": "#/$defs/TagStyle",
+          "description": "The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, tracking and caps, a run's keys in a run's units. Each field is resolved on its own: the slide's design.tag, then the deck's, then the theme's design.tag, then the layout record's design.tag, then the engine default (16.5 points, weight 700, the primary, capitals tracked 0.08 em where the script has case). A tag run's own keys win.",
+          "examples": [{ "fontWeight": 500, "color": "textSecondary", "tracking": 0, "caps": "none", "fontSize": 15 }]
         }
       }
     },
@@ -2881,6 +2886,26 @@
           "$ref": "#/$defs/ContentPayload/properties/text",
           "description": "Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it."
         },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "The weight of the shape's text; a run's own fontWeight or bold wins."
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "Letter spacing of the shape's text in em; a run's own tracking wins."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "Capitals for the shape's text; a run's own caps wins."
+        },
+        "lineSpacing": {
+          "$ref": "#/$defs/LineSpacing",
+          "description": "Line spacing of the shape's text, as a multiple of the size."
+        },
+        "paragraphSpacing": {
+          "$ref": "#/$defs/ParagraphSpacing",
+          "description": "Extra space before each paragraph of the shape's text after the first, as a multiple of the size."
+        },
         "anchor": {
           "type": "string",
           "enum": ["top", "middle", "bottom"],
@@ -3282,6 +3307,14 @@
       "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
+    "TextBlockOption": {
+      "description": "A typography default of blocks that hold text (fontWeight, tracking, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).",
+      "anyOf": [{ "required": ["text"] }, { "required": ["bullets"] }, { "required": ["items"] }]
+    },
+    "TextSpacingOption": {
+      "description": "A paragraph spacing of blocks that hold 'text' (lineSpacing, paragraphSpacing): a text block or a shape block with text. A list keeps its own spacing.",
+      "required": ["text"]
+    },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
@@ -3380,6 +3413,21 @@
             ]
           },
           "description": "A custom outline makes a shape block; a picture's mask is a preset 'shape'."
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/TextBlockOption"
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextBlockOption"
+        },
+        "caps": {
+          "$ref": "#/$defs/TextBlockOption"
+        },
+        "lineSpacing": {
+          "$ref": "#/$defs/TextSpacingOption"
+        },
+        "paragraphSpacing": {
+          "$ref": "#/$defs/TextSpacingOption"
         },
         "caption": {
           "anyOf": [
@@ -3771,6 +3819,26 @@
         "composition": {
           "$ref": "#/$defs/Composition",
           "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "Blocks that hold text (text, bullets, items, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the block's role applies (400 for body text, 700 for a heading it draws)."
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "Blocks that hold text. Letter spacing of the block's text in em; a run's own tracking wins."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "Blocks that hold text. Capitals for the block's text ('all', 'small' or 'none'); a run's own caps wins."
+        },
+        "lineSpacing": {
+          "$ref": "#/$defs/LineSpacing",
+          "description": "Blocks with 'text' (a text block or a shape block's text). Distance from one baseline to the next as a multiple of the size; without it the engine's pitch applies (1.22 for body text). A list keeps its own."
+        },
+        "paragraphSpacing": {
+          "$ref": "#/$defs/ParagraphSpacing",
+          "description": "Blocks with 'text'. Extra space before each paragraph after the first, as a multiple of the size; without it none."
         },
         "emphasis": {
           "type": "boolean",
@@ -4482,7 +4550,19 @@
             },
             "bold": {
               "type": "boolean",
-              "description": "Whether the run is rendered in bold."
+              "description": "Whether the run is rendered in bold: true is weight 700, false weight 400. A run that also sets 'fontWeight' takes that weight; when the two disagree (bold true under 600, bold false from 600) validation warns (opf/run-weight-bold)."
+            },
+            "fontWeight": {
+              "$ref": "#/$defs/FontWeight",
+              "description": "The run's font weight, 100 (thin) to 900 (black) in steps of 100: 300 light, 400 regular, 500 medium, 600 semibold, 700 bold, 800 extra bold. It wins over 'bold' and over the block's fontWeight. See FontWeight for the face engines draw and what PowerPoint export writes. Works in every TextRun, in the preview and in PowerPoint export."
+            },
+            "tracking": {
+              "$ref": "#/$defs/TextTracking",
+              "description": "Letter spacing of the run in em, between every two characters; the fit also reserves the space PowerPoint adds after the last. It wins over the block's tracking. It is dropped, with the warning opf/text-option-ignored, on text in a joining script (Arabic and the like) and on stacked text. Works in every TextRun, in the preview and in PowerPoint export."
+            },
+            "caps": {
+              "$ref": "#/$defs/TextCaps",
+              "description": "Capitals for the run: 'all' draws its letters as capitals, 'small' as small capitals, 'none' as authored (it also turns off the capitals a slide tag's design draws). The text stays as authored. It wins over the block's caps. Works in every TextRun, in the preview and in PowerPoint export."
             },
             "italic": {
               "type": "boolean",
@@ -4568,6 +4648,72 @@
             }
           }
         }
+      ]
+    },
+    "FontWeight": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 900,
+      "multipleOf": 100,
+      "description": "A font weight as CSS numbers it: 100 (thin) to 900 (black) in steps of 100; 400 is regular and 700 bold. Engines draw the family's face of that weight where the fonts they have hold one, else the nearest face they have (the preview reports a face it replaced once per family and weight, as the font-weight-substituted diagnostic). PowerPoint has no numeric weight: export writes b=\"1\" from 600 and b=\"0\" under it, and a weight other than 400 and 700 is written as the family's named face (\"Segoe UI Light\", \"Arial Black\") where OPF's font policy knows a face of that name; otherwise as the family with the bold flag, which PowerPoint draws regular (under 600) or bold (from 600), and export reports that once per family and weight (export-lossy). Import reads a named face back as the family and its weight.",
+      "examples": [300, 500, 600, 800]
+    },
+    "TextTracking": {
+      "type": "number",
+      "minimum": -0.1,
+      "maximum": 0.5,
+      "description": "Letter spacing in em: the space added between every two characters, as a share of the font size (0.08 is the slide tag's default, -0.02 a tight display line). Negative values tighten. Not after the last character, so a centered or end-aligned line ends on its last letter. PowerPoint export writes it as the run's spc in hundredths of a point; import reads it back.",
+      "examples": [0.08, 0.12, -0.02]
+    },
+    "TextCaps": {
+      "type": "string",
+      "enum": ["all", "small", "none"],
+      "description": "Capitals: 'all' draws every letter as a capital, 'small' draws lower-case letters as capitals at 0.8 of the size (synthesized small capitals, as PowerPoint draws them; capitals stay full size), 'none' draws the letters as authored. The text itself is never changed, and a letter whose capital is more than one character (the German sharp s) is drawn as authored. PowerPoint export writes cap=\"all\" or cap=\"small\"; import reads them back."
+    },
+    "LineSpacing": {
+      "type": "number",
+      "minimum": 0.7,
+      "maximum": 3,
+      "description": "Line spacing as a multiple of the font size: the distance from one baseline to the next within a paragraph (1.22 is the engine's body text, 1 a display line, 1.3 or 1.5 airy body copy). 1 is not PowerPoint's single spacing, which is about 1.2 of the size: lines at 1 nearly touch. A text fitted to its box measures its height with it. PowerPoint export places the lines where the preview draws them.",
+      "examples": [1, 1.3, 1.5]
+    },
+    "ParagraphSpacing": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Extra space before each paragraph after the first, as a multiple of the font size (0.6 adds three fifths of the size between paragraphs). A paragraph is the text after a line break the author wrote. A text fitted to its box measures its height with it. PowerPoint export places the paragraphs where the preview draws them.",
+      "examples": [0.5, 0.6, 1]
+    },
+    "TagStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the deck's design.tag, then the theme's design.tag, then the layout record's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em tracking where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, tracking or caps wins over this. Its fields are a run's keys in a run's units (design.tag is the tag's default run style), and each is resolved on its own, as every object-valued design key is. Only the slide tag takes it; labels the engine draws as eyebrows keep their own look.",
+      "properties": {
+        "fontSize": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "The tag's weight (engine default 700)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide)."
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0)."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow."
+        }
+      },
+      "examples": [
+        { "fontWeight": 500, "color": "textSecondary", "tracking": 0, "caps": "none", "fontSize": 15 },
+        { "caps": "small", "tracking": 0.12 }
       ]
     },
     "Caption": {

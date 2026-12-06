@@ -1,0 +1,14 @@
+{
+  "design": {
+    "tag": {
+      "fontWeight": 700,
+      "notATagKey": true
+    }
+  },
+  "slides": [
+    {
+      "tag": "Update",
+      "title": "Status"
+    }
+  ]
+}

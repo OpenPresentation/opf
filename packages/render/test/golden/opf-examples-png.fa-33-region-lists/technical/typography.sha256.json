@@ -1,0 +1,17 @@
+{
+  "deck": "technical/typography.opf.json",
+  "entries": {
+    "technical/typography.opf.json#0": {
+      "sha256": "8150b9d848d171740d145bae66b2e1b842ffd70d8936dbb99f2ed9cb4dbb2a4d",
+      "bytes": 5804
+    },
+    "technical/typography.opf.json#1": {
+      "sha256": "3086f521f7a3ded1f2a25b014481daf06103bfa25677fe263d746afc72e42737",
+      "bytes": 10474
+    },
+    "technical/typography.opf.json#2": {
+      "sha256": "5cdf77f133fa66ccd28394fa3c940f1b3842de3e481d905b07ed44cd9b7cbacb",
+      "bytes": 8959
+    }
+  }
+}

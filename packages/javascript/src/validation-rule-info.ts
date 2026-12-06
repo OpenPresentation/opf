@@ -54,6 +54,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('slide-link-unknown', 'format', 'error', 'A link names a slide the document does not have.', 'A `slide:<id>` link jumps to the slide with that `id`; an id no slide has leaves the link with nowhere to go in the preview, in PDF and in PowerPoint. A slide with no `id` cannot be linked to; `assignIds` gives every slide one.', { standard: SCHEMA }),
 	rule('caption-unsupported-payload', 'format', 'error', 'A caption is on a payload that cannot carry one.', 'A caption belongs to exactly one image, chart, table, video or diagram; a group, text or code block has no place to draw it.', { standard: SCHEMA }),
 	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio` too.', { standard: SCHEMA }),
+	rule('text-option-unsupported-payload', 'format', 'error', 'A typography option is on a payload that has no text.', "`fontWeight`, `tracking` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.", { standard: SCHEMA }),
 	rule('shape-option-unsupported-payload', 'format', 'error', 'A shape option is on a payload that is not a shape block.', '`fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.', { standard: SCHEMA }),
 	rule('shape-adjust-unknown', 'format', 'warning', 'An adjust value names a guide the preset does not have.', 'Each preset has its own adjust handles (DrawingML\'s avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset\'s default is drawn.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml' }),
 	rule('shape-adjust-range', 'format', 'warning', 'An adjust value is outside the range of the preset\'s handle.', 'An adjust value outside the range its handle allows is pinned by the preset\'s own formulas, so the shape is not drawn as the value says; core draws the preset\'s default instead and both engines agree.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml', approximations: 'Ranges are checked at a square shape of the default size; a handle whose range depends on the shape\'s proportions is checked at those proportions when the shape is drawn.' }),
@@ -167,6 +168,13 @@ const referenceRules: ValidationRuleInfo[] = [
 	rule('variable-translation-duplicate', 'references', 'warning', 'Two translations of a variable have the same language tag.', "Language tags compare without regard to case, so 'de-AT' and 'de-at' name one language. The first in document order is used; the other is never drawn.", { standard: SCHEMA }),
 	rule('variable-translation-unused', 'references', 'warning', 'A translation of a variable is never drawn.', "A translation is drawn on a slide whose declared language (else the deck's) selects it. When no slide and not the deck declares a language that selects it, it has no effect. A language read from the text does not select a translation.", { standard: SCHEMA, approximations: 'Reads the declared language of the deck and of each slide, not where the variable is used.' }),
 	rule('variable-reference-unknown', 'references', 'warning', 'A `var:` color names a variable that is not declared.', 'An undeclared color variable falls back to a default color.', { standard: SCHEMA }),
+];
+
+/** FR-13: the typography checks of a document (check-document): runs, text options and the tag's size. */
+const typographyRules: ValidationRuleInfo[] = [
+	rule('run-weight-bold', 'content', 'warning', "A run's bold and fontWeight disagree.", "A run's `fontWeight` (100 to 900) decides its face, and `bold` true is weight 700. A run that sets both, with bold true under 600 or bold false from 600, says two weights; the fontWeight wins.", { standard: SCHEMA }),
+	rule('text-option-ignored', 'content', 'warning', 'A text option has nothing to act on.', "An overlay shape's text keys (anchor, padding, textDirection, fontWeight, tracking, caps, lineSpacing, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. Author tracking is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own tracking leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).", { standard: SCHEMA }),
+	rule('tag-size-raised', 'content', 'warning', "The tag's size is under the readability floor.", "design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked." }),
 ];
 
 const policyRules: ValidationRuleInfo[] = [
@@ -691,7 +699,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	chartPieManySlicesRule,
 ];
 
-const infos: ValidationRuleInfo[] = [...formatRules, ...referenceRules, ...policyRules, ...dataRules, ...implementedRules];
+const infos: ValidationRuleInfo[] = [...formatRules, ...referenceRules, ...typographyRules, ...policyRules, ...dataRules, ...implementedRules];
 
 /**
  * Every rule `validate` can report, with its category, default severity, cost, rationale and approximations, ordered by

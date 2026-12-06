@@ -1,0 +1,16 @@
+{
+  "slides": [
+    {
+      "title": "Spacing",
+      "blocks": [
+        {
+          "items": [
+            "One",
+            "Two"
+          ],
+          "lineSpacing": 1.3
+        }
+      ]
+    }
+  ]
+}

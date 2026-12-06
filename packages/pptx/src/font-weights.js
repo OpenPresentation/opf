@@ -4,6 +4,8 @@
 // table to map such a face back to family plus OPF weight (splitWeightFace).
 // Weights are CSS numeric weights. Words are compact; a two-word spelling
 // ("semi bold") is the same word split by one space.
+import {FONT_POLICY} from '@openpresentation/opf';
+
 export const FONT_WEIGHT_WORDS = Object.freeze([
   ['thin', 100], ['hairline', 100],
   ['extralight', 200], ['ultralight', 200], ['light', 300], ['semilight', 350], ['demilight', 350],
@@ -62,4 +64,28 @@ export function splitWeightFace(typeface, families = KNOWN_WEIGHT_FACE_FAMILIES)
     return {family: base, weight: weight ?? 400, italic};
   }
   return undefined;
+}
+
+// FR-13: the weight faces the font policy names ("Segoe UI Semibold" 600, "Segoe UI Light" 300, "Arial Black" 900, "Calibri Light" 300):
+// a policy family "<base> <one weight word>" whose weight (the policy's replacement weight, else the word's) is a CSS weight step.
+// The exporter writes such a face for a run whose `weight` is not 400 or 700 (weightFace); the importer reads it back (policyWeightFace).
+// Only the policy's own names count, so an authored family is never split or invented.
+const policyFaces = FONT_POLICY.families.flatMap(row => {
+  const space = row.family.lastIndexOf(' ');
+  if (space < 1) return [];
+  const words = styleWords(row.family.slice(space + 1));
+  if (words?.length !== 1 || !weights.has(words[0])) return [];
+  const weight = row.replacement?.weight ?? weights.get(words[0]);
+  return weight % 100 === 0 && weight !== 400 && weight !== 700 ? [{face: row.family, family: row.family.slice(0, space), weight}] : [];
+});
+export function weightFace(family, weight) {
+  if (typeof family !== 'string' || weight === 400 || weight === 700) return undefined;
+  const base = family.trim().toLowerCase();
+  return policyFaces.find(entry => entry.family.toLowerCase() === base && entry.weight === weight)?.face;
+}
+export function policyWeightFace(typeface) {
+  if (typeof typeface !== 'string') return undefined;
+  const name = typeface.trim().toLowerCase();
+  const entry = policyFaces.find(entry => entry.face.toLowerCase() === name);
+  return entry ? {family: entry.family, weight: entry.weight} : undefined;
 }

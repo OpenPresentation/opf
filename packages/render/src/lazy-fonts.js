@@ -54,14 +54,15 @@ function registryView({ faces, policy = "none", aliases = new Map(), fallbackFam
   let selections = 0;
   return (style, preserveChosen = false) => {
     if(mapFamily&&typeof style?.fontFamily==="string")style={...style,fontFamily:mapFamily(style.fontFamily)};
-    const family = style?.fontFamily, weight = style?.fontWeight ?? 400, italic = !!style?.italic;
-    let weights = selected.get(family), variants = weights?.get(weight), choice = variants?.get(italic);
+    // FR-13: an author's weight (`requestedWeight`) can resolve where the same weight without it cannot (pickFace), so it is its own slot.
+    const family = style?.fontFamily, weight = style?.fontWeight ?? 400, italic = !!style?.italic, slot = style?.requestedWeight !== undefined ? `${weight}*` : weight;
+    let weights = selected.get(family), variants = weights?.get(slot), choice = variants?.get(italic);
     if (choice === undefined) {
       choice = pickFace(pool, family, style, { policy, aliases, fallbackFamily });
       // Bound memory even for a host with hundreds of distinct requested styles.
       if (selections >= 512) { selected.clear(); selections = 0; weights = undefined; variants = undefined; }
       if (!weights) selected.set(family, weights = new Map());
-      if (!variants) weights.set(weight, variants = new Map());
+      if (!variants) weights.set(slot, variants = new Map());
       variants.set(italic, choice);
       selections++;
     }
@@ -71,7 +72,8 @@ function registryView({ faces, policy = "none", aliases = new Map(), fallbackFam
       return chosen;
     }
     const { face } = choice;
-    return { ...style, fontFamily: face.family, fontWeight: face.weight, italic: face.italic };
+    // FR-13: an alternate of the policy row keeps the named family for runs at an author's weight, as the registry does (resolveStyle).
+    return { ...style, fontFamily: face.family, fontWeight: face.weight, italic: face.italic, ...(choice.via === "replacement" && choice.rule?.substituteIndex > 0 ? { sourceFontFamily: family } : {}) };
   };
 }
 
@@ -411,7 +413,7 @@ export function lazyFontNames({lazy, describeFaces, generation, policy = 'none',
       pool = [...held, ...lazy.filter(face => !keys.has(faceKeyOf(face)))].map(face => ({...face, familyGroup: face.familyGroup ?? face.family}));
       selected = new Map();
     }
-    const key = JSON.stringify([style.fontFamily, style.fontWeight ?? 400, !!style.italic]);
+    const key = JSON.stringify([style.fontFamily, style.fontWeight ?? 400, !!style.italic, style.requestedWeight !== undefined]);
     let result = selected.get(key);
     if (!result) {
       result = pickFace(pool, style.fontFamily, style, {policy, aliases, fallbackFamily});
