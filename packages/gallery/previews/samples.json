@@ -1,0 +1,238 @@
+{
+  "description": "The sample slides of the layout previews. Written by scripts/render-previews.mjs; never edit by hand.",
+  "subject": "Brindle Coast Path Trust: the 2026 season (an invented organization; every place, person and number is invented)",
+  "grounds": {
+    "light": {
+      "theme": "studio",
+      "directory": "layouts"
+    },
+    "dark": {
+      "theme": "night",
+      "directory": "layouts-dark"
+    }
+  },
+  "layouts": {
+    "cover": {
+      "photos": [
+        "shore-in-fog"
+      ]
+    },
+    "cover-split": {
+      "photos": [
+        "kelp-coast-aerial"
+      ]
+    },
+    "section": {
+      "photos": []
+    },
+    "section-picture": {
+      "photos": [
+        "sea-and-sky"
+      ]
+    },
+    "agenda": {
+      "photos": []
+    },
+    "agenda-beside": {
+      "photos": [
+        "wharf-shed"
+      ]
+    },
+    "statement": {
+      "photos": []
+    },
+    "closing": {
+      "photos": []
+    },
+    "text": {
+      "photos": []
+    },
+    "list": {
+      "photos": []
+    },
+    "list-beside": {
+      "photos": []
+    },
+    "quote": {
+      "photos": []
+    },
+    "two-column": {
+      "photos": []
+    },
+    "three-column": {
+      "photos": []
+    },
+    "pillars": {
+      "photos": []
+    },
+    "comparison": {
+      "photos": []
+    },
+    "process": {
+      "photos": []
+    },
+    "timeline": {
+      "photos": []
+    },
+    "faq": {
+      "photos": []
+    },
+    "pyramid": {
+      "photos": []
+    },
+    "inverted-pyramid": {
+      "photos": []
+    },
+    "matrix": {
+      "photos": []
+    },
+    "cycle": {
+      "photos": []
+    },
+    "chevrons": {
+      "photos": []
+    },
+    "vertical-process": {
+      "photos": []
+    },
+    "org-chart": {
+      "photos": []
+    },
+    "hierarchy": {
+      "photos": []
+    },
+    "venn": {
+      "photos": []
+    },
+    "metrics": {
+      "photos": []
+    },
+    "metrics-beside": {
+      "photos": []
+    },
+    "numbers": {
+      "photos": []
+    },
+    "scorecard": {
+      "photos": []
+    },
+    "image": {
+      "photos": [
+        "harbor-town-aerial"
+      ]
+    },
+    "image-beside": {
+      "photos": [
+        "worn-stone-stairs"
+      ]
+    },
+    "gallery": {
+      "photos": [
+        "dune-ripples",
+        "driftwood-grain",
+        "fallen-leaves"
+      ]
+    },
+    "chart": {
+      "photos": []
+    },
+    "chart-beside": {
+      "photos": []
+    },
+    "table": {
+      "photos": []
+    },
+    "table-beside": {
+      "photos": []
+    },
+    "code": {
+      "photos": []
+    },
+    "hero": {
+      "photos": [
+        "storm-over-meadow"
+      ]
+    },
+    "dashboard": {
+      "photos": []
+    },
+    "team": {
+      "photos": []
+    },
+    "logos": {
+      "photos": []
+    }
+  },
+  "photos": {
+    "driftwood-grain": {
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (NPS, National Park Service)",
+      "author": "evergladesnps",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Tree_texture_(49830803143).jpg"
+    },
+    "dune-ripples": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Orgio89",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Mongolian_Gobi_desert_dune_112.jpg"
+    },
+    "fallen-leaves": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Joe deSousa",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Autumn_leaves_(10110609464).jpg"
+    },
+    "harbor-town-aerial": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "WMrapids",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Harbor_Springs,_Michigan.jpg"
+    },
+    "kelp-coast-aerial": {
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (Forest Service, U.S. Forest Service (USDA))",
+      "author": "Forest Service Alaska Region, USDA",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Kelp_forest_aerial_survey_view_Glacier_Bay_National_Park-Alaska-RM-010_(52503069583).jpg"
+    },
+    "sea-and-sky": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Joselodos",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Sea_sky_and_clouds,_Ibiza,_Spain.jpg"
+    },
+    "shore-in-fog": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Socket0",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Swans_in_the_fog,_Bornholm.jpg"
+    },
+    "storm-over-meadow": {
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (FWS, U.S. Fish and Wildlife Service)",
+      "author": "USFWS Mountain Prairie",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Mesic_meadow_in_sagebrush_landscape_(53125720487).jpg"
+    },
+    "wharf-shed": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Um Vs Camera",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Petone_wharf_shed_(before_2016_earthquake_-_now_gone).jpg"
+    },
+    "worn-stone-stairs": {
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Poliphilo",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Stairs_to_Chapter_House_Wells_01.jpg"
+    }
+  }
+}
