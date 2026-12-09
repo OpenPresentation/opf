@@ -1,5 +1,5 @@
 import { applyJsonPatch, createValuePatch, getValueAtPath } from "./index.js";
-import { ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_THEME, copySlides, parseReference, resolveReference } from "@openpresentation/opf";
+import { ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_THEME, copySlides, parseReference, resolveReference, rewriteSlideLinks } from "@openpresentation/opf";
 import { collectReservedPresentationIds, remapSlideTreeIds, slideIds } from "./presentation-ids.js";
 import { checkFormat, firstErrorMessage } from "./checks.js";
 import { mergeCatalogs, prepareSave } from "./catalogs.js";
@@ -19,8 +19,11 @@ function withFreeIds(current, path, value) {
   const replaced = new Set(old && typeof old === "object" ? (isSlide ? slideIds(old) : slideIds({ blocks: [old] })) : []);
   const taken = new Set(collectReservedPresentationIds(current).filter((id) => !replaced.has(id)));
   const copy = clone(value);
-  if (isSlide) remapSlideTreeIds(copy, taken);
-  else remapSlideTreeIds({ blocks: [copy] }, taken);
+  if (isSlide) {
+    const before = copy.id;
+    remapSlideTreeIds(copy, taken);
+    if (before !== copy.id) rewriteSlideLinks(copy, (id) => id === before ? copy.id : id);
+  } else remapSlideTreeIds({ blocks: [copy] }, taken);
   return copy;
 }
 export function assertOpf(presentation) {
@@ -96,7 +99,10 @@ export function serializeOpfTransfer(
   if (scope === "slide") {
     if (!presentation.slides?.[slideIndex])
       throw new Error("Select a slide first.");
-    value = prepareSave({ ...presentation, slides: [presentation.slides[slideIndex]] }, { catalogs }).document;
+    const slide = clone(presentation.slides[slideIndex]);
+    // Links to omitted siblings cannot be used in a standalone slide. Keep their visible content and any self-links.
+    rewriteSlideLinks(slide, (id) => id === slide.id ? id : undefined);
+    value = prepareSave({ ...presentation, slides: [slide] }, { catalogs }).document;
   } else if (scope === "presentation") {
     value = prepareSave(presentation, { catalogs }).document;
   } else if (scope === "selection") {
@@ -188,91 +194,69 @@ export function prepareOpfImport(
     assetIds.add(next);
     assetMap.set(id, next);
   }
-  // RR-54: a chart or table that shows a shared dataset (`{ dataset: id }`) brings that dataset along. A dataset the deck already holds
-  // with the same content is shared; one with the same id and other content is stored under a free id and the references follow it.
-  const datasetMap = new Map();
-  const usedDatasets = new Set();
-  const collectDatasets = (value, key = "") => {
-    if (Array.isArray(value)) value.forEach((child) => collectDatasets(child, key));
-    else if (value && typeof value === "object") for (const [childKey, child] of Object.entries(value)) collectDatasets(child, childKey);
-    else if (key === "dataset" && typeof value === "string") usedDatasets.add(value);
-  };
-  collectDatasets(incoming.slides);
-  const datasetIds = new Set(Object.keys(target.datasets ?? {}));
-  for (const id of usedDatasets) {
-    const mine = incoming.datasets && Object.hasOwn(incoming.datasets, id) ? incoming.datasets[id] : undefined;
-    if (mine === undefined) continue;
-    if (datasetIds.has(id) && JSON.stringify(target.datasets[id]) === JSON.stringify(mine)) {
-      datasetMap.set(id, id);
-      continue;
+  const references = (value, field, found = new Set()) => {
+    if (Array.isArray(value)) for (const child of value) references(child, field, found);
+    else if (isObject(value)) for (const [key, child] of Object.entries(value)) {
+      if (key === "extensions") continue;
+      if (key === field && typeof child === "string") found.add(child);
+      else references(child, field, found);
     }
-    let next = id,
-      n = 2;
-    while (datasetIds.has(next)) next = `${id}-${n++}`;
-    datasetIds.add(next);
-    datasetMap.set(id, next);
-  }
-  // FR-04: a dataset, or inline chart data, that names a data source by id (`datasource: "<id>"`) brings that data source along, under the
-  // same rules: the deck's own entry of the same content is shared, one with the same id and other content makes the incoming one live under
-  // a free id and the references follow it.
+    return found;
+  };
   const sourceMap = new Map();
-  const usedSources = new Set();
-  const collectSources = (value, key = "") => {
-    if (Array.isArray(value)) value.forEach((child) => collectSources(child, key));
-    else if (value && typeof value === "object") for (const [childKey, child] of Object.entries(value)) collectSources(child, childKey);
-    else if (key === "datasource" && typeof value === "string") usedSources.add(value);
+  const datasetMap = new Map();
+  const rewriteAsset = (value) => {
+    const next = typeof value === "string" && value.startsWith("asset:") ? assetMap.get(value.slice(6)) : undefined;
+    return next === undefined ? value : `asset:${next}`;
   };
-  collectSources(incoming.slides);
-  for (const id of datasetMap.keys()) collectSources(incoming.datasets[id]);
-  const sourceIds = new Set(Object.keys(target.datasources ?? {}));
-  for (const id of usedSources) {
-    const mine = incoming.datasources && Object.hasOwn(incoming.datasources, id) ? incoming.datasources[id] : undefined;
-    if (mine === undefined) continue;
-    if (sourceIds.has(id) && JSON.stringify(target.datasources[id]) === JSON.stringify(mine)) {
-      sourceMap.set(id, id);
-      continue;
-    }
-    let next = id,
-      n = 2;
-    while (sourceIds.has(next)) next = `${id}-${n++}`;
-    sourceIds.add(next);
-    sourceMap.set(id, next);
-  }
-  const rewrite = (value, key = "") => {
-    if (Array.isArray(value)) return value.map((child) => rewrite(child, key));
-    if (value && typeof value === "object")
-      return Object.fromEntries(Object.entries(value).map(([childKey, child]) => [childKey, rewrite(child, childKey)]));
-    if (typeof value === "string") {
-      if (key === "dataset" && datasetMap.has(value)) return datasetMap.get(value);
-      if (key === "datasource" && sourceMap.has(value)) return sourceMap.get(value);
-      if (["src", "image", "video", "poster", "background"].includes(key) && value.startsWith("asset:") && assetMap.has(value.slice(6)))
-        return `asset:${assetMap.get(value.slice(6))}`;
-    }
-    return value;
+  const rewrite = (value) => {
+    if (Array.isArray(value)) return value.map(rewrite);
+    if (!isObject(value)) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => {
+      if (key === "extensions") return [key, child];
+      if (key === "dataset" && datasetMap.has(child)) return [key, datasetMap.get(child)];
+      if (key === "datasource" && sourceMap.has(child)) return [key, sourceMap.get(child)];
+      if (["src", "image", "video", "poster", "background"].includes(key) && typeof child === "string") return [key, rewriteAsset(child)];
+      return [key, rewrite(child)];
+    }));
   };
-  incoming.slides = rewrite(incoming.slides);
   if (incoming.assets) {
     target.assets ??= {};
-    for (const [id, asset] of Object.entries(rewrite(incoming.assets)))
-      target.assets[assetMap.get(id)] =
-        typeof asset === "string" && asset.startsWith("asset:") && assetMap.has(asset.slice(6)) ? `asset:${assetMap.get(asset.slice(6))}` : asset;
+    for (const [id, asset] of Object.entries(incoming.assets)) target.assets[assetMap.get(id)] = rewriteAsset(rewrite(asset));
   }
-  for (const [id, next] of datasetMap) {
-    if (target.datasets && Object.hasOwn(target.datasets, next)) continue;
-    target.datasets ??= {};
-    target.datasets[next] = rewrite(clone(incoming.datasets[id]));
+  const usedDatasets = references(incoming.slides, "dataset");
+  const usedSources = references(incoming.slides, "datasource");
+  for (const id of usedDatasets) {
+    if (Object.hasOwn(incoming.datasets ?? {}, id)) references(incoming.datasets[id], "datasource", usedSources);
   }
-  for (const [id, next] of sourceMap) {
-    if (target.datasources && Object.hasOwn(target.datasources, next)) continue;
-    target.datasources ??= {};
-    target.datasources[next] = clone(incoming.datasources[id]);
-  }
+  // Resolve the source's assets first, then the dataset's source. Equality before these rewrites can merge genuinely different provenance.
+  const copyRecords = (kind, used, remapped) => {
+    for (const id of used) {
+      if (!Object.hasOwn(incoming[kind] ?? {}, id)) continue;
+      const record = rewrite(incoming[kind][id]);
+      const records = target[kind] ??= {};
+      let next = id, suffix = 2;
+      while (Object.hasOwn(records, next) && JSON.stringify(records[next]) !== JSON.stringify(record)) next = `${id}-${suffix++}`;
+      if (!Object.hasOwn(records, next)) records[next] = record;
+      remapped.set(id, next);
+    }
+  };
+  copyRecords("datasources", usedSources, sourceMap);
+  copyRecords("datasets", usedDatasets, datasetMap);
+  incoming.slides = rewrite(incoming.slides);
   const index = Math.max(0, Math.min(target.slides.length, slideIndex + 1));
   // Core copies the catalog records the slides use and rewrites their references (FA-20).
   const copied = copySlides(incoming, target, incoming.slides.map((_, at) => at), { catalogs: list, at: index });
   const presentation = clone(copied.document);
   const ids = new Set(collectReservedPresentationIds({ ...presentation, slides: presentation.slides.filter((_, at) => !copied.slides.includes(at)) }));
-  for (const at of copied.slides) remapSlideTreeIds(presentation.slides[at], ids);
+  const slideMap = new Map();
+  for (const at of copied.slides) {
+    const slide = presentation.slides[at];
+    const before = slide.id;
+    remapSlideTreeIds(slide, ids);
+    if (typeof before === "string" && before !== slide.id) slideMap.set(before, slide.id);
+  }
+  for (const at of copied.slides) rewriteSlideLinks(presentation.slides[at], (id) => slideMap.get(id) ?? id);
   assertOpf(presentation);
   return { presentation, slideIndex: copied.slides[0] ?? index, renamed: copied.renamed ?? [], addedGroups: copied.addedGroups ?? [] };
 }
