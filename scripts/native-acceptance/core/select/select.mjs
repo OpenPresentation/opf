@@ -32,7 +32,8 @@ export function exportChange(hashes, base, baselineHasHashes = true) {
   if (!base?.export) return { status: 'new', slides: hashes.slides.map((_, index) => index + 1) };
   if (base.export.deck !== hashes.deck) return { status: 'deck', slides: hashes.slides.map((_, index) => index + 1) };
   const slides = hashes.slides.map((hash, index) => (base.export.slides[index] === hash ? 0 : index + 1)).filter(Boolean);
-  return { status: slides.length > 0 ? 'slides' : 'same', slides };
+  const removed = base.export.slides.slice(hashes.slides.length).map((_, index) => hashes.slides.length + index + 1);
+  return { status: slides.length || removed.length ? 'slides' : 'same', slides, ...(removed.length ? { removed } : {}) };
 }
 
 /** The smoke tier's file ids: [ids] from decksForTier(manifest, 'smoke'). */
@@ -76,7 +77,10 @@ export function selectCandidate({ files, smoke = [], named = [], baseline = null
       else if (change.status === 'deck') {
         reasons.push(`deck-level parts changed${since} (masters, layouts, theme or presentation properties): every slide`);
         deckChanged.push(file.id);
-      } else if (change.status === 'slides') reasons.push(`${change.slides.length} slide(s) changed${since}: ${compactList(change.slides)}`);
+      } else if (change.status === 'slides') {
+        if (change.slides.length) reasons.push(`${change.slides.length} slide(s) changed${since}: ${compactList(change.slides)}`);
+        if (change.removed) reasons.push(`baseline slide position(s) removed${since}: ${compactList(change.removed)}`);
+      }
       if (change.status !== 'unknown' && change.status !== 'same') changedSlides += change.slides.length;
     }
     if (reasons.length > 0) selected.push({ id: file.id, reasons });

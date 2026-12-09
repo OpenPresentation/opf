@@ -42,7 +42,7 @@ const verbs = (exec) => exec.osascript().map(([verb, arg]) => (verb === 'open' ?
 test('a refused open stops the batch: no further file is sent, exit 2, the owner is told about the alert', async () => {
   const { root, files } = inputs();
   const out = outDir();
-  const exec = fakeExec({ lines: LINES, documentId: ['DOC-A', 'DOC-B', 'DOC-C'], on: { open: ([file]) => (file.includes('/beta/') ? { stdout: REFUSED_OPEN } : undefined) } });
+  const exec = fakeExec({ lines: LINES, documentId: ['DOC-A', 'DOC-B', 'DOC-C'], on: { open: ([file]) => (path.basename(path.dirname(file)) === 'beta' ? { stdout: REFUSED_OPEN } : undefined) } });
   const output = quiet();
   assert.equal(await main(['--out', out, '--opf', '0.37.0', '--input-root', root, ...files], { exec, ...output }), 2);
   // alpha runs whole; beta's open is refused (open() asks info once for a late document); gamma is never sent.
@@ -96,7 +96,7 @@ test('--keep-going: the old behavior, every file is sent after a refused open an
     lines: LINES,
     documentId: ['DOC-A', 'DOC-C'],
     on: {
-      open: ([file]) => (file.includes('/beta/') ? { stdout: REFUSED_OPEN } : undefined),
+      open: ([file]) => (path.basename(path.dirname(file)) === 'beta' ? { stdout: REFUSED_OPEN } : undefined),
       render: ([id]) => (id === 'DOC-A' ? { code: 1, stderr: NO_PERMISSION } : undefined),
     },
   });
