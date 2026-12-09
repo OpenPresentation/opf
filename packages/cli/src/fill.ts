@@ -77,13 +77,16 @@ function slug(value: string): string {
  * `maxLines` where the variable is drawn (composition, so the slide is named). The template is checked with the record's values, as
  * `opf validate` would check it; the decks are still written, because a limit is a warning.
  */
-function overflowOf(template: unknown, decks: readonly FilledDeck[]) {
+function overflowOf(template: unknown, decks: readonly FilledDeck[]): { record: number; path: string; message: string; slide?: number; slideId?: string }[] {
 	if (!variableDeclarations(template).some((entry) => entry.maxLength !== undefined || entry.maxLines !== undefined || entry.maxItems !== undefined)) return [];
-	return decks.flatMap((deck) =>
-		validate(template, { only: ["variable-overflow"], values: deck.record, template: true, catalogs: CLI_CATALOGS })
-			.findings.filter((finding) => finding.ruleId === "opf/variable-overflow")
-			.map((finding) => ({ record: deck.index, path: finding.path, ...(finding.slide !== undefined ? { slide: finding.slide + 1, ...(finding.slideId ? { slideId: finding.slideId } : {}) } : {}), message: finding.message })),
-	);
+	return decks.flatMap((deck) => {
+		// The resolver already measured declaration limits against the actual values, including --examples.
+		const limits = deck.diagnostics.filter((entry) => entry.code === "variable-overflow").map((entry) => ({ record: deck.index, path: entry.path, message: entry.message }));
+		const layout = validate(template, { only: ["variable-overflow"], values: deck.record, template: true, catalogs: CLI_CATALOGS })
+			.findings.filter((finding) => finding.ruleId === "opf/variable-overflow" && finding.slide !== undefined)
+			.map((finding) => ({ record: deck.index, path: finding.path, ...(finding.slide !== undefined ? { slide: finding.slide + 1, ...(finding.slideId ? { slideId: finding.slideId } : {}) } : {}), message: finding.message }));
+		return [...limits, ...layout];
+	});
 }
 
 export async function run(args: string[], _host: Host): Promise<void> {

@@ -62,3 +62,14 @@ test("the asset-missing hint says convert draws a placeholder and stops only wit
   assert.match(finding.help, /--fail-on warning/);
   assert.doesNotMatch(finding.help, /convert stops on it/);
 });
+
+test("an unusable asset directory leaves the destination deck untouched", async () => {
+  const dir = path.join(temp, "blocked");
+  await mkdir(dir);
+  await writeFile(path.join(dir, "assets"), "mine");
+  await writeFile(path.join(dir, "deck.opf.json"), "original");
+  const attempt = spawnSync(process.execPath, [executable, "create", "deck.opf.json", "--example", "header-footer-logo-set", "--force"], { cwd: dir });
+  assert.ok(attempt.status > 0);
+  assert.equal(await readFile(path.join(dir, "deck.opf.json"), "utf8"), "original");
+  assert.equal(await readFile(path.join(dir, "assets"), "utf8"), "mine");
+});
