@@ -15,6 +15,7 @@ import { SHAPE_CATEGORIES, searchShapeCatalog, shapeThumbnailSvg } from "@openpr
 import { presetAdjustments, presetGeometry } from "@openpresentation/opf/shape-geometry";
 import { fromYaml } from "@openpresentation/opf/yaml";
 import { z } from "zod";
+import { EXAMPLE_FILE_BATCH, isExampleImageData, isLocalImage } from "./example-image-path.js";
 import { createSearch, termsOf } from "./search.js";
 
 export type DeckFormat = "json" | "yaml" | "markdown";
@@ -383,14 +384,6 @@ const FONT_CHUNK = 512 * 1024;
  */
 const ICON_BATCH = 100;
 const ICON_NAME = /^[a-z0-9][a-z0-9-]*$/;
-
-/**
- * The most files one read_example_files call names. The example images are 13 files of 109 KB together (146 KB as base64), so even
- * a call for all of them stays far under one message frame.
- */
-const EXAMPLE_FILE_BATCH = 32;
-/** What read_example_files serves: a base64 data URI of a raster or SVG image, nothing else (a host's sources included). */
-const EXAMPLE_FILE_DATA = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]*={0,2}$/;
 
 /** Bytes as base64, without Buffer (edge-safe). */
 function base64Of(bytes: Uint8Array): string {
@@ -1110,34 +1103,32 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			);
 		}
 
-		// The bundled example decks name image files by a relative path (./assets/logo.svg), which the viewer cannot load: it asks for
-		// them here by that path and draws the deck's ./assets/<name> with what comes back. The answer is a lookup in the examples'
-		// own files (ExamplePage.files): a path no example's file has is reported missing, and nothing is read from disk or fetched.
+		// Example paths are relative to the selected example, so the same path in two examples can name different files.
 		// It is registered whenever the viewer is, also with no example files (every path is then missing): a host that answers
 		// tools/list from a server built without its examples must still list the tool, or a client that lets a view call only
 		// the listed tools refuses the viewer's call.
-		const exampleFiles = new Map<string, string>();
-		for (const example of sources.examples) {
-			for (const [name, data] of Object.entries(example.files ?? {})) if (!exampleFiles.has(name) && EXAMPLE_FILE_DATA.test(data)) exampleFiles.set(name, data);
-		}
 		server.registerTool(
 			"read_example_files",
 			{
 				title: "Read example images for the OPF viewer",
-				description: `Used by the OPF viewer only (it cannot fetch): the image files the bundled example decks name by a relative path (./assets/logo.svg), up to ${EXAMPLE_FILE_BATCH} a call, as base64 data URIs. Only the files the examples ship; any other path is reported missing. Do not call it yourself.`,
-				inputSchema: { names: z.array(z.string().max(200)).max(EXAMPLE_FILE_BATCH).describe(`Up to ${EXAMPLE_FILE_BATCH} paths as a deck names them (./assets/logo.svg).`) },
+				description: `Used by the OPF viewer only: up to ${EXAMPLE_FILE_BATCH} relative image paths from one bundled example deck, as base64 data URIs. Other paths are reported missing. Do not call it yourself.`,
+				inputSchema: {
+					example: z.string().min(1).max(100).optional().describe("The bundled example deck's slug. Without one every path is missing."),
+					names: z.array(z.string().max(200)).max(EXAMPLE_FILE_BATCH).describe(`Up to ${EXAMPLE_FILE_BATCH} paths as the example names them (./assets/logo.svg).`),
+				},
 				outputSchema: { files: z.record(z.string(), z.string()), missing: z.array(z.string()) },
 				annotations: { ...READ_ONLY, title: "Read example images for the OPF viewer" },
 				// SEP-1865: callable by the view, hidden from the model.
 				_meta: { ui: { visibility: ["app"] } },
 			},
-			async ({ names }) => {
+			async ({ example, names }) => {
+				const exampleFiles = example === undefined ? undefined : sources.examples.find(item => item.slug === example)?.files;
 				const asked = [...new Set(names)];
 				const files: Record<string, string> = {};
 				const missing: string[] = [];
 				for (const name of asked) {
-					const data = exampleFiles.get(name);
-					if (data) files[name] = data;
+					const data = isLocalImage(name) && exampleFiles && Object.hasOwn(exampleFiles, name) ? exampleFiles[name] : undefined;
+					if (isExampleImageData(data)) files[name] = data;
 					else missing.push(name);
 				}
 				// The data goes to the view only: the text says what it is.

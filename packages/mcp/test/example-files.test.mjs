@@ -82,7 +82,7 @@ test("read_example_files: for the view only, the shipped files by the path a dec
 	const client = await linked(createOpfServer({ version: "0.0.0-test" }));
 	const tool = (await client.listTools()).tools.find((item) => item.name === "read_example_files");
 	assert.deepEqual(tool?._meta?.ui, { visibility: ["app"] }, "hidden from the model");
-	const call = async (names) => (await client.callTool({ name: "read_example_files", arguments: { names } })).structuredContent;
+	const call = async (names) => (await client.callTool({ name: "read_example_files", arguments: { example: "asset-source-forms", names } })).structuredContent;
 	const got = await call(["./assets/logo.svg", "./assets/cover.png", "./assets/logo.svg"]);
 	assert.deepEqual(Object.keys(got.files), ["./assets/logo.svg", "./assets/cover.png"]);
 	assert.deepEqual(got.missing, []);
@@ -112,7 +112,7 @@ test("read_example_files: for the view only, the shipped files by the path a dec
 	const refused = await call(hostile);
 	assert.deepEqual(refused.files, {});
 	assert.deepEqual(refused.missing, hostile);
-	const tooMany = await client.callTool({ name: "read_example_files", arguments: { names: Array.from({ length: 33 }, (_, index) => `./assets/${index}.png`) } });
+	const tooMany = await client.callTool({ name: "read_example_files", arguments: { example: "asset-source-forms", names: Array.from({ length: 33 }, (_, index) => `./assets/${index}.png`) } });
 	assert.equal(tooMany.isError, true, "at most 32 paths a call");
 	await client.close();
 });
@@ -121,18 +121,26 @@ test("read_example_files serves only data URIs of images from a host's sources, 
 	const base = { docs: [], skills: {} };
 	const examples = [
 		{ slug: "a", category: "x", file: "examples/x/a.opf.json", deck: {}, files: { "./ok.png": "data:image/png;base64,iVBORw0KGgo=", "./remote.png": "https://example.com/x.png", "./local.png": "file:///etc/passwd", "./page.svg": "data:text/html;base64,PGh0bWw+" } },
+		{ slug: "b", category: "y", file: "examples/y/b.opf.json", deck: {}, files: { "./ok.png": "data:image/png;base64,YWJj", "./assets/../secret.png": "data:image/png;base64,YWJj" } },
 	];
 	const html = "<!doctype html><title>view</title>";
 	const client = await linked(createOpfMcpServer({ version: "0.0.0-test", sources: { ...base, examples }, deckApp: { html } }));
-	const got = (await client.callTool({ name: "read_example_files", arguments: { names: ["./ok.png", "./remote.png", "./local.png", "./page.svg"] } })).structuredContent;
+	const call = async (example, names) => (await client.callTool({ name: "read_example_files", arguments: { example, names } })).structuredContent;
+	const got = await call("a", ["./ok.png", "./remote.png", "./local.png", "./page.svg"]);
 	assert.deepEqual(got, { files: { "./ok.png": "data:image/png;base64,iVBORw0KGgo=" }, missing: ["./remote.png", "./local.png", "./page.svg"] });
+	assert.deepEqual(await call("b", ["./ok.png", "./assets/../secret.png", "./local.png"]), {
+		files: { "./ok.png": "data:image/png;base64,YWJj" }, missing: ["./assets/../secret.png", "./local.png"],
+	});
+	assert.deepEqual(await call("unknown", ["./ok.png"]), { files: {}, missing: ["./ok.png"] });
+	const olderView = await client.callTool({ name: "read_example_files", arguments: { names: ["./ok.png"] } });
+	assert.deepEqual(olderView.structuredContent, { files: {}, missing: ["./ok.png"] });
 	await client.close();
 	// A host may answer tools/list from a server built without its examples: with the viewer the tool is still listed (a client that
 	// lets a view call only listed tools would refuse the call otherwise), and every path is missing. Without the viewer it is not offered.
 	const bare = await linked(createOpfMcpServer({ version: "0.0.0-test", sources: { ...base, examples: [] }, deckApp: { html } }));
 	const listed = (await bare.listTools()).tools.find((tool) => tool.name === "read_example_files");
 	assert.deepEqual(listed?._meta?.ui?.visibility, ["app"]);
-	assert.deepEqual((await bare.callTool({ name: "read_example_files", arguments: { names: ["./ok.png"] } })).structuredContent, { files: {}, missing: ["./ok.png"] });
+	assert.deepEqual((await bare.callTool({ name: "read_example_files", arguments: { example: "a", names: ["./ok.png"] } })).structuredContent, { files: {}, missing: ["./ok.png"] });
 	await bare.close();
 	const none = await linked(createOpfMcpServer({ version: "0.0.0-test", sources: { ...base, examples }, processDecks: true }));
 	assert.equal((await none.listTools()).tools.some((tool) => tool.name === "read_example_files"), false);
@@ -154,7 +162,7 @@ test("the view asks only for relative image paths, and keeps only image data URI
 	const asked = [];
 	const loader = exampleImages(async (names) => {
 		asked.push([...names]);
-		return (await client.callTool({ name: "read_example_files", arguments: { names: [...names] } })).structuredContent;
+		return (await client.callTool({ name: "read_example_files", arguments: { example: "asset-source-forms", names: [...names] } })).structuredContent;
 	});
 	const deck = {
 		name: "Pictures",
@@ -186,4 +194,35 @@ test("the view asks only for relative image paths, and keeps only image data URI
 	});
 	assert.equal(await failing.load({ slides: [{ image: "./assets/logo.svg" }] }), false);
 	await client.close();
+});
+
+test("a late asset response stays in its example through a local open, undo, redo and a new history branch", async () => {
+	const { exampleImages, exampleImageHistory } = await viewerLoader();
+	const name = "./assets/cover.png";
+	const aData = "data:image/png;base64,YQ==", bData = "data:image/png;base64,Yg==";
+	const deck = { slides: [{ image: name }] };
+	let answer;
+	const a = exampleImages(() => new Promise(resolve => { answer = resolve; }));
+	const b = exampleImages(async () => ({ files: { [name]: bData } }));
+	const scope = exampleImageHistory(a);
+	const pending = a.load(deck);
+	scope.change(1, "patch", {});
+	answer({ files: { [name]: aData } });
+	await pending;
+	assert.equal(scope.current(), undefined, "a late reply cannot scope the local deck");
+	await b.load(deck);
+	scope.change(2, "patch", { images: b });
+	const exportResolver = scope.current().resolve;
+	assert.equal(exportResolver(name), bData);
+	scope.change(1, "undo");
+	assert.equal(scope.current(), undefined);
+	scope.change(0, "undo");
+	assert.equal(scope.current().resolve(name), aData);
+	assert.equal(exportResolver(name), bData, "an export keeps its captured resolver");
+	scope.change(1, "redo");
+	scope.change(2, "redo");
+	assert.equal(scope.current().resolve(name), bData);
+	scope.change(1, "undo");
+	scope.change(2, "patch");
+	assert.equal(scope.current(), undefined, "a new edit discards the old redo scope");
 });

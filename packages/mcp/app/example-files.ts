@@ -7,15 +7,7 @@
 // ship (a lookup, never a read), and the view keeps an answer only when it is a path it asked for and a base64 data URI of a raster
 // or SVG image. Any other path keeps drawing the placeholder, as before.
 
-/** The most paths one read_example_files call names (the server's own limit). */
-export const EXAMPLE_FILE_BATCH = 32;
-/** A path the view asks the server for: relative, in folders of plain names, with an image extension. */
-const LOCAL_IMAGE = /^\.\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:png|jpe?g|gif|webp|svg)$/i;
-/** An answer the view keeps: a base64 data URI of a raster or SVG image. */
-const IMAGE_DATA = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]*={0,2}$/;
-
-/** Whether the view would ask the server for this path. */
-export const isLocalImage = (value: string): boolean => value.length <= 200 && LOCAL_IMAGE.test(value) && !value.split("/").includes("..");
+import { EXAMPLE_FILE_BATCH, isExampleImageData, isLocalImage } from "../src/example-image-path.js";
 
 /** The relative image paths a deck names, in the order they first appear. */
 export function localImages(deck: unknown): string[] {
@@ -62,13 +54,33 @@ export function exampleImages(read: ReadExampleFiles): ExampleImages {
 				}
 				for (const name of batch) {
 					const data = files && Object.hasOwn(files, name) ? files[name] : undefined;
-					if (typeof data === "string" && IMAGE_DATA.test(data)) {
+					if (isExampleImageData(data)) {
 						images.set(name, data);
 						added = true;
 					}
 				}
 			}
 			return added;
+		},
+	};
+}
+
+/** Tracks image scope across undoable document replacements. A scope is never inferred from deck text or a relative path. */
+export function exampleImageHistory(initial?: ExampleImages) {
+	const replacements = new Map<number, ExampleImages | undefined>([[0, initial]]);
+	let active = initial;
+	return {
+		current: () => active,
+		change(depth: number, type: "patch" | "undo" | "redo" | "restore", replacement?: { images?: ExampleImages }) {
+			if (type === "restore") {
+				replacements.clear();
+				replacements.set(depth, undefined);
+			} else if (type === "patch") {
+				for (const index of replacements.keys()) if (index >= depth) replacements.delete(index);
+				if (replacement) replacements.set(depth, replacement.images);
+			}
+			active = undefined;
+			for (const [index, images] of replacements) if (index <= depth) active = images;
 		},
 	};
 }
