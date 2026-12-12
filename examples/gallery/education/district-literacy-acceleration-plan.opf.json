@@ -8,7 +8,7 @@
   "tone": "casual",
   "narrative": "board-meeting",
   "design": {
-    "theme": "classic",
+    "theme": "gazette",
     "variant": "dark1",
     "colorScheme": "golden-yellow",
     "fontScheme": "segoe-ui",
@@ -382,77 +382,74 @@
         }
       },
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
-                ]
-              }
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
+                  "accent2",
                   "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
       "colorSchemes": {
         "golden-yellow": {
           "name": "Golden Yellow",
-          "accent1": "#BD8B00",
-          "accent2": "#5EC4C4",
-          "accent3": "#3E506B",
-          "accent4": "#E23A59",
-          "accent5": "#0F5E8C",
-          "accent6": "#D5D0A1",
-          "dark1": "#000000",
-          "dark2": "#3D2E02",
-          "followedHyperlink": "#44ADAD",
-          "hyperlink": "#E23A59",
-          "light1": "#FFFFFF",
-          "light2": "#F9F3DC",
-          "summary": "Bright yellow and teal accents for optimistic, high-visibility decks.",
-          "description": "A warm yellow palette balanced by teal and navy. It is expressive, optimistic, and useful for bright public-facing stories.",
+          "accent1": "#8E6400",
+          "accent2": "#B38703",
+          "accent3": "#3D506B",
+          "accent4": "#329A9A",
+          "accent5": "#B92C46",
+          "accent6": "#949063",
+          "dark1": "#342F27",
+          "dark2": "#43340E",
+          "followedHyperlink": "#3D506B",
+          "hyperlink": "#8E6400",
+          "light1": "#FAF7EF",
+          "light2": "#F2EBD4",
+          "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
+          "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
           "tags": [
             "optimistic",
             "bright",
@@ -461,28 +458,28 @@
             "visible"
           ]
         },
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#2874A6",
-          "accent2": "#1B4F72",
-          "accent3": "#5499C7",
-          "accent4": "#7BDBB2",
-          "accent5": "#3AC67A",
-          "accent6": "#24A89E",
-          "dark1": "#000000",
-          "dark2": "#011842",
-          "followedHyperlink": "#551A8B",
-          "hyperlink": "#0000EE",
-          "light1": "#FFFFFF",
-          "light2": "#F0F0F0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "professional",
-            "trustworthy",
-            "calm",
-            "technical",
-            "versatile"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
           ]
         }
       },
@@ -498,16 +495,22 @@
           "type": "sans-serif",
           "description": "Segoe UI is a sans serif OPF font scheme for Latin presentations, using Segoe UI Semibold for headings with Segoe UI for body text."
         },
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
+        "lora-figtree": {
+          "name": "Lora and Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
         }
       },
       "layouts": {

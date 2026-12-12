@@ -49,7 +49,7 @@ async function openPage(contextOptions = {}) {
       host.style.cssText = style;
       if (dir) host.dir = dir;
       document.body.append(host);
-      const deck = { name, design: { theme: 'classic', fontScheme: 'roboto' }, slides: Array.from({ length: count }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words ${index + 1}` })) };
+      const deck = { name, design: { theme: 'studio', fontScheme: 'roboto' }, slides: Array.from({ length: count }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words ${index + 1}` })) };
       const editor = createEditorSession(deck, { rejectInvalid: true, catalogs: [gallery] });
       const state = { editor, selected: [], status: [], details: [], added: [], host };
       state.strip = createThumbnailStrip(host, {

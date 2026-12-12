@@ -2,28 +2,28 @@
   "deck": "gallery/industries/fan-experience-operations-brief.opf.json",
   "entries": {
     "gallery/industries/fan-experience-operations-brief.opf.json#0": {
-      "sha256": "ffc9f1eb9056883b1c6cd2af117ce06a5f3c50b522205a62a55db680a9748860",
-      "bytes": 11230
+      "sha256": "47f523a6fb5d8e5c122a48387fee817f565602cbe106ad7a45e03d3ee8f265f6",
+      "bytes": 8985
     },
     "gallery/industries/fan-experience-operations-brief.opf.json#1": {
-      "sha256": "8d3cd3ee10f0948cb6891db856a337b5cc873326cb0c994206c326c2366bdf4f",
-      "bytes": 18770
+      "sha256": "2d525a463cb08c09e4aa780484c21a85cd121e5dc19c11eaf760505afa86f8d5",
+      "bytes": 15968
     },
     "gallery/industries/fan-experience-operations-brief.opf.json#2": {
-      "sha256": "3d1317be507c8e126aa1323a023173ebcb5755c02a84706e89cf24f789a9ebb6",
-      "bytes": 9365
+      "sha256": "d96377846d99138f3bc66ccbed12ad3b363b6cb8f1b40f7206d01934586fd646",
+      "bytes": 7498
     },
     "gallery/industries/fan-experience-operations-brief.opf.json#3": {
-      "sha256": "95f99b05a1c0e17cc4574bd9b92d70c3f499c037afd6c1caddcd66c1f7719617",
-      "bytes": 11624
+      "sha256": "5968add12594c4a894e15c626fde530ce60e541a4397ceb050b3aafe12f52105",
+      "bytes": 11924
     },
     "gallery/industries/fan-experience-operations-brief.opf.json#4": {
-      "sha256": "7b4b5cce847658d9bc86ace102b5a57f28092b85ec412a09bb30fd19a8ccb46b",
-      "bytes": 21086
+      "sha256": "ead879599cf8f2a74fecbf51be8a06687f5b86ee8fe8f4050535a3b75d89a34d",
+      "bytes": 19070
     },
     "gallery/industries/fan-experience-operations-brief.opf.json#5": {
-      "sha256": "049e904e6f2dd16e2f2930677c4755834159486c14512aa4ea0909ead977f367",
-      "bytes": 15681
+      "sha256": "2a4e3a7ae6c57ad52723fdbaab43361c250768466e57809307b78731df4fd4d3",
+      "bytes": 13156
     }
   }
 }

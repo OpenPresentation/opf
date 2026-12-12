@@ -30,7 +30,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const deck = (language, fontScheme, title, text) => ({ name: `Playground ${language ?? 'latin'}`, ...(language ? { language } : {}), design: { theme: 'classic', fontScheme }, slides: [{ id: 'first', title, text }] });
+const deck = (language, fontScheme, title, text) => ({ name: `Playground ${language ?? 'latin'}`, ...(language ? { language } : {}), design: { theme: 'studio', fontScheme }, slides: [{ id: 'first', title, text }] });
 const decks = {
   latin: deck(undefined, 'roboto', 'Quarterly review', 'Sales grew twelve percent.'),
   ja: deck('ja', 'meiryo', '四半期レビュー 12%', '売上は前年同期比で12%増加しました。'),

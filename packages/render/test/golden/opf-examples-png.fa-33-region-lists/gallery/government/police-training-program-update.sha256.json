@@ -2,28 +2,28 @@
   "deck": "gallery/government/police-training-program-update.opf.json",
   "entries": {
     "gallery/government/police-training-program-update.opf.json#0": {
-      "sha256": "59bc2464f22c2297d99d1b03e7220f9a094308ca4aa74c6044ec2cf7c3b43579",
-      "bytes": 8165
+      "sha256": "f52426332eca4ac099c4c921b11e469185b2fe469d9d29eefea5f3264079d7fe",
+      "bytes": 6667
     },
     "gallery/government/police-training-program-update.opf.json#1": {
-      "sha256": "214d3ec6e379c380a2c777eba7d1f1b68cde59ae64c3d9a3ee150e70ebc2afae",
-      "bytes": 12101
+      "sha256": "2a4386adaabe27746153c8a9515f012ab76c468a9e56d65cdc638770b390150d",
+      "bytes": 9889
     },
     "gallery/government/police-training-program-update.opf.json#2": {
-      "sha256": "7f7ca767dc0ce58b1dd5960c3424cabe84d85b61b163c7895c43a09bc5b94cf4",
-      "bytes": 5039
+      "sha256": "50349bc4b2d0fb7b16ef9896665a0e5ef7294dfaa569828f11e84aeade612b49",
+      "bytes": 3734
     },
     "gallery/government/police-training-program-update.opf.json#3": {
-      "sha256": "86bb0a2f170eb5160bd4bfa902d4a27037ff21c5bb4b87798ed11d93f8d722b0",
-      "bytes": 8451
+      "sha256": "e85ac26bdd1834bc86be5b399144f76b7a6b7f7f9cc0fb0e140cd29b7e7baba9",
+      "bytes": 8345
     },
     "gallery/government/police-training-program-update.opf.json#4": {
-      "sha256": "410ac9b41fbbdb55ceb6b4935e25675c7d58b66c819141fff26c570126fe23b9",
-      "bytes": 14352
+      "sha256": "43b96391896141957edad05a699355320faadb158fadd4240b08f49756cca2fd",
+      "bytes": 12312
     },
     "gallery/government/police-training-program-update.opf.json#5": {
-      "sha256": "3148ea9724907a9ded0ccc925eb5d4f6e33cfdd99aa33ab584829dae44b80734",
-      "bytes": 9030
+      "sha256": "91b218cf315e0d6dd940168bb37750dceaa404b1364a4fca1a125c746ba20187",
+      "bytes": 7005
     }
   }
 }

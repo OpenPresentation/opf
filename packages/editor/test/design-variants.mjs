@@ -8,7 +8,7 @@ import { ACCENT_SLOTS, VARIANT_BACKGROUND_SLOTS, VARIANT_SLOTS, normalizeVariant
 
 const deck = (design = {}, slides) => ({
   name: "Variants fixture",
-  design: { theme: "minimal", fontScheme: "aptos", colorScheme: "corporate-blue", ...design },
+  design: { theme: "night", fontScheme: "aptos", colorScheme: "corporate-blue", ...design },
   slides: slides ?? [{ title: "One" }, { title: "Two" }, { title: "Three", design: { background: "dark1" } }],
 });
 const session = (design, slides) => createEditorSession(deck(design, slides), { rejectInvalid: true });
@@ -30,7 +30,7 @@ for (const [value, pattern] of [
 // The deck variant: one undoable patch, the slot written.
 {
   const editor = session();
-  assert.deepEqual(readDesignVariant(editor.presentation), { own: undefined, background: "dark2", accents: ACCENT_SLOTS, scope: "default", inherited: false }, "the minimal theme is dark2 without a variant");
+  assert.deepEqual(readDesignVariant(editor.presentation), { own: undefined, background: "light1", accents: ACCENT_SLOTS, scope: "default", inherited: false }, "without the catalog the theme resolves to the engine default, light1 without a variant (DD-07b: studio)");
   const change = setDesignVariant(editor, "dark1");
   assert.deepEqual(change.patches, [{ op: "add", path: "/design/variant", value: "dark1" }]);
   assert.equal(editor.get("design.variant"), "dark1");

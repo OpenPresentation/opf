@@ -10,14 +10,15 @@ const deck = (slide, design = {}) => ({ design: { fontScheme: 'roboto', ...desig
 const pricing = { columns: ['Region', 'Our price', 'Change'], rows: [['Northeast', '$42', 'Hold'], ['Southeast', '$38', '+3%'], ['Southwest', '$36', '+3%']] };
 let checks = 0;
 
-// 1. Highlighted rows draw on the accent tint of the surface; the other body rows keep the surface; light and dark.
-for (const design of [{}, { theme: 'classic', variant: 'dark1' }]) {
+// 1. Highlighted rows draw on the accent tint of the ground (DD-23: the slide background); the other body rows draw no fill; light and dark.
+for (const design of [{}, { theme: 'studio', variant: 'dark1' }]) {
   for (const table of [{ ...pricing, highlight: { rows: ['Southeast', 'Southwest'] } }, pricing]) {
     const input = deck({ title: 'Regional pricing review', blocks: [{ text: 'Prices rise 3% in the two regions where we trail competitors.' }, { table }] }, design);
     const svg = toSvg(input, 1, { trace: true }), colors = resolvePresentation(input).slides[0].design.colors;
     const fill = (row, column = 0) => tags(svg, 'rect').find((rect) => rect['data-opf-path'] === `slides.0.blocks.1.table.rows.${row}.${column}`)?.fill.toUpperCase();
-    const tint = tableHighlightColor(colors.surface, colors.primary, colors.text).toUpperCase();
-    assert.equal(fill(0), colors.surface.toUpperCase(), 'a plain row keeps the surface');
+    const ground = resolvePresentation(input).slides[0].design.backgroundColor ?? colors.background;
+    const tint = tableHighlightColor(ground, colors.primary, colors.text).toUpperCase();
+    assert.equal(fill(0), 'NONE', 'a plain row has no fill');
     assert.deepEqual([fill(1), fill(2), fill(2, 2)], [tint, tint, tint], `the highlighted rows (${table.highlight ? 'authored' : 'from the text'})`);
     checks += 2;
   }

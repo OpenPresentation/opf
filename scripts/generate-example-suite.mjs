@@ -169,6 +169,10 @@ const CHART_TYPES_ADDED_SINCE = new Set(["bullet"]);
 const FONT_SCHEMES_ADDED_SINCE = new Set(["times-new-roman-arial", "leelawadee-ui", "ebrima", "segoe-ui-regular",
   // DD-02 pairings
   "playfair-source", "lora-figtree", "garamond-figtree", "bitter-roboto", "caslon-work", "montserrat-source", "bebas-source", "anton-work", "redhat", "raleway-source", "poppins-opensans", "figtree", "source-sans"]);
+/** Color schemes the gallery gained after the suite was designed (DD-01's theme schemes): see loadCatalogs. */
+const COLOR_SCHEMES_ADDED_SINCE = new Set(["gazette", "night", "studio"]);
+/** Retired color schemes and the scheme that takes their place in the choice (DD-01): see loadCatalogs. */
+const COLOR_SCHEMES_RETIRED = new Map([["black-and-white", "slate-gray"]]);
 
 function pick(values, index, offset = 0) {
   return values[(index + offset) % values.length];
@@ -362,12 +366,12 @@ function organizationLogo(index) {
     : "asset:brand-logo";
 }
 
-// RR-96 (gallery 4): the catalog has no `dark` theme; dark is a `design.variant` of every theme. The 100 decks keep the
-// rotation they had with four themes (bold, classic, dark, minimal), so only the former `dark` decks change: they use
-// `classic`, with `variant: "dark1"` when the deck's own background is dark1. The other backgrounds of those decks
-// (light, picture, pattern) were always drawn light, because design.background overrides the theme's, so they get no
-// variant and look as before.
-const EXAMPLE_THEMES = ["bold", "classic", "classic", "minimal"];
+// RR-96 (gallery 4): the catalog has no `dark` theme; dark is a `design.variant` of every theme. The 100 decks keep a
+// rotation of four slots; the third slot (the former `dark` decks) adds `variant: "dark1"` when the deck's own background
+// is dark1. The other backgrounds of those decks (light, picture, pattern) are drawn light, because design.background
+// overrides the theme's, so they get no variant. DD-07: the wave 1 themes replace the retired ones by look (bold -> studio,
+// classic -> gazette, minimal -> night).
+const EXAMPLE_THEMES = ["studio", "gazette", "gazette", "night"];
 
 function themeFor(catalogs, index, background) {
   for (const id of EXAMPLE_THEMES) {
@@ -423,25 +427,12 @@ function designFor(spec, index, catalogs, density) {
     listBullet: compact ? "character" : pick(["character", "image"], index),
   };
 
-  if (compact) {
-    return base;
-  }
-
-  return {
-    ...base,
-    watermark: index % 8 === 0 ? false : { src: "asset:watermark", opacity: 0.06 },
-    header: index % 5 === 0
-      ? false
-      : {
-          start: { text: "{{slide.section}}" },
-          end: { image: "asset:brand-icon" },
-        },
-    footer: {
-      start: { text: "{{organization.name}}" },
-      center: { text: index % 2 === 0 ? "Internal planning draft" : "Decision review" },
-      end: { text: "{{slide.number}}" },
-    },
-  };
+  // DD-06 (P0.5): no page furniture. The decks carried a watermark, a header (section label and brand icon) and a footer
+  // (organization, a status line, the slide number) on most slides; designed decks rarely repeat any of them, so the examples
+  // set none and a theme's one small mark (the short accent rule of its display titles) is all that recurs. The furniture
+  // example is examples/technical/header-footer-logo-set.opf.json, which sets all three itself. An asset
+  // no slide names any more (the watermark, most brand icons) leaves the deck's asset list with it.
+  return base;
 }
 
 function chartRows(index) {
@@ -1070,7 +1061,7 @@ This folder contains broader OPF examples organized by scenario instead of by is
 
 The root-level examples one directory up remain compact regression fixtures. The gallery examples are intentionally more varied: some are sparse OPF documents, while others use catalog overrides, assets, metadata, blocks in the cells of the slide grid, blocks, and richer design configuration.
 
-Brand marks, header icons, watermarks, cover artwork and supporting photos are original MIT-licensed abstract illustrations embedded as PNG data URIs. They work offline without fonts or an image resolver and can be regenerated with \`scripts/gallery-artwork.mjs\`. They are fictional demonstration artwork, not photographs or third-party logos: a supporting photo is an abstract landscape that stands in for a real photograph, which is what a deck of your own would carry there.
+The decks set no header, footer, slide number or watermark (DD-06: page furniture is off by default; \`technical/header-footer-logo-set.opf.json\` one directory up is the furniture example). Brand marks, cover artwork and supporting photos are original MIT-licensed abstract illustrations embedded as PNG data URIs. They work offline without fonts or an image resolver and can be regenerated with \`scripts/gallery-artwork.mjs\`. They are fictional demonstration artwork, not photographs or third-party logos: a supporting photo is an abstract landscape that stands in for a real photograph, which is what a deck of your own would carry there.
 
 One deck here is hand-authored rather than generated: \`design-and-media/data-story-academy-corporate-programs.opf.json\`, a 16-slide corporate programs deck for Data Story Academy (datastoryacademy.com). Its cover panels, squiggles, cards and lockup are the deck's own vector artwork, embedded as SVG assets, and it shows sections, speaker notes, highlighted charts and blocks in cells on image backgrounds. The generator leaves it alone, and \`pnpm check:examples-convert\` covers it like the generated decks.
 
@@ -1086,6 +1077,11 @@ async function loadCatalogs() {
   // stay out of the choice; they are script defaults, which draw no English deck anyway.
   catalogs.fontSchemes = catalogs.fontSchemes.filter((id) => !FONT_SCHEMES_ADDED_SINCE.has(id));
   catalogs.chartTypes = catalogs.chartTypes.filter((id) => !CHART_TYPES_ADDED_SINCE.has(id));
+  // The same holds for color schemes: new ones stay out of the choice, and a retired one keeps its place in the list under the
+  // id that replaced it, so no other deck moves to another scheme.
+  catalogs.colorSchemes = [...catalogs.colorSchemes.filter((id) => !COLOR_SCHEMES_ADDED_SINCE.has(id)), ...COLOR_SCHEMES_RETIRED.keys()]
+    .sort((a, b) => a.localeCompare(b))
+    .map((id) => COLOR_SCHEMES_RETIRED.get(id) ?? id);
   // RR-97: the decks are English, so the font scheme they draw with must be one the bundled Latin faces cover. A complex
   // script or East Asian scheme names proprietary faces (Aparajita, Meiryo) whose open replacements are optional
   // @expo-google-fonts packages, so `opf convert` of such a deck fails with render/font-unavailable on a plain install.

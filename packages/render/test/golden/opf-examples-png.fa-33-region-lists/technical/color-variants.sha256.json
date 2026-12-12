@@ -2,32 +2,32 @@
   "deck": "technical/color-variants.opf.json",
   "entries": {
     "technical/color-variants.opf.json#0": {
-      "sha256": "60d19d4ca4b0b398c6d26cb5926b6507dce07851534ffc91ca15ebe7d450c8a4",
-      "bytes": 9888
+      "sha256": "9c9481a97ef95078d0e9a1d5416aeee1779b2b17e82f990666e5df503cec57bb",
+      "bytes": 9447
     },
     "technical/color-variants.opf.json#1": {
-      "sha256": "2e4afb303a5258fe891c25ef77faf15a420e2eb11a397f98580436166068993b",
-      "bytes": 6439
+      "sha256": "f2c23d36417631b741dba5558401094b07f178a78334a271600c5904fcda17f0",
+      "bytes": 6426
     },
     "technical/color-variants.opf.json#2": {
-      "sha256": "627c6a4fb6de4cf6e9dccc8fa1771e15dd3f48d47ba9bd84eb44c0dd3e1d73e4",
-      "bytes": 5428
+      "sha256": "068efd717021c8b9ff8945855f91a4c244a9480445020db8fe3a09b5cf60c3bb",
+      "bytes": 5345
     },
     "technical/color-variants.opf.json#3": {
-      "sha256": "f53b8663a88bb87f0ea52c1521068d4737ecbf9d5c90c6b37590d5559d230702",
-      "bytes": 6616
+      "sha256": "d2e73c1cf16008f7a89b5bb1f46f041c7d2ffe36f0fab882e1b2051e2f14f549",
+      "bytes": 6606
     },
     "technical/color-variants.opf.json#4": {
-      "sha256": "ec30cb166c943988ec72edb3ca3099b8af7fdf3154cba1b3ae0a6d611895f485",
-      "bytes": 5982
+      "sha256": "eac1bd684dfdab50bfd165b470c6059cd52af3266d89e987e7406a15db935f0b",
+      "bytes": 5321
     },
     "technical/color-variants.opf.json#5": {
-      "sha256": "cfda0a095e127c7533b2d83db2a57f69cdb53f6126c56bc36ec32ffe56447431",
-      "bytes": 5787
+      "sha256": "660ad9aa99353104cfeb30df67a570e4072f5ba43144169ffcb7a9dafaae5204",
+      "bytes": 7139
     },
     "technical/color-variants.opf.json#6": {
-      "sha256": "cf9d8fcc2853b9cb77b131d02beeb4e83fbeec3c409c44e18d406ea55fe1ca90",
-      "bytes": 8204
+      "sha256": "3e7ef5b5ac2c1a66c2b4236e0eec2d5bacf3d71b60941ff06e861222b2b74370",
+      "bytes": 7865
     }
   }
 }

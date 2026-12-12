@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { chartBandFill, colorContrast } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from './catalog-harness.mjs';
+import { FORMER_COLOR_SCHEME } from './helpers/former-default.mjs';
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const marks = (svg) => [...svg.matchAll(/<(rect|line|polyline|path|circle)\b([^>]*)>/g)].map(([, tag, a]) => ({ tag, ...attributesOf(a) }));
@@ -100,20 +101,31 @@ const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, ...extr
   }
 }
 
-// One color for every band label of a chart: with the default bands the darkest (1.75:1 on the surface) holds the secondary text below 4.5:1,
-// so every label takes the primary text color; when only the lighter bands are labeled, the secondary (axis-label) color.
+// One color for every band label of a chart: when the secondary text color (the chart-text neutral) stays below 4.5:1 on any labeled band,
+// every label takes the primary text color; otherwise the secondary color. With the engine's black-on-white scheme the darkest default band
+// (1.75:1 on the surface) holds the secondary below 4.5:1 and the lighter bands do not. DD-01: with a gallery scheme's tinted neutrals the
+// chart-text neutral misses 4.5:1 even on the lightest band (and on the surface, where axis text takes its black or white stand-in), so the
+// labels take the primary text color whichever bands are labeled; the stand-in is never offered to them.
 {
   const low = { columns: ['Week', 'Wait'], rows: [['W1', 2], ['W2', 3], ['W3', 2], ['W4', 1]] };
-  const fillOf = (svg, k) => /\bfill="(#[0-9A-Fa-f]{6})"/.exec([...svg.matchAll(/<text\b[^>]*>/g)].map(([tag]) => tag).find((tag) => tag.includes(`data-opf-path="slides.0.chart.bands.${k}.label"`)) ?? '')?.[1];
-  const input = deck({ type: 'column', data: low, bands: [{ to: 10, label: 'Low' }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }] }, { design: { fontScheme: 'roboto', theme: 'classic', variant: 'light1' } });
-  const colors = resolvePresentation(input).slides[0].design.colors;
-  const all = toSvg(input, 1, { trace: true });
-  assert.deepEqual([0, 1, 2].map((k) => fillOf(all, k)?.toUpperCase()), Array(3).fill(fillOf(all, 0)?.toUpperCase()), 'one color for every label');
-  const light = toSvg(deck({ type: 'column', data: low, bands: [{ to: 10 }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }] }, { design: { fontScheme: 'roboto', theme: 'classic', variant: 'light1' } }), 1, { trace: true });
-  assert.notEqual(fillOf(light, 1), fillOf(all, 1), 'the lighter bands alone keep the secondary color');
-  const darkest = marks(all).find((mark) => mark.tag === 'rect' && mark['data-opf-path'] === 'slides.0.chart.bands.0').fill;
-  assert.ok(colorContrast(fillOf(all, 0), darkest) >= 4.5, `the primary text color reads on the darkest band (${fillOf(all, 0)} on ${darkest}, text ${colors.text})`);
-  checks += 3;
+  const fillOf = (svg, k) => /\bfill="(#[0-9A-Fa-f]{6})"/.exec([...svg.matchAll(/<text\b[^>]*>/g)].map(([tag]) => tag).find((tag) => tag.includes(`data-opf-path="slides.0.chart.bands.${k}.label"`)) ?? '')?.[1]?.toUpperCase();
+  const darkestOf = (svg) => marks(svg).find((mark) => mark.tag === 'rect' && mark['data-opf-path'] === 'slides.0.chart.bands.0').fill;
+  const labeled = [{ to: 10, label: 'Low' }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }], lighter = [{ to: 10 }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }];
+  // The former engine scheme (the default until DD-07b) is the untinted case; cool-horizon the tinted one.
+  for (const [name, design] of [['engine scheme', { colorScheme: { ...FORMER_COLOR_SCHEME } }], ['cool-horizon', {}]]) {
+    const designOf = { design: { fontScheme: 'roboto', theme: 'studio', variant: 'light1', ...design } };
+    const input = deck({ type: 'column', data: low, bands: labeled }, designOf);
+    const slide = resolvePresentation(input).slides[0], primary = slide.design.colors.text.slice(0, 7).toUpperCase(), secondary = slide.design.roles.neutrals.chartText.hex.slice(0, 7).toUpperCase();
+    const all = toSvg(input, 1, { trace: true }), light = toSvg(deck({ type: 'column', data: low, bands: lighter }, designOf), 1, { trace: true });
+    assert.deepEqual([0, 1, 2].map((k) => fillOf(all, k)), Array(3).fill(primary), `${name}: every label takes the primary text color when the darkest band is labeled`);
+    assert.ok(colorContrast(fillOf(all, 0), darkestOf(all)) >= 4.5, `${name}: the primary text color reads on the darkest band (${fillOf(all, 0)} on ${darkestOf(all)})`);
+    const lightBands = marks(light).filter((mark) => mark.tag === 'rect' && /^slides\.0\.chart\.bands\.[12]$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill);
+    const reads = lightBands.every((fill) => colorContrast(secondary, fill) >= 4.5);
+    assert.deepEqual([1, 2].map((k) => fillOf(light, k)), Array(2).fill(reads ? secondary : primary), `${name}: the lighter bands alone take the ${reads ? 'secondary' : 'primary'} text color`);
+    if (name === 'engine scheme') assert.ok(reads, 'the engine scheme keeps the secondary color on the lighter bands');
+    else assert.ok(!reads, 'a tinted scheme\'s chart-text neutral misses 4.5:1 on the lighter bands');
+    checks += 4;
+  }
 }
 
 // Draw order, as PowerPoint draws it (its gridlines lie behind every series, and the bands are series): gridlines, then bands, then the data, on

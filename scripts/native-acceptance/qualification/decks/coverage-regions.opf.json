@@ -702,6 +702,111 @@
         }
       ],
       "notes": "Region key: start+center+end."
+    },
+    {
+      "layout": "e7-picture-corner",
+      "title": "A picture in a bled region",
+      "blocks": [
+        {
+          "region": "picture",
+          "image": "asset:photo",
+          "fit": "cover",
+          "shape": "roundRect",
+          "adjust": {
+            "adj": 0.08
+          }
+        },
+        {
+          "region": "body",
+          "text": "The picture bleeds off the left and bottom of the slide: the corners there are square, and the one inside the slide stays round."
+        }
+      ]
+    },
+    {
+      "layout": "e9-picture-over-title",
+      "title": "A picture region listed before the title keeps its share, and the title stays below it",
+      "blocks": [
+        {
+          "region": "picture",
+          "image": "asset:photo"
+        }
+      ]
+    },
+    {
+      "title": "A picture bled to the start edge from its cell, a list in the cells beside it",
+      "blocks": [
+        {
+          "region": "start",
+          "image": "asset:photo",
+          "placement": {
+            "edge": "start",
+            "size": 0.4
+          }
+        },
+        {
+          "region": "center+end",
+          "items": [
+            "The band takes the start edge, top to bottom",
+            "Its column of the grid gives its space away",
+            "The list takes the rest of the slide"
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "e7-picture-corner": {
+          "name": "A picture in a bled region",
+          "direction": "row",
+          "regions": [
+            {
+              "name": "picture",
+              "size": 1,
+              "bleed": true,
+              "accepts": [
+                "image"
+              ]
+            },
+            {
+              "name": "body",
+              "size": 1,
+              "anchor": "middle"
+            }
+          ]
+        },
+        "e9-picture-over-title": {
+          "name": "A picture region above the title",
+          "direction": "column",
+          "regions": [
+            {
+              "name": "picture",
+              "size": 0.42,
+              "accepts": [
+                "image"
+              ],
+              "anchor": "bottom",
+              "max": 1
+            },
+            {
+              "name": "title",
+              "size": 0.58,
+              "anchor": "top"
+            }
+          ],
+          "design": {
+            "titleAlignment": "center",
+            "imageFit": "contain"
+          }
+        }
+      }
+    }
+  }
 }

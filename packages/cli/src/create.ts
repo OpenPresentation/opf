@@ -1,10 +1,10 @@
-// `opf create [output]`: a new deck, a one-slide starter or one of core's bundled examples (`--example <slug>`, RR-75; `opf
+// `opf create [output]`: a new deck, core's seven-slide starter (DD-08) or one of core's bundled examples (`--example <slug>`, RR-75; `opf
 // catalog examples` lists them). It replaced `create --from`, which `opf convert` covers.
 import { copyFile, lstat, mkdir, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { localAssetSources } from "@openpresentation/opf";
+import { localAssetSources, starterDeck } from "@openpresentation/opf";
 import { type CommandSpec, nearest, parseArgs, printHelp } from "./args.js";
 import { deckFormatFlag } from "./deck.js";
 import { CliError, usage } from "./errors.js";
@@ -13,12 +13,13 @@ import { type Host, type OutputFact, destinationOf, failOnOf, outputFact, writeD
 export const spec: CommandSpec = {
 	name: "create",
 	usage: ["opf create [output|-] [--title <text> [--language <tag>] | --example <slug>] [--to <json|yaml|md>] [--schema-comment] [--force] [--fail-on <level>]"],
-	summary: "Create a deck: a one-slide starter, or one of the bundled examples.",
+	summary: "Create a deck: the seven-slide starter, or one of the bundled examples.",
 	positional: [0, 1],
 	values: ["title", "example", "language", "to", "fail-on"],
 	flags: ["schema-comment", "force"],
-	help: `Writes the deck to the output (its extension names the form: .json, .opf.yaml, .opf.md) or to stdout. --title names the
-starter deck and its first slide; --language <tag> sets its BCP 47 language (default en-US). --example <slug> copies a bundled
+	help: `Writes the deck to the output (its extension names the form: .json, .opf.yaml, .opf.md) or to stdout. The starter is seven
+slides on the default theme (cover, agenda, one idea, numbers, a chart, a statement, closing) whose words say what goes where:
+replace them. --title names the starter deck and its cover slide; --language <tag> sets its BCP 47 language (default en-US). --example <slug> copies a bundled
 example deck (opf catalog examples lists them) and the image files it names, into an assets/ folder next to the output (an
 existing file is refused unless --force; with the deck on stdout no files are copied).
 Every new deck, starter or example, gets its own id (a UUID, the deck's document id): core never makes one, this command does.
@@ -53,8 +54,7 @@ export async function run(args: string[], _host: Host): Promise<void> {
 		document = withNewId(structuredClone(example.deck));
 		exampleFolder = path.posix.dirname(example.file.replace(/^examples\//, ""));
 	} else {
-		const title = options.title === undefined ? "Untitled presentation" : String(options.title);
-		document = { $schema: "https://openpresentation.org/schema/opf/v1", id: randomUUID(), name: title, language: options.language === undefined ? "en-US" : String(options.language), slides: [{ id: "slide-1", title }] };
+		document = withNewId(starterDeck({ ...(options.title === undefined ? {} : { title: String(options.title) }), ...(options.language === undefined ? {} : { language: String(options.language) }) }));
 	}
 	const files = exampleFolder !== undefined && destination.file !== "-" ? await exampleFiles(document, exampleFolder, path.dirname(path.resolve(destination.file))) : [];
 	if (!destination.overwrite) {

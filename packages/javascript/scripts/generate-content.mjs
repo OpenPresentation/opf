@@ -69,7 +69,9 @@ function exampleSlug(relativeFromExamples) {
 }
 
 async function generateExamples() {
-  const files = await collectFiles(examplesRoot, (rel) => rel.endsWith(".opf.json"));
+  // examples/showcase/ (DD-11) stays in the repository only: its decks carry copies of photographs (3.3 MB), so neither the decks nor
+  // their files are in the published catalog until they can name the photo package's files instead (copy-example-files.mjs skips them too).
+  const files = await collectFiles(examplesRoot, (rel) => rel.endsWith(".opf.json") && !rel.startsWith("showcase/"));
   const examples = [];
   for (const file of files) {
     const json = JSON.parse(await fs.readFile(path.join(examplesRoot, file), "utf8"));

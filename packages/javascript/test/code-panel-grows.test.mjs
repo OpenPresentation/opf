@@ -8,7 +8,7 @@ import { resolveSlideContext } from '../dist/index.js';
 
 const source = 'type OrderPlaced = {\n  id: string;\n  key: string; // idempotency key\n  items: Item[];\n  placedAt: string;\n};\n\nawait queue.send(event, {\n  dedupeKey: event.key,\n});';
 const code = (slide) => {
-  const document = { $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { theme: 'minimal', colorScheme: 'steel-blue', fontScheme: 'roboto' }, slides: [slide] };
+  const document = { $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { theme: 'night', colorScheme: 'steel-blue', fontScheme: 'roboto' }, slides: [slide] };
   const context = resolveSlideContext(document, 0, { catalogs: [gallery] });
   const composed = composeSlide(context.slide, context.options);
   return composed.items.find((item) => item.field === 'code');

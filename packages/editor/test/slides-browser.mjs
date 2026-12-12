@@ -30,7 +30,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const source = {
   name: 'Slide management',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'a', title: 'Alpha', text: 'First words', section: 'Intro' },
     { id: 'b', title: 'Beta', text: 'Second words', section: 'Intro' },
@@ -40,7 +40,7 @@ const source = {
     { id: 'f', title: 'Zeta', text: 'Sixth words', section: 'End' },
   ],
 };
-const plainSource = { name: 'Plain', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'p1', title: 'One', text: 'x' }, { id: 'p2', title: 'Two', text: 'y' }, { id: 'p3', title: 'Three', text: 'z' }] };
+const plainSource = { name: 'Plain', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'p1', title: 'One', text: 'x' }, { id: 'p2', title: 'Two', text: 'y' }, { id: 'p3', title: 'Three', text: 'z' }] };
 
 let browser;
 const checks = [];
@@ -212,7 +212,7 @@ try {
     async () => { await waitLive(/Deleted 1 slide\. 6 left/, 'announces the delete and how to undo'); });
   await settle();
   // A deck keeps one slide.
-  await load({ name: 'One', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Only', text: 'x' }] });
+  await load({ name: 'One', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Only', text: 'x' }] });
   assert.equal(await page.locator('#slide-toolbar [data-action="delete"]').isDisabled(), true, 'the last slide cannot be deleted from the toolbar');
   await card(0).focus();
   await page.keyboard.press('Delete');
@@ -436,7 +436,7 @@ try {
   mark('accessibility: names, roles, live regions, menu and dialog focus');
 
   // --- split and merge (the content actions of RR-26) -------------------------------------------------------------
-  await load({ name: 'Split and merge', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [
+  await load({ name: 'Split and merge', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [
     { id: 'multi', title: 'Many parts', blocks: [{ text: 'One' }, { text: 'Two' }, { items: ['a', 'b'] }] },
     { id: 'tail', title: 'Tail', text: 'The end' },
   ] });

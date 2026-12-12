@@ -1,10 +1,10 @@
 {
-  "description": "Pinned snapshot of the opf-render bundled font manifest (src/font-manifest.js, BUNDLED_FONT_MANIFEST), reduced to the fields the font tracker reads. Refresh with: node scripts/build-font-tracker.mjs --snapshot-manifest <opf-render>/src/font-manifest.js --commit <sha>. Core tests read this file so they never need the sibling repository.",
+  "description": "Pinned snapshot of the opf-render bundled font manifest (packages/render/src/font-manifest.js, BUNDLED_FONT_MANIFEST), reduced to the fields the font tracker reads. Refresh with: node scripts/build-font-tracker.mjs --snapshot-manifest packages/render/src/font-manifest.js --commit <sha>. The tracker tests read this file, not the package.",
   "source": {
-    "repository": "OpenPresentation/opf-render",
-    "commit": "8738c6598a45d5d5f3d398bea6e776c58d201e2c",
-    "path": "src/font-manifest.js",
-    "capturedAt": "2026-10-10",
+    "repository": "OpenPresentation/opf",
+    "commit": "866e619752949a094aa88101b525fc840f6ec6a0",
+    "path": "packages/render/src/font-manifest.js",
+    "capturedAt": "2026-12-05",
     "manifestVersion": 1
   },
   "packages": [
@@ -526,6 +526,20 @@
           "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
         },
         {
+          "file": "Montserrat_500Medium.ttf",
+          "family": "Montserrat",
+          "weight": 500,
+          "italic": false,
+          "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+        },
+        {
+          "file": "Montserrat_600SemiBold.ttf",
+          "family": "Montserrat",
+          "weight": 600,
+          "italic": false,
+          "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+        },
+        {
           "file": "Montserrat_700Bold.ttf",
           "family": "Montserrat",
           "weight": 700,
@@ -748,6 +762,13 @@
       ],
       "faces": [
         {
+          "file": "SourceSans3-Light.ttf",
+          "family": "Source Sans 3",
+          "weight": 300,
+          "italic": false,
+          "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+        },
+        {
           "file": "SourceSans3-Regular.ttf",
           "family": "Source Sans 3",
           "weight": 400,
@@ -762,6 +783,20 @@
           "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
         },
         {
+          "file": "SourceSans3-Medium.ttf",
+          "family": "Source Sans 3",
+          "weight": 500,
+          "italic": false,
+          "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+        },
+        {
+          "file": "SourceSans3-Semibold.ttf",
+          "family": "Source Sans 3",
+          "weight": 600,
+          "italic": false,
+          "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+        },
+        {
           "file": "SourceSans3-Bold.ttf",
           "family": "Source Sans 3",
           "weight": 700,
@@ -774,6 +809,13 @@
           "weight": 700,
           "italic": true,
           "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+        },
+        {
+          "file": "SourceSans3-Black.ttf",
+          "family": "Source Sans 3",
+          "weight": 900,
+          "italic": false,
+          "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
         }
       ]
     },
@@ -842,6 +884,13 @@
           "weight": 700,
           "italic": true,
           "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+        },
+        {
+          "file": "RedHatDisplay_900Black.ttf",
+          "family": "Red Hat Display",
+          "weight": 900,
+          "italic": false,
+          "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
         }
       ]
     },
@@ -898,6 +947,13 @@
       ],
       "faces": [
         {
+          "file": "Raleway-Light.ttf",
+          "family": "Raleway",
+          "weight": 300,
+          "italic": false,
+          "sha256": "02fdd3ead5a2927391ec2dfc2dcd3ab5b6fc6d33698e24c43b46cdcb88870c70"
+        },
+        {
           "file": "Raleway-Regular.ttf",
           "family": "Raleway",
           "weight": 400,
@@ -910,6 +966,20 @@
           "weight": 400,
           "italic": true,
           "sha256": "63f52b6d8e88afa43d94162147ff55846f28af630d834018de5cb7ccc75a8ee8"
+        },
+        {
+          "file": "Raleway-Medium.ttf",
+          "family": "Raleway",
+          "weight": 500,
+          "italic": false,
+          "sha256": "e311be140124865a475c190fbae902656be51ca75f93b8441c76d72dbcb5e199"
+        },
+        {
+          "file": "Raleway-SemiBold.ttf",
+          "family": "Raleway",
+          "weight": 600,
+          "italic": false,
+          "sha256": "4c18babc02d0e1055675eb617e75fa921a2ed045f260b09e30cfa24be7ff900e"
         },
         {
           "file": "Raleway-Bold.ttf",
@@ -966,6 +1036,13 @@
           "weight": 700,
           "italic": true,
           "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+        },
+        {
+          "file": "PlayfairDisplay-Black.ttf",
+          "family": "Playfair Display",
+          "weight": 900,
+          "italic": false,
+          "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
         }
       ]
     },
@@ -1053,6 +1130,20 @@
           "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
         },
         {
+          "file": "Figtree_500Medium.ttf",
+          "family": "Figtree",
+          "weight": 500,
+          "italic": false,
+          "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+        },
+        {
+          "file": "Figtree_600SemiBold.ttf",
+          "family": "Figtree",
+          "weight": 600,
+          "italic": false,
+          "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+        },
+        {
           "file": "Figtree_700Bold.ttf",
           "family": "Figtree",
           "weight": 700,
@@ -1091,6 +1182,20 @@
           "weight": 400,
           "italic": true,
           "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
+        },
+        {
+          "file": "WorkSans_500Medium.ttf",
+          "family": "Work Sans",
+          "weight": 500,
+          "italic": false,
+          "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+        },
+        {
+          "file": "WorkSans_600SemiBold.ttf",
+          "family": "Work Sans",
+          "weight": 600,
+          "italic": false,
+          "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
         },
         {
           "file": "WorkSans_700Bold.ttf",
@@ -1260,6 +1365,170 @@
           "weight": 700,
           "italic": true,
           "sha256": "65fad0650e416aebb4a7f6893633907f0e10ea153974b0c69f9074b611c259c4"
+        }
+      ]
+    },
+    {
+      "name": "@expo-google-fonts/inter",
+      "version": "0.4.2",
+      "pack": "open",
+      "vendored": "fonts/inter",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/inter/v/0.4.2",
+      "license": "OFL-1.1",
+      "licenseSha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "reservedFontNames": [],
+      "faces": [
+        {
+          "file": "Inter_400Regular.ttf",
+          "family": "Inter",
+          "weight": 400,
+          "italic": false,
+          "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50"
+        },
+        {
+          "file": "Inter_400Regular_Italic.ttf",
+          "family": "Inter",
+          "weight": 400,
+          "italic": true,
+          "sha256": "c8c09e4bd08de7b901b4561f16ce9bb1ab3ffa420cfaef9f2a40286e14300e75"
+        },
+        {
+          "file": "Inter_500Medium.ttf",
+          "family": "Inter",
+          "weight": 500,
+          "italic": false,
+          "sha256": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5"
+        },
+        {
+          "file": "Inter_600SemiBold.ttf",
+          "family": "Inter",
+          "weight": 600,
+          "italic": false,
+          "sha256": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841"
+        },
+        {
+          "file": "Inter_700Bold.ttf",
+          "family": "Inter",
+          "weight": 700,
+          "italic": false,
+          "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e"
+        },
+        {
+          "file": "Inter_700Bold_Italic.ttf",
+          "family": "Inter",
+          "weight": 700,
+          "italic": true,
+          "sha256": "bcc655acbd25f44eed4894f3c65f836503476db411c540d8dd5b616ef60c1825"
+        }
+      ]
+    },
+    {
+      "name": "@expo-google-fonts/dm-sans",
+      "version": "0.4.2",
+      "pack": "open",
+      "vendored": "fonts/dm-sans",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/dm-sans/v/0.4.2",
+      "license": "OFL-1.1",
+      "licenseSha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1",
+      "reservedFontNames": [],
+      "faces": [
+        {
+          "file": "DMSans_400Regular.ttf",
+          "family": "DM Sans",
+          "weight": 400,
+          "italic": false,
+          "sha256": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec"
+        },
+        {
+          "file": "DMSans_400Regular_Italic.ttf",
+          "family": "DM Sans",
+          "weight": 400,
+          "italic": true,
+          "sha256": "2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a"
+        },
+        {
+          "file": "DMSans_500Medium.ttf",
+          "family": "DM Sans",
+          "weight": 500,
+          "italic": false,
+          "sha256": "568dafd2db3728534b42c064e63ed1ff45ec97739bc21e407123dfddcb2ad255"
+        },
+        {
+          "file": "DMSans_600SemiBold.ttf",
+          "family": "DM Sans",
+          "weight": 600,
+          "italic": false,
+          "sha256": "b3ee9c6f271318066adae56c3033e6e4192f88f5d127cb507686d89a0a269168"
+        },
+        {
+          "file": "DMSans_700Bold.ttf",
+          "family": "DM Sans",
+          "weight": 700,
+          "italic": false,
+          "sha256": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc"
+        },
+        {
+          "file": "DMSans_700Bold_Italic.ttf",
+          "family": "DM Sans",
+          "weight": 700,
+          "italic": true,
+          "sha256": "4fc78e9e6c6f77055d07cc5d382f449e764083019aae4246bd29df8a9ad7409d"
+        }
+      ]
+    },
+    {
+      "name": "lato",
+      "version": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+      "pack": "open",
+      "vendored": "fonts/lato",
+      "source": "https://github.com/google/fonts/tree/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato",
+      "license": "OFL-1.1",
+      "licenseSha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+      "reservedFontNames": [
+        "Lato"
+      ],
+      "faces": [
+        {
+          "file": "Lato-Light.ttf",
+          "family": "Lato",
+          "weight": 300,
+          "italic": false,
+          "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08"
+        },
+        {
+          "file": "Lato-Regular.ttf",
+          "family": "Lato",
+          "weight": 400,
+          "italic": false,
+          "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+        },
+        {
+          "file": "Lato-Italic.ttf",
+          "family": "Lato",
+          "weight": 400,
+          "italic": true,
+          "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786"
+        },
+        {
+          "file": "Lato-Bold.ttf",
+          "family": "Lato",
+          "weight": 700,
+          "italic": false,
+          "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+        },
+        {
+          "file": "Lato-BoldItalic.ttf",
+          "family": "Lato",
+          "weight": 700,
+          "italic": true,
+          "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8"
+        },
+        {
+          "file": "Lato-Black.ttf",
+          "family": "Lato",
+          "weight": 900,
+          "italic": false,
+          "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337"
         }
       ]
     },
@@ -1507,10 +1776,10 @@
     },
     {
       "name": "@expo-google-fonts/noto-sans-devanagari",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "pack": "scripts",
       "vendored": null,
-      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
       "license": "OFL-1.1",
       "licenseSha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
       "reservedFontNames": [],
@@ -1520,14 +1789,14 @@
           "family": "Noto Sans Devanagari",
           "weight": 400,
           "italic": false,
-          "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+          "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
         },
         {
           "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
           "family": "Noto Sans Devanagari",
           "weight": 700,
           "italic": false,
-          "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+          "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
         }
       ]
     },
@@ -1923,10 +2192,10 @@
     },
     {
       "name": "@expo-google-fonts/noto-sans-georgian",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "pack": "scripts",
       "vendored": null,
-      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-georgian/v/0.4.3",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-georgian/v/0.4.4",
       "license": "OFL-1.1",
       "licenseSha256": "8c02263c5d73d40544f9ed91e30c4e947407057a3cc430d7b786189aeceff6df",
       "reservedFontNames": [],
@@ -1936,25 +2205,25 @@
           "family": "Noto Sans Georgian",
           "weight": 400,
           "italic": false,
-          "sha256": "35b1dc2d78025505b6d4b7977960060fdb0a9a0dfb21c356fe8ca554172e8f00"
+          "sha256": "78783e9fe5330b28952ee2433340b3f0632974ba854fcbcf83efff1d9bad1574"
         },
         {
           "file": "700Bold/NotoSansGeorgian_700Bold.ttf",
           "family": "Noto Sans Georgian",
           "weight": 700,
           "italic": false,
-          "sha256": "4570253cfb7d734286d56ab3ecff6e4ef2cfe9d77c37dc9e739360da89dccc15"
+          "sha256": "13e854391de82fcc9eb994558233d61de1b7d615883fd5bf87aa61b611c74b94"
         }
       ]
     },
     {
       "name": "@expo-google-fonts/noto-sans-mongolian",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "pack": "scripts",
       "vendored": null,
-      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-mongolian/v/0.4.1",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-mongolian/v/0.4.2",
       "license": "OFL-1.1",
-      "licenseSha256": "b0158b3c0b16c20e22ea662850503a7980111c5c704501e942cc1a7ed12dc011",
+      "licenseSha256": "dbaad9386f1579930e60139d1cf36913da6c45f032433798bb8bf2e5912c8467",
       "reservedFontNames": [],
       "faces": [
         {
@@ -1962,7 +2231,7 @@
           "family": "Noto Sans Mongolian",
           "weight": 400,
           "italic": false,
-          "sha256": "7c0edce49dfc23a2f7b5697df7d73b0dad24c8bb751a1ea1a4b9b59fc849f481"
+          "sha256": "009317e64d43aae7daa08657d1dd0259c5f603faba1ee8f4b4d729b8c462864d"
         }
       ]
     },
@@ -2046,10 +2315,10 @@
     },
     {
       "name": "@expo-google-fonts/noto-color-emoji",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "pack": "scripts",
       "vendored": null,
-      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.7",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.8",
       "license": "OFL-1.1",
       "licenseSha256": "ac564676d10054a8445923dfc2dfb13c042d97888bd27c1b6ec6dfe89a9d8d62",
       "reservedFontNames": [],
@@ -2059,7 +2328,7 @@
           "family": "Noto Color Emoji",
           "weight": 400,
           "italic": false,
-          "sha256": "ad4a3478943b88660a194d1434793bc02c8007819f2d1e7da9ede289e78f9ca7"
+          "sha256": "d8c8a5e2eaecf93bf46be895640139d344ace174e2cdb6b0d988f7e83fd97844"
         }
       ]
     },

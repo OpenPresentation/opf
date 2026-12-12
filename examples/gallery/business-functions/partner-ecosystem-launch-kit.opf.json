@@ -8,7 +8,7 @@
   "tone": "technical",
   "narrative": "survey-analysis",
   "design": {
-    "theme": "classic",
+    "theme": "gazette",
     "colorScheme": "vibes",
     "fontScheme": "lucida-sans",
     "dimensions": "a4",
@@ -285,75 +285,72 @@
         }
       },
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
-                ]
-              }
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
+                  "accent2",
                   "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
       "colorSchemes": {
         "vibes": {
           "name": "Vibes",
-          "accent1": "#5230F2",
-          "accent2": "#B8E109",
-          "accent3": "#95928C",
-          "accent4": "#E48A1B",
-          "accent5": "#9E1BE4",
-          "accent6": "#1BE4A1",
-          "dark1": "#000000",
-          "dark2": "#2C2C2C",
-          "followedHyperlink": "#C30052",
-          "hyperlink": "#0078D7",
-          "light1": "#FFFFFF",
-          "light2": "#EFEFEF",
+          "accent1": "#4720CF",
+          "accent2": "#739B24",
+          "accent3": "#982AC8",
+          "accent4": "#D17816",
+          "accent5": "#6B6861",
+          "accent6": "#21A279",
+          "dark1": "#302E37",
+          "dark2": "#383449",
+          "followedHyperlink": "#982AC8",
+          "hyperlink": "#4720CF",
+          "light1": "#F8F7FA",
+          "light2": "#EBE9F1",
           "summary": "Expressive purple, green, and orange accents for creative decks.",
           "description": "A vibrant mixed-accent scheme for presentations that need personality, motion, and visual variety.",
           "tags": [
@@ -364,28 +361,28 @@
             "distinctive"
           ]
         },
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#2874A6",
-          "accent2": "#1B4F72",
-          "accent3": "#5499C7",
-          "accent4": "#7BDBB2",
-          "accent5": "#3AC67A",
-          "accent6": "#24A89E",
-          "dark1": "#000000",
-          "dark2": "#011842",
-          "followedHyperlink": "#551A8B",
-          "hyperlink": "#0000EE",
-          "light1": "#FFFFFF",
-          "light2": "#F0F0F0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "professional",
-            "trustworthy",
-            "calm",
-            "technical",
-            "versatile"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
           ]
         }
       },
@@ -401,16 +398,22 @@
           "type": "sans-serif",
           "description": "Lucida Sans is a sans serif OPF font scheme for Latin presentations, using Lucida Sans for both headings and body text."
         },
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
+        "lora-figtree": {
+          "name": "Lora and Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
         }
       },
       "layouts": {

@@ -89,7 +89,8 @@ const PLAN = full
     ...SCHEMES.slice(1).map(scheme => [scheme, matrix(scheme, {titles: ['long', 'wrapping'], blocks: ['text', 'bullets', 'code', 'shape'], bodies: [false]}), FORMATS.slice(0, 1)])];
 
 test('the regression deck converts with a demand-loaded handle (split title beside a shape)', async () => {
-  const deck = {slides: [{title: TITLES.long, blocks: [{shape: 'rect'}]}]};
+  // The regression deck was reported on Aptos (DD-07b: the engine default is Figtree now), so it names the aptos scheme.
+  const deck = {design: {fontScheme: 'aptos'}, slides: [{title: TITLES.long, blocks: [{shape: 'rect'}]}]};
   const fonts = await handle(deck);
   for (const [format, extra] of FORMATS) {
     const {findings} = await convert(deck, {...renderOptions, date, format, fonts, ...extra});
@@ -103,10 +104,11 @@ test('the regression deck converts with a demand-loaded handle (split title besi
 test('the browser analysis reports the real-metrics faces too', async () => {
   // The browser handle shares this analysis (lazyFacesNeeded with the registry's measurement). Hold only what the narrow pass
   // finds for the regression deck, and the real-metrics pass must still ask for the qualifier's body face.
-  const deck = {slides: [{title: TITLES.long, blocks: [{shape: 'rect'}]}]};
+  // The regression deck was reported on Aptos (DD-07b: the engine default is Figtree now), so it names the aptos scheme.
+  const deck = {design: {fontScheme: 'aptos'}, slides: [{title: TITLES.long, blocks: [{shape: 'rect'}]}]};
   const whole = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
   const narrow = presentationFaces(deck, renderOptions, {faces: whole.registry.describeFaces(), policy: 'visual'});
-  const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual', presentation: {slides: [{title: 'Quarterly review'}]}, renderOptions});
+  const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual', presentation: {design: {fontScheme: 'aptos'}, slides: [{title: 'Quarterly review'}]}, renderOptions});
   const held = fonts.registry.describeFaces({selection: true});
   assert.ok(narrow.every(face => held.some(h => h.family === face.family && h.weight === face.weight && h.italic === face.italic)), 'the narrow faces are held');
   const lazy = whole.registry.describeFaces().filter(face => !held.some(h => h.family === face.family && h.weight === face.weight && h.italic === face.italic))

@@ -35,7 +35,7 @@ const cases = [
   ["the default (no design)", { slides: [slide] }, 0, undefined],
   ["the deck's font scheme", { design: { fontScheme: "roboto" }, slides: [slide] }, 0, undefined],
   ["a slide's own font scheme", { design: { fontScheme: "roboto" }, slides: [slide, { ...slide, id: "t", design: { fontScheme: "georgia" } }] }, 1, undefined],
-  ["a theme's font scheme", { design: { theme: "classic" }, slides: [slide] }, 0, undefined],
+  ["a theme's font scheme", { design: { theme: "studio" }, slides: [slide] }, 0, undefined],
   ["an inline font scheme", { design: { fontScheme: { id: "x", major: "Inter", minor: "Inter" } }, slides: [slide] }, 0, undefined],
   ["a scheme only a per-call host catalog has", { catalogs: { host: { source: "pkg:host" } }, design: { fontScheme: "host:host-lora" }, slides: [slide] }, 0, [{ source: "pkg:host", fontSchemes: { "host-lora": { name: "Host Lora", major: "Lora", minor: "Lora" } } }]],
 ];
@@ -45,14 +45,14 @@ for (const [name, presentation, index, extra] of cases) {
   const names = [...new Set([expected.heading, expected.body])].sort();
   assert.deepEqual(drawn, names, `${name}: composition measures the families core resolved (${names.join(", ")})`);
 }
-assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }), ["Roboto"], "a deck that sets roboto composes in Roboto, not the default Aptos");
-assert.deepEqual(familiesOf({ slides: [slide] }), ["Aptos", "Aptos Display"]);
-assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }, {}, 0, []), ["Aptos", "Aptos Display"], "with no catalog registered roboto is unresolved: the engine default");
+assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }), ["Roboto"], "a deck that sets roboto composes in Roboto, not the default Figtree");
+assert.deepEqual(familiesOf({ slides: [slide] }), ["Figtree"], "the engine default is figtree (DD-07b)");
+assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] }, {}, 0, []), ["Figtree"], "with no catalog registered roboto is unresolved: the engine default");
 
 // The editor composes what the renderer draws: same geometry through the same context.
 {
   const { fonts } = recorder();
-  const presentation = { design: { theme: "classic", fontScheme: "roboto" }, slides: [slide, { id: "two", title: "Two", items: ["a", "b", "c"] }] };
+  const presentation = { design: { theme: "studio", fontScheme: "roboto" }, slides: [slide, { id: "two", title: "Two", items: ["a", "b", "c"] }] };
   const editor = createEditorSession(presentation, { catalogs: gallery });
   for (const index of [0, 1]) {
     assert.deepEqual(editor.composeSlide(index, { fonts }).items, resolvePresentation(presentation, { fonts, catalogs: gallery }).slides[index].geometry.items, `slide ${index}: editor and renderer geometry agree`);

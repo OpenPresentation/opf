@@ -33,7 +33,7 @@ const GALLERY = defaultCatalog.source;
   assert.ok(families.has('Roboto'), `composition measured with Roboto: ${[...families]}`);
   assert.ok(![...families].some((family) => /^Aptos/.test(family)), `and not with Aptos: ${[...families]}`);
 }
-// No design at all: the engine default font scheme (ENGINE_DEFAULT_FONT_SCHEME, Aptos) is measured, with or without a catalog.
+// No design at all: the engine default font scheme (ENGINE_DEFAULT_FONT_SCHEME, studio's Figtree since DD-07b) is measured, with or without a catalog.
 for (const render of [toSvg, bare.toSvg]) {
   const { families, fonts } = recorder();
   render(deck(undefined), { fonts });
@@ -107,8 +107,9 @@ for (const render of [toSvg, bare.toSvg]) {
   assert.equal(toSvg(deck({ fontScheme: 'no-such-scheme' }), 1), engineDefault, 'an unknown font scheme draws the engine default');
   assert.equal(toSvg(deck({ theme: 'no-such-theme' }), 1), engineDefault, 'an unknown theme draws the engine default theme');
   assert.equal(toSvg(deck({ colorScheme: 'no-such-colors' }), 1), engineDefault, 'an unknown colour scheme draws the engine default colours');
-  // The engine defaults are the gallery's minimal theme's draw fields with cool-horizon and Aptos.
-  assert.equal(toSvg(deck({ theme: 'minimal' }), 1), engineDefault, 'the gallery minimal theme draws as the engine default');
+  // DD-07b: the engine defaults are the draw fields of the gallery theme studio (its color scheme, font scheme, background and variants), so a
+  // deck that names studio draws as one that names no theme.
+  assert.equal(toSvg(deck({ theme: 'studio' }), 1), engineDefault, 'the studio theme draws as the engine default');
   const unlaidOut = { ...deck(undefined), slides: [{ ...slide, layout: 'no-such-layout' }] };
   const layouts = report(unlaidOut);
   assert.equal(toSvg(unlaidOut, 1), toSvg({ ...unlaidOut, slides: [slide] }, 1), 'an unknown layout composes automatically');

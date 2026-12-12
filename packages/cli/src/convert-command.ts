@@ -24,7 +24,7 @@ type Target = { kind: "deck"; format: DeckFormat } | { kind: "export"; format: E
 const MD_INPUT = ["split", "title"] as const;
 const YAML_INPUT = ["aliases"] as const;
 const PPTX_INPUT = ["signals"] as const;
-const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "as", "date", "asset-dir", "fonts"] as const;
+const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir", "fonts"] as const;
 const MEDIA: Record<string, string> = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip" };
 
 export const spec: CommandSpec = {
@@ -33,7 +33,7 @@ export const spec: CommandSpec = {
 	summary: "Convert a deck or a .pptx to another form: a deck form, PDF, PPTX, PNG or SVG per slide, a .zip of slides, or stdout.",
 	operands: ["<input> (a deck, a .pptx, or - for stdin)", "<output> (a file whose extension names the format, or - for stdout with --to)"],
 	positional: [2, 2],
-	values: ["from", "to", "fail-on", "split", "title", "signals", "slides", "scale", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "as", "date", "asset-dir"],
+	values: ["from", "to", "fail-on", "split", "title", "signals", "slides", "scale", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir"],
 	repeated: ["fonts"],
 	flags: ["force", "aliases", "schema-comment", "drop-unsupported", "include-hidden", "paginate", "keep-slides", "raster"],
 	help: `Formats. Input: .json, .opf.yaml/.yaml/.yml, .opf.md and a plain .md (OPF Markdown, an outline included), .pptx, or -
@@ -80,6 +80,11 @@ Flags, each only where its format is involved (otherwise exit 2):
                                                   each Latin text family as Arial, Georgia, Courier New or Times New Roman,
                                                   on every Windows and macOS machine, and lay the text out with it, so every
                                                   viewer breaks lines where the file does (typeface-replaced)
+                   --embed-fonts <open|none>      open (the default): write the open font faces the file names (OFL, Apache,
+                                                  MIT or UFL licensed, and embeddable by their own permissions) into it,
+                                                  whole, so PowerPoint shows them where they are not installed; a licensed
+                                                  font (Aptos, Calibri) is never embedded (font-not-embedded names an open one
+                                                  that could not be). none: embed no font, as earlier releases did
                    --reader <powerpoint|keynote>  the application the file is for. powerpoint (the default) sets nothing.
                                                   keynote sets --typefaces safe --slide-numbers static --smart-art shapes
                                                   (a flag given beside it wins), for a file read in Keynote; a PowerPoint
@@ -173,6 +178,7 @@ export async function run(args: string[], host: Host): Promise<void> {
 	oneOf("--slide-numbers", options["slide-numbers"], ["static", "live"] as const);
 	oneOf("--typefaces", options.typefaces, ["selected", "safe"] as const);
 	oneOf("--reader", options.reader, ["powerpoint", "keynote"] as const);
+	oneOf("--embed-fonts", options["embed-fonts"], ["open", "none"] as const);
 	oneOf("--as", options.as, ["native", "images"] as const);
 	oneOf("--text", options.text, ["fonts", "system", "paths"] as const);
 
@@ -334,6 +340,8 @@ async function exportDeck(
 			slideNumbers: text("slide-numbers"),
 			typefaces: text("typefaces"),
 			reader: text("reader"),
+			// DD-30: a PPTX carries the open faces it names unless --embed-fonts none; a pictures-only PPTX has no text to draw.
+			embedFonts: text("embed-fonts") ?? (target.format === "pptx" && text("as") !== "images" ? "open" : undefined),
 			as: text("as"),
 			fonts: repeated.fonts,
 			paginate: options.paginate === true ? true : options["keep-slides"] === true ? false : undefined,

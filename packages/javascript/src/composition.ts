@@ -85,14 +85,14 @@ export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isR
 export {ARROW_ADJUST,CHEVRON_ADJUST,FLOW_ROUND_ADJUST,LINEAR_ARRANGEMENTS,LINEAR_TEXT_MARGINS,SMART_ART_SCALES,chevronNodes,flowNodes,isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_ARROW_LENGTH,OPF_ARROW_ROOM,OPF_ARROW_THICKNESS,OPF_CHEVRON_DEPTH,OPF_COLUMN_ARROW_LENGTH,OPF_COLUMN_ARROW_THICKNESS,OPF_COLUMN_ROOM,OPF_LINES_MAX,verticalFlowNodes,type LinearArrangement,type LinearGeometry} from './linear-arrangements.js';
 export {emphasisSurface, EMPHASIS_TEXT_MIN_CONTRAST, EMPHASIS_SURFACE_MIN_CONTRAST} from './color.js';
 export type {EmphasisSurface} from './color.js';
-export {BUILT_IN_MASKS, composeShape, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
+export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
 export type {ComposedArrowhead, ComposedFill, ComposedGradient, ComposedShape, ComposedShapePath, ComposedStroke, ShapeEnd, ShapeStyleLook, ShapeStyleName} from './shape-block.js';
 export {CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
 export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, ConnectionSite, ConnectorEnd, ConnectorFrame, ConnectorPreset, ConnectorRoute, ConnectorRouteGeometry, OverlayEdge, OverlayIssue, OverlayLayer} from './overlay-shapes.js';
-export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES} from './color.js';
+export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
 export {mixOklab,srgbToOklab,oklabToSrgb} from './oklab.js';
-export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartHighlightColors, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE} from './color.js';
+export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartHighlightColors, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE} from './color.js';
 export type {ChartColorContext, ChartPaletteOptions, ColorAccentSlot, ColorBaseSlot, ColorMap, LayoutVariantDeck, LayoutVariantRole, ColorVariant, ColorVariantBackground, ColorVariantInput, SchemeColor, SchemeNeutrals, ResolveColorRefOptions, ResolveColorRefRoles, ResolveColorRolesOptions, ResolvedColorRoles} from './color.js';
 export {resolveScriptFonts, resolveSlideDirection, scriptFontRole} from './script-fonts.js';
 export {itemizeScripts, scriptOfCharacter, type ScriptTextRun, type ScriptItemizationProfile} from './script-itemization.js';
@@ -102,7 +102,7 @@ export {CODE_HIGHLIGHT_LANGUAGES, CODE_HIGHLIGHT_MAX_LENGTH, CODE_PANEL_BACKGROU
 export type {CodeRun, CodeSyntaxPalette, CodeSyntaxPaletteOptions, CodeSyntaxPaletteTheme, CodeToken, CodeTokenKind} from './code-syntax.js';
 export {METRIC_TREND_ARROW_GAP, METRIC_TREND_ARROW_SIZE, METRIC_TREND_MIN_CONTRAST, METRIC_TREND_SHAPES, METRIC_VALUE_MIN_CONTRAST, metricPillFill, metricTrendColor, metricTrendMark, metricTrendPoints, metricValueColor} from './metric-trend.js';
 export type {MetricSentiment, MetricTrend, MetricTrendColorOptions, MetricTrendMark} from './metric-trend.js';
-export {blockArcPath, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeValueFill} from './metric-gauge.js';
+export {blockArcPath, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_NEUTRAL_STEP, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_DISTANCE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNeutralContrasts, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeTrackFillFor, metricGaugeValueFill} from './metric-gauge.js';
 export type {MetricGaugeArc, MetricGaugeBand, MetricGaugeColors, MetricGaugeDrawing, MetricGaugeEnd, MetricGaugeInput, MetricGaugeLayout} from './metric-gauge.js';
 export {TIMELINE_OUTLINE_MIN_CONTRAST, TIMELINE_STATUSES, TIMELINE_TEXT_MIN_CONTRAST, timelineMarkerShapes, timelineTextColor} from './timeline-status.js';
 export type {TimelineMarkerShape, TimelineStatusColors} from './timeline-status.js';
@@ -114,7 +114,7 @@ export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitma
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
 import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
-import {composeShape,composeStroke,isPresetShape,isShapeBlock,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
+import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,documentIcons,iconColors,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
@@ -547,6 +547,12 @@ export interface ComposedItem {
   /** LH-48: the growth (`TableLayoutOptions.growth`) of a lone table that filled too little of the body; engines lay the table out with it. */
   tableGrowth?: number;
   /**
+   * DD-23: the row height, in canvas pixels, of a table that is the slide's main block and filled under TABLE_FILL_TARGET of the body:
+   * every row is at least this tall (`TableLayoutOptions.rowHeight`), so the table covers about TABLE_FILL_TARGET of the body. Engines lay
+   * the table out with it, so the preview and the PPTX rows agree. Absent on every other item.
+   */
+  tableRowHeight?: number;
+  /**
    * LH-113: the body rows (0-based, after the header) a table draws on its highlight tint: the rows `table.highlight` names, else the
    * rows the slide's texts name (chart-focus.ts `tableSlideFocus`). Engines pass it to `layoutTable` (`TableLayoutOptions.highlight`).
    */
@@ -818,7 +824,8 @@ export type ImageEdge = 'left' | 'right' | 'top' | 'bottom';
 export interface ImageFocus { x: number; y: number }
 /**
  * A frame mask (SH-02: any of the 187 DrawingML presets). `path` is SH-01's evaluated preset outline at the frame, in reference pixels;
- * `kind` and `preset` are the preset name.
+ * `kind` and `preset` are the preset name. E7: a roundRect frame that reaches the slide's edge is squared on that edge (edgeSquaredMask),
+ * as `rect`, `round2SameRect` or, where no preset draws the corners left, `custom`: no preset, `path` is the outline (a:custGeom in PPTX).
  */
 export interface ImageShape {
   kind: string;
@@ -1410,7 +1417,7 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number } }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
@@ -1436,7 +1443,8 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   if (context.anchor && fit === 'contain' && !aspect && box.height < frameArea.height) box.y = frameArea.y + anchoredOffset(frameArea.height - box.height, context.anchor);
   box = roundBox(box);
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
-  const shape = imageShape(kindName, box, record(host.adjust));
+  // E7: a rounded frame that reaches the slide's edge draws no rounded corner on that edge: a bled picture is square where it bleeds.
+  const shape = edgeSquaredMask(imageShape(kindName, box, record(host.adjust)), box, context.canvas);
   const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape };
   // SH-02: the picture's line takes the whole stroke vocabulary; a stroke without a color is the slide's neutral line (engines' border color).
   const stroke = host.stroke === undefined ? undefined : composeStroke(host.stroke, scale, { width: PICTURE_STROKE_WIDTH, join: 'miter' });
@@ -1867,6 +1875,15 @@ const WRAP_TOLERANCE = .01;
 interface WrappedLine { start: number; end: number; hard: boolean }
 /** A sentence or clause end (with closing marks): a break after it reads better than one in the middle of a phrase. */
 const SENTENCE_END = /[.!?\u2026\u3002\uff01\uff1f]["'\u201d\u2019)\]\u00bb]*$/u, CLAUSE_END = /[,;:\u2013\u2014\u060c\u061b\uff0c\u3001\uff1b\uff1a]["'\u201d\u2019)\]\u00bb]*$/u;
+/**
+ * DD-44: what a line that ends a sentence is worth to the balancer, in its cost (the sum over the lines of the squared share by which a
+ * line misses the mean width): the cost of two lines of which the shorter is half the longer (each misses the mean by a third, 2/9 in
+ * all), which is where LH-130 stops reading two lines as one even block (EVEN_LINE_SHARE). So a heading of two sentences breaks between
+ * them while its lines are even in that sense, and breaks for even widths when the sentences are less alike ("Go. Then tell every team
+ * what the pilot showed."). The former 0.02 lost to any nearly even pair of lines: with a face's real widths "A smaller pilot. A /
+ * clearer decision." (413 and 400 px) beat "A smaller pilot. / A clearer decision." (362 and 450 px).
+ */
+const SENTENCE_BREAK_CREDIT = 2 / 9;
 /** The balancer reads at most this many words per paragraph; a longer heading keeps its greedy wrap. */
 const BALANCE_MAX_WORDS = 48;
 /**
@@ -1880,7 +1897,8 @@ const AUTHORED_GAP = /\t|[^\S\r\n\u00a0\u202f\ufeff]{2}/u;
 /**
  * WI-4 (P15), the `text-wrap: balance` rule for headings. Each wrapped paragraph of a greedy wrap keeps its line count (and so its
  * size); the balancer picks the break set of that many lines that minimizes the variance of the line widths, with a small credit
- * for a line that ends a sentence or a clause, so "A smaller pilot. A clearer decision." breaks after "pilot." and not after "A".
+ * for a line that ends a clause and a larger one for a line that ends a sentence (SENTENCE_BREAK_CREDIT), so "A smaller pilot. A clearer
+ * decision." breaks after "pilot." and not after "A".
  * Every line stays within `boxWidth`. Returns the word-start offsets that begin a new line, `undefined` when nothing wraps.
  */
 function balancedBreaks(text:string,lines:readonly WrappedLine[],widthOf:(start:number,end:number)=>number,boxWidth:number):Set<number>|undefined {
@@ -1904,7 +1922,7 @@ function balancedBreaks(text:string,lines:readonly WrappedLine[],widthOf:(start:
     };
     const target=span(0,total)/count;
     if (!(target>0)) return;
-    const credit=(last:number)=>last>=total?0:SENTENCE_END.test(words[last-1]!.text)?.02:CLAUSE_END.test(words[last-1]!.text)?.01:0;
+    const credit=(last:number)=>last>=total?0:SENTENCE_END.test(words[last-1]!.text)?SENTENCE_BREAK_CREDIT:CLAUSE_END.test(words[last-1]!.text)?.01:0;
     // best[line][last]: the least cost of setting words[0, last) in `line` lines.
     const best:number[][]=Array.from({length:count+1},()=>Array<number>(total+1).fill(Infinity)),from_:number[][]=Array.from({length:count+1},()=>Array<number>(total+1).fill(-1));
     best[0]![0]=0;
@@ -2173,6 +2191,17 @@ export const LONE_DISPLAY_SIZES = { text: 43, list: 37, table: 32, quote: 56, qu
  * one short line, grows to at most LONE_METRIC_TARGET.
  */
 export const LONE_FILL = .5, LONE_TARGET = .6, LONE_METRIC_TARGET = .8;
+/**
+ * DD-23: a table that is the slide's main block (its lone block) and covers under TABLE_FILL_TARGET of the body, once its type has grown
+ * (LH-48), stretches its rows so it covers TABLE_FILL_TARGET, each row at most TABLE_ROW_MAX reference pixels (twice the preferred 54 px
+ * row), and sits in the middle of the body (`ComposedItem.tableRowHeight`).
+ */
+export const TABLE_FILL_TARGET = .62, TABLE_ROW_MAX = 108;
+/**
+ * DD-23: the default insets of a table cell, in reference pixels. Top and bottom are equal, so text centered in its row (a cell with no
+ * `anchor`) sits in the middle of the row in the preview and in PowerPoint, which centers a cell's text between its insets.
+ */
+export const TABLE_CELL_PADDING = { top: 6, right: 10, bottom: 6, left: 10 } as const;
 /**
  * LH-188: the ceilings, in reference pixels, of a one-message slide's message (oneMessageField) by its length in characters
  * (messageCharacters), as [up to so many characters, ceiling] from the shortest: a statement up to 16%, 11% and 7.5% of the 720 px short
@@ -4201,14 +4230,51 @@ export function fitRichText(input: readonly (string | RichTextRun)[], box: Layou
   const layout=richTextLayouter(input,box,requestedSize,options,minFontSizePx);
   return fitAtSizes(layout,requestedSize,richMinimum(input,requestedSize,minFontSizePx));
 }
+/**
+ * E3: the sizes the author wrote on the visible runs of a text, in the canvas pixels richTextLayouter draws them at (`fontSize` points
+ * times 4/3), and whether a visible run has none (it is drawn at the fit's own size). A run of whitespace alone is not visible. Undefined
+ * when no visible run carries a size, so the engine sizes the whole text.
+ */
+export function writtenRunSizes(value: unknown): { sizes: number[]; unsized: boolean } | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const sizes: number[] = [];
+  let unsized = false;
+  for (const entry of value) {
+    const run = typeof entry === 'string' ? { text: entry } : record(entry);
+    if (typeof run.text !== 'string' || !/\S/u.test(run.text)) continue;
+    if (typeof run.fontSize === 'number' && Number.isFinite(run.fontSize) && run.fontSize > 0) sizes.push(run.fontSize * 4 / 3);
+    else unsized = true;
+  }
+  return sizes.length ? { sizes, unsized } : undefined;
+}
+/** E3: the runs of a text with every written size scaled by `factor` (the text itself when it is 1 or the value has no runs). */
+function scaleRunSizes(value: unknown, factor: number): unknown {
+  if (!Array.isArray(value) || Math.abs(factor - 1) < 1e-9) return value;
+  return value.map(entry => entry && typeof entry === 'object' && typeof (entry as RichTextRun).fontSize === 'number' ? { ...entry, fontSize: (entry as RichTextRun).fontSize! * factor } : entry);
+}
+/**
+ * E3: the room a shape's text may take, measured down from the top of its text box: the text box less the insets, and the insets on the side
+ * the anchor makes the text overflow into, up to the edges of the shape's text rectangle (the preset's own a:rect). PowerPoint draws text
+ * that is taller than its insets allow there, around the middle of the box (or down from a top anchor, up from a bottom one), so a line
+ * that fits the text rectangle is drawn whole and is no overflow: a pill 0.035 of the slide high (25 px) holds a line of 12 pt text.
+ */
+function shapeRoom(shape: ComposedShape): LayoutBox {
+  const { top, bottom } = shape.padding;
+  const extra = shape.anchor === 'top' ? bottom : shape.anchor === 'bottom' ? top : 2 * Math.min(top, bottom);
+  return { ...shape.textBox, height: shape.textBox.height + extra };
+}
+/** A canvas pixel size in points on the reference slide, to one decimal (findings). */
+const pointSize = (px: number): number => Math.round(px * .75 * 10) / 10;
 /** Retain the existing relative shrink limit and enforce the floor on painted glyph sizes. */
-function richMinimum(input:readonly (string|RichTextRun)[],requested:number,minimum:number):number {
+function richMinimum(input:readonly (string|RichTextRun)[],requested:number,minimum:number,keepWritten=false):number {
   let floor=Math.min(requested,minimum),visible=false;
   for(const value of input) {
     const run=typeof value==='string'?{text:value}:value;
     if(!run.text)continue;
     const ratio=(run.fontSize===undefined?1:run.fontSize*4/3/requested)*(run.superscript||run.subscript?0.7:1);
-    floor=Math.max(floor,minimum/ratio);visible=true;
+    // E3 (keepWritten, table cells): a run with a written size under the floor is kept at it, never shrunk below it and never raised to the floor.
+    const least=keepWritten&&run.fontSize!==undefined?Math.min(minimum,ratio*requested):minimum;
+    floor=Math.max(floor,least/ratio);visible=true;
   }
   return visible?floor:minimum;
 }
@@ -4861,6 +4927,8 @@ export interface TableLayoutOptions {
    * `LONE_DISPLAY_SIZES.table`, and its preferred row height with it. Engines pass the item's value so they lay it out as composition did.
    */
   growth?: number;
+  /** DD-23: the least height of every row, in canvas pixels (`ComposedItem.tableRowHeight`): a main-block table's stretched rows. */
+  rowHeight?: number;
   /** LH-113: the body rows (0-based, after the header) drawn on the highlight tint (`ComposedItem.tableHighlight`); their cells are `highlighted`. */
   highlight?: readonly number[];
   /**
@@ -4946,7 +5014,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   // FR-07: the color scale's fill and text color of each shaded number cell (body row, column).
   const scaleOf=options.colorScale?resolveTableColorScale(inline,options.colorScale,resolveTableData(value,options.presentation).types):undefined;
   const cells=grid.rows.flat().map(cell=>{
-    const padding={top:8,right:10,bottom:4,left:10,...cell.style.padding};
+    const padding={...TABLE_CELL_PADDING,...cell.style.padding};
     const width=0;
     const style={fontFamily:options.fontFamily??'sans-serif',fontWeight:(cell.style.bold??cell.header)?700:400,italic:false,path:cell.valuePath};
     const numericDefault = cell.colSpan === 1 && numericColumns.has(cell.column);
@@ -4954,7 +5022,15 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     return {...cell,padding,width,textStyle:style,alignment};
   });
   const columnWidths=Array<number>(columnCount).fill(box.width/columnCount);
-  const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum):minimum;
+  // E3: a rich cell whose every visible run has a written size draws its lines at the height of those runs (its base size, which sets the
+  // line height, is its largest written size, `cellBase`), and a written size under the floor is drawn as written (`cellLeast`: the
+  // table never shrinks it, and opf/min-font-size reports it). The cell keeps the table's one trial size: its runs scale with `trial`.
+  const writtenOf=new Map(cells.map(cell=>[cell,writtenRunSizes(cell.value)] as const));
+  const cellBase=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written&&!written.unsized?Math.max(...written.sizes):requested;};
+  const cellLeast=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written?Math.min(minimum,...written.sizes,...(written.unsized?[requested]:[])):minimum;};
+  const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum,true):minimum;
+  // A rich cell laid out at the trial size `size` (requested-relative): its base is drawn at `size` of `cellBase`, its runs at `size / requested` of their own size.
+  const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
   // RR-90: every cell is set at one trial size (the table shrinks together toward the floor, see the loop below). A run's own
   // fontSize stays relative to the nominal size, so `requested` is the reference and `trial` the size the cells are drawn at.
   let trial=requested;
@@ -4962,7 +5038,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   const fitCell=(cell:typeof cells[number],height:number):TextFit|RichTextFit=>{
     const textBox={x:0,y:0,width:Math.max(scale,cell.width),height:Math.max(scale,height)},size=cellSize(cell);
     return Array.isArray(cell.value)
-      ? richTextLayouter(cell.value,textBox,requested,{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,direction:options.direction},minimum)(size)
+      ? richCell(cell,textBox,size,options.direction)
       : fitText(flatten(cell.value),textBox,size,size,textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement),options.direction);
   };
   // WI-5 (P20): column widths from content. A column's minimum is its longest unbreakable word (a run of non-space characters) at the trial size,
@@ -4971,7 +5047,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   const horizontalPadding=(cell:typeof cells[number])=>(cell.padding.left+cell.padding.right)*scale;
   const measureText=(cell:typeof cells[number])=>textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement);
   const demand=(cell:typeof cells[number])=>{
-    const measure=measureText(cell),size=cellSize(cell);
+    const measure=measureText(cell),size=cellSize(cell)*cellBase(cell)/requested;
     let widest=0,longest=0;
     for(const line of flatten(cell.value).split(/\r\n|\r|\n/)){
       longest=Math.max(longest,measure(line.replace(/\t/g,'    '),size));
@@ -5020,7 +5096,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     const floor=cellMinimum(cell),size=gridFontSize(natural?Math.max(trial,floor):floor,floor);
     const textBox={x:0,y:0,width:Math.max(scale,cell.width),height:scale};
     const fit=Array.isArray(cell.value)
-      ?richTextLayouter(cell.value,textBox,requested,{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true},minimum)(size)
+      ?richCell(cell,textBox,size)
       :fitText(flatten(cell.value),textBox,size,size,textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement));
     return textHeight(fit)+(cell.padding.top+cell.padding.bottom)*scale;
   };
@@ -5034,7 +5110,8 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     const extra=Math.max(0,required(cell,preferredSize)-current)/cell.rowSpan;
     for(let r=cell.row;r<cell.row+cell.rowSpan;r++)heights[r]!+=extra;
   }
-  const preferred=natural.map(height=>Math.max(preferredRow,height));
+  // DD-23: a main-block table's rows are at least options.rowHeight tall.
+  const preferred=natural.map(height=>Math.max(preferredRow,options.rowHeight??0,height));
   for(let r=0;r<needed.length;r++)needed[r]=Math.min(preferred[r]!,needed[r]!);
   const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
   const preferredTotal=sum(preferred),naturalTotal=sum(natural),neededTotal=sum(needed);
@@ -5054,7 +5131,8 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     const cellBox={x:box.x+before.reduce((a,b)=>a+b,0),y:ys[cell.row]!,width:columnWidths.slice(cell.column,cell.column+cell.colSpan).reduce((a,b)=>a+b,0),height:ys[cell.row+cell.rowSpan]!-ys[cell.row]!};
     const available=cellBox.height-(cell.padding.top+cell.padding.bottom)*scale;
     const fit=fitCell(cell,available),height=textHeight(fit);
-    const offset=cell.style.anchor==='bottom'?Math.max(0,available-height):cell.style.anchor==='middle'?Math.max(0,(available-height)/2):0;
+    // DD-23: a cell with no anchor of its own sets its text in the middle of its row, as PowerPoint does with the export's `anchor="ctr"`.
+    const offset=cell.style.anchor==='bottom'?Math.max(0,available-height):cell.style.anchor==='top'?0:Math.max(0,(available-height)/2);
     const textBox={x:cellBox.x+cell.padding.left*scale,y:cellBox.y+cell.padding.top*scale+offset,width:Math.max(scale,cell.width),height:Math.max(scale,available-offset)};
     overflow ||= cell.width<=0||available<=0||fit.overflow;
     rows[cell.row]!.cells.push({value:cell.value,input:cell.input,path:cell.valuePath,sourcePath:cell.path,style:cell.style,alignment:cell.alignment,row:cell.row,column:cell.column,rowSpan:cell.rowSpan,colSpan:cell.colSpan,header:cell.header,rich:Array.isArray(cell.value),box:cellBox,textBox,textStyle:resolveTextStyle(cell.textStyle,options.textMeasurement),fit,...(fit.directions?{direction:fit.directions[0]}:{}),...(!cell.header&&highlighted.has(cell.row-headerRows)?{highlighted:true as const}:{}),...(()=>{const scaled=cell.header?undefined:scaleOf?.at(cell.row-headerRows,cell.column);return scaled?{scaled:{fill:scaled.fill,text:scaled.text}}:{};})()});
@@ -5075,8 +5153,24 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
 }
 /** LH-106: the language a slide draws its generated numbers in (table cells, list numerals), as a layout option. */
 const numberLanguage=(options:ComposeSlideOptions):{language?:string}=>{const language=languageInEffect(options.presentation,options.slideIndex);return language===undefined?{}:{language};};
-function tableOverflows(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number): boolean {
-  return box.width <= 0 || box.height <= 0 || layoutTable(value,box,{scale,minFontSizePx:settings.minFontSizePx,fontFamily:options.fontFamilies?.body,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),textMeasurement:options.textMeasurement,path,presentation:options.presentation, ...numberLanguage(options),...(growth?{growth}:{})}).overflow;
+function composedTable(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): TableLayout | undefined {
+  return box.width <= 0 || box.height <= 0 ? undefined : layoutTable(value,box,{scale,minFontSizePx:settings.minFontSizePx,fontFamily:options.fontFamilies?.body,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),textMeasurement:options.textMeasurement,path,presentation:options.presentation, ...numberLanguage(options),...(growth?{growth}:{}),...(rowHeight?{rowHeight}:{})});
+}
+function tableOverflows(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): boolean {
+  return composedTable(value,box,scale,settings,options,path,growth,rowHeight)?.overflow ?? true;
+}
+/** DD-23: the sizing a composed table is laid out with: its growth (LH-48) and its stretched rows (`tableRowHeight`). */
+function tableSizing(item: ComposedItem): { growth?: number; rowHeight?: number } {
+  return { ...(item.tableGrowth ? { growth: item.tableGrowth } : {}), ...(item.tableRowHeight ? { rowHeight: item.tableRowHeight } : {}) };
+}
+/** E3: the first run of a table drawn smaller than the size written on it (the table shrank to fit), as canvas pixel sizes; undefined when none is. */
+export function tableWrittenShrink(layout: TableLayout): { written: number; drawn: number } | undefined {
+  for (const row of layout.rows) for (const cell of row.cells) for (const line of 'richLines' in cell.fit ? (cell.fit as RichTextFit).richLines : []) for (const fragment of line.fragments) {
+    const size = fragment.run.fontSize;
+    if (fragment.kind || fragment.run.superscript || fragment.run.subscript || typeof size !== 'number') continue;
+    if (fragment.fontSize < size * 4 / 3 - 1 / FONT_SIZE_GRID_PER_PX - FONT_GRID_EPSILON) return { written: size * 4 / 3, drawn: fragment.fontSize };
+  }
+  return undefined;
 }
 function flatten(value: unknown): string {
   if (value == null) return "";
@@ -5138,7 +5232,9 @@ function regionBox(parts: [number[], number[]], area: LayoutBox, requestedGap: n
 }
 function gridGeometry(count: number, area: LayoutBox, cols: number, gap: number, weights: number[], vertical: boolean) {
   const rowCount = Math.ceil(count / cols);
-  gap = Math.min(gap, area.width / (cols * 2), area.height / (rowCount * 2));
+  // A gap is held to half a track only along an axis it separates: one row of blocks has no gap between rows, so a short row keeps its
+  // gap between blocks (E7: an authored row measured at one block's height, not at its stacked height, kept the slide's gap).
+  gap = Math.min(gap, cols > 1 ? area.width / (cols * 2) : Infinity, rowCount > 1 ? area.height / (rowCount * 2) : Infinity);
   const tracks = (length: number, total: number, weighted: boolean) => {
     const values = Array.from({ length }, (_, i) => weighted ? weights[i] ?? 1 : 1);
     const sum = values.reduce((a, b) => a + b, 0);
@@ -5378,7 +5474,7 @@ function bodyReadability(result: SlideComposition, options: ComposeSlideOptions)
       }
     } else if (item.field === 'table') {
       let table: TableLayout | undefined;
-      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) }); } catch { table = undefined; }
+      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
       for (const row of table?.rows ?? []) for (const cell of row.cells) { add(cell.fit.fontSize); if (('richLines' in cell.fit ? (cell.fit as RichTextFit).richLines.length : cell.fit.lines.length) > 1) wrappedCells++; }
     } else { add(item.text?.fontSize); split(item.value, item.text); }
   }
@@ -5565,7 +5661,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
     }
     if (item.field === 'table') {
       let table: TableLayout | undefined;
-      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) }); } catch { table = undefined; }
+      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
       return [item.box.y, item.box.y + Math.min(item.box.height, table?.height ?? item.box.height)];
     }
     if (item.field === 'code') return [item.box.y, item.box.y + item.box.height];
@@ -5824,9 +5920,15 @@ const AUTHORED_KEYS: ReadonlySet<string> = new Set(['value', 'payload', 'host'])
  */
 function cellComposition(input: unknown, options: ComposeSlideOptions): { slide: Record<string, unknown>; path: (value: string) => string } | undefined {
   if (options.layout !== null && typeof options.layout === 'object') return undefined;
-  const source = record(input), placed = cellBlocks(source);
-  if (!placed) return undefined;
+  const source = record(input), cells = cellBlocks(source);
+  if (!cells) return undefined;
+  // E9 (opf#1591): a picture placed on a slide edge (`placement`, its cell along that edge) takes its band there as on any slide and is
+  // no block of the grid: it stays in the engine's `blocks` (composeLayout places it and gives its cell's columns or rows away), and
+  // the headings and the other cells compose in the free area beside it. A slide of nothing but placed pictures composes as blocks.
+  const bands = cells.filter(({ block }) => edgePicture(block)), placed = cells.filter(entry => !bands.includes(entry));
+  if (!placed.length) return undefined;
   const { blocks: _blocks, ...slide } = source as Record<string, unknown>;
+  if (bands.length) slide.blocks = bands.map(entry => entry.block);
   const base = `slides.${options.slideIndex ?? 0}`, single = new Map<string, number>(), many = new Map<string, number[]>();
   const authored = ({ block }: CellBlock): Record<string, unknown> => { const { region: _region, ...rest } = block; return rest; };
   for (const cell of cellsInReadingOrder(placed)) {
@@ -5836,14 +5938,18 @@ function cellComposition(input: unknown, options: ComposeSlideOptions): { slide:
   }
   const escape = (text: string) => text.replace(/[.+]/g, match => `\\${match}`);
   const pattern = new RegExp(`^${escape(base)}\\.(${[...single.keys(), ...many.keys()].map(escape).join('|')})(?=\\.|$)(\\.blocks\\.(\\d+)(?=\\.|$))?`);
-  const path = (value: string): string => value.replace(pattern, (whole, cell: string, nested: string | undefined, index: string | undefined) => {
-    const own = single.get(cell);
-    if (own !== undefined) return `${base}.blocks.${own}${nested ?? ''}`;
-    const block = index !== undefined ? many.get(cell)?.[Number(index)] : undefined;
-    return block !== undefined ? `${base}.blocks.${block}` : whole;
-  });
+  const band = new RegExp(`^${escape(base)}\\.blocks\\.(\\d+)(?=\\.|$)`);
+  const path = (value: string): string => band.test(value) ? value.replace(band, (whole, index: string) => { const own = bands[Number(index)]?.index; return own !== undefined ? `${base}.blocks.${own}` : whole; })
+    : value.replace(pattern, (whole, cell: string, nested: string | undefined, index: string | undefined) => {
+      const own = single.get(cell);
+      if (own !== undefined) return `${base}.blocks.${own}${nested ?? ''}`;
+      const block = index !== undefined ? many.get(cell)?.[Number(index)] : undefined;
+      return block !== undefined ? `${base}.blocks.${block}` : whole;
+    });
   return { slide, path };
 }
+/** A top-level image block placed on a slide edge (FA-22): composeLayout's placement takes it out of the flow. */
+const edgePicture = (block: Record<string, unknown>): boolean => block.placement !== undefined && block.image !== undefined && !Array.isArray(block.blocks);
 /** Rewrite every path string of a composition in place (cellComposition), leaving the author's payloads and objects alone. */
 function rewritePaths(value: unknown, path: (value: string) => string, authored: WeakSet<object>, seen = new WeakSet<object>()): void {
   if (value === null || typeof value !== 'object' || seen.has(value) || authored.has(value)) return;
@@ -5886,7 +5992,15 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   if (options.messageSurface) result.surface = options.messageSurface;
   // SH-04: the overlay goes on the slide's final composition (every arrangement, growth and recomposition settled), so it never moves
   // content and follows the blocks it is attached to; its text is fitted by the slide's own fitter (composeLayout's overlay pass).
-  if (hasOverlayShapes(input)) composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
+  if (hasOverlayShapes(input)) {
+    composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
+    // E7: the automatic scrim was measured before the overlay existed; text on an opaque shape of the overlay needs none, so it is measured again.
+    if (result.backgroundImage?.scrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
+      const { scrims: _scrims, ...background } = result.backgroundImage;
+      result.backgroundImage = background;
+      withPictureScrim(input, options, result);
+    }
+  }
   return result;
 }
 function composeSlideOnce(input: unknown, options: ComposeSlideOptions): SlideComposition {
@@ -6012,6 +6126,12 @@ export function textInkBox(item: ComposedItem, measurement: TextMeasurement | un
     return item.box;
   }
 }
+/** E7: an overlay shape behind the content that hides the picture under its whole frame: an unrotated, visible rectangle with an opaque solid fill. */
+function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
+  const shape = entry.shape, fill = shape.fill;
+  if (entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
+  return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
+}
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -6030,8 +6150,12 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
   let accent = false, muted = false, line = 0;
   // LH-158: the heading group on its panel reads on the panel's solid background color, so it needs no scrim of its own.
   const panel = result.pictureText?.panel, onPanel = (box: LayoutBox) => !!panel && box.x >= panel.box.x - .5 && box.x + box.width <= panel.box.x + panel.box.width + .5;
+  // E7: text drawn on an opaque rectangle of the slide's own shapes (an overlay shape behind the content) reads on that shape, not on the
+  // picture, so it gets no scrim: its scrim only washed the picture around the shape.
+  const backdrops = (result.overlayShapes ?? []).flatMap(entry => entry.kind === 'shape' && opaqueBackdrop(entry) ? [entry.shape.box] : []);
+  const onBackdrop = (box: LayoutBox) => backdrops.some(back => box.x >= back.x - .5 && box.y >= back.y - .5 && box.x + box.width <= back.x + back.width + .5 && box.y + box.height <= back.y + back.height + .5);
   for (const item of result.items) {
-    if (onPanel(item.box)) continue;
+    if (onPanel(item.box) || onBackdrop(result.direction === 'rtl' ? item.box : textInkBox(item, options.textMeasurement)) && (!item.caption || onBackdrop(item.caption.box))) continue;
     if (item.caption) body.push(item.caption.box);
     if (item.text && !item.frameBox && !item.emphasis) line = Math.max(line, item.text.lineHeight);
     if (item.frameBox || item.emphasis || item.codeLayout || ['image', 'video', 'embed', 'code', 'table', 'diagram'].includes(item.field)) continue;
@@ -6474,7 +6598,7 @@ function centerTemplate(input: unknown, options: ComposeSlideOptions, result: Sl
     if (internal) { const parts = (internal.parts as readonly { box: LayoutBox }[]); return [Math.min(item.box.y, ...parts.map(part => part.box.y)), Math.max(...parts.map(part => part.box.y + part.box.height), item.box.y)]; }
     if (item.field === 'table') {
       let table: TableLayout | undefined;
-      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) }); } catch { table = undefined; }
+      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
       return [item.box.y, item.box.y + Math.min(item.box.height, table?.height ?? item.box.height)];
     }
     const fit = item.text;
@@ -6772,7 +6896,7 @@ const TABLE_NOTE_GROWN_CELL_LINES = 3, TABLE_NOTE_GROWN_TARGET = .75;
 /** LH-75, LH-80: the most lines any one cell of a placed table is set on (Infinity when it cannot be laid out). */
 function tableCellLines(item: ComposedItem, options: ComposeSlideOptions, scale: number): number {
   try {
-    const laid = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) });
+    const laid = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) });
     return Math.max(1, ...laid.rows.flatMap(row => row.cells.map(cell => 'richLines' in cell.fit ? (cell.fit as RichTextFit).richLines.length : cell.fit.lines.length)));
   } catch { return Infinity; }
 }
@@ -6806,7 +6930,7 @@ function tableNote(input: unknown, options: ComposeSlideOptions, result: SlideCo
   // A template that sets the note beside the table already (table-beside) keeps its record's arrangement.
   if (lines < TABLE_NOTE_LINES || (result.regions && beside(table.box, note.box))) return undefined;
   const tableHeight = (item: ComposedItem) => {
-    try { return layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) }).height; } catch { return Infinity; }
+    try { return layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }).height; } catch { return Infinity; }
   };
   // Short: the table stacked, its cells unwrapped, takes under half the body (beside the note its wrapped cells make it taller).
   if (tableHeight(table) >= TABLE_NOTE_SHORT * bodyHeight(result)) return undefined;
@@ -7457,43 +7581,72 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // readability floor and never below it (a text that does not fit there overflows with a finding in `sink`), and placed at the
   // shape's anchor (`shape.textArea`). Shape blocks (placeShape) and overlay shapes share it.
   const fitShapeText = (shape: ComposedShape, value: unknown, textPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[], cap = Infinity): TextFit | RichTextFit | undefined => {
+    delete shape.textWrap;
     if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return undefined;
     const drawn = shape.textDirection === 'stacked' ? stackedText(value) : value;
     // SH-11: a style with bold text (intense) is measured bold, as both engines draw it, so PowerPoint wraps it where the preview does.
     if (shape.textBold) boldLabels.add(textPath);
-    const floor = snapFontSizeUp((minFontSizePx ?? 16) * scale), start = Math.max(floor, contentNominalSize('text') * scale);
-    let text: TextFit | RichTextFit = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, start, floor, textPath, undefined, 'center');
+    const plainText = contentText('text', drawn) ?? '', horizontal = (shape.textDirection ?? 'horizontal') !== 'vertical' && shape.textDirection !== 'vertical270';
+    // E3: the sizes the author wrote on the runs (writtenRunSizes). A written size is drawn as written: the text's base size (which sets the
+    // line height) is the largest written size, not the body size, so a line takes the height of its own runs; the runs never grow (SH-10)
+    // and never rise to the readability floor (a size under it is drawn, and opf/min-font-size reports it). They shrink together, down to the
+    // floor and never below it, only when the drawn lines do not fit the shape's room (shapeRoom), and a shrunk size is reported. `cap`
+    // lowers the size the engine starts from for text with no written size: the size its sibling shapes share (evenShapeText).
+    const written = writtenRunSizes(drawn);
+    const floor = snapFontSizeUp((minFontSizePx ?? 16) * scale), body = Math.max(floor, contentNominalSize('text') * scale);
+    const start = written && !written.unsized ? Math.max(...written.sizes) : Math.max(floor, Math.min(body, cap));
+    // The smallest drawn size at the start (a run without a written size is drawn at the start), and the base size at which it reaches the
+    // floor (the start itself when it is already under the floor).
+    const smallest = written ? Math.min(...written.sizes, ...(written.unsized ? [start] : [])) : start;
+    const lowest = written ? Math.min(start, start * floor / smallest) : floor;
+    const room = written && horizontal ? shapeRoom(shape) : shape.textBox;
+    // A fit at exactly the base size `size`, its written runs scaled with it (`size / start` of their size); the size the engine shrinks or grows from.
+    const at = (box: LayoutBox, size: number): TextFit | RichTextFit => written
+      ? fitContent('text', scaleRunSizes(drawn, size / start), plainText, box, size, smallest * size / start, textPath, undefined, 'center')
+      : fitContent('text', drawn, plainText, box, size, size, textPath, undefined, 'center');
+    const smaller = (size: number) => Math.max(lowest, gridFontSize(size - scale, lowest));
+    let text: TextFit | RichTextFit;
+    if (written) {
+      text = at(room, start);
+      for (let trial = 0, size = start; trial < 64 && text.overflow && size > lowest + FONT_GRID_EPSILON; trial++) text = at(room, size = smaller(size));
+    } else text = fitContent('text', drawn, plainText, shape.textBox, start, floor, textPath, undefined, 'center');
     // RR-105: text in a shape never breaks inside a word. A fit that would (a word wider than the text rectangle) is set on one line instead,
     // centered on the text rectangle and free to reach past its insets up to the shape's own edges (`textWrap: 'none'`; PowerPoint draws an
-    // unwrapped line the same way), at the largest size from the body size down at which the line fits there. Text that cannot be one line
+    // unwrapped line the same way), at the largest size from the start down at which the line fits there. Text that cannot be one line
     // shrinks, without breaking a word, in the text rectangle; when no size holds it, the overflow finding reports it.
-    const plainText = contentText('text', drawn) ?? '', words = plainText.split(/\s+/u).filter(Boolean).length;
+    const words = plainText.split(/\s+/u).filter(Boolean).length;
     const splitsWord = (fit: TextFit | RichTextFit) => fit.lines.flatMap(line => line.split(/\s+/u).filter(Boolean)).length > words;
     let wide: LayoutBox | undefined;
     if ((shape.textDirection ?? 'horizontal') === 'horizontal' && splitsWord(text)) {
       const centerX = shape.textBox.x + shape.textBox.width / 2, half = Math.min(centerX - shape.box.x, shape.box.x + shape.box.width - centerX);
-      const across = { ...shape.textBox, x: round(centerX - half), width: round(2 * half) };
+      const across = { ...room, x: round(centerX - half), width: round(2 * half) };
       let settled: TextFit | RichTextFit | undefined;
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
-        const oneLine = fitContent('text', drawn, plainText, across, size, size, textPath, undefined, 'center');
+        const oneLine = at(across, size);
         if (!oneLine.overflow && oneLine.lines.length === 1 && !splitsWord(oneLine)) { settled = oneLine; wide = across; break; }
-        if (size <= floor + FONT_GRID_EPSILON) break;
-        size = Math.max(floor, gridFontSize(size - 1, floor));
+        if (size <= lowest + FONT_GRID_EPSILON) break;
+        size = smaller(size);
       }
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
-        const kept = fitContent('text', drawn, plainText, shape.textBox, size, size, textPath, undefined, 'center');
+        const kept = at(room, size);
         if (!kept.overflow && !splitsWord(kept)) { settled = kept; break; }
-        if (size <= floor + FONT_GRID_EPSILON) break;
-        size = Math.max(floor, gridFontSize(size - 1, floor));
+        if (size <= lowest + FONT_GRID_EPSILON) break;
+        size = smaller(size);
       }
       text = settled ?? { ...text, overflow: true };
+    }
+    // E3: text the engine sizes that does not fit inside the insets even at the floor is drawn whole when its lines fit the shape's room
+    // (they reach into the insets, where PowerPoint draws them too), and is then not an overflow.
+    if (!written && !wide && horizontal && text.overflow) {
+      const roomy = at(shapeRoom(shape), text.fontSize);
+      if (!roomy.overflow && !splitsWord(roomy)) text = roomy;
     }
     if (wide) shape.textWrap = 'none';
     // SH-10: text that holds the body size in a large shape grows as a lone body block does: up the type scale, one step at a time, to the
     // display size of a paragraph, while it still fits at that size and fills at most LONE_TARGET of the text rectangle's height. It never
     // ends below the body size (growth only); text that does not hold the body size is fitted down to the floor as before. `cap` is the
-    // size its sibling shapes share (evenShapeText).
-    if (!wide && !text.overflow && text.fontSize >= start - FONT_GRID_EPSILON) {
+    // size its sibling shapes share (evenShapeText). E3: text with a written size never grows.
+    if (!written && !wide && !text.overflow && text.fontSize >= body - FONT_GRID_EPSILON) {
       const display = Math.min(cap, LONE_DISPLAY_SIZES.text * scale), floorPx = minFontSizePx ?? 16;
       const filled = (fit: TextFit | RichTextFit) => Math.max('richLines' in fit ? (fit as RichTextFit).height : fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
       for (let size = text.fontSize; ;) {
@@ -7505,39 +7658,64 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         size = next;
       }
     }
+    // E3: a written size drawn smaller than written is reported, as text that does not fit at the floor is.
+    const shrunk = written !== undefined && text.fontSize < start - FONT_GRID_EPSILON;
     if (text.overflow) sink.push({ code: 'text-overflow', path: textPath, message: 'The text does not fit inside the shape at the readable minimum size; give the shape more room (a larger cell or another aspectRatio), shorten the text or lower its padding.' });
-    // The text block sits at the shape's anchor in its box (PowerPoint's a:bodyPr anchor): the preview draws the fit in textArea.
-    const area = wide ?? shape.textBox, height = Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0);
-    const offset = Math.max(0, shape.anchor === 'middle' ? (area.height - height) / 2 : shape.anchor === 'bottom' ? area.height - height : 0);
+    else if (shrunk) sink.push({ code: 'text-overflow', path: textPath, message: `The text does not fit inside the shape at its written size of ${pointSize(start)} pt, so it is drawn at ${pointSize(text.fontSize)} pt; give the shape more room, shorten the text or lower its padding.` });
+    // The text block sits at the shape's anchor in its box (PowerPoint's a:bodyPr anchor): the preview draws the fit in textArea. E3: text
+    // taller than its box overflows it as PowerPoint draws it: around the middle of the box, upward from a bottom anchor, down from a top one.
+    const area = wide ? { ...wide, height: shape.textBox.height } : shape.textBox, height = Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0);
+    const offset = shape.anchor === 'middle' ? (area.height - height) / 2 : shape.anchor === 'bottom' ? area.height - height : 0;
     text = translateTextFit(text, round(offset));
-    shape.textArea = { x: area.x, y: round(area.y + offset), width: area.width, height: round(Math.min(area.height, height)) };
+    shape.textArea = { x: area.x, y: round(area.y + offset), width: area.width, height: round(height) };
     return text;
   };
-  // SH-10: sibling shapes keep one size, as sibling body blocks do (LH-43): of the shapes with one parent (the blocks of a group, or a
-  // slide's overlay shapes) whose text grew past the body size, each is set at the smallest size they all reached. A shape whose text
-  // is at or under the body size keeps it.
+  // Sibling shapes keep one size, as sibling body blocks do (LH-43); only text the engine sizes takes part (E3: a written size is kept).
+  // SH-10: of the shapes with one parent (the blocks of a group, or a slide's overlay shapes) whose text grew past the body size, each is
+  // set at the smallest size they all reached. E3: then, so a row of like shapes reads as one, of the shapes with one parent, one preset (or
+  // both a `path`) and one frame size (width and height within 1%), each is set at the smallest size any of them was fitted at. Shapes that
+  // differ in any of these keep their own size (a star beside rectangles does not set theirs).
   const shapeTexts = new Map<string, { value: unknown; textPath: string }>();
   const evenShapeText = (entries: readonly ComposedItem[]): void => {
-    const groups = new Map<string, ComposedItem[]>();
-    for (const item of entries) {
-      if (item.field !== 'shape' || !item.shape || !item.text || !shapeTexts.has(item.path)) continue;
-      // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
-      const parent = shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
-      groups.set(parent, [...(groups.get(parent) ?? []), item]);
-    }
-    for (const group of groups.values()) {
-      const start = (item: ComposedItem) => Math.max(snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), contentNominalSize('text') * scale);
-      // RR-105: a shape whose one word only fits past its text rectangle (textWrap 'none') does not hold the body size there, so it does not
-      // set its siblings' size (as when that word broke and the text shrank).
-      const grown = group.filter(item => item.text!.fontSize > start(item) + FONT_GRID_EPSILON), holding = group.filter(item => item.text!.fontSize >= start(item) - FONT_GRID_EPSILON && item.shape?.textWrap !== 'none');
-      if (!grown.length || holding.length < 2) continue;
-      const shared = Math.min(...holding.map(item => item.text!.fontSize));
-      for (const item of grown) {
-        if (item.text!.fontSize <= shared + FONT_GRID_EPSILON) continue;
-        const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared);
-        if (text) item.text = text;
+    const sized = entries.filter(item => item.field === 'shape' && item.shape && item.text && shapeTexts.has(item.path)
+      && !writtenRunSizes(item.shape.textDirection === 'stacked' ? stackedText(shapeTexts.get(item.path)!.value) : shapeTexts.get(item.path)!.value));
+    // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
+    const parentOf = (item: ComposedItem) => shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
+    const body = (item: ComposedItem) => Math.max(snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), contentNominalSize('text') * scale);
+    const byKey = (key: (item: ComposedItem) => string): ComposedItem[][] => {
+      const groups = new Map<string, ComposedItem[]>();
+      for (const item of sized) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
+      return [...groups.values()];
+    };
+    // E3: within one parent and preset, the shapes whose frames match the first of a row within 1% of its width and height.
+    const like = (a: ComposedItem, b: ComposedItem) => {
+      const near = (x: number, y: number) => Math.abs(x - y) <= .01 * Math.max(Math.abs(x), Math.abs(y));
+      return near(a.shape!.box.width, b.shape!.box.width) && near(a.shape!.box.height, b.shape!.box.height);
+    };
+    const rows = (): ComposedItem[][] => byKey(item => `${parentOf(item)}|${item.shape!.preset ?? 'path'}`).flatMap(group => {
+      const found: ComposedItem[][] = [];
+      for (const item of group) {
+        const row = found.find(candidate => like(candidate[0]!, item));
+        if (row) row.push(item); else found.push([item]);
       }
-    }
+      return found;
+    });
+    const even = (groups: ComposedItem[][], grownOnly: boolean) => {
+      for (const group of groups) {
+        // RR-105: a shape whose one word only fits past its text rectangle (textWrap 'none') does not set its siblings' size (as when that
+        // word broke and the text shrank); neither does one whose text overflows at the floor (it is reported, and would set every sibling there).
+        const fitted = group.filter(item => !item.text!.overflow), holding = fitted.filter(item => item.shape?.textWrap !== 'none' && (!grownOnly || item.text!.fontSize >= body(item) - FONT_GRID_EPSILON));
+        if (holding.length < 2) continue;
+        const shared = Math.min(...holding.map(item => item.text!.fontSize));
+        for (const item of fitted) {
+          if (item.text!.fontSize <= shared + FONT_GRID_EPSILON || (grownOnly && item.text!.fontSize <= body(item) + FONT_GRID_EPSILON)) continue;
+          const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared);
+          if (text) item.text = text;
+        }
+      }
+    };
+    even(byKey(parentOf), true);
+    even(rows(), false);
   };
   // SH-04: composeSlide's overlay pass: the slide's `shapes` on its final composition, their text fitted as a shape block's.
   const overlayOnto = (options as Record<symbol, unknown>)[OVERLAY_ONTO] as SlideComposition | undefined;
@@ -7574,7 +7752,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics);
   measuredPicture = backgroundImage !== undefined && typeof options.pictureLuminance === 'function';
   const regions = Object.keys(slide).filter(key => regionParts(key)).sort();
-  const regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
+  let regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
   const assets = record(options.presentation).assets;
   // WI-3 (P33): a slide composed with no layout shows its pictures whole unless a design or the block sets a fit: the default
   // fit of automatic composition is `contain`, a placed (edge) picture and every layout keep the engine default `cover`.
@@ -7601,14 +7779,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     area = { ...area, y: area.y + dy }; fit = translateTextFit(fit, dy);
     return { path: calloutPath, text, box, textBox: area, fit, textStyle: styleFor('text', calloutPath) };
   };
-  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}) });
+  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}) });
   // FA-22 placement. The top-level image nodes are the image blocks of `blocks` (not groups) or the root image; promoted
   // regions have none. The n-th takes its own placement, else the n-th layout image placeholder's (FA-26: image regions are
   // counted in reading order through placeholder groups, and only a top-level one carries a placement). Each band takes its
   // share of the slide along its axis and the free area across it, in block order, at most one per edge (a second
   // block on a used edge flows). Headings and the body compose in the free area that remains.
   const area = { left: 0, top: 0, right: width, bottom: height };
-  const topImages: { host: Record<string, any>; hostPath: string; block?: number }[] = regions.length ? []
+  // E9: on a slide of cells, `blocks` holds only the pictures placed on a slide edge (cellComposition).
+  const topImages: { host: Record<string, any>; hostPath: string; block?: number }[] = regions.length && !Array.isArray(slide.blocks) ? []
     : Array.isArray(slide.blocks) ? slide.blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block).image !== undefined ? [{ host: record(block), hostPath: `${path}.blocks.${index}`, block: index }] : [])
     : slide.image !== undefined ? [{ host: { type: 'image', image: slide.image }, hostPath: path }] : [];
   type Placed = { host: Record<string, any>; hostPath: string; block?: number; placement: ComposedPlacement; region: LayoutBox };
@@ -7649,6 +7828,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     placed.push({ ...node, placement, region });
     if (!spans) underHeadings.push(placed[placed.length - 1]!);
   });
+  // E9: a placed picture's cell gives its columns (a band at the start or end edge) or its rows (at the top or bottom edge) away, so the
+  // other cells share the free area beside the band; validation keeps the picture's cell along its edge and every other cell off it.
+  if (regions.length) for (const entry of placed) {
+    const parts = typeof entry.host.region === 'string' ? regionParts(entry.host.region) : undefined, edge = logicalEdge(record(entry.host.placement).edge);
+    if (!parts || !edge) continue;
+    const across = edge === 'left' || edge === 'right' ? 1 : 0;
+    regionTracks = across ? { ...regionTracks, columns: regionTracks.columns.map((dropped, index) => dropped || parts[1].includes(index)) }
+      : { ...regionTracks, rows: regionTracks.rows.map((dropped, index) => dropped || parts[0].includes(index)) };
+  }
   const placedBlocks = new Set(placed.flatMap(entry => entry.block !== undefined ? [entry.block] : []));
   const placedRoot = placed.some(entry => entry.block === undefined);
   const items: ComposedItem[] = [], diagnostics: LayoutDiagnostic[] = [];
@@ -7910,7 +8098,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // that label bold inside the band, as Claude Design draws it (runInOf, under the guarded `run-in`); a pill's one short line stays as written.
     const bandRuns = pill ? undefined : runInOf(value), drawn = bandRuns ?? value;
     const measured = fitPlacedText('text', drawn, text, { x: x + padX, y: 0, width: inner, height: Math.max(scale, bodyBottom - y) }, size, minSize, textPath, pill ? 'center' : undefined);
-    const textHeight = 'richLines' in measured ? (measured as RichTextFit).height : measured.placement?.height ?? measured.lines.length * measured.lineHeight;
+    // DD-44: the height the placed lines take, which with measured outlines (a font handle) is more than the line boxes of a rich text
+    // (the label's bold run): the band's text box holds that height, or the same text set again in it steps down a size.
+    const textHeight = Math.max('richLines' in measured ? (measured as RichTextFit).height : measured.lines.length * measured.lineHeight, measured.placement?.height ?? 0);
     const height = round(textHeight + 2 * padY), top = round(bodyBottom - height);
     const lines = 'richLines' in measured ? (measured as RichTextFit).richLines.length : measured.lines.length;
     if (height <= EMPHASIS_BAND_MAX_SHARE * (bodyBottom - y) && !(autoEmphasis.note && (lines > EMPHASIS_NOTE_LINES || measured.overflow))) {
@@ -8239,6 +8429,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const focusSources = (): FocusSource[] => focusTexts ??= slideFocusSources(slide);
   // LH-48: the growth a lone block was given (placeNode), read by every measure of it so its needs and its layout agree.
   const growthOf = new WeakMap<Pending, number>(), proseGrowth = new WeakMap<Pending, number>();
+  // DD-23: the stretched row height of a main-block table (fillLoneBlock), in canvas pixels.
+  const rowHeightOf = new WeakMap<Pending, number>();
   let loneGrowth = false;
   // LH-48: the metrics and tables of a body that grows as one (growBody's GROW on a body of two or more metrics, or of a table and its note):
   // each grows by the body's steps, a metric's roles in proportion (MetricLayoutOptions.proportional).
@@ -9518,7 +9710,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       ...(frameBox && !emphasized ? {frameBox} : {}),
       text, ...(node.field === 'text' && text && 'richLines' in text && runInOf(node.value) ? {runs: runInOf(node.value)!} : {}), textStyle: body?.style ?? styleFor(node.field,node.path), composition: settings, alignment: tile || (metricLayout && metricStarts(node)) ? 'left' : alignment, ...(quoteLayout?{quoteLayout}:{}), ...(codeLayout?{codeLayout}:{}), ...(metricLayout?{metricLayout}:{}), ...(node.metricRecord?{metricRecord:node.metricRecord}:{}), ...(timelineLayout?{timelineLayout}:{}),
       ...(bulletImage && node.payload.numbering === undefined && (node.field === 'items' || node.field === 'bullets') ? {bulletImage} : {}), ...(caption ? {caption} : {}),
-      ...(regionTag !== undefined ? {region: regionTag} : {}), ...(columns && columns.length > 1 ? {listColumns: columns} : {}), ...(onSurface ? {emphasis: true as const} : {}), ...(tile ? {metricTile: true as const} : {}), ...(node.field === 'table' && growthOf.has(node) ? {tableGrowth: growthOf.get(node)!} : {}) });
+      ...(regionTag !== undefined ? {region: regionTag} : {}), ...(columns && columns.length > 1 ? {listColumns: columns} : {}), ...(onSurface ? {emphasis: true as const} : {}), ...(tile ? {metricTile: true as const} : {}), ...(node.field === 'table' && growthOf.has(node) ? {tableGrowth: growthOf.get(node)!} : {}), ...(node.field === 'table' && rowHeightOf.has(node) ? {tableRowHeight: rowHeightOf.get(node)!} : {}) });
     // LH-06: an emphasized leaf's card is the surface (a block with several payload fields: around all of them).
     if (emphasized && frameBox) {
       const own = surface && surface.path === node.emphasis ? surface.box : undefined;
@@ -9791,11 +9983,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // and keeps every row at its floor (its line height plus its insets). Undefined for a table layoutTable rejects; the caller keeps its estimate.
   const tableMeasures = new WeakMap<Pending, Map<string, TableLayout | undefined>>();
   const measureTable = (node: Pending, width: number, settings: Composition, atFloor = false): TableLayout | undefined => {
-    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}`;
+    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}`;
     tableMeasures.set(node, cache);
     if (!cache.has(key)) {
       let measured: TableLayout | undefined;
-      try { measured = width > 0 ? layoutTable(node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, { scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, path: node.path, presentation: options.presentation, ...numberLanguage(options), ...grownOptions(node) }) : undefined; }
+      try { measured = width > 0 ? layoutTable(node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, { scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, path: node.path, presentation: options.presentation, ...numberLanguage(options), ...grownOptions(node), ...(rowHeightOf.has(node) ? { rowHeight: rowHeightOf.get(node)! } : {}) }) : undefined; }
       catch { measured = undefined; }
       cache.set(key, measured);
     }
@@ -9827,6 +10019,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         return sum + (row ? between : 0) + Math.max(0, ...members.map(child => naturalHeight(child, share, cards, undefined, naturalSettings, atFloor)));
       }, 0);
     }
+    // E7: an authored row (composition.mode "row") is as tall as its tallest block in its share of the width (its weights), not as the
+    // stack of its blocks: a short attribution row of a picture beside a name asked for both heights, and the auto row it sat in took
+    // the height from the region above it.
+    if (node.children && !node.synthetic && !node.orient && node.children.length > 1 && node.composition?.mode === 'row') {
+      const width = cards && cardedNode(node) ? inner : cellWidth, between = node.gap ?? gap;
+      const shares = gridBoxes(node.children.length, {x: 0, y: 0, width, height: 1e6}, node.children.length, between, node.composition.weights ?? [], false);
+      const content = Math.max(0, ...node.children.map((child, index) => naturalHeight(child, shares[index]!.width, false, undefined, naturalSettings, atFloor))) + (node.eyebrow ? groupEyebrow(node, inner).band : 0) + groupChip(node, inner) * (1 + ICON_CHIP_GAP);
+      return content + verticalPad(content);
+    }
     // LH-152: a group's eyebrow band above its children.
     if (node.children) { const width = cards && cardedNode(node) ? inner : cellWidth, content = node.children.reduce((sum, child) => sum + naturalHeight(child, width, false, undefined, naturalSettings, atFloor), 0) + gap * Math.max(0, node.children.length - 1) + (node.eyebrow ? groupEyebrow(node, inner).band : 0) + groupChip(node, inner) * (1 + ICON_CHIP_GAP); return content + verticalPad(content); }
     const floorSize = snapFontSizeUp((naturalSettings.minFontSizePx ?? 16) * scale);
@@ -9857,6 +10058,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-41: laid out as the region will (a band, compact, at its role sizes or the floor): its name, label bands and markers.
     else if (node.field === 'timeline') content = measureTimeline(node, {x:0,y:0,width:inner,height:1e6}, naturalSettings, atFloor ? 'floor' : 'role', undefined, true).bounds.height + scale;
     else if (node.field === 'table') content = (atFloor ? measureTable(node, inner, naturalSettings, true)?.height : measureTable(node, inner, naturalSettings)?.naturalHeight) ?? ((Array.isArray(record(node.value).rows) ? record(node.value).rows.length : 4) + 1) * 36 * scale * (atFloor ? Math.min(1, floorSize / startSize) : 1);
+    // E7: a picture with its own proportions (aspectRatio, or a circle) is as tall as its frame at the cell's width.
+    else if (node.field === 'image' && (node.host?.shape === 'ellipse' || Number(node.host?.aspectRatio) > 0)) content = inner / (node.host?.shape === 'ellipse' ? 1 : Number(node.host!.aspectRatio));
     else content = inner / 1.6;
     if (atFloor && !tierMetricPaths.has(node.path) && !(node.field === 'text' || node.field === 'items' || node.field === 'bullets' || node.field === 'table' || node.field === 'timeline')) content *= Math.min(1, floorSize / startSize);
     // LH-14: a metric's chip band above it.
@@ -9940,9 +10143,38 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
       if (chosen === undefined) growthOf.delete(node); else { growthOf.set(node, chosen); loneGrowth = true; }
     };
+    // DD-23: a lone table (the slide's main block) that covers under TABLE_FILL_TARGET of its cell, once its type has grown, stretches its
+    // rows (rowHeightOf) until it covers that share, every row to the same least height and none past TABLE_ROW_MAX; `best` is then its
+    // need with those rows. A table that already covers the share keeps its rows, and so does one with a pull line under it (LH-114): the
+    // quote is a note on the table, which keeps today's rows as a table beside a note does.
+    const stretchRows = () => {
+      if (node.field !== 'table' || pullItem) return;
+      const table = measureTable(node, inner.width, settings);
+      if (!table || table.overflow || !table.rows.length) return;
+      const heights = table.rows.map(row => row.box.height), target = TABLE_FILL_TARGET * inner.height, cap = TABLE_ROW_MAX * scale;
+      const total = (least: number) => heights.reduce((sum, height) => sum + Math.max(height, least), 0);
+      if (total(0) >= target - 1e-6) return;
+      let least = cap;
+      if (total(cap) > target) { let low = 0, high = cap; for (let step = 0; step < 50; step++) { const middle = (low + high) / 2; if (total(middle) > target) high = middle; else low = middle; } least = low; }
+      least = Math.floor(least * 100) / 100;
+      if (least <= Math.min(...heights) + 1e-6) return;
+      rowHeightOf.set(node, least);
+      best = need();
+    };
+    // The cell the block is placed in: its need, plus a card's vertical insets as payloadBox gives a card that tall, in the middle.
+    const middleCell = (): LayoutBox => {
+      let height = best;
+      if (cards) for (let pass = 0; pass < 3; pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true).height; if (room >= best - 1e-6) break; height += best - room; }
+      height = Math.min(cell.height, height);
+      // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
+      return { ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height };
+    };
     if (best >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
+      // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
+      // under TABLE_FILL_TARGET of the cell.
+      if (node.field === 'table' && best <= inner.height) { stretchRows(); return middleCell(); }
       // LH-102: a lone paragraph or list that fills half its cell at its role size, but at most LONE_TARGET of it (one long point among short
       // ones), keeps its size and sits in the middle of the cell, as a grown block does, instead of hanging from its top over an empty foot.
       if (prose && !cards && best <= LONE_TARGET * inner.height) return { ...cell, y: pullItem ? cell.y : cell.y + (cell.height - best) / 2, height: best };
@@ -10060,16 +10292,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         chosen = growth; best = height;
       }
       if (chosen === undefined) growthOf.delete(node); else { growthOf.set(node, chosen); loneGrowth = true; }
+      stretchRows();
     }
     if (fillsPanel()) return wholePanel();
     if (ruled) return spreadCell();
     if (columnTexts.has(node)) return cards ? { ...cell, y: cell.y + gap * CARD_FILL_SPACE, height: Math.max(scale, cell.height - gap * CARD_FILL_SPACE) } : cell;
-    // The cell the block is placed in: its need, plus a card's vertical insets as payloadBox gives a card that tall, in the middle.
-    let height = best;
-    if (cards) for (let pass = 0; pass < 3; pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true).height; if (room >= best - 1e-6) break; height += best - room; }
-    height = Math.min(cell.height, height);
-    // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
-    return { ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height };
+    return middleCell();
   };
   // LH-58: a pair is one cell of its two blocks, half a gap apart: side by side when each half is at least PAIR_ROW_RATIO of the
   // cell's height wide (a metric beside its note in a wide cell), else the figure above its text. One rule for every pair of a
@@ -11312,6 +11540,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const key = `${rect.row}:${rect.rowSpan}`, need = regionNeed(region.name, spanWidth(rect)) + units.length * (2 * rasterPadding + scale + (hasCards ? gap * CARD_FILL_SPACE : 0));
       centerNeeds.set(key, Math.max(centerNeeds.get(key) ?? 0, need));
     }
+    // E9 (opf#1591): a heading area below a region's cell (a record that lists a media region before its title region, in a column)
+    // keeps its rows, so the lone block of that region does not reach the foot of the content box over the title.
+    const headingBelow = (rect: CellRect): boolean => [...rects].some(([name, other]) => (name === 'title' || name === 'subtitle') && other.row >= rect.row + rect.rowSpan
+      && other.column < rect.column + rect.columnSpan && other.column + other.columnSpan > rect.column);
     const regionCell = (rect: CellRect): LayoutBox => {
       const cell = physical(logical(rect)), need = centerNeeds.get(`${rect.row}:${rect.rowSpan}`);
       return need !== undefined && need < cell.height - 1e-6 ? { ...cell, y: cell.y + (cell.height - need) / 2, height: need } : cell;
@@ -11345,7 +11577,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const whole = !!(region.bleed && rect && cell.width > 0 && lone && (lone.caption !== undefined || intrinsicImageAspect(lone.host?.image, assets) !== undefined && composeImage(lone.host ?? {}, lone.hostPath ?? lone.path, bleed(cell), bleed(cell), { ...imageContext(undefined, 'middle'), diagnostics: [], callout: undefined }).fit !== 'cover'));
       if (region.bleed && rect && cell.width > 0 && !whole) cell = bleed(cell);
       if (whole) wholePictures.add(lone!);
-      else if (rect && loneUnit && units[0] === loneUnit && plan.regions.every(other => other === region || empty.has(other.name))) cell = { ...cell, height: Math.max(cell.height, frame.y + frame.height - cell.y) };
+      else if (rect && loneUnit && units[0] === loneUnit && plan.regions.every(other => other === region || empty.has(other.name)) && !headingBelow(rect)) cell = { ...cell, height: Math.max(cell.height, frame.y + frame.height - cell.y) };
       leafItems = [];
       const arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined;
       if (arrangement && rect) {
@@ -11439,7 +11671,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!table || !note?.text || 'listEntries' in note.text || table.frameBox || note.frameBox || table.emphasis || note.emphasis || table.caption || note.caption) return;
     if (note.box.y < table.box.y + table.box.height - 1 || note.box.x > table.box.x + table.box.width - 1 || note.box.x + note.box.width < table.box.x + 1) return;
     let laid: TableLayout | undefined;
-    try { laid = layoutTable(table.value, table.box, { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(table.tableGrowth ? { growth: table.tableGrowth } : {}) }); } catch { laid = undefined; }
+    try { laid = layoutTable(table.value, table.box, { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(table) }); } catch { laid = undefined; }
     if (!laid || laid.overflow) return;
     const fit = note.text, noteHeight = 'richLines' in fit ? (fit as RichTextFit).height : (fit as TextFit).placement?.height ?? fit.lines.length * fit.lineHeight;
     // The pair's area: from under the headings above the table (a region may have set the table lower in its cell already) to the note's foot.
@@ -11859,7 +12091,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (internal?.bounds) return [internal.bounds.y, internal.bounds.y + internal.bounds.height];
       if (item.field === 'table') {
         try {
-          const rows = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) }).rows.flatMap(row => row.cells.map(cell => cell.box));
+          const rows = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }).rows.flatMap(row => row.cells.map(cell => cell.box));
           if (rows.length) return [Math.min(...rows.map(box => box.y)), Math.max(...rows.map(box => box.y + box.height))];
         } catch { /* the item's box below */ }
       }
@@ -11942,7 +12174,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const resolved = resolveTableData(table.value, options.presentation);
       if (!sameKeys(categories, tableRowKeys(resolved.rows), deckLanguage())) continue;
       let layout: TableLayout;
-      try { layout = layoutTable(table.value, rounded(table.box), { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), ...(table.tableGrowth ? { growth: table.tableGrowth } : {}) }); } catch { continue; }
+      try { layout = layoutTable(table.value, rounded(table.box), { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), ...tableSizing(table) }); } catch { continue; }
       const body = layout.rows.filter(row => !row.cells.some(cell => cell.header));
       if (body.some(row => row.cells.some(cell => cell.rowSpan > 1))) continue;
       const layer = chart.chart.layer, authored = record(chart.value);
@@ -13286,7 +13518,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const numberingDiagnostics: LayoutDiagnostic[] = [];
   for (const item of items) {
     for (const key of ["x", "y", "width", "height"] as const) item.box[key] = round(item.box[key]);
-    if (item.field === "table" && tableOverflows(item.value,item.box,scale,item.composition,options,item.path,item.tableGrowth)) diagnostics.push({ code: "text-overflow", path: item.path, message: "Table cells do not fit; use fewer rows, fewer columns, or split the table across slides." });
+    if (item.field === "table") {
+      const table = composedTable(item.value,item.box,scale,item.composition,options,item.path,item.tableGrowth,item.tableRowHeight), shrunk = table && !table.overflow ? tableWrittenShrink(table) : undefined;
+      if (!table || table.overflow) diagnostics.push({ code: "text-overflow", path: item.path, message: "Table cells do not fit; use fewer rows, fewer columns, or split the table across slides." });
+      // E3: a size written on a table run is kept unless the table does not fit at it; a table that had to set it smaller says so.
+      else if (shrunk) diagnostics.push({ code: "text-overflow", path: item.path, message: `The table does not fit at the sizes written on its runs (${pointSize(shrunk.written)} pt), so they are drawn at ${pointSize(shrunk.drawn)} pt; give the table more room, use fewer rows or lower its cell padding.` });
+    }
     if (item.quoteLayout) diagnostics.push(...item.quoteLayout.diagnostics);
     else if (item.codeLayout) diagnostics.push(...item.codeLayout.diagnostics);
     else if (item.metricLayout) diagnostics.push(...item.metricLayout.diagnostics);

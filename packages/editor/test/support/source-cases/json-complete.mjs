@@ -3,6 +3,10 @@
 // [id, requirement, title, format, doc, steps, expect, options?]; see support/source-keyboard.mjs.
 import { K, M, T, WAIT } from '../source-keyboard.mjs';
 import { phase4Json } from './phase4-extras.mjs';
+import { gallery } from '@openpresentation/gallery';
+
+// The layout list offers every layout of the registered catalog: its count follows the catalog, not a constant.
+const LAYOUTS = Object.keys(gallery.layouts).length;
 
 const KEY = '{\n  "slides": [],\n  |\n}';
 const OBJ = KEY;
@@ -16,7 +20,7 @@ export const jsonTriggers = [
   ['J-TRG-005', 'R-CMP-02', 'typing : after a key opens the value list (enum)', 'json', '{\n  "slides": [],\n  "design": {\n    "titleAlignment"|\n  }\n}', [T(':')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['J-TRG-006', 'R-CMP-02', 'typing : after an object key offers a template', 'json', '{\n  "slides": [],\n  "design"|\n}', [T(':')], { popup: { open: 1, has: ['{}'] } }],
   ['J-TRG-007', 'R-CMP-02', 'a space after the colon opens the value list', 'json', '{\n  "slides": [],\n  "template":|\n}', [T(' ')], { popup: { open: 1, has: ['true', 'false'] } }],
-  ['J-TRG-008', 'R-CMP-02', 'a quote at a catalog value position opens the catalog ids', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('"')], { popup: { open: 1, has: ['pillars', 'agenda', 'cover'], count: [20, 40] } }],
+  ['J-TRG-008', 'R-CMP-02', 'a quote at a catalog value position opens the catalog ids', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('"')], { popup: { open: 1, has: ['pillars', 'agenda', 'cover'], count: [LAYOUTS, LAYOUTS] } }],
   ['J-TRG-009', 'R-CMP-04', 'free text never opens a list', 'json', '{\n  "slides": [{"title": |}]\n}', [T('"Rev')], { popup: { open: 0 } }],
   ['J-TRG-010', 'R-CMP-04', 'notes never open a list', 'json', '{\n  "slides": [{"notes": |}]\n}', [T('"He said ')], { popup: { open: 0 } }],
   ['J-TRG-011', 'R-CMP-04', 'a number field opens nothing', 'json', '{\n  "slides": [],\n  "duration": |\n}', [T('4')], { popup: { open: 0 } }],
@@ -37,8 +41,8 @@ const CTRL = [
   ['enum after the colon', '{\n  "slides": [],\n  "design": {"titleAlignment": |}\n}', ['start', 'center', 'end'], [3, 3]],
   ['enum in empty quotes', '{\n  "slides": [],\n  "design": {"titleAlignment": "|"}\n}', ['start', 'center', 'end'], [3, 3]],
   ['enum partial', '{\n  "slides": [],\n  "design": {"titleAlignment": "ce|"}\n}', ['center'], [1, 1]],
-  ['catalog ref in empty quotes', '{\n  "slides": [{"layout": "|"}]\n}', ['agenda', 'chart', 'closing', 'cover'], [20, 40]],
-  ['catalog ref after the colon', '{\n  "slides": [{"layout": |}]\n}', ['agenda', 'chart', 'closing', 'cover'], [20, 40]],
+  ['catalog ref in empty quotes', '{\n  "slides": [{"layout": "|"}]\n}', ['agenda', 'chart', 'closing', 'cover'], [LAYOUTS, LAYOUTS]],
+  ['catalog ref after the colon', '{\n  "slides": [{"layout": |}]\n}', ['agenda', 'chart', 'closing', 'cover'], [LAYOUTS, LAYOUTS]],
   ['object-valued key after the colon', '{\n  "slides": [],\n  "design": |\n}', ['{}'], null],
   ['inside an existing {}', '{\n  "slides": [],\n  "design": {|}\n}', ['theme', 'colorScheme', 'fontScheme', 'background'], null],
   ['array item (audience)', '{\n  "slides": [],\n  "audience": ["|"]\n}', ['board', 'customer'], null],
@@ -108,10 +112,10 @@ const BOOLS = [
 ];
 const REFS = [
   ['slide.layout', '{"slides":[{"layout":"|"}]}', ['agenda', 'closing', 'cover', 'pillars']],
-  ['design.theme', '{"slides":[],"design":{"theme":"|"}}', ['bold', 'classic', 'minimal']],
-  ['design.colorScheme', '{"slides":[],"design":{"colorScheme":"|"}}', ['black-and-white', 'bold-red', 'boost']],
+  ['design.theme', '{"slides":[],"design":{"theme":"|"}}', ['gazette', 'night', 'studio']],
+  ['design.colorScheme', '{"slides":[],"design":{"colorScheme":"|"}}', ['bold-red', 'boost', 'burnt-orange']],
   ['design.fontScheme', '{"slides":[],"design":{"fontScheme":"|"}}', ['aptos', 'arial']],
-  ['slide.design.theme', '{"slides":[{"design":{"theme":"|"}}]}', ['minimal']],
+  ['slide.design.theme', '{"slides":[{"design":{"theme":"|"}}]}', ['night']],
   ['tone', '{"slides":[],"tone":"|"}', ['formal', 'casual', 'technical']],
   ['audience (array item)', '{"slides":[],"audience":["|"]}', ['board', 'customer']],
   ['audience (string)', '{"slides":[],"audience":"|"}', ['board', 'customer']],
@@ -224,9 +228,9 @@ export const jsonSnippets = [
   ['J-SNP-009', 'R-CMP-16', 'the reference snippet in references', 'json', '{\n  "slides": [],\n  "references": [|]\n}', [T('refer'), K('Tab')], { deck: { '/references/0/id': 'smith2020' } }],
   ['J-SNP-010', 'R-CMP-16', 'every slide snippet makes a valid deck', 'json', SLIDES, [T('slide-image'), K('Tab'), K('Tab'), K('Tab'), K('Tab')], { findings: { errors: 0 } }],
   ['J-SNP-011', 'R-CMP-16', 'the dataset snippet in datasets', 'json', '{\n  "slides": [],\n  "datasets": {|}\n}', [T('datas'), K('Tab')], { has: '"sales"' }],
-  ['J-SNP-020', 'R-CMP-16', 'design: accepting the key writes the design snippet and opens the theme list (the plan row J-SNP-007 expected a closed list; SPEC 5 says each stop opens its catalog list)', 'json', KEY, [T('"design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'minimal'] }, text: '{\n  "slides": [],\n  "design": {\n    "theme": "|",\n    "colorScheme": "",\n    "fontScheme": ""\n  }\n}' }],
-  ['J-SNP-021', 'R-CMP-16', 'design: accepting a theme and Tab opens the color scheme list', 'json', KEY, [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab')], { popup: { open: 1, has: ['boost', 'black-and-white'] }, has: '"theme": "minimal"' }],
-  ['J-SNP-022', 'R-CMP-16', 'design: three picks fill the design and leave a valid deck', 'json', '{\n  "slides": [{"title": "a"}],\n  |\n}', [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'minimal', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
+  ['J-SNP-020', 'R-CMP-16', 'design: accepting the key writes the design snippet and opens the theme list (the plan row J-SNP-007 expected a closed list; SPEC 5 says each stop opens its catalog list)', 'json', KEY, [T('"design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: '{\n  "slides": [],\n  "design": {\n    "theme": "|",\n    "colorScheme": "",\n    "fontScheme": ""\n  }\n}' }],
+  ['J-SNP-021', 'R-CMP-16', 'design: accepting a theme and Tab opens the color scheme list', 'json', KEY, [T('"design'), K('Tab'), T('nigh'), K('Tab'), K('Tab')], { popup: { open: 1, has: ['boost', 'slate-gray'] }, has: '"theme": "night"' }],
+  ['J-SNP-022', 'R-CMP-16', 'design: three picks fill the design and leave a valid deck', 'json', '{\n  "slides": [{"title": "a"}],\n  |\n}', [T('"design'), K('Tab'), T('nigh'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'night', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
   ['J-SNP-023', 'R-CMP-16', 'design: Escape keeps the empty stop and Tab goes on', 'json', KEY, [T('"design'), K('Tab'), K('Escape'), K('Tab')], { popup: { open: 1, has: ['boost'] } }],
   ['J-SNP-024', 'R-CMP-16', 'speaker: the id is a selected placeholder and the name follows (deviation from SPEC 5, which lists only the name: the Speaker schema requires both)', 'json', KEY, [T('"speak'), K('Tab')], { text: '{\n  "slides": [],\n  "speaker": {\n    "id": "⟦alice⟧",\n    "name": "Name"\n  }\n}' }],
   ['J-SNP-025', 'R-CMP-16', 'speaker: Tab walks from the id to the name', 'json', KEY, [T('"speak'), K('Tab'), T('ada'), K('Tab'), T('Ada')], { deck: { '/speaker/id': 'ada', '/speaker/name': 'Ada' } }],

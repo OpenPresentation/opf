@@ -18,7 +18,7 @@ const LONG_ITEMS = [
 
 export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   "opf/text-contrast": ex(
-    "Pick a text color with enough contrast against the background (3:1 for large text, 4.5:1 for normal text), or remove the color override so the theme chooses a readable one.",
+    "Pick a text color with enough contrast against the background (3:1 for large text, 4.5:1 for normal text), or remove the color override so the theme chooses a readable one. The background is what is drawn under the text: a card or emphasis surface, a solid or gradient shape with `layer: \"back\"` that covers the text (its fill composited over the slide by its alpha and opacity; a shape that only overlaps the text counts both colors), else the slide. A fill the check cannot read, such as a picture, is not judged. Colored runs inside `text`, lists and quotes are judged the same way.",
     { design: WHITE, slides: [{ title: "Results", text: [{ text: "Faint note", color: "#CCCCCC" }] }] },
     { design: WHITE, slides: [{ title: "Results", text: [{ text: "Readable note", color: "text" }] }] },
   ),
@@ -187,5 +187,10 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Give the slides the layouts their content asks for (a comparison, a chart, a statement, a picture), or merge or split them so one arrangement does not repeat four times in a row.",
     { slides: ["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })) },
     { slides: [...["Hiring", "Budget", "Roadmap"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })), { title: "Risks", layout: "statement", text: "One risk matters." }] },
+  ),
+  "opf/background-monotony": ex(
+    "Change the ground at least every seven slides: a section, statement or quote slide (their layouts draw on the accent or the deck's surface), a picture that fills the slide (`cover-split`, `section-picture`), or a dark or tint `design.variant` (`dark1`, `light2`) on one slide of the run.",
+    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, items: ["One point", "Another point"] })) },
+    { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, items: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, items: ["One point", "Another point"] }))] },
   ),
 };

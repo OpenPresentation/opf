@@ -8,7 +8,7 @@
   "tone": "casual",
   "narrative": "performance-improvement-plan",
   "design": {
-    "theme": "minimal",
+    "theme": "night",
     "colorScheme": "bold-red",
     "fontScheme": "montserrat",
     "dimensions": "a4",
@@ -272,75 +272,81 @@
         }
       },
       "themes": {
-        "minimal": {
-          "name": "Minimal",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "dark2"
+            "slot": "dark1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations.",
-          "fontScheme": "aptos",
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Light",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
               "variant": {
                 "background": "light1",
                 "accents": [
                   "accent6",
-                  "accent5",
                   "accent4",
-                  "accent1",
+                  "accent2",
                   "accent3",
-                  "accent2"
-                ]
-              }
-            },
-            {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark2"
-            },
-            {
-              "id": "dark-alt",
-              "name": "Dark alt",
-              "variant": {
-                "background": "dark2",
-                "accents": [
-                  "accent6",
                   "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent1"
                 ]
               }
             }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
       "colorSchemes": {
         "bold-red": {
           "name": "Bold Red",
-          "accent1": "#AF231B",
-          "accent2": "#2693A1",
-          "accent3": "#EFA517",
-          "accent4": "#E86D1F",
-          "accent5": "#324472",
-          "accent6": "#D5D0A1",
-          "dark1": "#000000",
-          "dark2": "#232323",
-          "followedHyperlink": "#2693A1",
-          "hyperlink": "#324472",
-          "light1": "#FFFFFF",
-          "light2": "#DCDCDC",
+          "accent1": "#9D3730",
+          "accent2": "#2A99A7",
+          "accent3": "#3A4B7A",
+          "accent4": "#D87234",
+          "accent5": "#8F6110",
+          "accent6": "#949063",
+          "dark1": "#352D2B",
+          "dark2": "#48302E",
+          "followedHyperlink": "#3A4B7A",
+          "hyperlink": "#9D3730",
+          "light1": "#FAF6F4",
+          "light2": "#F1E7E4",
           "summary": "Confident red and teal accents for urgent, high-salience stories.",
           "description": "A bold red-led scheme with teal and navy support. Use it when the deck needs urgency, contrast, and clear emphasis.",
           "tags": [
@@ -351,28 +357,28 @@
             "impactful"
           ]
         },
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#2874A6",
-          "accent2": "#1B4F72",
-          "accent3": "#5499C7",
-          "accent4": "#7BDBB2",
-          "accent5": "#3AC67A",
-          "accent6": "#24A89E",
-          "dark1": "#000000",
-          "dark2": "#011842",
-          "followedHyperlink": "#551A8B",
-          "hyperlink": "#0000EE",
-          "light1": "#FFFFFF",
-          "light2": "#F0F0F0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
           "tags": [
-            "professional",
-            "trustworthy",
+            "dark",
+            "focused",
+            "modern",
             "calm",
-            "technical",
-            "versatile"
+            "low-light"
           ]
         }
       },
@@ -388,16 +394,22 @@
           "type": "sans-serif",
           "description": "Montserrat is a sans serif OPF font scheme for Latin presentations, using Montserrat for both headings and body text."
         },
-        "aptos": {
-          "name": "Aptos",
-          "app": "powerpoint",
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Aptos Display",
-          "minor": "Aptos",
-          "textSample": "Modern clean design",
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
           "type": "sans-serif",
-          "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
         }
       },
       "layouts": {

@@ -21,7 +21,7 @@ await page.route(/^https:\/\/(frame|blocked)\.example\.test\//, (route) => {
 try {
   const picture = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const deck = {
-    name: 'Embeds', design: { theme: 'classic', fontScheme: 'roboto' }, assets: { shot: picture },
+    name: 'Embeds', design: { theme: 'studio', fontScheme: 'roboto' }, assets: { shot: picture },
     slides: [
       { id: 'live', title: 'Live', embed: { src: 'https://frame.example.test/dashboard', title: 'Revenue dashboard', aspectRatio: 1.6, preview: 'asset:shot' } },
       { id: 'blocked', title: 'Blocked', embed: 'https://blocked.example.test/page' },

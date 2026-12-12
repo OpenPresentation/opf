@@ -1,28 +1,22 @@
-<svg aria-label="Three steps from evidence to decision" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
-<rect aria-hidden="true" fill="#FFFFFF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><line aria-hidden="true" stroke="#CCCCCC" stroke-width="2" x1="89.975" x2="882.5083333333333" y1="234.81220000000002" y2="234.81220000000002"/>
-<circle aria-hidden="true" cx="89.975" cy="234.81220000000002" fill="#2874A6" r="32.375"/>
-<text aria-hidden="true" fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="247.762">1</text>
-<circle aria-hidden="true" cx="486.2416666666667" cy="234.81220000000002" fill="#2874A6" r="32.375"/>
-<text aria-hidden="true" fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="486.242" y="247.762">2</text>
-<circle aria-hidden="true" cx="882.5083333333333" cy="234.81220000000002" fill="#2874A6" r="32.375"/>
-<text aria-hidden="true" fill="#FFFFFF" font-family="Aptos, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="882.508" y="247.762">3</text></g>
-<g><text fill="#000000" font-family="Aptos Display, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">Three steps from evidence to decision</text></g>
-<g><g><text font-family="Aptos, sans-serif" font-size="46.24" font-weight="700" text-anchor="start" x="57.6" xml:space="preserve" y="339.327"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="46.24" font-style="normal" font-weight="700" xml:space="preserve">Establish a </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="46.24" font-weight="700" text-anchor="start" x="57.6" xml:space="preserve" y="395.74"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="46.24" font-style="normal" font-weight="700" xml:space="preserve">baseline</tspan></text></g>
-<g><text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="57.6" xml:space="preserve" y="452.163"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">Measure the current </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="57.6" xml:space="preserve" y="497.303"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">completion rate and </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="57.6" xml:space="preserve" y="542.443"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">task time.</tspan></text></g></g>
-<g><g><text font-family="Aptos, sans-serif" font-size="46.24" font-weight="700" text-anchor="start" x="453.867" xml:space="preserve" y="339.327"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="46.24" font-style="normal" font-weight="700" xml:space="preserve">Run the pilot</tspan></text></g>
-<g><text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="453.867" xml:space="preserve" y="452.163"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">Test with two teams </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="453.867" xml:space="preserve" y="497.303"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">and review feedback </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="453.867" xml:space="preserve" y="542.443"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">each week.</tspan></text></g></g>
-<g><g><text font-family="Aptos, sans-serif" font-size="46.24" font-weight="700" text-anchor="start" x="850.133" xml:space="preserve" y="339.327"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="46.24" font-style="normal" font-weight="700" xml:space="preserve">Decide what to </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="46.24" font-weight="700" text-anchor="start" x="850.133" xml:space="preserve" y="395.74"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="46.24" font-style="normal" font-weight="700" xml:space="preserve">scale</tspan></text></g>
-<g><text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="850.133" xml:space="preserve" y="452.163"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">Compare outcomes </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="850.133" xml:space="preserve" y="497.303"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">with the baseline </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="850.133" xml:space="preserve" y="542.443"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">and agree the next </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="850.133" xml:space="preserve" y="587.583"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">step.</tspan></text></g></g>
-<g/>
-<g><g><g><text fill="#011842" font-family="Aptos, sans-serif" font-size="16" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="687.68">Illustrative example • fictional data</text></g></g></g>
+<svg aria-label="How a repair gets done" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g><line aria-hidden="true" stroke="#C3CED6" stroke-width="2" x1="89.975" x2="882.5083333333333" y1="287.25960000000003" y2="287.25960000000003"/>
+<circle aria-hidden="true" cx="89.975" cy="287.25960000000003" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="300.21">1</text>
+<circle aria-hidden="true" cx="486.2416666666667" cy="287.25960000000003" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="486.242" y="300.21">2</text>
+<circle aria-hidden="true" cx="882.5083333333333" cy="287.25960000000003" fill="#046B56" r="32.375"/>
+<text aria-hidden="true" fill="#F8F5EF" font-family="Figtree, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="882.508" y="300.21">3</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="575.532" x="57.6" xml:space="preserve" y="111.6">How a repair gets done</text></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="46.24" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="391.775">Report</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="448.197">A warden files what </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="493.337">they saw, with a </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="538.477">photograph.</text></g></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="46.24" font-weight="700" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="391.775">Survey</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="448.197">The path manager </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="493.337">walks out and costs </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="538.477">the job.</text></g></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="46.24" font-weight="700" text-rendering="geometricPrecision" x="850.133" xml:space="preserve" y="391.775">Working party</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="850.133" xml:space="preserve" y="448.197">Six volunteers and a </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="850.133" xml:space="preserve" y="493.337">dry Saturday.</text></g></g>
 </svg>

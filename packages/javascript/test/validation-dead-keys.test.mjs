@@ -36,7 +36,7 @@ describe('color-scheme slots and roles are hex colors', () => {
     }
   });
   test('the color-scheme record schema enforces the same pattern, and every bundled record validates', () => {
-    assert.equal(colorSchemes.length, 14);
+    assert.equal(colorSchemes.length, 16);
     for (const record of colorSchemes) {
       const result = validateCatalogRecord('colorSchemes', record);
       assert.equal(result.valid, true, `${record.id}: ${JSON.stringify(errorsOf(result))}`);
@@ -134,7 +134,7 @@ describe("a slide's design cannot set dimensions", () => {
   });
   test('a slide-level theme whose dimensions differ from the deck is a references warning', () => {
     const catalogs = { custom: { themes: { 'wide-a4': { name: 'A4', dimensions: 'a4' } } } };
-    const mixed = deck({ design: { theme: 'minimal' }, catalogs }, { design: { theme: 'wide-a4' } });
+    const mixed = deck({ design: { theme: 'night' }, catalogs }, { design: { theme: 'wide-a4' } });
     const result = checkAll(mixed);
     assert.equal(result.valid, true, JSON.stringify(errorsOf(result)));
     const warning = warningsOf(result).find((issue) => issue.ruleId === 'opf/slide-theme-dimensions');
@@ -146,11 +146,11 @@ describe("a slide's design cannot set dimensions", () => {
     assert.equal(finding.severity, 'warning');
     assert.equal(finding.path, '/slides/0/design/theme');
     // A theme of a named catalog group counts too.
-    const named = deck({ design: { theme: 'minimal' }, catalogs: { acme: { source: 'pkg:@acme/opf-catalog', themes: { square: { name: 'Square', dimensions: '4:3' } } } } }, { design: { theme: 'acme:square' } });
+    const named = deck({ design: { theme: 'night' }, catalogs: { acme: { source: 'pkg:@acme/opf-catalog', themes: { square: { name: 'Square', dimensions: '4:3' } } } } }, { design: { theme: 'acme:square' } });
     assert.ok(warningsOf(checkAll(named)).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'));
     // Same size: nothing to say. A deck-level dimensions override is reported as ignored.
     assert.equal(warningsOf(checkAll(deck({ design: { theme: 'wide-a4' }, catalogs }, { design: { theme: 'wide-a4' } }))).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'), false);
-    assert.equal(warningsOf(checkAll(deck({ design: { theme: 'minimal' } }, { design: { theme: 'classic' } }))).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'), false);
+    assert.equal(warningsOf(checkAll(deck({ design: { theme: 'night' } }, { design: { theme: 'studio' } }))).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'), false);
     assert.ok(warningsOf(checkAll(deck({ design: { dimensions: '4:3' }, catalogs }, { design: { theme: 'wide-a4' } }))).some((issue) => /deck's size is used/.test(issue.message)));
   });
 });

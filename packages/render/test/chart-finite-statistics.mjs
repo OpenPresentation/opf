@@ -22,7 +22,9 @@ assert.equal(boxStatistics([null]),null);
 // colour scheme, 20 px chart text), RR-96 (scheme-derived neutrals) and WI-5 (the chart panel has no outer frame), which change every chart's bytes on purpose.
 // LH-60: the map is captured over region codes (DE, FR), since a map over A and B is drawn as columns; LH-56 gave its tile labels a colour per tile.
 // LH-105: no chart draws a panel and the scheme series are softened towards the slide background, so both moved again.
-const ordinary={'box-and-whisker':'91c2ddc5dd9d7e2817ca8e4236999bca3f6af705637a6623ac946a758a924853',world:'95707f71f8a40ec54d81167152f7e4b83974948a9a4b727e36723ddbc189033b'};
+// DD-07b: a deck that names no theme draws as studio (light ground, studio's scheme, Figtree), which changes both charts' bytes; re-pinned to
+// the measured values.
+const ordinary={'box-and-whisker':'c01722dbc5558662cc4a4c7b038de4f71c31113972ff2ee7b518f69c79038687',world:'d2dcd3dfb9a5e0b52f8df85110710d4f7bcc9d579a5c236809d4cf7052a64d04'};
 const labels={'box-and-whisker':['A','B'],world:['DE','FR']};
 for(const [type,expected] of Object.entries(ordinary)) {
   const [a,b]=labels[type];

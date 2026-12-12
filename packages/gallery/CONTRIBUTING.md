@@ -11,7 +11,8 @@ The package version is the repository's one shared version (from 0.26.0).
 | --- | --- |
 | `catalog/<kind>/` | The records: `index.json` and one `<id>.json` per record, with `$schema` and `id`, no `x-*` members |
 | `catalog/manifest.json` | A record count and content hash per kind, and the pptx.gallery commit the 1.x records came from |
-| `previews/layouts/` | One SVG preview per layout (`@openpresentation/gallery/previews`), written by `scripts/render-previews.mjs` |
+| `previews/layouts/`, `previews/layouts-dark/` | Two SVG previews per layout (`@openpresentation/gallery/previews`): its sample slide on `studio` and on `night`, written by `scripts/render-previews.mjs` with `previews/samples.json` and `PHOTOS.md` |
+| `scripts/editorial-previews.mjs`, `scripts/sample-photos/` | The sample slide of every layout, and the small copies of `packages/photos` pictures the samples embed (`scripts/build-sample-photos.mjs`) |
 | `src/*.d.ts` | The declarations |
 | `scripts/build.mjs` | Builds `dist/` from `catalog/` and `previews/` |
 | `scripts/sync-gallery-catalog.mjs` | `--verify` and `--rehash` check and rewrite the hashes (the 1.x sync from pptx.gallery is gone) |
@@ -53,7 +54,7 @@ All six packages share one version and are released together (`npm-publish.yml`)
 change in a fragment `changes/<slug>.md` with `packages: [gallery]` (see `changes/README.md`).
 
 New records are always allowed. A change to how an existing record draws, a removed id or a new `CATALOG_SCHEMA` must be
-declared in the fragment (`drawing: ["layouts:hero", "themes:minimal"]`) and makes the release a minor version, never a
+declared in the fragment (`drawing: ["layouts:hero", "themes:night"]`) and makes the release a minor version, never a
 patch; `pnpm check:stability` fails an undeclared change. Text a drawing never shows (names, summaries, tags), the code and
 the declarations change no drawing.
 

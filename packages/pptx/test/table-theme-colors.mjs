@@ -102,14 +102,14 @@ for (const record of records.colorSchemes) {
   }
 }
 
-// 2. The engine's own table chrome follows the theme too: header accent fill,
-// surface body fill and text paired with its fill. Structural borders are neutral
+// 2. The engine's own table chrome follows the theme too. DD-23: the header is a soft band (an sRGB literal, core tableHeaderColor of
+// the ground and the text) with the text role on it, and a plain body cell has no fill. Structural borders are neutral
 // literals; authored slot borders above still follow the theme.
 let chrome = 0;
 for (const record of records.colorSchemes) {
-  // The default theme (minimal) is a dark2 deck; light1 and light2 decks use the bg2 surface.
-  for (const slot of [undefined, 'dark1', 'light1', 'light2']) {
-    const dark = slot === undefined || slot === 'dark1' || slot === 'dark2';
+  // The default theme (studio since DD-07b) is a light1 deck; light1 and light2 decks use the bg2 surface, dark2 is the former default ground.
+  for (const slot of [undefined, 'dark1', 'dark2', 'light2']) {
+    const dark = slot === 'dark1' || slot === 'dark2';
     const design = {colorScheme: record.id, ...(slot ? {background: {type: 'theme', slot}} : {})};
     const table = {columns: ['Head', 'Head 2'], rows: [['a', 'b'], ['c', 'd']]};
     const entries = parts(await toPptx({design, slides: [{title: 'Default', table}]}));
@@ -119,19 +119,22 @@ for (const record of records.colorSchemes) {
     for (const [r, row] of rows.entries()) for (const [c, cell] of row.entries()) {
       const want = literal[r][c], where = `${record.id} ${slot ?? 'default'} r${r}c${c}`;
       for (const [part, actual, expected] of [['fill', cell.fill, want.fill], ['text', cell.color, want.color], ]) {
+        if (part === 'fill' && r > 0) { assert.deepEqual([actual, expected], [undefined, undefined], `${where} no body fill`); chrome++; continue; }
+        if (part === 'fill') { assert.equal(actual.kind, 'srgb', `${where} the header band is a literal`); assert.equal(actual.val, expected.val, `${where} header band`); chrome++; continue; }
         if (reachable(expected.val, theme)) assert.equal(actual.kind, 'scheme', `${where} ${part} is a scheme reference`);
         assert.equal(resolve(actual, theme), expected.val, `${where} ${part} resolves to the pinned literal`);
         chrome++;
       }
-      assert.equal(cell.fill.val, r === 0 ? 'accent1' : 'bg2', `${where} fill role (the surface role; the clrMap points it at the dark or light surface)`);
-      // RR-96: the structural border is the derived neutral, tx1 over bg1 (lumMod/lumOff on tx1), so it follows a variant.
+      // RR-96: on a light ground the structural border is the derived neutral, tx1 over bg1 (lumMod/lumOff on tx1), so it follows a variant.
       // WI-5 (P20): the structural rules are horizontal only: the top and bottom edges draw, the left and right ones have no line.
       assert.deepEqual([cell.borders.L, cell.borders.R], [undefined, undefined], `${where} no vertical rules`);
-      assert.ok(ruleColors(cell).every(color => color.kind === 'scheme' && color.val === 'tx1' && color.lumMod !== undefined), `${where} neutral scheme borders`);
-      assert.deepEqual(ruleColors(cell).map(color => resolve(color, theme)), Array(2).fill(resolveColorRoles(record, {variant: {background: slot ?? 'dark2'}}).border.slice(1)), 'structural borders are the scheme-derived neutral (tx1 over bg1 of the slide variant)');
+      // DD-28: on a dark ground the rule is tx1 laid over bg1, an opaque literal (no luminance transform of a slot gives the mix).
+      if (dark) assert.ok(ruleColors(cell).every(color => color.kind === 'srgb'), `${where} dark literal tint borders`);
+      else assert.ok(ruleColors(cell).every(color => color.kind === 'scheme' && color.val === 'tx1' && color.lumMod !== undefined), `${where} neutral scheme borders`);
+      assert.deepEqual(ruleColors(cell).map(color => resolve(color, theme)), Array(2).fill(resolveColorRoles(record, {variant: {background: slot ?? 'light1'}}) /* DD-07b: the default ground is studio's light1 */.border.slice(1)), 'structural borders are the scheme-derived neutral (tx1 over bg1 of the slide variant)');
       if (r > 0) assert.equal(cell.color.val, 'tx1', `${where} body text is the text role, which the clrMap pairs with the surface`);
-      // RR-96: header text is bg1 or tx1, whichever reads better on the accent (core readableSchemeColor), so it follows a variant.
-      else { assert.ok(['bg1', 'tx1'].includes(cell.color.val), `${where} header text is bg1 or tx1`); assert.ok([theme.lt1, theme.dk1, theme.lt2, theme.dk2].includes(resolve(cell.color, theme)), `${where} header text is a light or dark slot`); }
+      // DD-23: the header text is the text role on the soft band, as the body's is.
+      else assert.equal(cell.color.val, 'tx1', `${where} header text is the text role`);
     }
   }
 }
@@ -243,11 +246,13 @@ assert.equal(moved.fixed.style.fill, '#123456', 'literal fill does not move');
 assert.equal(moved.fixed.value[0].color, '#FEDCBA', 'literal text does not move');
 assert.equal(moved.fixed.style.borders.bottom.color, '#00AA00', 'literal border does not move');
 const header = (table, index) => (table.columns ?? [])[index]?.style;
-assert.equal(header(before.table, 0)?.fill, `#${hex(boost.accent1)}`, 'default header fill is accent1');
-assert.equal(header(after.table, 0)?.fill, `#${hex(switched.accent1)}`, 'default header fill follows the theme');
+// DD-23: the default header is the soft band, an sRGB literal mixed from the ground and the text, so it reads back as that literal and
+// does not move with the theme; a default body cell has no fill and reads back transparent.
+assert.match(header(before.table, 0)?.fill ?? '', /^#[0-9A-F]{6}$/, 'default header fill is the soft band literal');
+assert.equal(header(after.table, 0)?.fill, header(before.table, 0)?.fill, 'the soft band literal does not move');
 const surface = table => plainText(table.rows[1][0]) === 'default' ? table.rows[1][0].style?.fill : undefined;
-assert.equal(surface(before.table), `#${hex(boost.dark2)}`, 'default body fill is the dark2 surface on a dark deck');
-assert.equal(surface(after.table), `#${hex(switched.dark2)}`, 'default body fill follows the theme');
+assert.equal(surface(before.table), '#00000000', 'default body cell has no fill');
+assert.equal(surface(after.table), '#00000000', 'and still none after the switch');
 
 // 6. Determinism: repeated exports are byte-identical.
 const again = await toPptx(deck);

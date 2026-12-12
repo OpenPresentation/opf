@@ -202,7 +202,9 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   // Inside labels take the contrasting colour per series; outside labels keep the chart text colour.
   const insideColour = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<c:dLbls>[\s\S]*?<a:solidFill><a:srgbClr val="(\w+)"\/>/g)].map(match => match[1]);
   const inside = await exportDeck({type: 'column', data, dataLabels: {position: 'center'}}), outside = await exportDeck({type: 'column', data, dataLabels: {position: 'outside-end'}});
-  assert.equal(new Set(insideColour(outside.classic)).size, 1, 'outside labels share the chart text colour');
+  // The chart text colour is the scheme's text (tx1) on the engine default's light ground (DD-07b), a literal where it is adjusted.
+  const labelColour = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<c:dLbls>[\s\S]*?<a:solidFill><a:(?:srgbClr|schemeClr) val="(\w+)"/g)].map(match => match[1]);
+  assert.equal(new Set(labelColour(outside.classic)).size, 1, 'outside labels share the chart text colour');
   assert.ok(insideColour(inside.classic).every(colour => /^[0-9A-F]{6}$/.test(colour)));
   // Unsupported combinations adapt with a diagnostic.
   const stacked = await exportDeck({type: 'stacked-column', data, dataLabels: {position: 'outside-end', content: ['percent', 'value']}});

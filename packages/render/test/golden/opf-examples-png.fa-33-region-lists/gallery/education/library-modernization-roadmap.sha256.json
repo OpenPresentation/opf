@@ -2,44 +2,44 @@
   "deck": "gallery/education/library-modernization-roadmap.opf.json",
   "entries": {
     "gallery/education/library-modernization-roadmap.opf.json#0": {
-      "sha256": "5e77468993a96a18b78df1519de02dc9546137257b81ab150b6ef9025c551cd6",
-      "bytes": 5858
+      "sha256": "d0434fbb6f1f812649b2ff00f5329cedaa11a2d01f69075dfb174a5ad332a6f4",
+      "bytes": 4897
     },
     "gallery/education/library-modernization-roadmap.opf.json#1": {
-      "sha256": "ef589d19f90f5d696156930f1c44edebdea03d69f8e504ceef43295b63cad5a7",
-      "bytes": 10021
+      "sha256": "670a496f896e152842e7849aa824a0e8aa2eae57f713de09065e65a62302d7d8",
+      "bytes": 9294
     },
     "gallery/education/library-modernization-roadmap.opf.json#2": {
-      "sha256": "e1f95c21f601c20a398a77f4082453cd4bd04507dd13ba04732247c79b9589cc",
-      "bytes": 4089
+      "sha256": "15e57117b4e9ece15d51c975817d73dd40ed959ce5a3522cefa02fc76fcbce65",
+      "bytes": 3507
     },
     "gallery/education/library-modernization-roadmap.opf.json#3": {
-      "sha256": "c920b75a65f0e5d7d74221422ddfcb8af4255e68c77a965f906a8d999b5fc45d",
-      "bytes": 6439
+      "sha256": "44015ef78f474bd2b13f7dc5b6f0a69193133322b830eae6b710881a2d000031",
+      "bytes": 5559
     },
     "gallery/education/library-modernization-roadmap.opf.json#4": {
-      "sha256": "e8b4a00904b7c24d3241086c4f5a5698ca8fbc55b4a5469eeb751be35ce20ab2",
-      "bytes": 9590
+      "sha256": "c21d722069568cbcc1a83bf70d891f839ad10da5a4f567bba92422ea63e58459",
+      "bytes": 9821
     },
     "gallery/education/library-modernization-roadmap.opf.json#5": {
-      "sha256": "4598b32ec5c20981273c81b01c56365f3420c1dab0f1a80e45849f369f9b7aa4",
-      "bytes": 12719
+      "sha256": "b056bce2b4946b4c1071af1591f66da8dcb73a7469f209fab476f67eef6ca7c2",
+      "bytes": 11954
     },
     "gallery/education/library-modernization-roadmap.opf.json#6": {
-      "sha256": "3f987caa445ff2db834f114aa2b7e25322cd7b304961f573295467911b550feb",
-      "bytes": 8417
+      "sha256": "e3d6ac3aa0d04f7b53e9c2062db295919db7aca5746df942249791134fbef4eb",
+      "bytes": 7721
     },
     "gallery/education/library-modernization-roadmap.opf.json#7": {
-      "sha256": "2d48f40847b8539c27c944d337305189d58ba97b2cd193f1dbedd9c768d2338a",
-      "bytes": 3417
+      "sha256": "c2babab8ae904ac10217a96ad4841faae58d14166642807168cd1392c68755c2",
+      "bytes": 2872
     },
     "gallery/education/library-modernization-roadmap.opf.json#8": {
-      "sha256": "a5a08c75ab101c49353526ce841374b7cb2ddd8509e1ce90ad40a8f2b78fb907",
-      "bytes": 6393
+      "sha256": "d940bdddee70bc49153664f82e1bcb88e992770e5a718852b8f16a087894e873",
+      "bytes": 4147
     },
     "gallery/education/library-modernization-roadmap.opf.json#9": {
-      "sha256": "b2e5937afdd214748b10d8ea0d7bc29f0513527a26dc1657b9e1f9a17f93ef45",
-      "bytes": 9139
+      "sha256": "f78add3c620b0cead5ba8a3f5b3be907330f4cd87450bf66480f7ae877166e33",
+      "bytes": 8538
     }
   }
 }

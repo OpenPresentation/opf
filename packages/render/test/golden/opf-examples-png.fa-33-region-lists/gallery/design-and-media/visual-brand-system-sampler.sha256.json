@@ -2,28 +2,28 @@
   "deck": "gallery/design-and-media/visual-brand-system-sampler.opf.json",
   "entries": {
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#0": {
-      "sha256": "6d9077c5b66aca91102e42694920d4a5e1b3beeb3160843c2c3ba363b4f9e41a",
-      "bytes": 10744
+      "sha256": "b1d4129bd87810728e952dd7a6144dd8280a582b4022e784a816e62d031412dc",
+      "bytes": 8903
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#1": {
-      "sha256": "94124d973f7da7eb2c15b833ff14c45d944b9f1ae083f97a1ead0ae33a0e18cf",
-      "bytes": 18859
+      "sha256": "58d36849f2c7ac5d86efd089c2fcd6e83f4fc988c110c8bd4eedc7301e92d306",
+      "bytes": 16476
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#2": {
-      "sha256": "48d5dbd2e69ee3d9904e68db3c2c25055c90ecedc1e7cfaf1ef762d757c3be77",
-      "bytes": 8987
+      "sha256": "cf73e1ea2af7daa62e9743a76d4c6231d3256f0f491d25ebd409995c006cd1be",
+      "bytes": 7905
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#3": {
-      "sha256": "46548135b72acf9ed72efa510e3316a28554a4bcd007023b3ceb98f1c427974b",
-      "bytes": 11090
+      "sha256": "f377725e852545d3af39f0c3f84fd5354c17da22c2f05c39d65b990b9a3ef9a5",
+      "bytes": 11950
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#4": {
-      "sha256": "f78ba4efe34381009afc459743520c68e9f28ef71d24ea6f092b9a39bf8cc50b",
-      "bytes": 21056
+      "sha256": "4f3d4a37257ec95233c7028a916f515216a01950ca17999498166431e51eb5d9",
+      "bytes": 18991
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#5": {
-      "sha256": "aacf14ad871f0780710c6a72348334f74f695b28dc93d215e5a50217e796fd8e",
-      "bytes": 12774
+      "sha256": "4aafd1d0495f6d6228f9681d58d8f8d6d16f06250d437720082ce40593bed50e",
+      "bytes": 11504
     }
   }
 }

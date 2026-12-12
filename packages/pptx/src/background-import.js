@@ -5,16 +5,18 @@ import {rasterMetadata} from './image-geometry.js';
 const orderedParser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', preserveOrder: true, parseAttributeValue: false, parseTagValue: false, trimValues: false});
 const defaultMapping = {bg1:'lt1',tx1:'dk1',bg2:'lt2',tx2:'dk2'};
 const children = (nodes, name) => nodes?.find(node => Object.hasOwn(node, name))?.[name];
+// I7: an a:path's drawing commands in document order, [name, node] pairs (the object form groups them by element name).
+export const pathCommands = Symbol('pathCommands');
+const orderedChildren = value => (value ?? []).flatMap(item => Object.keys(item)
+  .filter(key => key !== ':@' && key !== '#text')
+  .map(key => [key, {...(item[':@'] ?? {}), ...drawingObject(item[key])}]));
 export function drawingObject(nodes) {
   const result = Object.create(null);
   for (const node of nodes ?? []) for (const [name, value] of Object.entries(node)) {
     if (name === ':@' || name === '#text') continue;
     const child = {...(node[':@'] ?? {}), ...drawingObject(value)};
-    if (['a:srgbClr', 'a:sysClr', 'a:schemeClr'].includes(name)) {
-      child[colorTransforms] = (value ?? []).flatMap(item => Object.keys(item)
-        .filter(key => key !== ':@' && key !== '#text')
-        .map(key => [key, {...(item[':@'] ?? {}), ...drawingObject(item[key])}]));
-    }
+    if (['a:srgbClr', 'a:sysClr', 'a:schemeClr'].includes(name)) child[colorTransforms] = orderedChildren(value);
+    else if (name === 'a:path') child[pathCommands] = orderedChildren(value);
     if (Object.hasOwn(result, name)) result[name] = Array.isArray(result[name]) ? [...result[name], child] : [result[name], child];
     else result[name] = child;
   }

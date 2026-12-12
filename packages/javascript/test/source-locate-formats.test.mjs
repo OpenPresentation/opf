@@ -120,7 +120,7 @@ describe("pathAt in YAML", () => {
 const MD = `---
 name: Q3
 design:
-  theme: minimal
+  theme: night
 ---
 
 <!-- slide: id=cover layout=cover section="Part 1" beat=a beat=b -->
@@ -157,7 +157,7 @@ design:
 describe("locate in Markdown", () => {
   test("front matter keys, also nested", () => {
     assert.equal(slice(MD, locate(MD, "md", "/name")), "Q3");
-    assert.equal(slice(MD, locate(MD, "md", "/design/theme")), "minimal");
+    assert.equal(slice(MD, locate(MD, "md", "/design/theme")), "night");
     assert.equal(slice(MD, locate(MD, "md", "/design/theme", { part: "key" })), "theme");
     assert.equal(locate(MD, "md", "/design/theme").line, 4);
     assert.equal(locate(MD, "markdown", "/name").offset, locate(MD, "md", "/name").offset);
@@ -196,7 +196,7 @@ describe("locate in Markdown", () => {
   test("a pointer past the end falls back to the nearest ancestor, marked inexact", () => {
     const missing = locate(MD, "md", "/slides/0/chart/type");
     assert.equal(missing.exact, false);
-    assert.equal(slice(MD, locate(MD, "md", "/nope")), "name: Q3\ndesign:\n  theme: minimal");
+    assert.equal(slice(MD, locate(MD, "md", "/nope")), "name: Q3\ndesign:\n  theme: night");
     assert.equal(locate(MD, "md", "/nope").exact, false);
     assert.equal(locate("", "md", "/slides/0"), undefined);
   });
@@ -207,14 +207,14 @@ describe("locate in Markdown", () => {
     const text = `﻿${MD.replaceAll("\n", "\r\n")}`;
     assert.equal(slice(text, locate(text, "md", "/slides/0/title")), "Title");
     assert.equal(slice(text, locate(text, "md", "/slides/0/layout")), "cover");
-    assert.equal(slice(text, locate(text, "md", "/design/theme")), "minimal");
+    assert.equal(slice(text, locate(text, "md", "/design/theme")), "night");
   });
 });
 
 describe("pathAt in Markdown", () => {
   const at = (needle, shift = 0) => pathAt(MD, "md", MD.indexOf(needle) + shift);
   test("front matter", () => {
-    assert.deepEqual([at("minimal", 1).path, at("minimal", 1).part], [["design", "theme"], "value"]);
+    assert.deepEqual([at("night", 1).path, at("night", 1).part], [["design", "theme"], "value"]);
     assert.deepEqual([at("theme:", 1).path, at("theme:", 1).part], [["design", "theme"], "key"]);
   });
   test("an option token, the title, a list item, a block", () => {
@@ -237,7 +237,7 @@ describe("pathAt in Markdown", () => {
 describe("scanMarkdown", () => {
   const scan = scanMarkdown(MD);
   test("front matter, slides and separators", () => {
-    assert.equal(slice({ offset: 0 }.offset === 0 ? MD : MD, { offset: scan.frontMatter.yamlFrom, length: scan.frontMatter.yamlTo - scan.frontMatter.yamlFrom }), "\nname: Q3\ndesign:\n  theme: minimal\n");
+    assert.equal(slice({ offset: 0 }.offset === 0 ? MD : MD, { offset: scan.frontMatter.yamlFrom, length: scan.frontMatter.yamlTo - scan.frontMatter.yamlFrom }), "\nname: Q3\ndesign:\n  theme: night\n");
     assert.equal(scan.frontMatter.closed, true);
     assert.equal(scan.slides.length, 2);
     assert.deepEqual(scan.slides.map((slide) => slide.index), [0, 1]);

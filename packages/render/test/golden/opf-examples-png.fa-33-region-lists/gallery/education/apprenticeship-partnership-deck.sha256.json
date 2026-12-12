@@ -2,28 +2,28 @@
   "deck": "gallery/education/apprenticeship-partnership-deck.opf.json",
   "entries": {
     "gallery/education/apprenticeship-partnership-deck.opf.json#0": {
-      "sha256": "f7fe5d65aec298b5010daeb4296f9b383efbdb2282ec94bd2f8d9fb8d05a8b11",
-      "bytes": 7550
+      "sha256": "108f84bb04d6ce55e306f660655e9a698fe819b8faad641f672f7fea3695bda0",
+      "bytes": 6435
     },
     "gallery/education/apprenticeship-partnership-deck.opf.json#1": {
-      "sha256": "2c152b49ace06fc3a65e303a60761651b6c5624b3612fbe56f8689c50f004e2a",
-      "bytes": 11889
+      "sha256": "a160436b8d87749b29354387c81723ffce88c619d6575681bf0258f2e5588d00",
+      "bytes": 11013
     },
     "gallery/education/apprenticeship-partnership-deck.opf.json#2": {
-      "sha256": "967ca1efc773a683db95cc5f340b38ed2d809deab676b3734153496cae6b4743",
-      "bytes": 4422
+      "sha256": "ee8d02839bb4165980c9ee6b3ad3c06e4de29ac7c477205463be4b13cb0df24d",
+      "bytes": 3528
     },
     "gallery/education/apprenticeship-partnership-deck.opf.json#3": {
-      "sha256": "77a49d70de1fbc3f1442fb6875162f74c344ed832c1fc61b187dc753305a5e86",
-      "bytes": 9607
+      "sha256": "435ea95a1b3fa7e6604097b5db107ccb8ef1a5027983edbb1aca3dc65aa2ccc6",
+      "bytes": 8482
     },
     "gallery/education/apprenticeship-partnership-deck.opf.json#4": {
-      "sha256": "5821eca1f822048752e626fcd03a1abd5ef0e2bd9f8ae63a93c4a323f7079451",
-      "bytes": 14767
+      "sha256": "1028c14f52a3735a1b0cf04377da4822d29ef2a779edd86008fbf0371d36ba0e",
+      "bytes": 13733
     },
     "gallery/education/apprenticeship-partnership-deck.opf.json#5": {
-      "sha256": "def31e4a08ec582f48833657341c3483c132c8520a821e12342b57ff0740fe32",
-      "bytes": 9185
+      "sha256": "5b71855db6f5eb53109ead599dba03c511ccfc5ba83cdc457e46d557250645a7",
+      "bytes": 8306
     }
   }
 }

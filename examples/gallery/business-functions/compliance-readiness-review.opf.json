@@ -40,7 +40,7 @@
   },
   "narrative": "compliance-readiness-review-arc",
   "design": {
-    "theme": "bold",
+    "theme": "studio",
     "colorScheme": {
       "id": "deep-purple",
       "primary": "#1B49CB",
@@ -64,27 +64,7 @@
     "titleAlignment": "start",
     "contentBox": true,
     "imageFit": "cover",
-    "listBullet": "character",
-    "watermark": false,
-    "header": {
-      "start": {
-        "text": "{{slide.section}}"
-      },
-      "end": {
-        "image": "asset:brand-icon"
-      }
-    },
-    "footer": {
-      "start": {
-        "text": "{{organization.name}}"
-      },
-      "center": {
-        "text": "Internal planning draft"
-      },
-      "end": {
-        "text": "{{slide.number}}"
-      }
-    }
+    "listBullet": "character"
   },
   "slides": [
     {
@@ -674,75 +654,72 @@
         }
       },
       "themes": {
-        "bold": {
-          "name": "Bold",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "burnt-orange",
-          "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
-          "fontScheme": "impact",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent3",
-                  "accent1",
-                  "accent2",
-                  "accent4",
-                  "accent5",
-                  "accent6"
-                ]
-              }
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent4",
-                  "accent1",
                   "accent2",
-                  "accent3",
+                  "accent1",
+                  "accent6",
+                  "accent4",
                   "accent5",
-                  "accent6"
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
           ]
         }
       },
       "colorSchemes": {
         "deep-purple": {
           "name": "Deep Purple",
-          "accent1": "#7F35B2",
-          "accent2": "#7B1FA2",
-          "accent3": "#8E24AA",
-          "accent4": "#9C27B0",
-          "accent5": "#AB47BC",
-          "accent6": "#4A148C",
-          "dark1": "#000000",
-          "dark2": "#2B0B3E",
-          "followedHyperlink": "#6A1B9A",
-          "hyperlink": "#4A148C",
-          "light1": "#FFFFFF",
-          "light2": "#F8F2FC",
+          "accent1": "#7733A5",
+          "accent2": "#BB6FC6",
+          "accent3": "#523B9B",
+          "accent4": "#9E82A4",
+          "accent5": "#9B4285",
+          "accent6": "#9084D3",
+          "dark1": "#332D38",
+          "dark2": "#462B55",
+          "followedHyperlink": "#523B9B",
+          "hyperlink": "#7733A5",
+          "light1": "#F8F6FA",
+          "light2": "#EFE8F3",
           "summary": "Purple-led palette for innovation and premium positioning.",
           "description": "A focused purple palette for decks that need to feel creative, distinctive, and premium.",
           "tags": [
@@ -753,28 +730,28 @@
             "modern"
           ]
         },
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#E97200",
-          "accent2": "#D62828",
-          "accent3": "#003049",
-          "accent4": "#FCBF49",
-          "accent5": "#DBCF92",
-          "accent6": "#BFBFBF",
-          "dark1": "#000000",
-          "dark2": "#341B00",
-          "followedHyperlink": "#D62828",
-          "hyperlink": "#003049",
-          "light1": "#FFFFFF",
-          "light2": "#FFF3E6",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm, high-contrast palette built around burnt orange, red, navy, and gold. It feels active without losing structure.",
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
           ]
         }
       },
@@ -803,16 +780,23 @@
           "type": "sans-serif",
           "description": "Noto Sans Gurmukhi is a sans serif OPF font scheme for complex script presentations, using Noto Sans Gurmukhi for both headings and body text."
         },
-        "impact": {
-          "name": "Impact",
-          "app": "powerpoint",
+        "figtree": {
+          "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Impact",
-          "minor": "Grandview",
-          "textSample": "Strong bold headline",
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
-          "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
         }
       },
       "layouts": {

@@ -2,44 +2,44 @@
   "deck": "gallery/business-functions/engineering-capacity-planning.opf.json",
   "entries": {
     "gallery/business-functions/engineering-capacity-planning.opf.json#0": {
-      "sha256": "c0a9baabcbc4b8f718bbd5dd7b25eb4409a17cc9ff304f04ef1f553ba4557603",
-      "bytes": 8254
+      "sha256": "8b53ab17dc03ca5bd1e621a406369f3031d22f3fb439125e65134cba37ef5073",
+      "bytes": 6395
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#1": {
-      "sha256": "905ccd76df51ab6892f9306b8c6b61d4b51af877c1b802dd2d6f2365787e06bb",
-      "bytes": 13063
+      "sha256": "308fa7ede6a34bd6c86ec9c591c0fed5ab22a188ab44d0df70bbb8c87e929881",
+      "bytes": 10787
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#2": {
-      "sha256": "5b74a89da8b12c0995b76b6e3d7e08bc885abaf3d07a553f3375d6ef8dbc8040",
-      "bytes": 5894
+      "sha256": "bc793a8e0040719408a49f682714c414749d7c02fed52b3568cc92fbabb5dcf0",
+      "bytes": 5066
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#3": {
-      "sha256": "a75aff450d77277084fdbfbb574807ca825dbde44cc7ced2cee538afeac5079e",
-      "bytes": 10129
+      "sha256": "e19320645d308d7567296614453f2b0bba1994753132177486c9ec9b5d12d23a",
+      "bytes": 9273
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#4": {
-      "sha256": "4cf1ea79cd68f88a6aafd83bdd8132be8cc942b85f7260694a84ff0d6a0d1956",
-      "bytes": 15590
+      "sha256": "a2563cacd8496670a4f58983571b2c3731719a8fecace66d5956f47ec942bede",
+      "bytes": 13056
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#5": {
-      "sha256": "3d4d70e0fd6de43e6e3976985892c826762add8e0ac4c5324dd028dc1ec06282",
-      "bytes": 18431
+      "sha256": "4584e0a9834ae4640ce72be8efc5dc791418e3e212c6da913e9b5f6240d64fbb",
+      "bytes": 15706
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#6": {
-      "sha256": "99f082396192cd935c3b865caaebf44f2fa7985b497db0355492cbf470d4dea5",
-      "bytes": 12617
+      "sha256": "71cf9303b79e4ff0cb24ac2995ddd6e44571016847c242db3bd9d9d7e23449d4",
+      "bytes": 11073
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#7": {
-      "sha256": "dee096b685b32e049fe40d7334cce746ec46aea110128ea680e186e98d781e0a",
-      "bytes": 14861
+      "sha256": "bb3c25ce05808c501d90e8771e93592034869a43589b0f7372dba10c294326e7",
+      "bytes": 14406
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#8": {
-      "sha256": "ccedde169177268f26a186d6d55d762f24bc99f2830ccca3790ee464dd83bf9b",
-      "bytes": 8111
+      "sha256": "08c37cddc1c13bdee71542be8efb52f9d8904823dd7cb1c968aa7872e345024e",
+      "bytes": 6949
     },
     "gallery/business-functions/engineering-capacity-planning.opf.json#9": {
-      "sha256": "9468db7b6ff1bd50cca142c1369e4763d413ccf8d379037b434d4af84aee24f7",
-      "bytes": 15039
+      "sha256": "bb4ec779632d20d3472b63744800e4ecb84f962e2caa62cc4ad277697b01ef06",
+      "bytes": 12569
     }
   }
 }

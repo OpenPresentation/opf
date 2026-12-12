@@ -4,8 +4,8 @@ import {
   layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
-  timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor,
-  arrangementPaint, colorContrast,
+  timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
+  arrangementPaint, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
 } from "@openpresentation/opf/composition";
@@ -955,23 +955,43 @@ function imageRecolorMatrix(recolor, bound) {
 // 4.5:1 on the slide), as the export writes it.
 // With trace each shape names the block or entry it numbers in data-opf-step-path, not data-opf-path: it is the layout's drawing, so
 // hit-testing and the region groups still find each item by its own text.
-function renderSteps(bound, options) {
+// DD-26: a sequence whose badges sit on a card or on the emphasis surface (stepFrames) draws its connector, badges and arrows right after
+// that frame (renderSlideContent), so the card does not cover them: layer `back` draws the chips of every sequence and the marks of the
+// others; layer `framed` draws only the marks of sequence `framed`.
+function renderSteps(bound, options, layer = 'back', framed) {
   const steps = bound.geometry.steps;
   if (!steps?.length) return '';
+  const onFrames = layer === 'back' ? stepFrames(bound) : undefined;
   const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, family = fontStack(bound.design.fonts.body, bound.design.fontScheme.type);
-  return steps.map(step => {
+  return steps.flatMap((step, sequence) => {
+    if (layer === 'framed' && sequence !== framed) return [];
     const parts = [];
-    for (const chip of step.chips ?? []) parts.push(tag('rect', {...HIDDEN, x: chip.box.x, y: chip.box.y, width: chip.box.width, height: chip.box.height, rx: chip.radius, fill: bound.design.roles.neutrals.card.hex, stroke: bound.design.roles.neutrals.cardBorder.hex, ...(options.trace ? {'data-opf-step-path': chip.path} : {})}));
-    if (step.connector) parts.push(tag('line', {...HIDDEN, ...step.connector, stroke: bound.design.colors.border, 'stroke-width': step.lineWidth, ...(options.trace ? {'data-opf-step-path': step.path} : {})}));
-    for (const badge of step.badges) {
+    if (layer === 'back') for (const chip of step.chips ?? []) parts.push(tag('rect', {...HIDDEN, x: chip.box.x, y: chip.box.y, width: chip.box.width, height: chip.box.height, rx: chip.radius, fill: bound.design.roles.neutrals.card.hex, stroke: bound.design.roles.neutrals.cardBorder.hex, ...(options.trace ? {'data-opf-step-path': chip.path} : {})}));
+    const marks = layer === 'framed' || !onFrames.has(sequence);
+    if (marks && step.connector) parts.push(tag('line', {...HIDDEN, ...step.connector, stroke: bound.design.colors.border, 'stroke-width': step.lineWidth, ...(options.trace ? {'data-opf-step-path': step.path} : {})}));
+    if (marks) for (const badge of step.badges) {
       if (!badge.numeral) parts.push(tag('circle', {...HIDDEN, cx: badge.cx, cy: badge.cy, r: badge.radius, fill: primary, ...(options.trace ? {'data-opf-step-path': badge.path} : {})}));
       // LH-137: a check-mark badge (a summary list's tile) draws core's check polygon in the numeral's color in place of a numeral.
       if (badge.check) parts.push(tag('path', {...HIDDEN, d: `M${badge.check.map(([px, py]) => `${stableNumber(px)} ${stableNumber(py)}`).join(' L')} Z`, fill: numeral}));
       else parts.push(tag('text', {x: stableNumber(badge.cx), y: stableNumber(badge.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': stableNumber(badge.fontSize), 'font-weight': 700, fill: badge.numeral ? tagFill(bound.design) : numeral, 'aria-hidden': 'true', ...(badge.numeral && options.trace ? {'data-opf-step-path': badge.path} : {})}, escapeText(badge.label)));
     }
-    for (const arrow of step.arrows ?? []) parts.push(tag('path', {...HIDDEN, d: blockArrowPath(arrow.box, arrow.direction), fill: primary}));
-    return tag('g', options.trace ? {'data-opf-steps': step.form, 'data-opf-region': step.region} : {}, parts.join('\n'));
+    if (marks) for (const arrow of step.arrows ?? []) parts.push(tag('path', {...HIDDEN, d: blockArrowPath(arrow.box, arrow.direction), fill: primary}));
+    // DD-26: a sequence drawn over its card has nothing left in the back layer (no chips): no empty group.
+    if (!parts.length) return [];
+    return [tag('g', options.trace ? {'data-opf-steps': step.form, 'data-opf-region': step.region} : {}, parts.join('\n'))];
   }).join('\n');
+}
+// DD-26: the sequences whose badges sit on a card (an item's frameBox) or on the emphasis surface: for each, by its index in
+// geometry.steps, the first such frame (in paint order) that holds one of its badge centers. The PPTX export reads the same frames
+// (opf-pptx stepFrames).
+function stepFrames(bound) {
+  const frames = [...(bound.geometry.emphasis ? [bound.geometry.emphasis.box] : []), ...bound.geometry.items.flatMap(item => item.frameBox ? [item.frameBox] : [])];
+  const held = new Map(), inside = (frame, x, y) => x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height;
+  for (const [sequence, step] of (bound.geometry.steps ?? []).entries()) {
+    const frame = frames.find(frame => step.badges.some(badge => inside(frame, badge.cx, badge.cy)));
+    if (frame) held.set(sequence, frame);
+  }
+  return held;
 }
 // SH-09: core's pyramids and matrices (geometry.arrangements; SH-18: cycles, circles or rounded rectangles with an arrow after each; SH-17: chevrons and flows), under the text of their entries, as the PPTX export draws them (live
 // SmartArt or native shapes): the matrix's diamond in the primary lightened 80%, then every node (an empty quadrant too) in the primary with
@@ -1075,6 +1095,9 @@ function renderSlideContent(bound, width, height, options) {
   const emphasis=bound.geometry.emphasis;
   const onSurface=emphasis ? emphasisBound(bound, emphasisSurface(bound.design.colorScheme, bound.design.roles)) : undefined;
   let surfaceDrawn=false,previousFrame;
+  // DD-26: the sequences whose badges sit on a frame are drawn right after it, over the card (renderSteps, layer `framed`).
+  const framedSteps=stepFrames(bound);
+  const overFrame=frame=>[...framedSteps].filter(([,held])=>sameBox(held,frame)).map(([sequence])=>(framedSteps.delete(sequence),renderSteps(bound,options,'framed',sequence))).join('');
   // SH-09: the entries of a pyramid or matrix (geometry.arrangements) are drawn on its nodes, in the color arrangementPaint reads on the primary.
   // Only entries drawn on their nodes take the color that reads on the primary; beside a level or on a card they keep the slide's.
   const arranged=new Set((bound.geometry.arrangements??[]).filter(arrangement=>arrangement.text==='node').map(arrangement=>arrangement.path));
@@ -1083,14 +1106,14 @@ function renderSlideContent(bound, width, height, options) {
     const itemBound=item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
     // LH-131: a featured before and after pair's arrow (emphasis.arrow), a primary block arrow as LH-07's flows draw theirs, with the surface.
     const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
-      +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')) : '';
+      +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')+overFrame(emphasis.box)) : '';
     // Cards come from core's geometry: item.frameBox is the card core allocated in the item's cell (OPF 0.19: a template
     // region's flow cell; core never gives an item of a bled region a card). LH-54: its fill and stroke are core's card neutrals (a filled
     // surface on a dark slide whose scheme surface is the background itself), as the PPTX export draws them.
     // LH-50: a label drawn as an eyebrow shares its paragraph's card (the same frameBox); a card is drawn once, under the first of its items.
     const frame=item.frameBox&&!sameBox(item.frameBox,previousFrame)?item.frameBox:undefined;
     previousFrame=item.frameBox;
-    const surface=under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)}) : '');
+    const surface=under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)})+overFrame(frame) : '');
     // RR-34: a captioned item draws its media in item.box and its caption band after it (src/annotations.js).
     const drawn=surface+renderPayload(item, item.box, { ...itemBound, composition: item.composition }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):'');
     // OPF 0.19 (RR-81): with trace, everything an item of a layout template region draws (card, payload, caption) is
@@ -1210,7 +1233,9 @@ function listEntriesSvg(item, fit, bound, options) {
   for(const entry of fit.listEntries){
     if(entry.marker.none){/* design.listBullet: none draws no marker */}
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
-    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack(entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
+    // DD-29 (opf#1636): a bullet character its face lacks is drawn in the face the engines pick for it (scriptFonts.bulletFace), the one the
+    // PPTX writes as a:buFont, never in a face the rasterizer or browser would pick itself.
+    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack((entry.marker.number?undefined:bound.scriptFonts?.bulletFace?.(entry.marker.text,entry.marker.style)?.drawn)??entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
     // LH-133: a glossary's term (entry.accent) draws in the tag's color on its backdrop, as the export writes it.
     // SH-09: an entry of a pyramid or matrix (geometry.arrangements) is centered on its node, as the export writes it.
     const config={path:entry.textPath,align:arranged?'center':'left',fill:entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text,rich:Array.isArray(entry.value),options};
@@ -1218,12 +1243,13 @@ function listEntriesSvg(item, fit, bound, options) {
     if(entry.description)children.push(renderRichLines(typeof entry.descriptionValue==='string'?[entry.descriptionValue]:entry.descriptionValue,entry.description,entry.descriptionBox,bound,{...config,path:entry.descriptionPath,rich:Array.isArray(entry.descriptionValue),fill:bound.design.colors.mutedText}));
   }
   // LH-08: a list drawn as ruled rows (design.listStyle: rows) draws core's hairlines between its rows, LIST_RULE_WIDTH thick in the
-  // scheme's border neutral, as the PPTX export draws them as native lines. LH-133: an accent rule (over a cell of a grid of questions) is
+  // scheme's border neutral, as the PPTX export draws them as native lines. DD-28: on a dark ground (its card, else the slide) the neutral is
+  // a tint of the text over that ground (core hairlineColor). LH-133: an accent rule (over a cell of a grid of questions) is
   // LIST_ACCENT_RULE_WIDTH thick in the tag's color on its backdrop.
   if(fit.rules?.length){
     // LH-136: the accent rule over a display heading is core's own thickness; LH-133's accent rules over question cells are
     // LIST_ACCENT_RULE_WIDTH thick. Both are in the tag's color on their backdrop.
-    const unit=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720,border=bound.design.roles.neutrals.border.hex;
+    const unit=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720,border=hairlineColor('border',item.frameBox?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background,bound.design.roles);
     for(const rule of fit.rules)children.push(tag('line',{x1:stableNumber(rule.x),y1:stableNumber(rule.y),x2:stableNumber(rule.x+rule.width),y2:stableNumber(rule.y),stroke:rule.accent?eyebrowFill(bound.design,item):border,'stroke-width':stableNumber(rule.thickness??(rule.accent?LIST_ACCENT_RULE_WIDTH:LIST_RULE_WIDTH)*unit),'aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));
   }
   return children;
@@ -1847,10 +1873,14 @@ function tableScaleColors(bound) {
 
 function renderTable(item, box, bound, options) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
-  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.contentAlignment), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
+  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.contentAlignment), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
   const children = [];
-  // LH-113: a highlighted row (table.highlight, or the rows the slide's texts name) draws on an accent tint of the surface.
-  const highlightFill = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? tableHighlightColor(bound.design.colors.surface, bound.design.colors.primary, bound.design.colors.text) : undefined;
+  // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
+  const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
+  // LH-113: a highlighted row (table.highlight, or the rows the slide's texts name) draws on an accent tint of the ground.
+  const highlightFill = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? tableHighlightColor(ground, bound.design.colors.primary, bound.design.colors.text) : undefined;
+  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor); its text keeps the text color.
+  const headerFill = tableHeaderColor(ground, bound.design.colors.text);
   // RR-54: a dataset table has no rows or columns of its own to point at; every cell reports the table's authored path.
   const own = isDatasetTable(item, bound) ? () => item.path : (path) => path;
   // WI-5 (P20): a table draws horizontal rules only by default (the header rule and a rule under every row, as the PPTX export writes them).
@@ -1859,11 +1889,12 @@ function renderTable(item, box, bound, options) {
   for (const row of layout.rows) for (const cell of row.cells) {
     const style = cell.style ?? {};
     // FR-07: a number cell of a color scale takes the scale's fill (a fill of its own wins; the scale wins over the highlight tint).
-    const defaultFill = cell.header ? bound.design.colors.primary : cell.scaled ? cell.scaled.fill : cell.highlighted ? highlightFill : bound.design.colors.surface;
+    // DD-23: a body cell with no fill of its own, no color scale and no highlight draws no fill: the ground shows.
+    const defaultFill = cell.header ? headerFill : cell.scaled ? cell.scaled.fill : cell.highlighted ? highlightFill : undefined;
     const fill = style.fill == null
       ? defaultFill
-      : resolveColorRef(style.fill, bound, defaultFill);
-    const defaultText = cell.header ? readableSchemeColor(fill, bound.design.roles).hex : cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill, bound.design.colors.text);
+      : resolveColorRef(style.fill, bound, defaultFill ?? ground);
+    const defaultText = cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill ?? ground, bound.design.colors.text);
     const textFill = style.color == null
       ? defaultText
       : resolveColorRef(style.color, bound, defaultText);
@@ -1871,7 +1902,9 @@ function renderTable(item, box, bound, options) {
       ...HIDDEN,
       x: stableNumber(cell.box.x), y: stableNumber(cell.box.y),
       width: stableNumber(cell.box.width), height: stableNumber(cell.box.height),
-      fill,
+      fill: fill ?? "none",
+      // E7: a filled cell draws with crisp edges, so two filled cells that share a fractional edge leave no anti-aliased seam of the ground between them.
+      ...(fill ? {"shape-rendering": "crispEdges"} : {}),
       ...traceAttrs(options, own(cell.sourcePath ?? cell.path))
     }));
     {
@@ -1892,14 +1925,15 @@ function renderTable(item, box, bound, options) {
     }));
   }
 
-  return tag("g", traceAttrs(options, item.path), [...children, ...renderTableBorders(defaultEdges, explicitEdges, scale, bound, options)].join("\n"));
+  return tag("g", traceAttrs(options, item.path), [...children, ...renderTableBorders(defaultEdges, explicitEdges, scale, bound, options, ground)].join("\n"));
 }
 
 // Explicit edges own their shared segment, including invisible/zero-width edges.
 // Split implicit neighbors at merge boundaries so they cannot fill dashed gaps,
 // cover alpha strokes, or reintroduce a border the author removed.
-function renderTableBorders(defaultEdges, explicitEdges, scale, bound, options) {
-  const defaultColor = bound.design.colors.border;
+// DD-28: the default edges are the border neutral, on a dark card a tint of the text over it (core hairlineColor), as the PPTX export draws them.
+function renderTableBorders(defaultEdges, explicitEdges, scale, bound, options, ground) {
+  const defaultColor = hairlineColor('border', ground, bound.design.roles);
   const epsilon = 1e-7;
   const segment = ({coordinates:[x1,y1,x2,y2]}) => y1 === y2
     ? {horizontal:true, fixed:y1, start:x1, end:x2}

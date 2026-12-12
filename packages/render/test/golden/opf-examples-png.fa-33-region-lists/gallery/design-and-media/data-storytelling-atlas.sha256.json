@@ -2,44 +2,44 @@
   "deck": "gallery/design-and-media/data-storytelling-atlas.opf.json",
   "entries": {
     "gallery/design-and-media/data-storytelling-atlas.opf.json#0": {
-      "sha256": "1cd17073d9aca66961b8712656d048d1b82d84e1ead3165896ac5ff1c0f2cc84",
-      "bytes": 6427
+      "sha256": "5d112833e516354afee6a554d849decc5c2cd8c2e007652c09be292d9891fa80",
+      "bytes": 5138
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#1": {
-      "sha256": "cecf9b1c9dd4172414685227b90d3cbe0be5e085b3b8de61b1ba98cedc4e8120",
-      "bytes": 11680
+      "sha256": "e9b1acb8881ccbe1b8dffa03849e27412ee133d983cb7c9597b20160bbd95c66",
+      "bytes": 9632
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#2": {
-      "sha256": "f8d490775e5ef369f680495a755aae2a1cbae775e254f3ee28db66fbff20a44e",
-      "bytes": 9853
+      "sha256": "50786cede2a37ac35d4700cea37411be75a5f72a24dd962cfb9c707f493d7d66",
+      "bytes": 8392
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#3": {
-      "sha256": "fdb6f70992657844b2573ae9a39213e3245aae83514ef3df14d3d47b32118a24",
-      "bytes": 8317
+      "sha256": "7368ce99bc72295c9692edf3554196140de3820dee74b1c67d13ce810a27b316",
+      "bytes": 7318
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#4": {
-      "sha256": "b392b4bbe8011af45c0c64d573bd2429ea40bd5fd0b1cd84d7da2c0410827a2c",
-      "bytes": 13908
+      "sha256": "26da8edaab5f9cb116d02498c69f83deb8484b8f08f9506f11a480764e840e7a",
+      "bytes": 12090
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#5": {
-      "sha256": "e42b60546b23f461d873f0b52f3a5558a855e2717f0cfcd4af830c16dd0b901e",
-      "bytes": 15670
+      "sha256": "7bc23c1b7b7b966e26b42f56e46d94b48312a7decf4cea78a98241327a8543ec",
+      "bytes": 14198
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#6": {
-      "sha256": "84b5ef86185debf1f842f9796942f40920ed281380eb9b6a8a21d2e2ee25ccaa",
-      "bytes": 10624
+      "sha256": "478b8af79ade89847238f9387985ac4eba8df35534a3167e179d8ad707d94e38",
+      "bytes": 9928
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#7": {
-      "sha256": "0ba3bd6bb83da345878a4a19f9541b14f191aabe550d0768ba0d8b033cd00a6e",
-      "bytes": 11592
+      "sha256": "1d2e90569e0db20c64534da1dfe5fea2a3c4d1cbcf60fbb2da1ff148be9cc610",
+      "bytes": 11635
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#8": {
-      "sha256": "d5e6277df7eb701ad28a63283b4e62b311b4317a5b79216cea8a14ad6980ad63",
-      "bytes": 6802
+      "sha256": "b90b599a944c2234aeda8f736e44a37cdff50b8f611f4c1603743113a2295351",
+      "bytes": 5838
     },
     "gallery/design-and-media/data-storytelling-atlas.opf.json#9": {
-      "sha256": "b8838b39e10c51376c5b32c71c4271967b120547e0f21d4bad6dce5a88e33b1b",
-      "bytes": 13008
+      "sha256": "f1db3ace8e69258fef8f8e31e1163661d3efb35df5304ccf312a222f3234883f",
+      "bytes": 11144
     }
   }
 }

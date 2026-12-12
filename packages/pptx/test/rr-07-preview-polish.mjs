@@ -94,14 +94,15 @@ for (const code of [{source: SAMPLES.python, language: 'klingon'}, SAMPLES.pytho
   assert.ok(foreground, 'the preview draws the panel foreground');
   for (const line of shapes(xml).filter(shape => /^OPF code \d+ body line \d+$/.test(shape.name))) {
     assert.ok(line.runs.length <= 1 && line.runs.every(([, colour]) => colour === foreground), 'plain code stays one run in the panel foreground');
-    if (line.runs.length) assert.ok(line.xml.includes('<a:schemeClr val="tx1">'), 'the panel foreground is the theme text colour');
+    // A theme role: tx1 on a dark ground; on studio's light ground (the default since DD-07b) the panel is dark (tx1) and its text bg1.
+    if (line.runs.length) assert.ok(/<a:schemeClr val="(?:tx1|bg1)">/.test(line.xml), 'the panel foreground is a theme colour role');
   }
 }
 
 // ---------------------------------------------------------------- metric trend
 const decks = [];
 for (const trend of ['up', 'down', 'flat']) for (const align of ['left', 'center', 'right']) for (const design of [
-  {colorScheme: 'cool-horizon', background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}, {theme: 'minimal'},
+  {colorScheme: 'cool-horizon', background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}, {theme: 'night'},
   {colorScheme: 'cool-horizon', background: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#0F172A', position: 0}, {color: '#1E293B', position: 1}]}}},
   {colorScheme: 'cool-horizon', background: {type: 'pattern', pattern: {preset: 'pct50', foregroundColor: '#FFFFFF', backgroundColor: '#7F7F7F'}}},
 ]) decks.push({trend, align, deck: {design: {fontScheme: 'roboto', contentAlignment: ({left:'start',right:'end'}[align]??align), ...design}, slides: [{metric: {value: 42, unit: 'ms', label: 'Latency', description: 'Median', delta: '-3%', trend}}]}});

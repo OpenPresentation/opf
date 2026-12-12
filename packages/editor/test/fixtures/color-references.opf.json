@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Color References",
   "description": "Fixture for content color references: color-scheme slot and role names in rich text runs and styled table cells, document variables referenced as var:<id>, and stable ids and extensions below slide level.",
-  "design": { "theme": "classic", "colorScheme": "forest-green" },
+  "design": { "theme": "studio", "colorScheme": "forest-green" },
   "variables": {
     "risk": { "type": "color", "value": "#B42318", "description": "Risk emphasis used across slides." },
     "highlight": "#0F4C81"

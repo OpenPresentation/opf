@@ -8,8 +8,8 @@
   "tone": "authoritative",
   "narrative": "board-meeting",
   "design": {
-    "theme": "bold",
-    "colorScheme": "black-and-white",
+    "theme": "studio",
+    "colorScheme": "slate-gray",
     "fontScheme": "aptos",
     "dimensions": {
       "preset": "16:10",
@@ -380,107 +380,104 @@
         }
       },
       "themes": {
-        "bold": {
-          "name": "Bold",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "burnt-orange",
-          "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
-          "fontScheme": "impact",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent3",
-                  "accent1",
-                  "accent2",
-                  "accent4",
-                  "accent5",
-                  "accent6"
-                ]
-              }
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent4",
-                  "accent1",
                   "accent2",
-                  "accent3",
+                  "accent1",
+                  "accent6",
+                  "accent4",
                   "accent5",
-                  "accent6"
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
           ]
         }
       },
       "colorSchemes": {
-        "black-and-white": {
-          "name": "Black & White",
-          "accent1": "#939393",
-          "accent2": "#424242",
-          "accent3": "#616161",
-          "accent4": "#757575",
-          "accent5": "#939393",
-          "accent6": "#2F2F2F",
-          "dark1": "#000000",
-          "dark2": "#000000",
-          "followedHyperlink": "#424242",
-          "hyperlink": "#212121",
-          "light1": "#FFFFFF",
-          "light2": "#F2F2F2",
-          "summary": "Strict monochrome contrast for formal, document-style decks.",
-          "description": "A pure black-and-white scheme for decks that need maximum restraint, print compatibility, and crisp information hierarchy.",
+        "slate-gray": {
+          "name": "Slate Gray",
+          "accent1": "#566875",
+          "accent2": "#7990A0",
+          "accent3": "#454F58",
+          "accent4": "#8C8781",
+          "accent5": "#525C64",
+          "accent6": "#7E90A6",
+          "dark1": "#2A2F34",
+          "dark2": "#2A3843",
+          "followedHyperlink": "#454F58",
+          "hyperlink": "#566875",
+          "light1": "#F5F7FA",
+          "light2": "#E6ECF0",
+          "summary": "Slate grays and soft near-black text for understated executive communication.",
+          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
           "tags": [
-            "minimal",
-            "formal",
             "neutral",
-            "high-contrast",
+            "minimal",
+            "mature",
+            "analytical",
             "restrained"
           ]
         },
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#E97200",
-          "accent2": "#D62828",
-          "accent3": "#003049",
-          "accent4": "#FCBF49",
-          "accent5": "#DBCF92",
-          "accent6": "#BFBFBF",
-          "dark1": "#000000",
-          "dark2": "#341B00",
-          "followedHyperlink": "#D62828",
-          "hyperlink": "#003049",
-          "light1": "#FFFFFF",
-          "light2": "#FFF3E6",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm, high-contrast palette built around burnt orange, red, navy, and gold. It feels active without losing structure.",
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
           ]
         }
       },
@@ -496,16 +493,23 @@
           "type": "sans-serif",
           "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
         },
-        "impact": {
-          "name": "Impact",
-          "app": "powerpoint",
+        "figtree": {
+          "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Impact",
-          "minor": "Grandview",
-          "textSample": "Strong bold headline",
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
-          "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
         }
       },
       "layouts": {

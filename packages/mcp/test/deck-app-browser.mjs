@@ -194,7 +194,7 @@ try {
 		}
 	};
 
-	// A deck in the default font scheme (Aptos, drawn with the vendored Intos faces): the view must get them through read_font_file.
+	// A deck in the default font scheme (studio's Figtree since DD-07b, a lazy face of the renderer): the view must get it through read_font_file.
 	const deck = {
 		name: "Quarterly update",
 		language: "en-US",
@@ -233,12 +233,12 @@ try {
 		const text = await view().locator("#deck-canvas").innerText();
 		assert.match(text, /Revenue grew 18% in Q3/);
 		const state = await hostState();
-		assert.ok(state.toolCalls.includes("read_font_file"), `the deck's Intos faces come from the server (calls: ${state.toolCalls.join(", ")})`);
+		assert.ok(state.toolCalls.includes("read_font_file"), `the deck's Figtree faces come from the server (calls: ${state.toolCalls.join(", ")})`);
 		const fontsLoaded = await page.frame({ url: /\/view$/ }).evaluate(async () => {
 			await document.fonts.ready;
 			return [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family);
 		});
-		assert.ok(fontsLoaded.some((family) => /Intos/.test(family)), `Intos is registered as bytes (loaded: ${fontsLoaded.join(", ")})`);
+		assert.ok(fontsLoaded.some((family) => /Figtree/.test(family)), `Figtree is registered as bytes (loaded: ${fontsLoaded.join(", ")})`);
 		assert.ok(fontsLoaded.some((family) => /Roboto/.test(family)), "Roboto, the startup face, is registered");
 		await shoot("preview-light");
 	});
@@ -698,24 +698,23 @@ try {
 		}
 	});
 
-	await run("a PowerPoint export names the fonts a viewer's PowerPoint may lack, as a note beside the file, and still succeeds", async () => {
-		// The note `opf convert` reports as pptx/typeface-not-office-safe (opf-pptx's typefacesNotOfficeSafe and the same sentence).
+	await run("a PowerPoint export embeds the deck's open fonts, so it has no missing-font note, and still succeeds", async () => {
+		// DD-30: the viewer exports with embedFonts: "open", so Roboto travels inside the file (ppt/fonts, p:embeddedFontLst) and
+		// typefacesNotOfficeSafe, which skips embedded typefaces, reports nothing; `opf convert` reports the same.
 		await open({ document: downloadDeck }, "light", { downloadMode: "accepted" });
 		await openExport();
 		await view().locator('.opf-export-item[data-format="pptx"]').click();
 		await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 120000 });
 		const bytes = Buffer.from((await hostState()).downloads[0].contents[0].resource.blob, "base64");
-		const families = typefacesNotOfficeSafe(new Uint8Array(bytes));
-		assert.ok(families.includes("Roboto"), `the file names Roboto (${families.join(", ")})`);
+		assert.ok(bytes.toString("latin1").includes("ppt/fonts/"), "the file carries embedded font parts");
+		assert.deepEqual(typefacesNotOfficeSafe(new Uint8Array(bytes)), [], "Roboto is embedded, so no typeface is reported");
+		assert.equal(typefacesNotOfficeSafeMessage([]), undefined);
 		const status = view().locator(".opf-export-status");
-		const notes = view().locator(".opf-export-notes li");
 		await status.filter({ hasText: /.pptx/ }).waitFor({ timeout: 30000 });
-		await shoot("export-font-note");
-		await notes.first().waitFor({ timeout: 30000 });
-		assert.deepEqual(await notes.allInnerTexts(), [typefacesNotOfficeSafeMessage(families)], "one note, the sentence the command line prints");
-		assert.match(await notes.first().innerText(), /^The PPTX names .*Roboto.*not on every Windows and macOS machine/);
-		assert.match(await status.innerText(), /1 note to review/);
-		assert.doesNotMatch(await status.innerText(), /failed|error/i, "information: the export succeeded");
+		await shoot("export-font-embedded");
+		assert.equal(await view().locator(".opf-export-notes li").count(), 0, "no note");
+		assert.doesNotMatch(await status.innerText(), /to review/);
+		assert.doesNotMatch(await status.innerText(), /failed|error/i, "the export succeeded");
 	});
 
 	await run("a capable host binary Export denial is visible and never uses an iframe download", async () => {
@@ -742,7 +741,7 @@ try {
 			tab.on("pageerror", (error) => problems.push(String(error)));
 			await tab.exposeFunction("callServer", (params) => client.callTool(params));
 			await tab.goto(hostUrl);
-			const themed = { ...deck, design: { theme: "classic" } };
+			const themed = { ...deck, design: { theme: "studio" } };
 			const result = await client.callTool({ name: "show_deck", arguments: { document: themed } });
 			await tab.evaluate((setup) => window.startView(setup), { viewUrl, arguments: { document: themed }, result, theme: "dark", width, hostName: "Claude" });
 			const inner = tab.frameLocator("#view");
@@ -787,11 +786,11 @@ try {
 			});
 			assert.equal(sheet.scrollers, 1, "the sheet's rows have exactly one scrolling ancestor");
 			assert.equal(sheet.groups, 1, "one section at a time");
-			assert.equal(sheet.tab, "ThemeClassic", "the section switch names the current choice");
+			assert.equal(sheet.tab, "ThemeStudio", "the section switch names the current choice");
 			assert.equal(sheet.targets, 0, "every target in the sheet is at least 44 by 44");
 			assert.ok(sheet.sheetTop >= sheet.slideBottom - 1, `the slide stays in view above the sheet (${sheet.slideBottom} / ${sheet.sheetTop})`);
-			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="bold"]').tap();
-			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "bold", null, { timeout: 15000 });
+			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="gazette"]').tap();
+			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "gazette", null, { timeout: 15000 });
 			await inner.locator('.opf-design-menu-tab[data-section="colors"]').tap();
 			assert.equal(await frame.evaluate(() => [...document.querySelectorAll(".opf-design-menu-group")].filter((group) => group.getClientRects().length).map((group) => group.dataset.section).join()), "colors");
 			if (shots) await tab.locator("#view").screenshot({ path: path.join(shots, `phone-design-${width}.png`) });
@@ -817,7 +816,7 @@ try {
 	});
 
 	await run("in ChatGPT on a phone: Ask is compact and names ChatGPT, a long name keeps its room, the footer says a status whole (440px: the owner's iPhone, where it was cut)", async () => {
-		const long = { name: "AI Agents That Actually Work", language: "en-US", design: { theme: "classic" }, slides: [{ id: "t", title: "AI Agents That Actually Work" }, { id: "g", title: "Autonomy needs guardrails" }] };
+		const long = { name: "AI Agents That Actually Work", language: "en-US", design: { theme: "studio" }, slides: [{ id: "t", title: "AI Agents That Actually Work" }, { id: "g", title: "Autonomy needs guardrails" }] };
 		for (const [width, height] of [[440, 956], [390, 844], [375, 667], [320, 640]]) {
 			const phone = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 			const tab = await phone.newPage();
@@ -873,7 +872,7 @@ try {
 	});
 
 	await run("in a very narrow pane with a mouse (Cursor's IDE chat pane, about 215px): two rows of chrome, nothing outside the frame, every action within two clicks, the Design sheet readable; under 200px the view keeps 200px and scrolls", async () => {
-		const jaguars = { name: "Jaguars of the Americas", language: "en-US", design: { theme: "classic" }, slides: [{ id: "t", title: "Jaguars", blocks: [{ text: "Power, stealth, and the wild heart of the Americas" }] }, { id: "a", title: "What we will cover", blocks: [{ items: ["Who they are", "Where they live"] }] }, { id: "b", title: "Range" }, { id: "c", title: "Conservation" }] };
+		const jaguars = { name: "Jaguars of the Americas", language: "en-US", design: { theme: "studio" }, slides: [{ id: "t", title: "Jaguars", blocks: [{ text: "Power, stealth, and the wild heart of the Americas" }] }, { id: "a", title: "What we will cover", blocks: [{ items: ["Who they are", "Where they live"] }] }, { id: "b", title: "Range" }, { id: "c", title: "Conservation" }] };
 		const start = async (width, options = {}) => {
 			const context = await browser.newContext({ viewport: { width: 420, height: 900 }, ...options });
 			const tab = await context.newPage();
@@ -945,8 +944,8 @@ try {
 			assert.deepEqual(sheet.cut, [], `${width}px: no section name is cut short`);
 			assert.equal(sheet.groups, 1, `${width}px: one section at a time`);
 			assert.ok(sheet.sheetTop >= sheet.slideBottom - 1 && sheet.right <= sheet.client, `${width}px: the slide stays in view above the sheet (${JSON.stringify(sheet)})`);
-			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="bold"]').click();
-			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "bold", null, { timeout: 15000 });
+			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="gazette"]').click();
+			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "gazette", null, { timeout: 15000 });
 			await inner.locator(".opf-design-menu-close").click();
 			// After the edit Send joins the name's row, and More still ends inside the frame.
 			await inner.locator('#deck-send[data-unsent="true"]').waitFor();
@@ -955,7 +954,7 @@ try {
 			// Undo from More takes the edit back.
 			await inner.locator("#deck-more").click();
 			await inner.locator('#deck-menu [data-run="undo"]').click();
-			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "classic", null, { timeout: 15000 });
+			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "studio", null, { timeout: 15000 });
 			// Find from More: its card fits the view, and focusing its field does not shift the view sideways.
 			await inner.locator("#deck-more").click();
 			await inner.locator('#deck-menu [data-run="find"]').click();

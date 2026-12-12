@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "night",
+  "name": "Night",
+  "accent1": "#D2C829",
+  "accent2": "#8F8F4A",
+  "accent3": "#BBB5AB",
+  "accent4": "#908B83",
+  "accent5": "#ACB49C",
+  "accent6": "#595C14",
+  "dark1": "#1D1B18",
+  "dark2": "#35312B",
+  "followedHyperlink": "#BBB5AB",
+  "hyperlink": "#D2C829",
+  "light1": "#F2EEE7",
+  "light2": "#D8D1C4",
+  "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+  "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+  "tags": [
+    "dark",
+    "focused",
+    "modern",
+    "calm",
+    "low-light"
+  ]
+}

@@ -262,7 +262,43 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const coverBrandInputWorker=Buffer.from(coverBrandInputState);assert.equal(coverBrandInputWorker.length,93931);assert.equal(digest(coverBrandInputWorker),'e08f62dec627218f1db836a37952df717cc37a4995650a22ee4ffb24b618c2a3');
   let coverBrandInputInverse=coverBrandInputState;for(const [prior,next]of [...coverBrandInputEdits].reverse()){assert.equal(coverBrandInputInverse.split(next).length-1,1);coverBrandInputInverse=coverBrandInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(coverBrandInputInverse),exportFixInputWorker,'Thirteenth-stage inverse preserves all twelve immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),coverBrandInputWorker);
+  // Stage14 (owner-approved 2026-12-04, "My answer is yes to both": reseal the pinned PowerPoint fixtures for DD-01, the reworked color schemes)
+  // admits the reworked cool-horizon reference export, which differs from the stage-13 input only in color values: its three chart parts (the default reference line takes the plain tx1 slot, and its written receipt the theme's dk1), the Section layout's color map (tx2 to lt2), the two theme color schemes and the OPF document tag's native colors; its helper series names are unchanged. Nothing else in the worker changes.
+  const reworkedSchemeInputEdits=[
+  [
+    "if($SourceBytes -ne 125133 -or $SourceHash -cne '78275c1a6bf074c26db20472fe2ff5fcf88a7db24b893e08989a1733302666bc'",
+    "if($SourceBytes -ne 125184 -or $SourceHash -cne '6eeb3caf90519a6a7786894198110a57eb2c064a786b646d850701ce376232bc'"
+  ]
+];
+  let reworkedSchemeInputState=coverBrandInputState;for(const [prior,next]of reworkedSchemeInputEdits){assert.equal(reworkedSchemeInputState.split(prior).length-1,1);reworkedSchemeInputState=reworkedSchemeInputState.replace(prior,next);}
+  const reworkedSchemeInputWorker=Buffer.from(reworkedSchemeInputState);assert.equal(reworkedSchemeInputWorker.length,93931);assert.equal(digest(reworkedSchemeInputWorker),'282d2d3b61df1664837ae238813a0542f6a7207df30535cef5bea05fc2aeb79c');
+  let reworkedSchemeInputInverse=reworkedSchemeInputState;for(const [prior,next]of [...reworkedSchemeInputEdits].reverse()){assert.equal(reworkedSchemeInputInverse.split(next).length-1,1);reworkedSchemeInputInverse=reworkedSchemeInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(reworkedSchemeInputInverse),coverBrandInputWorker,'Fourteenth-stage inverse preserves all thirteen immutable earlier stages');
+  // Stage15 (owner-approved 2026-12-04, "My answer is yes to both": reseal the pinned PowerPoint fixtures for DD-09, six second-treatment layout records)
+  // admits the second-treatment reference export, which differs from the stage-14 input only in its slide layouts: six added layouts (Cover split, Section picture, Agenda beside, List beside, Metrics beside, Numbers) with their OPF layout tags, the 38 existing layouts after the Cover renumbered with their tags (each part byte-identical to a stage-14 part), and the packaging parts ([Content_Types].xml, the slide master's layout list and relationships, slideLayout40's relationships and the three slides' layout relationships); no slide, chart, media or theme part changes, and its helper series names are unchanged. Nothing else in the worker changes.
+  const secondTreatmentInputEdits=[
+  [
+    "if($SourceBytes -ne 125184 -or $SourceHash -cne '6eeb3caf90519a6a7786894198110a57eb2c064a786b646d850701ce376232bc'",
+    "if($SourceBytes -ne 137452 -or $SourceHash -cne '3eb68e14a8039bbd2c52136ccaa321f8c719de5f0e08180972d5ce3549cc0b69'"
+  ]
+];
+  let secondTreatmentInputState=reworkedSchemeInputState;for(const [prior,next]of secondTreatmentInputEdits){assert.equal(secondTreatmentInputState.split(prior).length-1,1);secondTreatmentInputState=secondTreatmentInputState.replace(prior,next);}
+  const secondTreatmentInputWorker=Buffer.from(secondTreatmentInputState);assert.equal(secondTreatmentInputWorker.length,93931);assert.equal(digest(secondTreatmentInputWorker),'2dd2f01514de6c8f104cc96a1978acbe5e9eee8c532c79ab8089336ccc6ae3c8');
+  let secondTreatmentInputInverse=secondTreatmentInputState;for(const [prior,next]of [...secondTreatmentInputEdits].reverse()){assert.equal(secondTreatmentInputInverse.split(next).length-1,1);secondTreatmentInputInverse=secondTreatmentInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(secondTreatmentInputInverse),reworkedSchemeInputWorker,'Fifteenth-stage inverse preserves all fourteen immutable earlier stages');
+  // Stage16 (owner-approved 2026-12-04, "My answer is yes to both": reseal the pinned PowerPoint fixtures for DD-07a, the witness deck on studio after minimal was removed)
+  // admits the studio reference export, which differs from the stage-15 input only in its theme colors: the two theme parts (theme1, theme2), the three charts' color modifiers, chart2's opf:references receipt, the OPF document tag and docProps/app.xml; its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
+  const wave1ThemeInputEdits=[
+  [
+    "if($SourceBytes -ne 137452 -or $SourceHash -cne '3eb68e14a8039bbd2c52136ccaa321f8c719de5f0e08180972d5ce3549cc0b69'",
+    "if($SourceBytes -ne 137413 -or $SourceHash -cne '3b78326137246a95f203d0a185f33e3616255a76ceef614d61ae57c863dbffd6'"
+  ]
+];
+  let wave1ThemeInputState=secondTreatmentInputState;for(const [prior,next]of wave1ThemeInputEdits){assert.equal(wave1ThemeInputState.split(prior).length-1,1);wave1ThemeInputState=wave1ThemeInputState.replace(prior,next);}
+  const wave1ThemeInputWorker=Buffer.from(wave1ThemeInputState);assert.equal(wave1ThemeInputWorker.length,93931);assert.equal(digest(wave1ThemeInputWorker),'9b7ed065f13a78afeec12ad5d3d2e71bf5dc430e32860481a1dae44d0e2f5a10');
+  let wave1ThemeInputInverse=wave1ThemeInputState;for(const [prior,next]of [...wave1ThemeInputEdits].reverse()){assert.equal(wave1ThemeInputInverse.split(next).length-1,1);wave1ThemeInputInverse=wave1ThemeInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(wave1ThemeInputInverse),secondTreatmentInputWorker,'Sixteenth-stage inverse preserves all fifteen immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),wave1ThemeInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

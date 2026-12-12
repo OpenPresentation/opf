@@ -111,7 +111,7 @@ for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
 // white, which sat behind the light text), whichever of the slide, the deck or an alt-text picture carries the missing image.
 {
   const bg = entries => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(entries['ppt/slides/slide1.xml']))?.[0];
-  const image = {type: 'image', src: MISSING}, design = {theme: 'classic', variant: 'dark1'};
+  const image = {type: 'image', src: MISSING}, design = {theme: 'studio', variant: 'dark1'};
   const plain = await run({design, slides: [{title: 'Dark'}]});
   assert.match(bg(plain.entries), /schemeClr val="bg1"/);
   for (const [label, deck] of [

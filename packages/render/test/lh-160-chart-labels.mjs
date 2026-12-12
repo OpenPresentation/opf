@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { composeSlide, histogramBins, scottBinCount } from '@openpresentation/opf/composition';
 import { toSvg } from './catalog-harness.mjs';
+import { FORMER_COLOR_SCHEME } from './helpers/former-default.mjs';
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const entries = (svg) => [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map(([, a, body]) => ({ ...attributesOf(a), body: body.replace(/<[^>]*>/g, '') }));
@@ -52,7 +53,9 @@ const binLabels = (svg) => entries(svg).map((entry) => entry.body).filter((text)
     return [...svg.matchAll(/<path\b[^>]*\bfill="(#[0-9A-Fa-f]{6})" stroke="(#[0-9A-Fa-f]{6})" stroke-width="([\d.]+)"/g)].map((match) => ({ fill: match[1], stroke: match[2], width: Number(match[3]) }));
   };
   let bordered = 0, moved = 0;
-  for (const scheme of ['forest-green', 'boost', 'golden-yellow', 'corporate-blue', 'deep-purple']) for (const count of [3, 4, 5, 6, 7, 8]) {
+  // Since DD-01 the gallery schemes' wrap pairs all separate by a move; the engine default colors (an inline scheme, cool-horizon before DD-01)
+  // still need the border for some counts, so both ways stay exercised.
+  for (const scheme of ['forest-green', 'boost', 'golden-yellow', 'corporate-blue', 'deep-purple', { ...FORMER_COLOR_SCHEME }]) for (const count of [3, 4, 5, 6, 7, 8]) {
     const slices = pie(scheme, count), longer = pie(scheme, count + 1);
     check(slices.length === count, `a path per slice (${scheme}, ${count})`);
     const widths = new Set(slices.map((slice) => slice.width));

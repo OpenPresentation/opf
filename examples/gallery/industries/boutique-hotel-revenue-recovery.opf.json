@@ -40,7 +40,7 @@
   },
   "narrative": "boutique-hotel-revenue-recovery-arc",
   "design": {
-    "theme": "bold",
+    "theme": "studio",
     "colorScheme": {
       "id": "golden-yellow",
       "primary": "#545659",
@@ -64,27 +64,7 @@
     "titleAlignment": "end",
     "contentBox": false,
     "imageFit": "cover",
-    "listBullet": "character",
-    "watermark": false,
-    "header": {
-      "start": {
-        "text": "{{slide.section}}"
-      },
-      "end": {
-        "image": "asset:brand-icon"
-      }
-    },
-    "footer": {
-      "start": {
-        "text": "{{organization.name}}"
-      },
-      "center": {
-        "text": "Internal planning draft"
-      },
-      "end": {
-        "text": "{{slide.number}}"
-      }
-    }
+    "listBullet": "character"
   },
   "slides": [
     {
@@ -660,77 +640,74 @@
         }
       },
       "themes": {
-        "bold": {
-          "name": "Bold",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "burnt-orange",
-          "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
-          "fontScheme": "impact",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent3",
-                  "accent1",
-                  "accent2",
-                  "accent4",
-                  "accent5",
-                  "accent6"
-                ]
-              }
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent4",
-                  "accent1",
                   "accent2",
-                  "accent3",
+                  "accent1",
+                  "accent6",
+                  "accent4",
                   "accent5",
-                  "accent6"
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
           ]
         }
       },
       "colorSchemes": {
         "golden-yellow": {
           "name": "Golden Yellow",
-          "accent1": "#BD8B00",
-          "accent2": "#5EC4C4",
-          "accent3": "#3E506B",
-          "accent4": "#E23A59",
-          "accent5": "#0F5E8C",
-          "accent6": "#D5D0A1",
-          "dark1": "#000000",
-          "dark2": "#3D2E02",
-          "followedHyperlink": "#44ADAD",
-          "hyperlink": "#E23A59",
-          "light1": "#FFFFFF",
-          "light2": "#F9F3DC",
-          "summary": "Bright yellow and teal accents for optimistic, high-visibility decks.",
-          "description": "A warm yellow palette balanced by teal and navy. It is expressive, optimistic, and useful for bright public-facing stories.",
+          "accent1": "#8E6400",
+          "accent2": "#B38703",
+          "accent3": "#3D506B",
+          "accent4": "#329A9A",
+          "accent5": "#B92C46",
+          "accent6": "#949063",
+          "dark1": "#342F27",
+          "dark2": "#43340E",
+          "followedHyperlink": "#3D506B",
+          "hyperlink": "#8E6400",
+          "light1": "#FAF7EF",
+          "light2": "#F2EBD4",
+          "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
+          "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
           "tags": [
             "optimistic",
             "bright",
@@ -739,28 +716,28 @@
             "visible"
           ]
         },
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#E97200",
-          "accent2": "#D62828",
-          "accent3": "#003049",
-          "accent4": "#FCBF49",
-          "accent5": "#DBCF92",
-          "accent6": "#BFBFBF",
-          "dark1": "#000000",
-          "dark2": "#341B00",
-          "followedHyperlink": "#D62828",
-          "hyperlink": "#003049",
-          "light1": "#FFFFFF",
-          "light2": "#FFF3E6",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm, high-contrast palette built around burnt orange, red, navy, and gold. It feels active without losing structure.",
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
           ]
         }
       },
@@ -776,16 +753,23 @@
           "type": "serif",
           "description": "Century Schoolbook is a serif OPF font scheme for Latin presentations, using Century Schoolbook for both headings and body text."
         },
-        "impact": {
-          "name": "Impact",
-          "app": "powerpoint",
+        "figtree": {
+          "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Impact",
-          "minor": "Grandview",
-          "textSample": "Strong bold headline",
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
-          "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
         }
       },
       "layouts": {

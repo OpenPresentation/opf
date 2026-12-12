@@ -50,7 +50,7 @@ export async function startPresenterPage({ viewport = { width: 1000, height: 600
   await page.evaluate(async (fontFaces) => {
     const { createEditorSession, gallery, loadFonts } = window.opfPresent;
     window.fonts = await loadFonts({ faces: fontFaces.map((face) => ({ ...face, data: Uint8Array.from(atob(face.dataUrl.split(',')[1]), (c) => c.charCodeAt(0)) })), substitutionPolicy: 'visual', fallbackFamily: 'Roboto' });
-    window.makeDeck = (count, hidden = [], name = 'Presenter fixture') => ({ name, design: { theme: 'classic', fontScheme: 'roboto' }, slides: Array.from({ length: count }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words on slide ${index + 1}`, ...(hidden.includes(index) ? { hidden: true } : {}) })) });
+    window.makeDeck = (count, hidden = [], name = 'Presenter fixture') => ({ name, design: { theme: 'studio', fontScheme: 'roboto' }, slides: Array.from({ length: count }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words on slide ${index + 1}`, ...(hidden.includes(index) ? { hidden: true } : {}) })) });
     window.makeEditor = (count, hidden) => createEditorSession(window.makeDeck(count, hidden), { rejectInvalid: true, catalogs: [gallery] });
   }, faces);
   return { page, context, browser, errors, requests, async close() { await browser.close(); } };

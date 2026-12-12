@@ -5,7 +5,7 @@ The default catalog for Open Presentation: layouts, themes, color schemes and fo
 [pptx.gallery](https://www.pptx.gallery).
 
 It holds every layout, theme, color scheme, font scheme, narrative, audience, purpose and tone that
-[OPF](https://openpresentation.org) decks name by id (`layout: "pillars"`, `design: { theme: "minimal" }`). Engines
+[OPF](https://openpresentation.org) decks name by id (`layout: "pillars"`, `design: { theme: "night" }`). Engines
 never fetch records: a host registers the catalogs it trusts, and this package is the catalog every OPF host registers by
 default.
 
@@ -47,9 +47,14 @@ registers later.
 | `catalogIndexes` | Each kind's `index.json`: the record summaries and their content hash (a layout's entry also has its `summary` and `group`) |
 | `catalogManifest` | The pptx.gallery commit the 1.x records were taken from, and a content hash per kind |
 
-`@openpresentation/gallery/previews` exports one SVG preview per layout, keyed by the layout id (`layoutPreviews`,
-`layoutPreviewIndex`, `layoutPreviewSlugs`, `getLayoutPreview`, `hasLayoutPreview`): the layout drawn with sample
-content in every region by the pinned `@openpresentation/opf-render`, a self-contained `<svg>` with a 16:9 viewBox. The
+`@openpresentation/gallery/previews` exports two SVG previews per layout, keyed by the layout id: the layout's sample
+slide on the default theme, `studio` (`layoutPreviews`, `layoutPreviewIndex`, `layoutPreviewSlugs`, `getLayoutPreview`,
+`hasLayoutPreview`), and the same slide on the dark theme, `night` (`darkLayoutPreviews`, `darkLayoutPreviewIndex`,
+`getLayoutPreview(id, "dark")`). Each is drawn by the pinned `@openpresentation/opf-render` with nothing set but the
+theme and the layout, a self-contained `<svg>` with a 16:9 viewBox. The sample content is one invented subject (a trust
+that keeps a coastal footpath open) written at the density of a designed slide. A preview of a layout with a picture
+region embeds a small photograph (a JPEG data URI of at most 640 px); `layoutPreviewSamples` names the photographs of each
+preview and [PHOTOS.md](PHOTOS.md) lists them with their author, source and license (CC0 or public domain). The
 package has no dependency, not even for its types: `GalleryCatalog` has the shape of core's `Catalog`, so `gallery` is
 assignable to it.
 
@@ -197,7 +202,7 @@ OPF core 0.23.0): a background slot (`"light1"`, `"light2"`, `"dark1"`, `"dark2"
 permutation of `accent1` to `accent6` to reorder the accents. A variant is a map over the theme's one color scheme, as
 PowerPoint's color map is, never a second scheme: dark is the same twelve slots with the text and background roles swapped.
 Every theme offers `light`, `light-alt`, `dark` and `dark-alt`; the variant whose background is the theme's own `background`
-is the theme's look (Minimal's own is `dark2`, so its `dark` is `dark2`). A host applies a variant by writing its `variant`
+is the theme's look (Night's own is `dark1`, so its `dark` is `dark1`). A host applies a variant by writing its `variant`
 value to `design.variant`. There is no separate dark theme: the `dark` theme of 3.x is the `dark` variant of any theme.
 
 ## Contributing a layout
@@ -206,7 +211,7 @@ value to `design.variant`. There is no separate dark theme: the `dark` theme of 
    `id`, `name`, `summary`, `tags` with its group, `direction`, `regions` and any `design`; see [The record](#the-record)) and add its
    entry (`id`, `name`, `summary`, `group`, `file`) to `catalog/layouts/index.json` in picker order. A new layout gets a
    new id; an existing id never changes meaning.
-2. `pnpm rehash` (the index and manifest hashes), then `pnpm previews` (its SVG preview).
+2. `pnpm rehash` (the index and manifest hashes), write the layout's sample slide in `scripts/editorial-previews.mjs`, then `pnpm previews` (its two SVG previews).
 3. Run `pnpm test` and `pnpm check:stability`. A new layout passes; if the check reports a changed record, restore it or
    declare it in the changelog fragment (a minor release).
 4. Open a pull request with a `changes/<slug>.md` fragment (`packages: [gallery]`).
@@ -215,10 +220,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks, the version rule and the 
 
 ## License
 
-[MIT](LICENSE). The records, the previews and the code are all under it; `pnpm check:license` checks it.
+[MIT](LICENSE). The records, the previews and the code are all under it; `pnpm check:license` checks it. The photographs some previews embed are not: each is CC0 or in the public domain, as [PHOTOS.md](PHOTOS.md) lists.
 
 ### Editorial layout defaults
 
 Compact quote, headline-metric and image-side explanation regions opt into `anchor: "middle"`. Long text, lists and analytical views retain top alignment. A pin still selects a named region; its anchor governs content placement within that region. Centering needs a core engine that measures the content kind; older engines may keep unsupported kinds at the top. Explicit deck and slide design continues to override catalog defaults.
 
-Picker examples in `scripts/editorial-previews.mjs` use fictional content and are separate from the unchanged filled/empty stability fixtures. Numeric examples supply units and explicit precision; FAQ previews pair questions with answers, and process previews show ordered actions.
+The sample slides in `scripts/editorial-previews.mjs` use invented content (one subject for every layout) and are separate from the unchanged filled/empty stability fixtures. A sample names its layout and sets nothing else, so the preview shows what the layout and the theme give; FAQ samples pair questions with answers, and process samples show ordered actions. The photographs are small copies of pictures of `packages/photos`, written to `scripts/sample-photos/` by `node scripts/build-sample-photos.mjs` and committed.

@@ -9,7 +9,7 @@ const table = {rows: [
     borders:{top:{color:'#fedcba80', width:4, dash:'dash'}, right:{color:'#aa00aa', width:2, dash:'dot'}, bottom:{color:'#000000', width:0}}
   }}, null, 'C'], [null, null, 'D'], ['E', 'F', {value:'Scalar', style:{align:'center', color:'#123456'}}]
 ]};
-const document = {design:{theme:'classic', fontScheme:'roboto'}, slides:[{table}]};
+const document = {design:{theme:'studio', fontScheme:'roboto'}, slides:[{table}]};
 const before = structuredClone(document);
 const svg = toSvg(document, 1, {trace:true});
 assert.equal((svg.match(/>Styled <\/tspan>/g) ?? []).length, 1);
@@ -39,7 +39,7 @@ for (const rich of [false,true]) {
   const baselines = [];
   for (const anchor of ['top','middle','bottom']) {
     const value = rich ? [{text:'Align',bold:true}] : 'Align';
-    const aligned = toSvg({design:{theme:'classic',fontScheme:'roboto'},slides:[{table:{rows:[
+    const aligned = toSvg({design:{theme:'studio',fontScheme:'roboto'},slides:[{table:{rows:[
       [{value,rowSpan:2,style:{anchor}},'B'],[null,'C']
     ]}}]}, 1);
     const match = rich ? aligned.match(/<text([^>]*)><tspan[^>]*>Align<\/tspan><\/text>/) : aligned.match(/<text([^>]*)>Align<\/text>/);
@@ -59,7 +59,7 @@ for(const [fill,headerColor,bodyColor,explicit] of [
   ['#F8FAFC','#000000','#000000'],['#0F172A','#FFFFFF','#FFFFFF'],
   ['#777777','#000000','#000000'],['#767676','#000000','#000000'], // RR-96: header text is core's readableSchemeColor (the more legible of tx1 and bg1), no longer white whenever white passes
   
-  ['#FFFFFF80','#FFFFFF','#000000'],['#F8FAFC','#FFFFFF','#FFFFFF','#FFFFFF'],
+  ['#FFFFFF80','#000000','#000000'], // DD-23: the translucent header fill sits over the soft header band, no longer the primary band['#F8FAFC','#FFFFFF','#FFFFFF','#FFFFFF'],
 ]){
   const style={fill,...(explicit?{color:explicit}:{})};
   const input={design:{background:'#FFFFFF',colorScheme:{id:'cool-horizon',dark1:'#000000'}},slides:[{table:{columns:[{value:'Header',style},{value:['Inherited',{text:'Explicit',color:'#FF0000'}],style}],rows:[[{value:'Body',style},{value:['BodyInherited',{text:'BodyExplicit',color:'#FF0000'}],style}]]}}]};

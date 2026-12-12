@@ -8,7 +8,7 @@
   "tone": "formal",
   "narrative": "early-startup-pitch",
   "design": {
-    "theme": "classic",
+    "theme": "gazette",
     "colorScheme": "pastel-red",
     "fontScheme": "constantia",
     "dimensions": "letter",
@@ -300,77 +300,74 @@
         }
       },
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
           "dimensions": "widescreen",
           "variants": [
             {
               "id": "light",
-              "name": "Light",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
-              "variant": {
-                "background": "light1",
-                "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
-                ]
-              }
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
             },
             {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
             },
             {
-              "id": "dark-alt",
-              "name": "Dark alt",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
-                "background": "dark1",
+                "background": "dark2",
                 "accents": [
-                  "accent6",
-                  "accent5",
-                  "accent4",
+                  "accent2",
                   "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
                 ]
               }
             }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
           ]
         }
       },
       "colorSchemes": {
         "pastel-red": {
           "name": "Pastel Red",
-          "accent1": "#DD756F",
-          "accent2": "#E6B89C",
-          "accent3": "#E4CCA7",
-          "accent4": "#9CAFB7",
-          "accent5": "#4281A4",
-          "accent6": "#BFBFBF",
-          "dark1": "#000000",
-          "dark2": "#0C6268",
-          "followedHyperlink": "#E6B89C",
-          "hyperlink": "#FE938C",
-          "light1": "#FFFFFF",
-          "light2": "#FFEFEE",
-          "summary": "Soft red and blue accents for approachable consumer stories.",
-          "description": "A pastel red scheme with warm neutrals and blue support, suited to friendly, human-centered decks.",
+          "accent1": "#B14947",
+          "accent2": "#D6706A",
+          "accent3": "#236A8C",
+          "accent4": "#B48365",
+          "accent5": "#115E64",
+          "accent6": "#7E9199",
+          "dark1": "#3A2D2D",
+          "dark2": "#003D42",
+          "followedHyperlink": "#236A8C",
+          "hyperlink": "#B14947",
+          "light1": "#FDF6F5",
+          "light2": "#F8E7E6",
+          "summary": "Rose and soft red with blue accents for approachable consumer stories.",
+          "description": "A soft red scheme led by a deeper rose that carries text and section grounds, with the soft red as its second accent, blush neutrals, blue support and a deep teal ground, suited to friendly, human-centered decks.",
           "tags": [
             "warm",
             "friendly",
@@ -379,28 +376,28 @@
             "human"
           ]
         },
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#2874A6",
-          "accent2": "#1B4F72",
-          "accent3": "#5499C7",
-          "accent4": "#7BDBB2",
-          "accent5": "#3AC67A",
-          "accent6": "#24A89E",
-          "dark1": "#000000",
-          "dark2": "#011842",
-          "followedHyperlink": "#551A8B",
-          "hyperlink": "#0000EE",
-          "light1": "#FFFFFF",
-          "light2": "#F0F0F0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "professional",
-            "trustworthy",
-            "calm",
-            "technical",
-            "versatile"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
           ]
         }
       },
@@ -416,16 +413,22 @@
           "type": "serif",
           "description": "Constantia is a serif OPF font scheme for Latin presentations, using Constantia for both headings and body text."
         },
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
+        "lora-figtree": {
+          "name": "Lora and Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
         }
       },
       "layouts": {

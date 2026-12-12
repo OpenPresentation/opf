@@ -2,28 +2,28 @@
   "deck": "gallery/business-functions/field-enablement-certification.opf.json",
   "entries": {
     "gallery/business-functions/field-enablement-certification.opf.json#0": {
-      "sha256": "3e4776bd430b03a8a9c123a1da320c100646673cbc1d50bc2726f22c1f6407d2",
-      "bytes": 24797
+      "sha256": "71849238afe54242e51f0623fcf6437519464714066f29330f37afeab8031d04",
+      "bytes": 23132
     },
     "gallery/business-functions/field-enablement-certification.opf.json#1": {
-      "sha256": "0f1327b63625cd2a56bc9a003a3d68b4115f2ab36a597b84dfa6f7268b986c0d",
-      "bytes": 23191
+      "sha256": "6a3b0e1aabbe09709382cbf04417fea93676a0083574572e0fe5c8474ea72efa",
+      "bytes": 22771
     },
     "gallery/business-functions/field-enablement-certification.opf.json#2": {
-      "sha256": "cabb0deb94efc5e79b0ba079f22f0bcd1854cde6d082f70e145cae449ea56d1d",
-      "bytes": 10231
+      "sha256": "72c497967aede4bac57912b26fe70606fd48b853a7d5fa4b77a5af5c6eea84f1",
+      "bytes": 9748
     },
     "gallery/business-functions/field-enablement-certification.opf.json#3": {
-      "sha256": "5b49c2f72cb1c1cee08ff0522b43be3c3f7a2f9e1ddd242a62a8f8175975f67c",
-      "bytes": 19790
+      "sha256": "d5db17de767c0fc9c986b131dac1abf8fa764eb99fb26539d5f150334690e519",
+      "bytes": 17571
     },
     "gallery/business-functions/field-enablement-certification.opf.json#4": {
-      "sha256": "5ee1f8eaa0383cee91841de8526b65f0401e2f00479d8a9877a0cbcda4db6a99",
-      "bytes": 21377
+      "sha256": "865b3acd52aee149af70d4d8168f9e91807b81fb7a21e784b7285a74a3ba7448",
+      "bytes": 21020
     },
     "gallery/business-functions/field-enablement-certification.opf.json#5": {
-      "sha256": "36122fe9efb72155c0e083272b39c6872818eab30345d97454e557413b3a3cf7",
-      "bytes": 20417
+      "sha256": "c91cb1a860251632da373fb6e89b348a99551cef7893b022def423d2374c0243",
+      "bytes": 20177
     }
   }
 }

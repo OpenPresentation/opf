@@ -101,7 +101,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
 const cropped = (tag = "a") => ({ dataUri: `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=#${tag}`, mediaType: "image/png", width: 1, height: 1 });
 const deck = () => ({
   name: "Crop fixture",
-  design: { theme: "minimal", fontScheme: "roboto" },
+  design: { theme: "night", fontScheme: "roboto" },
   assets: { photo: { src: PNG, alt: "A photo", title: "photo.png", mediaType: "image/png" }, plain: PNG, vector: { src: "data:image/svg+xml;base64,PHN2Zy8+", mediaType: "image/svg+xml" } },
   slides: [
     { id: "block", title: "Block", blocks: [{ image: { src: "asset:photo", alt: "Block alt" } }, { text: "Beside the image" }] },

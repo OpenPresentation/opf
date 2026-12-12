@@ -1,0 +1,22 @@
+<svg aria-label="How a repair gets done" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<rect aria-hidden="true" fill="#1D1B18" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g><line aria-hidden="true" stroke="#52504C" stroke-width="2" x1="89.975" x2="882.5083333333333" y1="287.28659999999996" y2="287.28659999999996"/>
+<circle aria-hidden="true" cx="89.975" cy="287.28659999999996" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="300.237">1</text>
+<circle aria-hidden="true" cx="486.2416666666667" cy="287.28659999999996" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="486.242" y="300.237">2</text>
+<circle aria-hidden="true" cx="882.5083333333333" cy="287.28659999999996" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="882.508" y="300.237">3</text></g>
+<g><text fill="#F2EEE7" font-family="Red Hat Display, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="573.75" x="57.6" xml:space="preserve" y="111.6">How a repair gets done</text></g>
+<g><g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="46.24" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="391.802">Report</text></g>
+<g><text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="448.224">A warden files what </text>
+<text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="493.364">they saw, with a </text>
+<text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="538.504">photograph.</text></g></g>
+<g><g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="46.24" font-weight="700" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="391.802">Survey</text></g>
+<g><text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="448.224">The path manager </text>
+<text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="493.364">walks out and costs </text>
+<text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="453.867" xml:space="preserve" y="538.504">the job.</text></g></g>
+<g><g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="46.24" font-weight="700" text-rendering="geometricPrecision" x="850.133" xml:space="preserve" y="391.802">Working party</text></g>
+<g><text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="850.133" xml:space="preserve" y="448.224">Six volunteers and a </text>
+<text fill="#D8D1C4" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="850.133" xml:space="preserve" y="493.364">dry Saturday.</text></g></g>
+</svg>
