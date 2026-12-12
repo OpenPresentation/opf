@@ -1,0 +1,45 @@
+{
+  "deck": "generated/business-functions/fy27-budget-tradeoff-deck.opf.json",
+  "entries": {
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#0": {
+      "sha256": "b8f60acf8ad8ecc2c9324c729affdb61a0380e188cf80416c054652d14067add",
+      "bytes": 4815
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#1": {
+      "sha256": "f60b467d4cf24e01007559bc240d9c5f054794c5debce86d5d5dc46cfae65108",
+      "bytes": 7745
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#2": {
+      "sha256": "6bec3dc4a1bfd1cdd88e907eb4943da11044973256c9ae8d29fed7895ad01498",
+      "bytes": 6091
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#3": {
+      "sha256": "f68614833784c1d3287d0151e7708a5482555bd6a06fd44a41353a99d15e2e6a",
+      "bytes": 7312
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#4": {
+      "sha256": "2cab0585ba9a81fa9dc125d647441feed63f65c26015906b9644cb0d4959567c",
+      "bytes": 5600
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#5": {
+      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
+      "bytes": 4043
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#6": {
+      "sha256": "27c9c091d68f4607007741989953abf0f047ea01c94e264439842f926b058a23",
+      "bytes": 11361
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#7": {
+      "sha256": "fe8963c52625c33b2cae6c8bd2c44b57e2daea3f2680b402582d4f9008cd3874",
+      "bytes": 8712
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#8": {
+      "sha256": "38894919dc52f8979a4efe9447803b82f5e9ef5eec737680ca500bd33f469d44",
+      "bytes": 11083
+    },
+    "generated/business-functions/fy27-budget-tradeoff-deck.opf.json#9": {
+      "sha256": "dfa25e51b83809878c7b628c6944db6c8243d6d834a4faf4bcfd0d26a23d0c2e",
+      "bytes": 6249
+    }
+  }
+}

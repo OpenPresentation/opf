@@ -1,0 +1,37 @@
+{
+  "deck": "generated/business-functions/scope-3-reporting-readiness.opf.json",
+  "entries": {
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#0": {
+      "sha256": "205b3ed8d16a7ca4c1b0578fb2ccb5993179cdd294f93c563cf7ba4aea898806",
+      "bytes": 5215
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#1": {
+      "sha256": "91cf670d84b8fc470301e05609b51bec6dcd1df7c30445fab4e1eb71daf9739a",
+      "bytes": 6280
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#2": {
+      "sha256": "c85ca9d0c9d829bbc81285cbb2b96570df8885a039a18e7f3eb70a693e5a25f8",
+      "bytes": 6574
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#3": {
+      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
+      "bytes": 8987
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#4": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#5": {
+      "sha256": "d722e7b12f3234746bc12ed7a2f62fcfda26b9367acdbd1a43beb7ffcb96c9f1",
+      "bytes": 9881
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#6": {
+      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
+      "bytes": 7705
+    },
+    "generated/business-functions/scope-3-reporting-readiness.opf.json#7": {
+      "sha256": "4539381dc5b3035673ebd6c1bab56d162bfec7306cfc3efe2f50874536c9914b",
+      "bytes": 5780
+    }
+  }
+}
