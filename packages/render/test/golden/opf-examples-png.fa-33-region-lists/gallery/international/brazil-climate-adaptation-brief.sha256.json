@@ -2,28 +2,28 @@
   "deck": "gallery/international/brazil-climate-adaptation-brief.opf.json",
   "entries": {
     "gallery/international/brazil-climate-adaptation-brief.opf.json#0": {
-      "sha256": "6524a429c7f53eb99c2ef58627f1c4cd4bfbcd7740d694d1e8a85ac974e69478",
-      "bytes": 8108
+      "sha256": "4f717241c387aabcad209626fde32131928eb14454f57ec00e1b506820df25b4",
+      "bytes": 6575
     },
     "gallery/international/brazil-climate-adaptation-brief.opf.json#1": {
-      "sha256": "970631461312259b447136e11fee428b51b9b3dc611295b087c3be382f2a6531",
-      "bytes": 11571
+      "sha256": "fe8766b6bb65d96cc09a319348edf4708d3604bdacc8f2165ac5bc595fb58014",
+      "bytes": 9194
     },
     "gallery/international/brazil-climate-adaptation-brief.opf.json#2": {
-      "sha256": "1b6cfd10e4aef21d2e13bc1a3f418f67fa9377134a3a813afeffd09af2a73f18",
-      "bytes": 4498
+      "sha256": "161a409d13e47f9450ec82a5a3a6b2b7cbf7b024daaf9b6e5fd2886b2b7b3445",
+      "bytes": 3383
     },
     "gallery/international/brazil-climate-adaptation-brief.opf.json#3": {
-      "sha256": "b2f24df1daa77a891232444b8fc59730cdf1435a8ff6014cf82493b4cc8ea172",
-      "bytes": 8644
+      "sha256": "fb865388d20403502cac947880e1209c8f605ea6b23decc8c75bac733c9e1147",
+      "bytes": 7011
     },
     "gallery/international/brazil-climate-adaptation-brief.opf.json#4": {
-      "sha256": "ae226b52d7c26875006d54d3689d3d6b0b915db5396e40e51ae1d8f74694ae0d",
-      "bytes": 14024
+      "sha256": "f4fc3ef5a08e0a76f26d553b4e6a564cd23683c483c6b9da0c2345f51415dcfc",
+      "bytes": 11921
     },
     "gallery/international/brazil-climate-adaptation-brief.opf.json#5": {
-      "sha256": "7c7498c764d805b9e6f6844ab15b3a2d3a5a7abc302117d74e1020e58df73bf9",
-      "bytes": 8660
+      "sha256": "cd8af2aa88492f9322b9b07230ccfe4c63d87d53e64fe857a0b5aa4e39e8356b",
+      "bytes": 6482
     }
   }
 }

@@ -157,6 +157,14 @@
       "basis": "opf.schema.json#/$defs/TextRun/properties/link; docs/validate.md, rule opf/slide-link-unknown"
     },
     {
+      "id": "core.valid.image-placement-cell",
+      "file": "core/valid/image-placement-cell.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A picture placed on the start edge names the start cell of the slide's grid; a list in the other cells composes beside its band.",
+      "basis": "opf.schema.json#/$defs/ImagePlacement; docs/validate.md, rule opf/image-placement-invalid"
+    },
+    {
       "id": "core.valid.chart-bands-bullet",
       "file": "core/valid/chart-bands-bullet.opf.json",
       "levels": ["reader", "writer"],
@@ -659,6 +667,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/text/0/link" },
       "description": "A link names a slide id no slide of the document has.",
       "basis": "docs/validate.md, rule opf/slide-link-unknown"
+    },
+    {
+      "id": "core.invalid.image-placement-cell-off-edge",
+      "file": "core/invalid/image-placement-cell-off-edge.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/placement/edge" },
+      "description": "A picture placed on the start edge names the end cell, which does not lie along that edge.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
     },
     {
       "id": "core.invalid.chart-bullet-target-unknown",

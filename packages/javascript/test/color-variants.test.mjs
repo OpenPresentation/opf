@@ -123,6 +123,8 @@ describe('neutrals', () => {
 				if (!['tx1', 'bg1', 'tx2', 'bg2'].includes(neutral.slot)) assert.fail(`${name}: ${neutral.slot}`);
 				// LH-54: a mixed dark card and its stroke are literal colours (no transform), which the PPTX table leaves literal.
 				if ((name === 'card' || name === 'cardBorder') && neutral.lumMod === undefined && neutral.lumOff === undefined && background === 'dark2') continue;
+				// DD-28: a dark map's hairlines are tx1 laid over bg1 (dark-hairlines.test.mjs), literal colours with no transform.
+				if ((['border', 'gridline', 'axisLine'].includes(name) || (name === 'cardBorder' && neutral.hex === roles.neutrals.border.hex)) && roles.dark) { assert.deepEqual(Object.keys(neutral), ['slot', 'hex'], `${background} ${name}`); continue; }
 				const base = { tx1: roles.neutrals.codeText.slot === 'tx1' && name.startsWith('code') ? slotHex.tx1 : slotHex.tx1, bg1: slotHex.bg1, tx2: slotHex.tx2, bg2: slotHex.bg2 }[neutral.slot];
 				assert.equal(applyLuminance(base, neutral.lumMod ?? 100000, neutral.lumOff ?? 0), neutral.hex, `${background} ${name}`);
 			}
@@ -185,7 +187,7 @@ describe('slide resolution', () => {
 		assert.equal(roles(deck({ variant: { background: 'dark1' } }, { variant: { background: 'light2' } })).background, '#F2EFE9');
 		assert.equal(resolveSlideContext(deck({ variant: { background: 'dark1' } }), 0).options.darkBackground, true);
 		// With no design color at all the engine default theme's background applies (a theme-slot background: its variant).
-		assert.deepEqual(roles(deck({})).variant, { background: 'dark2' });
+		assert.deepEqual(roles(deck({})).variant, { background: 'light1' });
 		assert.equal(roles(deck({ variant: { background: 'light1' } })).dark, false);
 	});
 
@@ -264,5 +266,7 @@ describe('schema', () => {
 
 test('the default scheme resolves without a variant exactly as the earlier roles did', () => {
 	const roles = resolveColorRoles(ENGINE_DEFAULT_COLOR_SCHEME);
-	assert.deepEqual([roles.background, roles.text, roles.surface, roles.textSecondary, roles.dark], ['#FFFFFF', '#000000', '#F0F0F0', '#011842', false]);
+	// The slots themselves (studio's since DD-07b): background light1, text dark1, surface light2, secondary text dark2.
+	const S = ENGINE_DEFAULT_COLOR_SCHEME;
+	assert.deepEqual([roles.background, roles.text, roles.surface, roles.textSecondary, roles.dark], [S.light1, S.dark1, S.light2, S.dark2, false]);
 });

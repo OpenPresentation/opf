@@ -2,44 +2,44 @@
   "deck": "gallery/industries/airline-disruption-recovery-review.opf.json",
   "entries": {
     "gallery/industries/airline-disruption-recovery-review.opf.json#0": {
-      "sha256": "818c8d438b3b74a3d68c6f7edafe9eba9b445a13cf984f0a9fb11f48e7d125b2",
-      "bytes": 8682
+      "sha256": "971163e08ec20fe12ba44aaf68fce41797ac16d1547291d222057065ab5f74b5",
+      "bytes": 6992
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#1": {
-      "sha256": "b2ce3f0ce3e927f45317da0a038506c9c0ae07d051bc96354c38bdb4a1a8a49d",
-      "bytes": 14146
+      "sha256": "e1731ad3cb9e4802cbb10c24271209c09d09c5891741e8646913028ec86f838e",
+      "bytes": 13115
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#2": {
-      "sha256": "8f109fd2e871637b43877ee487ef56cb6cbfee79a0a3badc8a1b72c94867e1ce",
-      "bytes": 4878
+      "sha256": "de342977f4f23d4af4f8d601740b9af17e1cd57abc8fb8ad5de71f623c341101",
+      "bytes": 3937
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#3": {
-      "sha256": "d7be4171db46a70024532d6aadd1a867f92c5ee979929359b4b5f77f6c51cc19",
-      "bytes": 9392
+      "sha256": "bc3db7c2f7e365088f08abd2bd2d05cfa224247f9578ccf6c6d15099b121197b",
+      "bytes": 8026
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#4": {
-      "sha256": "08b3e631a1d4c5ff0e0b8f0379a0c120f96ba99953f16a8d8428a36629ca6bec",
-      "bytes": 14661
+      "sha256": "21596f1113813d496387e48a2986c267d571fe061bbe67d49b8af998a5e8eaf5",
+      "bytes": 14263
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#5": {
-      "sha256": "a3fc185a8abdf385b2147cf56b7649f6a9c978dc51319f4ea2cdc9058d86c024",
-      "bytes": 19226
+      "sha256": "b2d6f70181ed886139831d75f17708ccc414fc42d2ec7570c8507afc1dffbe9a",
+      "bytes": 18674
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#6": {
-      "sha256": "ba8d48cd1e8279dc5b6c35936e98586fcc8a44c9406c6eab7aaaab65ab58de24",
-      "bytes": 11624
+      "sha256": "65be50bea341a095a8cbcbd2935045890a6c89ad3853350e6044f4bbeed23abb",
+      "bytes": 10992
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#7": {
-      "sha256": "9a7670184facf478b08330156436bba3c3dda0d87667f0e3469633a65f6e4a48",
-      "bytes": 17083
+      "sha256": "ef32fcaaf94cb508cda60089cdd6b1cc98e717ddca19be1be83e670c4846b6c9",
+      "bytes": 16230
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#8": {
-      "sha256": "056e1f2aace5f2d2bebd5eb7e1f25343092a77c952f861e64474ae994dd84075",
-      "bytes": 7459
+      "sha256": "a218e25b1efd7d6a9f152833d34f4668797aec93388e90dc8e62de0c3dcf88a6",
+      "bytes": 7030
     },
     "gallery/industries/airline-disruption-recovery-review.opf.json#9": {
-      "sha256": "48cc8d74d35309fbecd118ab1754199ae6f19b89f56db8bee412246631b9c22e",
-      "bytes": 14504
+      "sha256": "6a2011a4ed6997ae78d183585a562dba13bb58e5e042f4241972340493bc1072",
+      "bytes": 13071
     }
   }
 }

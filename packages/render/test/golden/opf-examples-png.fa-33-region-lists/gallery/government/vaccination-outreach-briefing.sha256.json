@@ -2,28 +2,28 @@
   "deck": "gallery/government/vaccination-outreach-briefing.opf.json",
   "entries": {
     "gallery/government/vaccination-outreach-briefing.opf.json#0": {
-      "sha256": "76894d36b5ff39962a1469353d067c72d02a741efde0adad4dd64a9dfd26283d",
-      "bytes": 8279
+      "sha256": "9582bf594f4be3574ec2d29b10ed25ad60dc994601232a796ec92a41ef87894e",
+      "bytes": 7032
     },
     "gallery/government/vaccination-outreach-briefing.opf.json#1": {
-      "sha256": "9fcb899d58117cebbccc922b397570e589736e8d1b73ca21ed825e96b46fb106",
-      "bytes": 14491
+      "sha256": "e6e80ce5631ef462a78b41dc332fa62312a8b24d58e3f7fba9711614762bae41",
+      "bytes": 12251
     },
     "gallery/government/vaccination-outreach-briefing.opf.json#2": {
-      "sha256": "510923ced18bcab8af2852d06892b45a01edc849d8feac6cd669ace1eb0d1fab",
-      "bytes": 5218
+      "sha256": "1838f1387d5a5dfde059100f542ea2001cfcf4ff454cd39c48b7dfa3eb3913bc",
+      "bytes": 4424
     },
     "gallery/government/vaccination-outreach-briefing.opf.json#3": {
-      "sha256": "cdf8e2e10431433e22142de271c6378cf3292ae7caedb472c64c31d8f6c63354",
-      "bytes": 10380
+      "sha256": "ffae6e97c87609ce1028d07f000cf3841b963c3a295b8fee4ba95b2f16e4f037",
+      "bytes": 9089
     },
     "gallery/government/vaccination-outreach-briefing.opf.json#4": {
-      "sha256": "b2b7327033de9645132289be2b024e84260a10460094734e3986834004e9a92e",
-      "bytes": 15500
+      "sha256": "0835f3a7af6bc1426860cd690e99702087c5b50e20209ab920da53960036dde2",
+      "bytes": 13847
     },
     "gallery/government/vaccination-outreach-briefing.opf.json#5": {
-      "sha256": "c8d1f7ab8affcea630eeab450486a833df0c6b241a6850cc66853b072f3bcac1",
-      "bytes": 9469
+      "sha256": "43565a30f28a574f1d873b08529b510cd526a3da5aa1e611f76b7014ca31f53e",
+      "bytes": 8160
     }
   }
 }

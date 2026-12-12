@@ -1,17 +1,14 @@
-<svg aria-label="What the pilot involves" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
-<rect aria-hidden="true" fill="#FFFFFF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#000000" font-family="Aptos Display, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">What the pilot involves</text></g>
-<g><g><text font-family="Aptos, sans-serif" font-size="37" font-weight="700" text-anchor="start" x="57.6" xml:space="preserve" y="193.66"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="700" xml:space="preserve">Who takes part?</tspan></text></g>
-<g><text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="560.52" xml:space="preserve" y="193.66"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">Two field teams, with 52 </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="560.52" xml:space="preserve" y="238.8"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">participants in total.</tspan></text></g></g>
-<g><g><text font-family="Aptos, sans-serif" font-size="37" font-weight="700" text-anchor="start" x="57.6" xml:space="preserve" y="394.94"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="700" xml:space="preserve">How long does it run?</tspan></text></g>
-<g><text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="560.52" xml:space="preserve" y="394.94"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">Six weeks, including a baseline </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="560.52" xml:space="preserve" y="440.08"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">measurement.</tspan></text></g>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="1222.4" y1="302.44" y2="302.44"/></g>
-<g><g><text font-family="Aptos, sans-serif" font-size="37" font-weight="700" text-anchor="start" x="57.6" xml:space="preserve" y="596.22"><tspan fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="700" xml:space="preserve">What happens next?</tspan></text></g>
-<g><text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="560.52" xml:space="preserve" y="596.22"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">Review completion and task time </tspan></text>
-<text font-family="Aptos, sans-serif" font-size="37" font-weight="400" text-anchor="start" x="560.52" xml:space="preserve" y="641.36"><tspan fill="#011842" font-family="Aptos, sans-serif" font-size="37" font-style="normal" font-weight="400" xml:space="preserve">before expanding.</tspan></text></g>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="1222.4" y1="503.72" y2="503.72"/></g>
-<g/>
-<g><g><g><text fill="#011842" font-family="Aptos, sans-serif" font-size="16" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="687.68">Illustrative example • fictional data</text></g></g></g>
+<svg aria-label="Before you adopt a kilometer" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="720.684" x="57.6" xml:space="preserve" y="111.6">Before you adopt a kilometer</text></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="43" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="191.048">How long does it take?</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="191.048">Three hours a month: one walk, </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="243.508">one report.</text></g></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="43" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="421.494">Must I know the path?</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="421.494">No. You walk it twice with a guide.</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="1222.4" y1="315.73" y2="315.73"/></g>
+<g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="43" font-weight="700" text-rendering="geometricPrecision" x="57.6" xml:space="preserve" y="599.48">What if I find damage?</text></g>
+<g><text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="599.48">Report it. The working party </text>
+<text fill="#1B3948" font-family="Figtree, sans-serif" font-size="43" font-weight="400" text-rendering="geometricPrecision" x="566.52" xml:space="preserve" y="651.94">repairs it.</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="1222.4" y1="493.72" y2="493.72"/></g>
 </svg>

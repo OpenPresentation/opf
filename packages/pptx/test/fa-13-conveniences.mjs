@@ -253,8 +253,10 @@ const runs = xml => [...xml.matchAll(/<a:r>(<a:rPr\b[\s\S]*?<\/a:rPr>)<a:t>([^<]
     assert.equal(exported, preview, `slide ${index}: preview and export use one color`);
     seen.push(exported);
   }
-  assert.equal(seen[0], '000000', 'dark text on the white slide');
-  assert.equal(seen[1], 'FFFFFF', 'light text on the dark slide');
+  // The scheme's text slots: the engine default's dark1 and light1 (DD-07b: studio's ink and off-white).
+  const slot = name => ENGINE_DEFAULT_COLOR_SCHEME[name].replace(/^#/, '').toUpperCase();
+  assert.equal(seen[0], slot('dark1'), 'dark text on the white slide');
+  assert.equal(seen[1], slot('light1'), 'light text on the dark slide');
   const background = ['FFFFFF', '0B1020', undefined];
   for (const [index, color] of seen.entries()) if (background[index]) assert.ok(colorContrast(`#${color}`, `#${background[index]}`) >= 4.5, `slide ${index + 1} is readable`);
 }

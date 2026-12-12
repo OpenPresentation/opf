@@ -73,27 +73,7 @@
     "titleAlignment": "center",
     "contentBox": false,
     "imageFit": "cover",
-    "listBullet": "character",
-    "watermark": false,
-    "header": {
-      "start": {
-        "text": "{{slide.section}}"
-      },
-      "end": {
-        "image": "asset:brand-icon"
-      }
-    },
-    "footer": {
-      "start": {
-        "text": "{{organization.name}}"
-      },
-      "center": {
-        "text": "Internal planning draft"
-      },
-      "end": {
-        "text": "{{slide.number}}"
-      }
-    }
+    "listBullet": "character"
   },
   "slides": [
     {

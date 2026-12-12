@@ -2,7 +2,8 @@
 # real one. Every Com-* function and Get-OfficeProcesses of powerpoint.ps1 is redefined here (the script refuses to run
 # when one is not), so a self-test never creates PowerPoint.Application and never lists real processes. The scenario
 # (written by driver.test.mjs) says per input file name what "PowerPoint" answers: slides and shapes, an open that fails or
-# does not return, a slide whose export fails or does not return, a failed close, an edit case that does not apply.
+# does not return, a save of the slides' pictures that fails, does not return or writes a wrong set, a failed close, an edit
+# case that does not apply.
 # A call that "does not return" waits on an event nobody sets for hangMs, longer than the plan's time limit.
 
 function Set-FakeMainScenario {
@@ -99,12 +100,24 @@ function Com-PresInfo {
   return [ordered]@{ slideCount = $i; slideSize = @($Pres.spec.slideSize); fonts = @($Pres.spec.fonts); slides = $slides }
 }
 
-function Com-ExportSlide {
-  param($Pres, [int]$Index, [string]$File, [int]$Width, [int]$Height)
-  if ([string]$Pres.spec.exportHang -eq [string]$Index) { Com-FakeHang 6000 }
-  if (@($Pres.spec.exportFail) -contains $Index) { throw "Slide.Export failed for slide $Index (fake)" }
-  # A 1 x 1 PNG: the fake does not draw; the Node side reads the size PowerPoint was asked for from the raw output.
-  [System.IO.File]::WriteAllBytes($File, [Convert]::FromBase64String('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='))
+function Com-SavePictures {
+  # SaveCopyAs ppSaveAsPNG: a folder with one 1 x 1 PNG per slide, named <picturePrefix><n>.PNG (Slide unless the scenario
+  # names a localized word); the script resamples each to the size it asks for. saveHang: does not return; saveError:
+  # throws; pictureMissing: [n] writes no picture of slide n; pictureBad: [n] writes bytes that are not a picture for slide n.
+  param($Pres, [string]$Folder)
+  Com-FakeMark "save-pictures $($Pres.name)"
+  if ($Pres.spec.saveHang) { Com-FakeHang 10000 }
+  if ($Pres.spec.saveError) { throw [string]$Pres.spec.saveError }
+  [void](New-Item -ItemType Directory -Force $Folder)
+  $prefix = 'Slide'
+  if ($Pres.spec.picturePrefix) { $prefix = [string]$Pres.spec.picturePrefix }
+  $count = @($Pres.spec.slides).Count
+  for ($i = 1; $i -le $count; $i++) {
+    if (@($Pres.spec.pictureMissing) -contains $i) { continue }
+    $file = Join-Path $Folder "$prefix$i.PNG"
+    if (@($Pres.spec.pictureBad) -contains $i) { [System.IO.File]::WriteAllText($file, 'not a picture'); continue }
+    [System.IO.File]::WriteAllBytes($file, [Convert]::FromBase64String('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='))
+  }
 }
 
 function Com-ProbeSlide {

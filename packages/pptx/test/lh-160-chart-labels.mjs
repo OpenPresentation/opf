@@ -3,9 +3,10 @@
 // draws it (an sRGB literal moved off the first slice's lightness).
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
-import {composeSlide, ENGINE_DEFAULT_COLOR_SCHEME, histogramBins, scottBinCount} from '@openpresentation/opf/composition';
+import {composeSlide, histogramBins, scottBinCount} from '@openpresentation/opf/composition';
 import {gallery} from '@openpresentation/gallery';
 import {toPptx} from '../dist/index.js';
+import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
 
 const decoder = new TextDecoder();
 const deckOf = (slide) => ({language: 'en', design: {fontScheme: 'roboto', colorScheme: 'forest-green', variant: 'light1'}, slides: [slide]});
@@ -60,9 +61,9 @@ const categoryFormat = (xml) => /<cx:axis id="0">[\s\S]*?<cx:tickLabels\/>(?:<cx
     return [...xml.matchAll(/<c:dPt>[\s\S]*?<\/c:dPt>/g)].map((point) => ({color: /<c:spPr><a:solidFill><a:(?:srgbClr|schemeClr) val="([^"]+)"/.exec(point[0])?.[1], line: /<a:ln w="(\d+)"[^>]*><a:solidFill><a:(?:srgbClr|schemeClr) val="([^"]+)"/.exec(point[0])}));
   };
   let bordered = 0, moved = 0;
-  // Since DD-01 the gallery schemes' wrap pairs all separate by a move; the engine default colors (an inline scheme, cool-horizon before DD-01)
-  // still need the border for some counts, so both ways stay exercised.
-  for (const scheme of ['forest-green', 'boost', 'golden-yellow', 'corporate-blue', 'deep-purple', {...ENGINE_DEFAULT_COLOR_SCHEME}]) for (const count of [3, 4, 5, 6, 7, 8]) {
+  // Since DD-01 the gallery schemes' wrap pairs all separate by a move; the former engine default colors (an inline scheme, cool-horizon before
+  // DD-01, the engine default until DD-07b) still need the border for some counts, so both ways stay exercised.
+  for (const scheme of ['forest-green', 'boost', 'golden-yellow', 'corporate-blue', 'deep-purple', {...FORMER_COLOR_SCHEME}]) for (const count of [3, 4, 5, 6, 7, 8]) {
     const slices = await pie(scheme, count), longer = await pie(scheme, count + 1);
     check(slices.length === count, `a point per slice (${scheme}, ${count})`);
     check(slices.slice(0, count - 1).every((slice, index) => slice.color === longer[index].color), `only the last slice differs (${scheme}, ${count})`);

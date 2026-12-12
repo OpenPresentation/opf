@@ -91,9 +91,12 @@ function Com-PresInfo {
   }
 }
 
-function Com-ExportSlide {
-  param($Pres, [int]$Index, [string]$File, [int]$Width, [int]$Height)
-  $Pres.Slides.Item($Index).Export($File, 'PNG', $Width, $Height)
+function Com-SavePictures {
+  # ppSaveAsPNG (18): PowerPoint creates the folder $Folder and writes one picture per slide into it (Slide1.PNG, ...; the
+  # word is localized), at a size that follows the screen's DPI. Slide.Export is not used: it ignores the fonts embedded in
+  # the file and draws a fallback face with the embedded face's metrics (PowerPoint 16.0 build 20625, 2026-12-06).
+  param($Pres, [string]$Folder)
+  $Pres.SaveCopyAs($Folder, 18)
 }
 
 function Com-Link {
@@ -414,11 +417,76 @@ function Ppt-SaveCopy {
   return [ordered]@{ bytes = (Get-Item -LiteralPath $File).Length }
 }
 
-function Ppt-Export {
-  param([int]$Index, [string]$File, [int]$Width, [int]$Height)
-  Com-ExportSlide $global:NtPres $Index $File $Width $Height
-  if (-not (Test-Path -LiteralPath $File)) { throw "PowerPoint wrote no picture of slide $Index" }
-  return [ordered]@{ written = $true }
+function Ppt-ResizePicture {
+  # Not a verb (no COM): one picture PowerPoint wrote, resampled with high-quality bicubic interpolation to exactly
+  # $Width x $Height and written as PNG to $To. Returns the size PowerPoint wrote. Named Ppt-* so the worker has it.
+  param([string]$From, [string]$To, [int]$Width, [int]$Height)
+  Add-Type -AssemblyName System.Drawing
+  $source = [System.Drawing.Image]::FromFile($From)
+  try {
+    $size = @([int]$source.Width, [int]$source.Height)
+    $target = New-Object System.Drawing.Bitmap $Width, $Height, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+      $graphics = [System.Drawing.Graphics]::FromImage($target)
+      $attributes = New-Object System.Drawing.Imaging.ImageAttributes
+      try {
+        $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+        $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+        # TileFlipXY: the edge pixels are not blended with transparent black.
+        $attributes.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)
+        $graphics.DrawImage($source, (New-Object System.Drawing.Rectangle 0, 0, $Width, $Height), 0, 0, $source.Width, $source.Height, [System.Drawing.GraphicsUnit]::Pixel, $attributes)
+      } finally {
+        $attributes.Dispose()
+        $graphics.Dispose()
+      }
+      $target.Save($To, [System.Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+      $target.Dispose()
+    }
+  } finally {
+    $source.Dispose()
+  }
+  return , $size
+}
+
+function Ppt-Render {
+  # Every slide's picture in one call: SaveCopyAs ppSaveAsPNG into $Folder (Com-SavePictures), each picture resampled to
+  # $Width x $Height as $Slides\slide-NNN.png, then $Folder removed. The number in a picture's name is its slide's index.
+  # Unless PowerPoint wrote exactly one picture for each of the $Count slides, which picture shows which slide is not known
+  # and the whole render fails. A picture that cannot be read or resampled fails that slide only.
+  param([string]$Folder, [string]$Slides, [int]$Count, [int]$Width, [int]$Height)
+  if (Test-Path -LiteralPath $Folder) { Remove-Item -LiteralPath $Folder -Recurse -Force }
+  Com-SavePictures $global:NtPres $Folder
+  try {
+    if (-not (Test-Path -LiteralPath $Folder -PathType Container)) { throw "SaveCopyAs ppSaveAsPNG wrote no folder at $Folder" }
+    $files = @(Get-ChildItem -LiteralPath $Folder -File)
+    $byIndex = @{}
+    foreach ($file in $files) {
+      $match = [regex]::Match($file.Name, '(\d+)\.png$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+      if ($match.Success) { $byIndex[[int]$match.Groups[1].Value] = $file.FullName }
+    }
+    $complete = ($files.Count -eq $Count -and $byIndex.Count -eq $Count)
+    for ($i = 1; $i -le $Count; $i++) { if (-not $byIndex.ContainsKey($i)) { $complete = $false } }
+    if (-not $complete) { throw "SaveCopyAs ppSaveAsPNG wrote $($files.Count) file(s) for $Count slide(s); which picture shows which slide is not known, so none is used" }
+    $answer = New-Object System.Collections.ArrayList
+    $saved = $null
+    for ($i = 1; $i -le $Count; $i++) {
+      $one = [ordered]@{ index = $i; written = $false; message = $null }
+      try {
+        $size = Ppt-ResizePicture $byIndex[$i] (Join-Path $Slides ('slide-{0:D3}.png' -f $i)) $Width $Height
+        if ($null -eq $saved) { $saved = $size }
+        $one.written = $true
+      } catch {
+        $one.message = "the picture PowerPoint wrote could not be resampled: $($_.Exception.Message)"
+      }
+      [void]$answer.Add($one)
+    }
+    return [ordered]@{ savedPixelSize = $saved; slides = $answer.ToArray() }
+  } finally {
+    if (Test-Path -LiteralPath $Folder) { Remove-Item -LiteralPath $Folder -Recurse -Force -ErrorAction SilentlyContinue }
+  }
 }
 
 function Ppt-Probe {
@@ -593,7 +661,7 @@ if ($SelfTest) {
   if (-not $Fake) { Say 'NT16 -SelfTest needs -Fake <scenario.json>'; exit 2 }
   . (Join-Path $PSScriptRoot 'powerpoint-fake.ps1')
   # Every entry point that touches COM or the process list must now be the fake: refuse to run anything real.
-  foreach ($name in @('Com-NewApp', 'Com-AppInfo', 'Com-Open', 'Com-PresInfo', 'Com-ExportSlide', 'Com-ProbeSlide', 'Com-SaveCopy', 'Com-ApplyEdit', 'Com-Close', 'Com-OpenCount', 'Com-Quit', 'Com-Release', 'Com-Collect', 'Get-OfficeProcesses', 'Get-PowerPointIds', 'Wait-PowerPointExit')) {
+  foreach ($name in @('Com-NewApp', 'Com-AppInfo', 'Com-Open', 'Com-PresInfo', 'Com-SavePictures', 'Com-ProbeSlide', 'Com-SaveCopy', 'Com-ApplyEdit', 'Com-Close', 'Com-OpenCount', 'Com-Quit', 'Com-Release', 'Com-Collect', 'Get-OfficeProcesses', 'Get-PowerPointIds', 'Wait-PowerPointExit')) {
     $file = (Get-Item "function:$name").ScriptBlock.File
     if (-not $file -or -not $file.EndsWith('powerpoint-fake.ps1')) { Say "NT16 self-test: $name is not faked; nothing runs"; exit 2 }
   }
@@ -696,18 +764,25 @@ foreach ($entry in @($work.files)) {
     if (-not $script:Stopped) {
       $width = [int]$work.width
       $height = [int][math]::Round($width * [double]$info.slideSize[1] / [double]$info.slideSize[0])
-      $raw.render = [ordered]@{ status = 'done'; seconds = 0; pixelSize = @($width, $height) }
+      # One SaveCopyAs ppSaveAsPNG for the whole file (Slide.Export ignores embedded fonts), each picture resampled to the
+      # asked size. The call's time limit is the per-slide limit times the slide count.
+      $raw.render = [ordered]@{ status = 'done'; seconds = 0; pixelSize = @($width, $height); method = 'SaveCopyAs ppSaveAsPNG, resampled' }
       $failed = New-Object System.Collections.ArrayList
       [void](New-Item -ItemType Directory -Force (Join-Path $dir 'slides'))
-      foreach ($slide in $raw.slides) {
-        if ($script:Stopped) { break }
-        $name = 'slides/slide-{0:D3}.png' -f [int]$slide.index
-        $answer = Invoke-Worker 'Ppt-Export' @{ Index = [int]$slide.index; File = (Join-Path $dir $name.Replace('/', '\')); Width = $width; Height = $height } ([double]$limits.slide)
-        $raw.render.seconds = [math]::Round($raw.render.seconds + $answer.seconds, 2)
-        if ($answer.status -eq 'done') { $slide.picture = $name }
-        elseif ($answer.status -eq 'timeout') { $raw.render.status = 'timeout'; $raw.render.message = "slide $($slide.index): $($answer.message)" }
-        else { [void]$failed.Add("slide $($slide.index): $($answer.message)") }
+      $count = @($raw.slides).Count
+      $answer = Invoke-Worker 'Ppt-Render' @{ Folder = (Join-Path $dir 'saved-pictures'); Slides = (Join-Path $dir 'slides'); Count = $count; Width = $width; Height = $height } ([double]$limits.slide * [math]::Max(1, $count))
+      $raw.render.seconds = $answer.seconds
+      if ($answer.status -eq 'done') {
+        $raw.render.savedPixelSize = $answer.value.savedPixelSize
+        foreach ($slide in $raw.slides) {
+          $one = @($answer.value.slides | Where-Object { [int]$_.index -eq [int]$slide.index })
+          if ($one.Count -gt 0 -and $one[0].written) { $slide.picture = 'slides/slide-{0:D3}.png' -f [int]$slide.index }
+          elseif ($one.Count -gt 0) { [void]$failed.Add("slide $($slide.index): $($one[0].message)") }
+          else { [void]$failed.Add("slide $($slide.index): no answer for it") }
+        }
       }
+      elseif ($answer.status -eq 'timeout') { $raw.render.status = 'timeout'; $raw.render.message = $answer.message }
+      else { $raw.render.status = 'failed'; $raw.render.message = "PowerPoint saved no pictures of the slides: $($answer.message)" }
       if ($raw.render.status -eq 'done' -and $failed.Count -gt 0) { $raw.render.status = 'failed'; $raw.render.message = "PowerPoint exported no picture of $($failed.Count) slide(s): $($failed -join '; ')" }
     }
 

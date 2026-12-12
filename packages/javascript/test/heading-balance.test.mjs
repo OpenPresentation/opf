@@ -24,6 +24,28 @@ test('the cover title balances at the same size and line count', () => {
   assert.deepEqual(rich.lines.map((line) => line.trim()), ['A smaller pilot.', 'A clearer decision.']);
 });
 
+test('DD-44: two sentences break between them even when another break gives more even lines', () => {
+  // A proportional face: narrow i, l, r, t, the full stop and the space; wide m and w. With widths like these (Figtree's are) the break
+  // after "A" gives two lines within 4% of each other, and the former credit of 0.02 for a sentence end lost to it.
+  const narrow = new Set([...'ilrt. ']), wide = new Set([...'mw']);
+  const proportional = (text, size) => [...text].reduce((sum, letter) => sum + (narrow.has(letter) ? 0.28 : wide.has(letter) ? 0.72 : 0.52), 0) * size;
+  const fit = (text, width, balance = true) => fitText(text, box(width), 54, 16, proportional, undefined, balance);
+  const text = 'A smaller pilot. A clearer decision.';
+  const [first, second] = ['A smaller pilot. A', 'clearer decision.'].map((line) => proportional(line, 54));
+  assert.ok(Math.abs(first - second) / Math.max(first, second) < 0.05, 'the greedy lines are nearly even');
+  assert.deepEqual(fit(text, 450, false).lines.map((line) => line.trim()), ['A smaller pilot. A', 'clearer decision.']);
+  assert.deepEqual(fit(text, 450).lines.map((line) => line.trim()), ['A smaller pilot.', 'A clearer decision.']);
+  assert.equal(fit(text, 450).fontSize, 54);
+  // Three short sentences in two lines: the break falls after the second, not inside it.
+  assert.deepEqual(fit('Six weeks. Two teams. One decision.', 640).lines.map((line) => line.trim()), ['Six weeks. Two teams.', 'One decision.']);
+  // Sentences too unlike each other still break for even lines: a first line of one word is no heading.
+  const uneven = fit('Go. Then tell every team what the pilot showed.', 700).lines.map((line) => line.trim());
+  assert.equal(uneven.length, 2);
+  assert.notEqual(uneven[0], 'Go.');
+  // The break between sentences must fit the box: where it does not, the lines even out as before.
+  assert.deepEqual(fit(text, proportional('A clearer decision.', 54) - 4).lines.map((line) => line.trim()), ['A smaller pilot. A', 'clearer decision.']);
+});
+
 test('without a sentence end the lines even out and the last line is not a single word', () => {
   const text = 'Compare paragraph, talking points, and structured list';
   assert.equal(greedy(text, 1100).lines.at(-1).trim(), 'structured list');

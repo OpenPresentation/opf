@@ -169,6 +169,22 @@ Authoring metadata (`filename` and `extensions` included), `design.logo`, slide 
 - When a duplicated slide carries a copied tag, its layout is restored and the repeated slide id is reported as `duplicate-slide-id`; a repeated block id as `duplicate-block-id` (the first occurrence keeps it; ids are unique across slides and blocks).
 - The whole stored `assets` registry returns, one restore group per asset id; an id the import already provides (a media asset read from a video placeholder) keeps its observed value. Embedded catalog records return only for the references the restored document makes (every stored group declaration returns).
 
+### PowerPoint rewrites that keep the evidence (I6)
+
+A plain PowerPoint save rewrites parts of an export without changing what they show. The importer normalizes these rewrites before it compares the evidence with the records. It does this on import only, and each normalization is the identity on the exporter's own output, so no export byte, stored hash or sealed archive moves:
+
+- **Line breaks in cached strings.** The export caches a category's line break as LF, a save as CR LF. The chart evidence reads CR LF as LF, so a highlight that names such a category returns.
+- **Cache codes on series with hidden labels.** A save rewrites the cache code of a series that shows no value labels to `General` (and re-spells `$` as `\$`, opf#385). The code is on no slide: the exporter shows every number through its own `c:numFmt` with `sourceLinked="0"`. Before hashing, such a series' `General` code is replaced with the code that the record's own data gives its column, found by series name (`seriesCodesFromRecord`, `recordedSeriesCodes`). Every other code change still changes the hash and is reported as `chart-data-provenance-changed`. That covers a code changed to another code, `General` on a series whose labels show values, a series the record does not name, and a part with any `sourceLinked="1"`.
+- **Shared table edges.** The export writes both lines of a shared cell edge: the left cell's `a:lnR` and the right cell's `a:lnL`, and likewise `a:lnB` and `a:lnT`. A save leaves each shared edge as one line, the left or upper cell's. Before hashing, a cell without its own line on a shared edge takes its neighbor's. This rebuilds the export's form where the two lines agree. A line drawn differently after the save is still `table-data-provenance-changed`.
+- **Picture crops.** A save drops a crop's zero edges (`a:srcRect l="0" t="0" ...`), and the element when no edge is left. The slide's background evidence is also compared in two rebuilt forms. In one, every `a:srcRect` has its missing edges as `0`, which is a back picture's form: it always writes all four. In the other, a stretched picture fill without a crop gets the empty `a:srcRect` that an uncropped background fill writes.
+
+Two cases stay open. Each needs an export change, which moves table or background exports and their sealed archives, so it is a reseal decision for the owner:
+
+- **Whitespace inside a back picture.** The export writes whitespace inside a back picture's `p:pic` (an image background with alt text), and a save removes it. Import cannot rebuild it, so a saved back picture still reports `design-reference-changed`. The fix is an export that writes no whitespace there, or a later record version that hashes the background without it.
+- **Two cells with different lines on a shared edge.** Where two neighboring cells' styles state different lines for the same edge, the export writes both. PowerPoint keeps one of them, while the preview draws both. Those cells report `table-data-provenance-changed` after a save. The exporter should write one agreeing line.
+
+Checked by `test/import-powerpoint-rewrites.mjs`, which writes each rewrite by hand in PowerPoint's form, pins both open cases and pins the export bytes of its four decks.
+
 ### Content topology (spec-gap P1)
 
 PowerPoint has no counterpart for OPF's content structure. Import rebuilds flat `blocks` from the native shapes in reading order, which loses nested groups, the blocks' `region` (layout region pins and the cells of the slide grid), the root payload form (and with it a valid `slide.type`), block ids and extensions, and group composition. In `full` mode each `OPF_SLIDE_V1` record therefore carries `content`:

@@ -84,7 +84,7 @@ opf create - --title "Launch decision" | opf validate -
 opf validate decision.opf.json
 ```
 
-Creation supplies a minimal deck with one stable slide ID, `slide-1`; `--title` sets both deck name and visible slide title.
+Creation supplies the seven-slide starter deck on the default theme (cover, agenda, one idea, numbers, a chart, a statement, closing; its words say what goes where), with the stable slide ids `cover`, `agenda`, `idea`, `numbers`, `chart`, `statement` and `closing`; `--title` sets both the deck name and the cover title.
 `--example <slug>` copies one of core's bundled example decks. To copy a deck into another form, use `opf convert`.
 
 `opf validate` is the one checker. It reads each file as strict JSON text (or YAML, or a Markdown deck, by its name or `--from`) and

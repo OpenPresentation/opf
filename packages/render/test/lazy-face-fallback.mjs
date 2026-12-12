@@ -16,11 +16,13 @@ import * as core from '@openpresentation/opf/composition';
 // The decks name gallery font schemes (calibri, yu-gothic, ...): render and select scripts with the host catalog registered.
 import {catalogs, toSvg} from './catalog-harness.mjs';
 import {loadFonts, autoScriptSelection, detectPresentationScripts} from '../dist/fonts-node.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const short = name => name.replace('@expo-google-fonts/', '');
 const deck = ({title, text = title, scheme, language, slides}) => ({
   $schema: 'https://openpresentation.org/schema/opf/v1', name: 'lazy face fallback', ...(language ? {language} : {}),
-  ...(scheme ? {design: {fontScheme: scheme}} : {}), slides: slides ?? [{id: 'a', title, text}],
+  // No scheme means the Aptos scheme, named since DD-07b made studio's Figtree the engine default.
+  design: {fontScheme: scheme ?? APTOS_FONT_SCHEME}, slides: slides ?? [{id: 'a', title, text}],
 });
 /** Every drawn run retains its own or inherited SVG family, weight and slope. */
 const attribute = (attributes, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1];

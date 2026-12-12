@@ -2,28 +2,28 @@
   "deck": "gallery/industries/robotics-quality-escape-briefing.opf.json",
   "entries": {
     "gallery/industries/robotics-quality-escape-briefing.opf.json#0": {
-      "sha256": "6aaee444c424ab6609c256710b677485e29a680e7976b886c7b312598fc27c99",
-      "bytes": 6183
+      "sha256": "f45299d21c9a88f313c6fdd6ef2ceeac05319f4d34988ee5be434e7d4c357643",
+      "bytes": 5526
     },
     "gallery/industries/robotics-quality-escape-briefing.opf.json#1": {
-      "sha256": "c443ab5ecf13a487be1dd8f3f41029b658724a0ab814a67f5cba3fdc751c1dbc",
-      "bytes": 10705
+      "sha256": "05dfe29bcf677b9a9c72d88b411d376473ba6352d3e691ce04374a755a200523",
+      "bytes": 9925
     },
     "gallery/industries/robotics-quality-escape-briefing.opf.json#2": {
-      "sha256": "eea5157d28eb97486c1f54cecc31913895d9be9f2017f9f868e00aa3bf9deca6",
-      "bytes": 4525
+      "sha256": "2b0636ae33b69075c0bd1d78fa977adc706265b5b351a99483ce6fcf8fd08498",
+      "bytes": 3789
     },
     "gallery/industries/robotics-quality-escape-briefing.opf.json#3": {
-      "sha256": "93acb52f89504eed45d332156972f10e3615a30e2a7071cd54143acaaea7fb05",
-      "bytes": 6681
+      "sha256": "5c3bd0e08a7ac8e679fcc1076d05236f8eed869d4dcd7cccf24bc3eda2fb4c04",
+      "bytes": 5847
     },
     "gallery/industries/robotics-quality-escape-briefing.opf.json#4": {
-      "sha256": "c54e75b1514ea3daf4d9e34ad19847bfd78cbbb002c8c84921b146cad92fc13f",
-      "bytes": 9963
+      "sha256": "e3c6f8aad9fe71bad7712b7754f131e75a030e20df64d0ba61a6c2a825a21f96",
+      "bytes": 10107
     },
     "gallery/industries/robotics-quality-escape-briefing.opf.json#5": {
-      "sha256": "265cfa64881d97f853d6d814263ac7c1d89cb8a89f841d83b738e08e2d8ed2f9",
-      "bytes": 7681
+      "sha256": "f92c0c75aaba9806aa6930b0acf1f29362d96f51026a78b23e25df1a38b3a0d9",
+      "bytes": 6603
     }
   }
 }

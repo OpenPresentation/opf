@@ -1,5 +1,5 @@
 // FF-35 (font-fidelity-everywhere): one shared last-resort font scheme for every engine. OPF 0.15 (FA-23): it is core's
-// ENGINE_DEFAULT_FONT_SCHEME (Aptos Display / Aptos), code, not a catalog record. A theme without a font scheme composes and
+// ENGINE_DEFAULT_FONT_SCHEME (Figtree / Figtree since DD-07b, the default theme studio's), code, not a catalog record. A theme without a font scheme composes and
 // transfers in the same fonts that core pagination, opf-render preview and opf-pptx export use.
 import assert from "node:assert/strict";
 import { ENGINE_DEFAULT_FONT_SCHEME, paginate, validate } from "@openpresentation/opf";
@@ -7,7 +7,7 @@ import { gallery as defaultCatalog } from "@openpresentation/gallery";
 import { createEditorSession } from "../dist/index.js";
 import { parseOpfTransfer, prepareOpfImport } from "../dist/transfer.js";
 
-assert.deepEqual({ major: ENGINE_DEFAULT_FONT_SCHEME.major, minor: ENGINE_DEFAULT_FONT_SCHEME.minor }, { major: "Aptos Display", minor: "Aptos" });
+assert.deepEqual({ major: ENGINE_DEFAULT_FONT_SCHEME.major, minor: ENGINE_DEFAULT_FONT_SCHEME.minor }, { major: "Figtree", minor: "Figtree" });
 
 const catalogs = [defaultCatalog];
 const textSlide = { id: "text", title: "Title", text: "Body copy" };
@@ -32,11 +32,11 @@ function measured(presentation, options = {}) {
   return [...families].sort();
 }
 
-const aptos = ["Aptos", "Aptos Display"];
-// A custom theme without a font scheme composes in Aptos, as it is exported.
-assert.deepEqual(measured(bareTheme()), aptos);
+const figtree = ["Figtree"];
+// A custom theme without a font scheme composes in Figtree, as it is exported.
+assert.deepEqual(measured(bareTheme()), figtree);
 // Same as a document with no design and no catalog registered: the engine default.
-assert.deepEqual(measured({ name: "Defaults", slides: [textSlide] }), aptos);
+assert.deepEqual(measured({ name: "Defaults", slides: [textSlide] }), figtree);
 // Deck choices still win over the last resort.
 assert.deepEqual(measured(bareTheme({ fontScheme: "roboto" }), { catalogs }), ["Roboto"]);
 
@@ -49,18 +49,18 @@ assert.deepEqual(inserted.slides[1].design.fontScheme, ENGINE_DEFAULT_FONT_SCHEM
 assert.deepEqual(validate(inserted, { only: ["format"] }).valid, true);
 assert.deepEqual(measured(inserted, { catalogs }), ["Roboto"], "the target's own slide keeps its fonts");
 
-console.log("shared engine default font scheme (Aptos) passed");
+console.log("shared engine default font scheme (Figtree) passed");
 
 // FF-35b: one rule for an unresolvable font scheme in every engine. The engine default is the base, sibling overrides still
 // apply, and one unresolved-reference diagnostic names the reference. The editor reports exactly what core pagination does.
 const unknownCases = [
-  ["string id", { design: { fontScheme: "no-such-scheme" } }, ["Aptos", "Aptos Display"], true],
-  ["object id", { design: { fontScheme: { id: "no-such-scheme" } } }, ["Aptos", "Aptos Display"], true],
+  ["string id", { design: { fontScheme: "no-such-scheme" } }, ["Figtree"], true],
+  ["object id", { design: { fontScheme: { id: "no-such-scheme" } } }, ["Figtree"], true],
   ["object id with a family pair", { design: { fontScheme: { id: "no-such-scheme", major: "Inter", minor: "Inter" } } }, ["Inter"], true],
-  ["slide design", { slideDesign: { fontScheme: "no-such-scheme" } }, ["Aptos", "Aptos Display"], true],
-  ["theme record", { design: { theme: "bare-unknown" }, catalogs: { custom: { themes: { "bare-unknown": { name: "Bare", fontScheme: "no-such-scheme" } } } } }, ["Aptos", "Aptos Display"], true],
+  ["slide design", { slideDesign: { fontScheme: "no-such-scheme" } }, ["Figtree"], true],
+  ["theme record", { design: { theme: "bare-unknown" }, catalogs: { custom: { themes: { "bare-unknown": { name: "Bare", fontScheme: "no-such-scheme" } } } } }, ["Figtree"], true],
   ["inline scheme without id", { design: { fontScheme: { major: "Inter", minor: "Inter" } } }, ["Inter"], false],
-  ["inline code role without id", { design: { fontScheme: { code: "JetBrains Mono" } } }, ["Aptos", "Aptos Display"], false],
+  ["inline code role without id", { design: { fontScheme: { code: "JetBrains Mono" } } }, ["Figtree"], false],
 ];
 const unknownDeck = ({ design, slideDesign, catalogs: groups }) => ({ name: "Unknown font scheme", ...(design ? { design } : {}), ...(groups ? { catalogs: groups } : {}), slides: [{ id: "t", title: "Title", text: "Body", ...(slideDesign ? { design: slideDesign } : {}) }, { id: "u", title: "Second", text: "Body" }] });
 // Core pagination agreement: the same families, the same diagnostics.

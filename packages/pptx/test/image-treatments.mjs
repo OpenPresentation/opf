@@ -68,8 +68,8 @@ for (const [shape, extra] of [['roundRect', { adjust: { adj: 0.12 } }], ['ellips
   assert.equal(gray['a:grayscl'], '');
   assert.equal(gray['a:alphaModFix'].amt, '12345');
   const duoExport = await exported(deckFor({ recolor: { dark: 'accent1', light: 'light1' } })), duo = duoExport.picture['p:blipFill']['a:blip'];
-  // The deck's default theme background is dark2, so its map is the dark one (bg1=dk2, tx1=lt1): light1 is tx1.
-  assert.deepEqual(array(duo['a:duotone']['a:schemeClr']).map(color => color.val), ['accent1', 'tx1']);
+  // The deck's default theme background is light1 (DD-07b: studio's), so its map is the light one (bg1=lt1, tx1=dk1): light1 is bg1.
+  assert.deepEqual(array(duo['a:duotone']['a:schemeClr']).map(color => color.val), ['accent1', 'bg1']);
   assert.deepEqual(array(duo['a:duotone']['a:schemeClr']).map(color => duoExport.hexOf({ 'a:schemeClr': color })), ['1F5AA6', 'F4F1EA']);
   const xml = decode((await exported(deckFor({ recolor: 'grayscale', opacity: 0.5 }))).entries['ppt/slides/slide1.xml']);
   assert.match(xml, /<a:blip r:embed="[^"]+"><a:grayscl\/><a:alphaModFix amt="50000"\/><\/a:blip>/);
@@ -97,8 +97,8 @@ for (const [shape, extra] of [['roundRect', { adjust: { adj: 0.12 } }], ['ellips
   const bandGeometry = geometryOf(bandDeck).overlay;
   assert.equal(band['p:spPr']['a:prstGeom'].prst, 'rect');
   assert.equal(Number(band['p:spPr']['a:xfrm']['a:off'].y), Math.round(bandGeometry.box.y / 96 * 914400));
-  // dark1 has no role in this deck's dark map (bg1 and bg2 are dark2, tx1 and tx2 the light slots), so the overlay stays the literal colour.
-  assert.equal(schemeRole(band['p:spPr']['a:solidFill']), undefined);
+  // dark1 is tx1 in this deck's light map (DD-07b: the default ground is studio's light1), so the overlay is that scheme color.
+  assert.equal(schemeRole(band['p:spPr']['a:solidFill']), 'tx1');
   assert.equal(bandExport.hexOf(band['p:spPr']['a:solidFill']), '101820');
   assert.equal(geometry.overlay.shape.preset, 'ellipse');
   checked += 2;

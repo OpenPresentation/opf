@@ -1,53 +1,39 @@
-<svg aria-label="Team B needs targeted support" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
-<rect aria-hidden="true" fill="#FFFFFF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#000000" font-family="Aptos Display, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">Team B needs targeted support</text></g>
-<g><rect aria-hidden="true" fill="#EBEBEB" height="129.12" width="92.18" x="57.6" y="286.48"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="363.52">Team</text></g>
-<rect aria-hidden="true" fill="#EBEBEB" height="129.12" width="230.42" x="149.78" y="286.48"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="370.2" xml:space="preserve" y="363.52">Participants</text></g>
-<rect aria-hidden="true" fill="#EBEBEB" height="129.12" width="195.86" x="380.2" y="286.48"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="566.06" xml:space="preserve" y="363.52">Completion</text></g>
-<rect aria-hidden="true" fill="#EBEBEB" height="129.12" width="166.02" x="576.06" y="286.48"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="742.32" xml:space="preserve" y="324.48">Median </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="742.32" xml:space="preserve" y="363.52">time </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" x="732.08" xml:space="preserve" y="402.56">(min)</text></g>
-<rect aria-hidden="true" fill="none" height="52.54" width="92.18" x="57.6" y="415.6"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="454.35">A</text></g>
-<rect aria-hidden="true" fill="none" height="52.54" width="230.42" x="149.78" y="415.6"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="370.2" xml:space="preserve" y="454.35">28</text></g>
-<rect aria-hidden="true" fill="none" height="52.54" width="195.86" x="380.2" y="415.6"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="566.06" xml:space="preserve" y="454.35">89%</text></g>
-<rect aria-hidden="true" fill="none" height="52.54" width="166.02" x="576.06" y="415.6"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="732.08" xml:space="preserve" y="454.35">5.8</text></g>
-<rect aria-hidden="true" fill="#DFEAF2" height="52.54" width="92.18" x="57.6" y="468.14"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="506.89">B</text></g>
-<rect aria-hidden="true" fill="#DFEAF2" height="52.54" width="230.42" x="149.78" y="468.14"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="370.2" xml:space="preserve" y="506.89">24</text></g>
-<rect aria-hidden="true" fill="#DFEAF2" height="52.54" width="195.86" x="380.2" y="468.14"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="566.06" xml:space="preserve" y="506.89">79%</text></g>
-<rect aria-hidden="true" fill="#DFEAF2" height="52.54" width="166.02" x="576.06" y="468.14"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" x="732.08" xml:space="preserve" y="506.89">6.7</text></g>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="149.78" y1="286.48" y2="286.48"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="149.78" y1="415.6" y2="415.6"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="149.78" x2="380.2" y1="286.48" y2="286.48"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="149.78" x2="380.2" y1="415.6" y2="415.6"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="380.2" x2="576.06" y1="286.48" y2="286.48"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="380.2" x2="576.06" y1="415.6" y2="415.6"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="576.06" x2="742.08" y1="286.48" y2="286.48"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="576.06" x2="742.08" y1="415.6" y2="415.6"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="149.78" y1="468.14" y2="468.14"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="149.78" x2="380.2" y1="468.14" y2="468.14"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="380.2" x2="576.06" y1="468.14" y2="468.14"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="576.06" x2="742.08" y1="468.14" y2="468.14"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="57.6" x2="149.78" y1="520.68" y2="520.68"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="149.78" x2="380.2" y1="520.68" y2="520.68"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="380.2" x2="576.06" y1="520.68" y2="520.68"/>
-<line aria-hidden="true" stroke="#CCCCCC" stroke-width="1" x1="576.06" x2="742.08" y1="520.68" y2="520.68"/></g>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-weight="400" style="white-space:pre" text-anchor="start" x="766.08" xml:space="preserve" y="323.48">Test with two teams for </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-weight="400" style="white-space:pre" text-anchor="start" x="766.08" xml:space="preserve" y="368.62">six weeks. Measure task </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-weight="400" style="white-space:pre" text-anchor="start" x="766.08" xml:space="preserve" y="413.76">completion and time </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-weight="400" style="white-space:pre" text-anchor="start" x="766.08" xml:space="preserve" y="458.9">before deciding what to </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="37" font-weight="400" style="white-space:pre" text-anchor="start" x="766.08" xml:space="preserve" y="504.04">scale.</text></g>
-<g/>
-<g><g><g><text fill="#011842" font-family="Aptos, sans-serif" font-size="16" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="687.68">Illustrative example • fictional data</text></g></g></g>
+<svg aria-label="Where the 2026 budget went" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="732.51" x="58.168" xml:space="preserve" y="111.6">Where the 2026 budget went</text></g>
+<g><rect aria-hidden="true" fill="#E7E6E1" height="51.64" shape-rendering="crispEdges" width="501.696" x="57.6" y="276.151"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="314.451">Spent on</text></g>
+<rect aria-hidden="true" fill="#E7E6E1" height="51.64" shape-rendering="crispEdges" width="182.784" x="559.296" y="276.151"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="700" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="314.451">Amount</text></g>
+<rect aria-hidden="true" fill="#D3E0D8" height="51.64" shape-rendering="crispEdges" width="501.696" x="57.6" y="327.791"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="366.091">Timber and stone</text></g>
+<rect aria-hidden="true" fill="#D3E0D8" height="51.64" shape-rendering="crispEdges" width="182.784" x="559.296" y="327.791"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="366.091">$14,200</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="501.696" x="57.6" y="379.431"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="417.731">Tools and repairs to them</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="182.784" x="559.296" y="379.431"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="417.731">$3,100</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="501.696" x="57.6" y="431.071"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="469.371">Gate counters</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="182.784" x="559.296" y="431.071"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="469.371">$2,400</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="501.696" x="57.6" y="482.711"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="521.011">Training and insurance</text></g>
+<rect aria-hidden="true" fill="none" height="51.64" width="182.784" x="559.296" y="482.711"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="32" font-weight="400" style="white-space:pre" text-anchor="end" text-rendering="geometricPrecision" x="732.08" xml:space="preserve" y="521.011">$1,900</text></g>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="276.151" y2="276.151"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="327.791" y2="327.791"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="276.151" y2="276.151"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="327.791" y2="327.791"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="379.431" y2="379.431"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="379.431" y2="379.431"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="431.071" y2="431.071"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="431.071" y2="431.071"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="482.711" y2="482.711"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="482.711" y2="482.711"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="57.6" x2="559.296" y1="534.351" y2="534.351"/>
+<line aria-hidden="true" stroke="#C3CED6" stroke-width="1" x1="559.296" x2="742.08" y1="534.351" y2="534.351"/></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="460.65" x="766.673" xml:space="preserve" y="313.151">Two dollars in three bought </text>
+<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="441.706" x="766.414" xml:space="preserve" y="358.291">timber and stone. Nobody </text>
+<text fill="#29343C" font-family="Figtree, sans-serif" font-size="37" font-weight="400" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="384.948" x="766.71" xml:space="preserve" y="403.431">was paid to carry them.</text></g>
 </svg>

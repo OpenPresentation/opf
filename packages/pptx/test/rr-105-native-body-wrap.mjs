@@ -14,13 +14,16 @@ import {examples} from '@openpresentation/opf/examples';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {catalogs, toPptx} from './helpers/default-catalog.mjs';
 import {nativeWrapWidths, planNativeBody, WRAP_MARGIN} from '../src/native-body.js';
+import {onAptos} from './helpers/former-default.mjs';
 
 // The fonts `opf convert` measures with.
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const measurement = fonts.textMeasurement;
 const EMU = 9525;
 
-const sampler = JSON.parse(await readFile(new URL('../../../examples/technical/layout-sampler.opf.json', import.meta.url), 'utf8'));
+// DD-07b: the example decks that name no font scheme are composed on the Aptos scheme (onAptos), the default the PowerPoint witnesses
+// below were measured on; studio's Figtree, the default now, breaks their lines differently.
+const sampler = onAptos(JSON.parse(await readFile(new URL('../../../examples/technical/layout-sampler.opf.json', import.meta.url), 'utf8')));
 const compose = (deck, index) => {
   const context = resolveSlideContext(deck, index, {catalogs, fonts});
   return composeSlide(context.slide, context.options);
@@ -109,7 +112,8 @@ assert.equal(fixtures[2].blocks[0].text, tested);
 // (bodies that the exact-width box left within the margin exist, the six-card sampler witness among them).
 {
   let checked = 0, tight = 0, unsafeBefore = 0;
-  for (const {file, deck} of examples) {
+  for (const {file, deck: example} of examples) {
+    const deck = onAptos(example);
     for (const [index, slide] of deck.slides.entries()) {
       let geometry;
       try { geometry = compose(deck, index); } catch { continue; }
