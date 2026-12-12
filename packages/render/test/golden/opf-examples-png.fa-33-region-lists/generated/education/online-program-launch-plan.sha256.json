@@ -1,0 +1,53 @@
+{
+  "deck": "generated/education/online-program-launch-plan.opf.json",
+  "entries": {
+    "generated/education/online-program-launch-plan.opf.json#0": {
+      "sha256": "d6559184870a93510ea192e8cdfe0aceb1929889753b954e8e250cddd68a69e8",
+      "bytes": 5184
+    },
+    "generated/education/online-program-launch-plan.opf.json#1": {
+      "sha256": "36632f8a085b83afbb03372953c6dcd0caef5ceae54d0125173e54d0fd72576b",
+      "bytes": 7274
+    },
+    "generated/education/online-program-launch-plan.opf.json#2": {
+      "sha256": "3c981136187a271a379360605b07860c4901dd6ffa750663e873af89f671f1d9",
+      "bytes": 9713
+    },
+    "generated/education/online-program-launch-plan.opf.json#3": {
+      "sha256": "57d7559923025c4a8d54b25a9539c5b3733fea94f7aa5681fb2548c984b2df73",
+      "bytes": 9092
+    },
+    "generated/education/online-program-launch-plan.opf.json#4": {
+      "sha256": "3822cb89dcbf6d47ea2f640591d95e19d9e880192b47fdc3065f3c495d26f11f",
+      "bytes": 5939
+    },
+    "generated/education/online-program-launch-plan.opf.json#5": {
+      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
+      "bytes": 2830
+    },
+    "generated/education/online-program-launch-plan.opf.json#6": {
+      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
+      "bytes": 11752
+    },
+    "generated/education/online-program-launch-plan.opf.json#7": {
+      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
+      "bytes": 7028
+    },
+    "generated/education/online-program-launch-plan.opf.json#8": {
+      "sha256": "4a947be349d5cca12524c89e33d10232059c5cb5495910d3aea25ba5983a2b0a",
+      "bytes": 9858
+    },
+    "generated/education/online-program-launch-plan.opf.json#9": {
+      "sha256": "bf2178cfb869e8dad7e760fe5c5b3792cef39122c1b0172cc54f8c2301088a01",
+      "bytes": 5309
+    },
+    "generated/education/online-program-launch-plan.opf.json#10": {
+      "sha256": "fbbec4039d121d3e3450634bfb7867d7d4912e5668e89fceacc94404d97db207",
+      "bytes": 6802
+    },
+    "generated/education/online-program-launch-plan.opf.json#11": {
+      "sha256": "c056bb6bbc88c4a2921c318532213321354cb0e1cee75984c5479e2827b0a69e",
+      "bytes": 6355
+    }
+  }
+}

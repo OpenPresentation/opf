@@ -1,0 +1,41 @@
+{
+  "deck": "generated/business-functions/strategy-offsite-pre-read.opf.json",
+  "entries": {
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#0": {
+      "sha256": "1b3643afc8c321a06e5e95060a06d4638c8b45d6bd93356106ef1a010c2215bc",
+      "bytes": 5130
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#1": {
+      "sha256": "374072f6c55f8cfa18ec3fc0c9afec3394297fca27cf2b911cbccd6380e737e8",
+      "bytes": 7086
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#2": {
+      "sha256": "ac38d3679b2d06a90aead042da7bdb48227fb293bc4360327f357bd2de57a399",
+      "bytes": 9526
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#3": {
+      "sha256": "6e604e2e4f86e96ef79f1e0c5240640adfc31e5a23526a5c724e6f0addfc8c3a",
+      "bytes": 7035
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#4": {
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#5": {
+      "sha256": "90d40b970178a367cb5d2e8fecbfb9be560844611a4c0830bc7e66bb79c05656",
+      "bytes": 10014
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#6": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#7": {
+      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
+      "bytes": 9691
+    },
+    "generated/business-functions/strategy-offsite-pre-read.opf.json#8": {
+      "sha256": "3f3a557230892f27bd204dd1d2cc97cd08f8449adb7907a5b8debfd01c5df7a2",
+      "bytes": 6200
+    }
+  }
+}

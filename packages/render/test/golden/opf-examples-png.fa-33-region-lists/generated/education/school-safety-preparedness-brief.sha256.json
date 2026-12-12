@@ -1,0 +1,45 @@
+{
+  "deck": "generated/education/school-safety-preparedness-brief.opf.json",
+  "entries": {
+    "generated/education/school-safety-preparedness-brief.opf.json#0": {
+      "sha256": "7e41feeb5e15789fbebdf04f0dbbf812e51cd1ddeba72548c13f2c63f2a2b577",
+      "bytes": 5904
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#1": {
+      "sha256": "776b1050d5973095a79eca7eade3d2697be1de1e30d46900fa61e3b23e472d46",
+      "bytes": 6962
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#2": {
+      "sha256": "88cec790a9b2180fa7d67d974199a1fa8f0fbd63dbcc6fd38e930ba0421597c0",
+      "bytes": 6249
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#3": {
+      "sha256": "4cda88fb7b326f231c12ab70f396bd1c46811bbb53003b19ffddbba72c4c885f",
+      "bytes": 6685
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#4": {
+      "sha256": "90a156cf143369d179f2fe6d8c97d42d696661654143969ac61467ba894829d9",
+      "bytes": 7818
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#5": {
+      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
+      "bytes": 4043
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#6": {
+      "sha256": "27c9c091d68f4607007741989953abf0f047ea01c94e264439842f926b058a23",
+      "bytes": 11361
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#7": {
+      "sha256": "470143f10558e42cbca999b9b0e8a17042fed8576d893e4a9a83fbc777d07554",
+      "bytes": 10273
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#8": {
+      "sha256": "99e41423f176e710664e4447e84a4c87361024eeda724629a95aa2fdf60f636c",
+      "bytes": 7905
+    },
+    "generated/education/school-safety-preparedness-brief.opf.json#9": {
+      "sha256": "1ee70dc04824c5c0c24575043fca240ad9c5cb4fe57db75a1f656b3c51111c11",
+      "bytes": 6357
+    }
+  }
+}

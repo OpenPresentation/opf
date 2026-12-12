@@ -1,0 +1,37 @@
+{
+  "deck": "generated/presentation-types/product-launch-narrative.opf.json",
+  "entries": {
+    "generated/presentation-types/product-launch-narrative.opf.json#0": {
+      "sha256": "a40ee3ff91cd6af247ebbb40ed26042a035d477634e1d614d88cf15c8ceb9691",
+      "bytes": 4620
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#1": {
+      "sha256": "e6f9133f0244c0ad7405327ef2b54865e621b284e8676d622fc1655b5fc9801b",
+      "bytes": 5843
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#2": {
+      "sha256": "655005155f1919d71e8dd170ef2421b4ea4d0409eab6ffc88e8a8a83fce57005",
+      "bytes": 7333
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#3": {
+      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
+      "bytes": 6787
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#4": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#5": {
+      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
+      "bytes": 12423
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#6": {
+      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
+      "bytes": 7705
+    },
+    "generated/presentation-types/product-launch-narrative.opf.json#7": {
+      "sha256": "48f11862f59234c54c086812466def586a225765a0013c97876cc21f5e0b7480",
+      "bytes": 5797
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "deck": "generated/industries/boutique-hotel-revenue-recovery.opf.json",
+  "entries": {
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#0": {
+      "sha256": "8fcec216535606c8f5955c9e8c5d2cac02b68fe1b5bcb1079ee9b6d5dee4ff0b",
+      "bytes": 5929
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#1": {
+      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
+      "bytes": 6442
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#2": {
+      "sha256": "f34c05f58656db388ebb2a43218bbd93de05f805c1ff3431f0a269a20e48b8b3",
+      "bytes": 6410
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#3": {
+      "sha256": "f1ea680479bea0fd5763186219f26d938afcb090d79e07125888ffca5b31b685",
+      "bytes": 8755
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#4": {
+      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
+      "bytes": 8987
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#5": {
+      "sha256": "7d923ee1dd261bbc41ebc74bfebda2ee8c9263ec05399ab0b19064bbff931efb",
+      "bytes": 9407
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#6": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#7": {
+      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
+      "bytes": 11752
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#8": {
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#9": {
+      "sha256": "364506a0bdf14b8d7e046365678b40cb46f5a0ab1cf984959c9a46d255736ea8",
+      "bytes": 7858
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#10": {
+      "sha256": "419b4130b8b6223f0d58784dedd69107ca07b65e288973229a7d991e3d7f6a45",
+      "bytes": 6995
+    },
+    "generated/industries/boutique-hotel-revenue-recovery.opf.json#11": {
+      "sha256": "21d740fdacd4cbe443f25f1f07f1a4b0198a159fcf4caba2eb87a22cf14f82f0",
+      "bytes": 6055
+    }
+  }
+}
