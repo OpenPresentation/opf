@@ -2,36 +2,20 @@
   "deck": "gallery/presentation-types/monthly-board-update.opf.json",
   "entries": {
     "gallery/presentation-types/monthly-board-update.opf.json#0": {
-      "sha256": "284457c3649f10064f5728af8dd7ba0f86a59431f6ad7513d70b0c9651938cc0",
-      "bytes": 4691
+      "sha256": "aa84b3da7c515a6d7646ea627d0fbac498e9e95bfc77a104a8e4ed4dc71ff1e6",
+      "bytes": 5477
     },
     "gallery/presentation-types/monthly-board-update.opf.json#1": {
-      "sha256": "116f8aef9b4429f258c6635b4b38ee1910bbd654c6de55c36567ffa189e96ffb",
-      "bytes": 8229
+      "sha256": "37d2279c10e91ad70942e98bd08cacda9ec3fbc7a5ececed52718a34ff3114a1",
+      "bytes": 12911
     },
     "gallery/presentation-types/monthly-board-update.opf.json#2": {
-      "sha256": "90381b69ab4ac69bad9d143d2031196527e1daf64db628092c836f4826b96370",
-      "bytes": 9773
+      "sha256": "b390c8d6625f54e0e03d86a3a7c8d4e7320017a9e296455cdc74c3f817483d4d",
+      "bytes": 4450
     },
     "gallery/presentation-types/monthly-board-update.opf.json#3": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
-    },
-    "gallery/presentation-types/monthly-board-update.opf.json#4": {
-      "sha256": "b8fb2c2efc4fdc3245adc1efa6d2f89701ad2617a3dc79a5e3da24d56746b94f",
-      "bytes": 12197
-    },
-    "gallery/presentation-types/monthly-board-update.opf.json#5": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
-    },
-    "gallery/presentation-types/monthly-board-update.opf.json#6": {
-      "sha256": "57e4aa1ad8cd43a42ad4b0f1486cfe26b39ef8734f74ce6090560b891d45592f",
-      "bytes": 10060
-    },
-    "gallery/presentation-types/monthly-board-update.opf.json#7": {
-      "sha256": "f92feeebe57b21fea56c5b892f8cdf61991dee7d5bbdd6d4b440352a0ed2153f",
-      "bytes": 6399
+      "sha256": "7c5914c5784d9575772088a508c4c935d1f37159a1967046a30925f07a1db039",
+      "bytes": 7825
     }
   }
 }

@@ -2,44 +2,28 @@
   "deck": "gallery/design-and-media/visual-brand-system-sampler.opf.json",
   "entries": {
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#0": {
-      "sha256": "3e1df16e50c9ed48d37d89693b996fc4648b89382fd5a73952f884bb79e59071",
-      "bytes": 5165
+      "sha256": "b1d4129bd87810728e952dd7a6144dd8280a582b4022e784a816e62d031412dc",
+      "bytes": 8903
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#1": {
-      "sha256": "27e9f558ad5155e9fe36f029d8f4df8b85e0833e05d7f13622389ae6168188aa",
-      "bytes": 6423
+      "sha256": "58d36849f2c7ac5d86efd089c2fcd6e83f4fc988c110c8bd4eedc7301e92d306",
+      "bytes": 16476
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#2": {
-      "sha256": "be8b292af8f9dc70c8912620e14ad40eff9f278f218819f3f43d6b2df248c223",
-      "bytes": 7835
+      "sha256": "cf73e1ea2af7daa62e9743a76d4c6231d3256f0f491d25ebd409995c006cd1be",
+      "bytes": 7905
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#3": {
-      "sha256": "533f8c51146710b5a8312ce657a6716a7a8330e0c2c163ada47b2b188cb5a72d",
-      "bytes": 8727
+      "sha256": "f377725e852545d3af39f0c3f84fd5354c17da22c2f05c39d65b990b9a3ef9a5",
+      "bytes": 11950
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#4": {
-      "sha256": "aabf4388713ab09908d070fdfe9b913e29752ff3ac9bb6fc59084257522723ed",
-      "bytes": 7841
+      "sha256": "4f3d4a37257ec95233c7028a916f515216a01950ca17999498166431e51eb5d9",
+      "bytes": 18991
     },
     "gallery/design-and-media/visual-brand-system-sampler.opf.json#5": {
-      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
-      "bytes": 2830
-    },
-    "gallery/design-and-media/visual-brand-system-sampler.opf.json#6": {
-      "sha256": "0703f3636af3b69695473bd0312844f0942d728c732e9ab28fbbaaae659a3353",
-      "bytes": 11675
-    },
-    "gallery/design-and-media/visual-brand-system-sampler.opf.json#7": {
-      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
-      "bytes": 7028
-    },
-    "gallery/design-and-media/visual-brand-system-sampler.opf.json#8": {
-      "sha256": "4a947be349d5cca12524c89e33d10232059c5cb5495910d3aea25ba5983a2b0a",
-      "bytes": 9858
-    },
-    "gallery/design-and-media/visual-brand-system-sampler.opf.json#9": {
-      "sha256": "1badbf5775f9608c47a7789f00336162acf09501707b3d2ef0dfe8b67afac8e0",
-      "bytes": 6085
+      "sha256": "4aafd1d0495f6d6228f9681d58d8f8d6d16f06250d437720082ce40593bed50e",
+      "bytes": 11504
     }
   }
 }

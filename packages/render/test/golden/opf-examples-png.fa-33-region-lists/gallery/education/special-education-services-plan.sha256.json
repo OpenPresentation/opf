@@ -2,36 +2,20 @@
   "deck": "gallery/education/special-education-services-plan.opf.json",
   "entries": {
     "gallery/education/special-education-services-plan.opf.json#0": {
-      "sha256": "201480fe07f6810298edd315066992428a6630112e20440adfd2c92e9657e974",
-      "bytes": 5852
+      "sha256": "b1a9c072e48378431df23e9a106256e3ebd083ecd06ed2678a50bccce997e62b",
+      "bytes": 6594
     },
     "gallery/education/special-education-services-plan.opf.json#1": {
-      "sha256": "a219d6532f47e6dd410d705adbd87aa902bd1ad29eb71372302116ccc9e4187f",
-      "bytes": 7309
+      "sha256": "29c0a666903b3fa5276e73f588e6217dc07f9412a76cb8176b04f641703be8e2",
+      "bytes": 10999
     },
     "gallery/education/special-education-services-plan.opf.json#2": {
-      "sha256": "6e604e2e4f86e96ef79f1e0c5240640adfc31e5a23526a5c724e6f0addfc8c3a",
-      "bytes": 7035
+      "sha256": "2da63d59e4c147eb7f0caca6874066e3bb53b834d83a33849fd6521bb70ed5ef",
+      "bytes": 5464
     },
     "gallery/education/special-education-services-plan.opf.json#3": {
-      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
-      "bytes": 3177
-    },
-    "gallery/education/special-education-services-plan.opf.json#4": {
-      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
-      "bytes": 12174
-    },
-    "gallery/education/special-education-services-plan.opf.json#5": {
-      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
-      "bytes": 8275
-    },
-    "gallery/education/special-education-services-plan.opf.json#6": {
-      "sha256": "7f589d0dd8854da3205e62ace4ecf2ca295f77ba1880acb7f66659a3dcc30278",
-      "bytes": 7848
-    },
-    "gallery/education/special-education-services-plan.opf.json#7": {
-      "sha256": "ef6348d8cae2ac3b91f09cdb76bf04592c6fa18395633dd256109c4404da3656",
-      "bytes": 6396
+      "sha256": "b7add30874feb27e58a32bd9a1e7d59a25b151204ca37846e648eede0c03af60",
+      "bytes": 8155
     }
   }
 }

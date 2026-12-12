@@ -2,40 +2,28 @@
   "deck": "gallery/industries/cold-chain-waste-reduction-review.opf.json",
   "entries": {
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#0": {
-      "sha256": "33ad988950d3e4df4ee720bec0a6a9ea63a7003f1117d433a9e53b1e03087abc",
-      "bytes": 6282
+      "sha256": "45f6e7f71851081f3d5ce8dcee6e4e305c9e3d37965065bd72b4ab69e7831824",
+      "bytes": 6837
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#1": {
-      "sha256": "92d0053a91792dbf97718f200c94c486ec7618206ce3cc47675e3fcdf0f43a7b",
-      "bytes": 7234
+      "sha256": "d8a3012a8b07fb2624c889ad3d058cba87173b3404cd5ebb1a3ff08c61f47ddb",
+      "bytes": 9986
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#2": {
-      "sha256": "1bdf540a7c8127ba9cf97ec97dce6e4494e99993b1b88ba9d6b45218333e9e10",
-      "bytes": 6778
+      "sha256": "3670ceca212a100199a8f557febfa130efaffbe30033d93f85bb865afb7171f0",
+      "bytes": 4676
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#3": {
-      "sha256": "60796070e5894afbe2e040d1af57dfa0777b679ad408e3a56c774b3be1c3a7a5",
-      "bytes": 7525
+      "sha256": "bb5ba1eaa5446128d14cb634a902789ef803898b1a2f5247e24e7ea4cab746f9",
+      "bytes": 8320
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#4": {
-      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
-      "bytes": 6787
+      "sha256": "00e51f30fe47217259283fb6a132a6e2cf03472f8d1a310d5bcaa99a96a288a5",
+      "bytes": 12203
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#5": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
-    },
-    "gallery/industries/cold-chain-waste-reduction-review.opf.json#6": {
-      "sha256": "d663bdab06d5a179472f9cc62e0f58ce42f336e579233b21578aa712b8cbe437",
-      "bytes": 10109
-    },
-    "gallery/industries/cold-chain-waste-reduction-review.opf.json#7": {
-      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
-      "bytes": 7705
-    },
-    "gallery/industries/cold-chain-waste-reduction-review.opf.json#8": {
-      "sha256": "d78fbbe143256be3858f21cb17508e5a5fe64120986e598f7593189177645e69",
-      "bytes": 6175
+      "sha256": "c62508eb5ffa5abc90b533671e897ab3ed0963b01ad0222cf102a204d94d3e9a",
+      "bytes": 7420
     }
   }
 }

@@ -2,36 +2,44 @@
   "deck": "gallery/government/broadband-public-hearing-deck.opf.json",
   "entries": {
     "gallery/government/broadband-public-hearing-deck.opf.json#0": {
-      "sha256": "215088ba33e62c383e104ef7a2f53bb05964d7bd52a2d7ca85a75cf614102a2b",
-      "bytes": 5608
+      "sha256": "628ce5f17bc07596254ffcea378b7ba4c556f0244718db9e5529cb0eebd0b219",
+      "bytes": 8924
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#1": {
-      "sha256": "9426fcee6eb3934aa016594ebcb5b84c14237403344c1e0a4354991c6c91bde8",
-      "bytes": 7948
+      "sha256": "7032fb260de325e3b0d2748e133939a3579234b14821959a4f128bb84a829df3",
+      "bytes": 14641
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#2": {
-      "sha256": "d22c2197f9a80dd47c5248312b7b2f9a6ba3fde37a3b9d2918c9bf0928bda177",
-      "bytes": 7041
+      "sha256": "aa3fca5d01baad4f59beb31cd2b0fd495b450e89b8b4d02efc281fa0ed444066",
+      "bytes": 4597
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#3": {
-      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
-      "bytes": 3177
+      "sha256": "5ad1f1451215126b4fe2e419160a37173a2afc7dafa8514396ac0947e65c768a",
+      "bytes": 11283
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#4": {
-      "sha256": "6599a72171efe5370d2e4d30d561a941690e27c51970d1c2a436093f73fb9694",
-      "bytes": 9804
+      "sha256": "a7e6bd000f3537170901ff0c821030e6883268b5cc9034851d836f0432219291",
+      "bytes": 19427
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#5": {
-      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
-      "bytes": 8275
+      "sha256": "88f122f824e72c0e117d845bf5be5bc9523b4b3b903d8f41522b8951338e248e",
+      "bytes": 21818
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#6": {
-      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
-      "bytes": 9691
+      "sha256": "e063850fc3bca6989be2f7703437d14d4419d2bff3cdc6f5b25de89a0fc2c35a",
+      "bytes": 15827
     },
     "gallery/government/broadband-public-hearing-deck.opf.json#7": {
-      "sha256": "2013ee8de5aec04521d61c119d95fff5180f806ff7424ae28f1d43258a18acd6",
-      "bytes": 6291
+      "sha256": "d2ea7995fc21be5a5c36f77918b28f272052c654e407fc96c66c579b5ecd52a5",
+      "bytes": 4379
+    },
+    "gallery/government/broadband-public-hearing-deck.opf.json#8": {
+      "sha256": "2b28d83523f0172ca3451972088f052eb2d8e4944f3efaea44dc9ae59e14413a",
+      "bytes": 6689
+    },
+    "gallery/government/broadband-public-hearing-deck.opf.json#9": {
+      "sha256": "02ab215753b7023fbfcfe7b85567aef4bc16fad980fa8a8af1a3d51666049d3a",
+      "bytes": 14456
     }
   }
 }

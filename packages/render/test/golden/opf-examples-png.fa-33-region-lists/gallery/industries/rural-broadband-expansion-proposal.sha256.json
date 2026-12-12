@@ -2,44 +2,20 @@
   "deck": "gallery/industries/rural-broadband-expansion-proposal.opf.json",
   "entries": {
     "gallery/industries/rural-broadband-expansion-proposal.opf.json#0": {
-      "sha256": "db14d518c02d7b813ea88d5c433a2407eefb179da7d5399f648b59002a7299bc",
-      "bytes": 6043
+      "sha256": "c44313f0ad40f34cd90d91ef57cb878f82f9cb561436ff43ad8d05e2b1274837",
+      "bytes": 7126
     },
     "gallery/industries/rural-broadband-expansion-proposal.opf.json#1": {
-      "sha256": "0689087b12a8527a7e2996de1ab6f8e5958e7734dd946f51f90c7790d2799554",
-      "bytes": 8009
+      "sha256": "07bf54d436dde6b211b4d5fd65e146693d3d648496182d6124e3a7aed8f195ad",
+      "bytes": 10761
     },
     "gallery/industries/rural-broadband-expansion-proposal.opf.json#2": {
-      "sha256": "b4f51d07ae2d948b2d2edbd716e36f8d8b64a19048323e117107ef1c3f6e2b71",
-      "bytes": 5863
+      "sha256": "34019845e00765dc98fc7ffb4cde291dc6ee9eedad498cc42db1313e5174ae10",
+      "bytes": 3504
     },
     "gallery/industries/rural-broadband-expansion-proposal.opf.json#3": {
-      "sha256": "3a7ee2755fde3384c4da90052b584b12972758200d4c0dd31fb0d7a346ddb2ae",
-      "bytes": 7995
-    },
-    "gallery/industries/rural-broadband-expansion-proposal.opf.json#4": {
-      "sha256": "6ae3b74ab6d742fd1002e8adcc6fad7839a72231a101569e95e4fb1e786a1efd",
-      "bytes": 4527
-    },
-    "gallery/industries/rural-broadband-expansion-proposal.opf.json#5": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
-    },
-    "gallery/industries/rural-broadband-expansion-proposal.opf.json#6": {
-      "sha256": "75e1edd801c7a1031e743f7d68f8a692ec6e161b8e3c7d8f6a3fdbecb9722286",
-      "bytes": 11446
-    },
-    "gallery/industries/rural-broadband-expansion-proposal.opf.json#7": {
-      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
-      "bytes": 9691
-    },
-    "gallery/industries/rural-broadband-expansion-proposal.opf.json#8": {
-      "sha256": "309a9b936a3d2950e4f6eada267a9f0c140bdc8dac678c1a9a503c825ab97f5b",
-      "bytes": 10597
-    },
-    "gallery/industries/rural-broadband-expansion-proposal.opf.json#9": {
-      "sha256": "8d91f9f412849bb77e5f541eb99ee27dd9a97d304c0c33658bd7587ce4675632",
-      "bytes": 6133
+      "sha256": "c431e4b326214d78d4f7cfe70d649836f9617e5dc1a8868131406514d1fc83c4",
+      "bytes": 6892
     }
   }
 }

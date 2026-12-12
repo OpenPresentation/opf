@@ -2,52 +2,44 @@
   "deck": "gallery/government/wildfire-evacuation-preparedness.opf.json",
   "entries": {
     "gallery/government/wildfire-evacuation-preparedness.opf.json#0": {
-      "sha256": "c0621c85d60f0c80b8a47626462945b4a64739477158bbb1478b6a0f0408569e",
-      "bytes": 6564
+      "sha256": "c8d3f8ffbe1642440233c2568bac3634e04d468e94cb037ed142f9d19548b913",
+      "bytes": 5702
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#1": {
-      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
-      "bytes": 6442
+      "sha256": "e1dd5edacdc0ea6abc6438b47f688ba67fa694be272bb784253e139aef0e5ffe",
+      "bytes": 9398
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#2": {
-      "sha256": "ef4cff9e819fec37c4026f06dcc43e05aa005b1fee1fa8ba0d2edef17949aaa4",
-      "bytes": 5745
+      "sha256": "f0bb6863ead98eacf6141233992ade321b8aa1bf71a95704d68f07f16cf2074d",
+      "bytes": 5471
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#3": {
-      "sha256": "45ff80d278d72d0affea72d86b45414bdfd17276feb9119e5504a91909fd814d",
-      "bytes": 7320
+      "sha256": "0d861a5faf39598c037792bd496acc3077795202985736012fb167c6e5bf2ce6",
+      "bytes": 7076
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#4": {
-      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
-      "bytes": 8987
+      "sha256": "38417c56f697873fbcc005293710ca2f5186d1618642f324990bf34a741a1472",
+      "bytes": 12313
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#5": {
-      "sha256": "0085134a90c725685d16d2f3c68d5582be681315d93dfb6b13f801c6057316d4",
-      "bytes": 10517
+      "sha256": "e6f7524be2b4fefc84b2d0573e10316915745aec24c8038ba333ab6381c2055a",
+      "bytes": 14024
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#6": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "b0846e0220842bb914b5d0c8cb4232099754a846802dd65e5f791f874c4bca53",
+      "bytes": 10680
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#7": {
-      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
-      "bytes": 11752
+      "sha256": "1b92b50b682bef29fd24a76b38b59f9c7dadbffa57f3e52767be02c7ca6301d6",
+      "bytes": 11819
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#8": {
-      "sha256": "62023a0ded78a8ca0d960b4dede8fe5db10caa781ebb01557becbcf0155a5187",
-      "bytes": 6883
+      "sha256": "a8906cd60d9b1136d1eb96bb9f963bc2b7826b95ffcec0986a57782a67530594",
+      "bytes": 5824
     },
     "gallery/government/wildfire-evacuation-preparedness.opf.json#9": {
-      "sha256": "364506a0bdf14b8d7e046365678b40cb46f5a0ab1cf984959c9a46d255736ea8",
-      "bytes": 7858
-    },
-    "gallery/government/wildfire-evacuation-preparedness.opf.json#10": {
-      "sha256": "419b4130b8b6223f0d58784dedd69107ca07b65e288973229a7d991e3d7f6a45",
-      "bytes": 6995
-    },
-    "gallery/government/wildfire-evacuation-preparedness.opf.json#11": {
-      "sha256": "a70b8946566d28b705a7bb50e50763ac10ebfb21cc0d005c094bcaea0d20e24b",
-      "bytes": 6394
+      "sha256": "6040c915da06c00871f90920952f1c0f0cbc524c87212c4904cd641c5ea67c79",
+      "bytes": 9994
     }
   }
 }

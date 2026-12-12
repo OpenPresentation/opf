@@ -2,44 +2,28 @@
   "deck": "gallery/government/parks-master-plan-workshop.opf.json",
   "entries": {
     "gallery/government/parks-master-plan-workshop.opf.json#0": {
-      "sha256": "d123b3f77a2d1cb6bb13cc512277cca81a846c7dcb28be9ee5f944019b1f32e5",
-      "bytes": 5660
+      "sha256": "81596c303eb27ca35c932102052884b774466a8180668d6e1a7a2e82ac8aaf29",
+      "bytes": 5098
     },
     "gallery/government/parks-master-plan-workshop.opf.json#1": {
-      "sha256": "186cec9a229665be50a3a0d278096106fcf3d48a744c8160a1574a9fc8284182",
-      "bytes": 6350
+      "sha256": "5cf18cf3afb7f4f78c5b2d17c9494bfec7c53732b1a8d86cca6e8251731b18af",
+      "bytes": 9721
     },
     "gallery/government/parks-master-plan-workshop.opf.json#2": {
-      "sha256": "cc63634c6944a81cba5e921e550235f53b27a1e636e2ef2f58bec72c2184fece",
-      "bytes": 6832
+      "sha256": "5c65112d05a0873c7f9d4977af08b744b7724f057f5854763d4d8b53cd4c1bfa",
+      "bytes": 4598
     },
     "gallery/government/parks-master-plan-workshop.opf.json#3": {
-      "sha256": "53d69ca022c404230b8c6225ad57fa5e26b854b7d73aeab628d61a34d3f66e82",
-      "bytes": 9626
+      "sha256": "ee9edf2310d04742bd9bc5b26e942d2ea05439ac0d0ada100129e507e9141bc8",
+      "bytes": 5862
     },
     "gallery/government/parks-master-plan-workshop.opf.json#4": {
-      "sha256": "a4dac43e2b5a77bdb0b50bf0f1c8252cb62a201f82c1ccb06244ee927c174d75",
-      "bytes": 11752
+      "sha256": "cbd7d38a4df44524981cb73f6f7d52e50dfaeabc36917e562db5a8faa32a77cb",
+      "bytes": 10107
     },
     "gallery/government/parks-master-plan-workshop.opf.json#5": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
-    },
-    "gallery/government/parks-master-plan-workshop.opf.json#6": {
-      "sha256": "27c9c091d68f4607007741989953abf0f047ea01c94e264439842f926b058a23",
-      "bytes": 11361
-    },
-    "gallery/government/parks-master-plan-workshop.opf.json#7": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
-    },
-    "gallery/government/parks-master-plan-workshop.opf.json#8": {
-      "sha256": "fc8dd3fa617104bf6f547961dd090662642c98cff1d9f5397bfb2620d516cccf",
-      "bytes": 7919
-    },
-    "gallery/government/parks-master-plan-workshop.opf.json#9": {
-      "sha256": "950f90ddc55fcb7d76dd04837e8e740f80f47c909f5d9a436ee81d8a1f33ff2f",
-      "bytes": 6684
+      "sha256": "2e55f7049fa6eab69f55d65cc97ebb3675b314b25fa23a1428e99907a8e6a45c",
+      "bytes": 6401
     }
   }
 }

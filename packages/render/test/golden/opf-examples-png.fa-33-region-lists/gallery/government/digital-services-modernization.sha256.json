@@ -2,44 +2,20 @@
   "deck": "gallery/government/digital-services-modernization.opf.json",
   "entries": {
     "gallery/government/digital-services-modernization.opf.json#0": {
-      "sha256": "e59324ab37c2b460d835d609660b230c99742e231bc02d44fab27ab0a47120ab",
-      "bytes": 5944
+      "sha256": "5458b0eec0d3cce144b395606b7ab7cfb66dfba6c854fb8e094aeb9095dc55fc",
+      "bytes": 7226
     },
     "gallery/government/digital-services-modernization.opf.json#1": {
-      "sha256": "0689087b12a8527a7e2996de1ab6f8e5958e7734dd946f51f90c7790d2799554",
-      "bytes": 8009
+      "sha256": "ffe444c7451586bc152e1452207a2386d58e9ef61d6876fce041a7e2f31f59a8",
+      "bytes": 11267
     },
     "gallery/government/digital-services-modernization.opf.json#2": {
-      "sha256": "ef68fd2de85f772d295aae963b52fb85403eb975315234d38a1a45287261179c",
-      "bytes": 5347
+      "sha256": "9af784fca64549bf91a0a98b108a9ab75a5652973e9803091fc587493ae34059",
+      "bytes": 9177
     },
     "gallery/government/digital-services-modernization.opf.json#3": {
-      "sha256": "38cac02e0b4fb421ec7c16b5aa532b618e5874042dfb4603c128c4a4e03a1b9d",
-      "bytes": 7340
-    },
-    "gallery/government/digital-services-modernization.opf.json#4": {
-      "sha256": "6ae3b74ab6d742fd1002e8adcc6fad7839a72231a101569e95e4fb1e786a1efd",
-      "bytes": 4527
-    },
-    "gallery/government/digital-services-modernization.opf.json#5": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
-    },
-    "gallery/government/digital-services-modernization.opf.json#6": {
-      "sha256": "75e1edd801c7a1031e743f7d68f8a692ec6e161b8e3c7d8f6a3fdbecb9722286",
-      "bytes": 11446
-    },
-    "gallery/government/digital-services-modernization.opf.json#7": {
-      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
-      "bytes": 8412
-    },
-    "gallery/government/digital-services-modernization.opf.json#8": {
-      "sha256": "b376d9332fd74912284b2c4b3fb9a6647b7a2559b5515127d54b3853f15c998d",
-      "bytes": 8383
-    },
-    "gallery/government/digital-services-modernization.opf.json#9": {
-      "sha256": "56df77b2ddfc4e0615ddd714cc68f7e9dbabfa0d643f89aacb8f5e409bf1539f",
-      "bytes": 6321
+      "sha256": "2f32fa7272e4627903e46ccd0690b2996a80187f1bb497ecba7768de5dc0785a",
+      "bytes": 7075
     }
   }
 }

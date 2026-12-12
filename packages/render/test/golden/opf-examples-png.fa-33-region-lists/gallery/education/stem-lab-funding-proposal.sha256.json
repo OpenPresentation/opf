@@ -2,36 +2,20 @@
   "deck": "gallery/education/stem-lab-funding-proposal.opf.json",
   "entries": {
     "gallery/education/stem-lab-funding-proposal.opf.json#0": {
-      "sha256": "28d0f5c42b44a39228a363df46c01d9a4f1bd41f7784b7c08942edba89e60c33",
-      "bytes": 5454
+      "sha256": "604322e6549416da2c8ceaa6c0d0c6b1f786640cde1149600f4cd20292bed961",
+      "bytes": 4510
     },
     "gallery/education/stem-lab-funding-proposal.opf.json#1": {
-      "sha256": "6cec1ed0de0de1f1f00c8b99da7938b80a7c8289a867a6625d702451368bdfb4",
-      "bytes": 7416
+      "sha256": "031d4f1ce4076554b90d0a66e97d0e95f943cb1297fbf522e651163947ed009e",
+      "bytes": 9237
     },
     "gallery/education/stem-lab-funding-proposal.opf.json#2": {
-      "sha256": "90381b69ab4ac69bad9d143d2031196527e1daf64db628092c836f4826b96370",
-      "bytes": 9773
+      "sha256": "c13727c5c41b73cf712c586abe626d388003f385d76d4a1e3005cf48c94c3338",
+      "bytes": 2672
     },
     "gallery/education/stem-lab-funding-proposal.opf.json#3": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
-    },
-    "gallery/education/stem-lab-funding-proposal.opf.json#4": {
-      "sha256": "b8fb2c2efc4fdc3245adc1efa6d2f89701ad2617a3dc79a5e3da24d56746b94f",
-      "bytes": 12197
-    },
-    "gallery/education/stem-lab-funding-proposal.opf.json#5": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
-    },
-    "gallery/education/stem-lab-funding-proposal.opf.json#6": {
-      "sha256": "fe8963c52625c33b2cae6c8bd2c44b57e2daea3f2680b402582d4f9008cd3874",
-      "bytes": 8712
-    },
-    "gallery/education/stem-lab-funding-proposal.opf.json#7": {
-      "sha256": "9801c3d28ef5aa9e594220065589d56afd433d5d7770f43f4c408fad1518e8a5",
-      "bytes": 6563
+      "sha256": "647364ed4c283aa2bbca40723d24772216e8eb77d99eb7b49a4537bfb246d99f",
+      "bytes": 5653
     }
   }
 }

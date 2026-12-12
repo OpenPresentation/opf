@@ -2,40 +2,44 @@
   "deck": "gallery/business-functions/product-roadmap-decision-review.opf.json",
   "entries": {
     "gallery/business-functions/product-roadmap-decision-review.opf.json#0": {
-      "sha256": "5868376f13539d57babec51ab7d2b4141d3176c4494971cde16f3f3e630f9238",
-      "bytes": 5497
+      "sha256": "3218626dde468e7d7e0813d591d2ca6dee1d9fe10f4826f5f98aadee14b8e2cd",
+      "bytes": 6364
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#1": {
-      "sha256": "186cec9a229665be50a3a0d278096106fcf3d48a744c8160a1574a9fc8284182",
-      "bytes": 6350
+      "sha256": "6a3ab951508d7120a826e9adabf01a0309ef20a1450c39d8f6eeb9d33f564b7e",
+      "bytes": 13049
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#2": {
-      "sha256": "ab324a9fe806a77c2ca98589bc040174fbde9040920a7f33a6aab13ba4d7f265",
-      "bytes": 6738
+      "sha256": "5dc794c5addc70c1632b3623fb2b2e0f9b1a76b5cd20e15d93f1de687a4b0988",
+      "bytes": 4640
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#3": {
-      "sha256": "630566017eac71f9764c57e2a2214fc2c4333e5ba45d393235206ace8e01335c",
-      "bytes": 9852
+      "sha256": "5dba1162b1df8dda77bd8be8134878dd10c4e28619a1651c6e5c2b666edd85b4",
+      "bytes": 8021
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#4": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
+      "sha256": "d2b4c1ca123abc1b6eeee2da2712261aa46e946ee32366139ac61cfe57cf9cdf",
+      "bytes": 14150
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#5": {
-      "sha256": "6679ad2ecf7201fd579fc4c4b57f1aacf0e37090fb08756324bb0c5af47b1588",
-      "bytes": 9979
+      "sha256": "dce5b1f5ef55d0412a0c17caa46483c099b4039a81b325c4af4c053ced7fcb6c",
+      "bytes": 18523
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#6": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
+      "sha256": "457a06b399fb629dbf85aa4d2b466a3badc8d1f353d02aefed4ebb50c2676f09",
+      "bytes": 13398
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#7": {
-      "sha256": "7b12e069c3a4ead301efb123354cbbdc8ca22bb9562cea1612bc2fca5c709571",
-      "bytes": 5770
+      "sha256": "1389d08a711bd9603d903fbee90f8d53d5dd7569ef9baca456bb34595c2810d0",
+      "bytes": 3930
     },
     "gallery/business-functions/product-roadmap-decision-review.opf.json#8": {
-      "sha256": "4f2689b305257f0551c2f9229b0647dc4c500a33bc326b7c7174bbfdb73820c2",
-      "bytes": 6126
+      "sha256": "bc36dddc7bac5d9a78049f97374f1610a3de6c2381df22c1be8e391db4c12936",
+      "bytes": 7121
+    },
+    "gallery/business-functions/product-roadmap-decision-review.opf.json#9": {
+      "sha256": "0c1e885cf9e77bbdf4f70adb19cde8169158e61fdb5b8850c2cb19fb3f2510eb",
+      "bytes": 13099
     }
   }
 }

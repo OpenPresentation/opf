@@ -2,40 +2,28 @@
   "deck": "gallery/industries/trial-enrollment-rescue-plan.opf.json",
   "entries": {
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#0": {
-      "sha256": "2acd030afb3929c7bf648745965260ea1fe5ad5c0e834e8af3d6d46be37362b3",
-      "bytes": 4849
+      "sha256": "db8782cfcb944a6e65c263a89dc2f8bacc59df6d24d218837081aee309f37bed",
+      "bytes": 5777
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#1": {
-      "sha256": "776b1050d5973095a79eca7eade3d2697be1de1e30d46900fa61e3b23e472d46",
-      "bytes": 6962
+      "sha256": "e8eaba20d870a6481a08955caf5821893b458cbe1308ab003f71627e182606a2",
+      "bytes": 11031
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#2": {
-      "sha256": "64dc1ecf3ab38382538e4d591d3c75eecf09dae9eade651511e5664582e354d9",
-      "bytes": 5757
+      "sha256": "d2c3f65d4ec9a2b2ca16619afdbe5e36fc2813545977f729bd2c8d017e5414fc",
+      "bytes": 5223
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#3": {
-      "sha256": "a1d974522e486d8e9f373d61d6722698664874041ce8d670f6e7bbd0103f91bb",
-      "bytes": 6623
+      "sha256": "d29cc7189f74462f976ce7ced65059f49b73be82dea39a5badac1bee1ec2fba0",
+      "bytes": 8184
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#4": {
-      "sha256": "e4ee934326cc44fcc953dc7145dea92f29bba3cd6eca39c6bd6d67e6a1c6613b",
-      "bytes": 7850
+      "sha256": "8b8ddb1be4cd3ced13308c158ee4c025b6abc8998381f7fa1e27963d73385c71",
+      "bytes": 12911
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#5": {
-      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
-      "bytes": 4043
-    },
-    "gallery/industries/trial-enrollment-rescue-plan.opf.json#6": {
-      "sha256": "6679ad2ecf7201fd579fc4c4b57f1aacf0e37090fb08756324bb0c5af47b1588",
-      "bytes": 9979
-    },
-    "gallery/industries/trial-enrollment-rescue-plan.opf.json#7": {
-      "sha256": "30cfe371be0e763e587fc081737f499a4de0877058c2a3065b426a3e696a769c",
-      "bytes": 6983
-    },
-    "gallery/industries/trial-enrollment-rescue-plan.opf.json#8": {
-      "sha256": "be9c078d52937a49840bc2356c894fb2deeb9420bd8ad77e46e586ea7fe0dfa9",
-      "bytes": 6345
+      "sha256": "2f637a5f2b51bdeb4e68ff50e59bdc504a1e08085c3f6920cdea4b05777b958e",
+      "bytes": 8257
     }
   }
 }

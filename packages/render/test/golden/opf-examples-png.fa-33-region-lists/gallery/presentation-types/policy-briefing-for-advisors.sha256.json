@@ -2,40 +2,44 @@
   "deck": "gallery/presentation-types/policy-briefing-for-advisors.opf.json",
   "entries": {
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#0": {
-      "sha256": "d05454ce1af70bf4227b49942e01be603cfe6c4efdb7adf9974adb7cf24dd87c",
-      "bytes": 5096
+      "sha256": "a27e60bfd71fb88a7f836ffee636c6c8c9b78427a5f80a82b03f9d4949d01f94",
+      "bytes": 6250
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#1": {
-      "sha256": "186cec9a229665be50a3a0d278096106fcf3d48a744c8160a1574a9fc8284182",
-      "bytes": 6350
+      "sha256": "bfd0131e1ee593dddd18c3a75b0f881c7e3bb12902059dabc7bac14f1354841f",
+      "bytes": 9516
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#2": {
-      "sha256": "673c6bd6d196f7003bfa369c28366a15744dbe54be8d0f9b72cc4cb16285bfe5",
-      "bytes": 7618
+      "sha256": "3b5c629b6c1bea91e9ae72784e9c53de916214a826502863b6afe33e9bcc0fc9",
+      "bytes": 4181
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#3": {
-      "sha256": "630566017eac71f9764c57e2a2214fc2c4333e5ba45d393235206ace8e01335c",
-      "bytes": 9852
+      "sha256": "09643ec73ff9631bf6dfed5728786ed2b1962c04f8bae0c67dc433bb3bc78fd9",
+      "bytes": 6455
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#4": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
+      "sha256": "d126ec9fc460abcafce0f5b676c6675f44b6c4724e215f1546b4b0540bef4b0a",
+      "bytes": 10640
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#5": {
-      "sha256": "6679ad2ecf7201fd579fc4c4b57f1aacf0e37090fb08756324bb0c5af47b1588",
-      "bytes": 9979
+      "sha256": "33fa8cfb7f61d2d4bf7701c718e10f9a73be456e1e23ddf12fe271aed4324c27",
+      "bytes": 12720
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#6": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
+      "sha256": "1caa3a174b29c97a99266b6ce627e7f065923df3ad3e69dafe9dada5e9b4c96d",
+      "bytes": 13234
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#7": {
-      "sha256": "fe8963c52625c33b2cae6c8bd2c44b57e2daea3f2680b402582d4f9008cd3874",
-      "bytes": 8712
+      "sha256": "117624a8c61f1b83bc12110668746b844178e7aa01be8d7745304722dbeb6f33",
+      "bytes": 3483
     },
     "gallery/presentation-types/policy-briefing-for-advisors.opf.json#8": {
-      "sha256": "6c2b4a0a66dd667fd5284461471985f5b74d130eb90115d1d618cf0daa9c1cf2",
-      "bytes": 6318
+      "sha256": "472f838259acb41ef04e9fb1fb1a6cb16194304b3bfa9b49995de100ac000ec7",
+      "bytes": 4947
+    },
+    "gallery/presentation-types/policy-briefing-for-advisors.opf.json#9": {
+      "sha256": "e8613d719516f7ad23ecf53eddd96a114d7c9f4f0c1e844ec3112e426dc6ec5c",
+      "bytes": 9678
     }
   }
 }

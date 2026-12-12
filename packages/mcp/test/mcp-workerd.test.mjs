@@ -232,7 +232,7 @@ describe("a site that hosts the deck view (deckApp with siteFontFiles)", () => {
 		assert.deepEqual(tools.find((tool) => tool.name === "open_editor")._meta, { ui: { resourceUri: viewUri }, "ui/resourceUri": viewUri, "openai/ui": { entrypoints: [{ type: "global" }] } });
 		const studio = await post("tools/call", { name: "open_editor", arguments: {} });
 		assert.equal(studio.isError, undefined, JSON.stringify(studio.content));
-		assert.equal(studio.structuredContent.document.slides.length, 2);
+		assert.equal(studio.structuredContent.document.slides.length, 7);
 		assert.match(studio.structuredContent.viewer.session, /^deck-[0-9a-f]{32}$/, "derived from the starter deck's name");
 		const shown = await post("tools/call", { name: "show_deck", arguments: { document: { name: "Hosted", slides: [{ title: "A" }] } } });
 		assert.equal(shown.structuredContent.checked, true, "the hosted server keeps its quick check");
