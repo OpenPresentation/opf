@@ -1,0 +1,37 @@
+{
+  "deck": "generated/presentation-types/monthly-board-update.opf.json",
+  "entries": {
+    "generated/presentation-types/monthly-board-update.opf.json#0": {
+      "sha256": "284457c3649f10064f5728af8dd7ba0f86a59431f6ad7513d70b0c9651938cc0",
+      "bytes": 4691
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#1": {
+      "sha256": "116f8aef9b4429f258c6635b4b38ee1910bbd654c6de55c36567ffa189e96ffb",
+      "bytes": 8229
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#2": {
+      "sha256": "90381b69ab4ac69bad9d143d2031196527e1daf64db628092c836f4826b96370",
+      "bytes": 9773
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#3": {
+      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
+      "bytes": 3228
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#4": {
+      "sha256": "b8fb2c2efc4fdc3245adc1efa6d2f89701ad2617a3dc79a5e3da24d56746b94f",
+      "bytes": 12197
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#5": {
+      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
+      "bytes": 8010
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#6": {
+      "sha256": "57e4aa1ad8cd43a42ad4b0f1486cfe26b39ef8734f74ce6090560b891d45592f",
+      "bytes": 10060
+    },
+    "generated/presentation-types/monthly-board-update.opf.json#7": {
+      "sha256": "f92feeebe57b21fea56c5b892f8cdf61991dee7d5bbdd6d4b440352a0ed2153f",
+      "bytes": 6399
+    }
+  }
+}

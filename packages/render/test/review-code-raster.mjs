@@ -6,7 +6,8 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {toPng, toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 import {readBaseline} from './golden-store.mjs';
 const [consumer,directory='artifacts/code-review']=process.argv.slice(2);assert.ok(consumer);

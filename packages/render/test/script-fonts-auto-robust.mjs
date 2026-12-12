@@ -6,7 +6,8 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as core from '@openpresentation/opf/composition';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 // The example corpus and some decks name gallery records (themes, layouts, the roboto font scheme): they render, resolve and
 // detect scripts with the host catalog registered.
 import {catalogs, toSvg} from './catalog-harness.mjs';

@@ -1,0 +1,1125 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Data Platform Migration Plan",
+  "description": "Data Platform Migration Plan is a fictional OPF example for data engineering teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "data-platform-migration-plan",
+  "language": "en-AU",
+  "audience": [
+    "general-public",
+    {
+      "id": "media",
+      "attentionBudgetMinutes": 21,
+      "technicalFluency": "mixed",
+      "decisionPower": "informational",
+      "recommendedNarratives": [
+        "strategic-advisory"
+      ],
+      "recommendedTones": [
+        "inspirational"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "inform",
+    "outcome": "Move analytics workloads with minimal reporting disruption",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "inspirational",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "data-platform-migration-plan-arc",
+  "design": {
+    "theme": "night",
+    "colorScheme": {
+      "id": "slate-gray",
+      "primary": "#AB1036",
+      "secondary": "#6B27D5",
+      "accent": "#035B8C",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "grandview",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "16:10",
+    "background": {
+      "type": "pattern",
+      "pattern": {
+        "preset": "wdUpDiag",
+        "foregroundColor": "#CBD5E1",
+        "backgroundColor": "#FFFFFF"
+      },
+      "opacity": 0.18
+    },
+    "titleAlignment": "start",
+    "contentBox": true,
+    "imageFit": "contain",
+    "listBullet": "image"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Data engineering",
+      "title": "Data Platform Migration Plan",
+      "subtitle": "Fathom Retail Data engineering",
+      "notes": "Open by naming the decision: Move analytics workloads with minimal reporting disruption."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Fathom Retail should focus the next cycle on ",
+        {
+          "text": "move analytics workloads with minimal reporting disruption",
+          "bold": true,
+          "color": "#AB1036"
+        },
+        " while making the operating tradeoffs clear to data engineering stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "line",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              17,
+              14
+            ],
+            [
+              "Q2",
+              21,
+              16
+            ],
+            [
+              "Q3",
+              24,
+              18
+            ],
+            [
+              "Q4",
+              28,
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Data engineering",
+            "Program lead",
+            "On track",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "Watch",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "At risk",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Data engineering execution path",
+        "description": "Major milestones for Fathom Retail.",
+        "events": [
+          {
+            "when": "Aug",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Sep",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Oct",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "May",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s40-regions",
+      "section": "Operating model",
+      "title": "Operating Model",
+      "blocks": [
+        {
+          "region": "top:start",
+          "metric": {
+            "value": "31%",
+            "label": "Primary signal",
+            "description": "Move analytics workloads with minimal reporting disruption",
+            "trend": "up"
+          }
+        },
+        {
+          "region": "top:center+end",
+          "text": [
+            "Fathom Retail should focus the next cycle on ",
+            {
+              "text": "move analytics workloads with minimal reporting disruption",
+              "bold": true,
+              "color": "#AB1036"
+            },
+            " while making the operating tradeoffs clear to data engineering stakeholders."
+          ]
+        },
+        {
+          "region": "middle+bottom:start",
+          "quote": {
+            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
+            "attribution": "Data engineering working group",
+            "source": "Stakeholder interview"
+          }
+        },
+        {
+          "region": "middle+bottom:center+end",
+          "table": {
+            "columns": [
+              "Workstream",
+              "Owner",
+              "Status",
+              "Decision"
+            ],
+            "rows": [
+              [
+                "Data engineering",
+                "Program lead",
+                "On track",
+                "Continue"
+              ],
+              [
+                "Data and reporting",
+                "Analytics",
+                "Watch",
+                "Tighten metric definitions"
+              ],
+              [
+                "Field adoption",
+                "Operations",
+                "At risk",
+                "Add weekly office hours"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
+    },
+    {
+      "id": "s40-blocks",
+      "section": "Evidence",
+      "layout": "chart-beside",
+      "title": "Evidence Pack",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Current",
+                "Baseline"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  26,
+                  23
+                ],
+                [
+                  "Q2",
+                  30,
+                  25
+                ],
+                [
+                  "Q3",
+                  33,
+                  27
+                ],
+                [
+                  "Q4",
+                  37,
+                  29
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "quote": {
+            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
+            "attribution": "Program sponsor",
+            "source": "Planning interview"
+          }
+        },
+        {
+          "metric": {
+            "value": "$4.8M",
+            "delta": "+$0.3M",
+            "trend": "up",
+            "label": "Illustrative result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s40-video",
+      "section": "Context",
+      "layout": "image-beside",
+      "title": "Demo Moment",
+      "type": "video",
+      "video": {
+        "src": "asset:demo-video",
+        "title": "Data engineering walkthrough",
+        "description": "Short clip demonstrating the proposed data engineering workflow."
+      }
+    },
+    {
+      "id": "s40-code",
+      "section": "Appendix",
+      "layout": "code",
+      "title": "Decision Rule",
+      "code": {
+        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
+        "language": "ts",
+        "filename": "data-platform-migration-plan-rule.ts"
+      },
+      "hidden": true
+    },
+    {
+      "id": "s10",
+      "section": "Close",
+      "layout": "list",
+      "title": "Decision and Follow Through",
+      "items": [
+        [
+          "Commit to ",
+          {
+            "text": "move analytics workloads with minimal reporting disruption",
+            "bold": true
+          }
+        ],
+        {
+          "text": "Name the sponsor and operating owner.",
+          "description": "Keep one person accountable for momentum."
+        },
+        {
+          "text": "Publish the progress rhythm.",
+          "description": "Use the same metric definitions every week."
+        },
+        {
+          "text": "Return with proof.",
+          "description": "Bring customer, employee, resident, or learner evidence into the next review."
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "fathom-retail",
+    "name": "Fathom Retail",
+    "legalName": "Fathom Retail, Inc.",
+    "logo": "asset:brand-logo",
+    "domain": "fathom-retail.example",
+    "email": "hello@fathom-retail.example",
+    "phone": "+15551000039",
+    "tagline": "Move analytics workloads with minimal reporting disruption",
+    "role": "primary",
+    "socials": {
+      "youtube": "@fathom-retail",
+      "github": "https://github.example/fathom-retail"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Evan Brooks",
+    "title": "Product Lead",
+    "organization": "fathom-retail",
+    "bio": "Leads data engineering planning for Fathom Retail.",
+    "socials": {
+      "youtube": "@fathom-retail-speaker"
+    }
+  },
+  "author": "OPF Example Generator",
+  "takeaway": [
+    "Move analytics workloads with minimal reporting disruption",
+    "The next decision and owner should be visible on the final slide."
+  ],
+  "duration": 22,
+  "tags": [
+    "business-functions",
+    "data-engineering",
+    "inform",
+    "inspirational",
+    "dense"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEP0lEQVR42u3dsUscWRzAceWVKbbcRlNMugULq9jmfxC2G2GxmU4CgrZ21tokyME0FnYWabebQjjxH0hlQP8Aq1R72WNOcgE5dt03713m84Ff7eLMfJmZtzO7tgYAAAAAAAAAAAAAAABJFE25XTTlRdGU90VTziLOU9GU0x9/Z+K/DuQQv4PI0XtpvhRN+cYWAFLFby9R/J4jaCsAKeK3XjTlQ+IAzlwOAykCOM4gfvOZ2hrQI6Gqi1DVJ6Gqp6Gq7xac21DVV6Gqy1cG8DSTAD7ZI6A/8fsYqnq2orkJVb21ZADPMwngzF4B4rfsfAtVvSmAQO6XvbNIcymAQM4BPIkYwPlsCCCQawCnkQO4K4BArgG8ixzAfQEEBFAAAQEUwJcMhqPDwXD052A4+j4YjmbG/I/ne7svHwqgAP5X+N61O4sDx/yOM9+33wmgAL4UQPEzv30EBVAAX7rsdYCYPsyhAAqgsz/jLFAABbANoAUP05uFEQEUwF8D6MAwvRkBFEBngMYZoAAKoHuAxj1AAbQK7MAwVoGTBPA2cgAnAugs0Jhcvwd4FTmAHwTQkyBG/HJ9EqSMGL/HRT+PZ4E9C2w8C9x1BG8iBfBAAIHcA7jV/obHKuP3aZnPIoBAighuzn/DYxWXvcuc+f0UwDMBBFKFcGP+Gvv511cWnMmiCx4vBPA4kwDe2xuAThVN+T6TAF7YGkCKCF5nEMBtWwJIEcC3RVN+TRi/A1sBSB3Brs8EH4qm3PPfB3IJ4ft2YeSs/YpMjDktmnJcNOW6/zgAAAAAAMCKDYajncFwdDQYjj4PhqM/TC/mc7vNdxwB9Dl+YzHo/YwdCfxLqOr3oaqPQ1Wfhao+jzSnoarHoarXE8Vvx8Fv2nEmyN/hexuq+jry26p/nYdQ1XsJAnjkwDftHDn6xW8ev68dx+9VL3J9ZQDd8zPP9wQVQACvE8bvn9nuMIAOfPM8CuCe3yyDuegwgM4AjTPAHBRNuVE05W7RlPsLzqRoyg8rCOBxJgG87zCA7gEa9wATh2+zaMrLFbxR5fE1r5NqV3tzCGCXP4xuFdhYBU4Yv62iKb+t+NVSn5YM4HnfArjme4DG9wCTBvAmlxeL9jWAa54E8SQISeJXRnzB6KMAAjkH8CryW5YXWhgRQKDLAN5GDuBEAIFcA3gXOYD7AggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKILBUAKeRA7grgECuATyJHMANAQRyDWARMX6Xi34eAQS6juDHCPGb/8bIpgACfYvg/DdGtpb5HAIIpLwcPmkXRu4WnNv29frlaz5DqOrTTAL4ZI8AOhWqepxJAKe2BtB1ANdDVT9kEMCJrQGkiOBe4vh9sRWAlBE8SBW/UNVvbAEgdQS3Q1Vf/LgcvY+94DG/5+eyFwAAAAAAAAAAAAAAACC2vwDGDSZ0taX5EQAAAABJRU5ErkJggg==",
+      "alt": "Fathom Retail logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/fathom-retail-demo.mp4",
+      "title": "Data engineering walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/data-platform-migration-plan.csv",
+      "mediaType": "text/csv",
+      "title": "Data Platform Migration Plan data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "business-functions",
+      "density": "dense",
+      "scenario": "data-platform-migration-plan",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "narratives": {
+        "data-platform-migration-plan-arc": {
+          "name": "Data Engineering Decision Arc",
+          "summary": "A custom arc for Fathom Retail.",
+          "description": "Data Platform Migration Plan uses a compact evidence-to-decision arc for Fathom Retail.",
+          "beats": [
+            {
+              "id": "context",
+              "name": "Context",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "evidence",
+              "name": "Evidence",
+              "type": "chart",
+              "layout": "chart"
+            },
+            {
+              "id": "decision",
+              "name": "Decision",
+              "type": "list",
+              "layout": "list"
+            }
+          ]
+        }
+      },
+      "themes": {
+        "fathom-retail-theme": {
+          "name": "Fathom Retail Working Theme",
+          "colorScheme": "slate-gray",
+          "fontScheme": "noto-nastaliq-urdu",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "tags": [
+            "data-engineering",
+            "example"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "fathom-retail-signal": {
+          "name": "Fathom Retail Signal Palette",
+          "accent1": "#BE123C",
+          "accent2": "#6D28D9",
+          "accent3": "#0369A1",
+          "accent4": "#334155",
+          "accent5": "#F8FAFC",
+          "accent6": "#E2E8F0",
+          "dark1": "#0F172A",
+          "dark2": "#334155",
+          "light1": "#FFFFFF",
+          "light2": "#F8FAFC",
+          "hyperlink": "#2563EB",
+          "followedHyperlink": "#7C3AED"
+        }
+      }
+    },
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "audiences": {
+        "general-public": {
+          "name": "General Public",
+          "summary": "Mixed non-expert audience with no assumed domain knowledge.",
+          "description": "A mixed audience of non-experts with no assumed domain knowledge. Prefer analogies to data, use only simple charts, set large text for accessibility, and structure the talk as a story. Keep chart density low; 10-15 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "low",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "heros-journey",
+            "problem-solution"
+          ],
+          "recommendedTones": [
+            "conversational",
+            "casual",
+            "inspirational"
+          ],
+          "tags": [
+            "public",
+            "education",
+            "accessible"
+          ]
+        },
+        "media": {
+          "name": "Media & Press",
+          "summary": "Journalists, analysts, and media professionals seeking newsworthy insights and quotable statistics.",
+          "description": "Journalists, analysts, and media professionals looking for newsworthy insight and quotable statistics. Make headline numbers prominent, attribute every figure clearly, design for print, and add embargo notes when needed. Moderate chart density; 8-12 slides in press-kit format.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 20,
+          "recommendedNarratives": [
+            "what-so-what-now-what",
+            "pyramid-principle"
+          ],
+          "recommendedTones": [
+            "authoritative",
+            "formal"
+          ],
+          "tags": [
+            "external",
+            "press",
+            "analyst"
+          ]
+        }
+      },
+      "purposes": {
+        "inform": {
+          "name": "Inform",
+          "summary": "Give the audience clear context, facts, or status without asking for a decision.",
+          "description": "Use when the deck needs to make the audience aware of current state, background, or findings. Prioritize clarity, completeness, and accurate framing over persuasion.",
+          "outcome": "The audience understands the situation and can repeat the important facts.",
+          "successCriteria": [
+            "Audience can summarize the key facts",
+            "No immediate decision is required",
+            "Follow-up questions are about implications, not basic context"
+          ],
+          "recommendedNarratives": [
+            "status-update",
+            "focus",
+            "educate"
+          ],
+          "recommendedTones": [
+            "formal",
+            "conversational"
+          ],
+          "tags": [
+            "awareness",
+            "context",
+            "status"
+          ]
+        }
+      },
+      "tones": {
+        "inspirational": {
+          "name": "Inspirational",
+          "summary": "Aspirational, narrative-driven voice for keynotes, founders, and rallying cries.",
+          "description": "Reach for shared belief and possibility, then ground it in something concrete. Use vivid imagery and rhythm; avoid collapsing into hype by always pairing aspiration with a real anchor.",
+          "voiceCues": [
+            "Open with belief; close with action.",
+            "Use rhythm — paired phrases, repetition, deliberate beats.",
+            "Pair every aspirational claim with a concrete proof point.",
+            "Speak in present tense to make the future feel inevitable."
+          ],
+          "avoid": [
+            "Empty hype without evidence.",
+            "Stacked superlatives ('the very best, world-changing, revolutionary').",
+            "Cynical or hedging language.",
+            "Dense data tables — push numbers into supporting slides."
+          ],
+          "samplePhrases": [
+            "We're building the runtime that makes agents feel instant.",
+            "When latency disappears, what becomes possible?",
+            "The next decade of software belongs to teams who treat speed as a feature."
+          ],
+          "recommendedNarratives": [
+            "golden-circle",
+            "conference-talk",
+            "venture-pitch",
+            "company-intro"
+          ],
+          "tags": [
+            "motivational",
+            "keynote",
+            "founder"
+          ]
+        }
+      },
+      "themes": {
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
+            },
+            {
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "slate-gray": {
+          "name": "Slate Gray",
+          "accent1": "#566875",
+          "accent2": "#7990A0",
+          "accent3": "#454F58",
+          "accent4": "#8C8781",
+          "accent5": "#525C64",
+          "accent6": "#7E90A6",
+          "dark1": "#2A2F34",
+          "dark2": "#2A3843",
+          "followedHyperlink": "#454F58",
+          "hyperlink": "#566875",
+          "light1": "#F5F7FA",
+          "light2": "#E6ECF0",
+          "summary": "Slate grays and soft near-black text for understated executive communication.",
+          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
+          "tags": [
+            "neutral",
+            "minimal",
+            "mature",
+            "analytical",
+            "restrained"
+          ]
+        },
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "grandview": {
+          "name": "Grandview",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Grandview Display",
+          "minor": "Grandview",
+          "textSample": "Bold road sign",
+          "type": "sans-serif",
+          "description": "Grandview is a sans serif OPF font scheme for Latin presentations, using Grandview Display for headings with Grandview for body text."
+        },
+        "noto-nastaliq-urdu": {
+          "name": "Noto Nastaliq Urdu",
+          "app": "google-slides",
+          "scriptGroup": "complexScript",
+          "languages": [
+            "ur",
+            "pa-Arab"
+          ],
+          "major": "Noto Nastaliq Urdu",
+          "minor": "Noto Nastaliq Urdu",
+          "textSample": "یہ خوبصورت ہے",
+          "type": "sans-serif",
+          "description": "Noto Nastaliq Urdu is a sans serif OPF font scheme for complex script presentations, using Noto Nastaliq Urdu for both headings and body text."
+        },
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "image-beside": {
+          "name": "Image beside",
+          "summary": "A picture or video beside text.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "media",
+                  "accepts": [
+                    "image",
+                    "video",
+                    "diagram"
+                  ],
+                  "role": "media",
+                  "max": 1,
+                  "anchor": "middle"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "group"
+                  ],
+                  "flow": "auto",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
+          },
+          "design": {
+            "imageFit": "contain"
+          }
+        },
+        "code": {
+          "name": "Code",
+          "summary": "Source code with the explanation beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "code"
+                  ],
+                  "flow": "column"
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

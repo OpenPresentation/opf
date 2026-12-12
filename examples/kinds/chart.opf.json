@@ -1,0 +1,376 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: chart",
+  "description": "Slide-kind gallery for chart: three treatments of one chart story: the chart with its takeaway beside it, a few thick bars that carry their values, and one line with its last point marked. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "takeaway",
+      "layout": "chart-beside",
+      "title": "Decaf doubled in a year",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Last year",
+                "This year"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  410,
+                  620
+                ],
+                [
+                  "Q2",
+                  440,
+                  790
+                ],
+                [
+                  "Q3",
+                  470,
+                  880
+                ],
+                [
+                  "Q4",
+                  520,
+                  1040
+                ]
+              ]
+            },
+            "alt": "Bags of decaf sold per quarter, last year and this year. This year is higher in every quarter and reaches 1,040 bags in the fourth, twice last year's 520.",
+            "highlight": {
+              "series": [
+                "This year"
+              ]
+            }
+          }
+        },
+        {
+          "text": "Bags of decaf sold per quarter. The swing began when the cafe on Mill Lane put it on the evening menu."
+        }
+      ],
+      "notes": "Treatment 1 of 3: the chart with a takeaway beside it (chart-beside). Two series: the one that matters and the one it is compared with."
+    },
+    {
+      "id": "bars",
+      "layout": "chart",
+      "title": "Decaf grew faster than every other roast",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Roast",
+                {
+                  "name": "Growth in bags sold",
+                  "format": "0%"
+                }
+              ],
+              "rows": [
+                [
+                  "Decaf",
+                  0.96
+                ],
+                [
+                  "Light",
+                  0.24
+                ],
+                [
+                  "Medium",
+                  0.12
+                ],
+                [
+                  "Dark",
+                  0.05
+                ]
+              ]
+            },
+            "dataLabels": {
+              "position": "inside-end"
+            },
+            "alt": "Growth in bags sold by roast: decaf 96%, light 24%, medium 12%, dark 5%.",
+            "highlight": {
+              "categories": [
+                "Decaf"
+              ]
+            }
+          }
+        }
+      ],
+      "notes": "Treatment 2 of 3: the chart as figures (chart): four thick bars with the value inside each, one bar highlighted."
+    },
+    {
+      "id": "line",
+      "layout": "chart",
+      "title": "One bag in five is now decaf",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                {
+                  "name": "Decaf share of bags",
+                  "format": "0%"
+                }
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  0.09
+                ],
+                [
+                  "Feb",
+                  0.1
+                ],
+                [
+                  "Mar",
+                  0.1
+                ],
+                [
+                  "Apr",
+                  0.12
+                ],
+                [
+                  "May",
+                  0.13
+                ],
+                [
+                  "Jun",
+                  0.14
+                ],
+                [
+                  "Jul",
+                  0.15
+                ],
+                [
+                  "Aug",
+                  0.16
+                ],
+                [
+                  "Sep",
+                  0.17
+                ],
+                [
+                  "Oct",
+                  0.18
+                ],
+                [
+                  "Nov",
+                  0.19
+                ],
+                [
+                  "Dec",
+                  0.2
+                ]
+              ]
+            },
+            "alt": "Decaf as a share of all bags sold, by month. It rises from 9% in January to 20% in December.",
+            "highlight": {
+              "categories": [
+                "Dec"
+              ]
+            }
+          }
+        }
+      ],
+      "notes": "Treatment 3 of 3: one plain line with its last point highlighted (chart with highlight)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

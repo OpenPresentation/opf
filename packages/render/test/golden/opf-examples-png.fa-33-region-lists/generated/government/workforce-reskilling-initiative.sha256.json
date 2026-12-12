@@ -1,0 +1,41 @@
+{
+  "deck": "generated/government/workforce-reskilling-initiative.opf.json",
+  "entries": {
+    "generated/government/workforce-reskilling-initiative.opf.json#0": {
+      "sha256": "b7256121a068dfee8973195ea1252a92dc2c7dab5e95e6025e8013401aef675a",
+      "bytes": 5249
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#1": {
+      "sha256": "36632f8a085b83afbb03372953c6dcd0caef5ceae54d0125173e54d0fd72576b",
+      "bytes": 7274
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#2": {
+      "sha256": "2cc000d433d61d1ca6e5e5074d57cd448a28c5f85e5e2a1bc937d1d3bc1d6e0b",
+      "bytes": 7536
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#3": {
+      "sha256": "57d7559923025c4a8d54b25a9539c5b3733fea94f7aa5681fb2548c984b2df73",
+      "bytes": 9092
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#4": {
+      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
+      "bytes": 2830
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#5": {
+      "sha256": "d663bdab06d5a179472f9cc62e0f58ce42f336e579233b21578aa712b8cbe437",
+      "bytes": 10109
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#6": {
+      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
+      "bytes": 7028
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#7": {
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
+    },
+    "generated/government/workforce-reskilling-initiative.opf.json#8": {
+      "sha256": "eb409253d502e3763e1399abf0b1bb67da781daf9b1f5b0d15879437d2176489",
+      "bytes": 6382
+    }
+  }
+}

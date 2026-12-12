@@ -6,7 +6,8 @@
 import assert from "node:assert/strict";
 import { writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { examples } from "@openpresentation/opf/examples";
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from "../../integration/fixtures/corpus-0.37/index.mjs";
 import {toPdf, toPng, toSvg} from "./catalog-harness.mjs"; // FA-23: registers the gallery snapshot (the examples name gallery records)
 import { loadFonts } from "../dist/fonts-node.js";
 import { parseXml, textContent } from "../dist/pdf-xml.js";

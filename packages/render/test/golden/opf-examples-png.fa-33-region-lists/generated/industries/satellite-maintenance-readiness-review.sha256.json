@@ -1,0 +1,53 @@
+{
+  "deck": "generated/industries/satellite-maintenance-readiness-review.opf.json",
+  "entries": {
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#0": {
+      "sha256": "b28752bc1379e532f542fb269351cffcfd7508606f5557be0ebfea3f6a5a4408",
+      "bytes": 6561
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#1": {
+      "sha256": "374072f6c55f8cfa18ec3fc0c9afec3394297fca27cf2b911cbccd6380e737e8",
+      "bytes": 7086
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#2": {
+      "sha256": "57fea81bb7349ab8b297fed39e19f106a3d59ebf23d6b829ec0a0d7f9ab2e47f",
+      "bytes": 9169
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#3": {
+      "sha256": "6e604e2e4f86e96ef79f1e0c5240640adfc31e5a23526a5c724e6f0addfc8c3a",
+      "bytes": 7035
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#4": {
+      "sha256": "fc84d62d1b55ae73efb2a8479310d25536d3f53794902c97d088a9b9a66147cd",
+      "bytes": 6049
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#5": {
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#6": {
+      "sha256": "4c1a7a69692c938b81aeca89ceaf7cf54edf639ffff2dfd4d8e4324a45bf8820",
+      "bytes": 11510
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#7": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#8": {
+      "sha256": "62957cdcbf13f4aff1b308cf40eb302a6120b85790ccdd91f5aba2eb72ab9a6e",
+      "bytes": 5716
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#9": {
+      "sha256": "e54e8abf86ceb7955ec8457be5a2adcf57c70715f2b455775ad20067a5d7537d",
+      "bytes": 6267
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#10": {
+      "sha256": "64d185d89081aeaa43203ff26ad48e23925335678c89fc70a0dc982aa66c6aea",
+      "bytes": 4563
+    },
+    "generated/industries/satellite-maintenance-readiness-review.opf.json#11": {
+      "sha256": "c963736abd54dbb58f5eaef2bc85c15320c4458ea47912299301939cb44ec720",
+      "bytes": 6375
+    }
+  }
+}

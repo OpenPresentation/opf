@@ -1,0 +1,643 @@
+{
+  "name": "District Literacy Acceleration Plan",
+  "language": "en-CA",
+  "audience": [
+    "board"
+  ],
+  "purpose": "pitch",
+  "tone": "casual",
+  "narrative": "board-meeting",
+  "design": {
+    "theme": "gazette",
+    "variant": "dark1",
+    "colorScheme": "golden-yellow",
+    "fontScheme": "segoe-ui",
+    "dimensions": "4:3",
+    "background": "dark1",
+    "titleAlignment": "end",
+    "contentBox": false,
+    "imageFit": "cover",
+    "listBullet": "character"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "K-12 education",
+      "title": "District Literacy Acceleration Plan",
+      "subtitle": "Riverbend Public Schools K-12 education",
+      "notes": "Open by naming the decision: Raise third-grade reading proficiency through targeted intervention."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Riverbend Public Schools should focus the next cycle on ",
+        {
+          "text": "raise third-grade reading proficiency through targeted intervention",
+          "bold": true,
+          "color": "#D6A078"
+        },
+        " while making the operating tradeoffs clear to k-12 education stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "stacked-line-with-markers",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              28,
+              25
+            ],
+            [
+              "Q2",
+              32,
+              27
+            ],
+            [
+              "Q3",
+              35,
+              29
+            ],
+            [
+              "Q4",
+              39,
+              31
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Next",
+      "layout": "list",
+      "title": "Next Steps",
+      "items": [
+        "Agree on the owner for k-12 education.",
+        "Confirm the reporting cadence.",
+        "Return with the first progress readout."
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "board-meeting": {
+          "name": "Board Meeting",
+          "summary": "Comprehensive board update covering CEO commentary, key metrics, financials, functional updates, and forward-looking topics. Designed to keep directors informed, aligned, and ready to advise. Use the full set for in-person quarterly meetings; trim sections for monthly checkpoints.",
+          "audienceFit": [
+            "board",
+            "directors",
+            "executives",
+            "investors"
+          ],
+          "duration": {
+            "min": 60,
+            "max": 180
+          },
+          "tags": [
+            "rhythm-of-business",
+            "board",
+            "governance",
+            "executive"
+          ],
+          "beats": [
+            {
+              "id": "introduction",
+              "name": "Introduction",
+              "description": "Set the tone for the meeting and walk through the agenda in one slide. Signal which sections are for discussion versus information so directors know where their time is most valuable.",
+              "layout": "cover",
+              "instructions": "Set the tone",
+              "type": "text"
+            },
+            {
+              "id": "ceo-update",
+              "name": "CEO Update",
+              "description": "Deliver the CEO's view of the period: what changed, what mattered, where the company stands. Two or three sentences in the speaker's voice — board members read this slide first.",
+              "instructions": "Deliver company insights",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "highlights",
+              "name": "Highlights",
+              "description": "Share major successes across the business. Customer wins, launches, hires, milestones. Specific and brief; this is the slide that sets the tone, not the slide that proves the case.",
+              "instructions": "Share major successes",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "challenges",
+              "name": "Challenges",
+              "description": "Address the obstacles facing the business honestly. Boards earn their value when surfaced to real problems; under-disclosure here erodes trust faster than the problems themselves.",
+              "instructions": "Address potential obstacles",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "company-needs",
+              "name": "Company Needs",
+              "description": "Identify where the business needs the board's help: introductions, decisions, advice. Specific asks turn the meeting from a report into a working session.",
+              "instructions": "Identify support requirements",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "funnel-metrics",
+              "name": "Funnel Metrics",
+              "description": "Discuss the sales pipeline: leads, conversion, velocity, win rate. Use the metrics that match the company's current motion; resist the temptation to show the same chart you showed last quarter for continuity's sake.",
+              "instructions": "Discuss sales progress",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "engagement-metrics",
+              "name": "Engagement Metrics",
+              "description": "Analyze customer interaction: usage, retention, NPS, expansion. Show whether the product is being loved or only being bought.",
+              "instructions": "Analyze customer interaction",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "financial-metrics",
+              "name": "Financial Metrics",
+              "description": "Review fiscal health: revenue, gross margin, burn, runway, cash. One slide directors can scan in twenty seconds and trust the numbers on.",
+              "instructions": "Review fiscal health",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "performance-vs-plan",
+              "name": "Performance vs Plan",
+              "description": "Compare actuals to plan across the metrics that matter most. Variance is the slide directors will probe; show your work, name the drivers, propose adjustments.",
+              "instructions": "Compare objectives and actuals",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "org-chart",
+              "name": "Org Chart",
+              "description": "Present the team structure and any key changes since the last meeting. Directors track org evolution as a leading indicator; help them see hires, departures, and reshapes clearly.",
+              "instructions": "Present team structure",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "product-roadmap",
+              "name": "Product Roadmap",
+              "description": "Highlight the product plan and what ships when. Pair each major bet with the customer or business outcome it serves.",
+              "instructions": "Highlight future plans",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "quality",
+              "name": "Quality",
+              "description": "Showcase the product quality bar: reliability, defect rates, support outcomes. Directors take quality as a proxy for engineering culture; let the data speak.",
+              "instructions": "Showcase product's standards",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "engineering-update",
+              "name": "Engineering Update",
+              "description": "Communicate technical progress, key bets, and platform investments. Translate engineering work into business consequences directors can evaluate.",
+              "instructions": "Communicate technical progress",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "marketing-update",
+              "name": "Marketing Update",
+              "description": "Update on demand-gen, brand, and category-shaping efforts. Connect spend to pipeline and pipeline to revenue; avoid 'campaigns we ran' lists.",
+              "instructions": "Update on promotional efforts",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "business-development-update",
+              "name": "Business Development Update",
+              "description": "Speak to growth initiatives: partnerships, channels, alliances. Each entry should have a stage, an owner, and a credible upside.",
+              "instructions": "Speak on growth initiatives",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "operations-update",
+              "name": "Operations Update",
+              "description": "Discuss day-to-day operations: people ops, finance, legal, IT. Brief but explicit — directors notice when ops is missing.",
+              "instructions": "Discuss day-to-day activities",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "special-topic-1",
+              "name": "Special Topic 1",
+              "description": "Discuss the period's first deep-dive topic. This is where the board does its highest-leverage work; pose the question, show the analysis, ask for their view.",
+              "instructions": "Discuss selected subject",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "special-topic-2",
+              "name": "Special Topic 2",
+              "description": "Cover the second deep-dive topic, framed the same way. Two specials per meeting; more, and the meeting becomes a recital.",
+              "instructions": "Touch on additional topic",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "feedback",
+              "name": "Feedback",
+              "description": "Elicit the board's perspective with concrete prompts. The strength of board governance is in its candor — invite it explicitly.",
+              "instructions": "Elicit board's thoughts",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "formalities",
+              "name": "Formalities",
+              "description": "Conclude with the necessary governance items: votes, approvals, committee reports, document acknowledgments. Run them efficiently and document the outcomes.",
+              "instructions": "Conclude with necessary formalities",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "closing-remarks",
+              "name": "Closing Remarks",
+              "description": "Close with concluding observations and the agenda for the next meeting. End on a forward-looking note; directors should leave knowing what to watch.",
+              "layout": "closing",
+              "instructions": "Concluding observations",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "board": {
+          "name": "Board of Directors",
+          "summary": "Directors with fiduciary responsibility who balance oversight, advice, and approval.",
+          "description": "The board is governance-first. They want a complete picture: financial health, key metrics, functional updates, risks, and forward-looking topics. Surface bad news honestly — under-disclosure erodes trust faster than the problems themselves. Bring specific asks that turn the meeting into a working session rather than a recital.",
+          "seniority": "c-suite",
+          "technicalFluency": "medium",
+          "decisionPower": "decision-maker",
+          "attentionBudgetMinutes": 90,
+          "recommendedNarratives": [
+            "board-meeting",
+            "qbr",
+            "scqa",
+            "strategic-advisory",
+            "pyramid-principle",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "formal",
+            "authoritative"
+          ],
+          "tags": [
+            "governance",
+            "oversight",
+            "leadership"
+          ]
+        }
+      },
+      "purposes": {
+        "pitch": {
+          "name": "Pitch",
+          "summary": "Present an opportunity and ask for investment, approval, partnership, or sponsorship.",
+          "description": "Use when the deck needs to create interest and move a high-stakes audience toward backing the opportunity. Lead with the opportunity, prove credibility, and make the ask concrete.",
+          "outcome": "The audience agrees to invest, sponsor, approve, or continue the conversation.",
+          "successCriteria": [
+            "Opportunity is clear",
+            "Evidence builds confidence",
+            "Ask and next step are explicit"
+          ],
+          "recommendedNarratives": [
+            "pitch-deck",
+            "venture-pitch",
+            "golden-circle"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "authoritative",
+            "inspirational"
+          ],
+          "tags": [
+            "fundraising",
+            "opportunity",
+            "ask"
+          ]
+        }
+      },
+      "tones": {
+        "casual": {
+          "name": "Casual",
+          "summary": "Warm, plain-spoken voice for internal updates and customer storytelling.",
+          "description": "Friendly and direct. Use first- and second-person freely; favor short sentences and contractions. Numbers are still welcome — they just sit alongside human-scale framing rather than leading.",
+          "voiceCues": [
+            "Use first and second person.",
+            "Use contractions ('we're', 'it's', 'don't').",
+            "Favor short sentences and active voice.",
+            "Frame metrics with a human-scale anchor when possible."
+          ],
+          "avoid": [
+            "Stiff corporate jargon.",
+            "Long compound sentences.",
+            "Overuse of superlatives.",
+            "Bureaucratic passive voice."
+          ],
+          "samplePhrases": [
+            "We shipped the new dashboard last week, and customers are already moving over.",
+            "Here's where we ended up on hiring this quarter.",
+            "It's been a busy month — here's the recap."
+          ],
+          "recommendedNarratives": [
+            "weekly-progress",
+            "status-update",
+            "company-intro",
+            "focus"
+          ],
+          "tags": [
+            "internal",
+            "warm",
+            "conversational"
+          ]
+        }
+      },
+      "themes": {
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "golden-yellow": {
+          "name": "Golden Yellow",
+          "accent1": "#8E6400",
+          "accent2": "#B38703",
+          "accent3": "#3D506B",
+          "accent4": "#329A9A",
+          "accent5": "#B92C46",
+          "accent6": "#949063",
+          "dark1": "#342F27",
+          "dark2": "#43340E",
+          "followedHyperlink": "#3D506B",
+          "hyperlink": "#8E6400",
+          "light1": "#FAF7EF",
+          "light2": "#F2EBD4",
+          "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
+          "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
+          "tags": [
+            "optimistic",
+            "bright",
+            "friendly",
+            "creative",
+            "visible"
+          ]
+        },
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "segoe-ui": {
+          "name": "Segoe UI",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Segoe UI Semibold",
+          "minor": "Segoe UI",
+          "textSample": "Modern interface font",
+          "type": "sans-serif",
+          "description": "Segoe UI is a sans serif OPF font scheme for Latin presentations, using Segoe UI Semibold for headings with Segoe UI for body text."
+        },
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

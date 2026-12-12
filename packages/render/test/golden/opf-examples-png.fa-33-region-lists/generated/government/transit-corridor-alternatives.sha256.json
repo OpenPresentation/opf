@@ -1,0 +1,41 @@
+{
+  "deck": "generated/government/transit-corridor-alternatives.opf.json",
+  "entries": {
+    "generated/government/transit-corridor-alternatives.opf.json#0": {
+      "sha256": "7ea4665d1095afd0c1e14d8b925d59d9879506c15f2ad4412a5416fc3976d29a",
+      "bytes": 5237
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#1": {
+      "sha256": "1c7d16d0ff819ac9cdea7dfa7f0ee78faf2f27c650144549cd6832887801b40e",
+      "bytes": 6234
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#2": {
+      "sha256": "5bc842990cdd5420b7a53d238f1e036db93f8bd44a4ea0c07a24794f17175517",
+      "bytes": 7195
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#3": {
+      "sha256": "14f57a93ec9a8b0990a4ea8e47027a5b3df9265a4227319ab08e258e8d635a38",
+      "bytes": 7044
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#4": {
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#5": {
+      "sha256": "90d40b970178a367cb5d2e8fecbfb9be560844611a4c0830bc7e66bb79c05656",
+      "bytes": 10014
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#6": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#7": {
+      "sha256": "7956d7c7c665ab1c4970e5827020c042c293ee731d6ed8d79e9310327660b5d6",
+      "bytes": 9938
+    },
+    "generated/government/transit-corridor-alternatives.opf.json#8": {
+      "sha256": "a921ab0783442feee12eeb663ab2a5db93e401fbde692e860039f926656c75e7",
+      "bytes": 6275
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "deck": "generated/industries/ambulatory-access-recovery-plan.opf.json",
+  "entries": {
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#0": {
+      "sha256": "834853b912201c0faf2eedffe8646712a910652f0d7991854212aac522e9c122",
+      "bytes": 6017
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#1": {
+      "sha256": "776b1050d5973095a79eca7eade3d2697be1de1e30d46900fa61e3b23e472d46",
+      "bytes": 6962
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#2": {
+      "sha256": "968beb92484953a0ba87eda9732d23702804e73d5a81b60c8110dd8aca72d3bb",
+      "bytes": 5977
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#3": {
+      "sha256": "5d3ec9acb2f2cc9f44ebfaa7d64768aca2612b5d0def5829fb3c0488a88f648b",
+      "bytes": 8419
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#4": {
+      "sha256": "90a156cf143369d179f2fe6d8c97d42d696661654143969ac61467ba894829d9",
+      "bytes": 7818
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#5": {
+      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
+      "bytes": 4043
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#6": {
+      "sha256": "27c9c091d68f4607007741989953abf0f047ea01c94e264439842f926b058a23",
+      "bytes": 11361
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#7": {
+      "sha256": "0a654af14aa0ee524cb4a2f41fb1ceb5f75cb302b3cba3b0170c17be2d92957d",
+      "bytes": 9410
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#8": {
+      "sha256": "0c9b1701e4b8085409e17be58a907d56f584d49071aeda5b9e6e96a234583da3",
+      "bytes": 8294
+    },
+    "generated/industries/ambulatory-access-recovery-plan.opf.json#9": {
+      "sha256": "7fa2fbe9cbcfe37c84c5db1c412975f6779d564afada299413ff6448340b83d4",
+      "bytes": 6391
+    }
+  }
+}

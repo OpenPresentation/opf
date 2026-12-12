@@ -1,505 +1,207 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Broadband Public Hearing Deck",
-  "description": "Broadband Public Hearing Deck is a fictional OPF example for public engagement teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "broadband-public-hearing-deck",
-  "language": "en-AU",
+  "description": "A fictional 8-slide deck for Rural Connectivity Office (Public engagement) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "technical",
-    {
-      "id": "candidates",
-      "attentionBudgetMinutes": 25,
-      "technicalFluency": "mixed",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "pyramid-principle"
-      ],
-      "recommendedTones": [
-        "conversational"
-      ]
-    }
+    "technical"
   ],
-  "purpose": {
-    "id": "report",
-    "outcome": "Explain broadband route choices and resident impact",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "conversational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "broadband-public-hearing-deck-arc",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "luxury",
-      "primary": "#545556",
-      "secondary": "#545659",
-      "accent": "#784D05",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "segoe-ui",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:9",
-    "background": {
-      "type": "pattern",
-      "pattern": {
-        "preset": "wdUpDiag",
-        "foregroundColor": "#CBD5E1",
-        "backgroundColor": "#FFFFFF"
-      },
-      "opacity": 0.18
-    },
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Public engagement",
-      "title": "Broadband Public Hearing Deck",
-      "subtitle": "Rural Connectivity Office Public engagement",
-      "notes": "Open by naming the decision: Explain broadband route choices and resident impact."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Rural Connectivity Office should focus the next cycle on ",
-        {
-          "text": "explain broadband route choices and resident impact",
-          "bold": true,
-          "color": "#545556"
-        },
-        " while making the operating tradeoffs clear to public engagement stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "waterfall",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              23
-            ],
-            [
-              "Q2",
-              27
-            ],
-            [
-              "Q3",
-              30
-            ],
-            [
-              "Q4",
-              34
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Public engagement",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Public engagement execution path",
-        "description": "Major milestones for Rural Connectivity Office.",
-        "events": [
-          {
-            "when": "Jun",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Jul",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Aug",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Sep",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s80-regions",
-      "section": "Operating model",
-      "title": "Operating Model",
-      "blocks": [
-        {
-          "region": "top:start",
-          "metric": {
-            "value": "31%",
-            "label": "Primary signal",
-            "description": "Explain broadband route choices and resident impact",
-            "trend": "flat"
-          }
-        },
-        {
-          "region": "top:center+end",
-          "text": [
-            "Rural Connectivity Office should focus the next cycle on ",
-            {
-              "text": "explain broadband route choices and resident impact",
-              "bold": true,
-              "color": "#545556"
-            },
-            " while making the operating tradeoffs clear to public engagement stakeholders."
-          ]
-        },
-        {
-          "region": "middle+bottom:start",
-          "quote": {
-            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
-            "attribution": "Public engagement working group",
-            "source": "Stakeholder interview"
-          }
-        },
-        {
-          "region": "middle+bottom:center+end",
-          "table": {
-            "columns": [
-              "Workstream",
-              "Owner",
-              "Status",
-              "Decision"
-            ],
-            "rows": [
-              [
-                "Public engagement",
-                "Program lead",
-                "Watch",
-                "Continue"
-              ],
-              [
-                "Data and reporting",
-                "Analytics",
-                "At risk",
-                "Tighten metric definitions"
-              ],
-              [
-                "Field adoption",
-                "Operations",
-                "On track",
-                "Add weekly office hours"
-              ]
-            ]
-          }
-        }
-      ],
-      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
-    },
-    {
-      "id": "s80-blocks",
-      "section": "Evidence",
-      "layout": "chart-beside",
-      "title": "Evidence Pack",
-      "blocks": [
-        {
-          "chart": {
-            "type": "combo",
-            "data": {
-              "columns": [
-                "Quarter",
-                "Current",
-                "Baseline"
-              ],
-              "rows": [
-                [
-                  "Q1",
-                  15,
-                  12
-                ],
-                [
-                  "Q2",
-                  19,
-                  14
-                ],
-                [
-                  "Q3",
-                  22,
-                  16
-                ],
-                [
-                  "Q4",
-                  26,
-                  18
-                ]
-              ]
-            }
-          }
-        },
-        {
-          "quote": {
-            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
-            "attribution": "Program sponsor",
-            "source": "Planning interview"
-          }
-        },
-        {
-          "metric": {
-            "value": "$4.8M",
-            "delta": "+$0.3M",
-            "trend": "up",
-            "label": "Illustrative result"
-          }
-        }
-      ]
-    },
-    {
-      "id": "s80-video",
-      "section": "Context",
-      "layout": "image-beside",
-      "title": "Demo Moment",
-      "type": "video",
-      "video": {
-        "src": "asset:demo-video",
-        "title": "Public engagement walkthrough",
-        "description": "Short clip demonstrating the proposed public engagement workflow."
-      }
-    },
-    {
-      "id": "s80-code",
-      "section": "Appendix",
-      "layout": "code",
-      "title": "Decision Rule",
-      "code": {
-        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
-        "language": "ts",
-        "filename": "broadband-public-hearing-deck-rule.ts"
-      },
-      "hidden": false
-    },
-    {
-      "id": "s10",
-      "section": "Close",
-      "layout": "list",
-      "title": "Decision and Follow Through",
-      "items": [
-        [
-          "Commit to ",
-          {
-            "text": "explain broadband route choices and resident impact",
-            "bold": true
-          }
-        ],
-        {
-          "text": "Name the sponsor and operating owner.",
-          "description": "Keep one person accountable for momentum."
-        },
-        {
-          "text": "Publish the progress rhythm.",
-          "description": "Use the same metric definitions every week."
-        },
-        {
-          "text": "Return with proof.",
-          "description": "Bring customer, employee, resident, or learner evidence into the next review."
-        }
-      ]
-    }
-  ],
+  "purpose": "report",
+  "tone": "conversational",
   "organization": {
     "id": "rural-connectivity-office",
     "name": "Rural Connectivity Office",
-    "legalName": "Rural Connectivity Office",
-    "logo": "asset:brand-logo",
-    "domain": "rural-connectivity-office.example",
-    "email": "hello@rural-connectivity-office.example",
-    "phone": "+15551000079",
-    "tagline": "Explain broadband route choices and resident impact",
-    "role": "primary",
-    "socials": {
-      "youtube": "@rural-connectivity-office",
-      "github": "https://github.example/rural-connectivity-office"
-    }
+    "domain": "rural-connectivity-office.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Evan Brooks",
-    "title": "Product Lead",
-    "organization": "rural-connectivity-office",
-    "bio": "Leads public engagement planning for Rural Connectivity Office.",
-    "socials": {
-      "youtube": "@rural-connectivity-office-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Explain broadband route choices and resident impact",
-  "duration": 12,
-  "tags": [
-    "government",
-    "public-engagement",
-    "report",
-    "conversational",
-    "dense"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEMklEQVR42u3dvUocXRzAYa2nOOU2apF0CxZWSZt7CGynsKQeloCDae2sTZMgU6awS5F2eyHiDaQyYC5Apki17zswBhKQsB9nzonzPPDvXWfmx3zP1hYAAAAAAAAAAAAAAABPUKjKaajKeajK+1CVi4hzG6ryIlTlgf86kDp8RajKL5Gj99jMLAEgZQBTxe9hjiwFINVh7yLx3IWq3LY0gL4DOM8ggO1MLA2g7wDeZxLAs3V+R1MXh01dXDZ1cd3Uxc2SM2/q4rSpi2fWCBhWABeZzPsVw7ff1MVVUxeLDc1bawUIYPYBbOpit6mL7xuMnwiCAP4zAfwUIX4P43AYBDDPADZ1sRMxfu2cWjtAAHMN4OvIAZxbO0AAcw3gm8gBvLF2gAAKICCAAphoGY3Gx2E0/hpG459hNF4Y8w/Pz25dPhZAAfxb+J53K4sNxzzFadft5wIogI8FUPzMk4+gAArgY4e9NhAzhDkWQAG092fsBQqgAHYBdMHDDObCiAAK4J8BtGGYwYwACqA9QGMPUAAF0DlA4xygALoKbMMwrgIL4CMBnEYO4LX7AI1xH2CuAXwVOYCXngQxxpMgOb8Q9UfEAB56FtgYzwLnHMBZpPhdeU0GDMAT+CjShw3Hr/3GyL41AwSwzzlf9Td0e4KbOBxuvzGya62A4QTwNpMAvlv3t3QXRqbdLTLLTPt6/R1rAwwvgBeZBPCFpQH0HcCDDOL32ZIAUkVwljB+30JV7lkKQMoIHoWqvOt7z0/8gFwiuB2qchKq8qy9LSXSnLcXPJzzAwAAAAAAGLAwGr8Mo/FJGI0/htG4NoOYj90yf2kLYMjxm4jB4GdiS+D3MFTli+5WmvOIt+ucdbcEbSfc8xMAU9sT5CF8e93N033erN3eHH6UIIAnNnzTzYmtX/z2usfmUj2yN+s5gM75mV/nBBVAAD9n8NKGgx4DaMM3v0YBnPPL4ZVdF/YAjT3AgWlfFtq9NHTZF422Lyd9tYEAvsskgLfOARrnAIcTvt3uNfHrvmq+fV39bI0Anufy6n5XgY2rwMOI3373gaBNfnDow4oBfD+0AG65D9C4DzBpAK8ifXJyJoBL7wl6EsSTIPQYv8OIHxz/IYBAzgG8jBjAxbIXRgQQ6DOA15EDOBVAINcA3kQO4BsBBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQWCmA88gBfC2AQK4BPI0cwB0BBHIN4LOI8fu07N8jgEDfEXwbIX7tN0Z2BRAYWgTbb4zsr/J3CCCQ8nD4tLswcrPkXHev1z9c528IVXmWSQDvrRFAr0JVTjIJ4NzSAPoO4HaoyrsMAji1NIAUETxKHL8vlgKQMoKzVPELVVlYAkDqCB6Eqrz4/3D0NvYFj/acn8NeAAAAAAAAAAAAAAAAgNj+A9evSGqa8ekVAAAAAElFTkSuQmCC",
-      "alt": "Rural Connectivity Office logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/rural-connectivity-office-demo.mp4",
-      "title": "Public engagement walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/broadband-public-hearing-deck.csv",
-      "mediaType": "text/csv",
-      "title": "Broadband Public Hearing Deck data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Broadband Public Hearing Deck",
+      "subtitle": "Rural Connectivity Office, midyear review",
+      "notes": "Open by naming the decision: explain broadband route choices and resident impact."
+    },
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "81%",
+            "label": "Adoption after sixty days"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "83%",
+            "label": "Teams on the new routine"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "50",
+            "label": "Days to the first result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "One step causes half the delay",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Step",
+                "Share of waiting time"
+              ],
+              "rows": [
+                [
+                  "Handoffs",
+                  53
+                ],
+                [
+                  "Approvals",
+                  24
+                ],
+                [
+                  "Rework",
+                  14
+                ],
+                [
+                  "Other",
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Handoffs"
+              ]
+            },
+            "alt": "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest."
+          }
+        },
+        {
+          "text": "Handoffs cause about half of all waiting. Fix them first."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "This quarter",
+      "subtitle": "Part two: the work ahead"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three workstreams",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Simpler process",
+              "description": "Fewer handoffs between request and answer.",
+              "icon": "lucide:route"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Fewer tools",
+              "description": "One queue replaces five trackers.",
+              "icon": "lucide:wrench"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Coached teams",
+              "description": "Help on site for six weeks.",
+              "icon": "lucide:message-circle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "A voice from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "For the first time, the weekly review ends with a decision.",
+            "attribution": "Steering group member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "From approval to first result",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Week 1",
+                "what": "Owner named"
+              },
+              {
+                "when": "Week 3",
+                "what": "Baseline complete"
+              },
+              {
+                "when": "Week 6",
+                "what": "Pilot running"
+              },
+              {
+                "when": "Week 12",
+                "what": "First results"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Let us start with two sites",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@rural-connectivity-office.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "government",
-      "density": "dense",
       "scenario": "broadband-public-hearing-deck",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
   },
   "catalogs": {
-    "custom": {
-      "narratives": {
-        "broadband-public-hearing-deck-arc": {
-          "name": "Public Engagement Decision Arc",
-          "summary": "A custom arc for Rural Connectivity Office.",
-          "description": "Broadband Public Hearing Deck uses a compact evidence-to-decision arc for Rural Connectivity Office.",
-          "beats": [
-            {
-              "id": "context",
-              "name": "Context",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "evidence",
-              "name": "Evidence",
-              "type": "chart",
-              "layout": "chart"
-            },
-            {
-              "id": "decision",
-              "name": "Decision",
-              "type": "list",
-              "layout": "list"
-            }
-          ]
-        }
-      },
-      "themes": {
-        "rural-connectivity-office-theme": {
-          "name": "Rural Connectivity Office Working Theme",
-          "colorScheme": "luxury",
-          "fontScheme": "sylfaen",
-          "background": {
-            "type": "theme",
-            "slot": "dark1"
-          },
-          "tags": [
-            "public-engagement",
-            "example"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "rural-connectivity-office-signal": {
-          "name": "Rural Connectivity Office Signal Palette",
-          "accent1": "#F8FAFC",
-          "accent2": "#E2E8F0",
-          "accent3": "#F59E0B",
-          "accent4": "#14B8A6",
-          "accent5": "#0F172A",
-          "accent6": "#1D4ED8",
-          "dark1": "#0F172A",
-          "dark2": "#334155",
-          "light1": "#FFFFFF",
-          "light2": "#F8FAFC",
-          "hyperlink": "#2563EB",
-          "followedHyperlink": "#7C3AED"
-        }
-      }
-    },
     "default": {
       "source": "https://www.pptx.gallery",
       "audiences": {
@@ -524,31 +226,6 @@
             "internal",
             "technical",
             "practitioner"
-          ]
-        },
-        "candidates": {
-          "name": "Candidates",
-          "summary": "Potential hires evaluating company, role, and people.",
-          "description": "Candidates are weighing a major life decision and have many alternatives. Lead with mission and why-now, show the team they'll work with, and be honest about the stage. Avoid generic recruiting copy — specifics build trust faster than polish.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "company-intro",
-            "golden-circle",
-            "rags-to-riches",
-            "venture-pitch"
-          ],
-          "recommendedTones": [
-            "inspirational",
-            "casual",
-            "authoritative"
-          ],
-          "tags": [
-            "external",
-            "hiring",
-            "recruiting"
           ]
         }
       },
@@ -676,100 +353,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "luxury": {
-          "name": "Luxury",
-          "accent1": "#7B661D",
-          "accent2": "#D1724D",
-          "accent3": "#922138",
-          "accent4": "#649492",
-          "accent5": "#2C584E",
-          "accent6": "#72909E",
-          "dark1": "#322E29",
-          "dark2": "#203B35",
-          "followedHyperlink": "#922138",
-          "hyperlink": "#7B661D",
-          "light1": "#F9F6F2",
-          "light2": "#EEE8DF",
-          "summary": "Muted metallic and deep tones for premium, high-stakes decks.",
-          "description": "A restrained luxury palette with gold, terracotta, dark green, and blue-gray support for premium narratives.",
-          "tags": [
-            "luxury",
-            "premium",
-            "sophisticated",
-            "grounded",
-            "exclusive"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
-            "modern",
-            "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "segoe-ui": {
-          "name": "Segoe UI",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Segoe UI Semibold",
-          "minor": "Segoe UI",
-          "textSample": "Modern interface font",
-          "type": "sans-serif",
-          "description": "Segoe UI is a sans serif OPF font scheme for Latin presentations, using Segoe UI Semibold for headings with Segoe UI for body text."
-        },
-        "sylfaen": {
-          "name": "Sylfaen",
-          "app": "powerpoint",
-          "scriptGroup": "complexScript",
-          "languages": [
-            "hy",
-            "ka"
-          ],
-          "major": "Sylfaen",
-          "minor": "Sylfaen",
-          "textSample": "ეს ჩემი სახლი",
-          "type": "sans-serif",
-          "description": "Sylfaen is a sans serif OPF font scheme for complex script presentations, using Sylfaen for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -805,12 +388,15 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Text"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -819,140 +405,26 @@
             {
               "name": "body",
               "accepts": [
-                "text",
-                "list",
-                "quote",
-                "code",
+                "metric",
                 "group"
               ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            }
-          ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
-          }
-        },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
-            }
-          ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
                 "text",
-                "list",
-                "metric"
+                "list"
               ],
               "role": "supporting",
-              "flow": "auto"
+              "max": 1
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
         "chart-beside": {
@@ -1000,102 +472,43 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "image-beside": {
-          "name": "Image beside",
-          "summary": "A picture or video beside text.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "media",
-                  "accepts": [
-                    "image",
-                    "video",
-                    "diagram"
-                  ],
-                  "role": "media",
-                  "max": 1,
-                  "anchor": "middle"
-                },
-                {
-                  "name": "body",
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote",
-                    "group"
-                  ],
-                  "flow": "auto",
-                  "anchor": "middle"
-                }
-              ]
-            }
-          ],
-          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
-          },
           "design": {
-            "imageFit": "contain"
-          }
-        },
-        "code": {
-          "name": "Code",
-          "summary": "Source code with the explanation beside it.",
-          "tags": [
-            "Visuals"
-          ],
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
           "direction": "column",
           "regions": [
             {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "code"
-                  ],
-                  "flow": "column"
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list"
-                  ],
-                  "role": "supporting",
-                  "flow": "column",
-                  "anchor": "middle"
-                }
-              ]
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
             }
           ],
-          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
-            "Text"
+            "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
@@ -1103,16 +516,200 @@
             {
               "name": "body",
               "accepts": [
-                "list",
                 "text",
+                "list",
+                "metric",
+                "image",
                 "group"
               ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "message-circle": "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
+            "route": "M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15M15 19A3 3 0 1 0 21 19A3 3 0 1 0 15 19ZM3 5A3 3 0 1 0 9 5A3 3 0 1 0 3 5Z",
+            "wrench": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
           }
         }
       }

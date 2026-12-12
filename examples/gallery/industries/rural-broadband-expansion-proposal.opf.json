@@ -1,216 +1,260 @@
 {
+  "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Rural Broadband Expansion Proposal",
-  "language": "en-CA",
+  "description": "A fictional 10-slide deck for MesaLink Fiber (Telecommunications) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
     "marketing"
   ],
   "purpose": "decide",
   "tone": "formal",
-  "narrative": "early-startup-pitch",
+  "organization": {
+    "id": "mesalink-fiber",
+    "name": "MesaLink Fiber",
+    "domain": "mesalink-fiber.example"
+  },
+  "takeaway": "Secure local support for phase two broadband construction",
   "design": {
-    "theme": "gazette",
-    "colorScheme": "pastel-red",
-    "fontScheme": "constantia",
-    "dimensions": "letter",
-    "background": "#FFFFFF",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
+    "theme": "night"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "Telecommunications",
       "title": "Rural Broadband Expansion Proposal",
-      "subtitle": "MesaLink Fiber Telecommunications",
-      "notes": "Open by naming the decision: Secure local support for phase two broadband construction."
+      "subtitle": "MesaLink Fiber, first-quarter readout",
+      "notes": "Open by naming the decision: secure local support for phase two broadband construction."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "MesaLink Fiber should focus the next cycle on ",
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "What we will cover",
+      "blocks": [
         {
-          "text": "secure local support for phase two broadband construction",
-          "bold": true,
-          "color": "#0B6258"
-        },
-        " while making the operating tradeoffs clear to telecommunications stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "funnel",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              22
-            ],
-            [
-              "Q2",
-              26
-            ],
-            [
-              "Q3",
-              29
-            ],
-            [
-              "Q4",
-              33
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Next",
-      "layout": "list",
-      "title": "Next Steps",
-      "items": [
-        "Agree on the owner for telecommunications.",
-        "Confirm the reporting cadence.",
-        "Return with the first progress readout."
-      ]
-    }
-  ],
-  "catalogs": {
-    "default": {
-      "source": "https://www.pptx.gallery",
-      "narratives": {
-        "early-startup-pitch": {
-          "name": "Early-Stage Startup Pitch",
-          "summary": "Seed and pre-seed pitch arc tuned for vision-heavy stories where revenue and traction are still thin. Anchors the narrative in market change, founder insight, and credible early signal — not metrics yet.",
-          "audienceFit": [
-            "seed-investors",
-            "angels",
-            "advisors"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 20
-          },
-          "tags": [
-            "startup",
-            "fundraising",
-            "seed",
-            "pitch"
-          ],
-          "beats": [
+          "region": "body",
+          "items": [
             {
-              "id": "logo",
-              "name": "Logo",
-              "description": "Cover slide with the company name, logo, and one-line positioning. Simple, branded, confident.",
-              "layout": "cover",
-              "instructions": "Establish presence",
-              "type": "text"
+              "text": "What we measured",
+              "description": "The pilot in numbers."
             },
             {
-              "id": "monumental-change",
-              "name": "Monumental Change",
-              "description": "Open by naming a large, undeniable shift in the world. Tech, regulatory, behavioral. The shift is the reason this company exists — investors should feel its weight before they hear about the product.",
-              "instructions": "Highlight market transformation",
-              "type": "text",
-              "layout": "text"
+              "text": "What changes",
+              "description": "Three moves and their sequence."
             },
             {
-              "id": "past-struggle",
-              "name": "Past Struggle",
-              "description": "Show what the world tried to do about the problem before the shift, and why those approaches fell short. Honest credit to predecessors makes the new game more credible.",
-              "instructions": "Emphasize previous challenges",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "innovative-breakthrough",
-              "name": "Innovative Breakthrough",
-              "description": "Present the founding insight or breakthrough that makes a new approach possible. This is the 'secret' the company is built on — name it plainly.",
-              "instructions": "Present innovative solution",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "unique-offering",
-              "name": "Unique Offering",
-              "description": "Detail the product or service. Lead with the customer-visible thing they touch; the architecture can wait. Show why this offering is structurally different from the past struggle.",
-              "instructions": "Detail product or service",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "costly-issues",
-              "name": "Costly Issues",
-              "description": "Quantify the pain customers experience without your offering. Time, dollars, opportunity cost. Specific numbers convert sympathy into urgency.",
-              "instructions": "Quantify problems faced",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "effective-solutions",
-              "name": "Effective Solutions",
-              "description": "Demonstrate the customer outcome your offering produces. Before/after numbers from early users, even small N. Early-stage pitches are won by leading indicators, not by trailing ones.",
-              "instructions": "Demonstrate benefits",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "unit-economics",
-              "name": "Unit Economics",
-              "description": "Explain the financial model. Cost to acquire, gross margin, payback. Investors don't expect maturity — they expect that you've thought about it.",
-              "instructions": "Explain financial model",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "talented-team",
-              "name": "Talented Team",
-              "description": "Introduce the founders and key early hires. Show why this team uniquely sees and can execute on this opportunity. Insight beats résumé at the seed stage.",
-              "instructions": "Introduce key players",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "traction",
-              "name": "Traction",
-              "description": "Showcase the early signal: pilots, design partners, waitlist, retention data, anything credible. Frame it honestly — investors at this stage discount inflation aggressively.",
-              "instructions": "Showcase accomplishments",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "investment-opportunity",
-              "name": "Investment Opportunity",
-              "description": "Detail the round size, structure, and use of funds. Tie the raise to specific milestones it takes the company to. Specificity here signals operational maturity.",
-              "instructions": "Detail funding needs",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "closing-logo",
-              "name": "Closing Logo",
-              "description": "Close on the brand and contact info. Leave the room with the line you most want repeated when the partner pitches you to the rest of the firm.",
-              "layout": "closing",
-              "instructions": "Leave a lasting impression",
-              "type": "text"
+              "text": "What happens next",
+              "description": "The first step."
             }
           ]
         }
-      },
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "The job in one line: secure local support for phase two broadband construction."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "Three numbers from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "16",
+            "label": "Bottlenecks removed"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.6M",
+            "label": "Savings found so far"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2,570",
+            "label": "Cases handled in the pilot"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart",
+      "title": "Every site got faster",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Site",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "North",
+                  16,
+                  12
+                ],
+                [
+                  "Harbor",
+                  14,
+                  11
+                ],
+                [
+                  "Central",
+                  19,
+                  10
+                ],
+                [
+                  "Valley",
+                  13,
+                  10
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "After"
+              ]
+            },
+            "alt": "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most."
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "What changes",
+      "subtitle": "Part two: three changes"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "From approval to first result",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Week 1",
+                "what": "Owner named"
+              },
+              {
+                "when": "Week 3",
+                "what": "Baseline complete"
+              },
+              {
+                "when": "Week 6",
+                "what": "Pilot running"
+              },
+              {
+                "when": "Week 12",
+                "what": "First results"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "layout": "faq",
+      "title": "What people ask first",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Who takes part?",
+              "description": "Two sites, about sixty people."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "How long is it?",
+              "description": "One quarter, baseline included."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "What happens after?",
+              "description": "We review before any rollout."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Fund the pilot, then decide",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "The first review is six weeks after approval.\nhello@mesalink-fiber.example"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "example": {
+      "folder": "industries",
+      "scenario": "rural-broadband-expansion-proposal",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
       "audiences": {
         "marketing": {
           "name": "Marketing",
@@ -300,134 +344,63 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Paper",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Brick",
-              "variant": "accent1"
-            },
-            {
-              "id": "moss",
-              "name": "Moss",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "pastel-red": {
-          "name": "Pastel Red",
-          "accent1": "#B14947",
-          "accent2": "#D6706A",
-          "accent3": "#236A8C",
-          "accent4": "#B48365",
-          "accent5": "#115E64",
-          "accent6": "#7E9199",
-          "dark1": "#3A2D2D",
-          "dark2": "#003D42",
-          "followedHyperlink": "#236A8C",
-          "hyperlink": "#B14947",
-          "light1": "#FDF6F5",
-          "light2": "#F8E7E6",
-          "summary": "Rose and soft red with blue accents for approachable consumer stories.",
-          "description": "A soft red scheme led by a deeper rose that carries text and section grounds, with the soft red as its second accent, blush neutrals, blue support and a deep teal ground, suited to friendly, human-centered decks.",
-          "tags": [
-            "warm",
-            "friendly",
-            "soft",
-            "approachable",
-            "human"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "constantia": {
-          "name": "Constantia",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Constantia",
-          "minor": "Constantia",
-          "textSample": "Elegant modern serif",
-          "type": "serif",
-          "description": "Constantia is a serif OPF font scheme for Latin presentations, using Constantia for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -466,11 +439,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -480,18 +453,85 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
           }
         },
         "chart": {
@@ -529,12 +569,119 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "faq": {
+          "name": "FAQ",
+          "summary": "Questions with their answers.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false,
+            "listBullet": "none"
+          },
           "direction": "column",
           "regions": [
             {
@@ -547,12 +694,119 @@
                 "text",
                 "group"
               ],
+              "flow": "column"
+            }
+          ],
+          "description": "Answer the questions an audience is likely to ask. Pair each question with a direct answer and group related questions together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/faq.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

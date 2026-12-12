@@ -1,299 +1,330 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "German Works Council Update",
-  "description": "German Works Council Update is a fictional OPF example for labor relations teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "german-works-council-update",
+  "description": "A fictional 12-slide deck for RheinWorks Mobility (Labor relations) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-DE",
   "audience": [
-    "regulatory",
-    {
-      "id": "all-hands",
-      "attentionBudgetMinutes": 21,
-      "technicalFluency": "medium",
-      "decisionPower": "informational",
-      "recommendedNarratives": [
-        "transformation-arc"
-      ],
-      "recommendedTones": [
-        "conversational"
-      ]
-    }
+    "regulatory"
   ],
-  "purpose": {
-    "id": "inform",
-    "outcome": "Explain automation plans and worker safeguards clearly",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "conversational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "transformation-arc",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "luxury",
-      "primary": "#784D05",
-      "secondary": "#0B6258",
-      "accent": "#0F172A",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "arial",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:10",
-    "background": {
-      "type": "gradient",
-      "gradient": {
-        "angle": 35,
-        "stops": [
-          {
-            "color": "#FEF5E7",
-            "position": 0
-          },
-          {
-            "color": "#E8EDFB",
-            "position": 1
-          }
-        ]
-      },
-      "opacity": 0.94
-    },
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Labor relations",
-      "title": "German Works Council Update",
-      "subtitle": "RheinWorks Mobility Labor relations",
-      "notes": "Open by naming the decision: Explain automation plans and worker safeguards clearly."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "RheinWorks Mobility should focus the next cycle on ",
-        {
-          "text": "explain automation plans and worker safeguards clearly",
-          "bold": true,
-          "color": "#784D05"
-        },
-        " while making the operating tradeoffs clear to labor relations stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "line",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              20,
-              17
-            ],
-            [
-              "Q2",
-              24,
-              19
-            ],
-            [
-              "Q3",
-              27,
-              21
-            ],
-            [
-              "Q4",
-              31,
-              23
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Labor relations",
-            "Program lead",
-            "On track",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "Watch",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "At risk",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Labor relations execution path",
-        "description": "Major milestones for RheinWorks Mobility.",
-        "events": [
-          {
-            "when": "Aug",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Sep",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Oct",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "May",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for explain automation plans and worker safeguards clearly.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "inform",
+  "tone": "conversational",
   "organization": {
     "id": "rheinworks-mobility",
     "name": "RheinWorks Mobility",
-    "legalName": "RheinWorks Mobility, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "rheinworks-mobility.example",
-    "email": "hello@rheinworks-mobility.example",
-    "phone": "+15551000093",
-    "tagline": "Explain automation plans and worker safeguards clearly",
-    "role": "primary",
-    "socials": {
-      "instagram": "@rheinworks-mobility",
-      "threads": "https://threads.example/rheinworks-mobility"
-    }
+    "domain": "rheinworks-mobility.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Samira Okafor",
-    "title": "Chief of Staff",
-    "organization": "rheinworks-mobility",
-    "bio": "Leads labor relations planning for RheinWorks Mobility.",
-    "socials": {
-      "instagram": "@rheinworks-mobility-speaker"
-    }
+  "takeaway": "Explain automation plans and worker safeguards clearly",
+  "design": {
+    "theme": "studio"
   },
-  "author": "OPF Example Generator",
-  "takeaway": [
-    "Explain automation plans and worker safeguards clearly",
-    "The next decision and owner should be visible on the final slide."
-  ],
-  "duration": 15,
-  "tags": [
-    "international",
-    "labor-relations",
-    "inform",
-    "conversational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEIElEQVR42u3dvWocVxiAYZlTpthyG22KcbegwlXc6h4E6sawqDmdEAjkdjvXdiNjDKdRoc5F2u22EGTZG0hlg3UBqVxtMmFkEoNIVjpnZ+x5Hvj6gZl5mf/Z2wMAAAAAAAAAAAAAAAAAAAAAAIDvV4ipCjHNQ0yLENN6y1mFmK5DTHXp5ayWdV0t6+tqWa+qZb3echbVsp5Xy7qyxoG7+J2FmDaZ5ibEdFAgfAfVsr6plvUm05xZ8yB+OeN3N59CTJOM8ZtUy/pTxviJIIjf36e9m0JzlTGAVwXidzdOh2GgAZwXDGAz+xnit18wfs3MbQkwzAAuCgfwKEMAjwoHcGFLgGEGcF04gCcZAnhSOIBrWwIIoAACAiiA3RiNp+ej8fS30Xj6ZTSeboz5judLuy2fC6AA/lf4nrYbix3H/IjTbNtPBVAA7wug+JkfPoICKID3nfbaQcwQ5lwABdDRn3EUKIAC2AbQDQ8zmBsjAiiA3wbQjmEGMwIogI4AjSNAARRA1wCNa4AC6C6wHcO4C9xJAFeFAzjLEMBZ4QCuPAdozDCfA7wuHMDDDAE8LBzAa2+CGDPMN0HqgvG7zbWc1bK+LRjAui/rw7vAxrvAu4/gTaEAnmYM4Gmh+N3sAcPV/MCo/YdHzvhd5l7OallfZo5f84+RA1sAiOCk+YdHjtPenEd+9xwJ5jgdbv4xMrHmgX+GcL/5jH3z+MqWM8txw2PLGyOz9hGZbab5vP6+NQ0AAAAAAAAAAAAAAMDDjcbT56Px9GI0nr4djafvzSDmbbvOn9sDGHL8jsVg8HNsT+BfQky/hJhehpheh5jeFJpXIabjENOTDo/8BMC8dyTIXfh+DjF9KPy16m/nc4jpRQcBvLDjm3Yu7P3i18Tv9x3Hr8iHXP9nAF3zM1+vCSqAAH7oMH5382yHAbTjm6+jAK75bXow7xwBGkeAA9N8LLT9aOi2HxptPk56mCGAL3sSwI+uARrXAIcTvkn7mfjHfmq++Vz96SMC+LonAdy4C2zcBR5G/A7aHwTl/OHQ5QMD+GZoAdzzHKDxHGCnAbwp9MvJUwHc+kjQmyDeBGGH8asL/nD8VgCBPgfwumAAN9veGBFAYJcBXBUO4EwAgb4GcF04gCcCCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAog8KAALgoH8EgAgb4GcF44gPsCCPQ1gFXB+F1tuzwCCOw6gmcF4tf8Y2QigMDQItj8Y+TgIcshgECXp8Pz9sbIestZtZ/Xrx+zDCGmVz0J4B+2CGCnQkzHPQngwtoAdh3AJyGmzz0I4MzaALqI4IuO4/ertQB0GcHTruIXYvrJGgC6juCzENO7v05HP5a+4dFc83PaCwAAAAAAAAAAAAAAAFDan4hrwYNluWK5AAAAAElFTkSuQmCC",
-      "alt": "RheinWorks Mobility logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "German Works Council Update",
+      "subtitle": "RheinWorks Mobility, year-end review",
+      "notes": "Open by naming the decision: explain automation plans and worker safeguards clearly."
     },
-    "demo-video": {
-      "src": "./media/rheinworks-mobility-demo.mp4",
-      "title": "Labor relations walkthrough",
-      "mediaType": "video/mp4"
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The problem",
+              "description": "What the data shows."
+            },
+            {
+              "text": "The approach",
+              "description": "How we fix it."
+            },
+            {
+              "text": "The ask",
+              "description": "One decision today."
+            }
+          ]
+        }
+      ]
     },
-    "metric-data": {
-      "src": "./data/german-works-council-update.csv",
-      "mediaType": "text/csv",
-      "title": "German Works Council Update data"
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "44",
+            "label": "Days to the first result",
+            "description": "Target met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "39%",
+            "label": "Less rework",
+            "description": "Ahead of target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "9.3",
+            "label": "Days saved per case",
+            "description": "Close to target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Unplanned work is shrinking",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Planned work",
+                "Unplanned work"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  69,
+                  34
+                ],
+                [
+                  "Q2",
+                  70,
+                  27
+                ],
+                [
+                  "Q3",
+                  69,
+                  20
+                ],
+                [
+                  "Q4",
+                  70,
+                  13
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Unplanned work"
+              ]
+            },
+            "alt": "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter."
+          }
+        },
+        {
+          "text": "Unplanned work fell every quarter. That is time handed back to the teams."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "comparison",
+      "layout": "comparison",
+      "title": "Two ways to start",
+      "blocks": [
+        {
+          "region": "first",
+          "text": "Two sites\nLow cost, a clean baseline, one quarter."
+        },
+        {
+          "region": "second",
+          "text": "Every site\nWider reach, harder to compare, three quarters."
+        },
+        {
+          "region": "aside",
+          "text": "We recommend two sites first."
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The approach",
+      "subtitle": "Part two: how we fix it"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What each team commits to",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Commit time",
+              "description": "A lead and one hour a week.",
+              "icon": "lucide:flag"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Share numbers",
+              "description": "Report them, even when they dip.",
+              "icon": "lucide:eye"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Improve weekly",
+              "description": "Change one thing after every review.",
+              "icon": "lucide:repeat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "In their words",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Give us one owner and one measure, and we will do the rest.",
+            "attribution": "Frontline team, kickoff workshop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "Four dates to full rollout",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "March",
+                "what": "Pilot starts"
+              },
+              {
+                "when": "June",
+                "what": "First review"
+              },
+              {
+                "when": "September",
+                "what": "Rollout begins"
+              },
+              {
+                "when": "December",
+                "what": "All sites live"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "layout": "metrics-beside",
+      "title": "Early results",
+      "subtitle": "From the first two sites.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "18%",
+            "label": "Lower cost per case"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "23",
+            "label": "Bottlenecks removed"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "$2.5M",
+            "label": "Savings found so far"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-chart",
+      "layout": "chart",
+      "title": "The gain widens every quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Last year",
+                "This year"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  61,
+                  65
+                ],
+                [
+                  "Q2",
+                  64,
+                  73
+                ],
+                [
+                  "Q3",
+                  67,
+                  81
+                ],
+                [
+                  "Q4",
+                  70,
+                  89
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "This year"
+              ]
+            },
+            "alt": "Columns for four quarters, last year and this year. This year is higher in every quarter and the gap grows from the first quarter to the fourth."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Back the plan through autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@rheinworks-mobility.example"
+        }
+      ]
     }
-  },
+  ],
   "extensions": {
     "example": {
       "folder": "international",
-      "density": "medium",
       "scenario": "german-works-council-update",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -301,56 +332,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "transformation-arc": {
-          "name": "Transformation Arc (Before / After / Bridge)",
-          "summary": "Marketing-copy arc adapted for slides: paint the painful 'before,' contrast it with a vivid 'after,' then deliver the bridge that gets the audience from one to the other. Tight, persuasive, and ideal for short pitches, landing-page-style decks, and product-marketing teasers.",
-          "audienceFit": [
-            "customers",
-            "prospects",
-            "marketing-teams",
-            "general-audience"
-          ],
-          "duration": {
-            "min": 3,
-            "max": 15
-          },
-          "tags": [
-            "marketing",
-            "copywriting",
-            "pitch",
-            "persuasive"
-          ],
-          "beats": [
-            {
-              "id": "before",
-              "name": "Before",
-              "description": "Describe the audience's current world in the first person they recognize. Specific frustrations, specific costs, specific moments of friction. The clearer the 'before' lands, the more the rest of the deck has to push against."
-            },
-            {
-              "id": "after",
-              "name": "After",
-              "description": "Paint the world the audience could be in instead. Concrete outcomes, not feature lists — what a day looks like, what a quarter feels like, what becomes effortless that used to hurt. Make it desirable and credible at the same time."
-            },
-            {
-              "id": "bridge",
-              "name": "Bridge",
-              "description": "Show the path from before to after: the product, service, or change that closes the gap. Lead with the simplest user-visible thing they do; the architecture can wait. The bridge must feel proportionate to the transformation it promises."
-            },
-            {
-              "id": "evidence",
-              "name": "Evidence",
-              "description": "Prove the bridge has carried others across. One or two strong customer stories, before/after metrics, or named logos with concrete outcomes. Choose proof that maps directly to the 'after' you painted, not generic credibility markers."
-            },
-            {
-              "id": "ask",
-              "name": "Ask",
-              "description": "Close with the single low-friction action that starts the audience across the bridge. Make it small enough to act on now and meaningful enough to count as commitment.",
-              "layout": "list"
-            }
-          ]
-        }
-      },
       "audiences": {
         "regulatory": {
           "name": "Regulatory / Compliance",
@@ -373,32 +354,6 @@
             "external",
             "compliance",
             "policy"
-          ]
-        },
-        "all-hands": {
-          "name": "All Hands",
-          "summary": "The full company — mixed roles, mixed seniority, looking for context, signal, and inclusion.",
-          "description": "An all-hands audience spans the whole company. Frame the period in terms anyone can grasp: what we did, what mattered, and what's next. Highlight people and teams; surface successes and challenges; close on a forward-looking note. Avoid lapsing into function-specific jargon.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "informational",
-          "attentionBudgetMinutes": 60,
-          "recommendedNarratives": [
-            "company-intro",
-            "weekly-progress",
-            "qbr",
-            "rags-to-riches",
-            "heros-journey",
-            "what-so-what-now-what"
-          ],
-          "recommendedTones": [
-            "casual",
-            "inspirational",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "company-wide"
           ]
         }
       },
@@ -465,12 +420,12 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
@@ -479,22 +434,22 @@
           "variants": [
             {
               "id": "light",
-              "name": "Paper",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
+              "id": "sand",
+              "name": "Sand",
               "variant": "light2"
             },
             {
               "id": "accent",
-              "name": "Brick",
+              "name": "Sea green",
               "variant": "accent1"
             },
             {
-              "id": "moss",
-              "name": "Moss",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
                 "background": "dark2",
                 "accents": [
@@ -509,90 +464,10 @@
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
+            "default",
+            "modern",
+            "calm",
             "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "luxury": {
-          "name": "Luxury",
-          "accent1": "#7B661D",
-          "accent2": "#D1724D",
-          "accent3": "#922138",
-          "accent4": "#649492",
-          "accent5": "#2C584E",
-          "accent6": "#72909E",
-          "dark1": "#322E29",
-          "dark2": "#203B35",
-          "followedHyperlink": "#922138",
-          "hyperlink": "#7B661D",
-          "light1": "#F9F6F2",
-          "light2": "#EEE8DF",
-          "summary": "Muted metallic and deep tones for premium, high-stakes decks.",
-          "description": "A restrained luxury palette with gold, terracotta, dark green, and blue-gray support for premium narratives.",
-          "tags": [
-            "luxury",
-            "premium",
-            "sophisticated",
-            "grounded",
-            "exclusive"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "arial": {
-          "name": "Arial",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Arial Black",
-          "minor": "Arial",
-          "textSample": "Simple and clear",
-          "type": "sans-serif",
-          "description": "Arial is a sans serif OPF font scheme for Latin presentations, using Arial Black for headings with Arial for body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
           ]
         }
       },
@@ -631,11 +506,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -645,58 +520,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -712,7 +583,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -723,17 +595,170 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "comparison": {
+          "name": "Comparison",
+          "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "first",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Compare alternatives using parallel information. Keep the same criteria and level of detail for every option.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/comparison.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
           }
         },
         "timeline": {
@@ -781,11 +806,44 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
           "tags": [
-            "Text"
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
           ],
           "direction": "column",
           "regions": [
@@ -795,16 +853,133 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "chart",
+                "group",
+                "diagram"
               ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "eye": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z",
+            "flag": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+            "repeat": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"
           }
         }
       }

@@ -1,0 +1,41 @@
+{
+  "deck": "generated/education/campus-energy-action-brief.opf.json",
+  "entries": {
+    "generated/education/campus-energy-action-brief.opf.json#0": {
+      "sha256": "3550d561d43578be307fd18176e87a00b13a2010daf35a3422f1bc2bb34fcc06",
+      "bytes": 5440
+    },
+    "generated/education/campus-energy-action-brief.opf.json#1": {
+      "sha256": "894bd1f91f48aac4d71117a27d6ccb24db45eb1170c7cdce6ca294e04e734202",
+      "bytes": 7219
+    },
+    "generated/education/campus-energy-action-brief.opf.json#2": {
+      "sha256": "a588f17082b1a2e6564e3b465deeefd7d6474c6fd1e6fb36bce0d360e56fda6c",
+      "bytes": 5729
+    },
+    "generated/education/campus-energy-action-brief.opf.json#3": {
+      "sha256": "712d8748ab7ab3bb39284ba468487c8c16328fd5c23e090c694148fd951675bc",
+      "bytes": 7132
+    },
+    "generated/education/campus-energy-action-brief.opf.json#4": {
+      "sha256": "c02c4eca4478c155a36e41103cb698e9af749a475c543c77fd7e45ee68e1dc80",
+      "bytes": 8230
+    },
+    "generated/education/campus-energy-action-brief.opf.json#5": {
+      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
+      "bytes": 3577
+    },
+    "generated/education/campus-energy-action-brief.opf.json#6": {
+      "sha256": "90d40b970178a367cb5d2e8fecbfb9be560844611a4c0830bc7e66bb79c05656",
+      "bytes": 10014
+    },
+    "generated/education/campus-energy-action-brief.opf.json#7": {
+      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
+      "bytes": 9691
+    },
+    "generated/education/campus-energy-action-brief.opf.json#8": {
+      "sha256": "1ccef4cbc004c3a44ee8a7e8ad0eca09bf8ed83e54b417ec9f1c3c73d7078f03",
+      "bytes": 6140
+    }
+  }
+}

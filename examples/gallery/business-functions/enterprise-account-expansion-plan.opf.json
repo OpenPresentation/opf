@@ -1,275 +1,250 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Enterprise Account Expansion Plan",
-  "description": "Enterprise Account Expansion Plan is a fictional OPF example for sales teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "enterprise-account-expansion-plan",
-  "language": "en-GB",
+  "description": "A fictional 10-slide deck for AtlasWorks (Sales) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "investor",
-    {
-      "id": "regulatory",
-      "attentionBudgetMinutes": 25,
-      "technicalFluency": "medium",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "pitch-deck"
-      ],
-      "recommendedTones": [
-        "inspirational"
-      ]
-    }
+    "investor"
   ],
-  "purpose": {
-    "id": "report",
-    "outcome": "Grow the strategic account through a measurable multi-threaded plan",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "inspirational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "pitch-deck",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "slate-gray",
-      "primary": "#7AB7A6",
-      "secondary": "#D6A078",
-      "accent": "#E297A9",
-      "background": "#0F172A",
-      "text": "#F8FAFC",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "tenorite",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:9",
-    "background": "dark1",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Sales",
-      "title": "Enterprise Account Expansion Plan",
-      "subtitle": "AtlasWorks Sales",
-      "notes": "Open by naming the decision: Grow the strategic account through a measurable multi-threaded plan."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "AtlasWorks should focus the next cycle on ",
-        {
-          "text": "grow the strategic account through a measurable multi-threaded plan",
-          "bold": true,
-          "color": "#7AB7A6"
-        },
-        " while making the operating tradeoffs clear to sales stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "waterfall",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              20
-            ],
-            [
-              "Q2",
-              24
-            ],
-            [
-              "Q3",
-              27
-            ],
-            [
-              "Q4",
-              31
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Sales",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Sales execution path",
-        "description": "Major milestones for AtlasWorks.",
-        "events": [
-          {
-            "when": "Jun",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Jul",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Aug",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Sep",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for grow the strategic account through a measurable multi-threaded plan.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "report",
+  "tone": "inspirational",
   "organization": {
     "id": "atlasworks",
     "name": "AtlasWorks",
-    "legalName": "AtlasWorks, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "atlasworks.example",
-    "email": "hello@atlasworks.example",
-    "phone": "+15551000025",
-    "tagline": "Grow the strategic account through a measurable multi-threaded plan",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@atlasworks",
-      "x": "https://x.example/atlasworks"
-    }
+    "domain": "atlasworks.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "atlasworks",
-    "bio": "Leads sales planning for AtlasWorks.",
-    "socials": {
-      "mastodon": "@atlasworks-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Grow the strategic account through a measurable multi-threaded plan",
-  "duration": 10,
-  "tags": [
-    "business-functions",
-    "sales",
-    "report",
-    "inspirational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEHklEQVR42u3dvWrcWBiAYadWccppPFs43YCLVJvW92BwN4HB9cEYfEja6VInjUNQ6cJdim2nN+wwN7BVAvEFLCpSza4WOWwCZnfsc0aT6Hng6wWSXvSvvT0AAAAAAAAAAAAAAAAAAAAAAAD4cYUUD0KK85DiIqS42nCWIcXrkOK09HI2dTVt6uq6qatlU1erDWfR1NW8qasDaxy4i995SHGdaW5CiocFwnfY1NVNU1frTHNuzYP45Yzf3XwKKY4zxm/c1NWnjPETQRC/f05714XmKmMArwrE726cDsNAAzgvGMB29jPEb79g/NqZ2xJgmAFcFA7gcYYAHhcO4MKWAMMM4KpwAE8zBPC0cABXtgQQQAEEBFAAe1ofo8lFGE1+D6PJlzCarI35gedLty1fCKAA/lf4nnYbix3H/IzTbttPBVAA7wug+JmfPoICKID3nfbaQcwQ5kIABdDRn3EUKIAC2AXQDQ8zmBsjAiiA3wfQjmEGMwIogI4AjSNAARRA1wCNa4AC6C6wHcO4C9xLAJeFAzjLEMBZ4QAuPQdozDCfA7wuHMCjDAE8KhzAa2+CGDPMN0GmBeN3m2s5m7q6LRjA6c6sD+8CG+8Cbz2CN4UCeJYxgGeF4nezBwxX+wOj7h8eOeN3mXs5m7q6zBy/9h8jh7YAEMFx+w+PHKe9OY/87jkSzHE63P5jZGzNA/8O4X77Gfv28ZUNZ5bjhseGN0Zm3SMym0z7ef19axoAAAAAAAAAAAAAAICHC6PJ8zCavAyjybswmtRmEPOuW+fP7QEMOX4nYjD4ObEn8G0YUvw1pPgqpPgmpPi20LwOKZ6EFJ/0eOQnAKZ2JMhd+H4JKX4o/LXq7+dzSPFFDwF8acc33by094tfG78/thy/Ih9y/Z8BdM3PfL0mqAAC+KHH+N3Nsy0G0I5vvo4CuOa33oF57wjQOAIcmPZjod1HQzf90Gj7cdKjDAF8tSMB/OgaoHENcDjhG3efiX/sp+bbz9WfPSKAb3YkgGt3gY27wMOI32H3g6CcPxy6fGAA3w4tgHueAzSeA+w1gDeFfjl5JoAbHwl6E8SbIGwxftOCPxy/FUBglwN4XTCA601vjAggsM0ALgsHcCaAwK4GcFU4gKcCCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAog8KAALgoH8FgAgV0N4LxwAPcFENjVAB4UjN/VpssjgMC2I3heIH7tP0bGAggMLYLtP0YOH7IcAgj0eTo8726MrDacZfd5/eljliGk+HpHAvinLQLYqpDiyY4EcGFtANsO4JOQ4ucdCODM2gD6iOCLnuP3m7UA9BnBs77iF1KsrAGg7wg+Cym+//t09GPpGx7tNT+nvQAAAAAAAAAAAAAAAACl/QV0+qaaAjSSigAAAABJRU5ErkJggg==",
-      "alt": "AtlasWorks logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/atlasworks-demo.mp4",
-      "title": "Sales walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/enterprise-account-expansion-plan.csv",
-      "mediaType": "text/csv",
-      "title": "Enterprise Account Expansion Plan data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Enterprise Account Expansion Plan",
+      "subtitle": "AtlasWorks, midyear review",
+      "notes": "Open by naming the decision: grow the strategic account through a measurable multi-threaded plan."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Last quarter",
+              "description": "What the numbers say."
+            },
+            {
+              "text": "This quarter",
+              "description": "The work ahead."
+            },
+            {
+              "text": "Your call",
+              "description": "One decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "2",
+            "label": "Open risks",
+            "description": "Ahead of target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "32%",
+            "label": "Shorter cycle time",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "83%",
+            "label": "Weekly targets met",
+            "description": "Target met"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "One step causes half the delay",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Step",
+                "Share of waiting time"
+              ],
+              "rows": [
+                [
+                  "Handoffs",
+                  47
+                ],
+                [
+                  "Approvals",
+                  24
+                ],
+                [
+                  "Rework",
+                  20
+                ],
+                [
+                  "Other",
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Handoffs"
+              ]
+            },
+            "alt": "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest."
+          }
+        },
+        {
+          "text": "Handoffs cause about half of all waiting. Fix them first."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "Three options, one recommendation",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Option",
+              "Cost",
+              "First result"
+            ],
+            "rows": [
+              [
+                "Hold the current course",
+                "Lowest",
+                "None"
+              ],
+              [
+                "Pilot at two sites",
+                "Moderate",
+                "One quarter"
+              ],
+              [
+                "Roll out everywhere",
+                "Highest",
+                "Three quarters"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "This quarter",
+      "subtitle": "Part two: the work ahead"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "A voice from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "For the first time, the weekly review ends with a decision.",
+            "attribution": "Steering group member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "layout": "cycle",
+      "title": "The weekly rhythm",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Collect the number",
+            "Review it together",
+            "Agree one change",
+            "Try it for a week"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Let us start with two sites",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@atlasworks.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "business-functions",
-      "density": "medium",
       "scenario": "enterprise-account-expansion-plan",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -277,113 +252,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "pitch-deck": {
-          "name": "Startup Pitch Deck",
-          "summary": "The canonical investor-pitch arc, drawn from Sequoia and Y Combinator's templates. Optimized for 10–20 minute meetings with VCs and angels. Each beat answers the question an investor will ask next.",
-          "audienceFit": [
-            "investors",
-            "venture-capitalists",
-            "angels",
-            "advisors"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 20
-          },
-          "tags": [
-            "startup",
-            "fundraising",
-            "pitch",
-            "investor"
-          ],
-          "beats": [
-            {
-              "id": "opening",
-              "name": "Opening",
-              "description": "Open with the company name, logo, and a one-line tagline that doubles as a positioning statement. Set the visual tone for the deck. Keep it confident and uncluttered — this is the cover.",
-              "layout": "cover"
-            },
-            {
-              "id": "purpose",
-              "name": "Company Purpose",
-              "description": "State in a single sentence what the company does and why it exists. Should be immediately understandable without industry jargon. Often doubles as the answer to 'so what do you do?'"
-            },
-            {
-              "id": "problem",
-              "name": "Problem",
-              "description": "Describe the pain point you solve. Make it concrete with a specific user or customer scenario. The more visceral and recognizable the problem, the stronger the rest of the pitch lands."
-            },
-            {
-              "id": "why-now",
-              "name": "Why Now",
-              "description": "Explain the technological, regulatory, behavioral, or market shift that makes this opportunity possible today and impossible five years ago. Investors want to know why this is a window, not just an idea."
-            },
-            {
-              "id": "market",
-              "name": "Market Size",
-              "description": "Size the opportunity. Top-down (TAM/SAM/SOM) or bottom-up (units × price). Show how big the prize is if you win, and why this market is attractive to a venture-scale outcome."
-            },
-            {
-              "id": "competition",
-              "name": "Competition",
-              "description": "Map the competitive landscape honestly. A 2x2 matrix or feature-comparison grid is fine; what matters is showing you understand the alternatives and where you uniquely fit. Naïve 'no competition' answers tank credibility."
-            },
-            {
-              "id": "solution",
-              "name": "Solution",
-              "description": "Show how you solve the problem and why your approach is uniquely better. Lead with the outcome for the customer, then show the mechanism. This is where you connect problem to product."
-            },
-            {
-              "id": "product",
-              "name": "Product",
-              "description": "Give the product its own moment. Screenshots or a key visual that captures what users actually see and feel. Pick one strong frame over a montage of small ones."
-            },
-            {
-              "id": "demo",
-              "name": "Demo",
-              "description": "Walk through the core user flow end-to-end. Show real software solving a real problem in a real workflow — not a marketing reel. If a live demo is too risky, use a tightly edited recording with narration."
-            },
-            {
-              "id": "traction",
-              "name": "Traction",
-              "description": "Prove momentum with one credible headline metric. Revenue, users, growth rate, customer logos — whatever best shows the business is working. One strong chart beats five vanity numbers."
-            },
-            {
-              "id": "growth",
-              "name": "Growth Drivers",
-              "description": "Show how the headline metric got there and where it's going. Cohorts, retention, expansion, channel mix — whatever explains the engine behind the number. Investors back the trajectory, not the snapshot."
-            },
-            {
-              "id": "business-model",
-              "name": "Business Model",
-              "description": "Explain how the company makes money. Pricing, unit economics, sales motion, payback period. Should answer: what does it cost to acquire a customer, and what do they pay you?"
-            },
-            {
-              "id": "team",
-              "name": "Team",
-              "description": "Establish why this team uniquely wins this market. Founder backgrounds, relevant experience, prior outcomes, key advisors. Investors back people first; make the case."
-            },
-            {
-              "id": "financials",
-              "name": "Financials",
-              "description": "Show the financial picture: historical revenue, burn, runway, and forward projection. Be conservative-but-credible — investors will discount aggressive numbers and reward defensible ones."
-            },
-            {
-              "id": "ask",
-              "name": "The Ask",
-              "description": "State the round size, intended use of funds, and what milestones the capital takes you to. Be specific — investors should leave knowing exactly what you want and what they get.",
-              "layout": "list"
-            },
-            {
-              "id": "closing",
-              "name": "Closing",
-              "description": "Close on a strong final image: logo, contact info, and the one line you most want the investor to remember. Leave space for the conversation that follows.",
-              "layout": "closing"
-            }
-          ]
-        }
-      },
       "audiences": {
         "investor": {
           "name": "Investor",
@@ -406,29 +274,6 @@
             "external",
             "capital",
             "fundraising"
-          ]
-        },
-        "regulatory": {
-          "name": "Regulatory / Compliance",
-          "summary": "Government agencies, auditors, or compliance bodies reviewing adherence to rules and standards.",
-          "description": "Government agencies, auditors, and compliance bodies reviewing adherence to rules and standards. Lead with evidence, date-stamp material, cite document references, and map each claim to the requirement it satisfies. Moderate chart density; 20-40 slides with an appendix.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 60,
-          "recommendedNarratives": [
-            "situation-complication-resolution",
-            "pyramid-principle"
-          ],
-          "recommendedTones": [
-            "formal",
-            "technical",
-            "authoritative"
-          ],
-          "tags": [
-            "external",
-            "compliance",
-            "policy"
           ]
         }
       },
@@ -496,134 +341,63 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Paper",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Brick",
-              "variant": "accent1"
-            },
-            {
-              "id": "moss",
-              "name": "Moss",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "slate-gray": {
-          "name": "Slate Gray",
-          "accent1": "#566875",
-          "accent2": "#7990A0",
-          "accent3": "#454F58",
-          "accent4": "#8C8781",
-          "accent5": "#525C64",
-          "accent6": "#7E90A6",
-          "dark1": "#2A2F34",
-          "dark2": "#2A3843",
-          "followedHyperlink": "#454F58",
-          "hyperlink": "#566875",
-          "light1": "#F5F7FA",
-          "light2": "#E6ECF0",
-          "summary": "Slate grays and soft near-black text for understated executive communication.",
-          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
-          "tags": [
-            "neutral",
-            "minimal",
-            "mature",
-            "analytical",
-            "restrained"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -662,11 +436,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -676,58 +450,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -743,7 +513,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -754,24 +525,26 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
           "tags": [
-            "Groups of items"
+            "Visuals"
           ],
           "direction": "column",
           "regions": [
@@ -779,19 +552,9 @@
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
               "name": "body",
               "accepts": [
-                "timeline",
-                "diagram"
+                "table"
               ],
               "flow": "column"
             },
@@ -799,25 +562,114 @@
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text",
-                "list",
-                "metric"
+                "text"
               ],
               "role": "supporting",
-              "flow": "auto"
+              "max": 1
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
           "tags": [
             "Text"
           ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "cycle": {
+          "name": "Cycle",
+          "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
@@ -826,16 +678,122 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "cycle"
+            }
+          ],
+          "description": "Show 2 to 8 steps that repeat, where the last leads back to the first (a review loop, a product lifecycle, a feedback cycle). Write one short list entry per step, in order; the first is drawn at the top and the rest clockwise, with an arrow from each to the next.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cycle.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

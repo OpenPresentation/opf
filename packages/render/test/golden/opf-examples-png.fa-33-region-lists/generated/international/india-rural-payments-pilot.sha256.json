@@ -1,0 +1,37 @@
+{
+  "deck": "generated/international/india-rural-payments-pilot.opf.json",
+  "entries": {
+    "generated/international/india-rural-payments-pilot.opf.json#0": {
+      "sha256": "7b47be48a6a2a59f4c070edf7eba6b5c3fcda027cb5ffb2c1c6bfdfeb112179f",
+      "bytes": 4840
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#1": {
+      "sha256": "b2ca7f7905ec0348e04406b141662a0069a2d8ba4d2a9d65f9d053c7314e7a79",
+      "bytes": 6835
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#2": {
+      "sha256": "14f57a93ec9a8b0990a4ea8e47027a5b3df9265a4227319ab08e258e8d635a38",
+      "bytes": 7044
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#3": {
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#4": {
+      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
+      "bytes": 12174
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#5": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#6": {
+      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
+      "bytes": 8412
+    },
+    "generated/international/india-rural-payments-pilot.opf.json#7": {
+      "sha256": "7eb19c387f1b373c8920484bdb11396942dd993e339328e110a88e3803f0d6b2",
+      "bytes": 6011
+    }
+  }
+}

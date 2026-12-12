@@ -1,0 +1,53 @@
+{
+  "deck": "generated/government/wildfire-evacuation-preparedness.opf.json",
+  "entries": {
+    "generated/government/wildfire-evacuation-preparedness.opf.json#0": {
+      "sha256": "c0621c85d60f0c80b8a47626462945b4a64739477158bbb1478b6a0f0408569e",
+      "bytes": 6564
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#1": {
+      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
+      "bytes": 6442
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#2": {
+      "sha256": "ef4cff9e819fec37c4026f06dcc43e05aa005b1fee1fa8ba0d2edef17949aaa4",
+      "bytes": 5745
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#3": {
+      "sha256": "45ff80d278d72d0affea72d86b45414bdfd17276feb9119e5504a91909fd814d",
+      "bytes": 7320
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#4": {
+      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
+      "bytes": 8987
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#5": {
+      "sha256": "0085134a90c725685d16d2f3c68d5582be681315d93dfb6b13f801c6057316d4",
+      "bytes": 10517
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#6": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#7": {
+      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
+      "bytes": 11752
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#8": {
+      "sha256": "62023a0ded78a8ca0d960b4dede8fe5db10caa781ebb01557becbcf0155a5187",
+      "bytes": 6883
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#9": {
+      "sha256": "364506a0bdf14b8d7e046365678b40cb46f5a0ab1cf984959c9a46d255736ea8",
+      "bytes": 7858
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#10": {
+      "sha256": "419b4130b8b6223f0d58784dedd69107ca07b65e288973229a7d991e3d7f6a45",
+      "bytes": 6995
+    },
+    "generated/government/wildfire-evacuation-preparedness.opf.json#11": {
+      "sha256": "a70b8946566d28b705a7bb50e50763ac10ebfb21cc0d005c094bcaea0d20e24b",
+      "bytes": 6394
+    }
+  }
+}

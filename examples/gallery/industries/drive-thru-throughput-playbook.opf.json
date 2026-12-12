@@ -1,291 +1,265 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Drive Thru Throughput Playbook",
-  "description": "Drive Thru Throughput Playbook is a fictional OPF example for quick service restaurants teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "drive-thru-throughput-playbook",
-  "language": "en-AU",
+  "description": "A fictional 10-slide deck for Tempo Burger Group (Quick service restaurants) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "technical",
-    {
-      "id": "candidates",
-      "attentionBudgetMinutes": 33,
-      "technicalFluency": "mixed",
-      "decisionPower": "informational",
-      "recommendedNarratives": [
-        "golden-circle"
-      ],
-      "recommendedTones": [
-        "casual"
-      ]
-    }
+    "technical"
   ],
-  "purpose": {
-    "id": "plan",
-    "outcome": "Increase lunch peak capacity with staffing and menu simplification",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "casual",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "golden-circle",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "bold-red",
-      "primary": "#AB1036",
-      "secondary": "#6B27D5",
-      "accent": "#035B8C",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "poppins",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:10",
-    "background": {
-      "type": "pattern",
-      "pattern": {
-        "preset": "wdUpDiag",
-        "foregroundColor": "#CBD5E1",
-        "backgroundColor": "#FFFFFF"
-      },
-      "opacity": 0.18
-    },
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Quick service restaurants",
-      "title": "Drive Thru Throughput Playbook",
-      "subtitle": "Tempo Burger Group Quick service restaurants",
-      "notes": "Open by naming the decision: Increase lunch peak capacity with staffing and menu simplification."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Tempo Burger Group should focus the next cycle on ",
-        {
-          "text": "increase lunch peak capacity with staffing and menu simplification",
-          "bold": true,
-          "color": "#AB1036"
-        },
-        " while making the operating tradeoffs clear to quick service restaurants stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "pie",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              27,
-              24
-            ],
-            [
-              "Q2",
-              31,
-              26
-            ],
-            [
-              "Q3",
-              34,
-              28
-            ],
-            [
-              "Q4",
-              38,
-              30
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Quick service restaurants",
-            "Program lead",
-            "On track",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "Watch",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "At risk",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Quick service restaurants execution path",
-        "description": "Major milestones for Tempo Burger Group.",
-        "events": [
-          {
-            "when": "Aug",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Sep",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Oct",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "May",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for increase lunch peak capacity with staffing and menu simplification.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "plan",
+  "tone": "casual",
   "organization": {
     "id": "tempo-burger-group",
     "name": "Tempo Burger Group",
-    "legalName": "Tempo Burger Group, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "tempo-burger-group.example",
-    "email": "hello@tempo-burger-group.example",
-    "phone": "+15551000015",
-    "tagline": "Increase lunch peak capacity with staffing and menu simplification",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@tempo-burger-group",
-      "x": "https://x.example/tempo-burger-group"
-    }
+    "domain": "tempo-burger-group.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "tempo-burger-group",
-    "bio": "Leads quick service restaurants planning for Tempo Burger Group.",
-    "socials": {
-      "mastodon": "@tempo-burger-group-speaker"
-    }
+  "takeaway": "Increase lunch peak capacity with staffing and menu simplification",
+  "design": {
+    "theme": "studio"
   },
-  "author": "OPF Example Generator",
-  "takeaway": [
-    "Increase lunch peak capacity with staffing and menu simplification",
-    "The next decision and owner should be visible on the final slide."
-  ],
-  "duration": 23,
-  "tags": [
-    "industries",
-    "quick-service-restaurants",
-    "plan",
-    "casual",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPElEQVR42u3dP0scWxjAYeWUKbbcRlOcdAsWVkmb7xDY7giS5nQSELS1s9YmQQLTpLCzSLvdFMIVv0AqA+YDpEq19+5llSC4ccOc3XHneeDtB+bMj/m7u7YGAAAAAAAAAAAAAAAAAAAAAAAAz1fIVQy5Ogq5GoVcXc85VyFX5yFXqfR2xjqlWKfzWKerWKfrOWcU63QU6xTtceAufh9CrsYNzWXI1VaB8G3FOl3GOo0bmg/2PIhfk/G7m+8hV5sNxm8z1ul7g/ETQRC//y97x4XmS4MB/FIgfnfjchg6GsCjggGczEYD8dsoGL/JHFkJ0M0AjgoH8F0DAXxXOIAjKwG6GcDrwgF830AA3xcO4LWVAAIogIAACuBy9PqD/V5/8E+vP/jV6w/Gxjzj+TVdy/sCKIB/Ct+r6WJx4JhVnMnafiWAAvhYAMXPrHwEBVAAH7vsdYCYLsy+AAqgsz/jLFAABXAaQA88TGcejAigAD4MoAPDdGYEUACdARpngAIogO4BGvcABdBTYAeG8RR4KQG8KhzA3QYCuFs4gFfeAzSmm+8BnhcO4NsGAvi2cADPfQliTDe/BEkF4/ejqe2MdfpRMICpLfvDt8DGt8CLj+BloQDuNRjAvULxu1wDumvyB0bT//BoMn4fm97OWKePDcdv8h8jW1YAiODm5D88mrjsbfLM75EzwSYuhyf/MbJpzwO/h3Bj8jP2k9dX5pzdJh54zPlgZHf6isw8M/l5/Q17GgAAAAAAAAAAAAAAgL/X6w/e9PqDg15/8KnXH3w2nZhP033+xhFAl+M3FIPOz9CRsCCxTuuxTsNYp+NYp9NCcxLrdBjr9PpvtzPk6nXI1WHI1UnI1WmhOQ65GoZcrS/xzE8AzGdngouJ306s023hX1l+OBexTi/nCN/LkKuLwr9W/XBuQ652lhDAAwe+mc6BQpWN396Cw/f7fHtKBKfx+7bg+BX5IdcnBtA9P3N/T1ClysVve4nxuz8TfEIAL5YYv7vZXmAAHfjmfpSqXADPWhDA8ax7gtN7fuMWzJkzQOMMcLUCeNOSAB7OCOBhSwJ44x6gcQ9wtQI4bsmczAjgSUsCOPYU2HgKLIAl5nRGAE+7FkDvARrvAQpgpwO45ksQX4IggF0OICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAIIACKIAggAIogCCAAiiAIIACKIAggAIogCCAAggIoAACAiiAwLMM4M+WBPB4RgCPWxLAn1YMrFYARy0J4HBGAIctCeDIioHVCuBuC+J3G+u0PiOA6yFXty0I4K4VA6sXwa9LDuDOn7Yx5GpnyfH7aqXAagbwxRIjuPfU7Qy52ltW/EKuXlgpsPqXw6MFPBi5iXU6i3XanncbQ662Q67O/rscvSn9wGNyz89lLwAAAAAAAAAAAAAAAEBp/wI69SZ0TtSwRQAAAABJRU5ErkJggg==",
-      "alt": "Tempo Burger Group logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Drive Thru Throughput Playbook",
+      "subtitle": "Tempo Burger Group, year-end review",
+      "notes": "Open by naming the decision: increase lunch peak capacity with staffing and menu simplification."
     },
-    "demo-video": {
-      "src": "./media/tempo-burger-group-demo.mp4",
-      "title": "Quick service restaurants walkthrough",
-      "mediaType": "video/mp4"
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The problem",
+              "description": "What the data shows."
+            },
+            {
+              "text": "The approach",
+              "description": "How we fix it."
+            },
+            {
+              "text": "The ask",
+              "description": "One decision today."
+            }
+          ]
+        }
+      ]
     },
-    "metric-data": {
-      "src": "./data/drive-thru-throughput-playbook.csv",
-      "mediaType": "text/csv",
-      "title": "Drive Thru Throughput Playbook data"
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "80%",
+            "label": "Adoption after sixty days"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "89%",
+            "label": "Teams on the new routine"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "26",
+            "label": "Days to the first result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Unplanned work is shrinking",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Planned work",
+                "Unplanned work"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  60,
+                  34
+                ],
+                [
+                  "Q2",
+                  61,
+                  27
+                ],
+                [
+                  "Q3",
+                  60,
+                  20
+                ],
+                [
+                  "Q4",
+                  61,
+                  13
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Unplanned work"
+              ]
+            },
+            "alt": "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter."
+          }
+        },
+        {
+          "text": "Unplanned work fell every quarter. That is time handed back to the teams."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "list",
+      "layout": "list",
+      "title": "Conditions for the rollout",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "A named owner at every site",
+            "Two weeks of baseline data",
+            "Training done before the start date",
+            "A review after thirty days"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The approach",
+      "subtitle": "Part two: how we fix it"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "In their words",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Give us one owner and one measure, and we will do the rest.",
+            "attribution": "Frontline team, kickoff workshop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "process",
+      "title": "Four steps to the first result",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Baseline",
+              "description": "Two weeks of numbers.",
+              "start": 1
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Pilot",
+              "description": "Two sites, one routine.",
+              "start": 2
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Review",
+              "description": "Compare with the baseline.",
+              "start": 3
+            }
+          ],
+          "numbering": "arabic"
+        },
+        {
+          "items": [
+            {
+              "text": "Decide",
+              "description": "Scale, adjust or stop.",
+              "start": 4
+            }
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Back the plan through autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@tempo-burger-group.example"
+        }
+      ]
     }
-  },
+  ],
   "extensions": {
     "example": {
       "folder": "industries",
-      "density": "medium",
       "scenario": "drive-thru-throughput-playbook",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -293,56 +267,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "golden-circle": {
-          "name": "Golden Circle (Why / How / What)",
-          "summary": "Simon Sinek's keynote arc: lead with belief, follow with method, finish with proof. Best for brand stories, mission-driven keynotes, and any deck where the audience needs to feel why before they can evaluate what.",
-          "audienceFit": [
-            "customers",
-            "employees",
-            "general-audience",
-            "press"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 30
-          },
-          "tags": [
-            "keynote",
-            "brand",
-            "mission",
-            "sinek"
-          ],
-          "beats": [
-            {
-              "id": "why",
-              "name": "Why",
-              "description": "Open with the belief or purpose that animates the work. Why does this exist, and why should anyone care beyond commerce? State it plainly and emotionally — the why is meant to be felt before it is understood."
-            },
-            {
-              "id": "how",
-              "name": "How",
-              "description": "Translate the belief into the principles that guide how you operate. The values, decisions, and trade-offs that make your approach distinctive. The 'how' is what people who share your why recognize as familiar."
-            },
-            {
-              "id": "what",
-              "name": "What",
-              "description": "Show the products, services, or outputs that the why and how produce. Concrete examples, not abstractions. The what is the artifact of the belief — proof that the why is more than rhetoric."
-            },
-            {
-              "id": "proof",
-              "name": "Proof",
-              "description": "Demonstrate the impact in lives, customers, or outcomes. Stories beat statistics here; specific people and moments earn the audience's belief better than aggregate numbers. End with proof that what you do works because of why you do it."
-            },
-            {
-              "id": "invitation",
-              "name": "Invitation",
-              "description": "Close by inviting the audience to share the belief — to buy, build, join, or evangelize. The strongest invitations don't argue; they assume alignment and offer a way in.",
-              "layout": "statement"
-            }
-          ]
-        }
-      },
       "audiences": {
         "technical": {
           "name": "Technical",
@@ -365,31 +289,6 @@
             "internal",
             "technical",
             "practitioner"
-          ]
-        },
-        "candidates": {
-          "name": "Candidates",
-          "summary": "Potential hires evaluating company, role, and people.",
-          "description": "Candidates are weighing a major life decision and have many alternatives. Lead with mission and why-now, show the team they'll work with, and be honest about the stage. Avoid generic recruiting copy — specifics build trust faster than polish.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "company-intro",
-            "golden-circle",
-            "rags-to-riches",
-            "venture-pitch"
-          ],
-          "recommendedTones": [
-            "inspirational",
-            "casual",
-            "authoritative"
-          ],
-          "tags": [
-            "external",
-            "hiring",
-            "recruiting"
           ]
         }
       },
@@ -456,143 +355,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
               "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "bold-red": {
-          "name": "Bold Red",
-          "accent1": "#9D3730",
-          "accent2": "#2A99A7",
-          "accent3": "#3A4B7A",
-          "accent4": "#D87234",
-          "accent5": "#8F6110",
-          "accent6": "#949063",
-          "dark1": "#352D2B",
-          "dark2": "#48302E",
-          "followedHyperlink": "#3A4B7A",
-          "hyperlink": "#9D3730",
-          "light1": "#FAF6F4",
-          "light2": "#F1E7E4",
-          "summary": "Confident red and teal accents for urgent, high-salience stories.",
-          "description": "A bold red-led scheme with teal and navy support. Use it when the deck needs urgency, contrast, and clear emphasis.",
-          "tags": [
-            "bold",
-            "urgent",
-            "energetic",
-            "decisive",
-            "impactful"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
+            "default",
             "modern",
             "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "poppins": {
-          "name": "Poppins",
-          "app": "google-slides",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Poppins",
-          "minor": "Poppins",
-          "textSample": "Clean and readable",
-          "type": "sans-serif",
-          "description": "Poppins is a sans serif OPF font scheme for Latin presentations, using Poppins for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "light"
           ]
         }
       },
@@ -631,11 +441,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -645,26 +455,28 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Visuals"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -673,30 +485,31 @@
             {
               "name": "body",
               "accepts": [
-                "chart",
-                "group",
-                "diagram"
+                "metric",
+                "group"
               ],
-              "flow": "grid"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text"
+                "text",
+                "list"
               ],
               "role": "supporting",
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -712,7 +525,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -723,62 +537,19 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
-            }
-          ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
         "list": {
@@ -805,6 +576,235 @@
           "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
+                "diagram"
+              ],
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

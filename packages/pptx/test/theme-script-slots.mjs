@@ -3,7 +3,8 @@ import {readFile} from 'node:fs/promises';
 import {unzipSync} from 'fflate';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {LANGUAGES, resolveScriptFonts} from '@openpresentation/opf/composition';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {resolvePresentation} from '@openpresentation/opf-render';
 import {fromPptx, toPptx, inventoryTypefaces} from '../dist/index.js';
 

@@ -12,8 +12,8 @@ const destination = path.join(packageRoot, "dist", "example-files");
 async function* decks(directory) {
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
-    // examples/showcase/ is not published (see generate-content.mjs): its photographs stay out of the package.
-    if (entry.isDirectory()) { if (directory !== examplesRoot || entry.name !== "showcase") yield* decks(file); }
+    // examples/showcase/ and examples/kinds/ are not published (see generate-content.mjs): their photographs stay out of the package.
+    if (entry.isDirectory()) { if (directory !== examplesRoot || (entry.name !== "showcase" && entry.name !== "kinds")) yield* decks(file); }
     else if (entry.name.endsWith(".opf.json")) yield file;
   }
 }
