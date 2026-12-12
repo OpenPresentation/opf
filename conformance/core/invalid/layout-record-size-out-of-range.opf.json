@@ -1,0 +1,1 @@
+{"name":"Region size out of range","slides":[{"title":"A","layout":"wide","blocks":[{"type":"text","text":"Body"}]}],"catalogs":{"custom":{"layouts":{"wide":{"name":"Wide","direction":"row","regions":[{"name":"title"},{"name":"main","size":150,"accepts":["text"]}]}}}}}

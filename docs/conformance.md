@@ -31,6 +31,9 @@ The Reader cases cover what a tool can decide from the document alone, with no c
 - **Ids and references:** the optional root `id` (the document id) is an opaque non-empty string (a UUID is only recommended), and it is not an element id, so a slide may use the same string; slide, payload, list item, bullet, timeline event and table row ids are non-empty strings, unique together in the document (one namespace); reference ids are unique;
   a citation, a dataset, an `asset:` reference and a `name:id` catalog prefix each resolve inside the document; groups
   nest at most 32 levels and do not mix child blocks with leaf content.
+- **Embedded layout records:** a custom layout record in `catalogs` has a region list the layout rules accept: no reserved
+  region name, a size above 0 and up to 100 (or `auto`), regions nested at most three levels. A tool reports such a record
+  as an invalid document, never fails while reading it.
 - **Extensions:** `extensions` is an object wherever it appears; tool data written next to OPF fields instead of under
   `extensions` is an error; what is inside `extensions` is opaque, so field names and ids in it are never validated or
   counted.
@@ -64,8 +67,8 @@ keyword or the documented rule the expectation rests on, so an implementer can c
 `errorAt` is the JSON Pointer of the expected error. A tool that reports error paths should report one at or inside it;
 the report counts how many do, but a different path never fails a case, because tools may point at a different node
 for the same mistake. A group in the manifest adds every technical example deck (`examples/technical/*.opf.json`) as a
-valid case, so the decks CI already validates are part of the suite. In November 2026 the suite has 168 cases: 40 valid
-core documents, 61 technical examples and 67 invalid documents.
+valid case, so the decks CI already validates are part of the suite. In December 2026 the suite has 174 cases: 42 valid
+core documents, 61 technical examples and 71 invalid documents.
 
 ## Run it
 
