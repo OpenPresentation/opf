@@ -2,28 +2,44 @@
   "deck": "gallery/industries/streaming-churn-winback-strategy.opf.json",
   "entries": {
     "gallery/industries/streaming-churn-winback-strategy.opf.json#0": {
-      "sha256": "6f3a4783ffe8394b094c672eded6a53f00927e4bdb9d5ee2bc5f3f9092db1595",
-      "bytes": 21504
+      "sha256": "a415fae702c3108504cb370e1782485865c31e2b584c88fcd20d857bb218856e",
+      "bytes": 6180
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#1": {
-      "sha256": "d51b0590abfc8c3f180088f7a07b7c135a80b808868e55dd693df13e226301f0",
-      "bytes": 25938
+      "sha256": "36632f8a085b83afbb03372953c6dcd0caef5ceae54d0125173e54d0fd72576b",
+      "bytes": 7274
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#2": {
-      "sha256": "70b1805ac4d30959c3600ea089079ad3dd4b69c85f55e670bd8a62bfe73d0ee2",
-      "bytes": 16395
+      "sha256": "b79296001aaabc6bc6da5103799ec15d6e0f6190e8ebfa9b4b032e49f055acbb",
+      "bytes": 9555
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#3": {
-      "sha256": "b981f2cfdcd36c6ea440f83c526da2343cd1645c330e952123092c6d58921453",
-      "bytes": 20483
+      "sha256": "57d7559923025c4a8d54b25a9539c5b3733fea94f7aa5681fb2548c984b2df73",
+      "bytes": 9092
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#4": {
-      "sha256": "0a7d0eed4aa11ad6c12dc1c3ed266a31ba2a0ee816ed5bb87a51943d51df29ee",
-      "bytes": 29376
+      "sha256": "1d35612d66195e4784b4c453ae3962c2d4cd2a94e1be3fc59aad3ad30a9fe42d",
+      "bytes": 11530
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#5": {
-      "sha256": "3eed58c55401ee713a819259ceab0f3cbb678f33ce39ac7d46f9d40861ef66af",
-      "bytes": 22335
+      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
+      "bytes": 2830
+    },
+    "gallery/industries/streaming-churn-winback-strategy.opf.json#6": {
+      "sha256": "0703f3636af3b69695473bd0312844f0942d728c732e9ab28fbbaaae659a3353",
+      "bytes": 11675
+    },
+    "gallery/industries/streaming-churn-winback-strategy.opf.json#7": {
+      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
+      "bytes": 7028
+    },
+    "gallery/industries/streaming-churn-winback-strategy.opf.json#8": {
+      "sha256": "fc3bb25c551e24ad32acfff404a16cd02e3b7ff01580e79ce942224872007e86",
+      "bytes": 7760
+    },
+    "gallery/industries/streaming-churn-winback-strategy.opf.json#9": {
+      "sha256": "5d24f598420c021844beebd43e5c54d742ed10f435e974e1e623a6b40232b7b6",
+      "bytes": 6233
     }
   }
 }

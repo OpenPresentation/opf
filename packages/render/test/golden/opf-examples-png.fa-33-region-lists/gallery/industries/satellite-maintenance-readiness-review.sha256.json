@@ -2,28 +2,52 @@
   "deck": "gallery/industries/satellite-maintenance-readiness-review.opf.json",
   "entries": {
     "gallery/industries/satellite-maintenance-readiness-review.opf.json#0": {
-      "sha256": "5802d5bde8f89233374d81a40d2c66069dbd0eb563fa773c73a6b9da03afa008",
-      "bytes": 17761
+      "sha256": "b28752bc1379e532f542fb269351cffcfd7508606f5557be0ebfea3f6a5a4408",
+      "bytes": 6561
     },
     "gallery/industries/satellite-maintenance-readiness-review.opf.json#1": {
-      "sha256": "759f4af60111a0a713cb7ad12bedcf89a2b87f98ff1ee03641e3ef2737063b90",
-      "bytes": 23051
+      "sha256": "374072f6c55f8cfa18ec3fc0c9afec3394297fca27cf2b911cbccd6380e737e8",
+      "bytes": 7086
     },
     "gallery/industries/satellite-maintenance-readiness-review.opf.json#2": {
-      "sha256": "2fda780f0d888483673fc3f4fd4a8849660eb74020ac3a7a221f1c00058a9ff3",
-      "bytes": 14946
+      "sha256": "57fea81bb7349ab8b297fed39e19f106a3d59ebf23d6b829ec0a0d7f9ab2e47f",
+      "bytes": 9169
     },
     "gallery/industries/satellite-maintenance-readiness-review.opf.json#3": {
-      "sha256": "18f5f636de0e7f07a1c40d629d6038da8e0d425269861dc255acb60651c14ee1",
-      "bytes": 18759
+      "sha256": "6e604e2e4f86e96ef79f1e0c5240640adfc31e5a23526a5c724e6f0addfc8c3a",
+      "bytes": 7035
     },
     "gallery/industries/satellite-maintenance-readiness-review.opf.json#4": {
-      "sha256": "29a4b4ca5c2cded32a78587ca54620d78c4dd635a6d32552318a30d8856f0144",
-      "bytes": 27047
+      "sha256": "fc84d62d1b55ae73efb2a8479310d25536d3f53794902c97d088a9b9a66147cd",
+      "bytes": 6049
     },
     "gallery/industries/satellite-maintenance-readiness-review.opf.json#5": {
-      "sha256": "17657c64ec23b98ddc6b05bfa2965844c0ee4d14f1df86852ea5ea478afb68cd",
-      "bytes": 19313
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "gallery/industries/satellite-maintenance-readiness-review.opf.json#6": {
+      "sha256": "4c1a7a69692c938b81aeca89ceaf7cf54edf639ffff2dfd4d8e4324a45bf8820",
+      "bytes": 11510
+    },
+    "gallery/industries/satellite-maintenance-readiness-review.opf.json#7": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "gallery/industries/satellite-maintenance-readiness-review.opf.json#8": {
+      "sha256": "62957cdcbf13f4aff1b308cf40eb302a6120b85790ccdd91f5aba2eb72ab9a6e",
+      "bytes": 5716
+    },
+    "gallery/industries/satellite-maintenance-readiness-review.opf.json#9": {
+      "sha256": "e54e8abf86ceb7955ec8457be5a2adcf57c70715f2b455775ad20067a5d7537d",
+      "bytes": 6267
+    },
+    "gallery/industries/satellite-maintenance-readiness-review.opf.json#10": {
+      "sha256": "64d185d89081aeaa43203ff26ad48e23925335678c89fc70a0dc982aa66c6aea",
+      "bytes": 4563
+    },
+    "gallery/industries/satellite-maintenance-readiness-review.opf.json#11": {
+      "sha256": "c963736abd54dbb58f5eaef2bc85c15320c4458ea47912299301939cb44ec720",
+      "bytes": 6375
     }
   }
 }

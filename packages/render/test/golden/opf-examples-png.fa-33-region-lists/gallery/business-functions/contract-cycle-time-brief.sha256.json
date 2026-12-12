@@ -2,28 +2,40 @@
   "deck": "gallery/business-functions/contract-cycle-time-brief.opf.json",
   "entries": {
     "gallery/business-functions/contract-cycle-time-brief.opf.json#0": {
-      "sha256": "28cba3b61518f0ace0c75b2fb0571b72c61485abc4582943dcecaaf8fbb61f39",
-      "bytes": 5497
+      "sha256": "64f121bec0008d4842688889832883036c646453b3b3b68ee763f691ff090703",
+      "bytes": 4916
     },
     "gallery/business-functions/contract-cycle-time-brief.opf.json#1": {
-      "sha256": "a04b70f5d04a55f35c7642afd3432c6aecbb58e66f32804e916c4504036892f1",
-      "bytes": 10205
+      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
+      "bytes": 6442
     },
     "gallery/business-functions/contract-cycle-time-brief.opf.json#2": {
-      "sha256": "8b89746646c04ffd4ea7e3c99dfe025e2a8a962d4cea1378b7355c2db23de805",
-      "bytes": 3631
+      "sha256": "fb86a0b9aa566b8dc38d4ec2863d0cf1420e516da3a3b71481442c4ef63345b1",
+      "bytes": 6021
     },
     "gallery/business-functions/contract-cycle-time-brief.opf.json#3": {
-      "sha256": "60caefaa0ac7e9d85b39b13a7a84c266b944cb97e4b20f422575ae291c27a66a",
-      "bytes": 6924
+      "sha256": "c92e89a2554eb3754a45dc9dad2ad5a060ea27e0a98fdb23c22a31282ab352f3",
+      "bytes": 8546
     },
     "gallery/business-functions/contract-cycle-time-brief.opf.json#4": {
-      "sha256": "0915726b91c05071197f343bdf317233a93c805f79412e5a0d49e23a74a74c75",
-      "bytes": 11531
+      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
+      "bytes": 8987
     },
     "gallery/business-functions/contract-cycle-time-brief.opf.json#5": {
-      "sha256": "a172db3a52071550c778fe9af09e26c3594f910d4e0b8b684b0d442496ccf657",
-      "bytes": 6540
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "gallery/business-functions/contract-cycle-time-brief.opf.json#6": {
+      "sha256": "d663bdab06d5a179472f9cc62e0f58ce42f336e579233b21578aa712b8cbe437",
+      "bytes": 10109
+    },
+    "gallery/business-functions/contract-cycle-time-brief.opf.json#7": {
+      "sha256": "6fafea9fdb60c2d91764fdfb689bffc53dd87d726b344caf903ff10b9004be94",
+      "bytes": 10052
+    },
+    "gallery/business-functions/contract-cycle-time-brief.opf.json#8": {
+      "sha256": "ed1dcbccd07e73cccd825a38d42fdabcb2187da48652db3bc279350573a819af",
+      "bytes": 5773
     }
   }
 }
