@@ -298,7 +298,7 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const wave1ThemeInputWorker=Buffer.from(wave1ThemeInputState);assert.equal(wave1ThemeInputWorker.length,93931);assert.equal(digest(wave1ThemeInputWorker),'9b7ed065f13a78afeec12ad5d3d2e71bf5dc430e32860481a1dae44d0e2f5a10');
   let wave1ThemeInputInverse=wave1ThemeInputState;for(const [prior,next]of [...wave1ThemeInputEdits].reverse()){assert.equal(wave1ThemeInputInverse.split(next).length-1,1);wave1ThemeInputInverse=wave1ThemeInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(wave1ThemeInputInverse),secondTreatmentInputWorker,'Sixteenth-stage inverse preserves all fifteen immutable earlier stages');
-  // Stage17 (owner-approved, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
+  // Stage17 (owner-approved on 2026-12-08, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
   // admits the title-rule reference export, which differs from the stage-16 input only in the seven ppt/tags/opfLayout*.xml parts of cover, cover-split, section, section-picture, statement, closing and numbers, each only in its OPF_LAYOUT_V1 record hash (the title rule of those records went from true to "above"); its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
   const titleRuleInputEdits=[
   [

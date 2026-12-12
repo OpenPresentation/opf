@@ -10,7 +10,7 @@ import {windowsPowerShellEnvironment} from '../../../scripts/native-acceptance/w
 const worker=new URL('./native-furniture-control.ps1',import.meta.url),checker=new URL('./native-reference-startup-check.ps1',import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 test('reference startup retains exact immutable stages with fixed hashes and no Git/history requirement',()=>{
  const source=readFileSync(worker);assert.equal(source.length,93931);assert.equal(sha(source),'3a21d96282155c6e7a15d138ce9cd22cdb6423987cbbe650badb87b0661e4dce');
- // Stage17 (owner-approved, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
+ // Stage17 (owner-approved on 2026-12-08, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
  // admits the title-rule reference export, which differs from the stage-16 input only in the seven ppt/tags/opfLayout*.xml parts of cover, cover-split, section, section-picture, statement, closing and numbers, each only in its OPF_LAYOUT_V1 record hash (the title rule of those records went from true to "above"); its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-16 worker.
  const titleRuleInputEdits=[
   [

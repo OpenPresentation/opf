@@ -6,7 +6,7 @@ $root=$ReportPath+'.startup';if(Test-Path -LiteralPath $root){throw 'Preserve pr
 $before=(Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash.ToLowerInvariant()
 if((Get-Item -LiteralPath $ScriptPath).Length -ne 93931 -or $before -cne '3a21d96282155c6e7a15d138ce9cd22cdb6423987cbbe650badb87b0661e4dce'){throw 'Exact reviewed startup worker required'}
 $source=[IO.File]::ReadAllText($ScriptPath)
-# Stage17 (owner-approved, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
+# Stage17 (owner-approved on 2026-12-08, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
 # admits the title-rule reference export, which differs from the stage-16 input only in the seven ppt/tags/opfLayout*.xml parts of cover, cover-split, section, section-picture, statement, closing and numbers, each only in its OPF_LAYOUT_V1 record hash (the title rule of those records went from true to "above"); its helper series names (Target 80, Floor -10) are unchanged.
 # It accepts only the current worker, then proves the exact stage-16 worker before the earlier derivations.
 $titleRuleInputEdits=@(
