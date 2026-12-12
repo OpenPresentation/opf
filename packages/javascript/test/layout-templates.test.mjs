@@ -74,12 +74,15 @@ describe('the template rules (opf/layout-template, opf/layout-region)', () => {
     assert.deepEqual(issues({ ...base, direction: 'row', regions: [{ direction: 'column', regions: [{ name: 'a', size: 'auto' }, { name: 'b' }] }, { name: 'c' }] }), []);
   });
 
-  test('splits nest three levels at most, and the grid they compile to has at most 12 rows and columns', () => {
+  test('splits nest four levels at most, and the grid they compile to has at most 12 rows and columns', () => {
     const split = (direction, ...regions) => ({ direction, regions });
     const level3 = split('row', { name: 'a', accepts: ['text'] }, split('column', { name: 'b', accepts: ['text'] }, { name: 'c', accepts: ['text'] }));
     assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level3] }), []);
+    // LH-200: a fourth level (a split inside a split inside a split of the record's list) is allowed.
     const level4 = split('row', { name: 'a', accepts: ['text'] }, split('column', { name: 'b', accepts: ['text'] }, split('row', { name: 'c', accepts: ['text'] }, { name: 'd', accepts: ['text'] })));
-    assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level4] }), ['layout-template /regions/1/regions/1/regions/1/regions']);
+    assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level4] }), []);
+    const level5 = split('row', { name: 'a', accepts: ['text'] }, split('column', { name: 'b', accepts: ['text'] }, split('row', { name: 'c', accepts: ['text'] }, split('column', { name: 'd', accepts: ['text'] }, { name: 'e', accepts: ['text'] }))));
+    assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level5] }), ['layout-template /regions/1/regions/1/regions/1/regions/1/regions']);
     const names = (count, prefix) => Array.from({ length: count }, (_, index) => ({ name: `${prefix}${index}`, accepts: ['text'] }));
     assert.deepEqual(issues({ ...base, direction: 'row', regions: names(12, 'c') }), []);
     // 12 rows, each with its own cut in the other axis: 12 x 12 is allowed, 13 columns are not.

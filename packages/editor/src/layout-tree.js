@@ -536,7 +536,8 @@ export function setProperty(record, path, key, value) {
   if (key === "direction" && value === "row") stripAutoInRows(next);
   const holder = listAt(next, path.slice(0, -1));
   replaceEntry(holder, path[path.length - 1], node);
-  return result(next, [path], key === "direction" ? record : undefined);
+  // A new size or direction can move a cut off the others and add rows or columns to the compiled grid.
+  return result(next, [path], key === "direction" || key === "size" ? record : undefined);
 }
 
 /** Set (or with `undefined`, remove) a property of the record itself: `id`, `name`, `summary`, `direction`, `anchor`, `overflowRegion`. */
@@ -616,7 +617,7 @@ export function setPairSizes(record, listPath, index, a, b) {
   writeSize(list[index + 1], round3(b), direction);
   list[index] = orderEntry(list[index]);
   list[index + 1] = orderEntry(list[index + 1]);
-  return result(next, null);
+  return result(next, null, record);
 }
 
 /** Make siblings `index` and `index + 1` equal. With other siblings they keep their joint size; alone they become 1 : 1. */

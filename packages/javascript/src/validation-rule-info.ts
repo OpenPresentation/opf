@@ -127,7 +127,7 @@ const referenceRules: ValidationRuleInfo[] = [
 		'references',
 		'error',
 		"A layout template's region list is malformed.",
-		'A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, splits nested more than three levels deep (the record\'s own list is level 1), or regions that compile to a grid larger than 12 x 12. composeSlide refuses such a record, so a slide that names it composes automatically.',
+		'A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, splits nested more than four levels deep (the record\'s own list is level 1), or regions that compile to a grid larger than 12 x 12. composeSlide refuses such a record, so a slide that names it composes automatically.',
 		{ standard: 'spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)', approximations: 'Checked on every layout record the document embeds and every registered record it uses, once the record passes its schema.' },
 	),
 	rule(

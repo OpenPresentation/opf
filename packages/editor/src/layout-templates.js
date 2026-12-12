@@ -46,8 +46,8 @@ export function groupLayoutChoices(choices) {
   return groups;
 }
 
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
-export const LAYOUT_MAX_DEPTH = 3;
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
+export const LAYOUT_MAX_DEPTH = 4;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export const LAYOUT_MAX_ENTRIES = 12;
 export const LAYOUT_DIRECTIONS = Object.freeze(["row", "column"]);

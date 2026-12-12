@@ -53,7 +53,7 @@ A layout with a title and a row of two regions, the most common shape of the bui
 ```
 
 The record's `direction` is omitted, so it is `column`: the title on top, then one entry, a split whose own `direction` is
-`row`. A split has no name; it is a place to put regions the other way. Splits nest up to three levels, so a record can
+`row`. A split has no name; it is a place to put regions the other way. Splits nest up to four levels, so a record can
 describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout.
 
 `hero` nests the other way, with sizes: a row of a text column (the title, the lead and the body) and a
@@ -258,7 +258,7 @@ The schema checks types, enums and ranges; an embedded record that fails it is `
 
 | Rule | Severity | Raised for |
 | --- | --- | --- |
-| `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; splits nested more than three levels (the record's own list is level 1); regions that compile to a grid over 12 x 12. |
+| `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; splits nested more than four levels (the record's own list is level 1); regions that compile to a grid over 12 x 12. |
 | `opf/layout-region` | error | A name used twice; a reserved region name; a heading region with content rules; a `subtitle` without a `title`; a region that accepts no kind; an `overflowRegion` that is not a body region. |
 
 `composeSlide` refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record

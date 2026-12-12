@@ -43,8 +43,8 @@ export const RESERVED_REGION_NAMES = ['title', 'subtitle', 'tag', 'auto', 'start
 export const MAX_TEMPLATE_TRACKS = 12;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export const MAX_REGION_ENTRIES = 12;
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
-export const MAX_REGION_DEPTH = 3;
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
+export const MAX_REGION_DEPTH = 4;
 /** A region holds at most this many blocks on one slide. */
 export const MAX_REGION_BLOCKS = 12;
 

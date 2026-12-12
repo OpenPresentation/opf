@@ -14,7 +14,7 @@ export declare const LAYOUT_REGION_FLOWS: readonly string[];
 export declare function groupLayoutChoices<T extends LayoutChoice>(choices: T[]): { name: string; choices: T[] }[];
 export declare const LAYOUT_DIRECTIONS: readonly ("row" | "column")[];
 export declare const LAYOUT_ANCHORS: readonly ("top" | "middle" | "bottom")[];
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
 export declare const LAYOUT_MAX_DEPTH: number;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export declare const LAYOUT_MAX_ENTRIES: number;

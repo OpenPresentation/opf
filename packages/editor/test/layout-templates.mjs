@@ -63,10 +63,10 @@ assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main", acce
 assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main", accepts: ["text"], role: "invalid" }] }), /valid role/);
 assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main", accepts: ["text"], flow: "none" }] }), /valid flow/);
 assert.throws(() => layoutFromRegions({ ...input, regions: [body], overflowRegion: "title" }), /not a content region/);
-// Splits nest two deep inside the record's own list (three levels of lists); a third split is too deep.
+// Splits nest three deep inside the record's own list (four levels of lists); a fourth split is too deep.
 const nest = (levels) => levels === 0 ? [{ name: "leaf", accepts: ["text"] }] : [{ direction: levels % 2 ? "row" : "column", regions: nest(levels - 1) }];
-assert.equal(layoutFromRegions({ ...input, regions: nest(2) }).record.regions[0].regions[0].regions[0].name, "leaf");
-assert.throws(() => layoutFromRegions({ ...input, regions: nest(3) }), /at most 3 levels/);
+assert.equal(layoutFromRegions({ ...input, regions: nest(3) }).record.regions[0].regions[0].regions[0].regions[0].name, "leaf");
+assert.throws(() => layoutFromRegions({ ...input, regions: nest(4) }), /at most 4 levels/);
 
 // The widest list: twelve rows of twelve regions (a 12 by 12 grid compiled).
 const largest = layoutFromRegions({ id: "largest-grid", name: "Largest", regions: Array.from({ length: 12 }, (_, y) => ({ direction: "row", regions: Array.from({ length: 12 }, (_, x) => ({ name: `cell-${y}-${x}`, accepts: ["text"], role: "primary", flow: "grid" })) })) });

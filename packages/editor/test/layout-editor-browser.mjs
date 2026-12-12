@@ -528,12 +528,12 @@ try {
     assert.equal(await page.locator('.opf-lx-findings-list button').count(), 2, 'undo brings the findings back');
     // Operations that would break the layout are refused instead: depth.
     const deep = await open('?layout=blank&render=0');
-    await deep.evaluate(() => demo.editor.setRecord({ id: 'deep', name: 'Deep', direction: 'row', regions: [{ direction: 'column', regions: [{ direction: 'row', regions: [{ name: 'x' }, { name: 'y' }] }] }] }));
-    await clickNode(deep, '0.0.0');
-    await deep.keyboard.press('c');
-    await clickNode(deep, '0.0.0');
-    assert.match(await deep.locator('.opf-lx-alert').textContent(), /nest at most 3/);
-    assert.deepEqual((await record(deep)).regions[0].regions[0].regions.length, 2);
+    await deep.evaluate(() => demo.editor.setRecord({ id: 'deep', name: 'Deep', direction: 'row', regions: [{ direction: 'column', regions: [{ direction: 'row', regions: [{ direction: 'column', regions: [{ name: 'x' }, { name: 'y' }] }] }] }] }));
+    await clickNode(deep, '0.0.0.0');
+    await deep.keyboard.press('r');
+    await clickNode(deep, '0.0.0.0');
+    assert.match(await deep.locator('.opf-lx-alert').textContent(), /nest at most 4/);
+    assert.deepEqual((await record(deep)).regions[0].regions[0].regions[0].regions.length, 2);
     await deep.close();
     await page.close();
   }
