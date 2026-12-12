@@ -593,7 +593,11 @@ describe("the bundled sources", () => {
 		// translations and embed are documented there) with FR-06, 14,616 over the limit above. The table color scale, bands with the bullet
 		// chart, the gauge and the key renames each document a new part of the format too, so the limit comes back to the 3% headroom,
 		// rounded up to 1,000 bytes: 1,542,000.
-		assert.ok(bytes < 1_542_000, `${bytes} bytes of documentation`);
+		// Reviewed for the title rules and block rules (FR-18) on 2026-12-12 (vetoable): 1,545,116 exact bytes on the branch with main at
+		// 1bca896b1 (1,538,961 there), 3,116 over the limit
+		// above. The other 0.38.0 items document new parts of the format too, so the limit comes back to the 3% headroom, rounded up to
+		// 1,000 bytes: 1,592,000.
+		assert.ok(bytes < 1_592_000, `${bytes} bytes of documentation`);
 	});
 });
 
