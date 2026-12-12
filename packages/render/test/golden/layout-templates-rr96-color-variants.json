@@ -2,8 +2,8 @@
  "version": 1,
  "source": {
   "fixture": "@openpresentation/gallery layouts (see layout-template-fixture.mjs)",
-  "sha256": "17da178a08f58046d0844be0d07642090f44b7d25a24725a54e63ac0f3d0c0e6",
-  "templates": 44
+  "sha256": "7572f8d6e27f8a3f4d42c6e91e3964892b75626dee7ffee72470285081ba3bcc",
+  "templates": 48
  },
  "format": "svg-png-sha256",
  "scale": 0.25,
@@ -69,6 +69,126 @@
    "svg": "fff02a13c74c5faf794a3e727c8ef0c5bf655ccd97b197a0d12dc67f2dbbe2b5",
    "png": "7b2977dbe297c8ddf7add87f0837cfd227f410696da9fb846afc9e2c44ef6335",
    "bytes": 34421
+  },
+  "cover-top 1 short": {
+   "svg": "07e76ac1e2ba28fac86e53f841a3bccdb07f872e4ffe179441e6085e1233a6a3",
+   "png": "621440592efb9032398b2a66d3ee9bc066e57f8cea12660494cb20cb18f7e051",
+   "bytes": 20521
+  },
+  "cover-top 2 short": {
+   "svg": "45c8c50b04c80b3c605e2429118b99c0e8b8e0aa39015549ff7ff45e88248fb3",
+   "png": "957f45595ac94d7d63c0e3dd27b2d7519a4d2195552a33a690b45cb0282654a5",
+   "bytes": 30022
+  },
+  "cover-top 3 short": {
+   "svg": "a149ac21f99365f144f2035295ae7e4ee229a0c903884b8efec2f7b928add888",
+   "png": "8f90e69323c8337f2b728ffe8965e0f4c84340dedd7ba85bd853d1aacd519161",
+   "bytes": 27822
+  },
+  "cover-top 4 short": {
+   "svg": "a956b951a1444a3a8ea0bc603008b9815a1586c80e63d3e8d08901f9bfa6b88b",
+   "png": "871a63e1fba8b9776e0eb7076bbfca18415d511eacc61d7c34c040c3ed44ec63",
+   "bytes": 29071
+  },
+  "cover-top 5 short": {
+   "svg": "fe46c29889e01fd88550283a58dd093c1edd2997d96331cc9e538b1d0b46a4ef",
+   "png": "8ee3bdff3104c5b8671e44275d7a41d01529fec6fdc0c5c76a034849866b4911",
+   "bytes": 32585
+  },
+  "cover-top 6 short": {
+   "svg": "669c27fc0b942b5a0e6c8aea4a9917be6d88df1730a17b2b1a227381d39995d0",
+   "png": "bf0cb839afabf7348f955b45b1b156f98f70e7aefeca39a2234371bdb47ef4bc",
+   "bytes": 31588
+  },
+  "cover-top 1 long": {
+   "svg": "54d27c9e36ca43e7050bdb04d69f59991ad54b3d2f12bed24162a8d72cd0d4f4",
+   "png": "2341fb56012bf42ec377343f30c4d504d86afc336674cf9a640d76ad846c8864",
+   "bytes": 23101
+  },
+  "cover-top 2 long": {
+   "svg": "75e35197541bc8a62b125d541a33b06ef6c28892c4ad706d75fea73df8b89091",
+   "png": "8a535c46aaf8ecdd1a55cface38218d83fb7df396ee3aaa9811d1c7422f19f43",
+   "bytes": 32713
+  },
+  "cover-top 3 long": {
+   "svg": "8879ca6c61612ae0858b13c4e4f4cc01acd2fed601fb3f203c3148861fee69f5",
+   "png": "945656c84b468665bbb9c9a8af7c953f22b351e155f155d8ed40d93be0faee2d",
+   "bytes": 30534
+  },
+  "cover-top 4 long": {
+   "svg": "44ce8b5e1582e3a3030f70ff3d855c82e608e8163adac8e11aeae305945422d7",
+   "png": "17b2f9dbdf7d96af6ad2c8aedb3416c3d8028b86fe9db92e3bdf672801a7967c",
+   "bytes": 31743
+  },
+  "cover-top 5 long": {
+   "svg": "c5b21efdc5e1e4f69a0aadbed175063dbe9b6c1b896149cbf04029c15637a3d9",
+   "png": "11dfaec782e53cba4cffb8dd64a198e12e13a9fc8ca31ab703726b5dc96e3fa7",
+   "bytes": 35231
+  },
+  "cover-top 6 long": {
+   "svg": "a68e72b1afe46048f11dba6ac9ded004e701e5c532daa5b1c6a57a0b7f18aecf",
+   "png": "48f9f3c49c3dbfc817ae7c3ad9a3f8436c428b4e5024edb6a193e3211f7c303a",
+   "bytes": 34197
+  },
+  "cover-middle 1 short": {
+   "svg": "d0fa956b4ff56ae2d5411afc2a711c0fe0e3ea51e76634a7804dd5e36a96fc81",
+   "png": "5bc24a91b3954fb5d7a72b25c40a0c4e054fd19e5676725d37fe51637385a234",
+   "bytes": 20802
+  },
+  "cover-middle 2 short": {
+   "svg": "9335ee3c36125f896df0f76281a47b1668066093a972bfbd1e40637e7ebcd998",
+   "png": "dd09f745b76b23fe1e6779807408a37d3a1ac3bc2c21b4371b5427d5dae158d2",
+   "bytes": 30299
+  },
+  "cover-middle 3 short": {
+   "svg": "0ff20d60be4829603e2143e102c52208483cf8cb5c061eeff8880c0c7e7b46bc",
+   "png": "8a7a6ebafc4b2ed0f5f5e61f61b99b224bf733795e40ebde4847bedcca47d1a7",
+   "bytes": 28109
+  },
+  "cover-middle 4 short": {
+   "svg": "eb8906281b2bc8cc5a87fdd2de50eec9a5b6abcb34e5b57b20f1d42fc3b4b8fe",
+   "png": "6e3593930be34a32a048cbbd72e9b000d4a724729d9a2175cf6b177d7b7f6ffb",
+   "bytes": 29356
+  },
+  "cover-middle 5 short": {
+   "svg": "434833d0656dcfe29baa5ef6a4989a8bac05376427bcff89954153ca95e48b95",
+   "png": "e64651f8ab75c39bc8504cf64d19763277f195e3c3256379811a428a584241cd",
+   "bytes": 32864
+  },
+  "cover-middle 6 short": {
+   "svg": "05706c06352ec7c82baea4aa7e8a10450ded3f4122cb9778ade00acdfebc7ade",
+   "png": "71913a434dd0ee04cf2010248f487cadc1a3047599a4019e9d6e5b540d887b28",
+   "bytes": 31862
+  },
+  "cover-middle 1 long": {
+   "svg": "99ef4303ea139ddf809a56fad53c42b331e690256b628b327c68fc9744af9ba0",
+   "png": "1c2f51f1366d6102a39852f34516046428b4362b20ca914c37b4ecfbfe03953c",
+   "bytes": 23250
+  },
+  "cover-middle 2 long": {
+   "svg": "9621bcbb27eea36fbf0f74b6902fbc1126e82847041583bcd3ff4dbb0f05c923",
+   "png": "770e71abc8a7336f6c276acbacc47afe6948ae32b738b0dfc86bcd4daa8b6de1",
+   "bytes": 32839
+  },
+  "cover-middle 3 long": {
+   "svg": "f0b043d8c0df5a672285361fbbbf662e305a117f53db0f9cb658736335bac72c",
+   "png": "ef43547e06f98ba3543e10f8dfe4754daa3d514051bdfe4b0b136d5588237a65",
+   "bytes": 30674
+  },
+  "cover-middle 4 long": {
+   "svg": "ca704e37efdd4598f3f1e454c031008f2e21ab78136941789183fb46b08b150b",
+   "png": "3d7779883363d3c78b8c694a9c337d01342a75ededbd637fb20767c3c1f97ca0",
+   "bytes": 31885
+  },
+  "cover-middle 5 long": {
+   "svg": "a360459949a81056ddd722c52b6c5b559b57382e698006da7759d3f1ab022003",
+   "png": "8ef2b2c1a60e86cea13db84b1cc8a0c144b1c21eb929ef0305ca05c69591bfca",
+   "bytes": 35364
+  },
+  "cover-middle 6 long": {
+   "svg": "85beca054aef714b56e0f15651820c93c919a7ca3b1d60a05f207556e8dc7e13",
+   "png": "7ef0cb5c53a8de76cd2267331745211b059a1956ae677d8c8909d1f3ec307ef8",
+   "bytes": 34341
   },
   "cover-split 1 short": {
    "svg": "3742f4b7b7e445e602fd2eccb732f63bad5b5dd97daa1bfc459fd46382db411f",
@@ -189,6 +309,66 @@
    "svg": "61f081e840ba4f90a7949f950ad975dc26d5e033804db8245738eb7b640ece61",
    "png": "59ad864e09da6046fc407dcc9ede7425ef09f4afd8833f4fbd0e80dc9e90fd1a",
    "bytes": 20097
+  },
+  "section-centered 1 short": {
+   "svg": "760ee39217a1535bb83fb3d1fd1763924fe230d78c2da5f06f7e3b7a0ce5678a",
+   "png": "1fa8d554cef364e42cddc20c03ee73f2107520291ecc655f75c060b00841a545",
+   "bytes": 2451
+  },
+  "section-centered 2 short": {
+   "svg": "d5d27757de7cd3d042844d5ca5fd178b7b983cda60278304d56692e6249d15c3",
+   "png": "f4e258e3926a42bfbd0dc7df85f06efe4cb9080cd2a20f209f194690b536628f",
+   "bytes": 3175
+  },
+  "section-centered 3 short": {
+   "svg": "ff96a9f42c3f07e6edfc9066ab293aaf2bd8049659655668d041124c3cb11a36",
+   "png": "6b7a3bcd391ddd00430abfd26c397bfb7c340b90c94d5a8df4397d5f01e79cb6",
+   "bytes": 2833
+  },
+  "section-centered 4 short": {
+   "svg": "b2df4fa0ea54795eb067dd47fb338fa4c96772c8066d8b9392e3e4b45c13234d",
+   "png": "7fe2e8cde89e3e60dc9d351bca718a8ca16c95bfc249eaae4d6930a5d8fdcd2f",
+   "bytes": 4028
+  },
+  "section-centered 5 short": {
+   "svg": "ec778aac427eb0a3b5f12ab765bbc5cd6a2e29d82de9ce76543c257844deef8a",
+   "png": "414dcb6f8860a81942a52860c86ce5c25a9c45a4c398ea14b76cfeb16cf67877",
+   "bytes": 3212
+  },
+  "section-centered 6 short": {
+   "svg": "8592332fb0b17fdb7e1822344282e13b8fce21b027754ebf074f9033cb070183",
+   "png": "57806f8ab0ad311f681856ae00c69dc7bad3b5ed4b69693ea66f2e25e494c7e4",
+   "bytes": 4737
+  },
+  "section-centered 1 long": {
+   "svg": "32de66d06c1b3eab8f5230b2ec178d4054c570147b5eb9dc68d2841a09fd06a0",
+   "png": "2660147ca001a4734248b93038877b7657c5b9cd20869e0e1c8fbcbe9dfae6e3",
+   "bytes": 9746
+  },
+  "section-centered 2 long": {
+   "svg": "2fb5d314be68e20e71c791d06b1d4836a8ea8944d34c5d1c2fe65a3bf000a359",
+   "png": "12e822c8332c9e142572708f44fee5402cce3be9c908ede5a26e92e0179b05f5",
+   "bytes": 14292
+  },
+  "section-centered 3 long": {
+   "svg": "fe22452add467692232f3ee42b3ebfdf0cba35f6e2372f2a450ddee10cd244bd",
+   "png": "5d092c264f3d8faf8a4b27b1240948c0489018fff25b915e6321e08cc4de0d6a",
+   "bytes": 17638
+  },
+  "section-centered 4 long": {
+   "svg": "8f73bd8a7a5334905139d2499d79e8db9e3926a57fefdd4f127306a1dcfbbf8e",
+   "png": "72a898f25fb1e4c265957965b947f8b8776492b47e0a6c761d757d6c9f062b42",
+   "bytes": 18568
+  },
+  "section-centered 5 long": {
+   "svg": "5e7efe342657f8412f4f36f6351a6b7417ed7ba1cea950afcb67a4365359e4e7",
+   "png": "590937f64f81fbaf8ae4bc24a92eb7d37f2e572c11f334f9bdaca22fb7803a28",
+   "bytes": 18923
+  },
+  "section-centered 6 long": {
+   "svg": "3e5c2ed75fa015efde60158173c5443ac7025d584244b5ce0abbe34fffe8e44b",
+   "png": "5ccf3bfa2b5821af6f327cfdb1f26d2f86f9f1f5b4dff2e95a3fa7bca616dbe6",
+   "bytes": 20565
   },
   "section-picture 1 short": {
    "svg": "13fda92a1a206a2743aa7cc0b27690439006c923b3605950889c0d13ba79b686",
@@ -2229,6 +2409,66 @@
    "svg": "7dd4e6380d991fbe509df184d4517728707e7b1206877b8ce8a57582bae34a9d",
    "png": "1a99258136432fcd1723869391a89a82a227927b9e6bcd7fea29202692132896",
    "bytes": 13932
+  },
+  "chart-under-title 1 short": {
+   "svg": "5fb29bac0d433b86585ba8aa69017d0dbf92ecbec4b2571859c601044a8b8a13",
+   "png": "2b663bf6a04a568f4fad2e65bebd79a9336bbeb869edbc4d6cd5f19ba31038bb",
+   "bytes": 3785
+  },
+  "chart-under-title 2 short": {
+   "svg": "be93ba0baaaea193f64576be2ab9e88b80bcada62af35f0054c18cbcfdd4684d",
+   "png": "e9e4525170b0e241ecf27d3a242ac01a7e20e21743b435938b075df481c7f757",
+   "bytes": 4150
+  },
+  "chart-under-title 3 short": {
+   "svg": "f515529f1402bca14a0cfc326ba80ace49a138c67cbf728b2a956dbd964bac77",
+   "png": "55ffa0e99a222c415f64faeef274ad5c22f97f622c733f66d99d1b745fd2d7b7",
+   "bytes": 4977
+  },
+  "chart-under-title 4 short": {
+   "svg": "2f2b1cdbc782ff8802f1736728e094319c4943426902552569f540fe7620c5b4",
+   "png": "6d7497468b951e904010744c99e44a7fb6e5c5745be2565e2a4f406b6a26a172",
+   "bytes": 5823
+  },
+  "chart-under-title 5 short": {
+   "svg": "06558c5589b1fe394f0ea97777c56c7f3d1ba0690fb06a5eacfead3bc8252d6e",
+   "png": "723395b38a8194384203ac8c17785181f97e93d6a3ce8d457c77b93bb33f7dd3",
+   "bytes": 5802
+  },
+  "chart-under-title 6 short": {
+   "svg": "0eaf79a505b32b568a2c7bd09e077339a235745f1644151cce6c3126a85832d6",
+   "png": "55b44f0238e8cdd58053e93f716905f5455172bdb9aac04cc60b5b0cd4103c0a",
+   "bytes": 6746
+  },
+  "chart-under-title 1 long": {
+   "svg": "6a0fae6811bca339b1c30c283b356d824501460778ad84d8858779431b632cc9",
+   "png": "56d1a5a9a97ffc7f463790f9ae75e09463bf3b1bc6596ab1aea633716d273a00",
+   "bytes": 4815
+  },
+  "chart-under-title 2 long": {
+   "svg": "eff33d4d6904b461b3325bd16476d75fda214b0093b073284668d85a8e66bf07",
+   "png": "a3d9e1787146015230ffc4b582eddfe60155feb4d03c463b5851b10cb1f1c2ac",
+   "bytes": 10140
+  },
+  "chart-under-title 3 long": {
+   "svg": "ba8b17376281230baab035281c43ecaeb9fa60e84a4f541d07af2f46766eb783",
+   "png": "88f942e9972ac1daee97131be3ae5a2b3315e49105af36c20d18bdd00bb9475d",
+   "bytes": 10044
+  },
+  "chart-under-title 4 long": {
+   "svg": "ed85bf413f4348162a397bc87292284493429d6191188dd6c87b366651bd4e1b",
+   "png": "d27c75a93203c8cf02829fedd47b3f13e4db1638ecf7a833709812f39b5ea65b",
+   "bytes": 13374
+  },
+  "chart-under-title 5 long": {
+   "svg": "d6b057ec029d4a8c6e9dea919912481f7e17a36635e7d1ab3e1a1780494cbdda",
+   "png": "53808c48ee26115781e00053e9727894fe451218619815bdfd0be556eb28149a",
+   "bytes": 13892
+  },
+  "chart-under-title 6 long": {
+   "svg": "cc5e38a7b5e2153e98a02257536ec899daf4ccc9719f184af74522c87f83a3c4",
+   "png": "4fd028ad260de02026da244a0bd14c61f171e868f95685da749bd482153888aa",
+   "bytes": 14034
   },
   "table 1 short": {
    "svg": "2e4bea74672633fe2f7c62456d1f628f622fae8c2317c1d80084180662f0663c",
