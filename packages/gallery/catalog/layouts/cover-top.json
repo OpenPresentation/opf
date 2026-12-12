@@ -1,0 +1,36 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "cover-top",
+  "name": "Cover top",
+  "summary": "The opening slide with its title and subtitle at the top, and an optional picture.",
+  "tags": [
+    "Openers and closers"
+  ],
+  "design": {
+    "titleAlignment": "start",
+    "contentAlignment": "start",
+    "variant": "brand"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "anchor": "top",
+      "rule": true
+    },
+    {
+      "name": "media",
+      "accepts": [
+        "image",
+        "video"
+      ],
+      "role": "media",
+      "max": 1,
+      "bleed": true
+    }
+  ],
+  "description": "Open a presentation with its subject set at the top of the slide, leaving the space below open. Add a picture when it helps establish the context; it fills the other side to the slide's edges.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-top.svg"
+  }
+}

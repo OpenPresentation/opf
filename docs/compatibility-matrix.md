@@ -47,7 +47,7 @@ imply universal Office or full-catalog visual parity.
 ## Current source inventory
 
 This checkout's v0.34 source contains **162 JSON** example decks (101 gallery,
-61 technical), **44 default layouts** and a **58-slide sampler** (44 layouts plus
+61 technical), **48 default layouts** and a **62-slide sampler** (48 layouts plus
 14 dynamic compositions). Two Markdown decks and the quickstart fixture are
 outside the JSON catalog. These counts describe source, not an already-published
 v0.34 registry set. The recorded 0.33 release contains 137 JSON examples,

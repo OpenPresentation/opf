@@ -33,7 +33,7 @@ test('an unknown ground is refused', () => {
 
 test('every layout with a picture region shows a photograph of the photo set, with its alt text and focal point', () => {
   const media = Object.entries(gallery.layouts).filter(([, record]) => bodyRegions(record).some(([, region]) => region.role === 'media' && region.accepts?.[0] === 'image')).map(([id]) => id);
-  assert.deepEqual(media.filter(id => id !== 'logos').sort(), ['agenda-beside', 'cover', 'cover-split', 'gallery', 'hero', 'image', 'image-beside', 'section-picture']);
+  assert.deepEqual(media.filter(id => id !== 'logos').sort(), ['agenda-beside', 'cover', 'cover-middle', 'cover-split', 'cover-top', 'gallery', 'hero', 'image', 'image-beside', 'section-picture']);
   for (const id of media.filter(id => id !== 'logos')) {
     const photos = samplePhotos(id);
     assert.ok(photos.length >= 1, `${id} shows a photograph`);

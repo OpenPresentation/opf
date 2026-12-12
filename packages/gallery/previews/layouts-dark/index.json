@@ -9,6 +9,16 @@
       "bytes": 24585
     },
     {
+      "id": "cover-top",
+      "file": "cover-top.svg",
+      "bytes": 27634
+    },
+    {
+      "id": "cover-middle",
+      "file": "cover-middle.svg",
+      "bytes": 43878
+    },
+    {
       "id": "cover-split",
       "file": "cover-split.svg",
       "bytes": 43832
@@ -17,6 +27,11 @@
       "id": "section",
       "file": "section.svg",
       "bytes": 997
+    },
+    {
+      "id": "section-centered",
+      "file": "section-centered.svg",
+      "bytes": 921
     },
     {
       "id": "section-picture",
@@ -187,6 +202,11 @@
       "id": "chart-beside",
       "file": "chart-beside.svg",
       "bytes": 4532
+    },
+    {
+      "id": "chart-under-title",
+      "file": "chart-under-title.svg",
+      "bytes": 5671
     },
     {
       "id": "table",

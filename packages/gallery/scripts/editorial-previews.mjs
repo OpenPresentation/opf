@@ -1,6 +1,6 @@
 // The sample slide of every layout: what the layout previews (previews/layouts/ and previews/layouts-dark/) draw.
 //
-// DD-12: one invented subject for all 44 layouts, written as a real deck would be: the season report of the Brindle Coast
+// DD-12: one invented subject for all 48 layouts, written as a real deck would be: the season report of the Brindle Coast
 // Path Trust, a volunteer body that keeps a 96 km coastal footpath open. The trust, its places, its people and every
 // number are invented. Each slide names its layout and fills the layout's regions with content of the kind the layout is
 // for (groups, icons, metrics, sentences of real length, a photograph in every layout that has a picture region), at the
@@ -58,9 +58,23 @@ const SLIDES = {
     subtitle: 'Brindle Coast Path Trust, season report 2026',
     blocks: [{ region: 'media', ...photo('kelp-coast-aerial', 'portrait') }],
   }),
+  'cover-top': () => ({
+    title: 'After the January storms',
+    subtitle: 'Brindle Coast Path Trust: the winter repair plan',
+    blocks: [{ region: 'media', ...photo('storm-over-meadow', 'portrait') }],
+  }),
+  'cover-middle': () => ({
+    title: 'A harbor at each end of the path',
+    subtitle: 'Brindle Coast Path Trust: report to the members, 2026',
+    blocks: [{ region: 'media', ...photo('harbor-town-aerial', 'portrait') }],
+  }),
   section: () => ({
     title: 'The path underfoot',
     subtitle: 'Part one: what fourteen wardens found on their monthly walks',
+  }),
+  'section-centered': () => ({
+    title: 'What comes next',
+    subtitle: 'Part four: the 2027 season',
   }),
   'section-picture': () => ({
     title: 'Where the feet go',
@@ -285,6 +299,18 @@ const SLIDES = {
         alt: 'Walkers counted at each gate in 2026: Scar Cove 13,800, Skerry Harbor 11,900, Tern Head 9,200 and Harlmouth 6,300.',
       } },
       { region: 'aside', text: 'One walker in three passes Scar Cove. Next year\'s stone goes there first.' },
+    ],
+  }),
+  'chart-under-title': () => ({
+    title: 'Repairs cost more after every stormy winter',
+    blocks: [
+      { region: 'body', chart: {
+        type: 'column',
+        data: { columns: ['Winter', { name: 'Repair materials', format: '$#,##0' }], rows: [['2022', 4100], ['2023', 5200], ['2024', 4800], ['2025', 7900], ['2026', 11400]] },
+        alt: 'Spending on repair materials after each winter: $4,100 in 2022, $5,200 in 2023, $4,800 in 2024, $7,900 in 2025 and $11,400 in 2026.',
+      } },
+      { region: 'aside', ...metric('$11,400', 'Spent on materials in 2026', 'Almost three times the 2022 figure') },
+      { region: 'aside', text: 'Two of the five winters brought gales over 90 km/h.' },
     ],
   }),
   table: () => ({

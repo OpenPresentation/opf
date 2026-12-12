@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Layout sampler",
   "language": "en",
-  "description": "All 44 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
+  "description": "All 48 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
   "design": {
     "background": "light1",
     "footer": {
@@ -1587,6 +1587,105 @@
         }
       ],
       "id": "layout-numbers"
+    },
+    {
+      "layout": "cover-top",
+      "title": "Six weeks, two teams",
+      "subtitle": "What the pilot asked, and what it found",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YWE3ZTYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZmUwZjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDYyIFE0MCA0MCA4MCA1OCBUMTYwIDUwIFYxMDAgSDAgWiIgZmlsbD0iIzNmOGE1NSIvPjxwYXRoIGQ9Ik0wIDc4IFE1MCA2NCAxMDAgNzYgVDE2MCA3MiBWMTAwIEgwIFoiIGZpbGw9IiMyZjZiNDIiLz48L3N2Zz4=",
+            "alt": "Illustrative landscape with two green ridges"
+          }
+        }
+      ],
+      "id": "layout-cover-top"
+    },
+    {
+      "layout": "cover-middle",
+      "title": "The pilot in review",
+      "subtitle": "A report for the steering group",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YWE3ZTYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZmUwZjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDYyIFE0MCA0MCA4MCA1OCBUMTYwIDUwIFYxMDAgSDAgWiIgZmlsbD0iIzNmOGE1NSIvPjxwYXRoIGQ9Ik0wIDc4IFE1MCA2NCAxMDAgNzYgVDE2MCA3MiBWMTAwIEgwIFoiIGZpbGw9IiMyZjZiNDIiLz48L3N2Zz4=",
+            "alt": "Illustrative landscape with two green ridges"
+          }
+        }
+      ],
+      "id": "layout-cover-middle"
+    },
+    {
+      "layout": "section-centered",
+      "title": "What happens next",
+      "subtitle": "Part 4: the decision",
+      "id": "layout-section-centered"
+    },
+    {
+      "layout": "chart-under-title",
+      "title": "Completion rose every week of the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "column",
+            "axisTitles": {
+              "category": "Week",
+              "value": "Task completion"
+            },
+            "data": {
+              "columns": [
+                "Week",
+                {
+                  "name": "Task completion",
+                  "format": "0%"
+                }
+              ],
+              "rows": [
+                [
+                  "1",
+                  0.68
+                ],
+                [
+                  "2",
+                  0.72
+                ],
+                [
+                  "3",
+                  0.76
+                ],
+                [
+                  "4",
+                  0.84
+                ],
+                [
+                  "5",
+                  0.86
+                ],
+                [
+                  "6",
+                  0.88
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "region": "aside",
+          "metric": {
+            "value": "+20 pts",
+            "label": "Task completion, week 1 to week 6"
+          }
+        },
+        {
+          "region": "aside",
+          "text": "Both teams gained, and neither fell back after week four."
+        }
+      ],
+      "id": "layout-chart-under-title"
     }
   ],
   "catalogs": {
@@ -3176,6 +3275,143 @@
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "cover-top": {
+          "name": "Cover top",
+          "summary": "The opening slide with its title and subtitle at the top, and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "top",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject set at the top of the slide, leaving the space below open. Add a picture when it helps establish the context; it fills the other side to the slide's edges.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-top.svg"
+          }
+        },
+        "cover-middle": {
+          "name": "Cover middle",
+          "summary": "The opening slide with its title and subtitle in the middle, and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "middle",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject in the middle of the slide, at the start edge. Add a picture when it helps establish the context; it fills the other side to the slide's edges.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-middle.svg"
+          }
+        },
+        "section-centered": {
+          "name": "Section centered",
+          "summary": "A divider between parts: the section title and an optional subtitle, centered in the middle of the slide.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "center",
+            "contentAlignment": "center",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "middle"
+            }
+          ],
+          "description": "Introduce the next part of a presentation with its title standing alone in the middle of the slide, with no rule. Use it for a short section title, when the break itself is the message.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section-centered.svg"
+          }
+        },
+        "chart-under-title": {
+          "name": "Chart under title",
+          "summary": "A title over a chart in one column, with the takeaway beside both.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "row",
+          "regions": [
+            {
+              "direction": "column",
+              "size": 3,
+              "regions": [
+                {
+                  "name": "title"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "name": "aside",
+              "size": 2,
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "quote",
+                "chart"
+              ],
+              "role": "supporting",
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set the title over the chart it describes and the takeaway in a column of its own beside them, from the top of the slide. Use it when the supporting text, numbers or a second chart need the full height of the slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-under-title.svg"
           }
         }
       }
