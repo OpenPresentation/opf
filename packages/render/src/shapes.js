@@ -38,6 +38,11 @@ export const COMPOUND_BANDS = Object.freeze({
 });
 /** Arrowhead width and length in line widths, for small, medium and large. */
 export const ARROWHEAD_SIZES = Object.freeze({ small: 2, medium: 3, large: 5 });
+/**
+ * E7: the line width an arrowhead is measured in is never less than 0.7 mm (about 2.65 slide pixels at 96 per inch), as PowerPoint
+ * sizes the heads of a thin line: a 1.5 pt line with large heads draws a head about 13 px wide there, not 10.
+ */
+export const ARROWHEAD_MIN_LINE_WIDTH = 0.7 / 25.4 * 96;
 
 // A ColorRef as an opaque #RRGGBB and the alpha of an eight-digit hex.
 function paintOf(value, helpers, fallback) {
@@ -174,7 +179,7 @@ function fillPaint(fill, mode, id, box, helpers, shape, path) {
 
 // An arrowhead at one end (core ShapeEnd), as a polygon in the line's color; `cover` is the part of the line the head hides.
 function arrowheadParts(head, end, width, color, helpers) {
-  const w = Math.max(width, 1) * ARROWHEAD_SIZES[head.width], l = Math.max(width, 1) * ARROWHEAD_SIZES[head.length];
+  const base = Math.max(width, ARROWHEAD_MIN_LINE_WIDTH), w = base * ARROWHEAD_SIZES[head.width], l = base * ARROWHEAD_SIZES[head.length];
   const at = `translate(${number(end.x)} ${number(end.y)}) rotate(${number(end.angle)})`;
   const attrs = { ...HIDDEN, transform: at, fill: color.color, "fill-opacity": color.alpha < 1 ? precise(color.alpha) : undefined };
   switch (head.type) {

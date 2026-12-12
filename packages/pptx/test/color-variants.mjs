@@ -2,7 +2,7 @@
 // are schemeClr (the neutrals with lumMod/lumOff); fromPptx reads the map, the override and a scheme background back into design.variant.
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
-import {normalizeColorVariant} from '@openpresentation/opf/composition';
+import {normalizeColorVariant, resolveColorRoles} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
 import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
@@ -58,16 +58,22 @@ const open = async (document) => {
   assert.match(dark, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"/, 'the slide background is bg1');
   const chart = text('ppt/charts/chart1.xml');
   const chartColors = colorsInXml(chart, theme, master);
-  assert.ok(chartColors.filter(color => color.role === 'tx1').length >= 3, 'chart text, gridlines and axis lines are the text slot');
+  assert.ok(chartColors.filter(color => color.role === 'tx1').length >= 1, 'chart text is the text slot');
+  // DD-28: on a dark slide the gridline, axis line and table rules are tx1 laid over bg1 (core's dark neutrals), opaque literals.
+  const darkNeutrals = resolveColorRoles(FORMER_COLOR_SCHEME, {variant: {background: 'dark1'}}).neutrals;
   const gridlines = chart.match(/<c:majorGridlines>[\s\S]*?<\/c:majorGridlines>/)[0];
-  assert.match(gridlines, /<a:schemeClr val="(?:tx1|bg1)">(?:<a:lum(?:Mod|Off) val="\d+"\/>)+/, 'the gridline is a derived neutral (a luminance transform of a map role)');
-  assert.doesNotMatch(gridlines, /srgbClr/, 'the gridline is not a literal');
+  assert.match(gridlines, new RegExp(`<a:srgbClr val="${darkNeutrals.gridline.hex.slice(1)}"/>`), 'the dark gridline is the literal tint of the text');
+  assert.match(chart, new RegExp(`<a:srgbClr val="${darkNeutrals.axisLine.hex.slice(1)}"/>`), 'the dark axis line is the literal tint of the text');
+  // On a light map the gridline is still a derived neutral (a luminance transform of a map role).
+  const lightChart = (await open(deck('light1', slides))).text('ppt/charts/chart1.xml');
+  const lightGridlines = lightChart.match(/<c:majorGridlines>[\s\S]*?<\/c:majorGridlines>/)[0];
+  assert.match(lightGridlines, /<a:schemeClr val="(?:tx1|bg1)">(?:<a:lum(?:Mod|Off) val="\d+"\/>)+/, 'the light gridline is a derived neutral (a luminance transform of a map role)');
+  assert.doesNotMatch(lightGridlines, /srgbClr/, 'the light gridline is not a literal');
   const lightText = colorsInXml(text('ppt/slides/slide3.xml'), theme, {...master, ...override(3)}).find(color => color.role === 'tx1');
   assert.equal(lightText.hex, theme.dk1, 'on the light slide tx1 resolves to the dark text slot');
   const darkText = colorsInXml(dark, theme, master).find(color => color.role === 'tx1');
   assert.equal(darkText.hex, theme.lt1, 'on the dark slide tx1 resolves to the light text slot');
-  const table = colorsInXml(text('ppt/slides/slide2.xml'), theme, master);
-  assert.ok(table.some(color => color.role === 'tx1' && color.hex !== theme.lt1), 'table lines are tx1 with a luminance transform');
+  assert.match(text('ppt/slides/slide2.xml'), new RegExp(`<a:srgbClr val="${darkNeutrals.border.hex.slice(1)}"/>`), 'dark table lines are the literal tint of the text');
 }
 
 // 4. Literals the document wrote stay literal, and a slide with its own color scheme is pinned.

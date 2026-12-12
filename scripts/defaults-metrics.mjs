@@ -38,7 +38,7 @@
 // have read at 4.5:1 is a miss (pureBlackChartMisses names the two exemptions). The chart text is read from a traced drawing of each slide (the
 // renderer's `trace` option marks a chart's group with `data-opf-chart`), which the measures above do not use.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1115,10 +1115,13 @@ export async function measureDeck(input, { engines, assetDir } = {}) {
   const dir = assetDir ?? (typeof input === "string" ? path.dirname(path.resolve(input)) : undefined);
   const plan = await engine.planConversion(typeof input === "string" && /\.json$/u.test(input) ? path.resolve(input) : deck, undefined, { format: "svg", text: "system", ...(dir ? { assetDir: dir } : {}) }, false);
   const svgs = plan.files.map((file) => new TextDecoder().decode(file.bytes));
-  const handle = await renderer.fonts.loadFonts({ pack: "office", substitutionPolicy: "visual", scripts: "auto", presentation: deck });
+  // The catalogs go to the font loader too (as `opf convert` passes them): a deck that names a theme without embedding its records
+  // selects that theme's faces (night's Red Hat Display, gazette's Lora), and without the catalog the loader prepares only the default
+  // scheme's, so drawing the deck fails with "the selected face is not prepared".
+  const catalogs = engine.defaultCatalogs?.();
+  const handle = await renderer.fonts.loadFonts({ pack: "office", substitutionPolicy: "visual", scripts: "auto", presentation: deck, ...(catalogs ? { renderOptions: { catalogs } } : {}) });
   const metrics = fontMetrics(handle);
   const slides = [];
-  const catalogs = engine.defaultCatalogs?.();
   let pureBlackChartText = 0;
   const resolved = renderer.render.module.resolvePresentation?.(deck, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, ...(catalogs ? { catalogs } : {}) });
   for (const [index, svg] of svgs.entries()) {
@@ -1162,7 +1165,7 @@ export function expandPattern(pattern, base = root) {
         if (existsSync(path.join(dir, part))) next.push(prefix ? `${prefix}/${part}` : part);
         continue;
       }
-      if (!existsSync(dir)) continue;
+      if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
       const re = new RegExp(`^${part.replace(/[.+?^${}()|[\]\\]/gu, "\\$&").replace(/\*/gu, "[^/]*")}$`, "u");
       for (const name of readdirSync(dir)) if (re.test(name)) next.push(prefix ? `${prefix}/${name}` : name);
     }

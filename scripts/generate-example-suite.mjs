@@ -427,25 +427,12 @@ function designFor(spec, index, catalogs, density) {
     listBullet: compact ? "character" : pick(["character", "image"], index),
   };
 
-  if (compact) {
-    return base;
-  }
-
-  return {
-    ...base,
-    watermark: index % 8 === 0 ? false : { src: "asset:watermark", opacity: 0.06 },
-    header: index % 5 === 0
-      ? false
-      : {
-          start: { text: "{{slide.section}}" },
-          end: { image: "asset:brand-icon" },
-        },
-    footer: {
-      start: { text: "{{organization.name}}" },
-      center: { text: index % 2 === 0 ? "Internal planning draft" : "Decision review" },
-      end: { text: "{{slide.number}}" },
-    },
-  };
+  // DD-06 (P0.5): no page furniture. The decks carried a watermark, a header (section label and brand icon) and a footer
+  // (organization, a status line, the slide number) on most slides; designed decks rarely repeat any of them, so the examples
+  // set none and a theme's one small mark (the short accent rule of its display titles) is all that recurs. The furniture
+  // example is examples/technical/header-footer-logo-set.opf.json, which sets all three itself. An asset
+  // no slide names any more (the watermark, most brand icons) leaves the deck's asset list with it.
+  return base;
 }
 
 function chartRows(index) {
@@ -1074,7 +1061,7 @@ This folder contains broader OPF examples organized by scenario instead of by is
 
 The root-level examples one directory up remain compact regression fixtures. The gallery examples are intentionally more varied: some are sparse OPF documents, while others use catalog overrides, assets, metadata, blocks in the cells of the slide grid, blocks, and richer design configuration.
 
-Brand marks, header icons, watermarks, cover artwork and supporting photos are original MIT-licensed abstract illustrations embedded as PNG data URIs. They work offline without fonts or an image resolver and can be regenerated with \`scripts/gallery-artwork.mjs\`. They are fictional demonstration artwork, not photographs or third-party logos: a supporting photo is an abstract landscape that stands in for a real photograph, which is what a deck of your own would carry there.
+The decks set no header, footer, slide number or watermark (DD-06: page furniture is off by default; \`technical/header-footer-logo-set.opf.json\` one directory up is the furniture example). Brand marks, cover artwork and supporting photos are original MIT-licensed abstract illustrations embedded as PNG data URIs. They work offline without fonts or an image resolver and can be regenerated with \`scripts/gallery-artwork.mjs\`. They are fictional demonstration artwork, not photographs or third-party logos: a supporting photo is an abstract landscape that stands in for a real photograph, which is what a deck of your own would carry there.
 
 One deck here is hand-authored rather than generated: \`design-and-media/data-story-academy-corporate-programs.opf.json\`, a 16-slide corporate programs deck for Data Story Academy (datastoryacademy.com). Its cover panels, squiggles, cards and lockup are the deck's own vector artwork, embedded as SVG assets, and it shows sections, speaker notes, highlighted charts and blocks in cells on image backgrounds. The generator leaves it alone, and \`pnpm check:examples-convert\` covers it like the generated decks.
 

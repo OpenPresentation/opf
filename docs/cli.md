@@ -13,7 +13,7 @@ installed package versions give the same bytes on every operating system.
 
 | Command | What it does |
 | --- | --- |
-| `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | A one-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
+| `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | The seven-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
 | `opf validate <file\|dir\|->...` | The one checker: format, references, policy, accessibility, layout, content. Several files, folders and stdin in one run; `--format json\|text\|github`. |
 | `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.pdf`, `.png`, `.svg`, `.zip`, or stdin and stdout. |
 | `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. |
@@ -208,7 +208,7 @@ For a file that will be opened in LibreOffice, `--charts picture` writes the cha
 
 ## The other commands
 
-- **`opf create`** writes a starter deck (`--title`, `--language`, default `en-US`) or a bundled example (`--example <slug>`, from `opf catalog examples`) together with the image files it names, copied into `assets/` next to the output (an existing file is refused unless `--force`). Either way the new deck gets its own document `id` (a UUID): core never makes one, so `opf create` does, and `opf fill` gives each filled deck a new one when the template had one.
+- **`opf create`** writes the seven-slide starter deck on the default theme (cover, agenda, one idea, numbers, a chart, a statement, closing; its words say what goes where) (`--title` names the deck and its cover slide; `--language`, default `en-US`; core's `starterDeck()` is the same deck, and the [first deck](first-deck/README.md) walks through it) or a bundled example (`--example <slug>`, from `opf catalog examples`) together with the image files it names, copied into `assets/` next to the output (an existing file is refused unless `--force`). Either way the new deck gets its own document `id` (a UUID): core never makes one, so `opf create` does, and `opf fill` gives each filled deck a new one when the template had one.
 - **`opf validate`** checks files, folders (their `*.opf.json`, `*.opf.yaml`, `*.opf.yml` and `*.opf.md`, sorted, skipping
   `node_modules` and dot folders) and `-`. One input prints its report; several print `{ command, ok, files: [reports], counts }`.
   The exit status is the worst over every file. `--format github` prints `::error`, `::warning` and `::notice` annotations with the
@@ -261,6 +261,14 @@ layouts from before OPF 0.35. Codes include `usage`, `unknown-command`, `unknown
 `missing-argument`, `extra-argument`, `missing-value`, `invalid-value`, `option-not-applicable`, `unknown-input-format`,
 `input-not-found`, `invalid-json`, `invalid-yaml`, `invalid-markdown`, `invalid-document`, `findings-at-fail-on`,
 `output-exists`, `merge-conflict`, `fill-failed`, `peer-not-installed` and `peer-too-old`.
+
+A command that writes files and refuses to write says so (V6). `opf convert` writes nothing to stdout and one error report to
+stderr, exits `1`, and leaves every output as it was: an existing output (`output-exists`: "Output already exists: `<file>`.
+Nothing was written. Use --force to replace it.", and for per-slide files how many of them exist), an output that is a
+directory or a symlink (`output-not-file`, also with `--force`), a document that is not valid (`invalid-document`, with its
+findings, among them an embedded layout record the renderer cannot compose), a finding at `--fail-on`, or a deck whose
+slides are all hidden (`all-slides-hidden`). A script that must notice a skipped write tests the exit status; `stderr` holds
+the reason in its `error` field.
 
 Exit `0`: success (warnings allowed). Exit `1`: an invalid document, a finding at or above `--fail-on`, an existing output, a
 merge conflict, or a `--check` that found a change. Exit `2`: usage, a read or I/O problem, text that is not valid JSON, YAML or
