@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {loadFonts} from '../dist/fonts-node.js';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const deck = {design: {background: 'light1', titleRule: {position: 'below', length: 64, color: 'accent2'}}, slides: [
   {title: 'Three notes from the field', blocks: [
@@ -44,9 +45,9 @@ assert.equal(rects(svgs[1], 'data-opf-block-rule').length, 0);
 // Without the keys the drawing is the same as before: no title or block rule on an automatic slide.
 const plain = toSvg({design: {background: 'light1'}, slides: deck.slides.map(({design, ...slide}) => ({...slide, blocks: slide.blocks.map(({rule, ...block}) => block)}))}, {trace: true});
 for (const svg of plain) assert.equal(rects(svg, 'data-opf-title-rule').length + rects(svg, 'data-opf-block-rule').length, 0);
-// With measured fonts a wrapped paragraph takes its reading measure, a box narrower than its column; its rule still spans the column, so
+// With measured fonts (Aptos, the default these were measured on before DD-07b) a wrapped paragraph takes its reading measure, a box narrower than its column; its rule still spans the column, so
 // the rules between the notes are all as long.
-const wrapped = {slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
+const wrapped = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
   {text: 'The north span closed a week ahead of plan; the crane leaves on Friday.', rule: 'below'},
   {text: 'The south ramp waits on one drainage permit, expected by the 14th.', rule: 'below'},
   {text: 'Lighting fixtures arrive next week and go in before the deck is sealed.'},

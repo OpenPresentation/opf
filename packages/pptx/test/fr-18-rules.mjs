@@ -7,6 +7,7 @@ import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {fromPptx, resolvePresentation, toPptx} from './helpers/default-catalog.mjs';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const deck = {design: {background: 'light1', titleRule: {position: 'below', length: 64, color: 'accent2'}}, slides: [
@@ -49,8 +50,8 @@ const [, accentLine] = named(shapesOf(0), 'OPF block rule ');
 assert.equal(accentLine['p:spPr']['a:ln']['a:solidFill']['a:schemeClr']?.val, 'accent1');
 assert.deepEqual(geometry[1].blockRules.map(rule => [rule.path, rule.position]), [['slides.1.blocks.0', 'above']], 'the group\'s rule spans the group');
 
-// With measured fonts a wrapped paragraph takes its reading measure, narrower than its column; the exported line still spans the column.
-const wrapped = {slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
+// With measured fonts (Aptos, the default this was measured on before DD-07b) a wrapped paragraph takes its reading measure, narrower than its column; the exported line still spans the column.
+const wrapped = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
   {text: 'The north span closed a week ahead of plan; the crane leaves on Friday.', rule: 'below'},
   {text: 'The south ramp waits on one drainage permit, expected by the 14th.', rule: 'below'},
   {text: 'Lighting fixtures arrive next week and go in before the deck is sealed.'},
