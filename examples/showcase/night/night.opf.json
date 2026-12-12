@@ -346,7 +346,7 @@
             {
               "name": "title",
               "anchor": "bottom",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "media",
@@ -429,7 +429,7 @@
           "regions": [
             {
               "name": "title",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "body",
@@ -465,7 +465,7 @@
               "name": "title",
               "size": 3,
               "anchor": "bottom",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "media",
@@ -499,7 +499,7 @@
           "regions": [
             {
               "name": "title",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "body",
@@ -851,7 +851,7 @@
           "regions": [
             {
               "name": "title",
-              "rule": true
+              "rule": "above"
             },
             {
               "name": "body",

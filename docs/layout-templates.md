@@ -277,12 +277,12 @@ Six gallery records give a second way to draw a slide the catalog already had. T
 
 | Record | What it is | How the record says it |
 | --- | --- | --- |
-| `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: "middle"`, `rule: true`) and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
-| `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: "bottom"`, `rule: true`) and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
+| `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: "middle"`, `rule: "above"`) and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
+| `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: "bottom"`, `rule: "above"`) and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
 | `agenda-beside` | A short numbered agenda on a plain side, a picture on the other | A row of a column split (size 3: `title` over a `numbered` `body`, middle-anchored) and a bled `media` region (size 2) |
 | `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: "middle"`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `titlePosition: "start"` gives (two fifths) |
 | `metrics-beside` | The same start column beside two to four numbers, one under another | The same row with a `body` that accepts metrics and stacks them (`flow: "column"`) |
-| `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (`rule: true`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
+| `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (`rule: "above"`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
 
 In the three picture records the picture region collapses on a slide without a picture and the text takes the whole slide. A row of
 three numbers does not fit a column of five eighths at the metric size without breaking a figure of five or more characters, which
