@@ -1,6 +1,6 @@
 # Shared vector outlines and accepted text placement
 
-This is unpublished work on `codex/shared-metric-integration-20260910`, beyond core 0.9.0, renderer/PPTX 0.7.0 and editor 0.6.0. Check the [handoff](../handoff-2026-09-08.md) for exact source checkpoints and release gates.
+This is unpublished work on `codex/shared-metric-integration-20260910`, beyond core 0.9.0, renderer/PPTX 0.7.0 and editor 0.6.0. Check the [handoff](../handoff/2026-09/handoff-2026-09-08.md) for exact source checkpoints and release gates.
 
 ## Contract
 

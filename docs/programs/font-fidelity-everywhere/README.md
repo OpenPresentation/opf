@@ -304,7 +304,7 @@ FF-12 and every native gate is not claimed. Per-item state is in
   the Carlito/chosen-font allowlists.
 - Root alone owns PowerPoint and temporary font registrations. One bounded
   worker at a time (45 s default, 60 s max, per the
-  [Windows native handoff](../../handoff-windows-native-2026-09-21-wrap-up.md)
+  [Windows native handoff](../../handoff/2026-09/handoff-windows-native-2026-09-21-wrap-up.md)
   restart prompt). Never kill Office, call
   `Application.Quit`, close unrelated presentations, change Office security, or
   retry a native attempt in place; a new attempt uses a fresh directory.
@@ -368,7 +368,7 @@ implement offline items and open PRs. A separate reviewer agent reviews each PR.
 - [Per-font fidelity tracker (FF-40)](font-tracker.md): one record per font family with route, bundled face, styles,
   measurements, host and native status, parity signals, phase, status and next action, sorted by priority
   (machine-readable: [font-tracker.json](font-tracker.json))
-- [Windows native handoff](../../handoff-windows-native-2026-09-21-wrap-up.md)
+- [Windows native handoff](../../handoff/2026-09/handoff-windows-native-2026-09-21-wrap-up.md)
 - [Font fidelity](../../font-fidelity.md)
 - [pptx.gallery support by dimension](gallery-support.md) and its
   [reproducible audit](gallery-support/README.md)

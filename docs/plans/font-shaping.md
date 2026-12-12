@@ -378,7 +378,7 @@ retains a failing predecessor, six passing independent caret browser workflows,
 ten measured and ten estimated rich-input workflows, and the Node direction/font
 matrix. Fresh installed/CI acceptance and broader prepared-input coverage remain
 pending; this does not promote the backend or close native/font gates. See the
-[repository status](../status-2026-09-15.md) for merged, published and draft work.
+[repository status](../handoff/2026-09/status-2026-09-15.md) for merged, published and draft work.
 
 ## Implementation and promotion requirements
 

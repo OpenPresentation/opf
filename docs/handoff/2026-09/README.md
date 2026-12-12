@@ -1,10 +1,10 @@
 # Continue the OPF ecosystem work
 
-**Latest handoff (2026-11-07):** [handoff/2026-11-07/README.md](handoff/2026-11-07/README.md), plus the one-prompt [KICKOFF.md](handoff/2026-11-07/KICKOFF.md). Everything below is history.
+**Latest handoff (2026-11-07):** [handoff/2026-11-07/README.md](../2026-11-07/README.md), plus the one-prompt [KICKOFF.md](../2026-11-07/KICKOFF.md). Everything below is history.
 
-Earlier entrypoint: the [release-readiness program](programs/release-readiness/README.md), its [burndown](programs/release-readiness/burndown.md), and the [compatibility matrix](compatibility-matrix.md). The [September 29 review checkpoint](handoff-2026-09-29.md), [September 21 handoff](handoff-2026-09-21.md) and dated checkpoints below are historical. Keep published-package evidence separate from subsequent source merges and unfinished acceptance.
+Earlier entrypoint: the [release-readiness program](../../programs/release-readiness/README.md), its [burndown](../../programs/release-readiness/burndown.md), and the [compatibility matrix](../../compatibility-matrix.md). The [September 29 review checkpoint](handoff-2026-09-29.md), [September 21 handoff](handoff-2026-09-21.md) and dated checkpoints below are historical. Keep published-package evidence separate from subsequent source merges and unfinished acceptance.
 
-Runtime update (September 10): use **Node 24 only** for new development and verification; see [migration instructions](migrations/node24.md). Historical Node 20/24 results and commands below describe prior checkpoints. Keep distinct browser/OS/native gates and the existing Office recovery prerequisite.
+Runtime update (September 10): use **Node 24 only** for new development and verification; see [migration instructions](../../migrations/node24.md). Historical Node 20/24 results and commands below describe prior checkpoints. Keep distinct browser/OS/native gates and the existing Office recovery prerequisite.
 
 The coordinated ecosystem PRs were merged on September 8, 2026 UTC. Continue from `main` in these repositories:
 
@@ -91,7 +91,7 @@ Final reviewed core ece9b90 passed core CI 34185231548 and coordinated CI 341852
 
 ## Current scope and remaining work
 
-The branch includes shared dynamic layout and pagination, loaded-font measurement and substitutes, rich text/lists, CSV/JSON import, an installable agent CLI, six portable skills, schema-driven properties, copy/import/galleries, canvas resizing/moving/creation/deletion, native PPTX improvements, and site/galleries integration. See [ecosystem quality](plans/ecosystem-quality.md) and [coverage](plans/spec-editor-coverage.md) for evidence and remaining fidelity gaps.
+The branch includes shared dynamic layout and pagination, loaded-font measurement and substitutes, rich text/lists, CSV/JSON import, an installable agent CLI, six portable skills, schema-driven properties, copy/import/galleries, canvas resizing/moving/creation/deletion, native PPTX improvements, and site/galleries integration. See [ecosystem quality](../../plans/ecosystem-quality.md) and [coverage](../../plans/spec-editor-coverage.md) for evidence and remaining fidelity gaps.
 
 The broader goal is still active. Real OS IME/cross-browser typing, advanced table/media/preset fidelity, and native PowerPoint raster comparison remain work. Local preview tarballs are not evidence of registry publication.
 

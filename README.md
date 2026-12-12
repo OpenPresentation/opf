@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-# Open Presentation Format (OPF)
+# Open Presentation
 
 [![npm version](https://img.shields.io/npm/v/@openpresentation/opf?label=npm)](https://www.npmjs.com/package/@openpresentation/opf)
 [![npm downloads](https://img.shields.io/npm/dw/@openpresentation/opf)](https://www.npmjs.com/package/@openpresentation/opf)
@@ -13,49 +13,61 @@
 [![CI](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml)
 [![nightly](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml)
 
-Public npm package: [`@openpresentation/opf`](https://www.npmjs.com/package/@openpresentation/opf) (`npm install @openpresentation/opf`).
+**Make presentations programmatically.** Describe a deck in YAML, JSON or Markdown. An open engine designs every slide and exports real PowerPoint, with native charts, tables and text you can edit. Use it from an AI assistant, in the browser or from code.
 
-Open Presentation Format is the portable, human-readable JSON document format for slide decks.
+This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
 
-This repository is the canonical home for the OPF **spec**, **JSON Schemas**, **catalog presets**, examples, generated developer types, local validation tooling, and integration docs for the render/edit/convert toolkit. OpenPresentation publishes open-source code and documentation. The engine runs in the caller’s environment; hosts choose their own rendering, storage and application infrastructure. The [MCP server](docs/mcp.md) has local stdio and hosted transport options, with viewer availability determined separately by the client and deployment.
+## Make a deck three ways
 
-For AI agents, use the [OPF skill set](docs/agent-skills.md) for authoring, layout, presets, editing, export, and schema inspection.
+**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key:
 
-The published CLI installs all six skills into your project with `npx @openpresentation/cli skills install`. It uses local copies, preserves existing instructions and refuses to overwrite customized skills. See the [installation and update guide](docs/agent-skills.md) for personal or agent-specific targets and source development.
+```sh
+claude mcp add --transport http opf https://openpresentation.org/mcp
+```
 
-For a fresh Node 24 project that installs **published** packages (not this
-checkout), follow the [developer quickstart](docs/quickstart.md) and the
-[compatibility matrix](docs/compatibility-matrix.md).
+Or run it locally with `npx -y @openpresentation/mcp`. Other clients take the same URL; see [the MCP guide](docs/mcp.md).
 
-For LLM authoring, start with [the authoring guide](docs/llm-authoring.md), [dynamic composition](docs/dynamic-composition.md), and [local ecosystem verification](docs/ecosystem-development.md).
+**In the browser.** Edit on the slide in the [playground](https://www.openpresentation.org/playground), with nothing to install and no account.
+
+**As code.** Keep the deck as a text file: review it in a pull request, diff it, generate it from your data.
+
+```sh
+npm install -g @openpresentation/cli
+opf validate deck.opf.json --fail-on warning
+opf convert deck.opf.json deck.pptx
+```
+
+New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
+
+## Why the engine does the layout
+
+Asking a model for slides goes wrong in three ways: it places boxes by coordinates and things overlap, it makes HTML or pictures nobody can edit, or it fills a rigid template that breaks when the content doesn't fit. All three come from making the model do layout. With Open Presentation the model only says what is on the slide. The engine sizes and places it, the validator names anything that doesn't fit and where, and the result opens in PowerPoint as real charts, tables and text.
+
+Because a deck is plain text, it also lives in git like the rest of your work, and a person or a model can read and write it without guessing.
+
+## What's here, and what isn't
+
+This repository is the open format and the tools that run it on your own machine: the spec and schemas, the default catalog, validation, rendering, PPTX export and import, the embeddable editor, the CLI and the MCP server. Everything here runs locally, in Node, in the browser or at the edge, with no account, no API key and no network calls.
+
+It has no hosted storage, AI generation or compute. Those are separate products built on top of OPF: developer resources and the hosted platform are at [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://pptx.dev), and other SaaS products build on the same format. None of them is needed to use anything in this repository.
+
+## Free at any size
+
+MIT for personal and commercial use: every package and every feature, with no account, no seat count and no fee per deck. The same engine renders one deck or ten thousand on your own machines. Third-party tools may read, write, validate, render and convert Open Presentation Format without adopting any product branding.
+
+Open Presentation is pre-1.0: expect breaking changes between minor versions until 1.0. See [schema versioning](docs/schema-versioning.md).
+
+Stewarded by Data Advantage. Sponsored by pptx.dev. The engine and every package here run without either.
+
+## For agents
+
+Use the [OPF skill set](docs/agent-skills.md) for authoring, layout, presets, editing, export and schema inspection. `npx @openpresentation/cli skills install` copies all six skills into your project without overwriting customized ones. For LLM authoring, start with [the authoring guide](docs/llm-authoring.md) and [dynamic composition](docs/dynamic-composition.md). Design presets (layouts, themes, color and font schemes, chart types, narratives) are browsable at [pptx.gallery](https://pptx.gallery).
 
 ## File naming
 
 Open Presentation Format documents are JSON files. Use `*.opf.json` for complete OPF presentation documents, for example `board-review.opf.json` or `deck.opf.json`.
 
 Avoid using bare `*.opf` for OPF JSON. The `.opf` extension is already used by other document and project formats, while `.opf.json` keeps the OPF identity and still makes the underlying JSON format clear to editors, validators, agents, and version-control tooling.
-
-## Naming and reuse
-
-The format name is **Open Presentation Format**. The schemas, catalogs, packages, and local tooling in this repository are free and open source under the MIT license, so third-party tools may read, write, validate, render, convert, and describe support for Open Presentation Format without adopting any product-specific branding.
-
-## Why OPF
-
-`.pptx` is a zipped bundle of XML. Humans can't diff it, LLMs can't read or write it reliably, and git can't track it meaningfully. Every change looks like a binary blob.
-
-OPF is plain JSON. A human can open it in an editor. A model can read and write it without guessing at schema-by-example. Decks live in git like the rest of your work.
-
-That's the shift that lets LLMs actually *author* decks. When the format stops fighting them, models can do the work that matters — narrative structure, persuasive framing, data analysis, chart recommendations, ruthless revision passes — instead of wrestling with `<p:sp>` tags.
-
-And they don't start from a blank canvas. [pptx.gallery](https://pptx.gallery) is the human-browsable reference for OPF catalog presets: layouts, themes, color schemes, font schemes, chart types, narratives, audiences, purposes, tones, languages, and social platforms.
-
-## Start in three steps
-
-1. **Install the coordinated published packages** on Node 24. See [the developer quickstart](docs/quickstart.md) for the registry-derived pin set: core, renderer, PPTX, editor, CLI and Gallery use one completed shared release, retained with `--save-exact` and the lockfile. The optional seventh package, `@openpresentation/mcp`, supplies the [MCP server and viewer](docs/mcp.md). The default catalog is supplied by the matching `@openpresentation/gallery` release; see the [compatibility matrix](docs/compatibility-matrix.md) for feature and native limits.
-2. **Author, validate, paginate, preview and export.** New to OPF? Run the [first deck](docs/first-deck/README.md) end to end first. Copy [`docs/quickstart/developer-quickstart.opf.json`](./docs/quickstart/developer-quickstart.opf.json) and run the commands in that guide. From code, `convert("deck.opf.md", "deck.pdf")` of `@openpresentation/opf` is the simple path to a PDF, PNG, SVG or PPTX file. `validate` / `opf validate` is one local checker for format, references, accessibility, layout and content ([guide](docs/validate.md)), not visual verification.
-3. **Know the limits.** PPTX export writes one text box per wrapped line, so text edited in PowerPoint or Keynote does not reflow (see [rich text](docs/rich-text.md)) unless you opt in to `--body-text native` (opf-pptx and CLI 0.22.0 or later), and fonts are named, not embedded. The [compatibility matrix](docs/compatibility-matrix.md) lists shipped APIs versus renderer issue 24, native PowerPoint issue 87, and other deferred work. Browse presets at [pptx.gallery](https://pptx.gallery).
-
-Your deck can live in git from the first commit. After installing dependencies and supplying referenced assets, these commands run locally without a model provider, account or hosted OPF API.
 
 ## JavaScript and TypeScript
 
@@ -197,15 +209,12 @@ See [Templates and variables](./docs/templates-and-variables.md) for fillable OP
 | [`examples/gallery/`](./examples/gallery) | Broader OPF example decks organized by industry, function, education, government, presentation type, international, and design/media scenarios. |
 | [`packages/javascript/`](./packages/javascript) | Public pre-stable source for `@openpresentation/opf`. |
 | [`packages/cli/`](./packages/cli) | Installable local CLI for creating, validating, editing, and inspecting OPF. |
-| [`legacy/`](./legacy) | Tombstone for service-specific clients, CLIs, tool integrations, and workflows removed from the OpenPresentation OSS repo. |
 
-## OpenPresentation Boundary
+## Boundary
 
-OpenPresentation defines the format, bundled presets, local validation, examples, docs, and planned local render/edit/convert libraries. It does not provide hosted functions or managed product surfaces.
+The packages here are local-first libraries: no required network calls, hosted callbacks, telemetry or managed infrastructure. Applications that build on them own hosting, auth, storage, collaboration and workflow UX. Future packages in other languages (Python, Go) should follow the same boundary: schemas, types, catalogs, validation and package-addressable assets.
 
-Future non-JavaScript OPF packages should follow the same local-first boundary: Python and Go packages should expose schemas, types/models, catalogs, validation, and package-addressable assets. Future toolkit packages should expose embeddable library APIs with no required network calls, hosted callbacks, hidden telemetry, or managed infrastructure assumptions.
-
-The published JavaScript package copies package-addressable OPF schemas, catalogs, reference assets, and the optional reference `spec/openapi.yaml` from `spec/`. It intentionally remains `@openpresentation/opf` instead of introducing a separate `@openpresentation/opf-spec` package so downstream imports can advance by semver-pinning one canonical package.
+The published `@openpresentation/opf` package carries the schemas, catalogs, reference assets and the optional reference [`spec/openapi.yaml`](./spec/openapi.yaml) from `spec/`, so downstream code can pin one canonical package instead of a separate spec package.
 
 ## License
 
