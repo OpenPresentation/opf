@@ -564,7 +564,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",
@@ -627,7 +627,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [

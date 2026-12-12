@@ -6,7 +6,8 @@ import { resolveSlideContext } from '../dist/index.js';
 
 // A card insets a sixteenth of its shorter side, between 12 and 24 px: a tall card gets the roomy 24 px, and a small KPI card keeps
 // the room its metric needs. With a fixed 24 px inset the KPI of this deck had no room for its value (layout harvest). The deck is a
-// gallery example as it was generated until 0.37 (DD-13 rewrote the generated decks), kept as a fixture.
+// gallery example as it was generated until 0.37 (DD-13 rewrote the generated decks), kept as a fixture, with 0.38's rename of
+// design.contentBox to design.surface (FR-14).
 test('a small KPI card keeps its metric whole', () => {
   const deck = JSON.parse(readFileSync(new URL('./fixtures/card-inset-kpi.opf.json', import.meta.url), 'utf8'));
   const { slide, options } = resolveSlideContext(deck, 5);
