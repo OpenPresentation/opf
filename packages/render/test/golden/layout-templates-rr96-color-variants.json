@@ -2,7 +2,7 @@
  "version": 1,
  "source": {
   "fixture": "@openpresentation/gallery layouts (see layout-template-fixture.mjs)",
-  "sha256": "7572f8d6e27f8a3f4d42c6e91e3964892b75626dee7ffee72470285081ba3bcc",
+  "sha256": "c4b539aeba3adb6abbe7752f0a3e9ec0d2808aa2b80f1d55ac7156a143b4d97f",
   "templates": 48
  },
  "format": "svg-png-sha256",
