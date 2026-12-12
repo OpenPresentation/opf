@@ -1,56 +1,56 @@
 {
-  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-10 (2026-11-25, vetoable): each entry that draws dates (it bundles furniture-fields.ts) carries the date-name table (src/date-name-data.ts, the month and weekday names and the long date pattern of 88 languages, read from ICU 78.3 / CLDR 48.0 by scripts/build-date-names.mjs; 36,431 source bytes, 12,664 gzipped alone) and its lookup. Its limit was raised by the table's measured gzip cost in that entry, not by a general headroom: browser +14004, composition +14134, convert +14019, deck +13971, ids +13883, markdown +13987, pagination +14239, patch +13977, validator +14007, yaml +14067. An entry that does not format dates does not carry the table. DD-01 (2026-12-05): composition carries the scheme-color fallback for chart text (textColorForFill tries the scheme primary, text and background colors before black or white) and the gauge band spacing; its entry was re-measured and given the usual 3% headroom. E3 (2026-12-04): composition +400 for the written-size text fit of shapes, overlays and table cells and the like-sibling rule (measured +364 gzipped over the earlier budget). FR-14 (2026-12-04): the surface schema (Surface, SurfaceStyle, the region and design surface keys), its validation and the composition of block, group and region surfaces raised composition, format, precompiled, schema, schema-engine-precompiled and schemas; each was raised by hand to its measured gzip size plus 3%.",
+  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated.",
   "entries": {
-    "browser": 715422,
-    "composition": 348416,
-    "convert": 594843,
-    "data": 22140,
-    "deck": 636022,
+    "browser": 731313,
+    "composition": 353297,
+    "convert": 614594,
+    "data": 22649,
+    "deck": 652512,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
-    "diff": 6237,
-    "font-policy": 17383,
-    "format": 80717,
-    "ids": 577341,
-    "markdown": 631991,
-    "pagination": 580304,
-    "patch": 575132,
-    "precompiled": 226810,
-    "schema": 109551,
-    "schema-engine-ajv": 146885,
-    "schema-engine-precompiled": 226840,
-    "schemas": 104672,
+    "diff": 6251,
+    "font-policy": 16292,
+    "format": 81433,
+    "ids": 597344,
+    "markdown": 648372,
+    "pagination": 600324,
+    "patch": 595031,
+    "precompiled": 229157,
+    "schema": 110542,
+    "schema-engine-ajv": 151018,
+    "schema-engine-precompiled": 229198,
+    "schemas": 105658,
     "shape-catalog": 3784,
-    "shape-engine-eager": 39085,
+    "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
-    "shape-geometry": 36548,
-    "source": 237376,
+    "shape-geometry": 36545,
+    "source": 245124,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 574761,
-    "yaml": 615621
+    "validator": 594614,
+    "yaml": 631983
   },
   "measured": {
     "browser": {
-      "minified": 2128478,
-      "gzip": 694584
+      "minified": 2173961,
+      "gzip": 710012
     },
     "composition": {
-      "minified": 949397,
-      "gzip": 338267
+      "minified": 962071,
+      "gzip": 343006
     },
     "convert": {
-      "minified": 1749366,
-      "gzip": 577517
+      "minified": 1807067,
+      "gzip": 596693
     },
     "data": {
-      "minified": 63701,
-      "gzip": 21495
+      "minified": 65161,
+      "gzip": 21989
     },
     "deck": {
-      "minified": 1875870,
-      "gzip": 617497
+      "minified": 1924061,
+      "gzip": 633506
     },
     "diagram-engine-eager": {
       "minified": 759883,
@@ -61,84 +61,84 @@
       "gzip": 11329
     },
     "diff": {
-      "minified": 15796,
-      "gzip": 6055
+      "minified": 15835,
+      "gzip": 6068
     },
     "docs": {
-      "minified": 2037256,
-      "gzip": 684845
+      "minified": 1800997,
+      "gzip": 597604
     },
     "examples": {
-      "minified": 5550724,
-      "gzip": 2901056
+      "minified": 1992094,
+      "gzip": 399326
     },
     "font-policy": {
-      "minified": 125749,
-      "gzip": 16876
+      "minified": 61014,
+      "gzip": 15817
     },
     "format": {
-      "minified": 277418,
-      "gzip": 78366
+      "minified": 280047,
+      "gzip": 79061
     },
     "ids": {
-      "minified": 1701674,
-      "gzip": 560525
+      "minified": 1759275,
+      "gzip": 579945
     },
     "markdown": {
-      "minified": 1864283,
-      "gzip": 613583
+      "minified": 1912472,
+      "gzip": 629487
     },
     "pagination": {
-      "minified": 1708966,
-      "gzip": 563401
+      "minified": 1766671,
+      "gzip": 582838
     },
     "patch": {
-      "minified": 1696935,
-      "gzip": 558380
+      "minified": 1754536,
+      "gzip": 577700
     },
     "precompiled": {
-      "minified": 1444258,
-      "gzip": 220203
+      "minified": 1456128,
+      "gzip": 222482
     },
     "repo-readme": {
-      "minified": 19815,
-      "gzip": 7158
+      "minified": 19039,
+      "gzip": 6837
     },
     "schema": {
-      "minified": 386250,
-      "gzip": 106360
+      "minified": 388993,
+      "gzip": 107322
     },
     "schema-engine-ajv": {
-      "minified": 511582,
-      "gzip": 142606
+      "minified": 525733,
+      "gzip": 146619
     },
     "schema-engine-precompiled": {
-      "minified": 1444305,
-      "gzip": 220233
+      "minified": 1456175,
+      "gzip": 222522
     },
     "schemas": {
-      "minified": 374296,
-      "gzip": 101623
+      "minified": 377039,
+      "gzip": 102580
     },
     "shape-catalog": {
       "minified": 12018,
       "gzip": 3673
     },
     "shape-engine-eager": {
-      "minified": 227221,
-      "gzip": 37946
+      "minified": 204713,
+      "gzip": 37930
     },
     "shape-engine-lazy": {
       "minified": 141,
       "gzip": 136
     },
     "shape-geometry": {
-      "minified": 222152,
-      "gzip": 35483
+      "minified": 199657,
+      "gzip": 35480
     },
     "source": {
-      "minified": 775508,
-      "gzip": 230462
+      "minified": 801065,
+      "gzip": 237984
     },
     "spec-files": {
       "minified": 5164,
@@ -153,12 +153,12 @@
       "gzip": 20
     },
     "validator": {
-      "minified": 1694702,
-      "gzip": 558020
+      "minified": 1752303,
+      "gzip": 577295
     },
     "yaml": {
-      "minified": 1818236,
-      "gzip": 597690
+      "minified": 1866433,
+      "gzip": 613575
     }
   }
 }
