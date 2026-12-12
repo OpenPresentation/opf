@@ -1,0 +1,864 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Satellite Maintenance Readiness Review",
+  "description": "Satellite Maintenance Readiness Review is a fictional OPF example for aerospace teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "satellite-maintenance-readiness-review",
+  "language": "en-GB",
+  "audience": [
+    "regulatory",
+    {
+      "id": "all-hands",
+      "attentionBudgetMinutes": 31,
+      "technicalFluency": "medium",
+      "decisionPower": "advisory",
+      "recommendedNarratives": [
+        "failure-analysis"
+      ],
+      "recommendedTones": [
+        "technical"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "persuade",
+    "outcome": "Prepare fleet support teams for the next launch window",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "technical",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "failure-analysis",
+  "design": {
+    "theme": "gazette",
+    "colorScheme": {
+      "id": "vibes",
+      "primary": "#036247",
+      "secondary": "#8C4107",
+      "accent": "#AB1036",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "montserrat",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "16:9",
+    "background": {
+      "type": "gradient",
+      "gradient": {
+        "angle": 35,
+        "stops": [
+          {
+            "color": "#E6F2EE",
+            "position": 0
+          },
+          {
+            "color": "#F0EAFB",
+            "position": 1
+          }
+        ]
+      },
+      "opacity": 0.94
+    },
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "contain",
+    "listBullet": "image"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Aerospace",
+      "title": "Satellite Maintenance Readiness Review",
+      "subtitle": "Orbital Ridge Systems Aerospace",
+      "notes": "Open by naming the decision: Prepare fleet support teams for the next launch window."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Orbital Ridge Systems should focus the next cycle on ",
+        {
+          "text": "prepare fleet support teams for the next launch window",
+          "bold": true,
+          "color": "#036247"
+        },
+        " while making the operating tradeoffs clear to aerospace stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              25,
+              22
+            ],
+            [
+              "Q2",
+              29,
+              24
+            ],
+            [
+              "Q3",
+              32,
+              26
+            ],
+            [
+              "Q4",
+              36,
+              28
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Aerospace",
+            "Program lead",
+            "Watch",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "At risk",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "On track",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Aerospace execution path",
+        "description": "Major milestones for Orbital Ridge Systems.",
+        "events": [
+          {
+            "when": "Jun",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Jul",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Aug",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Sep",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "section": "Close",
+      "layout": "list",
+      "title": "The Ask",
+      "bullets": [
+        {
+          "text": "Approve the next milestone for prepare fleet support teams for the next launch window.",
+          "level": 0
+        },
+        {
+          "text": "Assign an executive sponsor and one accountable owner.",
+          "level": 0
+        },
+        {
+          "text": "Review progress in the next operating meeting.",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "orbital-ridge-systems",
+    "name": "Orbital Ridge Systems",
+    "legalName": "Orbital Ridge Systems, Inc.",
+    "logo": "asset:brand-logo",
+    "domain": "orbital-ridge-systems.example",
+    "email": "hello@orbital-ridge-systems.example",
+    "phone": "+15551000013",
+    "tagline": "Prepare fleet support teams for the next launch window",
+    "role": "primary",
+    "socials": {
+      "instagram": "@orbital-ridge-systems",
+      "threads": "https://threads.example/orbital-ridge-systems"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Samira Okafor",
+    "title": "Chief of Staff",
+    "organization": "orbital-ridge-systems",
+    "bio": "Leads aerospace planning for Orbital Ridge Systems.",
+    "socials": {
+      "instagram": "@orbital-ridge-systems-speaker"
+    }
+  },
+  "author": "OPF Example Generator",
+  "takeaway": "Prepare fleet support teams for the next launch window",
+  "duration": 21,
+  "tags": [
+    "industries",
+    "aerospace",
+    "persuade",
+    "technical",
+    "medium"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEOElEQVR42u3dPWsUWxzAYVNPMeU2iYV2CylSxdbvIKRLYLEeFiFDbNOljo0SprRIZ2G7fcCQL2CVC/EDhCms9t4DQ7hoVtmXM+foPA/8a+POzI95nydPAAAAAAAAAAAAAAAAIIm2Kfbaprhom+K2bYp5xLlvm2L2378z8asDOcRvGjl6i+Zz2xSFJQCkit9Rovg9RNBSAFLEb6ttirvEAZw7HAZSBPAgg/iFmVkaMCBlXT0r6+q0rKtZWVc3S851WVeXZV0drhnAs0wCeG+NgOHE701ZV/MNzVVZV7srBvBdJgGcWytA/Fadf8q62hFAIPfD3nmk+SiAQM4BPI0YwDDbAgjkGsBZ5AC+EkAg1wDeRA7gawEEBFAAAQEUwIXLYzQ+LkfjL+Vo/L0cjefG/MHzvVuXjwVQAH8XvufdymLDMX/jhHX7uQAK4KIAip/56yMogAK46LDXBmKGMMcCKID2/oy9QAEUwC6ALniYwVwYEUAB/DGANgwzmBFAAbQHaOwBCqAAOgdonAMUQFeBbRjGVeAkAbyOHMCJANoLNCbX+wAvIwfwpQB6EsSIX65PghxGjN+3Zf8ezwJ7Fth4FrjvCF5FCuBUAIHcA7jbfcNjk/F7v8rfIoBAigjuhG94bOKwd5U9v/8F8FwAgVQh3A6vsQ+3ryw5k2UveCwI4NtMAnhrbQB61TbFfiYBvLA0gBQR/JRBAPcsCSBFAJ+2TfE1YfymlgKQOoJ97wnetU1x5NcHcgnhfndh5Ly7RSbGnLVNcdA2xZZfHAAAAAAAYMPK0fhFORqflKPxh3I0bswg5kO3zF/YAhhy/A7EYPBzYEvoSbjlo7v14yzi7SXn3S0s+37x3+75CYBp7An2E7+j7qbfPm8yDjc1P/XrPxrAExu+6ebEFhE3ftOEj5h9FcFHA+icn3k4J2iLiBe/vQxeMvDJkvgpgDZ88zC2iHgBvMjkVVPOCdoDNPYAew/gbSYBfLt2NOrqZfcS1mVf3Bpe9rrtHKBxDnB4AZxnMudrhG/avXZ/3Vf3h9f/77gKbFwFFsC+592K8Xu/4Q83hQ9B7WYSQfcBGvcBCuAv9/xifLrzKqNDYU+CeBIEAXw0gN8ifsD90NoBAphlALsLHvOIc2ntAAHMNYCTyAG8tnaAAOYawNeRA3hj7QABFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARwpQC+ihzAmbUDBDDXAG5HDuCptQMEMOcXon6MGMBn1g4QwJwDuNN9w2PT8XtjzQAB/BM+irQbvuEhfsAqAbzPJIBn6/w/wjc8wmvsw5ucwxXcJWcWzvk57IXhBXCWSQB9/g/oPYCTDOJ31zbFlqUBpIjg58QBPLIUgFQBLBJGcGoJALkcDs96uDBy2zbFRdsUe351AAAAAAAAAAAAAAAAgKH7F/0Zdi1zyWqrAAAAAElFTkSuQmCC",
+      "alt": "Orbital Ridge Systems logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/orbital-ridge-systems-demo.mp4",
+      "title": "Aerospace walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/satellite-maintenance-readiness-review.csv",
+      "mediaType": "text/csv",
+      "title": "Satellite Maintenance Readiness Review data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "industries",
+      "density": "medium",
+      "scenario": "satellite-maintenance-readiness-review",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "failure-analysis": {
+          "name": "Failure Analysis",
+          "summary": "Walk through what went wrong, why, and what changes — a structured post-mortem for stakeholder reviews. Pairs honest accountability with a credible recovery plan.",
+          "audienceFit": [
+            "leadership",
+            "customers",
+            "stakeholders",
+            "partners"
+          ],
+          "duration": {
+            "min": 15,
+            "max": 45
+          },
+          "tags": [
+            "postmortem",
+            "incident",
+            "review",
+            "accountability"
+          ],
+          "beats": [
+            {
+              "id": "opening-remark",
+              "name": "Opening Remark",
+              "description": "Set an empathetic, accountable tone before any analysis. Acknowledge the impact on the people in the room and the customers affected. Authenticity here earns you the credibility you'll need for the rest of the deck.",
+              "instructions": "Set an empathetic tone",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "incident-breakdown",
+              "name": "Incident Breakdown",
+              "description": "Walk through what happened, in time order. Stick to facts: what systems, what users, what timeline. No causal claims yet — just an accurate, neutral reconstruction the audience can trust.",
+              "instructions": "Detail the failure",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "impact-analysis",
+              "name": "Impact Analysis",
+              "description": "Quantify the damage. Customer-hours lost, revenue at risk, SLA breaches, downstream knock-ons. Be specific and direct; vague impact statements undermine the rest of the post-mortem.",
+              "instructions": "Describe failure's effects",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "root-cause",
+              "name": "Root Cause",
+              "description": "Trace the failure to its underlying cause, not the most visible symptom. Use a 'five whys' or fishbone framing if useful. Distinguish between the proximate trigger and the systemic conditions that allowed it.",
+              "instructions": "Analyze underlying reasons",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "proposed-solutions",
+              "name": "Proposed Solutions",
+              "description": "Present the corrective actions you're taking. Lead with the highest-leverage fix; sequence the rest. For each action, name an owner and a date — solutions without owners are aspirations.",
+              "instructions": "Suggest corrective measures",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "action-plan",
+              "name": "Action Plan",
+              "description": "Lay out the rollout: what ships when, how it's verified, who signs off. Show that 'fixed' has a definition and a deadline, not just intent.",
+              "instructions": "Map out steps",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "evaluate-outcome",
+              "name": "Evaluate Outcome",
+              "description": "Define the metrics that will tell you the fix worked. Pre/post comparisons, monitoring SLOs, error budgets — whatever proves the failure mode is closed and not just deferred.",
+              "instructions": "Assess corrective actions",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "lessons-learned",
+              "name": "Lessons Learned",
+              "description": "Distill the broader lessons that outlive this specific incident. What does the team or organization now know that it didn't before? What patterns will you watch for elsewhere?",
+              "instructions": "Reflect on failure lessons",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "preventive-measures",
+              "name": "Preventive Measures",
+              "description": "List the systemic safeguards being added — process changes, automated checks, on-call procedures, review gates. Show how this category of failure becomes harder to recur, not just this specific instance.",
+              "instructions": "List safeguards",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "closing-thoughts",
+              "name": "Closing Thoughts",
+              "description": "Close with humility and forward momentum. Re-affirm accountability, thank the audience for their patience, and signal confidence in the path forward without overclaiming.",
+              "layout": "closing",
+              "instructions": "Empathize, trust, and encourage",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "regulatory": {
+          "name": "Regulatory / Compliance",
+          "summary": "Government agencies, auditors, or compliance bodies reviewing adherence to rules and standards.",
+          "description": "Government agencies, auditors, and compliance bodies reviewing adherence to rules and standards. Lead with evidence, date-stamp material, cite document references, and map each claim to the requirement it satisfies. Moderate chart density; 20-40 slides with an appendix.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "decision-maker",
+          "attentionBudgetMinutes": 60,
+          "recommendedNarratives": [
+            "situation-complication-resolution",
+            "pyramid-principle"
+          ],
+          "recommendedTones": [
+            "formal",
+            "technical",
+            "authoritative"
+          ],
+          "tags": [
+            "external",
+            "compliance",
+            "policy"
+          ]
+        },
+        "all-hands": {
+          "name": "All Hands",
+          "summary": "The full company — mixed roles, mixed seniority, looking for context, signal, and inclusion.",
+          "description": "An all-hands audience spans the whole company. Frame the period in terms anyone can grasp: what we did, what mattered, and what's next. Highlight people and teams; surface successes and challenges; close on a forward-looking note. Avoid lapsing into function-specific jargon.",
+          "seniority": "mixed",
+          "technicalFluency": "mixed",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 60,
+          "recommendedNarratives": [
+            "company-intro",
+            "weekly-progress",
+            "qbr",
+            "rags-to-riches",
+            "heros-journey",
+            "what-so-what-now-what"
+          ],
+          "recommendedTones": [
+            "casual",
+            "inspirational",
+            "conversational"
+          ],
+          "tags": [
+            "internal",
+            "company-wide"
+          ]
+        }
+      },
+      "purposes": {
+        "persuade": {
+          "name": "Persuade",
+          "summary": "Change belief or win support for a specific argument, idea, or recommendation.",
+          "description": "Use when the audience may be skeptical or undecided. Build a crisp thesis, support it with evidence, address objections, and end with a clear action.",
+          "outcome": "The audience accepts the argument or supports the recommendation.",
+          "successCriteria": [
+            "Main thesis is memorable",
+            "Evidence supports the argument",
+            "Likely objections are handled"
+          ],
+          "recommendedNarratives": [
+            "problem-solution",
+            "persuasive-sales",
+            "golden-circle"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "authoritative"
+          ],
+          "tags": [
+            "argument",
+            "support",
+            "belief-change"
+          ]
+        }
+      },
+      "tones": {
+        "technical": {
+          "name": "Technical",
+          "summary": "Precise, evidence-led voice for engineering, research, and product-detail audiences.",
+          "description": "Lead with the question or claim, then walk through the mechanism and the numbers. Use exact terminology; assume the audience can handle and prefers it. Diagrams, tables, and benchmarks are first-class.",
+          "voiceCues": [
+            "State the claim, then the mechanism, then the evidence.",
+            "Use exact terminology — don't soften technical terms for general readability.",
+            "Quote benchmarks with conditions (cold/warm, p50/p95/p99, dataset, hardware).",
+            "Prefer diagrams and tables over prose paragraphs for structural information."
+          ],
+          "avoid": [
+            "Vague claims ('much faster', 'better', 'easier').",
+            "Marketing framing without supporting data.",
+            "Glossing over caveats and tradeoffs.",
+            "Casual register that obscures precision."
+          ],
+          "samplePhrases": [
+            "p95 inference latency is 38ms on a single A100, down from 312ms on the prior runtime.",
+            "We replaced the streaming serializer with a batched protobuf path; throughput rose 4.2× under load.",
+            "The result holds for context windows up to 32k tokens; beyond that, see appendix B."
+          ],
+          "recommendedNarratives": [
+            "challenge-resolution",
+            "innovation",
+            "conference-talk",
+            "status-update"
+          ],
+          "tags": [
+            "technical",
+            "engineering",
+            "research"
+          ]
+        }
+      },
+      "themes": {
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "vibes": {
+          "name": "Vibes",
+          "accent1": "#4720CF",
+          "accent2": "#739B24",
+          "accent3": "#982AC8",
+          "accent4": "#D17816",
+          "accent5": "#6B6861",
+          "accent6": "#21A279",
+          "dark1": "#302E37",
+          "dark2": "#383449",
+          "followedHyperlink": "#982AC8",
+          "hyperlink": "#4720CF",
+          "light1": "#F8F7FA",
+          "light2": "#EBE9F1",
+          "summary": "Expressive purple, green, and orange accents for creative decks.",
+          "description": "A vibrant mixed-accent scheme for presentations that need personality, motion, and visual variety.",
+          "tags": [
+            "creative",
+            "playful",
+            "vibrant",
+            "expressive",
+            "distinctive"
+          ]
+        },
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "montserrat": {
+          "name": "Montserrat",
+          "app": "google-slides",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Montserrat",
+          "minor": "Montserrat",
+          "textSample": "This is beautiful",
+          "type": "sans-serif",
+          "description": "Montserrat is a sans serif OPF font scheme for Latin presentations, using Montserrat for both headings and body text."
+        },
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

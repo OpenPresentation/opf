@@ -3,7 +3,8 @@ import {test} from 'node:test';
 import {unzipSync, strFromU8} from 'fflate';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toSvg} from '@openpresentation/opf-render';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';

@@ -3,7 +3,8 @@
 // must be pixel-identical; a subset the browser's font sanitizer refused would fall back to another font and differ.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { examples } from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import { loadFonts } from '../dist/fonts-node.js';
 import { toSvg } from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the examples name gallery records)
 

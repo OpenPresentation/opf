@@ -10,7 +10,8 @@ import {readFile} from 'node:fs/promises';
 import {strFromU8, unzipSync} from 'fflate';
 import {resolveSlideContext} from '@openpresentation/opf';
 import {composeSlide} from '@openpresentation/opf/composition';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {catalogs, toPptx} from './helpers/default-catalog.mjs';
 import {nativeWrapWidths, planNativeBody, WRAP_MARGIN} from '../src/native-body.js';

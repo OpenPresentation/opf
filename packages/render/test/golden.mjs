@@ -4,6 +4,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examples } from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form keep the keys `gallery/...` (and so their recorded hashes); the
+// decks examples/gallery holds now are keyed `generated/...`.
+import { frozenFiles, regressionExamples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {defaultExampleBaselinePath} from '../scripts/default-baseline.mjs';
 // FA-23: the renderer registers no catalog. The examples embed the records they use; the harness registers the gallery
 // snapshot as a host does, which changes nothing for a self-contained deck.
@@ -24,7 +27,10 @@ assert.ok(Number.isFinite(scale) && scale > 0, 'Golden scale must be positive');
 // silently skip the visual regression gate. Explicit corpora must match as well.
 const corpus = process.env.OPF_EXAMPLES_DIR
   ? readCorpus(path.resolve(process.env.OPF_EXAMPLES_DIR))
-  : examples.map(({ file, deck }) => ({ file: file.replace(/^examples\//, ''), deck }));
+  : [
+    ...regressionExamples.map(({ file, deck }) => ({ file: file.replace(/^examples\//, ''), deck })),
+    ...examples.filter(({ file }) => frozenFiles.has(file)).map(({ file, deck }) => ({ file: file.replace(/^examples\/gallery\//, 'generated/'), deck })),
+  ];
 corpus.sort((a, b) => a.file < b.file ? -1 : a.file > b.file ? 1 : 0);
 assert.ok(corpus.length > 0, 'Golden corpus must not be empty');
 const sourceDigest = sha256(JSON.stringify(corpus.map(({ file, deck }) => [file, canonical(deck)])));

@@ -1,0 +1,879 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Apprenticeship Partnership Deck",
+  "description": "Apprenticeship Partnership Deck is a fictional OPF example for workforce education teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "apprenticeship-partnership-deck",
+  "language": "en-US",
+  "audience": [
+    "academic",
+    {
+      "id": "customer",
+      "attentionBudgetMinutes": 28,
+      "technicalFluency": "low",
+      "decisionPower": "advisory",
+      "recommendedNarratives": [
+        "focus"
+      ],
+      "recommendedTones": [
+        "casual"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "decide",
+    "outcome": "Recruit employers into a paid apprenticeship consortium",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "casual",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "focus",
+  "design": {
+    "theme": "studio",
+    "colorScheme": {
+      "id": "golden-yellow",
+      "primary": "#6B27D5",
+      "secondary": "#035B8C",
+      "accent": "#334155",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "constantia",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "letter",
+    "background": "light1",
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "cover",
+    "listBullet": "character"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Workforce education",
+      "title": "Apprenticeship Partnership Deck",
+      "subtitle": "Lakeview Tech Institute Workforce education",
+      "notes": "Open by naming the decision: Recruit employers into a paid apprenticeship consortium."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Lakeview Tech Institute should focus the next cycle on ",
+        {
+          "text": "recruit employers into a paid apprenticeship consortium",
+          "bold": true,
+          "color": "#6B27D5"
+        },
+        " while making the operating tradeoffs clear to workforce education stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "funnel",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current"
+          ],
+          "rows": [
+            [
+              "Q1",
+              25
+            ],
+            [
+              "Q2",
+              29
+            ],
+            [
+              "Q3",
+              32
+            ],
+            [
+              "Q4",
+              36
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Workforce education",
+            "Program lead",
+            "Watch",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "At risk",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "On track",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Workforce education execution path",
+        "description": "Major milestones for Lakeview Tech Institute.",
+        "events": [
+          {
+            "when": "Sep",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Oct",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "May",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Jun",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "section": "Close",
+      "layout": "list",
+      "title": "The Ask",
+      "bullets": [
+        {
+          "text": "Approve the next milestone for recruit employers into a paid apprenticeship consortium.",
+          "level": 0
+        },
+        {
+          "text": "Assign an executive sponsor and one accountable owner.",
+          "level": 0
+        },
+        {
+          "text": "Review progress in the next operating meeting.",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "lakeview-tech-institute",
+    "name": "Lakeview Tech Institute",
+    "legalName": "Lakeview Tech Institute",
+    "logo": {
+      "full": {
+        "onLight": "asset:brand-logo",
+        "onDark": "asset:brand-logo-light"
+      },
+      "icon": "asset:brand-icon",
+      "wordmark": "asset:brand-logo"
+    },
+    "domain": "lakeview-tech-institute.example",
+    "email": "hello@lakeview-tech-institute.example",
+    "phone": "+15551000064",
+    "tagline": "Recruit employers into a paid apprenticeship consortium",
+    "role": "primary",
+    "socials": {
+      "linkedin": "@lakeview-tech-institute",
+      "tiktok": "https://tiktok.example/lakeview-tech-institute"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Evan Brooks",
+    "title": "Product Lead",
+    "organization": "lakeview-tech-institute",
+    "bio": "Leads workforce education planning for Lakeview Tech Institute.",
+    "socials": {
+      "linkedin": "@lakeview-tech-institute-speaker"
+    }
+  },
+  "author": [
+    "OPF Example Generator",
+    "Open Presentation"
+  ],
+  "takeaway": "Recruit employers into a paid apprenticeship consortium",
+  "duration": 22,
+  "tags": [
+    "education",
+    "workforce-education",
+    "decide",
+    "casual",
+    "medium"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEIUlEQVR42u3dP2sbZxzAcWd86KBRi9XB2QQeMjWr4XkHZ/CmgPALMAaDs2rLnCwOIaMHb4Gnq3ZBhd5ApwTi8YZOmdReOYc2YFrZz6NTcp8P/PaDu/ty/29vDwAAAAAAAAAAAAAAAAAAAAAAAL5fqQoHqQqzVIV5qsJqw1mmKtykKkxKL2cd46SO8aaOcVnHuNpw5nWMszrGA2scuIvfearCOtMsUhUOC4TvsI5xUce4zjTn1jyIX8743c2nVIVRxviN6hg/ZYyfCIL4/X3auy401xkDeF0gfnfjdBh6GsBZwQA2s58hfvsF49fMzJYA/QzgvHAAjzME8LhwAOe2BOhnAFeFA3iaIYCnhQO4siWAAAogIIAC2I3BcHwxGI5/GwzHXwbD8dqY73i+tNvyhQAK4H+F72m7sdhxzI84zbb9VAAF8L4Aip/54SMogAJ432mvHcT0YS4EUAAd/RlHgQIogG0A3fAwvbkxIoAC+G0A7RimNyOAAugI0DgCFEABdA3QuAYogO4C2zGMu8CdBHBZOIDTDAGcFg7g0nOAxvTzOcCbwgE8yhDAo8IBvPEmiDH9fBNkUjB+t7mWs47xtmAAJ7uyPrwLbLwLvP0ILgoF8CxjAM8KxW+xB/RX8wOj9h8eOeN3lXs56xivMsev+cfIoS0ARHDU/MMjx2lvziO/e44Ec5wON/8YGVnzwD9DuN98xr55fGXDmea44bHhjZFp+4jMJtN8Xn/fmgYAAAAAAAAAAAAAAODhBsPx88FwfDkYjt8OhuP3phfztl3nz+0B9Dl+J2LQ+zmxJ/AvqQq/pCq8TFV4narwptC8SlU4SVV40uGRnwCY944EuQvfz6kKHwp/rfrb+Zyq8KKDAF7a8U07l/Z+8Wvi9/uW41fkQ67/M4Cu+Zmv1wQVQAA/dBi/u3m2xQDa8c3XUQDX/NY7MO8cARpHgD3TfCy0/Wjoph8abT5OepQhgC93JIAfXQM0rgH2J3yj9jPxj/3UfPO5+rNHBPD1jgRw7S6wcRe4H/E7bH8QlPOHQ1cPDOCbvgVwz3OAxnOAnQZwUeiXk2cCuPGRoDdBvAnCFuM3KfjD8VsBBHY5gDcFA7je9MaIAALbDOCycACnAgjsagBXhQN4KoCAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAIPCuC8cACPBRDY1QDOCgdwXwCBXQ3gQcH4XW+6PAIIbDuC5wXi1/xjZCSAQN8i2Pxj5PAhyyGAQJenw7P2xshqw1m2n9efPGYZUhVe7UgA/7BFAFuVqnCyIwGcWxvAtgP4JFXh8w4EcGptAF1E8EXH8fvVWgC6jOBZV/FLVfjJGgC6juCzVIV3f52Ofix9w6O55ue0FwAAAAAAAAAAAAAAAKC0PwG9/b1rW0rtKgAAAABJRU5ErkJggg==",
+      "alt": "Lakeview Tech Institute logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "brand-logo-light": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAADqElEQVR42u3dv2ocRwDH8XOdV5BSyLUKV66FX0Hg7gyHGndCoCLtdS5F0hhcq1DnIo2Lcy3IcS/gygbrAVKp+iWCkQuDCHeZ2V1pPh+YVp717n7ZP7e7sxkAAAAAAAAAAAAAAAAAAAAAAAA8XkkOkiyTrJJsthzrJFdJ5gPMc17+rfUO81yVZTywxoH7qJylnuskhw3meFj+di1n1jyIX8343fuWZL/iHPfL36xNBKHz095WLivO87LhPJ0OQ6cBXKatvQpz3Gs8x6UtAfoM4KpxXI4rzPG48RxXtgToM4CbxnE5qTDHk8Zz3NgSQAAFEBBAARxtfZwn+SvJbeBxuy3b8rkACuB/LePzsrHAU3S3bT8XQAF8aBnFjycfQQEUwIdOe6EH5wIogI7+cBQogAJYls8ND3pxK4AC+PPyQTcEUAAdAeIIUAAF0DVAXAMUQHeBoQ+Tuwu8brzAiwpzXDSe49rvAKGzo7+y4101XuijCnM8ajzHK0+CQNv4TfVJkHnDhb6pOM+bhvOcT2h9eBaYp2L6zwKXne660X/AacU5njaa4/UM6Ff52FDt7228bzDP95Xn+K3Fx5uAxxfB/Urf3bipeeT3wJFgjdPhy5ofbQKeRgj3yivoT7Ycixo3PLa8MbLYYZ7HNb5TAgAAAAAAAAAAAAAAQM+SvEpykeRTks9GF+NTWeev7AH0HL+3YtD9eGtP4OcwvEzyW5Lfk/zRaLxL8jrJsxGP/ATA+OxIkPso/Jrk48AvcPye5M0Iy3phxzfKuLD3i99d/L6M+Cbb04GX1zU/48c1QQUQwI8TeJ33iwGX145v/BgK4JrfFHxwBGg4AuwvQKO+ELXc8JiCr64BGq4B9hO+SbwSv9ztnQR3gQ13gfuI32Q+ilR+ltJVAGd+B2j4HeCoAZzMZzF7DeDMkyCeBGGU+E3qw+g9BxAYPoBXjTtytOV8BBAYLIDrxh1ZCCAw1QBuGnfkRAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQR2CuCqcUeOBRCYagCXjTuyJ4DAVAN40LAhlzvMRwCBQSN41qAfd98Y2RdAoLcI3n1j5HDHeQggMNrp8LLcGNlsOdbl9frz/zmHdxPp39+2CGDoCL+eSABX1gYwdACfJfk+gQAurA1gjAi+GTl+f1oLwJgRPB0rfkl+sQaAsSP4IsmHf09Hv7a+4VFu/DjtBQAAAAAAAAAAAAAAAGjqH1WvXngLQ6b/AAAAAElFTkSuQmCC",
+      "alt": "Lakeview Tech Institute light logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "brand-icon": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFjklEQVR42u2dTYgcRRiG+zh99JLDhOQyueUmrOBlIh4EvUnjYQg6mEMUNKAyCBHUnAbxsqAgDJ4yhBwyB/fQEDfExWTjRLIaiUpi4v8k0dWFhLgZicZMyRd6wzJkN/1T1dVd/bzwnrf2+56u369qPA8hhBBCyJDCwG+Ggd8JA78fBv4wDPxRGPjjMPAnYeCrinsSxWIUxaYfxapZ9qS3wsAfRP+cwqk8jmLYKkvS62Hgd8PAXyF52r0SxbZexMTXosbRpeczZEisa0Xq6kckJnePrA8NYeD3SIR192wkvhHNWElAMSy5aOSV/Bm6/MIOCTN5JJ8ZfrFXCjMmu32+/HL0BA0TADDml2hOwGwf93Su8wloOd3SscPHuF/u+UAtCwBdglh6d7Mc7LC378bZQZ2vn14gMQBs+Di0QcTMH7eSADAgYM55kAQAyrgcLC9LUsBJwNx0Mw4AHQLlrDtxAOgTKGfd59SPU8IHAsDev8NnA6wAWAk8EAD2/x0+F4gDAIFy2KUBYOGlneqz/Y8l8C51fO8O4+063t6uFl9+WJ1K4IU9DQCI63MfvKhWR+dVWl27+LlaeucZ7e068/rj6s8jPfXv4mIqX5s7pL5662kA2Mw/he8rXTp/cL+2dn3bfTZ14qf9/XuvAsBGX75unX77ycztGr7yqLbkr9lmT1BYALJ0+xtp+UyYuV1XD76rHQAZDgBgasJnQndu/5O5bbc+XdAOgNjWxLCQAMgs3pTm21tTt2t+9xYjyRfL6gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKBSAOwyCEC9kAAsAsC6Kpu9O4wk//b4Rua2/f3JvBEApLIIANZZKnl068qJw5nb9euHB7QnXyqLOA6espRx6dbJ1x7J3K4TL+zUDoCUlwHAfSxlXLp0dratrV1fvPGUtuRLeRklYZtYyrikkkeKOdKM+dLt6/jy79cTyHCQZk4gRSVSWSTlZRSFJpmFt7cmcD2/du3eksjcC8AAgAEAAwAGAAwAGAAwAGAAwACAAaCQPjv7nPr99Edq9fIFdfPqJa1evXJR/fHlx+rr3j4AKJqPth5Sy0uhykvXLy3dvR0NAAVxnslf042fzwFAUbp9W/ru8AEAsH3sKmO+Lf31yzcAsPYmjxRPpHmZQ4o1pGhDijdSPVNz+YI1ACZ3/gMAna9xSRlX0r8vM3SbqjQAUiipu/gyaU8AABYByPII40aW4QAAynAxpL3dyOULmRMAQAkAkGtSpq5gJVkdAIAlAE4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgPM/GbOnYST5UlTCYVBZXgmbO6QdAKksAoCSACA/paYbgKRv8gCA5ZIw+VFFm69xAUABikKlJ8gyHEhlUdp3+OTGjr2q0AkATE8Mk/xAsxSVZH1+Va5r2dLN334AANuWu3q29OPcbGEAmFQZArmrl7duXV9Wx57flsf/N4kDwLjKAMhFTbmrl2fyh28+kdf/N44DwIjr4f7du3pyXUtu7JiY8MmYL91+Tl/+mkdxABgCgLMexgGgT6CcdT8OAB0C5aw7cQBoEihn3fTiqOorAUc99uIqDPwBAXPOgyQAtAiYc255SRQG/gpBc8YrXlKFgd8lcM64mwaAetXPBRyx5LDupRG9QEW//nUA1DgbKLUldzUvi1gRVGjmvwkEPYJZOvc8neKU0LFTvxQANJgPlGbcb3gmFAb+DBtExd7wkRx5JhVBQE9QzC/fbPKnhgPmBAUa8411+6wOKjbbT7lPwJBgp8tveUVQtGPY5ewgt739buYdPkMg1KPGsVIwM8Pvpj7YsTQ0DCgvy1bGFcWw5ZVZUaFpJyo5H0bj15gh416XPo5iMoxi1IldwIkQQgghlEL/A+2c71LPyoOpAAAAAElFTkSuQmCC",
+      "alt": "Lakeview Tech Institute icon",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/lakeview-tech-institute-demo.mp4",
+      "title": "Workforce education walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/apprenticeship-partnership-deck.csv",
+      "mediaType": "text/csv",
+      "title": "Apprenticeship Partnership Deck data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "education",
+      "density": "medium",
+      "scenario": "apprenticeship-partnership-deck",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "focus": {
+          "name": "Focus",
+          "summary": "Long-term, principle-driven business arc inspired by Jeff Bezos's 1997 letter to shareholders: name the focus, account for performance, articulate the framework, and commit to the discipline that will keep the company on track. For founder letters, all-hands narratives, and any deck where the audience needs to feel the through-line.",
+          "audienceFit": [
+            "shareholders",
+            "leadership",
+            "all-hands",
+            "board"
+          ],
+          "duration": {
+            "min": 20,
+            "max": 45
+          },
+          "tags": [
+            "inspirational",
+            "leadership",
+            "principles",
+            "all-hands"
+          ],
+          "beats": [
+            {
+              "id": "welcome",
+              "name": "Welcome",
+              "description": "Open with a brief framing of what this update is for and what you intend to leave the audience with. Set the tone — long-term, candid, principle-driven.",
+              "instructions": "Overview and objectives",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "accomplishments",
+              "name": "Accomplishments",
+              "description": "Showcase the period's most material wins, briefly. The audience came for what's next; wins earn permission for the harder slides ahead, but they aren't the headline.",
+              "instructions": "Showcase recent achievements",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "potential",
+              "name": "Potential",
+              "description": "Detail the market and customer opportunities ahead. Size them honestly and connect them to the work already underway. Potential without specifics reads as wishful.",
+              "instructions": "Detail market opportunities",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "competitive-edge",
+              "name": "Competitive Edge",
+              "description": "Reveal the strategic positioning that gives the business its advantage. Frame it as a structural moat, not a list of features. The audience should be able to repeat the moat in their own words.",
+              "instructions": "Reveal strategic positioning",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "long-term-vision",
+              "name": "Long-Term Vision",
+              "description": "Emphasize the long-term view that anchors decisions. Quarters serve years; years serve decades. Anchor the audience in the time horizon you actually run the business on.",
+              "instructions": "Emphasize focused future orientation",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "performance-metrics",
+              "name": "Performance Metrics",
+              "description": "Illuminate the indicators that show the long-term thesis is working. Choose metrics that compound — retention, NPS, unit economics — over those that flatter.",
+              "instructions": "Illuminate growth indicators",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "growth-achievement",
+              "name": "Growth Achievement",
+              "description": "Certify the tangible progress against the long-term plan. Year-over-year, cohort behavior, expanded reach. Growth, in this beat, is evidence that the strategy is real.",
+              "instructions": "Certify tangible progress",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "strategic-framework",
+              "name": "Strategic Framework",
+              "description": "Explain the principles that guide decisions. Customer obsession, long-term thinking, frugality, ownership — whatever the actual operating discipline is. Principles are the connective tissue between strategy and behavior.",
+              "instructions": "Explain decision principles",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "expansion",
+              "name": "Expansion",
+              "description": "Detail the next areas of growth: products, segments, geographies. Tie each to the principles above so the audience sees expansion as continuity rather than scatter.",
+              "instructions": "Detail growth potential",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "future-objectives",
+              "name": "Future Objectives",
+              "description": "Forecast the targets and commitments for the period ahead. Be specific enough to be held accountable. Vague objectives are how strategies erode.",
+              "instructions": "Forecast upcoming targets",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "acknowledgment",
+              "name": "Acknowledgment",
+              "description": "Recognize the contributions of teams, customers, and partners that made the period possible. Specific names land harder than blanket thanks.",
+              "instructions": "Recognize contributions and successes",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "closing-remarks",
+              "name": "Closing Remarks",
+              "description": "Recap the focus, thank the audience, and inspire the work ahead. End with the line you most want quoted in tomorrow's newsletter.",
+              "layout": "closing",
+              "instructions": "Recap, thank, inspire",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "academic": {
+          "name": "Academic",
+          "summary": "Researchers, professors, and students expecting rigorous methodology, citations, and evidence-based conclusions.",
+          "description": "Researchers, professors, and students who expect rigorous methodology, citations, and evidence-based conclusions. Cite every source, show confidence intervals, be transparent about method, and leave marketing language out. Chart density can be high; 20-50 slides with time reserved for questions.",
+          "seniority": "mixed",
+          "technicalFluency": "high",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 60,
+          "recommendedNarratives": [
+            "data-story",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "technical",
+            "formal"
+          ],
+          "tags": [
+            "research",
+            "education",
+            "analytical"
+          ]
+        },
+        "customer": {
+          "name": "Customer",
+          "summary": "End customers receiving product demos, onboarding presentations, or business reviews.",
+          "description": "Customers receiving product demos, onboarding, or business reviews. Speak in their language, focus on the value they realize, keep visuals simple, and use strong product screenshots. Keep chart density low; 10-20 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "mixed",
+          "decisionPower": "decision-maker",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "heros-journey",
+            "problem-solution"
+          ],
+          "recommendedTones": [
+            "casual",
+            "persuasive",
+            "conversational"
+          ],
+          "tags": [
+            "external",
+            "customer",
+            "product"
+          ]
+        }
+      },
+      "purposes": {
+        "decide": {
+          "name": "Drive a Decision",
+          "summary": "Frame options, evidence, tradeoffs, and a recommendation so the audience can choose.",
+          "description": "Use when the deck exists to get a yes/no, select among options, approve a recommendation, or resolve ambiguity. Lead with the decision needed and make the ask explicit.",
+          "outcome": "The audience makes or authorizes a clear decision.",
+          "successCriteria": [
+            "Decision owner understands the options",
+            "Recommendation and tradeoffs are explicit",
+            "The final ask is concrete"
+          ],
+          "recommendedNarratives": [
+            "scqa",
+            "board-meeting",
+            "project-proposal"
+          ],
+          "recommendedTones": [
+            "formal",
+            "authoritative",
+            "persuasive"
+          ],
+          "tags": [
+            "decision",
+            "recommendation",
+            "approval"
+          ]
+        }
+      },
+      "tones": {
+        "casual": {
+          "name": "Casual",
+          "summary": "Warm, plain-spoken voice for internal updates and customer storytelling.",
+          "description": "Friendly and direct. Use first- and second-person freely; favor short sentences and contractions. Numbers are still welcome — they just sit alongside human-scale framing rather than leading.",
+          "voiceCues": [
+            "Use first and second person.",
+            "Use contractions ('we're', 'it's', 'don't').",
+            "Favor short sentences and active voice.",
+            "Frame metrics with a human-scale anchor when possible."
+          ],
+          "avoid": [
+            "Stiff corporate jargon.",
+            "Long compound sentences.",
+            "Overuse of superlatives.",
+            "Bureaucratic passive voice."
+          ],
+          "samplePhrases": [
+            "We shipped the new dashboard last week, and customers are already moving over.",
+            "Here's where we ended up on hiring this quarter.",
+            "It's been a busy month — here's the recap."
+          ],
+          "recommendedNarratives": [
+            "weekly-progress",
+            "status-update",
+            "company-intro",
+            "focus"
+          ],
+          "tags": [
+            "internal",
+            "warm",
+            "conversational"
+          ]
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "golden-yellow": {
+          "name": "Golden Yellow",
+          "accent1": "#8E6400",
+          "accent2": "#B38703",
+          "accent3": "#3D506B",
+          "accent4": "#329A9A",
+          "accent5": "#B92C46",
+          "accent6": "#949063",
+          "dark1": "#342F27",
+          "dark2": "#43340E",
+          "followedHyperlink": "#3D506B",
+          "hyperlink": "#8E6400",
+          "light1": "#FAF7EF",
+          "light2": "#F2EBD4",
+          "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
+          "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
+          "tags": [
+            "optimistic",
+            "bright",
+            "friendly",
+            "creative",
+            "visible"
+          ]
+        },
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "constantia": {
+          "name": "Constantia",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Constantia",
+          "minor": "Constantia",
+          "textSample": "Elegant modern serif",
+          "type": "serif",
+          "description": "Constantia is a serif OPF font scheme for Latin presentations, using Constantia for both headings and body text."
+        },
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

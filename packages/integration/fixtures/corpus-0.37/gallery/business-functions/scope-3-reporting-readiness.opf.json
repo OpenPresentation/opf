@@ -1,0 +1,846 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Scope 3 Reporting Readiness",
+  "description": "Scope 3 Reporting Readiness is a fictional OPF example for sustainability teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "scope-3-reporting-readiness",
+  "language": "en-US",
+  "audience": [
+    "partner",
+    {
+      "id": "academic",
+      "attentionBudgetMinutes": 26,
+      "technicalFluency": "low",
+      "decisionPower": "decision-maker",
+      "recommendedNarratives": [
+        "trend-analysis"
+      ],
+      "recommendedTones": [
+        "conversational"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "sell",
+    "outcome": "Prepare supplier data collection for annual climate reporting",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "conversational",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "trend-analysis",
+  "design": {
+    "theme": "studio",
+    "colorScheme": {
+      "id": "boost",
+      "primary": "#545659",
+      "secondary": "#784D05",
+      "accent": "#0B6258",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "poppins",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "4:3",
+    "background": {
+      "type": "solid",
+      "color": "#FFFFFF",
+      "opacity": 1
+    },
+    "titleAlignment": "end",
+    "contentBox": false,
+    "imageFit": "cover",
+    "listBullet": "character"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Sustainability",
+      "title": "Scope 3 Reporting Readiness",
+      "subtitle": "Lumina Foods Sustainability",
+      "notes": "Open by naming the decision: Prepare supplier data collection for annual climate reporting."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Lumina Foods should focus the next cycle on ",
+        {
+          "text": "prepare supplier data collection for annual climate reporting",
+          "bold": true,
+          "color": "#545659"
+        },
+        " while making the operating tradeoffs clear to sustainability stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "radar-with-markers",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              22,
+              19
+            ],
+            [
+              "Q2",
+              26,
+              21
+            ],
+            [
+              "Q3",
+              29,
+              23
+            ],
+            [
+              "Q4",
+              33,
+              25
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Sustainability",
+            "Program lead",
+            "At risk",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "On track",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "Watch",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Sustainability execution path",
+        "description": "Major milestones for Lumina Foods.",
+        "events": [
+          {
+            "when": "Jul",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Aug",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Sep",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Oct",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "section": "Close",
+      "layout": "list",
+      "title": "The Ask",
+      "bullets": [
+        {
+          "text": "Approve the next milestone for prepare supplier data collection for annual climate reporting.",
+          "level": 0
+        },
+        {
+          "text": "Assign an executive sponsor and one accountable owner.",
+          "level": 0
+        },
+        {
+          "text": "Review progress in the next operating meeting.",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "lumina-foods",
+    "name": "Lumina Foods",
+    "legalName": "Lumina Foods, Inc.",
+    "logo": {
+      "full": {
+        "onLight": "asset:brand-logo",
+        "onDark": "asset:brand-logo-light"
+      },
+      "icon": "asset:brand-icon",
+      "wordmark": "asset:brand-logo"
+    },
+    "domain": "lumina-foods.example",
+    "email": "hello@lumina-foods.example",
+    "phone": "+15551000044",
+    "tagline": "Prepare supplier data collection for annual climate reporting",
+    "role": "primary",
+    "socials": {
+      "linkedin": "@lumina-foods",
+      "tiktok": "https://tiktok.example/lumina-foods"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Evan Brooks",
+    "title": "Product Lead",
+    "organization": "lumina-foods",
+    "bio": "Leads sustainability planning for Lumina Foods.",
+    "socials": {
+      "linkedin": "@lumina-foods-speaker"
+    }
+  },
+  "author": [
+    "OPF Example Generator",
+    "Open Presentation"
+  ],
+  "takeaway": "Prepare supplier data collection for annual climate reporting",
+  "duration": 27,
+  "tags": [
+    "business-functions",
+    "sustainability",
+    "sell",
+    "conversational",
+    "medium"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEJElEQVR42u3dP2sbZxzAcWfuoFGL1cEZDgQeMjU8m9+DwZsCwi/AGIwcuElb5mRxCBk9eMvQVbuhQi/gOiUQT8/UKZPaK6fQBkwr+3l0l9znA7/94O6+3P/b2wMAAAAAAAAAAAAAAAAAAAAAAIDvVxniQRnivAxxUYa42nKWZYg3ZYiT3MtZFbNJVcxuqmK2rIrZastZVMVsXhWzA2sc2MTvvAxxnWhuyxAPM4TvsCpmt1UxWyeac2sexC9l/DbzqQxxlDB+o6qYfUoYPxEE8fv7tHedaa4TBvA6Q/w243QYehrAecYA1rOfIH77GeNXz9yWAP0M4CJzAI8TBPA4cwAXtgToZwBXmQN4miCAp5kDuLIlgAAKICCAAtiOwXB8MRiOfxsMx18Gw/HamO94vjTb8oUACuB/he9ps7HYccyPOPW2/VQABfC+AIqf+eEjKIACeN9prx3E9GEuBFAAHf0ZR4ECKIBNAN3wML25MSKAAvhtAO0YpjcjgALoCNA4AhRAAXQN0LgGKIDuAtsxjLvArQRwmTmA0wQBnGYO4NJzgMb08znAm8wBPEoQwKPMAbzxJogx/XwTZJIxfneplrMqZncZAzjpyvrwLrDxLvDuI3ibKYBnCQN4lil+t3tAf9U/MGr+4ZEyflepl7MqZleJ41f/Y+TQFgAiOKr/4ZHitDflkd89R4IpTofrf4yMrHngnyHcrz9jXz++suVMU9zw2PLGyLR5RGabqT+vv29NAwAAAAAAAAAAAAAA8HCD4fj5YDi+HAzHbwfD8XvTi3nbrPPn9gD6HL8TMej9nNgT+JcyxF/KEF+WIb4uQ3yTaV6VIZ6UIT5p8chPAMx7R4JswvdzGeKHzF+r/nY+lyG+aCGAl3Z808ylvV/86vj9vuP4ZfmQ6/8MoGt+5us1QQUQwA8txm8zz3YYQDu++ToK4JrfugPzzhGgcQTYM/XHQpuPhm77odH646RHCQL4siMB/OgaoHENsD/hGzWfiX/sp+brz9WfPSKArzsSwLW7wMZd4H7E77D5QVDKHw5dPTCAb/oWwD3PARrPAbYawNtMv5w8E8CtjwS9CeJNEHYYv0nGH47fCSDQ5QDeZAzgetsbIwII7DKAy8wBnAog0NUArjIH8FQAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEHhTAReYAHgsg0NUAzjMHcF8Aga4G8CBj/K63XR4BBHYdwfMM8av/MTISQKBvEaz/MXL4kOUQQKDN0+F5c2NkteUsm8/rTx6zDGWIrzoSwD9sEcBOlSGedCSAC2sD2HUAn5Qhfu5AAKfWBtBGBF+0HL9frQWgzQietRW/MsSfrAGg7Qg+K0N899fp6MfcNzzqa35OewEAAAAAAAAAAAAAAABy+xNbmstQ8g00MQAAAABJRU5ErkJggg==",
+      "alt": "Lumina Foods logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "brand-logo-light": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAADqElEQVR42u3dv2ocRwDH8XOdV5BSyLUKV66FX0Hg7gyHGndCoCLtdS5F0hhcq1DnIo2Lcy3IcS/gygbrAVKp+iWCkQuDCHeZ2V1pPh+YVp717n7ZP7e7sxkAAAAAAAAAAAAAAAAAAAAAAAA8XkkOkiyTrJJsthzrJFdJ5gPMc17+rfUO81yVZTywxoH7qJylnuskhw3meFj+di1n1jyIX8343fuWZL/iHPfL36xNBKHz095WLivO87LhPJ0OQ6cBXKatvQpz3Gs8x6UtAfoM4KpxXI4rzPG48RxXtgToM4CbxnE5qTDHk8Zz3NgSQAAFEBBAARxtfZwn+SvJbeBxuy3b8rkACuB/LePzsrHAU3S3bT8XQAF8aBnFjycfQQEUwIdOe6EH5wIogI7+cBQogAJYls8ND3pxK4AC+PPyQTcEUAAdAeIIUAAF0DVAXAMUQHeBoQ+Tuwu8brzAiwpzXDSe49rvAKGzo7+y4101XuijCnM8ajzHK0+CQNv4TfVJkHnDhb6pOM+bhvOcT2h9eBaYp2L6zwKXne660X/AacU5njaa4/UM6Ff52FDt7228bzDP95Xn+K3Fx5uAxxfB/Urf3bipeeT3wJFgjdPhy5ofbQKeRgj3yivoT7Ycixo3PLa8MbLYYZ7HNb5TAgAAAAAAAAAAAAAAQM+SvEpykeRTks9GF+NTWeev7AH0HL+3YtD9eGtP4OcwvEzyW5Lfk/zRaLxL8jrJsxGP/ATA+OxIkPso/Jrk48AvcPye5M0Iy3phxzfKuLD3i99d/L6M+Cbb04GX1zU/48c1QQUQwI8TeJ33iwGX145v/BgK4JrfFHxwBGg4AuwvQKO+ELXc8JiCr64BGq4B9hO+SbwSv9ztnQR3gQ13gfuI32Q+ilR+ltJVAGd+B2j4HeCoAZzMZzF7DeDMkyCeBGGU+E3qw+g9BxAYPoBXjTtytOV8BBAYLIDrxh1ZCCAw1QBuGnfkRAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQR2CuCqcUeOBRCYagCXjTuyJ4DAVAN40LAhlzvMRwCBQSN41qAfd98Y2RdAoLcI3n1j5HDHeQggMNrp8LLcGNlsOdbl9frz/zmHdxPp39+2CGDoCL+eSABX1gYwdACfJfk+gQAurA1gjAi+GTl+f1oLwJgRPB0rfkl+sQaAsSP4IsmHf09Hv7a+4VFu/DjtBQAAAAAAAAAAAAAAAGjqH1WvXngLQ6b/AAAAAElFTkSuQmCC",
+      "alt": "Lumina Foods light logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "brand-icon": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFe0lEQVR42u2dzYscRRiH+zh/w1znb9hLHwbEyyIe9GBgEDwI0YN6G/DSKEp2JDHkYEQY/AAHIyRzEPWQoIccAoM3hSQk0ZCYWXVNJr3ZdXdM3MxOyRt6Jay7m/6o6qqufn7wO0/N+z5dn291BwFCCCGEkCFFYdyOwrgbhfEgCuNRFMbjKIynURjPozBWNfc8icU4ic0giVW76knvRGE8TP6cwrk8TWLYqUrSm1EY96IwnpA87Z4ksW26mPhG0ji69HKGDIl1w6WufkxiSvfY+tAQhXGfRFh330biW8mMlQS4YclFq6zkL9DlOzskLJSRfGb4bq8UFkx2+zz51egJWiYAYMyv0JyA2T7u61znE9BquqNjh49xv9rzgUYRAHoEsfLuFTnYYW/fj7ODJk8/vUBmANjw8WiDiJk/7mQBYEjAvPMwCwCUcXlYXpalgJOA+el2GgC6BMpbd9MAMCBQ3nrAqR+nhE8EgL1/j88GWAGwEngiAOz/e3wukAYAAuWxKwPAiRfuqf4r6+l9eF29/9w94+06unhHfXRoJZOPP3sbANL6q96mun1jpvJqfPGh+uLNDe3t+vzl39XVT6+pje8u5vLNU1fUmdeXAeAgj07fV7p07uRUW7u+6d7KnfjdPv/uDQDY78nXrc/e+Ktwuz5+8Q9tyd+xzZ7AWQCKdPv76cqFrcLt+vHkL9oBkOEAAHZN+ExotqUKt23t7CXtAIhtTQydBEBm8aa0tLiau11LT0+MJF8sqwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA6AXDYTQCOAEA5lkoeE3qwOS/ctrvfmjkMksoiAHjMUsmjWz+de1C4XT8cv649+VJZxHHwLksZl259+NJa4XZ98Pyf2gGQ8jIA2MNSxqVLZ97WVxf45au/aUu+lJdREnaApYxLKnmkmCPPmC/dvo4nf6+eQIaDPHMCKSqRyiIpL6MoNMsybHE1k8tql6wOljKYewEYADAAYADAAIABAAMABgAMABgAMAA46dNvbahL5/9Rd27O1OSWZv86U9dGW+rrY5sA4JrfeWr10WFUWVq+/FCdOLQGAK64zOTvaOXnGQC40u3b0vf9vwFgr6rctD6i4dhVxnxbWrk+A4Cdd/JI8USeN3NIsYYUbUjxRp7flgmfLW3PFADofBuXlHFl/X2ZodtUrQGQQkndxZdZewIAsAhAkZcw7mcZDgCgAgDIJQkTly9kTgAAFQBArkmZuoKVZXUAAB4CsAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALgAgn08xkXwpKuEwqCLHwfIhJd0ASGURAFQEAPmUmm4Asr6TBwAsl4TJRxVtvo0LABwoCpWeoMhwIJVFed/DJzd2bGk+B4D/TQyzfqS56OtX5bqWLd1dpizcuuWuni1dOHXfGQDmdYZA7uqVrY14W733TCnvOZynAWBaZwDkoqbc1Ssz+Z+8tl7W/5umAWDM9fD40V09ua61PTMz4ZMxX7r9kp78HY/TADACAG89SgPAgEB560EaALoEylt30wDQJlDeuh2kUd1XAp56GqRVFMZDAuadh1kA6BAw79wJsigK4wlB88aTIKuiMO4ROG/cywNAs+7nAp5YctgM8oheoKZP/2MANDgbqLQld42giFgR1GjmfwAEfYJZOfcDneKU0LNTvxwAtJgPVGbcbwUmFIXxAhtEbm/4SI4Ck0ogoCdw88k3m/xdwwFzAofGfGPdPquDms32c+4TMCTY6fI7gQtKdgx7nB2UtrffK7zDZwiEZtI4VgpmZvi93Ac7loaGIeVlxcq4khh2giorKTTtJiXno2T8mjJk/NelT5OYjJIYdVMXcCKEEEII5dC/d1GF47+ZMtMAAAAASUVORK5CYII=",
+      "alt": "Lumina Foods icon",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/lumina-foods-demo.mp4",
+      "title": "Sustainability walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/scope-3-reporting-readiness.csv",
+      "mediaType": "text/csv",
+      "title": "Scope 3 Reporting Readiness data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "business-functions",
+      "density": "medium",
+      "scenario": "scope-3-reporting-readiness",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "trend-analysis": {
+          "name": "Trend Analysis",
+          "summary": "Identify and discuss data-driven patterns to understand performance and forecast what's next. Useful for market reviews, strategic outlooks, and any deck where the audience must act on a direction-of-travel call.",
+          "audienceFit": [
+            "executives",
+            "analysts",
+            "leadership"
+          ],
+          "duration": {
+            "min": 15,
+            "max": 45
+          },
+          "tags": [
+            "data-driven",
+            "forecasting",
+            "strategy",
+            "analysis"
+          ],
+          "beats": [
+            {
+              "id": "introduction",
+              "name": "Introduction",
+              "description": "Open by establishing why this trend matters now. Tie it to a decision on the table or a forecast that's about to be made. Trends without consequences are filler.",
+              "instructions": "Ignite interest, establish significance",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "historical-comparison",
+              "name": "Historical Comparison",
+              "description": "Contrast current data with the relevant past. Pick the comparison window that makes the trend visible without cherry-picking. Be honest about base effects.",
+              "instructions": "Contrast current and past data",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "pattern-identification",
+              "name": "Pattern Identification",
+              "description": "Name the recurring outcome you've spotted. Use one or two strong charts that show the pattern unambiguously. Avoid overclaiming significance from a small N.",
+              "instructions": "Point out recurring outcomes",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "future-prediction",
+              "name": "Future Prediction",
+              "description": "Project where the trend leads if it continues. Show the forecast and the confidence interval. State the assumptions that would have to break for the prediction to fail.",
+              "instructions": "Predict using established patterns",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "action-plan",
+              "name": "Action Plan",
+              "description": "Translate the prediction into the strategy it implies. Specific actions, sequenced. Each action should map to a particular reading of the trend, not a generic best practice.",
+              "instructions": "Strategies based on prediction",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "implementation",
+              "name": "Implementation",
+              "description": "Walk through how the actions get executed: owners, milestones, monitoring. The audience should leave understanding what to do tomorrow, not just what to think about.",
+              "instructions": "Discuss strategy execution",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "conclusion",
+              "name": "Conclusion",
+              "description": "Recap the trend, the forecast, and the recommended action. End with the leading indicator you'll watch to know if the call is right.",
+              "layout": "closing",
+              "instructions": "Summarize key points",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "partner": {
+          "name": "Partner / Channel",
+          "summary": "Strategic partners, resellers, or channel organizations needing positioning and enablement content.",
+          "description": "Strategic partners, resellers, and channel organizations who need positioning and enablement content. Highlight partner economics, include co-branding guidelines, state the value proposition for their customers, and link enablement resources. Moderate chart density; 15-25 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 45,
+          "recommendedNarratives": [
+            "problem-solution",
+            "heros-journey"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "casual",
+            "authoritative"
+          ],
+          "tags": [
+            "partner",
+            "channel",
+            "enablement"
+          ]
+        },
+        "academic": {
+          "name": "Academic",
+          "summary": "Researchers, professors, and students expecting rigorous methodology, citations, and evidence-based conclusions.",
+          "description": "Researchers, professors, and students who expect rigorous methodology, citations, and evidence-based conclusions. Cite every source, show confidence intervals, be transparent about method, and leave marketing language out. Chart density can be high; 20-50 slides with time reserved for questions.",
+          "seniority": "mixed",
+          "technicalFluency": "high",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 60,
+          "recommendedNarratives": [
+            "data-story",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "technical",
+            "formal"
+          ],
+          "tags": [
+            "research",
+            "education",
+            "analytical"
+          ]
+        }
+      },
+      "purposes": {
+        "sell": {
+          "name": "Sell",
+          "summary": "Move a buyer or evaluator toward purchase, adoption, renewal, or expansion.",
+          "description": "Use for customer-facing decks where the goal is commercial movement. Focus on pain, value, proof, differentiation, and the next buying step.",
+          "outcome": "The buyer advances to the next step in the commercial process.",
+          "successCriteria": [
+            "Customer pain is named clearly",
+            "Value is tied to customer outcomes",
+            "Next commercial step is clear"
+          ],
+          "recommendedNarratives": [
+            "persuasive-sales",
+            "problem-solution",
+            "challenge-resolution"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "conversational"
+          ],
+          "tags": [
+            "sales",
+            "customer",
+            "commercial"
+          ]
+        }
+      },
+      "tones": {
+        "conversational": {
+          "name": "Conversational",
+          "summary": "Direct, dialog-style voice for podcasts, fireside chats, and small-group reviews.",
+          "description": "Sound like one half of a real conversation. Ask questions on the slide and answer them; keep paragraphs short; lean into examples over abstractions. Useful when the deck is meant to support a discussion rather than to lecture.",
+          "voiceCues": [
+            "Ask a question on the slide, then answer it on the next.",
+            "Use second person — speak to the room, not at it.",
+            "Lean on stories and concrete examples over abstract framing.",
+            "Keep each idea to one short paragraph; let the dialog do the rest."
+          ],
+          "avoid": [
+            "Lecture-style monologue across many bullets.",
+            "Hedge-laden academic phrasing.",
+            "Stuffing slides — leave room for the discussion.",
+            "Inside-baseball references the room may not share."
+          ],
+          "samplePhrases": [
+            "Why now? Two things changed in the last six months.",
+            "Here's the part that surprised us — and what we did about it.",
+            "If you take one thing from this section, take this."
+          ],
+          "recommendedNarratives": [
+            "focus",
+            "company-intro",
+            "weekly-progress",
+            "performance-review"
+          ],
+          "tags": [
+            "dialog",
+            "podcast",
+            "discussion"
+          ]
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "boost": {
+          "name": "Boost",
+          "accent1": "#B43000",
+          "accent2": "#2D8AF5",
+          "accent3": "#2E35C9",
+          "accent4": "#689C2B",
+          "accent5": "#625C68",
+          "accent6": "#F042BB",
+          "dark1": "#2D2E36",
+          "dark2": "#343642",
+          "followedHyperlink": "#2E35C9",
+          "hyperlink": "#B43000",
+          "light1": "#F7F7FA",
+          "light2": "#E8E9F0",
+          "summary": "High-energy digital accents for demos and launch moments.",
+          "description": "A vivid blue-red digital palette with bright chart accents. Best for product stories that need strong on-screen presence.",
+          "tags": [
+            "digital",
+            "bold",
+            "high-energy",
+            "modern",
+            "technical"
+          ]
+        },
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "poppins": {
+          "name": "Poppins",
+          "app": "google-slides",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Poppins",
+          "minor": "Poppins",
+          "textSample": "Clean and readable",
+          "type": "sans-serif",
+          "description": "Poppins is a sans serif OPF font scheme for Latin presentations, using Poppins for both headings and body text."
+        },
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

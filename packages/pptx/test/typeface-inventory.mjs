@@ -4,7 +4,8 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
 import {resolveSlideContext} from '@openpresentation/opf';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {resolveFontFamilies, resolveScriptFonts} from '@openpresentation/opf/composition';
 import {writeWorkbookFonts} from '../src/package-fonts.js';
 import {toPptx as exportPptx, checkTypefaces, inventoryTypefaces, THEME_SCRIPT_SUPPLEMENTS} from '../src/index.js';

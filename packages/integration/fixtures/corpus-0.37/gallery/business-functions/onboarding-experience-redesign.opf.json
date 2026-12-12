@@ -1,0 +1,559 @@
+{
+  "name": "Onboarding Experience Redesign",
+  "language": "en-AU",
+  "audience": [
+    "technical"
+  ],
+  "purpose": "persuade",
+  "tone": "formal",
+  "narrative": "quarterly-review",
+  "design": {
+    "theme": "night",
+    "colorScheme": "burnt-orange",
+    "fontScheme": "bookman",
+    "dimensions": "16:9",
+    "background": "#FFFFFF",
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "contain",
+    "listBullet": "character"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Human resources",
+      "title": "Onboarding Experience Redesign",
+      "subtitle": "Kindred Systems Human resources",
+      "notes": "Open by naming the decision: Reduce new-hire time to productivity with clearer role paths."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Kindred Systems should focus the next cycle on ",
+        {
+          "text": "reduce new-hire time to productivity with clearer role paths",
+          "bold": true,
+          "color": "#545556"
+        },
+        " while making the operating tradeoffs clear to human resources stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "bar",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              26,
+              23
+            ],
+            [
+              "Q2",
+              30,
+              25
+            ],
+            [
+              "Q3",
+              33,
+              27
+            ],
+            [
+              "Q4",
+              37,
+              29
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Next",
+      "layout": "list",
+      "title": "Next Steps",
+      "items": [
+        "Agree on the owner for human resources.",
+        "Confirm the reporting cadence.",
+        "Return with the first progress readout."
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "quarterly-review": {
+          "name": "Quarterly Review",
+          "summary": "Rhythm-of-business arc for a quarterly team or department update: objectives, wins, progress, financials, challenges, lessons, next-quarter goals, recognition, discussion, conclusion. The team-facing sibling of Weekly Progress; for a leadership business review with asks, use Quarterly Business Review.",
+          "audienceFit": [
+            "managers",
+            "teams",
+            "leadership",
+            "cross-functional-partners"
+          ],
+          "duration": {
+            "min": 30,
+            "max": 60
+          },
+          "tags": [
+            "rhythm-of-business",
+            "quarterly",
+            "internal",
+            "review"
+          ],
+          "beats": [
+            {
+              "id": "objectives",
+              "name": "Objectives",
+              "description": "Restate what the team committed to at the start of the quarter, with the measure for each. The audience should know what 'on track' meant before they see any results.",
+              "instructions": "Set the expectations",
+              "type": "text",
+              "layout": "cover"
+            },
+            {
+              "id": "success-stories",
+              "name": "Success Stories",
+              "description": "Lead with two or three concrete wins: what happened, who made it happen, and what it changed for customers or the business. Specific and dated beats general and enthusiastic.",
+              "instructions": "Highlight wins",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "progress-overview",
+              "name": "Progress Overview",
+              "description": "Score each objective against its measure with a simple status (met, partly met, missed) and the one number that proves it. Let the audience scan the whole quarter in one slide.",
+              "instructions": "Assess performance",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "financial-performance",
+              "name": "Financial Performance",
+              "description": "Show the quarter's key financial metrics against plan and against last quarter: revenue, spend, margin or whatever the team is accountable for. One headline number, then the variance that matters.",
+              "instructions": "Review metrics",
+              "type": "metric",
+              "layout": "metrics"
+            },
+            {
+              "id": "challenges",
+              "name": "Challenges",
+              "description": "Name what did not go to plan and why, without blame. Pair each challenge with what the team is doing about it or the help it needs.",
+              "instructions": "Address difficulties",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "lessons-learned",
+              "name": "Lessons Learned",
+              "description": "Turn the quarter into insight: what the team now knows that it did not know ninety days ago, and how that changes how it works.",
+              "instructions": "Share insights",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "goals-next-quarter",
+              "name": "Goals Next Quarter",
+              "description": "Set the next quarter's objectives with a measure and an owner each. Fewer and sharper than this quarter's list is usually right.",
+              "instructions": "Set targets",
+              "type": "text",
+              "layout": "list"
+            },
+            {
+              "id": "highlights-recognition",
+              "name": "Highlights & Recognition",
+              "description": "Recognize specific people and contributions by name. Written recognition in the deck travels further than a mention in the room.",
+              "instructions": "Acknowledge contributions",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "discussion-feedback",
+              "name": "Discussion & Feedback",
+              "description": "Open the floor with two or three framed questions, so the discussion lands on the decisions and trade-offs the team actually needs input on.",
+              "instructions": "Encourage input",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "conclusion",
+              "name": "Conclusion",
+              "description": "Close with the quarter in one sentence and the one thing everyone should do or remember next. End on momentum, not on the agenda.",
+              "instructions": "Summarize & inspire",
+              "type": "text",
+              "layout": "closing"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "technical": {
+          "name": "Technical",
+          "summary": "Engineers, data scientists, and technical specialists requiring precision, methodology details, and system-level understanding.",
+          "description": "Engineers, data scientists, and technical specialists who expect precision, methodology, and system-level understanding. Show the methodology and cite data sources, prefer technical diagrams to metaphors, and do not shy away from dense information. Chart density can be high; 20-40 slides is normal.",
+          "seniority": "ic",
+          "technicalFluency": "high",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 45,
+          "recommendedNarratives": [
+            "data-story",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "technical",
+            "authoritative",
+            "conversational"
+          ],
+          "tags": [
+            "internal",
+            "technical",
+            "practitioner"
+          ]
+        }
+      },
+      "purposes": {
+        "persuade": {
+          "name": "Persuade",
+          "summary": "Change belief or win support for a specific argument, idea, or recommendation.",
+          "description": "Use when the audience may be skeptical or undecided. Build a crisp thesis, support it with evidence, address objections, and end with a clear action.",
+          "outcome": "The audience accepts the argument or supports the recommendation.",
+          "successCriteria": [
+            "Main thesis is memorable",
+            "Evidence supports the argument",
+            "Likely objections are handled"
+          ],
+          "recommendedNarratives": [
+            "problem-solution",
+            "persuasive-sales",
+            "golden-circle"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "authoritative"
+          ],
+          "tags": [
+            "argument",
+            "support",
+            "belief-change"
+          ]
+        }
+      },
+      "tones": {
+        "formal": {
+          "name": "Formal",
+          "summary": "Polished, restrained voice for board, investor, and regulator audiences.",
+          "description": "Authoritative without being cold. Use third-person constructions, full sentences, and concrete numbers. Avoid hedges and humor that depend on shared in-jokes; rely on clarity and precision to land.",
+          "voiceCues": [
+            "Use third person and the corporate 'we' sparingly.",
+            "Lead with the recommendation, then evidence.",
+            "Quote concrete numbers; avoid round-tripping ranges.",
+            "Prefer full sentences to bullet fragments on key claims."
+          ],
+          "avoid": [
+            "Slang, idioms, or in-jokes.",
+            "Hedging language ('maybe', 'sort of', 'I think').",
+            "Marketing superlatives ('world-class', 'best-in-class').",
+            "Excessive emoji or exclamation points."
+          ],
+          "samplePhrases": [
+            "Q4 revenue grew 18% year over year, led by enterprise expansion.",
+            "We recommend approving the Series B raise at $30M.",
+            "Net retention was 124%; gross retention was 96%."
+          ],
+          "recommendedNarratives": [
+            "board-meeting",
+            "qbr",
+            "scqa",
+            "strategic-narrative"
+          ],
+          "tags": [
+            "business",
+            "executive",
+            "formal"
+          ]
+        }
+      },
+      "themes": {
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
+            },
+            {
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "burnt-orange": {
+          "name": "Burnt Orange",
+          "accent1": "#A64600",
+          "accent2": "#BA841C",
+          "accent3": "#26506E",
+          "accent4": "#9B8E5D",
+          "accent5": "#B63230",
+          "accent6": "#918A85",
+          "dark1": "#372E29",
+          "dark2": "#49301F",
+          "followedHyperlink": "#26506E",
+          "hyperlink": "#A64600",
+          "light1": "#FBF6F1",
+          "light2": "#F5E8DB",
+          "summary": "Warm orange and red accents for energetic commercial decks.",
+          "description": "A warm palette built around a deep burnt orange, with amber, navy, sand and red support on cream neutrals and a deep brown ground. It feels active without losing structure.",
+          "tags": [
+            "warm",
+            "energetic",
+            "approachable",
+            "commercial",
+            "attention-grabbing"
+          ]
+        },
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "bookman": {
+          "name": "Bookman",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Bookman Old Style",
+          "minor": "Bookman Old Style",
+          "textSample": "Classic serif style",
+          "type": "serif",
+          "description": "Bookman is a serif OPF font scheme for Latin presentations, using Bookman Old Style for both headings and body text."
+        },
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}
