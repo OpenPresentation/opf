@@ -3,23 +3,23 @@
     "captureTextFonts":  false,
     "readOnlySurvey":  false,
     "source":  {
-                   "path":  "C:\\opf-work\\dd\\rn4\\run\\inputs\\case.pptx",
-                   "sha256":  "3b78326137246a95f203d0a185f33e3616255a76ceef614d61ae57c863dbffd6",
-                   "openedPath":  "C:\\opf-work\\dd\\rn4\\run\\native\\inputs\\input.pptx",
-                   "openedSha256":  "3b78326137246a95f203d0a185f33e3616255a76ceef614d61ae57c863dbffd6"
+                   "path":  "C:\\opf-work\\038\\reseal-17\\run\\inputs\\case.pptx",
+                   "sha256":  "43c0ff60abc34721b61033e6a020962c06c6894760e66b652e11188064ff884f",
+                   "openedPath":  "C:\\opf-work\\038\\reseal-17\\run\\native\\inputs\\input.pptx",
+                   "openedSha256":  "43c0ff60abc34721b61033e6a020962c06c6894760e66b652e11188064ff884f"
                },
     "saved":  {
-                  "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\native-furniture-control.pptx",
-                  "sha256":  "0870f4c25c1c1944ba447c0bea50f4045afea0e40042e5987a43109517f02bc8"
+                  "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\native-furniture-control.pptx",
+                  "sha256":  "1b688faddd79ce0729a66823b6fe48eda96562bfbab8d29241492f713feb6674"
               },
     "reopened":  {
-                     "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\native-furniture-control.pptx",
-                     "sha256":  "0870f4c25c1c1944ba447c0bea50f4045afea0e40042e5987a43109517f02bc8"
+                     "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\native-furniture-control.pptx",
+                     "sha256":  "1b688faddd79ce0729a66823b6fe48eda96562bfbab8d29241492f713feb6674"
                  },
     "actionPlan":  {
-                       "path":  "C:\\opf-work\\dd\\rn4\\run\\inputs\\action-plan.json",
+                       "path":  "C:\\opf-work\\038\\reseal-17\\run\\inputs\\action-plan.json",
                        "sha256":  "2787ea8c725c254c676a1993ea3621c888170b84402c91709494f4de69fa1c3c",
-                       "snapshotPath":  "C:\\opf-work\\dd\\rn4\\run\\native\\inputs\\action-plan.json",
+                       "snapshotPath":  "C:\\opf-work\\038\\reseal-17\\run\\native\\inputs\\action-plan.json",
                        "snapshotSha256":  "2787ea8c725c254c676a1993ea3621c888170b84402c91709494f4de69fa1c3c",
                        "actions":  [
                                        {
@@ -311,17 +311,17 @@
                                     "rasters":  [
                                                     {
                                                         "slideIndex":  1,
-                                                        "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\original-slide-01.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\original-slide-01.png",
                                                         "sha256":  "df88d78c8aa992ac5ba2eca5567eed4c5ed4fb68cbcef2fbda37337fef2381f7"
                                                     },
                                                     {
                                                         "slideIndex":  2,
-                                                        "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\original-slide-02.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\original-slide-02.png",
                                                         "sha256":  "d350f14e8d73e6a486f869e770445a87b71f9155977b3b2773bb16a175b5d589"
                                                     },
                                                     {
                                                         "slideIndex":  3,
-                                                        "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\original-slide-03.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\original-slide-03.png",
                                                         "sha256":  "245629a3facee4739578bbea49e45b58e2c6c0866d4a9f7827f7d2a9bf8238ef"
                                                     }
                                                 ],
@@ -522,17 +522,17 @@
                                   "rasters":  [
                                                   {
                                                       "slideIndex":  1,
-                                                      "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\edited-slide-01.png",
+                                                      "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\edited-slide-01.png",
                                                       "sha256":  "df88d78c8aa992ac5ba2eca5567eed4c5ed4fb68cbcef2fbda37337fef2381f7"
                                                   },
                                                   {
                                                       "slideIndex":  2,
-                                                      "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\edited-slide-02.png",
+                                                      "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\edited-slide-02.png",
                                                       "sha256":  "d350f14e8d73e6a486f869e770445a87b71f9155977b3b2773bb16a175b5d589"
                                                   },
                                                   {
                                                       "slideIndex":  3,
-                                                      "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\edited-slide-03.png",
+                                                      "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\edited-slide-03.png",
                                                       "sha256":  "245629a3facee4739578bbea49e45b58e2c6c0866d4a9f7827f7d2a9bf8238ef"
                                                   }
                                               ],
@@ -733,17 +733,17 @@
                                     "rasters":  [
                                                     {
                                                         "slideIndex":  1,
-                                                        "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\reopened-slide-01.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\reopened-slide-01.png",
                                                         "sha256":  "df88d78c8aa992ac5ba2eca5567eed4c5ed4fb68cbcef2fbda37337fef2381f7"
                                                     },
                                                     {
                                                         "slideIndex":  2,
-                                                        "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\reopened-slide-02.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\reopened-slide-02.png",
                                                         "sha256":  "d350f14e8d73e6a486f869e770445a87b71f9155977b3b2773bb16a175b5d589"
                                                     },
                                                     {
                                                         "slideIndex":  3,
-                                                        "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\reopened-slide-03.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\reopened-slide-03.png",
                                                         "sha256":  "245629a3facee4739578bbea49e45b58e2c6c0866d4a9f7827f7d2a9bf8238ef"
                                                     }
                                                 ],
@@ -802,27 +802,27 @@
                },
     "inputs":  {
                    "verifier":  {
-                                    "path":  "C:\\opf-work\\dd-07-wave1-replaces\\packages\\pptx\\test\\native-furniture-control.ps1",
-                                    "sha256":  "9b7ed065f13a78afeec12ad5d3d2e71bf5dc430e32860481a1dae44d0e2f5a10",
-                                    "snapshotPath":  "C:\\opf-work\\dd\\rn4\\run\\native\\inputs\\native-furniture-control.ps1",
-                                    "snapshotSha256":  "9b7ed065f13a78afeec12ad5d3d2e71bf5dc430e32860481a1dae44d0e2f5a10"
+                                    "path":  "C:\\opf-work\\fr-18-rules\\packages\\pptx\\test\\native-furniture-control.ps1",
+                                    "sha256":  "3a21d96282155c6e7a15d138ce9cd22cdb6423987cbbe650badb87b0661e4dce",
+                                    "snapshotPath":  "C:\\opf-work\\038\\reseal-17\\run\\native\\inputs\\native-furniture-control.ps1",
+                                    "snapshotSha256":  "3a21d96282155c6e7a15d138ce9cd22cdb6423987cbbe650badb87b0661e4dce"
                                 },
                    "processHelper":  {
-                                         "path":  "C:\\opf-work\\dd-07-wave1-replaces\\packages\\pptx\\test\\native-process.ps1",
+                                         "path":  "C:\\opf-work\\fr-18-rules\\packages\\pptx\\test\\native-process.ps1",
                                          "sha256":  "b9444de1367fe3a3aab654f4787b5aa9a1304dc38360159a45d1f9f420adf69c",
-                                         "snapshotPath":  "C:\\opf-work\\dd\\rn4\\run\\native\\inputs\\native-process.ps1",
+                                         "snapshotPath":  "C:\\opf-work\\038\\reseal-17\\run\\native\\inputs\\native-process.ps1",
                                          "snapshotSha256":  "b9444de1367fe3a3aab654f4787b5aa9a1304dc38360159a45d1f9f420adf69c"
                                      }
                },
     "environment":  {
-                        "hostVersion":  "5.1.26100.9818",
+                        "hostVersion":  "5.1.26100.10248",
                         "windowsProductName":  "Windows 10 Home",
                         "windowsDisplayVersion":  "26H2",
-                        "windowsBuild":  "26300.9974",
+                        "windowsBuild":  "26300.10248",
                         "powerPointVersion":  "16.0",
                         "powerPointExecutable":  "C:\\Program Files\\Microsoft Office\\Root\\Office16\\POWERPNT.EXE",
-                        "powerPointBuild":  "16.0.20625.20142",
-                        "powerPointExecutableSha256":  "c0f1c3cf648ef0adda29cde33186e1380d7c2074d19509727664d2038de33594"
+                        "powerPointBuild":  "16.0.20625.20174",
+                        "powerPointExecutableSha256":  "35aa53ddfb7cc9846a89f649660ab72f1a764949b9a196f877840b7c245d2205"
                     },
     "cleanupConfirmed":  true,
     "officeOperationsStopped":  false,
@@ -834,13 +834,13 @@
     "referenceNameSnapshots":  [
                                    {
                                        "phase":  "before",
-                                       "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\reference-name-before.pptx",
-                                       "sha256":  "13a45e49cf7af77da5ccf5f483231e34663b31883c12083aa5137872ba1088ff"
+                                       "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\reference-name-before.pptx",
+                                       "sha256":  "69f03b5ccabd4b12e0bde1b75e27b8f6162b4a276f187ed3498f12b912f0c2c1"
                                    },
                                    {
                                        "phase":  "reopened",
-                                       "path":  "C:\\opf-work\\dd\\rn4\\run\\native\\reference-name-reopened.pptx",
-                                       "sha256":  "4a873f8eee3ff8b7ef89b1201ada3ef70a610f9a5ba31779a44689ba4ef0c202"
+                                       "path":  "C:\\opf-work\\038\\reseal-17\\run\\native\\reference-name-reopened.pptx",
+                                       "sha256":  "887ac972859e4d38ce280019f98c9b8512597943fc96e93a8cbaac1b95022a63"
                                    }
                                ],
     "globalPreflight":  {
