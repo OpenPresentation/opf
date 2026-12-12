@@ -153,7 +153,8 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 // fixed lines, each paragraph with the margin that starts it there (the layout sampler's vertical-process slide, "How a team / joins the pilot": the J starts 2.95 px
 // right of the H; boutique-hotel-revenue-recovery's cover, right-aligned, ends the glyphs of its first line 1.5 px right of the second's).
 {
-  const {examples} = await import('@openpresentation/opf/examples');
+  // DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+  const {regressionExamples: examples} = await import('../../integration/fixtures/corpus-0.37/index.mjs');
   // DD-07b: the sampler names no font scheme; this witness was measured on the Aptos scheme, named here (onAptos).
   const sampler = onAptos(examples.find(entry => entry.file.endsWith('layout-sampler.opf.json')).deck);
   const out = await exported({...sampler, slides: [sampler.slides.find(slide => slide.id === 'layout-vertical-process')]});
