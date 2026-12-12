@@ -298,7 +298,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const wave1ThemeInputWorker=Buffer.from(wave1ThemeInputState);assert.equal(wave1ThemeInputWorker.length,93931);assert.equal(digest(wave1ThemeInputWorker),'9b7ed065f13a78afeec12ad5d3d2e71bf5dc430e32860481a1dae44d0e2f5a10');
   let wave1ThemeInputInverse=wave1ThemeInputState;for(const [prior,next]of [...wave1ThemeInputEdits].reverse()){assert.equal(wave1ThemeInputInverse.split(next).length-1,1);wave1ThemeInputInverse=wave1ThemeInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(wave1ThemeInputInverse),secondTreatmentInputWorker,'Sixteenth-stage inverse preserves all fifteen immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),wave1ThemeInputWorker);
+  // Stage17 (owner-approved, relayed by the supervisor on 2026-12-12: reseal the pinned reference fixture for FR-18, title rules)
+  // admits the title-rule reference export, which differs from the stage-16 input only in the seven ppt/tags/opfLayout*.xml parts of cover, cover-split, section, section-picture, statement, closing and numbers, each only in its OPF_LAYOUT_V1 record hash (the title rule of those records went from true to "above"); its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
+  const titleRuleInputEdits=[
+  [
+    "if($SourceBytes -ne 137413 -or $SourceHash -cne '3b78326137246a95f203d0a185f33e3616255a76ceef614d61ae57c863dbffd6'",
+    "if($SourceBytes -ne 137416 -or $SourceHash -cne '43c0ff60abc34721b61033e6a020962c06c6894760e66b652e11188064ff884f'"
+  ]
+];
+  let titleRuleInputState=wave1ThemeInputState;for(const [prior,next]of titleRuleInputEdits){assert.equal(titleRuleInputState.split(prior).length-1,1);titleRuleInputState=titleRuleInputState.replace(prior,next);}
+  const titleRuleInputWorker=Buffer.from(titleRuleInputState);assert.equal(titleRuleInputWorker.length,93931);assert.equal(digest(titleRuleInputWorker),'3a21d96282155c6e7a15d138ce9cd22cdb6423987cbbe650badb87b0661e4dce');
+  let titleRuleInputInverse=titleRuleInputState;for(const [prior,next]of [...titleRuleInputEdits].reverse()){assert.equal(titleRuleInputInverse.split(next).length-1,1);titleRuleInputInverse=titleRuleInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(titleRuleInputInverse),wave1ThemeInputWorker,'Seventeenth-stage inverse preserves all sixteen immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),titleRuleInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));
