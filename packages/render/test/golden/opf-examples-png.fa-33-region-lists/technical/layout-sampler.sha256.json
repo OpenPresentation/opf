@@ -232,6 +232,22 @@
     "technical/layout-sampler.opf.json#57": {
       "sha256": "3c82706d26d4443ceb52d1c892cae5b7e47cbfc377da65cb297020253c2bb2c2",
       "bytes": 9232
+    },
+    "technical/layout-sampler.opf.json#58": {
+      "sha256": "0a19d2e4d2dc7100edbbc60a5fd67021c53415a0dcc036edec910ae6d9a7eb49",
+      "bytes": 5452
+    },
+    "technical/layout-sampler.opf.json#59": {
+      "sha256": "a3d484283354a274c47e6ed1bc7f316997cd58f788329b67fe2f968d9efa81ad",
+      "bytes": 5075
+    },
+    "technical/layout-sampler.opf.json#60": {
+      "sha256": "50853d37e98c322809b3f4c1121e897cb82a98b2eefd03aed9c6d9be4939f990",
+      "bytes": 4209
+    },
+    "technical/layout-sampler.opf.json#61": {
+      "sha256": "0e43df6dd7784d0a1f574b64aad2914e384696b1c5a6a9dd687fc3967b67765f",
+      "bytes": 11379
     }
   }
 }
