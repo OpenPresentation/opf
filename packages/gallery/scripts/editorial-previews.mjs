@@ -308,6 +308,7 @@ const SLIDES = {
         type: 'column',
         data: { columns: ['Winter', { name: 'Repair materials', format: '$#,##0' }], rows: [['2022', 4100], ['2023', 5200], ['2024', 4800], ['2025', 7900], ['2026', 11400]] },
         alt: 'Spending on repair materials after each winter: $4,100 in 2022, $5,200 in 2023, $4,800 in 2024, $7,900 in 2025 and $11,400 in 2026.',
+        highlight: { categories: ['2026'] },
       } },
       { region: 'aside', ...metric('$11,400', 'Spent on materials in 2026', 'Almost three times the 2022 figure') },
       { region: 'aside', text: 'Two of the five winters brought gales over 90 km/h.' },

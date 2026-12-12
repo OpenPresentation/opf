@@ -354,7 +354,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `direction`, `regions`
-- Purpose: A split nests a list of regions the other way inside one cell of its parent: a row of regions inside a column, or a column inside a row. It has no name; its regions are declared in reading order like the record's own. Splits nest at most four levels (the record's own list is level 1).
+- Purpose: A split nests a list of regions the other way inside one cell of its parent: a row of regions inside a column, or a column inside a row. It has no name; its regions are declared in reading order like the record's own. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |

@@ -281,7 +281,7 @@ function parse(layout: unknown): Parsed {
         const inner = directionOf(`${at}/direction`, entry.direction, 'column');
         if (entry.direction === undefined) add('layout-template', `${at}/direction`, 'a split needs a direction, "row" or "column"');
         anchorCheck(`${at}/anchor`, entry.anchor);
-        if (depth >= MAX_REGION_DEPTH) { add('layout-template', `${at}/regions`, `regions nest at most ${MAX_REGION_DEPTH} levels deep (the record's list is level 1); this split would be level ${depth + 1}`); return; }
+        if (depth >= MAX_REGION_DEPTH) { add('layout-template', `${at}/regions`, `region lists nest at most ${MAX_REGION_DEPTH} levels: the record's own list is level 1, so splits nest at most ${MAX_REGION_DEPTH - 1} deep; this split would be level ${depth + 1}`); return; }
         out.push({ kind: 'split', direction: inner, size, children: walk(entry.regions, `${at}/regions`, depth + 1, inner, anchorOf(entry.anchor) ?? inherited) });
         return;
       }

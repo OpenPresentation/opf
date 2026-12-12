@@ -40,7 +40,7 @@
       "anchor": "middle"
     }
   ],
-  "description": "Set the title over the chart it describes and the takeaway in a column of its own beside them, from the top of the slide. Use it when the supporting text, numbers or a second chart need the full height of the slide.",
+  "description": "Set the title over the chart only, and give the takeaway a column of its own that runs the full height of the slide. Use it when the supporting text, numbers or a second chart need more room than `chart-beside` leaves under its title.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-under-title.svg"
   }

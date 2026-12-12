@@ -71,7 +71,7 @@ test('cover-top and cover-middle: the cover with its headings at the top or in t
   assert.ok(low.y + low.height > H * 0.7, 'cover stays low');
 });
 
-test('chart-under-title: the title spans the chart column only, the chart is under it, the takeaway beside both from the top', () => {
+test('chart-under-title: the title spans the chart column only, the chart is under it, the takeaway in a full-height column beside both', () => {
   const record = gallery.layouts['chart-under-title'];
   assert.equal(record.direction, 'row');
   const [column, aside] = record.regions;

@@ -40,8 +40,8 @@ assert.ok(wide.y + wide.height <= left.y, 'the wide card is above the pair');
 assert.ok(Math.abs(left.y - right.y) < 0.5 && left.x + left.width <= right.x, 'the pair is side by side, on the fourth level');
 for (const text of ['1,240', '18%', '3', 'Three shops ordered']) assert.ok(svg.includes(text), `draws ${text}`);
 
-// Five levels: validate reports opf/layout-template, and composition refuses the record with the same issue as a typed
-// OPFLayoutTemplateError (docs/layout-templates.md), never an internal error.
+// Five levels: validate reports opf/layout-template, and rendering refuses the embedded record with that finding at its
+// exact path (docs/validate.md), never an internal error.
 const five = deck(deeper);
-assert.throws(() => toSvg(five, 1), error => error.name === 'OPFLayoutTemplateError' && error.code === 'layout-template' && error.issues?.[0]?.path === '/regions/1/regions/1/regions/1/regions/1/regions');
+assert.throws(() => toSvg(five, 1), error => error.code === 'invalid-opf' && error.details?.findings?.some(f => f.ruleId === 'opf/layout-template' && f.path === '/catalogs/custom/layouts/board/regions/1/regions/1/regions/1/regions/1/regions'));
 console.log('lh-200-region-depth: four levels draw in their cells; a fifth level is refused with the layout-template issue');

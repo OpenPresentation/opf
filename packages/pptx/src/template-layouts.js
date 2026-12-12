@@ -5,8 +5,8 @@
 // slide master (one per theme and script profile), so Change Layout reaches all of them (design question 7): the templates of
 // the registered catalogs in catalog order, then the templates the document embeds (`custom` first, then the other groups by
 // name), each by id. Automatic slides also get an OPF auto titleOnly layout. Named by the record's `name`, with one placeholder per area of the empty layout that core's
-// `composeLayoutAreas` composes at the deck size (nothing collapsed): `title` (`ctrTitle` with a `subTitle` below it on
-// `cover` and `section`), `subTitle` for a `subtitle` area, and per body region a placeholder typed by what it accepts
+// `composeLayoutAreas` composes at the deck size (nothing collapsed): `title` (`ctrTitle` with a `subTitle` below it on an
+// opener, `centeredTitle`), `subTitle` for a `subtitle` area, and per body region a placeholder typed by what it accepts
 // (`placeholderType`). The layout keeps RR-11's date, footer and slide-number placeholders and `p:hf` (it starts as a copy of
 // the layout the slide used), and carries an OPF_LAYOUT_V1 tag in its common slide data: the layout's id, group, source, the
 // reference its first slide wrote, a hash of the record and the placeholder index of every region. Slides relate to it. A
@@ -66,7 +66,19 @@ export const POWERPOINT_LAYOUT_TYPES = Object.freeze({
   cover: 'title', section: 'secHead', text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj',
   'two-column': 'twoObj', comparison: 'twoObj', 'image-beside': 'picTx',
 });
-const CENTERED_TITLE = new Set(['cover', 'section']);
+const TITLE_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
+
+/**
+ * The anchor of PowerPoint's centered title when a record is an opener, else undefined. An opener is decided by the record's
+ * shape, not its id (LH-200): its first entry is the title region, placed by an explicit `anchor`, and every other entry is a
+ * media region, so the title region carries the slide's whole text, title over subtitle (the gallery's covers and sections, with or
+ * without a picture). The title sits at the region's anchor: top `t`, middle `ctr`, bottom `b`.
+ */
+function centeredTitle(record) {
+  const [first, ...rest] = Array.isArray(record?.regions) ? record.regions : [];
+  if (first?.name !== 'title' || !TITLE_ANCHOR[first.anchor]) return undefined;
+  return rest.every(entry => entry?.name && entry.role === 'media') ? TITLE_ANCHOR[first.anchor] : undefined;
+}
 
 /**
  * The placeholder type of a body region: `pic` when it accepts only pictures (or is a `media` region whose leaf kinds are
@@ -210,8 +222,9 @@ function addRelationship(relsXml, type, target) {
  * plus its placed-image `placements`, so each box is where that slide's region lands, bled regions reaching the slide edge.
  */
 export function layoutPlaceholders(template) {
-  const {record, id} = template;
+  const {record} = template;
   const parsed = layoutTemplate(record);
+  const centered = centeredTitle(record);
   const {areas} = composeLayoutAreas(record, {...template.areaOptions, textMeasurement: undefined});
   const regions = new Map(parsed.regions.map(region => [region.name, region]));
   const indexes = regionIndexes(record, template.nativeBodyRegion);
@@ -219,11 +232,11 @@ export function layoutPlaceholders(template) {
   const result = [];
   for (const area of areas) {
     if (area.name === 'title') {
-      if (CENTERED_TITLE.has(id) && area.parts) {
-        // `cover` and `section`: PowerPoint's centered title over its subtitle, at core's title and subtitle sub-boxes.
-        result.push({name: 'Title', type: 'ctrTitle', anchor: 'b', ...emu(area.parts.title)});
+      if (centered && area.parts) {
+        // An opener: PowerPoint's centered title over its subtitle, at core's title and subtitle sub-boxes, anchored as the region.
+        result.push({name: 'Title', type: 'ctrTitle', anchor: centered, ...emu(area.parts.title)});
         result.push({name: 'Subtitle', type: 'subTitle', idx: SUBTITLE_IDX, anchor: 't', ...emu(area.parts.subtitle)});
-      } else result.push({name: 'Title', type: CENTERED_TITLE.has(id) ? 'ctrTitle' : 'title', ...emu(area.box)});
+      } else result.push({name: 'Title', type: centered ? 'ctrTitle' : 'title', ...emu(area.box)});
       continue;
     }
     if (area.name === 'subtitle') { result.push({name: 'Subtitle', type: 'subTitle', idx: SUBTITLE_IDX, anchor: 't', ...emu(area.box)}); continue; }

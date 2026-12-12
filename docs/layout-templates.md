@@ -53,7 +53,7 @@ A layout with a title and a row of two regions, the most common shape of the bui
 ```
 
 The record's `direction` is omitted, so it is `column`: the title on top, then one entry, a split whose own `direction` is
-`row`. A split has no name; it is a place to put regions the other way. Splits nest up to four levels, so a record can
+`row`. A split has no name; it is a place to put regions the other way. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. A record can
 describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout.
 
 `hero` nests the other way, with sizes: a row of a text column (the title, the lead and the body) and a
@@ -261,7 +261,7 @@ Four gallery records place the headings where designed decks often put them. The
 | `section-centered` | A section divider with its title (and tag or subtitle) centered in the middle of the slide, with no rule | One `title` region (size 1, `anchor: "middle"`, no `rule`) with `titleAlignment` and `contentAlignment` `center` on `accent1` |
 | `cover-top` | The cover with its title and subtitle at the top of the slide | `cover` with `anchor: "top"` on its `title` region: the rule above the title, an optional bled picture beside it |
 | `cover-middle` | The cover with its title and subtitle in the middle of the slide | `cover` with `anchor: "middle"` on its `title` region |
-| `chart-under-title` | The title over the chart's column only, with the takeaway in a column of its own beside both, from the top | A row of a column split (size 3: `title` over a `body` that holds one chart or diagram) and an `aside` (size 2, `supporting`, `flow: "column"`, `anchor: "middle"`), the regions of `chart-beside` |
+| `chart-under-title` | The title over the chart's column only, with the takeaway in a column of its own beside both | A row of a column split (size 3: `title` over a `body` that holds one chart or diagram) and an `aside` (size 2, `supporting`, `flow: "column"`, `anchor: "middle"`), the regions of `chart-beside` |
 
 `section-centered` is the one display layout that centers its title: the break itself is the message, as on a statement.
 `cover`, `cover-top` and `cover-middle` differ only in the anchor of the heading group, so a deck can move its cover's headings
@@ -274,7 +274,7 @@ The schema checks types, enums and ranges; an embedded record that fails it is `
 
 | Rule | Severity | Raised for |
 | --- | --- | --- |
-| `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; splits nested more than four levels (the record's own list is level 1); regions that compile to a grid over 12 x 12. |
+| `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; lists nested too deep; regions that compile to a grid over 12 x 12. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. |
 | `opf/layout-region` | error | A name used twice; a reserved region name; a heading region with content rules; a `subtitle` without a `title`; a region that accepts no kind; an `overflowRegion` that is not a body region. |
 
 A size outside 0 to 100 (or `"auto"`) is reported by `opf/layout-template` at the exact path of the size (`/catalogs/custom/layouts/x/regions/1/size`), in place of the schema's union error one level up. `opf validate` reports every one of these as a finding and exits 1; `opf convert` and the renderer's `toSvg` refuse a document whose embedded layout record has one (`invalid-document` and `invalid-opf`, with the same findings) instead of failing in composition. `composeSlide` itself refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record

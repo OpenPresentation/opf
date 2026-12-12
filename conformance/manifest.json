@@ -945,7 +945,7 @@
       "file": "core/invalid/layout-record-nesting-too-deep.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/deep/regions/1/regions/0/regions/0/regions" },
-      "description": "A custom layout record nests regions four levels deep; the limit is three (the record's own list is level 1).",
+      "description": "A custom layout record nests region lists five levels deep. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
       "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-template"
     }
   ]
