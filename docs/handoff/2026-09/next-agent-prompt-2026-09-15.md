@@ -1,7 +1,7 @@
 # Copy/paste prompt for the next project owner
 
-Start with [the current handoff](handoff-2026-09-21.md), [quickstart](quickstart.md)
-and [compatibility matrix](compatibility-matrix.md). The filename is historical;
+Start with [the current handoff](handoff-2026-09-21.md), [quickstart](../../quickstart.md)
+and [compatibility matrix](../../compatibility-matrix.md). The filename is historical;
 this entrypoint was updated 21 September 2026. The broad ecosystem goal and the
 developer-ready milestone remain incomplete.
 

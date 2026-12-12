@@ -57,7 +57,7 @@ collection still contained an empty-name entry and Aptos. The nonempty inspected
 slide Font2 names remained Calibri; `NameOther` stayed empty. Empty theme ea/cs
 slots are not necessary for this observation, and their removal does not clear
 the font allowlist. Root cause, physical glyph identity and embedding remain
-unproven. The [brief](programs/font-fidelity-everywhere/aptos-origin-brief.md)
+unproven. The [brief](../../programs/font-fidelity-everywhere/aptos-origin-brief.md)
 proposes a separately reviewed second Fonts snapshot after the existing content
 queries; that harness has not been implemented or run in this evidence.
 
@@ -84,7 +84,7 @@ narrows Carlito-specific explanations but does not identify the exact source,
 prove physical glyph identity or clear the font allowlist/embed gate. FF-05 is
 in progress; next is a separately reviewed style/part isolation control, chosen
 offline before further native work. See the updated
-[brief](programs/font-fidelity-everywhere/aptos-origin-brief.md).
+[brief](../../programs/font-fidelity-everywhere/aptos-origin-brief.md).
 
 All five PRs from the preceding review checkpoint merged after independent
 review and green CI: PPTX79 `0424d561`, PPTX81 `c749c35`, PPTX78 `bf3f78f`,
@@ -101,8 +101,8 @@ pre-PPTX78 baseline below. Current tracker: 19 done, 17 review/in-progress,
 
 Resume from fetched `origin/main`. The active goal, acceptance criteria and
 progress log are now in
-[font-fidelity-everywhere](programs/font-fidelity-everywhere/README.md) and its
-[burndown](programs/font-fidelity-everywhere/burndown.md). The dated sections
+[font-fidelity-everywhere](../../programs/font-fidelity-everywhere/README.md) and its
+[burndown](../../programs/font-fidelity-everywhere/burndown.md). The dated sections
 below are historical receipts; their pending-work and open-PR statements apply
 only to their checkpoint date.
 
@@ -123,7 +123,7 @@ open presentation or dialog. See the
 portable inventory evidence.
 This does not prove the font allowlist, physical font identity or embedding.
 FF-05 still needs a discriminating experiment; the
-[Aptos brief](programs/font-fidelity-everywhere/aptos-origin-brief.md) records
+[Aptos brief](../../programs/font-fidelity-everywhere/aptos-origin-brief.md) records
 the narrowed hypotheses and next control.
 
 **PR review.** [PPTX78](https://github.com/OpenPresentation/opf-pptx/pull/78)
@@ -166,8 +166,8 @@ full audit completed at `2026-09-29T08:23:46.429Z` on core
 scoreboard from 4 to 5 without a classification regression; text passes for
 798 and fills for 790. Local raw receipts: `baseline81-results.json` and
 `baseline81-report.md`; the committed results
-and [scoreboard](programs/font-fidelity-everywhere/gallery-support/parity/PARITY.md)
-apply the [documented one-slug normalization](programs/font-fidelity-everywhere/gallery-support/README.md#normalized-ids).
+and [scoreboard](../../programs/font-fidelity-everywhere/gallery-support/parity/PARITY.md)
+apply the [documented one-slug normalization](../../programs/font-fidelity-everywhere/gallery-support/README.md#normalized-ids).
 Editor `d0c95a1` was refreshed by a dependency-only merge and was not used by
 parity. The September 23 presence audit remains a distinct historical result.
 

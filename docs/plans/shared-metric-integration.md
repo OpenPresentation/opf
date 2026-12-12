@@ -2,7 +2,7 @@
 
 ## Current checkpoint: source wrap-up and split continuation
 
-The [September 10 wrap-up](../handoff-2026-09-10-wrap-up.md) records the integration PRs, coordinated source/candidate CI, reviewed regression baseline and two-machine ownership. The source milestone does not publish new packages or close native/font/layout quality gates. Preserve the historical evidence below and use the new handoff for current status and continuation prompts.
+The [September 10 wrap-up](../handoff/2026-09/handoff-2026-09-10-wrap-up.md) records the integration PRs, coordinated source/candidate CI, reviewed regression baseline and two-machine ownership. The source milestone does not publish new packages or close native/font/layout quality gates. Preserve the historical evidence below and use the new handoff for current status and continuation prompts.
 
 ## Previous checkpoint: vector outlines, shared text placement and native heading roles
 
@@ -12,7 +12,7 @@ All 24 actual Edge cases pass with shared clearance; zero-clearance controls ret
 
 ## Previous checkpoint: shared card geometry and accepted text fits
 
-The latest authoritative checkpoint is [the handoff](../handoff-2026-09-08.md). Shared cards use core source `cc3c8131a14d7945c28e89f2819e4beeaa89cd51`; renderer `3068c0ecd7f453c00de3cd72a7a98979e31d14d5` additionally consumes accepted plain/rich/heading fits without refitting. PPTX `b9885ab6601c1bdecc7e3b5547baa33a2a467735` and editor `125782eb537a3a37f61dfba661f66cb9658a33f4` remain at their card checkpoint. Card evidence and accepted-text evidence preserve separate scopes and failures.
+The latest authoritative checkpoint is [the handoff](../handoff/2026-09/handoff-2026-09-08.md). Shared cards use core source `cc3c8131a14d7945c28e89f2819e4beeaa89cd51`; renderer `3068c0ecd7f453c00de3cd72a7a98979e31d14d5` additionally consumes accepted plain/rich/heading fits without refitting. PPTX `b9885ab6601c1bdecc7e3b5547baa33a2a467735` and editor `125782eb537a3a37f61dfba661f66cb9658a33f4` remain at their card checkpoint. Card evidence and accepted-text evidence preserve separate scopes and failures.
 
 Both supported runtimes pass 24 exact text cases, full PPTX/editor checks, six other browser suites and 46 rich editor checks. The renderer corpus gate remains unapproved; four exact-font portrait/right title paint cases retain a one-pixel counterexample. Two unchanged gallery slides pass measured rich-spacing gates with pinned Carlito bytes, while default estimated corpus rendering remains visibly imperfect. All 102 changed corpus slides were reviewed in five pair sheets; source/composition/normalized words stay unchanged. No release or public deployment advances.
 

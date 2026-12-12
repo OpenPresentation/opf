@@ -8,7 +8,7 @@ production acceptance.
 Official npm latest metadata checked on September 29 still reports the
 September 17 train: core 0.11.0, CLI/render 0.9.0, PPTX 0.9.1 and editor 0.8.0
 on Node 24.x. See the [published compatibility
-matrix](compatibility-matrix.md) and [earlier checkpoint](handoff-2026-09-29.md).
+matrix](../../compatibility-matrix.md) and [earlier checkpoint](handoff-2026-09-29.md).
 
 The earlier [notes/scalar whitespace repair, PPTX87](https://github.com/OpenPresentation/opf-pptx/pull/87),
 accepted as `170bb8755ba07c1e81b0a6a0c98b3e7d84f06eb0`, passes 123 controls in
@@ -295,7 +295,7 @@ graph and an independent whole-byte comparison of its eight furniture PPTX
 outputs against frozen core154 Linux files. Resulting PNGs require separate
 visual review; package byte equality does not establish raster equivalence.
 
-[FF-11](programs/font-fidelity-everywhere/burndown.md) is **in-progress**, not done.
+[FF-11](../../programs/font-fidelity-everywhere/burndown.md) is **in-progress**, not done.
 Font availability/substitution, LANG/locale, broader OS/runtime/ICU and complete
 export determinism still need their own evidence. Default behavior after a host
 TZ mutation is excluded from the bounded control. FF-27 remains in review;
