@@ -246,6 +246,34 @@ describe("drawing, through stub peers", () => {
     assert.notEqual(await readFile(path.join(stubbed.dir, "again", "slide-2.png"), "utf8"), "keep");
   });
 
+  test("every refusal to write says why on stderr, naming the file, writes nothing and exits non-zero (V6)", async () => {
+    const dir = stubbed.dir;
+    await writeFile(path.join(dir, "hidden.opf.json"), JSON.stringify({ name: "Hidden", slides: [{ title: "One", hidden: true }] }));
+    await writeFile(path.join(dir, "invalid.opf.json"), JSON.stringify({ name: "Invalid", slides: 42 }));
+    for (const name of ["exists.pptx", "exists.pdf", "exists.zip", "exists.png", "exists.opf.md"]) await writeFile(path.join(dir, name), "keep");
+    await mkdir(path.join(dir, "folder.pdf"), { recursive: true });
+    const expectRefusal = (refused, code, status, pattern) => {
+      assert.equal(refused.stdout, "", "a refusal writes no document or report to stdout");
+      assert.equal(refused.error.ok, false);
+      assert.equal(refused.error.command, "convert");
+      assert.equal(refused.error.code, code);
+      assert.match(refused.error.error, pattern);
+    };
+    // An output that exists: the file and --force are named, and the file is untouched.
+    for (const output of ["exists.pptx", "exists.pdf", "exists.zip", "exists.png", "exists.opf.md"]) {
+      // One selected slide is written to the png itself; every other form is one file.
+      const refused = await stub(["convert", "deck.opf.json", output, ...(output.endsWith(".png") ? ["--slides", "1"] : [])], 1);
+      expectRefusal(refused, "output-exists", 1, new RegExp(`Output already exists: .*${output.replace(".", "\\.")}\\. (?:1 of the \\d files this would write already exist; )?[Nn]othing was written.*Use --force to replace (?:it|them)\\.`));
+      assert.equal(await readFile(path.join(dir, output), "utf8"), "keep", `${output} is unchanged`);
+    }
+    // A directory (or another non-regular file) is never replaced, with or without --force.
+    expectRefusal(await stub(["convert", "deck.opf.json", "folder.pdf", "--force"], 1), "output-not-file", 1, /Refusing to replace .*folder\.pdf: it is a symlink, a directory or another non-regular file\. Nothing was written\./);
+    // A document that is not valid, a finding at --fail-on, and a deck with every slide hidden.
+    expectRefusal(await stub(["convert", "invalid.opf.json", "never.pptx"], 1), "invalid-document", 1, /not valid OPF; nothing was written\./);
+    expectRefusal(await stub(["convert", "hidden.opf.json", "never.svg"], 1), "all-slides-hidden", 1, /Every slide is hidden\. Use --include-hidden/);
+    for (const name of ["never.pptx", "never.svg"]) assert.equal(existsSync(path.join(dir, name)), false, `${name} was not written`);
+  });
+
   test("pdf, pptx and zip outputs, and their flags reach the engines", async () => {
     await stub(["convert", "deck.opf.json", "raster.pdf", "--raster"]);
     assert.equal((await callsOf("toPdf"))[0].args[1].raster, true);

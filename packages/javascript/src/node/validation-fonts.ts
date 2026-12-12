@@ -12,7 +12,10 @@ export function isRendererValidationFailure(error: unknown, RenderError: RenderM
 	const report = details.report;
 	if (typeof report !== "object" || report === null) return false;
 	const value = report as { valid?: unknown; findings?: unknown };
+	// The renderer's boundary refuses a format error, and a layout record the document embeds that composition cannot read.
+	const layoutRecord = /^\/catalogs\/[^/]+\/layouts\//;
 	return value.valid === false && Array.isArray(value.findings) && value.findings.some((finding: unknown) =>
-		typeof finding === "object" && finding !== null && "category" in finding && finding.category === "format" && "severity" in finding && finding.severity === "error",
+		typeof finding === "object" && finding !== null && "severity" in finding && finding.severity === "error"
+		&& (("category" in finding && finding.category === "format") || ("path" in finding && typeof finding.path === "string" && layoutRecord.test(finding.path))),
 	);
 }

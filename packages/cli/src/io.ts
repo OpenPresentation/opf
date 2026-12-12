@@ -71,8 +71,8 @@ export async function readText(file: string): Promise<string> {
 export async function checkOutput(file: string, overwrite: boolean): Promise<void> {
 	try {
 		const stat = await lstat(path.resolve(file));
-		if (!stat.isFile()) throw new CliError(`Refusing to replace ${file}: it is a symlink, a directory or another non-regular file.`, "output-not-file", 1, { file });
-		if (!overwrite) throw new CliError(`Output already exists: ${file}. Use --force to replace it.`, "output-exists", 1, { file });
+		if (!stat.isFile()) throw new CliError(`Refusing to replace ${file}: it is a symlink, a directory or another non-regular file. Nothing was written.`, "output-not-file", 1, { file });
+		if (!overwrite) throw new CliError(`Output already exists: ${file}. Nothing was written. Use --force to replace it.`, "output-exists", 1, { file });
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 	}
@@ -88,8 +88,8 @@ export async function saveText(file: string, text: string | Uint8Array, overwrit
 	let mode: number | undefined;
 	try {
 		const stat = await lstat(output);
-		if (!stat.isFile()) throw new CliError(`Refusing to replace ${file}: it is a symlink, a directory or another non-regular file.`, "output-not-file", 1, { file });
-		if (!overwrite) throw new CliError(`Output already exists: ${file}. Use --force to replace it.`, "output-exists", 1, { file });
+		if (!stat.isFile()) throw new CliError(`Refusing to replace ${file}: it is a symlink, a directory or another non-regular file. Nothing was written.`, "output-not-file", 1, { file });
+		if (!overwrite) throw new CliError(`Output already exists: ${file}. Nothing was written. Use --force to replace it.`, "output-exists", 1, { file });
 		mode = stat.mode;
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
@@ -104,7 +104,7 @@ export async function saveText(file: string, text: string | Uint8Array, overwrit
 			try {
 				await publishNew(temporary, output);
 			} catch (error) {
-				if ((error as NodeJS.ErrnoException).code === "EEXIST") throw new CliError(`Output already exists: ${file}.`, "output-exists", 1, { file });
+				if ((error as NodeJS.ErrnoException).code === "EEXIST") throw new CliError(`Output already exists: ${file}. Nothing was written.`, "output-exists", 1, { file });
 				throw error;
 			}
 		}
