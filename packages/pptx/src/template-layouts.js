@@ -296,6 +296,19 @@ export function layoutTagValue(template, {record = false} = {}) {
 }
 
 /**
+ * A run that states no weight inherits the bold of its layout placeholder (placeholderShape writes `b="1"` into every level when the
+ * layout's sample text is bold), so a title run the author wrote `bold: false` was drawn bold in PowerPoint (the writer emits `b` only
+ * when set). Once a shape is bound to such a placeholder, each run that says nothing about `b` says `b="0"`.
+ */
+export function regularRunsStateWeight(shape) {
+  return shape.replace(/<a:rPr\b([^>]*?)(\/?)>/g, (node, attributes, empty) => {
+    if (/\sb="/.test(attributes)) return node;
+    const at = attributes.search(/\s(?:i|u|strike|cap|spc|baseline|kern|dirty|err|smtClean|noProof)="/);
+    return `<a:rPr${at < 0 ? `${attributes} b="0"` : `${attributes.slice(0, at)} b="0"${attributes.slice(at)}`}${empty}>`;
+  });
+}
+
+/**
  * Write the template layouts of the finished package and bind the placeholder objects. `output` maps a package path to
  * [bytes, zipOptions]; runs after the per-script slide masters and before RR-72 lifts furniture. `slides[i]` is slide i's
  * template plan ({template, areaOptions}) or undefined; `templates` (deckTemplates, each with the `areaOptions` its placeholders
@@ -439,6 +452,7 @@ export function writeTemplateLayouts(output, slides, templates, bindings = new M
         } else if (element === 'sp') {
           // A placeholder is not a text box (LH-12): its text-box flag goes with the binding.
           next = next.replace(/<p:cNvSpPr\b([^>]*)\/>/, (match, attributes) => `<p:cNvSpPr${attributes.replace(/\s+txBox="1"/, '')}><a:spLocks noGrp="1"/></p:cNvSpPr>`);
+          if (Number(placeholder.style?.fontWeight) >= 600) next = regularRunsStateWeight(next);
         } else if (element === 'graphicFrame') {
           next = /<a:graphicFrameLocks\b[^>]*\/>/.test(next) ? next.replace(/<a:graphicFrameLocks\b([^>]*?)\s*\/>/, (match, rest) => /noGrp=/.test(rest) ? match : `<a:graphicFrameLocks noGrp="1"${rest}/>`)
             : next.replace(/<p:cNvGraphicFramePr\s*\/>/, '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr>');
