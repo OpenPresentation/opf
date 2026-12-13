@@ -108,6 +108,10 @@ Undo and redo belong to that same session (`canvas.editor.undo()` / `redo()`). S
 
 Local persistence is optional. [`createPersistence` from `/persistence`](https://github.com/OpenPresentation/opf-editor/blob/opf-editor-v0.20.3/README.md#autosave-and-restore-rr-22) supports restore offers and explicit `flush()`. Commit the canvas yourself before an explicit save or flush; persistence stores the session, not an invalid raw source draft. Show unavailable-storage errors and retain a download path. Call `markSaved()` only after a real host save or OPF download; a preview or PowerPoint export does not preserve the complete OPF source. Destroy the persistence controller on teardown. It is not a server or collaboration service.
 
+### Check a handoff in a fresh browser
+
+Use the public [Playground](https://www.openpresentation.org/playground) to check that an edited slide can travel with its source file. Change a slide title, confirm **Valid OPF**, and select **Download source** in the source pane. In a fresh profile or a [separate browser desktop](https://cloudbrowser.tv/browser-in-browser), open the Playground and use **Open** to select the downloaded OPF file. Check the edited title in the preview. For an embedded editor, run the same check with the file your save handler writes.
+
 ## Export results and diagnostics
 
 In a browser, `toSvg` returns SVG strings and `toPptx` returns bytes; pass the same `fonts` and `catalogs`, surface `onDiagnostic` notifications and catch rejected conversions. When importing with `fromPptx(bytes, { signals: true })`, inspect both `presentation` and `signals` before replacing the session. Native conversion can change unsupported features. In Node, Core `convert` instead returns `{ files, findings }`; [the Node guide](node.md) explains findings, errors and file publication. Do not treat a successful conversion as a claim of complete native fidelity.
