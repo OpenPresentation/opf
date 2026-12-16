@@ -18,7 +18,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {paragraphDirection, paretoPlan} from '@openpresentation/opf/composition';
-import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI} from './chartex.js';
+import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation} from './chart-fallback.js';
 import {applyFrameAlt,readFrameAlt,writeFrameAlt} from './frame-alt.js';
@@ -79,7 +79,7 @@ import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './cha
 import {orderChartSeries} from './chart-order.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
-import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
+import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap, writeChartexSchemeColors} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
 import { webpToPng, svgToPng, readLocalFile, localFileReadable } from '#image-fallback';
 import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
@@ -88,7 +88,7 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceLayers,
+  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceLayers, funnelLabelContrastDiagnostic,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor
 } from "@openpresentation/opf/composition";
@@ -3394,7 +3394,8 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
   slideContext.mutedColor = text.muted ?? resolved.colors.mutedText;
   // SH-02: the slide's lighter and darker ColorRefs are written as their base with a:lumMod and a:lumOff.
   const slideTable = addTransformedColors(schemeColorTable(slideContext), reference => exportColor(reference, slideContext, slideContext.colors?.text), slide, effective.design?.background);
-  baseContext.slideSchemeColors[slideIndex] = {table: slideTable, keep: authoredLiteralColors(slide, presentation.variables, {...effective.design, colorScheme: undefined, theme: undefined}, geometryFallbackBackground(presentation))};
+  // DD-31: with the slide's color map, which a chartex part applies itself (writeChartexSchemeColors).
+  baseContext.slideSchemeColors[slideIndex] = {table: slideTable, keep: authoredLiteralColors(slide, presentation.variables, {...effective.design, colorScheme: undefined, theme: undefined}, geometryFallbackBackground(presentation)), ...(resolved.roles.map ? {map: clrMapAttributes(resolved.roles.map)} : {})};
   return slideContext;
 }
 
@@ -4446,10 +4447,6 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       colors: layer.endLabels.entries.map(entry => normalizeHex(chartSeriesLabelColor(panelFill, `#${fills[entry.series % fills.length]}`)))};
   }
   if (chartData.chartex) {
-    if (chartData.chartex.layoutId === 'funnel' && !chartOptions.dataLabelsOff) options.onDiagnostic?.({
-      code: 'export-lossy', feature: 'funnel-label-color', path,
-      message: 'PowerPoint chooses its own contrast color for native funnel value labels and can ignore the written label color (white where the preview uses black). The funnel remains an editable native chart; XML label colors do not establish physical color parity.',
-    });
     // The native chartex part is added when the package is normalized (attachChartexParts). RR-105: its mc:Fallback is a picture of
     // OPF's preview of the chart (chartexFallback), and the classic chart below is dropped then, its embedded workbook kept for the
     // chartex part; only when that picture cannot be drawn does the classic chart stay as the fallback.
@@ -4460,6 +4457,14 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     const waterfallInfo = waterfall ? {...waterfall, connector: axisLineColor, caption: chartLayout.layer.header?.caption?.text, colors: waterfall.colors
       ? Object.fromEntries(Object.entries(chartWaterfallColors(panelFill, `#${strongPalette[0]}`, `#${markLabelColor}`, context.colorScheme?.dark2, {labeled: waterfall.labels})).map(([role, color]) => [role, normalizeHex(color)])) : undefined} : undefined;
     context.chartex.set(objectName, {path, frame: region, spec: chartData.chartex, series, hasCategories: chartData.hasCategories, fill, labelColor, markLabelColor, markLabelBackground: normalizeHex(`#${context.colors.background}`), gridColor, font: context.fonts.body, palette, textSize, options: chartOptions, ...(histogram ? {histogram} : {}), ...(chartLayout?.layer?.numericAxes ? {numericAxes: chartLayout.layer.numericAxes} : {}), ...(numberFormats ? {formats: numberFormats.series, groups: numberFormats.groups} : {}), ...(waterfallInfo ? {waterfall: waterfallInfo, rtl: context.direction === 'rtl'} : {}), ...(chartData.chartex?.layoutId === 'funnel' && funnelPointColorCount(chart) > 1 ? {funnelColors: funnelPointColorCount(chart)} : {})});
+    // DD-31 (opf#1628): PowerPoint draws a funnel label white on a dark bar and dark on a light one, whatever the file writes (chartex.js
+    // funnelLabel); a stage on which that label reads under 3:1 is reported (funnel-label-contrast, info), as the preview does.
+    if (chartData.chartex.layoutId === 'funnel' && !chartOptions.dataLabelsOff) {
+      for (const stage of funnelLabel(series[0]?.values ?? [], palette[0], context.chartex.get(objectName)).stages) {
+        const note = funnelLabelContrastDiagnostic(String(series[0].labels[stage.row] ?? ''), stage.fill, stage.label, `${path}.data.rows.${stage.row}`);
+        if (note) options.onDiagnostic?.(note);
+      }
+    }
     if (chartData.chartex.layoutId === 'regionMap') {
       options.onDiagnostic?.({code: "chart-map-geodata", path, message: `The '${stringifyText(chart.type)}' chart is exported as a native PowerPoint map (chartex regionMap) without cached geography (no cx:geoCache; provider data is never fabricated): PowerPoint must fetch the region shapes from its online map service when the deck is opened, and until it does it shows "There was a problem getting the information for your map chart" and draws nothing. Readers without chartex support show its fallback, a picture of OPF's preview of the chart.`});
     }
@@ -6931,6 +6936,8 @@ async function normalizePptxZip(raw, context) {
   // Charts and notes follow the language and fonts of the slide they belong to.
   context.partSlides = new Map();
   context.styleSlides = new Map();
+  // DD-31: the chartex parts and their chart style parts, whose scheme colors writeChartexSchemeColors writes.
+  context.chartexParts = new Set();
   for (const part of Object.keys(entries)) {
     const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part);
     if (!slide) continue;
@@ -6939,7 +6946,12 @@ async function normalizePptxZip(raw, context) {
       if (/\/(?:chart|chartEx|notesSlide)$/.test(relationship.type)) context.partSlides.set(relationship.path, Number(slide[1]) - 1);
       // The chart style and color style parts of a native chart take the scheme colors of their slide.
       if (/\/(?:chart|chartEx)$/.test(relationship.type) && entries[relationship.path]) {
-        for (const related of parseRelationships(entries, relationship.path).values()) if (/\/chartStyle$/.test(related.type)) context.styleSlides.set(related.path, Number(slide[1]) - 1);
+        const chartex = /\/chartEx$/.test(relationship.type);
+        if (chartex) context.chartexParts.add(relationship.path);
+        for (const related of parseRelationships(entries, relationship.path).values()) if (/\/chartStyle$/.test(related.type)) {
+          context.styleSlides.set(related.path, Number(slide[1]) - 1);
+          if (chartex) context.chartexParts.add(related.path);
+        }
       }
     }
   }
@@ -7337,8 +7349,12 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       const index = context.partSlides.get(path) ?? context.styleSlides.get(path), entry = context.slideSchemeColors[index];
       // SH-02: with the derived colors of the slide's shape styles (addShapeItem).
       const shapeColors = context.shapeSchemeColors.get(index);
-      const table = entry && path.startsWith('ppt/slides/') ? slidePartSchemeTable(entry, context.surfaceSchemeColors[index]) : entry?.table;
-      if (entry) xml = writeSchemeColors(xml, shapeColors?.size ? new Map([...table, ...[...shapeColors].filter(([hex]) => !table.has(hex))]) : table, entry.keep);
+      if (entry) {
+        const base = path.startsWith('ppt/slides/') ? slidePartSchemeTable(entry, context.surfaceSchemeColors[index]) : entry.table;
+        const table = shapeColors?.size ? new Map([...base, ...[...shapeColors].filter(([hex]) => !base.has(hex))]) : base;
+        // DD-31: a chartex part writes its text literal and its scheme fills as theme slots through the slide's map (writeChartexSchemeColors).
+        xml = context.chartexParts.has(path) ? writeChartexSchemeColors(xml, table, entry.keep, entry.map) : writeSchemeColors(xml, table, entry.keep);
+      }
     } else if (/^ppt\/(?:slideMasters\/slideMaster|slideLayouts\/slideLayout)\d+\.xml$/.test(path)) xml = writeSchemeColors(xml, context.deckSchemeColors.table, context.deckSchemeColors.keep);
     if (context.scriptFonts) xml = partScriptFonts(path, xml, context.scriptFonts, context.partSlides.get(path) ?? 0);
     else if (/^ppt\/theme\/theme\d+\.xml$/.test(path)) xml = themeEastAsianFromLatin(xml);
