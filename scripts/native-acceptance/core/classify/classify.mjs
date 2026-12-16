@@ -205,7 +205,8 @@ export function classifyResults({ results, known, baseline = null, options = {} 
   const ambient = ambientIds(records);
   const look = lookList(options.look);
   const baseOpf = baseline?.opf?.version ?? null;
-  const baseWarnings = new Set((baseline?.warnings ?? []).map((line) => warningHead(line.text)));
+  const legacyWarnings = new Set((baseline?.warnings ?? []).map((line) => warningHead(line.text)));
+  const hasReviewedWarnings = baseline && [...baseline.files.values()].some((file) => file.reviewedWarnings !== undefined);
   const baselineHashes = hasHashes(baseline);
   const files = [];
   const knownGone = [];
@@ -213,6 +214,8 @@ export function classifyResults({ results, known, baseline = null, options = {} 
     const { id, deck, variant } = result.file;
     const base = baseline?.files.get(id) ?? null;
     const exported = options.exports?.get(id) ?? null;
+    // Old summaries recorded warning counts globally. New summaries carry only reviewed lines for each file.
+    const baseWarnings = hasReviewedWarnings ? new Set((base?.reviewedWarnings ?? []).map(warningHead)) : legacyWarnings;
     const change = exportChange(exported, base, baselineHashes);
     const changed = new Set(change.slides);
     const slides = result.slides.map((slide) => {
