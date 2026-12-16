@@ -80,10 +80,16 @@ test("a sized picture's own surface is the picture's box with the surface's padd
     tops.add(Math.round(frame.y)); lefts.add(Math.round(frame.x));
   }
   assert.equal(tops.size, 3, 'three heights'); assert.equal(lefts.size, 3, 'three sides');
+  // An explicit size is the author's, and stretch only fills what is not sized: the picture and its surface stay at the sized box.
+  const { result, entry } = at({ x: 'stretch', y: 'stretch' }), frame = entry.frameBox, box = entry.box;
+  assert.ok(near(box.width, 200, 0.6) && near(box.height, 150, 0.6), 'stretch: the picture keeps its size');
+  assert.ok(near(frame.x, box.x - 10) && near(frame.y, box.y - 10) && near(frame.width, box.width + 20) && near(frame.height, box.height + 20), 'stretch: the surface hugs the sized picture');
+  assert.ok(same(surfaceBox(result, entry), frame), 'stretch: the drawn surface is the sized box');
 });
 
 test('validation reports no surface-ignored for an anchored block on its own surface', () => {
-  const deck = { opf: '0.38', title: 'Deck', slides: [{ title: 'Anchor and surface', composition: { mode: 'row' }, blocks: [neighbor, { text: 'Two seats.', surface: { fill: 'accent1' }, anchor: { x: 'center', y: 'middle' } }] }] };
-  const findings = validate(deck).findings ?? [];
+  const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Deck', slides: [{ title: 'Anchor and surface', composition: { mode: 'row' }, blocks: [neighbor, { text: 'Two seats.', surface: { fill: 'accent1' }, anchor: { x: 'center', y: 'middle' } }] }] };
+  const report = validate(deck), findings = report.findings ?? [];
+  assert.equal(report.valid, true);
   assert.deepEqual(findings.filter((entry) => (entry.rule ?? entry.code ?? '').includes('surface-ignored')), []);
 });
