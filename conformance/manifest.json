@@ -337,8 +337,8 @@
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A styled table cell places its text vertically with `anchor`.",
-      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/anchor"
+      "description": "A styled table cell places its text vertically with `verticalAlign`.",
+      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/verticalAlign"
     },
     {
       "id": "core.valid.key-speaker-organization",
@@ -833,7 +833,7 @@
       "file": "core/invalid/anchor-place-old.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/composition/place" },
-      "description": "The one-direction forms OPF 0.38 replaced: a composition place and a shape's anchor string. `opf fix` writes them as anchor { y }.",
+      "description": "Forms OPF 0.38 does not take: a composition place (a draft key that never shipped) and a shape's 0.37 anchor string, which `opf fix` writes as verticalAlign.",
       "basis": "opf.schema.json#/$defs/Anchor"
     },
     {
@@ -1024,9 +1024,9 @@
       "id": "core.invalid.key-table-anchor-old",
       "file": "core/invalid/key-table-anchor-old.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/table/rows/0/0/style/verticalAlign" },
-      "description": "0.36 spelling: a styled table cell places its text vertically with `anchor`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/anchor"
+      "expect": { "valid": false, "errorAt": "/slides/0/table/rows/0/0/style/anchor" },
+      "description": "0.37 spelling: a styled table cell placed its text vertically with an `anchor` string. OPF 0.38 writes it `verticalAlign` again (FR-15); `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/verticalAlign"
     },
     {
       "id": "core.invalid.key-speaker-organization-old",

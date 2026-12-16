@@ -21,10 +21,13 @@ export interface KeyRename {
   note?: string;
 }
 
-/** The ten renames of OPF 0.37 (eight keys, listed in the migration note). */
+/**
+ * The renames of OPF 0.37 (listed in the migration note), less the one 0.38 reversed: FR-15 made `verticalAlign` the key for text up and
+ * down in a table cell, a shape and an overlay shape again, so a cell's 0.36 `verticalAlign` is valid as it is and `opf fix` writes a
+ * 0.37 string `anchor` there as `verticalAlign` (schema-fixes.ts anchorRepair).
+ */
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
-  { from: "verticalAlign", to: "anchor" },
   { from: "organizationId", to: "organization" },
   { from: "minFontSize", to: "minFontSizePx", note: "The numbers are unchanged: reference pixels." },
   { from: "maxFontSize", to: "maxFontSizePx", note: "The numbers are unchanged: reference pixels." },

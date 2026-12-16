@@ -23,7 +23,7 @@ const entries = [
   { shape: 'hexagon', padding: 0, text: 'Ship it' },
   { shape: 'ellipse', padding: { top: 2, right: 20, bottom: 6, left: 4 }, text: 'Ask' },
   { shape: 'rect', textDirection: 'vertical', text: 'Turned text' },
-  { shape: 'triangle', anchor: { y: 'bottom' }, text: 'Base' },
+  { shape: 'triangle', verticalAlign: 'bottom', text: 'Base' },
 ];
 const slides = [];
 for (let start = 0; start < entries.length; start += PER_SLIDE) {

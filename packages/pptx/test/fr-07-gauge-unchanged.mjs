@@ -17,7 +17,8 @@
 // DD-07b re-pinned the two `.pptx-default` digests (the exports without a catalog): `studio` resolves nowhere there, so they draw on the
 // engine defaults, which are studio's drawing fields now. The four drawn with the gallery registered are unchanged.
 // FR-15 anchor re-pinned the same two: the 16 layout records that wrote a string anchor now write { y: ... }, so their
-// ppt/tags/opfLayout<n>.xml parts (the record and its hash) differ and no other part does; the rest are unchanged.
+// ppt/tags/opfLayout<n>.xml parts (the record and its hash) differ and no other part does; the rest are unchanged. Re-pinned again after
+// merging main into FR-15 (2026-12-16): DD-09's six new records wrote string anchors too and are { y: ... } now.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -26,10 +27,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'd06908dc24c987d813e78b359c7a0fc99205e653df85659490428857e628d251',
+  'metrics.pptx': '290f9090d6910d995b00be4266c7d39d7c04f5bf4c1eb267db5c032573b07023',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': 'ef09f78d6a97aa3dbd94b4d38624a043793fdd0e1166875abcae285802be5962',
+  'rtl.pptx': '9d236d85c74a1c1fb6049ee1a479e7e8fa600f56c0fa1f2f8cb46912e0482a07',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };

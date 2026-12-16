@@ -28,7 +28,9 @@
           ],
           "flow": "column",
           "arrangement": "numbered",
-          "anchor": "middle"
+          "anchor": {
+            "y": "middle"
+          }
         }
       ]
     },

@@ -1,12 +1,15 @@
 // FR-15: where blocks sit, as one key `anchor` with two named directions ({ x: start|center|end|stretch, y: top|middle|bottom|stretch }) on
-// a composition, a block and a group; `distribute: between`; shared tracks across sibling groups (Composition.tracks). Without the keys
-// nothing moves. `opf fix` rewrites the released one-direction anchor string and the other direction's middle word (y center, x middle).
+// a composition, a block (a shape block included) and a group; `distribute: between`; shared tracks across sibling groups
+// (Composition.tracks). Without the keys nothing moves. The text inside a shape, an overlay shape and a table cell sits up and down by
+// `verticalAlign` (decision C, 2026-12-16). `opf fix` reads the released one-direction anchor string by where it is written
+// (verticalAlign on a box that holds text, { y } on a layout record, a split and a region) and rewrites the other direction's middle word.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { composeSlide } from '../dist/composition.js';
+import { composeSlide, layoutTable } from '../dist/composition.js';
 import { fromMarkdown, toMarkdown } from '../dist/markdown.js';
 import { fromYaml, toYaml } from '../dist/yaml.js';
 import { fix, validate } from '../dist/index.js';
+
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const presentation = { assets: { portrait: png } };
@@ -153,8 +156,8 @@ test('validate warns where a key has no effect and names the key that would work
   assert.deepEqual(warnings({ composition: { mode: 'grid', columns: 2, distribute: 'between' }, blocks: [text('a'), text('b'), text('c'), text('d')] }), ['opf/distribute-ignored /slides/0/composition/distribute']);
   assert.deepEqual(warnings({ composition: { mode: 'row', tracks: 'shared' }, blocks: [text('a'), text('b')] }), ['opf/tracks-ignored /slides/0/composition/tracks']);
   assert.deepEqual(warnings({ blocks: [{ image: { src: 'asset:portrait', alt: 'A portrait' }, placement: 'left', anchor: { y: 'middle' } }, text('a')] }).filter((entry) => entry.startsWith('opf/anchor-ignored')), ['opf/anchor-ignored /slides/0/blocks/0/anchor']);
-  // A shape's anchor places its text: x and y stretch place nothing there.
-  assert.deepEqual(warnings({ blocks: [{ shape: 'rect', text: 'a', anchor: { x: 'end', y: 'stretch' } }] }), ['opf/anchor-ignored /slides/0/blocks/0/anchor/x', 'opf/anchor-ignored /slides/0/blocks/0/anchor/y']);
+  // A shape's anchor places the shape: in a row cell taller than the shape, y moves it, so nothing is reported.
+  assert.deepEqual(warnings({ composition: { mode: 'row' }, blocks: [{ shape: 'rect', text: 'a', anchor: { x: 'end', y: 'bottom' } }, text('b')] }), []);
   // Found by composition: text across a column (its own anchor x, or its container's where nothing moves), groups of one block each.
   assert.deepEqual(warnings({ composition: { mode: 'column' }, blocks: [{ text: 'a', anchor: { x: 'end' } }, text('b')] }), ['opf/anchor-ignored /slides/0/blocks/0/anchor/x']);
   assert.deepEqual(warnings({ composition: { mode: 'column', anchor: { x: 'end' } }, blocks: [text('a'), text('b')] }), ['opf/anchor-ignored /slides/0/composition/anchor/x']);
@@ -196,25 +199,112 @@ test('a lone text anchored up or down keeps its display size (FR-15 defect: dist
   }
 });
 
-test('opf fix rewrites the released one-direction anchor and the other direction\'s middle word; the draft keys get no rewrite', () => {
+// The 0.37 deck of decision 2: a string anchor on a shape block, an overlay shape, a table cell, a layout record, a split and a region.
+const legacyDeck = () => ({ name: 'Old', catalogs: { custom: { layouts: {
+  low: { name: 'Low', anchor: 'bottom', regions: [{ name: 'title' }, { direction: 'row', anchor: 'middle', regions: [{ name: 'left', anchor: 'top' }, { name: 'right' }] }] },
+} } }, slides: [
+  { title: 'Shapes and cells', blocks: [{ shape: 'rect', text: 'hi', anchor: 'bottom' }, { table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } }],
+    shapes: [{ shape: 'rect', x: 0.6, y: 0.6, width: 0.3, height: 0.3, text: 'Note', anchor: 'bottom' }] },
+  { title: 'A layout', layout: 'low', blocks: [{ region: 'left', text: 'One' }, { region: 'right', text: 'Two' }] },
+] });
+
+test('opf fix reads a 0.37 anchor string by where it is written: verticalAlign on a box that holds text, { y } on a layout', () => {
+  const result = fix(legacyDeck()), doc = result.document, [shapes, layout] = doc.slides, record = doc.catalogs.custom.layouts.low;
+  assert.equal(result.stopped, 'stable');
+  assert.equal(shapes.blocks[0].verticalAlign, 'bottom');
+  assert.equal(shapes.blocks[0].anchor, undefined, 'a shape block keeps no anchor: the 0.37 string placed its text');
+  assert.equal(shapes.blocks[1].table.rows[0][0].style.verticalAlign, 'top');
+  assert.equal(shapes.shapes[0].verticalAlign, 'bottom');
+  assert.deepEqual(record.anchor, { y: 'bottom' });
+  assert.deepEqual(record.regions[1].anchor, { y: 'middle' });
+  assert.deepEqual(record.regions[1].regions[0].anchor, { y: 'top' });
+  assert.deepEqual(layout.blocks, [{ region: 'left', text: 'One' }, { region: 'right', text: 'Two' }]);
+  // Each rewrite is one safe fix that draws the same.
+  const findings = validate(legacyDeck()).findings, at = (path) => findings.find((finding) => finding.path === path)?.fixes?.map((entry) => [entry.id, entry.safe]);
+  assert.deepEqual(at('/slides/0/blocks/0/anchor'), [['use-vertical-align', true]]);
+  assert.deepEqual(at('/slides/0/blocks/1/table/rows/0/0/style/anchor'), [['use-vertical-align', true]]);
+  assert.deepEqual(at('/slides/0/shapes/0/anchor'), [['use-vertical-align', true]]);
+  assert.deepEqual(at('/catalogs/custom/layouts/low/anchor'), [['use-anchor-y', true]]);
+  assert.deepEqual(validate(doc).findings.filter((finding) => finding.severity === 'error'), []);
+});
+
+test('opf fix of a 0.37 deck is idempotent: fixing twice is fixing once', () => {
+  const once = fix(legacyDeck()).document, twice = fix(structuredClone(once));
+  assert.deepEqual(twice.document, once);
+  assert.deepEqual(twice.applied, []);
+});
+
+test("the other direction's middle word is rewritten; the draft keys get no rewrite", () => {
   const deck = { name: 'Old', slides: [
-    { title: 'Shapes and cells', blocks: [{ shape: 'rect', text: 'hi', anchor: 'bottom' }, { table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } }] },
     { title: 'Synonyms', composition: { mode: 'row', anchor: { y: 'center' } }, blocks: [{ text: 'a', anchor: { x: 'middle' } }, { text: 'b' }] },
     { title: 'Draft keys', composition: { mode: 'row', place: 'end' }, blocks: [{ text: 'a' }, { text: 'b' }] },
   ] };
   const result = fix(deck), slides = result.document.slides;
-  assert.deepEqual(slides[0].blocks[0].anchor, { y: 'bottom' });
-  assert.deepEqual(slides[0].blocks[1].table.rows[0][0].style.anchor, { y: 'top' });
   // y center is middle, x middle is center: safe, applied.
-  assert.deepEqual(slides[1].composition.anchor, { y: 'middle' });
-  assert.deepEqual(slides[1].blocks[0].anchor, { x: 'center' });
-  const synonym = validate(deck).findings.find((finding) => finding.path === '/slides/1/composition/anchor/y');
+  assert.deepEqual(slides[0].composition.anchor, { y: 'middle' });
+  assert.deepEqual(slides[0].blocks[0].anchor, { x: 'center' });
+  const synonym = validate(deck).findings.find((finding) => finding.path === '/slides/0/composition/anchor/y');
   assert.deepEqual(synonym.fixes.map((entry) => [entry.id, entry.safe]), [['change-to:middle', true]]);
   // place and distribute start, center and end never shipped: no rewrite, the schema error stays.
-  assert.deepEqual(slides[2].composition, { mode: 'row', place: 'end' });
-  const draft = result.findings.find((finding) => finding.path === '/slides/2/composition/place');
-  assert.ok(!draft.fixes?.some((entry) => /anchor/.test(entry.id)));
-  assert.deepEqual(validate(result.document).findings.filter((finding) => finding.severity === 'error').map((finding) => finding.path), ['/slides/2/composition/place']);
+  assert.deepEqual(slides[1].composition, { mode: 'row', place: 'end' });
+  const draft = result.findings.find((finding) => finding.path === '/slides/1/composition/place');
+  assert.ok(!draft.fixes?.some((entry) => /anchor|vertical/.test(entry.id)));
+  assert.deepEqual(validate(result.document).findings.filter((finding) => finding.severity === 'error').map((finding) => finding.path), ['/slides/1/composition/place']);
+});
+
+test('verticalAlign places the text in a shape block, an overlay shape and a table cell; the shape and its box stay where they are', () => {
+  const slide = (y) => compose({ title: 'Text low', blocks: [{ shape: 'rect', text: 'In the shape', ...(y ? { verticalAlign: y } : {}) },
+    { table: { columns: ['A'], rows: [[{ value: 'In the cell', style: y ? { verticalAlign: y } : {} }]] } }],
+    shapes: [{ shape: 'rect', x: 0.6, y: 0.1, width: 0.3, height: 0.25, text: 'Overlay', ...(y ? { verticalAlign: y } : {}) }] });
+  const plain = slide(), top = slide('top'), bottom = slide('bottom');
+  const shapeOf = (result) => item(result, 'slides.0.blocks.0.shape');
+  assert.deepEqual(shapeOf(bottom).box, shapeOf(plain).box, 'the shape does not move');
+  assert.equal(shapeOf(plain).shape.anchor, 'middle');
+  assert.equal(shapeOf(top).shape.anchor, 'top');
+  assert.equal(shapeOf(bottom).shape.anchor, 'bottom');
+  assert.ok(shapeOf(bottom).shape.textArea.y > shapeOf(top).shape.textArea.y + 20, 'the text sits lower');
+  const overlay = (result) => result.overlayShapes.find((entry) => entry.kind === 'shape');
+  assert.deepEqual(overlay(bottom).box, overlay(plain).box, 'the overlay shape does not move');
+  assert.equal(overlay(plain).shape.anchor, 'middle');
+  assert.equal(overlay(bottom).shape.anchor, 'bottom');
+  const cell = (y) => layoutTable({ rows: [[{ value: 'A', rowSpan: 2, style: { verticalAlign: y } }, 'B'], [null, 'C']] }, { x: 0, y: 0, width: 400, height: 200 }).rows[0].cells[0];
+  assert.ok(cell('bottom').textBox.y > cell('top').textBox.y + 20, 'the cell text sits lower');
+});
+
+test('anchor places a shape block in its cell, both directions (x end, y bottom)', () => {
+  const row = (anchor) => compose({ title: 'Placed', composition: { mode: 'row' }, blocks: [{ shape: 'ellipse', aspectRatio: 1, text: 'Mark', ...(anchor ? { anchor } : {}) }, { text: 'A note beside the mark.' }] });
+  const plain = item(row(), 'slides.0.blocks.0.shape').box, placed = item(row({ x: 'end', y: 'bottom' }), 'slides.0.blocks.0.shape').box;
+  const body = row().contentBox;
+  assert.ok(near(placed.y + placed.height, body.y + body.height), 'at the foot of the cell');
+  assert.ok(placed.x > plain.x, 'at the end of the cell');
+  assert.ok(near(placed.width, plain.width), 'the shape keeps its size');
+});
+
+test('an anchor on a shape block whose box fills its cell is reported (anchor-ignored), naming the block and pointing to verticalAlign', () => {
+  const findings = validate({ slides: [{ title: 'Fills', composition: { mode: 'row' }, blocks: [{ id: 'banner', shape: 'rect', text: 'a', anchor: { y: 'stretch' } }, { text: 'b' }] }] }).findings
+    .filter((finding) => finding.ruleId === 'opf/anchor-ignored');
+  assert.deepEqual(findings.map((finding) => finding.path), ['/slides/0/blocks/0/anchor']);
+  assert.match(findings[0].message, /the shape "banner"/);
+  assert.match(findings[0].message, /fills its cell/);
+  assert.match(`${findings[0].message} ${findings[0].help ?? ''}`, /verticalAlign/);
+});
+
+test('a grid with an explicit anchor y moves its rows together toward it at the type size it has without the anchor; without one nothing changes', () => {
+  const cards = ['Water at dawn, before the sun is on the beds.', 'Return every tool to the shed.', 'Compost goes in the left bay only.', 'Gates stay shut.'];
+  const grid = (y) => compose({ title: 'Garden rules', design: { cards: true }, composition: { mode: 'grid', columns: 2, ...(y ? { anchor: { y } } : {}) }, blocks: cards.map((text) => ({ text })) });
+  const frames = (result) => [...new Map(result.items.filter((entry) => entry.frameBox).map((entry) => [JSON.stringify(entry.frameBox), entry.frameBox])).values()];
+  const sizes = (result) => [...new Set(result.items.filter((entry) => entry.field === 'text' && entry.text).map((entry) => entry.text.fontSize))];
+  const span = (result) => { const boxes = frames(result).length ? frames(result) : result.items.filter((entry) => entry.field === 'text').map((entry) => entry.box); return [Math.min(...boxes.map((box) => box.y)), Math.max(...boxes.map((box) => box.y + box.height))]; };
+  const none = grid(), body = none.contentBox;
+  for (const y of ['top', 'middle', 'bottom']) {
+    const placed = grid(y), [first, last] = span(placed);
+    assert.deepEqual(sizes(placed), sizes(none), `${y}: the type size stays`);
+    if (y === 'top') assert.ok(near(first, body.y), 'top: the first row at the top of the body');
+    if (y === 'bottom') assert.ok(near(last, body.y + body.height), 'bottom: the last row at the foot');
+    if (y === 'middle') assert.ok(near(first - body.y, body.y + body.height - last, 2), 'middle: as much room above as below');
+  }
+  const [noneFirst, noneLast] = span(none), [topFirst, topLast] = span(grid('top'));
+  assert.ok(topLast - topFirst <= noneLast - noneFirst + 0.5, 'the rows pack: no taller than the unanchored grid');
 });
 
 test('a chart with its own anchor y is reported (it fills its cell); anchor.x names the block it is on', () => {

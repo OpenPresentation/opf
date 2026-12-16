@@ -935,7 +935,7 @@ _No named properties._
 | `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
 | `text` | no | `ref:text` | Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it. |
-| `anchor` | no | `ref:TextAnchor` | Where the text sits in the text rectangle: y top, middle or bottom (a:bodyPr anchor t, ctr, b). Default { "y": "middle" }. |
+| `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side. |
 | `padding` | no | `ref:ShapePadding` | Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert). Default horizontal. |
 | `alt` | no | `string` | Alternative text (p:cNvPr descr). Without it the shape's text is what is read. |
@@ -1094,6 +1094,7 @@ _No named properties._
 | `rotate` | no | `number` | Shape blocks only. Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
 | `anchor` | no | `ref:Anchor` | Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the heigh... |
+| `verticalAlign` | no | `enum:top \| middle \| bottom` | Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape its... |
 | `padding` | no | `ref:ShapePadding` | Shape blocks only. Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Shape blocks only. Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |
 | `alt` | no | `string` | Shape blocks only. Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read. |
@@ -1814,7 +1815,7 @@ _No named properties._
 | `color` | no | `ref:ColorRef` | Default text color, overridden by individual rich run colors. Accepts a hex color, a color-scheme slot or role name, or a 'var:<id>' variable reference. |
 | `bold` | no | `boolean` | Bold cell text. A header cell is bold by default; false makes it regular. Runs that set their own bold keep it, and a bold number cell still uses the cell's or column's number format. |
 | `align` | no | `enum:start \| center \| end` | Horizontal text alignment inside the cell. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. |
-| `anchor` | no | `ref:TextAnchor` | Where the text sits in the padded cell box: y top, middle or bottom. Default { "y": "middle" }. The cell's align lines up its lines. |
+| `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the padded cell box: top, middle or bottom (a:tcPr anchor t, ctr, b). Default 'middle'. The cell's align lines up its lines side to side. |
 | `padding` | no | `ref:TableCellPadding` |  |
 | `borders` | no | `object` | Independent cell edges. An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge. |
 
@@ -1946,7 +1947,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.
+- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, colu...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1968,23 +1969,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. A box that holds text (a shape, a table cell, a heading region) takes TextAnchor instead: there anchor places the text and align lines up its lines.
+- Purpose: Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. The text inside a box that holds it (a shape, an overlay shape, a table cell) is placed by that box's verticalAlign (up and down) and align (side to side), not by anchor.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `x` | no | `enum:start \| center \| end \| stretch` | Side to side. start and end are logical: the edge a line of the deck starts on and the opposite edge (mirrored right to left). stretch fills the room. Omitted: the automatic place. |
 | `y` | no | `enum:top \| middle \| bottom \| stretch` | Up and down: top, middle or bottom of the room, or stretch to fill it. Omitted: the automatic place. |
-
-
-### TextAnchor
-
-- Type: `object`
-- Required fields: none
-- Purpose: Where the text sits in a box that holds it (a shape, an overlay shape, a table cell, a heading region of a layout): y up and down. Its lines are lined up by the box's alignment, not by the anchor. Side to side the text spans the box.
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `y` | no | `enum:top \| middle \| bottom` | The top, middle or bottom of the box. |
 
 
 ### BlockDistribute

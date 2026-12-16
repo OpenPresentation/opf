@@ -99,8 +99,8 @@ test('text fits inside the text rectangle by the measured fonts and never shrink
   assert.equal(star.text.overflow, true);
   assert.ok(star.text.fontSize >= 16 - 1e-9);
   assert.deepEqual(composed.diagnostics.filter((entry) => entry.code === 'text-overflow').map((entry) => entry.path), ['slides.0.blocks.0.text']);
-  // The anchor places the fitted block in its rectangle.
-  const [top, bottom] = shapes([{ shape: 'rect', text: 'a', anchor: { y: 'top' } }, { shape: 'rect', text: 'a', anchor: { y: 'bottom' } }]);
+  // verticalAlign places the fitted block in its rectangle.
+  const [top, bottom] = shapes([{ shape: 'rect', text: 'a', verticalAlign: 'top' }, { shape: 'rect', text: 'a', verticalAlign: 'bottom' }]);
   assert.equal(top.shape.textArea.y, top.shape.textBox.y);
   assert.ok(bottom.shape.textArea.y > bottom.shape.textBox.y);
   // Vertical text is fitted in the box turned about its center.
@@ -179,5 +179,5 @@ test('validation: shape findings and shape-only keys', () => {
   assert.ok(ruleIds(deck([{ type: 'shape', text: 'x' }])).some(([rule]) => rule === 'opf/schema'));
   // A shape with bullets beside it mixes two kinds.
   assert.ok(ruleIds(deck([{ shape: 'rect', bullets: ['a'] }])).length > 0);
-  assert.deepEqual(ruleIds(deck([{ shape: 'chevron', text: 'Plan', style: 'subtle', rotate: 5, flip: 'vertical', anchor: { y: 'top' }, padding: 4, textDirection: 'vertical', alt: 'Plan', link: 'mailto:a@b.c' }])), []);
+  assert.deepEqual(ruleIds(deck([{ shape: 'chevron', text: 'Plan', style: 'subtle', rotate: 5, flip: 'vertical', verticalAlign: 'top', padding: 4, textDirection: 'vertical', alt: 'Plan', link: 'mailto:a@b.c' }])), []);
 });

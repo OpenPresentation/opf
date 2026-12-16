@@ -181,18 +181,36 @@ function sourceRepair(finding: Finding, document: unknown, segments: string[]): 
   return { help, fixes: [patch("use-datasource", title, operations, true)] };
 }
 
-/** FR-15 (anchor): what replaced the one-direction `anchor` (anchorRepair). */
-export const ANCHOR_HELP = "An anchor names its two directions: { \"x\": start | center | end | stretch, \"y\": top | middle | bottom | stretch } on a block, a group, a composition, a layout record, a split and a body region, and { \"y\": top | middle | bottom } on a box that holds text (a shape, an overlay shape, a table cell, a heading region). It replaced the one-direction anchor (\"middle\" is { \"y\": \"middle\" }).";
+/** FR-15 (anchor): what replaced the one-direction `anchor` of a layout record, a split and a region (anchorRepair). */
+export const ANCHOR_HELP = "An anchor places an object and names its two directions: { \"x\": start | center | end | stretch, \"y\": top | middle | bottom | stretch } on a block, a group, a composition, a layout record, a split and a body region (a heading region takes { \"y\": top | middle | bottom }). It replaced the one-direction anchor there (\"middle\" is { \"y\": \"middle\" }). The text inside a shape, an overlay shape or a table cell is placed by verticalAlign instead.";
+/** FR-15: what replaced the one-direction `anchor` of a box that holds text (anchorRepair). */
+export const VERTICAL_ALIGN_HELP = "The text inside a shape, an overlay shape or a table cell sits up and down by verticalAlign: \"top\", \"middle\" or \"bottom\" (OPF 0.37 wrote it anchor). anchor places objects: on a shape block, anchor { x, y } places the shape in its cell.";
 /** FR-15: the word of the other direction written in an anchor, and the word that means it here (x is start | center | end, y is top | middle | bottom). */
 const ANCHOR_SYNONYMS: Readonly<Record<"x" | "y", Readonly<Record<string, string>>>> = Object.freeze({ x: Object.freeze({ middle: "center" }), y: Object.freeze({ center: "middle" }) });
 /**
- * FR-15 (anchor): the repair of the released one-direction form and of the middle word of the other direction. A one-direction
- * `anchor` string (a shape's, an overlay shape's, a table cell's, a layout record's, a split's or a region's) is `{ "y": value }`: the
- * safe fix `use-anchor-y`, which draws the same. `{ "y": "center" }` means middle and `{ "x": "middle" }` means center: the safe
- * fixes `change-to:middle` and `change-to:center`.
+ * FR-15 (anchor): the repair of the released one-direction form and of the middle word of the other direction. The 0.37 `anchor` string
+ * is read by where it is written, and both fixes are safe and draw the same: on a box that holds text (a shape block, an overlay shape, a
+ * table cell's style) it placed the text, so it is written `verticalAlign` (`use-vertical-align`); on a layout record, a split or a
+ * region it placed the content, so it is `{ "y": value }` (`use-anchor-y`). `{ "y": "center" }` means middle and `{ "x": "middle" }`
+ * means center: the safe fixes `change-to:middle` and `change-to:center`.
  */
+/**
+ * FR-15: whether the `anchor` at `segments` is on a box that holds text, where 0.37 wrote the text's place: an overlay shape
+ * (`slides/n/shapes/m`), a table cell's style, or a shape block (a `shape` without `image`, or a `path`).
+ */
+function holdsText(document: unknown, segments: readonly string[]): boolean {
+  if (segments.at(-3) === "shapes") return true;
+  if (segments.at(-2) === "style" && segments.includes("table")) return true;
+  const owner = readAt(document, segments.slice(0, -1));
+  return isRecord(owner) && ((owner.shape !== undefined && owner.image === undefined) || owner.path !== undefined);
+}
 function anchorRepair(finding: Finding, document: unknown, segments: string[]): KeyRepair | undefined {
   const validation = finding.validation!, key = segments.at(-1), value = readAt(document, segments);
+  if (key === "anchor" && typeof value === "string" && ["top", "middle", "bottom"].includes(value) && holdsText(document, segments)) {
+    const parent = segments.slice(0, -1), owner = readAt(document, parent);
+    if (isRecord(owner) && Object.hasOwn(owner, "verticalAlign")) return { help: `${VERTICAL_ALIGN_HELP} This object has both: keep verticalAlign and remove anchor.`, dropSuggestions: true, exclusive: true, fixes: [] };
+    return { help: VERTICAL_ALIGN_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-vertical-align", `Write verticalAlign ${value}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, "verticalAlign"]) }], true)] };
+  }
   if (key === "anchor" && validation.keyword === "type" && typeof value === "string" && ["top", "middle", "bottom"].includes(value))
     return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-anchor-y", `Write anchor { y: ${value} }`, [{ op: "replace", path: finding.path, value: { y: value } }], true)] };
   if ((key === "x" || key === "y") && segments.at(-2) === "anchor" && validation.keyword === "enum" && typeof value === "string") {

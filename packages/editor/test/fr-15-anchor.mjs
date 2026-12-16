@@ -1,5 +1,6 @@
 // FR-15: the editor keeps a slide's and a group's anchor, distribute and tracks and a block's own anchor across composition edits,
-// JSON Patch, undo and redo, and refuses an unknown value.
+// JSON Patch, undo and redo, and refuses an unknown value. A shape block's verticalAlign places its text in the shape (decision C,
+// 2026-12-16) and its anchor places the shape in its cell; both survive the same edits.
 import assert from "node:assert/strict";
 import { createEditorSession } from "../dist/index.js";
 
@@ -9,7 +10,8 @@ const deck = {
     composition: { mode: "row", tracks: "shared" },
     blocks: [
       { blocks: [{ text: "Name" }, { text: "What the plan includes." }], composition: { distribute: "between" } },
-      { text: "A note", anchor: { y: "bottom" } }
+      { text: "A note", anchor: { y: "bottom" } },
+      { shape: "ellipse", aspectRatio: 1, text: "Mark", verticalAlign: "bottom", anchor: { x: "end" } }
     ]
   }]
 };
@@ -38,4 +40,12 @@ assert.throws(() => session.setComposition(0, { mode: "row", anchor: { y: "cente
 assert.throws(() => session.setComposition(0, { mode: "row", anchor: "middle" }));
 assert.throws(() => session.setGroupComposition("slides.0.blocks.0", { distribute: "center" }));
 assert.throws(() => session.setComposition(0, { tracks: "own" }));
-console.log("FR-15 editor: anchor, distribute and tracks survive edits, patches, undo and redo");
+const shape = () => session.composeSlide(0).items.find((item) => item.path === "slides.0.blocks.2.shape");
+assert.equal(shape().shape.anchor, "bottom", "verticalAlign places the shape's text");
+session.applyPatch([{ op: "replace", path: "/slides/0/blocks/2/verticalAlign", value: "top" }]);
+assert.equal(session.get("slides.0.blocks.2.verticalAlign"), "top");
+assert.equal(shape().shape.anchor, "top");
+assert.deepEqual(session.get("slides.0.blocks.2.anchor"), { x: "end" }, "the shape's own anchor stays");
+session.undo();
+assert.equal(session.get("slides.0.blocks.2.verticalAlign"), "bottom");
+console.log("FR-15 editor: anchor, distribute, tracks and a shape's verticalAlign survive edits, patches, undo and redo");

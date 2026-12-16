@@ -240,7 +240,17 @@
           "$ref": "#/$defs/RegionSize"
         },
         "anchor": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TextAnchor",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "y": {
+              "type": "string",
+              "enum": ["top", "middle", "bottom"],
+              "description": "The top, middle or bottom of the area."
+            }
+          },
+          "examples": [{ "y": "bottom" }],
           "description": "Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.titleAlignment: 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at the top. An 'auto' area is as tall as the group, so the anchor changes nothing there. A heading region never inherits the 'anchor' of the record or a split."
         },
         "rule": {

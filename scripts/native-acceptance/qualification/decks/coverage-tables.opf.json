@@ -173,9 +173,7 @@
             {
               "value": "Load test",
               "style": {
-                "anchor": {
-                  "y": "top"
-                },
+                "verticalAlign": "top",
                 "padding": {
                   "top": 12,
                   "right": 8,
@@ -199,9 +197,7 @@
             {
               "value": "Passed",
               "style": {
-                "anchor": {
-                  "y": "middle"
-                },
+                "verticalAlign": "middle",
                 "borders": {
                   "left": {
                     "color": "dark2",
@@ -219,9 +215,7 @@
             {
               "value": "Peak traffic held for two hours without errors",
               "style": {
-                "anchor": {
-                  "y": "bottom"
-                },
+                "verticalAlign": "bottom",
                 "align": "start"
               }
             }
@@ -274,9 +268,7 @@
               "value": "Platform",
               "rowSpan": 2,
               "style": {
-                "anchor": {
-                  "y": "middle"
-                },
+                "verticalAlign": "middle",
                 "bold": true
               }
             },

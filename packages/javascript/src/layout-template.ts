@@ -36,7 +36,7 @@ export type RegionAnchor = typeof REGION_ANCHORS[number];
 /** FR-15 (anchor): the side-to-side place of a region's pictures shown whole and videos, `anchor.x` (logical; `stretch` is the automatic middle). */
 export const REGION_ANCHORS_X = ['start', 'center', 'end'] as const;
 export type RegionAnchorX = typeof REGION_ANCHORS_X[number];
-/** FR-15 (anchor): the values an `anchor` object takes (schema Anchor), and those of a box that holds text (TextAnchor). */
+/** FR-15 (anchor): the values an `anchor` object takes (schema Anchor). Text up and down inside a box is `verticalAlign` (0.38). */
 export const ANCHOR_X_VALUES = ['start', 'center', 'end', 'stretch'] as const;
 export const ANCHOR_Y_VALUES = ['top', 'middle', 'bottom', 'stretch'] as const;
 /** The anchor's y as a region reads it: top, middle or bottom (`stretch` is the top); undefined without one. */

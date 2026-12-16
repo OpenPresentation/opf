@@ -2882,9 +2882,10 @@
           "$ref": "#/$defs/ContentPayload/properties/text",
           "description": "Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it."
         },
-        "anchor": {
-          "$ref": "#/$defs/TextAnchor",
-          "description": "Where the text sits in the text rectangle: y top, middle or bottom (a:bodyPr anchor t, ctr, b). Default { \"y\": \"middle\" }."
+        "verticalAlign": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom"],
+          "description": "Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side."
         },
         "padding": {
           "$ref": "#/$defs/ShapePadding",
@@ -3400,6 +3401,9 @@
         "textDirection": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
+        "verticalAlign": {
+          "$ref": "#/$defs/ShapeBlockOption"
+        },
         "alt": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
@@ -3616,7 +3620,12 @@
         },
         "anchor": {
           "$ref": "#/$defs/Anchor",
-          "description": "Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the height it draws, to that part of its cell where the cell is taller than the block (a cell of a row or a grid, a pinned cell, a column with weights, the only block of a layout region); x start, center or end moves a picture or a shape of fixed proportions to that part of its cell where the cell is wider than its frame. Text keeps the whole width of its cell: its alignment lines up its lines. stretch fills the cell in that direction. The block's place never changes its text size. On a slide with a layout, y places the only block of a region instead of the region's anchor (stretch is the region's top); in a region of several blocks the region's anchor places them together. A shape block is a box that holds text: its anchor places the text in the shape (y top, middle or bottom: a:bodyPr anchor t, ctr, b; default middle) and takes no x or stretch; to place the shape in its cell, set its container's composition.anchor. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
+          "description": "Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the height it draws, to that part of its cell where the cell is taller than the block (a cell of a row or a grid, a pinned cell, a column with weights, the only block of a layout region); x start, center or end moves a picture or a shape of fixed proportions to that part of its cell where the cell is wider than its frame. Text keeps the whole width of its cell: its alignment lines up its lines. stretch fills the cell in that direction. The block's place never changes its text size. On a slide with a layout, y places the only block of a region instead of the region's anchor (stretch is the region's top); in a region of several blocks the region's anchor places them together. A shape block is placed in its cell like a picture (a shape of fixed proportions moves in both directions; a shape whose box fills its cell does not move, the warning opf/anchor-ignored); its text is placed in the shape by verticalAlign. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
+        },
+        "verticalAlign": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom"],
+          "description": "Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell."
         },
         "padding": {
           "$ref": "#/$defs/ShapePadding",
@@ -5624,9 +5633,10 @@
           ],
           "description": "Horizontal text alignment inside the cell. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
         },
-        "anchor": {
-          "$ref": "#/$defs/TextAnchor",
-          "description": "Where the text sits in the padded cell box: y top, middle or bottom. Default { \"y\": \"middle\" }. The cell's align lines up its lines."
+        "verticalAlign": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom"],
+          "description": "Where the text sits up and down in the padded cell box: top, middle or bottom (a:tcPr anchor t, ctr, b). Default 'middle'. The cell's align lines up its lines side to side."
         },
         "padding": {
           "$ref": "#/$defs/TableCellPadding"
@@ -5961,7 +5971,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. A box that holds text (a shape, a table cell, a heading region) takes TextAnchor instead: there anchor places the text and align lines up its lines.",
+      "description": "Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. The text inside a box that holds it (a shape, an overlay shape, a table cell) is placed by that box's verticalAlign (up and down) and align (side to side), not by anchor.",
       "properties": {
         "x": {
           "type": "string",
@@ -5975,20 +5985,6 @@
         }
       },
       "examples": [{ "y": "bottom" }, { "x": "end" }, { "x": "center", "y": "middle" }]
-    },
-    "TextAnchor": {
-      "type": "object",
-      "additionalProperties": false,
-      "minProperties": 1,
-      "description": "Where the text sits in a box that holds it (a shape, an overlay shape, a table cell, a heading region of a layout): y up and down. Its lines are lined up by the box's alignment, not by the anchor. Side to side the text spans the box.",
-      "properties": {
-        "y": {
-          "type": "string",
-          "enum": ["top", "middle", "bottom"],
-          "description": "The top, middle or bottom of the box."
-        }
-      },
-      "examples": [{ "y": "bottom" }]
     },
     "BlockDistribute": {
       "type": "string",

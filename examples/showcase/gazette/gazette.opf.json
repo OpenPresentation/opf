@@ -369,7 +369,9 @@
             {
               "name": "title",
               "size": 5,
-              "anchor": "middle",
+              "anchor": {
+                "y": "middle"
+              },
               "rule": true
             },
             {
@@ -401,7 +403,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title",
@@ -440,7 +444,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -531,7 +537,9 @@
               "role": "supporting",
               "flow": "row",
               "max": 4,
-              "anchor": "top"
+              "anchor": {
+                "y": "top"
+              }
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -574,7 +582,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -688,7 +698,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -698,7 +710,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
@@ -748,7 +762,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -793,7 +809,9 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 },
                 {
                   "name": "body",
@@ -805,7 +823,9 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -831,7 +851,9 @@
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
               "name": "title",

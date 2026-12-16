@@ -1,7 +1,8 @@
 // The schema states which options belong to which kind of block (ContentPayload dependentSchemas), so any JSON Schema tool knows what
 // the format check knows. This keeps the two in step: for every such option on every kind of block, the schema alone and `validate`
 // agree, and a misplaced option is one finding at the option that says where it belongs, never a raw copy beside it. FR-15: `anchor` is
-// no longer a shape-only option: every block takes it (on a shape it places the text, elsewhere the block in its cell).
+// no longer a shape-only option: every block takes it and it places the block in its cell (a shape block too); the shape-only
+// `verticalAlign` places a shape's text (decision C, 2026-12-16).
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';

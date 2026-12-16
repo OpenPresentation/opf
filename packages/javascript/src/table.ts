@@ -37,14 +37,14 @@ const record = (value:unknown):Record<string,any> => value && typeof value==='ob
 /**
  * A cell's style as engines read it: each `'none'` border is the border of no width that engines draw nothing for, and the
  * document's logical `align` (`start`, `end`) is the engine's `left` and `right`, which `physicalAlignment` resolves per direction.
- * FR-15 (anchor): the document's `anchor: { y }` is the engine's `anchor` word (`top`, `middle`, `bottom`); any other value is none.
+ * FR-15: the document's `verticalAlign` (`top`, `middle`, `bottom`) is the engine's `anchor` word; any other value is none.
  */
 function cellStyle(style:Record<string,any>):TableCellStyle {
   const borders=style.borders,logical=style.align==='start'||style.align==='end';
   const none=borders&&typeof borders==='object'&&!Array.isArray(borders)&&Object.values(borders).includes('none');
-  const anchored=style.anchor!==undefined,y=record(style.anchor).y,anchor=y==='top'||y==='middle'||y==='bottom'?y:undefined;
+  const anchored=style.anchor!==undefined||style.verticalAlign!==undefined,y=style.verticalAlign,anchor=y==='top'||y==='middle'||y==='bottom'?y:undefined;
   if(!none&&!logical&&!anchored) return style;
-  const {anchor:_written,...rest}=style;
+  const {anchor:_written,verticalAlign:_vertical,...rest}=style;
   return {...rest,...(anchor?{anchor}:{}),...(logical?{align:style.align==='start'?'left':'right'}:{}),...(none?{borders:Object.fromEntries(Object.entries(borders).map(([edge,border])=>[edge,border==='none'?{color:'#00000000',width:0}:border]))}:{})};
 }
 /** A row's cells whichever form it is written in: the array itself, or `cells` of the object form; anything else has none. */

@@ -21,7 +21,7 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Steps", numbering: "decimal", items: [{ text: "Third step", start: 3 }] },
   ),
   "opf/anchor-ignored": ex(
-    "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. On a shape block, `anchor` places the text (`y` top, middle or bottom): to place the shape itself, set its container's `composition.anchor`.",
+    "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. A shape block whose box fills its cell has no room to move: give it a `size` or an `aspectRatio`, or place its text up or down inside the shape with `verticalAlign`.",
     { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
     { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" } }, { text: "Ten people, three sites." }] },
   ),

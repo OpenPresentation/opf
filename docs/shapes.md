@@ -34,7 +34,7 @@ A shape draws its own fill and outline, so it is never drawn on a card. `compose
 { "shape": "rightArrow", "size": { "width": 0.6 }, "text": "Step three" }
 ```
 
-- The sized box is centered across the cell. Down the cell it sits at its layout region's `anchor` (top, middle or bottom, set on the region, a split around it or the record), and at the top where none is set, as in a group or a slide without a layout record. The rest of the cell stays empty.
+- The sized box is centered across the cell. Down the cell it sits at its layout region's `anchor` (top, middle or bottom, set on the region, a split around it or the record), and at the top where none is set, as in a group or a slide without a layout record. The rest of the cell stays empty. The block's own `anchor` (`{ "x": start | center | end, "y": top | middle | bottom }`) places it instead, one direction at a time (FR-15, OPF 0.38); a shape whose box fills its cell has no room to move, and `opf/anchor-ignored` names it.
 - A side the size leaves out follows the block's known proportions: its `aspectRatio`, a round picture's (`shape: "ellipse"`), the preset's, or a contained picture's own when its file is embedded (a `data:` URL core can read). So `{ "widthPx": 150 }` on a round picture is a 150-pixel circle, and on a `rightArrow` a 150 by 75 arrow. A picture whose proportions core cannot read (a file by path or URL, or `fit: "cover"` with no `aspectRatio`) keeps the cell's other side: a strip as tall as the cell, with its caption at the cell's foot. Give such a picture its `aspectRatio`.
 - With both sides given, the box is the frame: `{ "widthPx": 320, "heightPx": 180 }` on a `rect` is 320 by 180, and on a round picture or an `ellipse` shape an oval. A block's own `aspectRatio` still wins: its frame is the largest box of that ratio inside the sized box.
 - In a column (a group with `mode: "column"`, or an automatic column) a size that fixes the block's height asks only for that height, so the blocks under it take the rest: `heightPx`, or a width when the frame's proportions are known (a shape, a round picture (`shape: "ellipse"`) or one with `aspectRatio`, or a contained picture whose file proportions core can read). In an automatic row of two or three blocks a size that fixes the width asks only for that width. Anywhere else (a layout region, a grid cell, a `weights` track) the cell keeps the size composition gave it.
@@ -52,7 +52,7 @@ PowerPoint wraps a shape's text itself, in the same rectangle OPF fitted it in: 
 
 | Property | Meaning | PowerPoint |
 |---|---|---|
-| `anchor` | `top`, `middle` (default) or `bottom`: where the text sits in its rectangle. | `a:bodyPr anchor` |
+| `verticalAlign` | `top`, `middle` (default) or `bottom`: where the text sits up and down in its rectangle (OPF 0.38; 0.37 wrote it `anchor`, which `opf fix` rewrites). `anchor` places the shape itself in its cell. | `a:bodyPr anchor` |
 | `padding` | Insets in reference pixels: one number, or `{ top, right, bottom, left }`. Default 9.6 left and right, 4.8 top and bottom (PowerPoint's 0.1 and 0.05 inch). | `lIns`, `tIns`, `rIns`, `bIns` |
 | `textDirection` | `horizontal` (default), `vertical` (turned 90 degrees clockwise), `vertical270`, or `stacked` (one letter under another). | `a:bodyPr vert` (`horz`, `vert`, `vert270`, `wordArtVert`) |
 

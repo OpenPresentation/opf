@@ -587,7 +587,7 @@ const HELP: Record<string, string> = {
 	'variable-reference-unknown': 'Declare the variable in the top-level variables map, or use another color.',
 	'run-color-unrecognized': 'Use a #RRGGBB hex color, a color-scheme name or a var: reference to a declared color variable.',
 	'numbering-start-ignored': "Add a 'numbering' field to the payload, or remove 'start'.",
-	'anchor-ignored': "Remove the key the message names. A picture with placement bleeds to a slide edge, outside the cells anchor places blocks in; a shape's anchor places its text (y top, middle or bottom): to place the shape itself, set its container's composition.anchor.",
+	'anchor-ignored': "Remove the key the message names. A picture with placement bleeds to a slide edge, outside the cells anchor places blocks in. A shape block's anchor places the shape in its cell like a picture; when its box fills the cell there is no room to move it: give it a size or an aspectRatio, or place its text up or down inside the shape with verticalAlign.",
 	'distribute-ignored': "Use mode column (without weights) or a single row to distribute the blocks, or remove distribute. To center a column's blocks up and down, use composition.anchor: { y: middle }.",
 	'tracks-ignored': 'Put the blocks of each card in a group (a block with blocks) side by side in one row, or remove tracks.',
 	'heading-gap-ignored': "Remove 'headingGap', or set it on the slide's own composition with the title over the body.",

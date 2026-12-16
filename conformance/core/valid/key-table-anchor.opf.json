@@ -12,9 +12,7 @@
             {
               "value": "x",
               "style": {
-                "anchor": {
-                  "y": "bottom"
-                }
+                "verticalAlign": "bottom"
               }
             },
             "y"

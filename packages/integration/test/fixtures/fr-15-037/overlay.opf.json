@@ -1,0 +1,21 @@
+{
+  "name": "0.37 overlay",
+  "slides": [
+    {
+      "title": "An overlay shape with its text low",
+      "text": "The note in the corner sets its text at the foot.",
+      "shapes": [
+        {
+          "shape": "rect",
+          "x": 0.6,
+          "y": 0.55,
+          "width": 0.32,
+          "height": 0.3,
+          "fill": "accent1",
+          "text": "Note",
+          "anchor": "bottom"
+        }
+      ]
+    }
+  ]
+}

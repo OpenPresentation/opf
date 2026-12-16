@@ -325,7 +325,7 @@ Keys that 0.36.0 ships. These renames are breaking; `opf fix` rewrites every one
 | Pick | Change |
 | --- | --- |
 | `k-family` | A font scheme's `languageFamily` is `scriptGroup`, with the values `latin`, `eastAsian` and `complexScript`; the short `ea` and `cs` go |
-| `k-anchor` | A table cell style's `verticalAlign` is `anchor`, with the same values |
+| `k-anchor` | A table cell style's `verticalAlign` is `anchor`, with the same values. Reversed in 0.38.0: text up and down is `verticalAlign` again, on shapes and overlays too ([FR-15](#fr-15-one-anchor-for-placement-verticalalign-for-text)) |
 | `k-org` | A speaker's `organizationId` is `organization`; it still names an organization of the deck |
 | `k-fontsize` | A composition's `minFontSize` and `maxFontSize` are `minFontSizePx` and `maxFontSizePx` |
 | `k-reflink` | A reference's `url` is `link`, checked as a web, mail or phone link |
@@ -384,3 +384,17 @@ The calls of opf#1613. Each was taken as the schema review of opf#1613 (Fable 5.
 | Team portraits and the picture track | A sized picture is never a team portrait and never takes the automatic picture track; one sized picture turns the automatic team off for every card. The docs say so and a test pins it; there is no warning | Builder, 2026-12-04 |
 | Where the cell gives room back | Only in a column (a size that fixes the height) and in an automatic row of two or three blocks (a size that fixes the width); elsewhere the cell keeps its size. To revisit when the format gets block distribution | Builder, 2026-12-04, as the review recommends (its question 5) |
 | The name | `size`, an object, on the block; no flat `width` or `widthPx` keys | Builder, 2026-12-04, as the review recommends (its question 1) |
+
+### FR-15: one anchor for placement, verticalAlign for text
+
+Option C of the FR-15 decision pictures (three rounds of sheets on codex/fr-15-anchor). They replace the row "FR-15's names" above:
+`place` and `distribute` `start`, `center` and `end` never shipped; `anchor` does their work.
+
+| Subject | Call | Who |
+| --- | --- | --- |
+| The keys | `anchor: { x, y }` is object placement only, everywhere: compositions, blocks and groups (a shape block included, placed in its cell like a picture), layout records, splits and regions. A heading region keeps `anchor: { y }` for where its heading group sits. Text up and down inside a box is one plain string key, `verticalAlign: top \| middle \| bottom`, on a shape block, an overlay shape and a table cell's `style` (PowerPoint's `a:bodyPr` and `a:tcPr` `anchor`); `align` is text side to side (FR-17). The schema's `TextAnchor` goes | Codex, 2026-12-16, on the owner's delegation; he can overrule |
+| `k-anchor` reversed | The 0.37 rename of a table cell's `verticalAlign` to `anchor` is undone: `KEY_RENAMES` loses that entry, so `verticalAlign` is valid again and `opf fix` no longer rewrites it | Codex, 2026-12-16, on the owner's delegation; he can overrule |
+| `opf fix` by context | A 0.37 string `anchor` on a shape block, an overlay shape or a table cell's style becomes `verticalAlign` (it placed the text); on a layout record, a split, a region or a heading region it becomes `{ y }` (it placed the content). Both are safe: each of six 0.37 fixtures (shape, overlay, cell, record, split, region) draws the same after the fix, in SVG and PPTX, and fixing twice equals fixing once. The synonym fixes (`{ y: center }`, `{ x: middle }`) stay. The PowerPoint import writes `verticalAlign` for shapes, table cells and SmartArt text. A 0.37-era PPTX that stored a cell's `anchor` in its OPF tags is not converted on import (no compatibility work, 2026-11-25): `opf fix` rewrites the imported deck | Codex, 2026-12-16, on the owner's delegation; he can overrule |
+| A shape that cannot move | An `anchor` on a shape block whose box fills its cell (no `size` or `aspectRatio` smaller than the cell, or `y: stretch`) is `opf/anchor-ignored`, a warning naming the shape and pointing to `verticalAlign` for its text and to `size` or `aspectRatio` for the shape | Codex, 2026-12-16, on the owner's delegation; he can overrule |
+| Grids | An explicit grid `y` `top`, `middle` or `bottom` moves the rows together: each row at the height its blocks need, the grid's gap between rows, the room left over on the other side. A grid without an explicit `y` and one whose rows already fill the space do not change. The type size stays the one the grid draws at without the anchor (the type cap stays) | Codex, 2026-12-16, on the owner's delegation; he can overrule |
+| What #1609 keeps | `composition.tracks: "shared"`, `composition.distribute: "between"`, their warnings, conformance cases, the editor's composition panel (Anchor x, Anchor y, Distribute, Tracks) and the example `technical/block-place-distribute` (on `anchor`, name kept: it still shows placing and distributing). `place` and `distribute` `start`, `center` and `end` are dropped: `anchor.x` and `anchor.y` do the same with one key | Codex, 2026-12-16, on the owner's delegation; he can overrule |

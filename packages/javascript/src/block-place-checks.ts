@@ -8,9 +8,6 @@ export type BlockPlaceFindingCode = "anchor-ignored" | "distribute-ignored" | "t
 /** One finding: the code, the keys below the payload it points at, the message and its parameters (the case). */
 export interface BlockPlaceFinding { code: BlockPlaceFindingCode; keys: string[]; message: string; params: Record<string, unknown> }
 
-/** Whether a payload is a shape block (a `shape` with no `image`, or a `path`), whose anchor places its text. */
-const shapeBlock = (payload: Record<string, unknown>): boolean => (payload.shape !== undefined && payload.image === undefined) || payload.path !== undefined;
-
 /** The findings of one payload: a slide (its own root payload) or a block. */
 export function blockPlaceFindings(payload: Record<string, unknown>): BlockPlaceFinding[] {
   const findings: BlockPlaceFinding[] = [];
@@ -27,12 +24,5 @@ export function blockPlaceFindings(payload: Record<string, unknown>): BlockPlace
   const anchor = isRecord(payload.anchor) ? payload.anchor : undefined;
   if (anchor && payload.placement !== undefined)
     findings.push({ code: "anchor-ignored", keys: ["anchor"], message: "anchor has no effect on a picture with placement, which bleeds it to a slide edge outside the cells. Remove placement to place the picture in its cell, or remove anchor.", params: { case: "placement" } });
-  else if (anchor && shapeBlock(payload)) {
-    // A shape is a box that holds text: its anchor places the text (y top, middle or bottom), so x and y stretch place nothing.
-    if (anchor.x !== undefined)
-      findings.push({ code: "anchor-ignored", keys: ["anchor", "x"], message: "anchor.x has no effect on a shape block: a shape's anchor places its text, and the text spans the shape's width. To place the shape in its cell, set its container's composition.anchor; to line up its lines, set its text alignment.", params: { case: "shape-x" } });
-    if (anchor.y === "stretch")
-      findings.push({ code: "anchor-ignored", keys: ["anchor", "y"], message: "anchor.y stretch has no effect on a shape block: a shape's anchor places its text at the top, middle or bottom. Write top, middle or bottom, or remove it.", params: { case: "shape-stretch" } });
-  }
   return findings;
 }

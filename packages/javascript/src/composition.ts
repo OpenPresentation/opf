@@ -1308,7 +1308,7 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
 /** SH-02: the payload a composed shape item reports: the block's shape keys and its text. */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'anchor', ...SHAPE_BLOCK_KEYS] as const;
+const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', ...SHAPE_BLOCK_KEYS] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -6119,14 +6119,14 @@ export function composeSlide(input: unknown, options: ComposeSlideOptions = {}):
  * text at another size.
  */
 const ANCHOR_SIZES = Symbol('opf.anchorSizes');
-/** FR-15: the slide without the anchors that place blocks (a shape block's anchor places its text and stays), or undefined when it has none. */
+/** FR-15: the slide without the anchors that place blocks, or undefined when it has none. */
 function withoutAnchors(input: unknown): unknown {
   let found = false;
   const strip = (value: unknown, depth: number): unknown => {
     if (depth > MAX_COMPOSITION_DEPTH + 2 || !value || typeof value !== 'object' || Array.isArray(value)) return value;
     const host = value as Record<string, unknown>, out: Record<string, unknown> = { ...host };
     const yPlaced = (anchor: unknown) => { const y = record(anchor).y; return y === 'top' || y === 'middle' || y === 'bottom'; };
-    if (host.anchor !== undefined && !isShapeBlock(host) && yPlaced(host.anchor)) { delete out.anchor; found = true; }
+    if (host.anchor !== undefined && yPlaced(host.anchor)) { delete out.anchor; found = true; }
     if (yPlaced(record(host.composition).anchor)) { const { anchor: _anchor, ...rest } = record(host.composition); out.composition = rest; found = true; }
     if (Array.isArray(host.blocks)) out.blocks = host.blocks.map(block => strip(block, depth + 1));
     return out;
@@ -8381,7 +8381,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     cardCell?: boolean;
     /** LH-50: the label drawn as this paragraph's eyebrow (LH-152: or this list's or group's). */
     eyebrow?: { path: string; value: unknown };
-    /** FR-15: the block's own anchor, its place in its cell (a shape block's anchor places its text instead, and is not this). */
+    /** FR-15: the block's own anchor, its place in its cell (a shape block's too, like a picture's; its text goes by verticalAlign). */
     anchor?: Anchor };
   const placeOf = (host: Record<string, any>): { anchor?: Anchor } => { const anchor = anchorOf(host.anchor); return anchor ? { anchor } : {}; };
   const collect = (host: Record<string, any>, basePath: string, depth = 0, ancestors: unknown[] = []): Pending[] => {
@@ -8396,7 +8396,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // SH-02: a shape block is one leaf, its preset (or custom path) with its text inside.
     if (isShapeBlock(host)) {
       const key = host.shape !== undefined || host.path === undefined ? 'shape' : 'path';
-      return [{ field: 'shape', type: 'shape', value: host[key], path: `${basePath}.${key}`, payload: shapePayload(host), host, hostPath: basePath, ...(cardCells.has(basePath) ? { cardCell: true } : {}) }];
+      return [{ field: 'shape', type: 'shape', value: host[key], path: `${basePath}.${key}`, payload: shapePayload(host), host, hostPath: basePath, ...placeOf(host), ...(cardCells.has(basePath) ? { cardCell: true } : {}) }];
     }
     // RR-34: a caption belongs to the host's one captionable payload (image, chart, table, video or embed).
     const captioned = host.caption !== undefined ? fields.filter(field => host[field] !== undefined && CAPTIONABLE_FIELDS.includes(field)) : [];
@@ -8836,10 +8836,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether the block's size fixes its height in any column (so a stack measures it instead of stretching it).
   const sizeFixesHeight = (node: Pending): boolean => { const size = sizeOf(node); return size !== undefined && fixesBlockHeight(size, sizedAspect(node)); };
   // Where a sized block sits in its cell (block-size.ts sizedBlockOffset): centered across it and, down it, at the anchor of the layout
-  // region it is placed in (placeRegion fills regionAnchors; a region's anchor is top unless set), else at the top. When FR-15 lands, its
-  // anchor.x and anchor.y feed this anchor and nothing else changes.
+  // region it is placed in (placeRegion fills regionAnchors; a region's anchor is top unless set), else at the top. FR-15: the block's own
+  // anchor.x and anchor.y win.
   const regionAnchors = new WeakMap<Pending, RegionAnchor>();
-  const sizedAnchorOf = (node: Pending): BlockSizeAnchor => ({ y: regionAnchors.get(node) ?? 'top' });
+  const sizedAnchorOf = (node: Pending): BlockSizeAnchor => {
+    const x = node.anchor?.x, y = node.anchor?.y;
+    return { ...(x === 'start' || x === 'center' || x === 'end' ? { x } : {}), y: y === 'top' || y === 'middle' || y === 'bottom' ? y : regionAnchors.get(node) ?? 'top' };
+  };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
   // A side the size leaves out follows the frame's known proportions; a size on both sides is the frame (unless the block sets aspectRatio).
   const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox): LayoutBox => {
@@ -9301,6 +9304,19 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const texty = (node: { field?: string; children?: unknown }): boolean => !node.children && ['text', 'items', 'bullets', 'quote', 'code'].includes(node.field ?? '');
   /** FR-15: anchor.x on a block that keeps the whole width of its cell. */
   const ignoredX = (node: { field?: string; children?: unknown }): string => `anchor.x has no effect on ${blockNoun(node)}: it keeps the whole width of its cell, and only a picture or shape of fixed proportions moves side to side.${texty(node) ? ' To line up text in its box, set its alignment.' : ''}`;
+  /**
+   * FR-15: an anchor on a shape block whose box fills its cell moves nothing (opf/anchor-ignored, naming the block): neither of its written
+   * directions has room. The text inside the shape is placed by verticalAlign.
+   */
+  const shapeFills = (node: Pending, cell: LayoutBox): void => {
+    const anchor = node.anchor, aspect = fixedAspect(node);
+    if (node.children || node.field !== 'shape' || !anchor || !aspect || sizeOf(node)) return;
+    const width = Math.min(cell.width, cell.height * aspect), height = width / aspect;
+    const roomX = anchor.x !== undefined && anchor.x !== 'stretch' && cell.width - width > 0.5, roomY = anchor.y !== undefined && anchor.y !== 'stretch' && cell.height - height > 0.5;
+    if (roomX || roomY) return;
+    const id = typeof node.host?.id === 'string' ? node.host.id : undefined;
+    ignoredKey('anchor-ignored', `${blockPathOf(node)}.anchor`, `anchor has no effect on ${id ? `the shape "${id}"` : 'this shape'}: its box fills its cell, so there is no room to move it. To place its text up or down inside the shape, use verticalAlign; to place the shape, give it a size or an aspectRatio smaller than its cell, or remove anchor.`);
+  };
   /** The path of the block a pending node comes from: a group's own, else its host's (a leaf's path ends in its field). */
   const blockPathOf = (node: { path: string; hostPath?: string; children?: unknown }): string => node.children ? node.path : node.hostPath ?? node.path.slice(0, node.path.lastIndexOf('.'));
   // opf#1412 (A2): on a slide whose cells all run the body's full height (`start` beside `center+end`, columns only), a block sits in the
@@ -9389,20 +9405,44 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-15: a block placed by its anchor in its cell: x first (a picture or shape of fixed proportions narrowed to its frame at the start,
   // middle or end of the cell's width; text keeps the whole width), then y in what x left (the height the block draws at the top,
   // middle or bottom). stretch fills the cell in that direction.
+  // ANCHOR_SIZES: the settings that set a block's text no larger than the slide sets it without its anchors.
+  const anchorCapped = (node: Pending, settings: Composition): Composition => {
+    const sizes = (options as Record<symbol, unknown>)[ANCHOR_SIZES] as Map<string, number> | undefined;
+    if (!sizes?.size) return settings;
+    const own = [...sizes].filter(([at]) => at === node.path || at.startsWith(`${node.path}.`) || (node.hostPath !== undefined && at.startsWith(`${node.hostPath}.`))).map(([, size]) => size);
+    return own.length ? { ...settings, maxFontSizePx: Math.min(settings.maxFontSizePx ?? Infinity, Math.max(...own) / scale) } : settings;
+  };
+  // FR-15: the rows of a grid of several rows and columns whose container sets anchor.y top, middle or bottom, moved together toward the
+  // anchor: each row as tall as its tallest block needs (at the type size the grid has without the anchor), the rows the grid's gap apart,
+  // and the height left over on the other side. Undefined (the grid keeps its rows) when a block takes the room it is given or the rows
+  // need more than the area.
+  const packedRows = (nodes: Pending[], boxes: LayoutBox[], area: LayoutBox, between: number, settings: Composition, y: 'top' | 'middle' | 'bottom', cards: boolean): LayoutBox[] | undefined => {
+    const tops = [...new Set(boxes.map(box => round(box.y)))].sort((a, b) => a - b), rowOf = boxes.map(box => tops.indexOf(round(box.y)));
+    const needs = tops.map(() => 0);
+    for (const [index, node] of nodes.entries()) {
+      const need = placedNeed(node, boxes[index]!.width, anchorCapped(node, settings), cards);
+      if (need === undefined) return undefined;
+      needs[rowOf[index]!] = Math.max(needs[rowOf[index]!]!, need);
+    }
+    const total = needs.reduce((sum, need) => sum + need, 0) + between * (needs.length - 1);
+    if (total > area.height + 0.5) return undefined;
+    const starts: number[] = [];
+    let at = area.y + anchoredOffset(area.height - total, y);
+    for (const need of needs) { starts.push(at); at += need + between; }
+    for (const node of nodes) if (!node.children) contentSized.add(node);
+    return boxes.map((box, index) => ({ ...box, y: starts[rowOf[index]!]!, height: needs[rowOf[index]!]! }));
+  };
   const placeAcross = (node: Pending, cell: LayoutBox, settings: Composition, x: BlockPlace | undefined, y: BlockPlace | undefined): void => {
     const side = (place: BlockPlace): RegionAnchor => place === 'start' ? 'top' : place === 'end' ? 'bottom' : 'middle';
+    // FR-21: a sized block places itself in its cell by its anchor (sizedAnchorOf).
+    if (sizeOf(node)) { placeNode(node, cell, settings); return; }
     if (x !== undefined && x !== 'stretch') {
       const aspect = fixedAspect(node), width = aspect ? Math.min(cell.width, cell.height * aspect) : cell.width, offset = anchoredOffset(cell.width - width, side(x));
       cell = { ...cell, x: rtl ? cell.x + cell.width - offset - width : cell.x + offset, width };
     }
     if (y === undefined || y === 'stretch') { placeNode(node, cell, settings); return; }
     const anchor = side(y);
-    // ANCHOR_SIZES: the block's text no larger than the slide sets it without its anchor.
-    const sizes = (options as Record<symbol, unknown>)[ANCHOR_SIZES] as Map<string, number> | undefined;
-    if (sizes?.size) {
-      const own = [...sizes].filter(([at]) => at === node.path || at.startsWith(`${node.path}.`) || (node.hostPath !== undefined && at.startsWith(`${node.hostPath}.`))).map(([, size]) => size);
-      if (own.length) settings = { ...settings, maxFontSizePx: Math.min(settings.maxFontSizePx ?? Infinity, Math.max(...own) / scale) };
-    }
+    settings = anchorCapped(node, settings);
     if (movedInCell(node, cell, settings, anchor)) return;
     const need = placedNeed(node, cell.width, settings, hasCards && !insideTier);
     if (need === undefined || need >= cell.height) { placeNode(node, cell, settings, undefined, undefined, undefined, anchor); return; }
@@ -9605,6 +9645,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       else if (recorded && columnFlow && alongKey === 'distribute') ignoredKey('distribute-ignored', `${containerPath}.composition.distribute`, 'composition.distribute has no effect here: a block takes the room it is given (a chart, a video, a picture that covers its cell) or the blocks need more than the column, so the column keeps its automatic heights. Give the blocks room, or remove distribute.');
       else if (singleRow && alongKey !== 'anchor.y') { grid.boxes = distributedRow(nodes, grid.boxes, area, along); grid.columns = grid.boxes.map(box => ({ offset: box.x - area.x, size: box.width })); spread = true; }
     }
+    // FR-15: a grid of several rows and columns with an explicit anchor.y moves its rows together toward it (packedRows); without one, or
+    // when a block takes the room it is given, the grid keeps its rows.
+    const gridY = settings.anchor?.y;
+    if ((gridY === 'top' || gridY === 'middle' || gridY === 'bottom') && !hasRegions && !paragraphs && !lead && count === nodes.length && cols > 1 && count > cols) {
+      const packed = packedRows(nodes, grid.boxes, area, grid.gap, settings, gridY, hasCards && !insideTier);
+      if (packed) { grid.boxes = packed; grid.rows = [...new Set(packed.map(box => box.y))].map(top => { const box = packed.find(entry => entry.y === top)!; return { offset: box.y - area.y, size: box.height }; }); }
+    }
     // The container's anchor across that direction (and along it where it spread nothing) places each block in its own cell.
     const containerX = spread && alongKey === 'anchor.x' ? undefined : settings.anchor?.x, containerY = spread && alongKey === 'anchor.y' ? undefined : settings.anchor?.y;
     // Right to left: the first column and the `start` region sit at the right of their container (RR-05). Track sizes,
@@ -9649,6 +9696,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // A block that takes the height it is given (a chart, a diagram) fills its cell: its own y top, middle or bottom places nothing.
         if (recorded && node.anchor?.y !== undefined && node.anchor.y !== 'stretch' && !node.children && !fixedAspect(node) && placedNeed(node, placed.width, settings, hasCards && !insideTier) === undefined)
           ignoredKey('anchor-ignored', `${blockPathOf(node)}.anchor.y`, `anchor.y has no effect on ${blockNoun(node)}: it takes the whole height of its cell, so there is no room to move it up or down. To give it less height, use the container's weights, or remove anchor.y.`);
+        if (recorded) shapeFills(node, placed);
         placeAcross(node, placed, settings, ownX, placeOfY(ownY));
         const block = items.slice(first), down = movesY;
         for (const item of block) { placedItems.add(item); if (node.region) cellOfItem.set(item, placed); if (down) PLACED_CELLS.set(item, { cell: placed, block }); }
@@ -9976,6 +10024,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // takes the same place in its sized box. A size on both sides is the frame: its proportions replace the preset's (the block's own
     // aspectRatio still wins in composeShape).
     if (size) { anchor = sizedAnchorOf(node).y ?? 'top'; cell = sizedIn(node, size, cell); }
+    // FR-15: the shape's own anchor.x moves its frame side to side where the cell is wider (a layout region's only block, a cell of a row).
+    else if (node.anchor?.x !== undefined && node.anchor.x !== 'stretch') {
+      const aspect = fixedAspect(node), width = aspect ? Math.min(cell.width, cell.height * aspect) : cell.width, offset = anchoredOffsetX(cell.width - width, node.anchor.x, rtl);
+      cell = { ...cell, x: cell.x + offset, width };
+    }
     const frameAspect = size && sizesBothSides(size) && cell.height > 0 ? cell.width / cell.height : undefined;
     const shape = composeShape(host, roundBox(cell), { scale, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
     const text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics);
@@ -11907,6 +11960,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // (stretch: the top), x side to side for a picture shown whole or a video (stretch: the middle).
       const own = units.length === 1 ? units[0]!.anchor : undefined, placed = own?.y;
       if (units.length > 1) for (const unit of units) if (unit.anchor !== undefined) ignoredKey('anchor-ignored', `${blockPathOf(unit)}.anchor`, `anchor has no effect in a layout region that holds several blocks: the region's anchor places them together. Pin the block to a region of its own, or remove its anchor.`);
+      if (own) shapeFills(units[0]!, area);
       if (placed) region = { ...region, anchor: placed === 'bottom' ? 'bottom' : placed === 'middle' ? 'middle' : 'top' };
       if (own?.x !== undefined) { const { anchorX: _region, ...rest } = region; region = own.x === 'stretch' ? rest : { ...rest, anchorX: own.x }; }
       regionAnchorX = region.anchorX;

@@ -601,7 +601,9 @@
             {
               "name": "body",
               "size": 1,
-              "anchor": "middle",
+              "anchor": {
+                "y": "middle"
+              },
               "accepts": [
                 "quote"
               ]
@@ -618,7 +620,9 @@
                 {
                   "name": "byline",
                   "size": 1,
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }

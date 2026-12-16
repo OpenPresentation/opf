@@ -347,7 +347,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `name` | yes | `enum:title \| subtitle` | 'title' or 'subtitle'. |
 | `size` | no | `ref:RegionSize` |  |
-| `anchor` | no | `ref:TextAnchor` | Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.titleAlignment: 'middle' (default) centers it, 'bottom' sets it at the foot of the area,... |
+| `anchor` | no | `object` | Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.titleAlignment: 'middle' (default) centers it, 'bottom' sets it at the foot of the area,... |
 | `rule` | no | `boolean` | 'title' only: draw a short accent rule (80 by 5 px at a 720 px short edge) half a gap above the title, at the title's start edge, on a slide with a title and no tag; a tag is the group's eyebrow and takes the rule's p... |
 
 #### Split

@@ -45,7 +45,7 @@ const emu = px => Math.round(px * 9525);
   const { shapes } = await exported([
     { shape: 'rect', style: 'none', rotate: 30, flip: 'both', fill: { gradient: { type: 'linear', angle: 45, stops: [{ color: 'accent1', position: 0 }, { color: '#FFFFFF80', position: 1 }] } },
       stroke: { color: 'accent2', width: 4, dash: 'longDashDot', cap: 'round', join: 'miter', miterLimit: 4, compound: 'thickThin', align: 'inside', sketch: 'freehand' },
-      text: 'Up', anchor: { y: 'bottom' }, padding: { top: 2, right: 3, bottom: 4, left: 5 }, textDirection: 'vertical270' },
+      text: 'Up', verticalAlign: 'bottom', padding: { top: 2, right: 3, bottom: 4, left: 5 }, textDirection: 'vertical270' },
     { shape: 'arc', fill: 'none', stroke: { color: 'accent3', width: 2, dash: [4, 2, 1], start: { type: 'oval', width: 'small' }, end: { type: 'stealth', length: 'large' } } },
   ]);
   const [rect, arc] = shapes;
