@@ -61,9 +61,9 @@ const dataExports = (namespace) => Object.entries(namespace).filter(([, value]) 
 test("every table is packed once and the bundle carries no copy of it", () => {
 	assert.deepEqual(packed.counts, Object.fromEntries(PACKED_SECTIONS.map((name) => [name, 1])));
 	assert.deepEqual(packed.data, { gallery: 1, "font manifest": 1 });
-	assert.ok(packed.text.length < plain.text.length - 200_000, "the packed bundle is smaller");
+	assert.ok(packed.text.length < plain.text.length - 500_000, "the packed bundle is smaller");
 	// A string of each table appears in the plain bundle and not in the packed one.
-	for (const sample of ["The v1 in the $id is"]) {
+	for (const sample of ["The v1 in the $id is", "proprietary (Unity Progress/Monotype", "Reversible, version-specific code-to-Unicode", "Abgeschlossen"]) {
 		assert.ok(plain.text.includes(sample), sample);
 		assert.ok(!packed.text.includes(sample), sample);
 	}
@@ -172,7 +172,7 @@ test("packCoreModule packs the tables at a section's start and leaves everything
 
 test("the served viewer carries the unpacker and its packed tables", async () => {
 	const html = await readFile(new URL("../app-dist/deck-app.html", import.meta.url), "utf8");
-	// One string of each table: the schemas' $comment.
-	for (const sample of ["The v1 in the $id is"]) assert.ok(!html.includes(sample), sample);
+	// One string of each table: the schemas' $comment, the font policy, the symbol encodings, a timeline status word of the engine data's languages.
+	for (const sample of ["The v1 in the $id is", "proprietary (Unity Progress/Monotype", "Reversible, version-specific code-to-Unicode", "Abgeschlossen"]) assert.ok(!html.includes(sample), sample);
 	assert.match(html, /\(['"][A-Za-z0-9+/]{1000,}={0,2}['"]\)/, "a packed table is in the script");
 });

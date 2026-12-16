@@ -103,7 +103,7 @@ const evaluate = (text, what) => {
 };
 
 /** The generated tables of core's dist that the viewer packs, by the section comment tsup writes before each. */
-export const PACKED_SECTIONS = ["schemas"];
+export const PACKED_SECTIONS = ["schemas", "preset-geometry", "font-policy", "symbol-font-encodings", "engine-data"];
 
 const SECTION = /^\/\/ src\/generated\/([\w-]+)\.ts$/gm;
 
