@@ -11,7 +11,7 @@ const asset = name => `data:image/png;base64,${name}`;
 // One value per key that the engine default does not already produce, plus an opposing value to override with.
 const KEYS = {
   titleAlignment: ['center', 'end'],
-  contentAlignment: ['center', 'end'],
+  align: ['center', 'end'],
   contentBox: [true, false],
   imageFit: ['contain', 'stretch'],
   listBullet: ['image', 'character'],
@@ -60,23 +60,23 @@ for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
 }
 
 test('a value the schema does not allow is skipped so the next level answers', () => {
-  const hints = resolveDesignHints({slide: {design: {contentAlignment: 'justify', contentBox: 'yes'}}, presentation: {design: {contentAlignment: 'middle'}}, layout: layout('l')({contentAlignment: 'center', contentBox: true})});
-  assert.equal(hints.contentAlignment, 'center');
-  assert.equal(hints.sources.contentAlignment, 'layout');
+  const hints = resolveDesignHints({slide: {design: {align: 'justify', contentBox: 'yes'}}, presentation: {design: {align: 'middle'}}, layout: layout('l')({align: 'center', contentBox: true})});
+  assert.equal(hints.align, 'center');
+  assert.equal(hints.sources.align, 'layout');
   assert.equal(hints.contentBox, true);
 });
 
 test('host-resolved deck values rank with the deck design, below the slide and above the layout', () => {
-  const record = layout('l')({titleAlignment: 'center', contentAlignment: 'center', contentBox: true});
-  const hints = resolveDesignHints({slide: {design: {contentAlignment: 'start'}}, layout: record, deck: {titleAlignment: 'end', contentAlignment: 'end'}});
-  assert.deepEqual([hints.titleAlignment, hints.contentAlignment, hints.contentBox], ['end', 'start', true]);
-  assert.deepEqual(hints.sources, {titleAlignment: 'deck', contentAlignment: 'slide', contentBox: 'layout'});
+  const record = layout('l')({titleAlignment: 'center', align: 'center', contentBox: true});
+  const hints = resolveDesignHints({slide: {design: {align: 'start'}}, layout: record, deck: {titleAlignment: 'end', align: 'end'}});
+  assert.deepEqual([hints.titleAlignment, hints.align, hints.contentBox], ['end', 'start', true]);
+  assert.deepEqual(hints.sources, {titleAlignment: 'deck', align: 'slide', contentBox: 'layout'});
 });
 
 const alignments = result => Object.fromEntries(result.items.map(item => [item.field, item.alignment]));
 
-test('layout titleAlignment and contentAlignment align title and content; the deck and the slide override them per key', () => {
-  const record = layout('centered')({titleAlignment: 'center', contentAlignment: 'end'});
+test('layout titleAlignment and align align title and content; the deck and the slide override them per key', () => {
+  const record = layout('centered')({titleAlignment: 'center', align: 'end'});
   const slide = {title: 'Title', text: 'Body', layout: 'centered'};
   assert.deepEqual(alignments(composeSlide(slide, {layout: record})), {title: 'center', text: 'right'});
   // Without a layout record the engine default (left) applies.
@@ -86,15 +86,15 @@ test('layout titleAlignment and contentAlignment align title and content; the de
   // A host that resolves the deck value itself gets the same answer.
   assert.deepEqual(alignments(composeSlide(slide, {layout: record, titleAlignment: 'start'})), {title: 'left', text: 'right'});
   // The slide's design wins over the deck and the layout.
-  assert.deepEqual(alignments(composeSlide({...slide, design: {contentAlignment: 'start'}}, {layout: record, presentation: {design: {contentAlignment: 'center'}}})), {title: 'center', text: 'left'});
+  assert.deepEqual(alignments(composeSlide({...slide, design: {align: 'start'}}, {layout: record, presentation: {design: {align: 'center'}}})), {title: 'center', text: 'left'});
 });
 
 test('a cover keeps tag, title and subtitle together under the layout titleAlignment', () => {
-  const record = {id: 'title-subtitle', design: {titleAlignment: 'center', contentAlignment: 'end'}, regions: [{name: 'title', size: 1}]};
+  const record = {id: 'title-subtitle', design: {titleAlignment: 'center', align: 'end'}, regions: [{name: 'title', size: 1}]};
   const cover = {tag: 'Tag', title: 'Cover', subtitle: 'Sub', layout: 'title-subtitle'};
   assert.deepEqual(alignments(composeSlide(cover, {layout: record})), {tag: 'center', title: 'center', subtitle: 'center'});
-  // Only the slide's own contentAlignment splits the group.
-  assert.deepEqual(alignments(composeSlide({...cover, design: {contentAlignment: 'start'}}, {layout: record})), {tag: 'left', title: 'center', subtitle: 'left'});
+  // Only the slide's own align splits the group.
+  assert.deepEqual(alignments(composeSlide({...cover, design: {align: 'start'}}, {layout: record})), {tag: 'left', title: 'center', subtitle: 'left'});
 });
 
 test('layout contentBox draws body cards unless the deck or the slide says otherwise', () => {

@@ -769,8 +769,8 @@
       "properties": {
         "theme": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Theme for the deck: a themes reference, a bare id ('minimal') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
-          "examples": ["minimal", "classic", "bold", "acme:brand"]
+          "description": "Theme for the deck: a themes reference, a bare id ('studio') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
+          "examples": ["studio", "night", "gazette", "acme:brand"]
         },
         "colorScheme": {
           "oneOf": [
@@ -870,10 +870,11 @@
           "enum": ["top", "start"],
           "description": "Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size, aligned by titleAlignment. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions, which keep their own arrangement; a 'subtitle' region joins the title's group, and a layout without a title region gets the column for the slide's title. Content no region takes sits below them, across the slide. A layout whose title already shares a row with a body region keeps its own placement. On a slide without a layout the automatic composition fills the free area beside the column. A slide without body content (a cover), a slide whose blocks name cells of its grid ('region': start, center, end, top, middle, bottom: they name its columns themselves) and a portrait canvas (taller than wide) keep the title on top. Header and footer zones, placed pictures and footnotes keep their places: the column lies between them. A slide that gives up its layout for the automatic grid to set its text larger (the layout's recomposition) puts its title on top, taking the column's width for its body. Effective value: the slide's design, then the deck's design, then the theme's design.titlePosition, then the layout record's design.titlePosition, then 'top'. PPTX export: a layout record that sets 'start' (and every layout of a deck or theme that sets it) gets a slide layout with its title placeholder beside the body; a slide that sets it on another layout keeps its title's own position on that slide."
         },
-        "contentAlignment": {
+        "align": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.contentAlignment, then the engine default. The tag follows titleAlignment (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
+          "description": "Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows titleAlignment). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group's (the innermost first), then this. Effective value of this key: the slide's design, then the deck's design, then the theme's design.align, then the layout record's design.align, then 'start'. A list keeps its bullets at the start edge, and a shape's text stays centered unless the shape sets 'align'. The tag follows titleAlignment (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets 'align'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. OPF 0.38 renamed it from contentAlignment.",
+          "examples": ["start", "center"]
         },
         "contentBox": {
           "type": "boolean",
@@ -3289,8 +3290,8 @@
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "TextAlignBlockOption": {
-      "description": "An option of text, metric and shape blocks (align): the block must hold 'text', a 'metric', or be a shape block (a 'shape' with no 'image', or a 'path'). A list, a block of bullets and a quote do not support it yet; they follow design.contentAlignment.",
-      "anyOf": [{ "required": ["text"] }, { "required": ["metric"] }, { "$ref": "#/$defs/ShapeBlockOption" }]
+      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block (a 'shape' with no 'image', or a 'path'). A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
+      "anyOf": [{ "required": ["text"] }, { "required": ["quote"] }, { "required": ["metric"] }, { "required": ["blocks"] }, { "$ref": "#/$defs/ShapeBlockOption" }]
     },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
@@ -3568,7 +3569,7 @@
         "align": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Text, metric and shape blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. It wins over design.contentAlignment (the slide's, the deck's, the theme's and the layout's) for this block; a run's 'align' wins over it for its paragraph. Without it the block follows design.contentAlignment. A shape block's text is centered by default and is aligned inside its text rectangle less the 'padding'. A metric aligns its value, label and change together. A list, bullets and a quote do not support it yet; they follow design.contentAlignment.",
+          "description": "Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. The nearest 'align' wins: a run's 'align' wins over it for its paragraph, a block's wins over its groups' and over design.align, and a group's is the default for the blocks inside it (an inner group's wins over an outer one's). A metric aligns its value, label and change together. A shape block's text is centered unless the shape itself sets 'align' (it takes no group's or design's), and is aligned inside its text rectangle less the 'padding'. A list and a block of bullets take no 'align' and keep their bullets at the start edge, also inside a group that sets one.",
           "examples": ["start", "center", "end"]
         },
         "anchor": {
@@ -4572,7 +4573,7 @@
             "align": {
               "type": "string",
               "enum": ["start", "center", "end"],
-              "description": "Horizontal alignment of the paragraph this run is in, for mixed alignment in one text (a quote centered over an attribution at the end edge). A paragraph is the text between two line breaks; it takes the 'align' of the first run in it that sets one, so set it on the first run of the paragraph; a different 'align' on a later run of the same paragraph is ignored (opf/run-align-conflict). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. Supported in the text of a text block, a shape block and an overlay shape; elsewhere (a list, a title, a table cell, a quote) it is ignored (opf/run-align-ignored).",
+              "description": "Horizontal alignment of the paragraph this run is in, for mixed alignment in one text (a quote centered over an attribution at the end edge). A paragraph is the text between two line breaks; it takes the 'align' of the first run in it that sets one, so set it on the first run of the paragraph; a different 'align' on a later run of the same paragraph is ignored (opf/run-align-conflict). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. Supported in the text of a text block, a shape block and an overlay shape; elsewhere (a list entry, a title, a table cell, a quote) it is ignored (opf/run-align-ignored): set a quote's 'align' on the quote block, and a table cell's with style.align.",
               "examples": ["start", "center", "end"]
             },
             "cite": {
@@ -5686,7 +5687,7 @@
         {
           "default": {
             "source": "https://www.pptx.gallery",
-            "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+            "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
           },
           "acme": {
             "source": "pkg:@acme/opf-catalog",
@@ -5775,7 +5776,7 @@
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "A content reference: a bare id ('two-column') or 'name:id' ('acme:hero'), where the prefix names a group of 'catalogs'. URLs and 'pkg:' strings are not references; a named catalog group replaces them. See Catalogs for the resolution order.",
-      "examples": ["two-column", "acme:hero", "default:minimal", "custom:q4-special"]
+      "examples": ["two-column", "acme:hero", "default:studio", "custom:q4-special"]
     },
     "LanguageTag": {
       "type": "string",

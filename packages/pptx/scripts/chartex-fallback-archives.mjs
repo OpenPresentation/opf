@@ -27,7 +27,9 @@ export function summarizeArchive(bytes,diagnostics){
 export async function exportFallbackArchive(runtime,deck){
   const diagnostics=[];
   // Deliberately the exact chartex.mjs helper caller: no seed/date/font preparation or extra export options.
-  const bytes=new Uint8Array(await runtime.toPptx(structuredClone(deck),{chartex:'fallback',catalogs:[runtime.catalog],onDiagnostic:d=>diagnostics.push(`${d.code}${d.adaptation?`/${d.adaptation}`:''}`)}));
+  // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); a runtime that has core's rename table (FR-17) exports them through it,
+  // which gives the same archive bytes, since the stored design keeps the 0.37 name.
+  const bytes=new Uint8Array(await runtime.toPptx(runtime.renameRecordKeys?runtime.renameRecordKeys(structuredClone(deck)):structuredClone(deck),{chartex:'fallback',catalogs:[runtime.catalog],onDiagnostic:d=>diagnostics.push(`${d.code}${d.adaptation?`/${d.adaptation}`:''}`)}));
   return {bytes,summary:summarizeArchive(bytes,diagnostics)};
 }
 function inventory(parts){return Object.entries(parts).map(([file,bytes])=>({file,bytes:bytes.length,sha256:sha256(bytes)}));}

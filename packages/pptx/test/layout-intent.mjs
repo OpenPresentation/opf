@@ -25,7 +25,7 @@ const sideB = {...structuredClone(base), name: 'Gallery Side'};
 const custom = layouts => ({custom: {layouts}});
 const deckA = {
   $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Deck A', narrative: 'problem-solution',
-  design: {contentAlignment: 'center'}, catalogs: custom({'gallery-hero': heroA}),
+  design: {align: 'center'}, catalogs: custom({'gallery-hero': heroA}),
   slides: [
     {layout: 'gallery-hero', title: 'Hello', subtitle: 'World', composition: {mode: 'column'}, design: {titleAlignment: 'center', contentBox: false}},
     {layout: 'cover', title: 'Two', subtitle: 'Registered'}
@@ -111,7 +111,7 @@ let cases = 0;
   assert.deepEqual(stripped.deck.slides.map(intent), expectedA);
   assert.deepEqual(stripped.deck.catalogs, deckA.catalogs);
   assert.equal(stripped.deck.narrative, undefined, 'Deck metadata needs the document record.');
-  assert.equal(stripped.deck.design?.contentAlignment, undefined, 'Deck defaults need the document record.');
+  assert.equal(stripped.deck.design?.align, undefined, 'Deck defaults need the document record.');
   const damaged = await read(modify(exportedA, entries => text(entries, 'ppt/tags/opfDocument.xml', xml => xml.replace(/val="[0-9A-F]{8}/, 'val="ZZZZZZZZ'))));
   assert.deepEqual(damaged.provenance, [['invalid-document-provenance', '']]);
   assert.deepEqual(damaged.deck.slides.map(intent), expectedA);
@@ -125,7 +125,7 @@ let cases = 0;
   assert.deepEqual(deck.slides.map(slide => slide.layout), ['gallery-hero', 'cover', 'gallery-side']);
   assert.deepEqual(deck.catalogs, custom({'gallery-hero': heroA, 'gallery-side': sideB}));
   // The deck default is not restored once slides were added (FF-32).
-  assert.deepEqual(provenance, [['design-reference-changed', 'design.contentAlignment']]);
+  assert.deepEqual(provenance, [['design-reference-changed', 'design.align']]);
   const stripped = await read(modify(paste(exportedA, exportedB, 2), stripDocument));
   assert.deepEqual(stripped.provenance, []);
   assert.deepEqual(stripped.deck.slides.map(slide => slide.layout), ['gallery-hero', 'cover', 'gallery-side']);
@@ -139,7 +139,7 @@ let cases = 0;
   assert.deepEqual(deck.slides.map(slide => slide.layout), ['gallery-hero', 'cover', undefined]);
   assert.equal(deck.slides[2].title, 'From B');
   assert.deepEqual(deck.catalogs, deckA.catalogs);
-  assert.deepEqual(provenance, [['layout-reference-changed', 'slides.2.layout'], ['design-reference-changed', 'design.contentAlignment']]);
+  assert.deepEqual(provenance, [['layout-reference-changed', 'slides.2.layout'], ['design-reference-changed', 'design.align']]);
   const stripped = await read(modify(paste(exportedA, exportedB, 1), stripDocument));
   assert.deepEqual(stripped.deck.slides.map(slide => slide.layout), ['gallery-hero', 'cover', undefined]);
   assert.deepEqual(stripped.deck.catalogs, deckA.catalogs);
@@ -266,7 +266,7 @@ let cases = 0;
   assert.deepEqual(pasted.deck.slides.map(slide => slide.layout), ['gallery-hero', 'cover', undefined]);
   assert.equal(pasted.deck.slides[2].title, 'Override one');
   assert.deepEqual(pasted.deck.catalogs, deckA.catalogs, 'The override is not added to the document.');
-  assert.deepEqual(pasted.provenance, [['layout-reference-changed', 'slides.2.layout'], ['design-reference-changed', 'design.contentAlignment']]);
+  assert.deepEqual(pasted.provenance, [['layout-reference-changed', 'slides.2.layout'], ['design-reference-changed', 'design.align']]);
   const pastedStripped = await read(modify(paste(exportedA, exportedC, 1), stripDocument));
   assert.deepEqual(pastedStripped.deck.slides.map(slide => slide.layout), ['gallery-hero', 'cover', undefined]);
   assert.deepEqual(pastedStripped.deck.catalogs, deckA.catalogs);

@@ -174,9 +174,9 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
   "opf/centered-body": ex(
-    "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
-    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "center" } },
-    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "start" } },
+    "Align paragraphs and lists to the start edge (`align: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
+    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "center" } },
+    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "start" } },
   ),
   "opf/tight-spacing": ex(
     "Keep the default spacing, or raise `composition.gap` and `composition.padding`, so blocks stand at least 0.25 in apart and 0.5 in from the slide edge.",

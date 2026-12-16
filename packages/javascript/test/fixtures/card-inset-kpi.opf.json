@@ -770,7 +770,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",

@@ -512,7 +512,7 @@ export interface ComposedItem {
   composition: Composition;
   /**
    * Resolved horizontal text alignment for this item: titleAlignment for the title, the tag and a subtitle that sits in
-   * the title area (not a layout's own 'subtitle' region), contentAlignment for every other item (slide design, deck design
+   * the title area (not a layout's own 'subtitle' region), align for every other item (slide design, deck design
    * or host, theme design, layout design, then center for metrics or left for other items). Engines anchor native and preview text to this value.
    */
   alignment: 'left' | 'center' | 'right';
@@ -1036,7 +1036,7 @@ export interface SlideComposition {
   furniture?: FurnitureLayout;
   /**
    * Effective shared design hints of this slide: slide design, then deck design, then the layout record's design,
-   * per key. Renderers and exporters read titleAlignment, contentAlignment, contentBox and
+   * per key. Renderers and exporters read titleAlignment, align, contentBox and
    * listBullet here instead of re-deriving them from the document; image items carry their resolved fit in `image.fit`.
    */
   design: ResolvedDesignHints;
@@ -1111,9 +1111,9 @@ export interface MessageSurface {
 }
 export interface ComposeSlideOptions {
   /** Context for inherited furniture, generated organization names, social profiles, logos, layout hints, references and marker numbering. */
-  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; titleAlignment?: unknown; contentAlignment?: unknown; contentBox?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
+  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; titleAlignment?: unknown; align?: unknown; contentBox?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
   /**
-   * OPF 0.19: the resolved theme record's `design` (titleAlignment, contentAlignment, contentBox,
+   * OPF 0.19: the resolved theme record's `design` (titleAlignment, align, contentBox,
    * imageFit, listBullet). It ranks below the deck's design and above the layout record's. `resolveSlideContext` passes it.
    */
   themeDesign?: unknown;
@@ -1158,11 +1158,11 @@ export interface ComposeSlideOptions {
    */
   direction?: TextDirection;
   /** Deck-level alignment a host resolved itself. It ranks with `presentation.design`, above the layout record's design and below the slide's own design; hosts normally omit it because composition reads `presentation.design` and the layout. */
-  contentAlignment?: DesignAlignment;
+  align?: DesignAlignment;
   titleAlignment?: DesignAlignment;
   /** Unscaled reference pixels around provided vector outlines; defaults to 1 for body text and 2 for furniture. Explicit values apply to both. */
   textRasterPadding?: number;
-  /** Deck-level body cards a host resolved itself, ranked like contentAlignment. A slide's explicit design.contentBox overrides this value. */
+  /** Deck-level body cards a host resolved itself, ranked like align. A slide's explicit design.contentBox overrides this value. */
   contentBox?: boolean;
   textMeasurement?: TextMeasurement;
   width?: number;
@@ -7244,7 +7244,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   if (statement) fire('statement-message');
   const statementPlan = recordTemplate && statement === 'body' ? statementTemplate(recordTemplate) : recordTemplate;
   // One merge for every shared design key: slide design, then deck design (or the host's resolved deck values), then the theme's design, then the layout record's design.
-  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { titleAlignment: options.titleAlignment, contentAlignment: options.contentAlignment, contentBox: options.contentBox } });
+  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { titleAlignment: options.titleAlignment, align: options.align, contentBox: options.contentBox } });
   // OPF 0.35 design.titlePosition `start`: the heading group beside the body, in a column of two fifths of the content width at the
   // reading side (titleBesideTemplate; mirrored with the rest of the template). A portrait canvas keeps its title on top: two fifths of a
   // narrow slide is no column for a title. A record that cannot put its title beside its body keeps it where it is. A slide that gives up
@@ -7269,17 +7269,19 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // The tag (eyebrow) sits over the title, so it follows titleAlignment on every slide (left when none is resolved,
   // like the title). The subtitle is part of the same heading group whenever it sits in the title area (a cover, or any slide
   // whose layout has no 'subtitle' region of its own), so it follows titleAlignment too: one alignment axis for the group.
-  // Only a slide's own design.contentAlignment keeps them apart. Set once the template is known.
+  // Only a slide's own design.align keeps them apart. Set once the template is known.
   let subtitleInGroup = true;
   // LH-158: while a heading group is composed at another alignment on a picture (placeHeadings), the group's fields take it.
   let headingAlignment: 'left' | 'center' | 'right' | undefined;
   const alignmentFor = (field: string): 'left' | 'center' | 'right' =>
-    headingAlignment && (field === 'title' || field === 'tag' || (subtitleInGroup && field === 'subtitle')) ? headingAlignment : ((field === 'title' || ((field === 'tag' || (subtitleInGroup && field === 'subtitle')) && hints.sources.contentAlignment !== 'slide')
-      ? itemAlignment(hints.titleAlignment) : itemAlignment(hints.contentAlignment)) ?? (field === 'metric' ? 'center' : 'left'));
-  // FR-17: a text or metric block's own `align` (start, center, end), as the logical alignment composition uses (left is the start edge). It wins
-  // over the slide's, the deck's, the theme's and the layout's contentAlignment, and over every rule that picks an alignment for the block
-  // (a centered layout's start-aligned column, a metric's start alignment beside other blocks).
-  const authoredAlignment = (node: Pending): 'left' | 'center' | 'right' | undefined => node.field === 'text' || node.field === 'metric' ? itemAlignment(record(node.payload).align) : undefined;
+    headingAlignment && (field === 'title' || field === 'tag' || (subtitleInGroup && field === 'subtitle')) ? headingAlignment : ((field === 'title' || ((field === 'tag' || (subtitleInGroup && field === 'subtitle')) && hints.sources.align !== 'slide')
+      ? itemAlignment(hints.titleAlignment) : itemAlignment(hints.align)) ?? (field === 'metric' ? 'center' : 'left'));
+  // FR-17: the `align` (start, center, end) the author wrote for a text, quote or metric block, as the logical alignment composition uses
+  // (left is the start edge): the block's own, else the nearest group's around it (`groupAlign`, collect). The nearest wins, and it wins over
+  // the slide's, the deck's, the theme's and the layout's design.align and over every rule that picks an alignment for the block (a centered
+  // layout's start-aligned column, a metric's start alignment beside other blocks). A list keeps its bullets at the start edge and a shape
+  // its centered text: neither takes a group's `align`.
+  const authoredAlignment = (node: Pending): 'left' | 'center' | 'right' | undefined => node.field === 'text' || node.field === 'metric' || node.field === 'quote' ? itemAlignment(record(node.payload).align ?? node.groupAlign) : undefined;
   // LH-50: the paths of the text blocks drawn as the eyebrow of the text after them (eyebrowLabel), each with whether it is set in
   // capitals (eyebrowCaps). Filled when the body's blocks are grouped, before any of them is fitted.
   const eyebrowLabels = new Map<string, boolean>();
@@ -8204,7 +8206,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       placePull = (at: number): ComposedItem => {
         const quoteLayout = lay(at, height), body = quoteLayout.parts.find(part => part.role === 'body')!;
         return { path: quotePath, field: 'quote', type: 'quote', value, payload: { type: 'quote', quote: value }, box: { x, y: at, width, height }, text: body.fit,
-          textStyle: body.style, composition, alignment: alignmentFor('quote'), quoteLayout };
+          textStyle: body.style, composition, alignment: itemAlignment(record(slide.blocks[pullQuote.block]).align) ?? alignmentFor('quote'), quoteLayout };
       };
       pullItem = placePull(top);
       if (pullQuote.position === 'foot') bodyBottom = top - gap; else { y = top + height + gap; items.push(pullItem); }
@@ -8217,15 +8219,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     /** LH-131: a cell of a featured pair or set other than the featured one: drawn on one plain card (a group's blocks share it). */
     cardCell?: boolean;
     /** LH-50: the label drawn as this paragraph's eyebrow (LH-152: or this list's or group's). */
-    eyebrow?: { path: string; value: unknown } };
-  const collect = (host: Record<string, any>, basePath: string, depth = 0, ancestors: unknown[] = []): Pending[] => {
+    eyebrow?: { path: string; value: unknown };
+    /** FR-17: the `align` of the nearest group around this block that sets one (the default for its blocks), read by authoredAlignment. */
+    groupAlign?: unknown };
+  const collect = (host: Record<string, any>, basePath: string, depth = 0, ancestors: unknown[] = [], groupAlign?: unknown): Pending[] => {
     if (Array.isArray(host.blocks)) {
       if (depth >= MAX_COMPOSITION_DEPTH || ancestors.includes(host)) throw new RangeError(`Content groups must be acyclic and nest at most ${MAX_COMPOSITION_DEPTH} levels.`);
       const settings = record(host.composition) as Composition;
       assertComposition(settings);
       // LH-152: a group may carry the eyebrow of its first child; a label drawn as an eyebrow is no child.
       return [{ field: "blocks", type: "group", value: host.blocks, path: basePath, payload: host, composition: settings, ...(host.emphasis === true || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) ? { cardCell: true } : {}), ...(eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
-        children: host.blocks.flatMap((block: unknown, index: number) => eyebrowHosts.has(`${basePath}.blocks.${index}`) ? [] : collect(record(block), `${basePath}.blocks.${index}`, depth + 1, [...ancestors, host])) }];
+        children: host.blocks.flatMap((block: unknown, index: number) => eyebrowHosts.has(`${basePath}.blocks.${index}`) ? [] : collect(record(block), `${basePath}.blocks.${index}`, depth + 1, [...ancestors, host], host.align ?? groupAlign)) }];
     }
     // SH-02: a shape block is one leaf, its preset (or custom path) with its text inside.
     if (isShapeBlock(host)) {
@@ -8238,7 +8242,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-06: a metric linked to data (or with a number format or a direction that is good) is composed as the 0.36 form of what it draws.
     const metricResolved = host.metric !== undefined ? resolveMetric(host.metric, options.presentation, {...numberLanguage(options)}) : undefined;
     const fieldValue = (field: string): unknown => field === 'table' ? inlineTableData(host[field], options.presentation) : field === 'chart' ? inlineChartData(host[field], options.presentation) : field === 'metric' && metricResolved ? metricResolved.metric : host[field];
-    return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric') ? { align: host.align } : {}) },
+    return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric' || field === 'quote') ? { align: host.align } : {}) }, ...(groupAlign !== undefined ? { groupAlign } : {}),
       ...(field === 'image' ? { host, hostPath: basePath } : {}), ...(host.emphasis === true || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) ? { cardCell: true } : {}), ...((field === 'text' || field === 'items' || field === 'bullets') && eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
       ...(captioned.length === 1 && captioned[0] === field ? { caption: host.caption, captionPath: `${basePath}.caption` } : {}) }));
   };
@@ -8534,7 +8538,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   });
   // LH-112: whether a metric beside other blocks is start-aligned (metric-start, or with its display size, metric-display): unless the slide
   // or the deck sets the content alignment (a layout's or theme's centering is the default for short text, as LH-70 reads it).
-  const metricStarts = (node: Pending): boolean => tierMetricPaths.has(node.path) || metricDisplay.has(node.path) && !kpiRow && (hints.contentAlignment === undefined || hints.sources.contentAlignment === 'layout' || hints.sources.contentAlignment === 'theme') && (ruleOn('metric-start') || ruleOn('metric-display'));
+  const metricStarts = (node: Pending): boolean => tierMetricPaths.has(node.path) || metricDisplay.has(node.path) && !kpiRow && (hints.align === undefined || hints.sources.align === 'layout' || hints.sources.align === 'theme') && (ruleOn('metric-start') || ruleOn('metric-display'));
   // The display size grows against the slide's body height (contentBox), so the height a metric needs (naturalHeight) and its placed
   // layout ask for the same value.
   const measureMetric = (node: Pending, box: LayoutBox, settings: Composition, floorFallback = false, roleSizes?: MetricLayoutOptions['roleSizes'], tile = false, pill?: 'above') => {
@@ -10426,7 +10430,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // so the block still sits on the slide's axis. The column never costs size: a text that would overflow it keeps its cell's width.
   const CENTERED_MAX_LINES = 2, CENTERED_MAX_CHARS = 120;
   const centeredLong = (node: Pending, text: TextFit | RichTextFit, value: string): boolean => {
-    const source = hints.sources.contentAlignment;
+    const source = hints.sources.align;
     if (!['text', 'items', 'bullets'].includes(node.field) || alignmentFor(node.field) !== 'center' || (source !== 'layout' && source !== 'theme')) return false;
     return ('richLines' in text ? (text as RichTextFit).richLines.length : text.lines.length) > CENTERED_MAX_LINES || value.length > CENTERED_MAX_CHARS;
   };

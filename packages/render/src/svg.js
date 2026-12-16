@@ -1873,7 +1873,7 @@ function tableScaleColors(bound) {
 
 function renderTable(item, box, bound, options) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
-  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.contentAlignment), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
+  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
   const children = [];
   // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
   const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
@@ -2457,7 +2457,7 @@ function trimRichLineEdges(line,textMeasurement) {
 }
 
 function richLineContext(value,fit,bound,config) {
-  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.contentAlignment);
+  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.align);
   // Each line takes its paragraph's direction from core (every wrapped line shares it) and its physical edge from that.
   const lineAlignment=index=>fit.placement?.lines[index]?.alignment??physicalAlignment(fit.alignments?.[index]??logicalAlignment,fit.directions?.[index]);
   // A rich quote body draws its quotation marks inside the first and last run; config.textOffset (-1) keeps every traced offset on the authored text.
@@ -2611,7 +2611,7 @@ function renderTextBox(text, box, bound, config) {
   const totalHeight = fit.lines.length * fit.lineHeight;
   const startY = config.verticalAlign === "middle"
     ? box.y + Math.max(0, (box.height - totalHeight) / 2) + size : box.y + size;
-  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.contentAlignment);
+  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.align);
   const type = config.fontFamily === bound.design.fonts.code ? "monospace" : bound.design.fontScheme.type;
   const source = String(text ?? ""), boxRtl = paragraphRtl(bound, source);
   // LH-76: one part of a split "Topic: qualifier" title traces its source ranges in the authored title, the value at its path.

@@ -1,10 +1,13 @@
 // FR-17: horizontal text alignment leaves as a:pPr algn (l, ctr, r; a right-to-left paragraph start-aligned is algn="r" with rtl="1") on text
 // blocks, shape blocks and overlay shapes, a run's align is its own paragraph's algn, and a native shape's paragraph alignment comes back
-// as `align` (the first paragraph's, and a run's for each paragraph that differs).
+// as `align` (the first paragraph's, and a run's for each paragraph that differs). A group's and a text, quote or metric block's own
+// `align` come back from the slide's stored record (its `content` topology), and design.align from the stored design, which keeps the
+// key's 0.37 name contentAlignment so the bytes and every published importer stay as they were.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {validate} from '@openpresentation/opf';
 import {fromPptx, toPptx} from '../dist/index.js';
+import {recordHash} from '../src/template-layouts.js';
 
 const dec = new TextDecoder();
 const source = (extra = {}) => ({
@@ -74,5 +77,52 @@ assert.match(shape('OPF shape slides.0.shapes.0'), /lIns="228600"/, 'the left in
   const part = [...plainXml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(match => match[0]).find(text => text.includes('name="OPF shape slides.0.blocks.2'));
   assert.deepEqual(paragraphs(part), ['ctr']);
   assert.ok(!/rtl="1"/.test(part));
+}
+// Round trip: design.align, a group's align and a text, quote or metric block's own align come back; a block that only inherits its
+// alignment gets no align of its own.
+{
+  const deck = {
+    $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Align', language: 'en-US', design: {align: 'center'},
+    slides: [{
+      id: 'aligned', title: 'Plan',
+      blocks: [
+        {text: 'A note at the end', align: 'end'},
+        {metric: {value: '42%', label: 'Margin'}, align: 'start'},
+        {quote: {text: 'One page for the whole plan.', attribution: 'Pilot team'}, align: 'end'},
+        {align: 'start', blocks: [{text: 'From the group'}, {text: 'Its own', align: 'center'}]},
+      ],
+    }],
+  };
+  assert.equal(validate(deck, {only: ['format']}).valid, true, JSON.stringify(validate(deck, {only: ['format']}).findings));
+  const exported = await toPptx(deck);
+  const files = unzipSync(exported);
+  // Tag values are hex-encoded JSON.
+  const tags = Object.keys(files).filter(name => /^ppt\/tags\//.test(name)).flatMap(name => [...dec.decode(files[name]).matchAll(/val="([0-9A-F]+)"/g)].map(match => dec.decode(Uint8Array.from(match[1].match(/../g), byte => parseInt(byte, 16))))).join('\n');
+  assert.match(tags, /contentAlignment/, 'the stored design keeps the 0.37 name');
+  const back = await fromPptx(exported);
+  assert.equal(back.design.align, 'center');
+  assert.equal(back.design.contentAlignment, undefined);
+  const blocks = back.slides[0].blocks;
+  assert.deepEqual(blocks.slice(0, 3).map(block => block.align), ['end', 'start', 'end'], JSON.stringify(blocks));
+  assert.equal(blocks[3].align, 'start');
+  assert.deepEqual(blocks[3].blocks.map(block => block.align), [undefined, 'center']);
+  assert.equal(validate(back, {only: ['format']}).valid, true, JSON.stringify(validate(back, {only: ['format']}).findings));
+}
+// A list keeps its bullets at the start edge under a centered design and an end-aligned group; the text beside it follows the group.
+{
+  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Align', language: 'en-US', design: {align: 'center'}, slides: [{title: 'Plan', blocks: [{align: 'end', blocks: [{items: ['Scope', 'Budget']}, {text: 'Grouped'}]}]}]};
+  const listXml = dec.decode(unzipSync(await toPptx(deck))['ppt/slides/slide1.xml']);
+  const parts = [...listXml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(match => match[0]);
+  const lists = parts.filter(part => part.includes('name="OPF list slides.0.blocks.0.blocks.0.items'));
+  assert.equal(lists.length, 2);
+  assert.deepEqual(lists.flatMap(paragraphs), ['l', 'l']);
+  assert.deepEqual(paragraphs(parts.find(part => part.includes('name="OPF text slides.0.blocks.0.blocks.1.text'))), ['r']);
+}
+// A layout record's design.align hashes under its 0.37 name (the layout tag's evidence), so the renamed gallery records keep the
+// tags, and the bytes, of a deck that never set align; a block's own align is not renamed.
+{
+  assert.equal(recordHash({design: {align: 'start', titleAlignment: 'start'}, regions: {body: {}}}), recordHash({design: {contentAlignment: 'start', titleAlignment: 'start'}, regions: {body: {}}}));
+  assert.notEqual(recordHash({design: {align: 'start'}}), recordHash({design: {align: 'center'}}));
+  assert.notEqual(recordHash({blocks: [{align: 'start'}]}), recordHash({blocks: [{contentAlignment: 'start'}]}));
 }
 console.log('fr-17-text-align ok');

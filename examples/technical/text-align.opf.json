@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Text alignment",
   "language": "en-US",
-  "description": "Horizontal text alignment (align: start, center, end) on shape blocks, metrics and overlay shapes, and on a run for its own paragraph: a label at the start of a right arrow, a start-aligned metric, and a centered quote over an end-aligned attribution in one shape. Fictional content.",
+  "description": "Horizontal text alignment with one word, align (start, center, end), where the nearest one wins: a label at the start of a right arrow, a start-aligned metric, a centered quote over an end-aligned attribution in one shape (a run's align for its paragraph), and a start-aligned group with an end-aligned quote on a slide whose design centers the body text. Fictional content.",
   "slides": [
     {
       "id": "arrow-label",
@@ -89,6 +89,42 @@
               "align": "start"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "group-align",
+      "title": "Two teams share one plan",
+      "design": {
+        "align": "center"
+      },
+      "blocks": [
+        {
+          "align": "start",
+          "blocks": [
+            {
+              "text": "The north team runs the pilot in March and hands over its checklist."
+            },
+            {
+              "metric": {
+                "label": "Sites ready",
+                "value": "12"
+              }
+            },
+            {
+              "items": [
+                "Bullets stay at the start edge",
+                "In any group"
+              ]
+            }
+          ]
+        },
+        {
+          "quote": {
+            "text": "We can finally see the whole plan on one page.",
+            "attribution": "Lena Brandt, south team"
+          },
+          "align": "end"
         }
       ]
     }

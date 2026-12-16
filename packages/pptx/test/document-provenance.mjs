@@ -34,7 +34,7 @@ const source = {
   variables: {risk: '#C0392B'},
   assets: {'acme-logo': {src: logo, alt: 'Acme logo'}, unrelated: 'https://example.com/unused.png'},
   design: {theme: 'studio', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: {type: 'solid', color: '#FAFAFA'},
-    contentAlignment: 'center'},
+    align: 'center'},
   catalogs: {custom: {layouts: {'hero-title': layoutRecord, 'never-used': unused}}},
   slides: [
     {id: 'intro', beat: 'problem', layout: 'hero-title', title: 'Hello', subtitle: 'World', design: {titleAlignment: 'center', contentBox: false}},
@@ -71,7 +71,9 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const documentXml = dec.decode(entries['ppt/tags/opfDocument.xml']);
   assert.match(documentXml, /<p:tag name="OPF_DOCUMENT_V1" val="[0-9A-F]+"\/>/);
   const document = tagValue(documentXml);
-  assert.deepEqual(document.design, source.design);
+  // FR-17: the tag stores design.align under its 0.37 name, contentAlignment, so every published importer reads it.
+  const {align: storedAlign, ...storedDesign} = source.design;
+  assert.deepEqual(document.design, {...storedDesign, contentAlignment: storedAlign});
   assert.deepEqual(Object.keys(document.metadata).sort(), ['audience', 'duration', 'language', 'narrative', 'organization', 'purpose', 'speaker', 'tags', 'takeaway', 'tone', 'variables']);
   assert.deepEqual(Object.keys(document.assets), ['acme-logo', 'unrelated'], 'The whole asset registry is stored (spec-gap P1).');
   assert.deepEqual(document.catalogs, embedded, 'Only referenced embedded records are stored, in their group.');
@@ -167,10 +169,10 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.deepEqual(deck.slides.map(slide => slide.layout), ['hero-title', 'cover', 'cover']);
   assert.equal(deck.slides[0].id, 'intro', 'Identity and beat do not depend on arrangement.');
   assert.equal(deck.slides[0].beat, 'problem');
-  assert.equal(deck.design.contentAlignment, undefined, 'Deck composition defaults need every slide unchanged.');
+  assert.equal(deck.design.align, undefined, 'Deck composition defaults need every slide unchanged.');
   assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [
     ['layout-reference-changed', 'slides.0.layout'], ['design-reference-changed', 'slides.0.design.titleAlignment'],
-    ['design-reference-changed', 'slides.0.design.contentBox'], ['design-reference-changed', 'design.contentAlignment']]);
+    ['design-reference-changed', 'slides.0.design.contentBox'], ['design-reference-changed', 'design.align']]);
   assert.deepEqual(deck.catalogs, source.catalogs, 'Native template metadata preserves reachable embedded records after a geometry edit.');
 }
 
@@ -201,7 +203,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   });
   const {deck, provenance} = await read(duplicated);
   assert.deepEqual(deck.slides.map(slide => [slide.id, slide.layout]), [['intro', 'hero-title'], ['body', 'cover'], [undefined, 'cover'], [undefined, 'hero-title']]);
-  assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [['duplicate-slide-id', 'slides.3.id'], ['design-reference-changed', 'design.contentAlignment']]);
+  assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [['duplicate-slide-id', 'slides.3.id'], ['design-reference-changed', 'design.align']]);
 }
 
 // Stripped tags are an ordinary foreign deck; damaged or invalid ones fall back with a diagnostic.
@@ -376,7 +378,8 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.doesNotMatch(dec.decode(none['ppt/presentation.xml']), /custDataLst/);
   const refs = unzipSync(await toPptx({...structuredClone(source), audience: ['executives', 'Series B investors']}, {provenance: 'references-only'}));
   const document = tagValue(dec.decode(refs['ppt/tags/opfDocument.xml']));
-  assert.deepEqual(document.design, source.design);
+  const {align: refsAlign, ...refsDesign} = source.design;
+  assert.deepEqual(document.design, {...refsDesign, contentAlignment: refsAlign});
   // A language tag is stored; an audience with free text ('Series B investors' is no reference) is not.
   assert.deepEqual(document.metadata, {narrative: 'problem-solution', tone: 'formal', purpose: 'decide', language: 'ja'});
   assert.equal(document.assets, undefined);

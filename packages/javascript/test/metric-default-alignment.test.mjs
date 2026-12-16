@@ -62,7 +62,7 @@ test('shorthand, blocks, nested groups and template regions use the same centere
       assert.equal(item.alignment,'center',item.path);
       aligned(item.metricLayout,item.box);
     }
-    assert.equal(geometry.design.contentAlignment,undefined,'The metric fallback is not a deck design override');
+    assert.equal(geometry.design.align,undefined,'The metric fallback is not a deck design override');
   }
 });
 
@@ -70,11 +70,11 @@ test('explicit left, center and right survive at every supported alignment sourc
   // The document word (`start`, `end`) is the engine's `left`, `right` alignment in this left-to-right deck.
   for(const [word,align] of [['start','left'],['center','center'],['end','right']]) {
     const variants=[
-      [{metric,design:{contentAlignment:word}},{}],
-      [{metric},{presentation:{design:{contentAlignment:word}}}],
-      [{metric},{contentAlignment:word}],
-      [{metric},{themeDesign:{contentAlignment:word}}],
-      [{metric},{layout:{...gallery.layouts.metrics,design:{contentAlignment:word}}}],
+      [{metric,design:{align:word}},{}],
+      [{metric},{presentation:{design:{align:word}}}],
+      [{metric},{align:word}],
+      [{metric},{themeDesign:{align:word}}],
+      [{metric},{layout:{...gallery.layouts.metrics,design:{align:word}}}],
     ];
     for(const [slide,options] of variants) {
       const item=metrics(composeSlide(slide,{...options,textMeasurement}))[0];
@@ -85,29 +85,29 @@ test('explicit left, center and right survive at every supported alignment sourc
 });
 
 test('slide, host, deck, theme and layout precedence remains explicit for metrics',()=>{
-  const slide={metric,design:{contentAlignment:'start'}};
-  const options={contentAlignment:'end',presentation:{design:{contentAlignment:'center'}},themeDesign:{contentAlignment:'end'},layout:{...gallery.layouts.metrics,design:{contentAlignment:'start'}}};
+  const slide={metric,design:{align:'start'}};
+  const options={align:'end',presentation:{design:{align:'center'}},themeDesign:{align:'end'},layout:{...gallery.layouts.metrics,design:{align:'start'}}};
   const alignment=()=>metrics(composeSlide(slide,options))[0].metricLayout.alignment;
   assert.equal(alignment(),'left');
   delete slide.design;
   assert.equal(alignment(),'right');
-  delete options.contentAlignment;
+  delete options.align;
   assert.equal(alignment(),'center');
-  delete options.presentation.design.contentAlignment;
+  delete options.presentation.design.align;
   assert.equal(alignment(),'right');
-  delete options.themeDesign.contentAlignment;
+  delete options.themeDesign.align;
   assert.equal(alignment(),'left');
-  delete options.layout.design.contentAlignment;
+  delete options.layout.design.align;
   assert.equal(alignment(),'center');
 });
 
 test('deck context retains alignment from referenced theme and layout records',()=>{
   for(const [word,align] of [['start','left'],['center','center'],['end','right']])for(const source of ['theme','layout']) {
-    const deck={design:{theme:'house'},catalogs:{custom:{themes:{house:{name:'House',design:source==='theme'?{contentAlignment:word}:{}}},layouts:{house:{...gallery.layouts.metrics,design:source==='layout'?{contentAlignment:word}:{}}}}},slides:[{layout:'house',metric}]};
+    const deck={design:{theme:'house'},catalogs:{custom:{themes:{house:{name:'House',design:source==='theme'?{align:word}:{}}},layouts:{house:{...gallery.layouts.metrics,design:source==='layout'?{align:word}:{}}}}},slides:[{layout:'house',metric}]};
     const {slide,options,diagnostics}=resolveSlideContext(deck,0,{catalogs:[gallery],fonts:{textMeasurement}});
     assert.deepEqual(diagnostics,[]);
     const geometry=composeSlide(slide,options);
-    assert.equal(geometry.design.sources.contentAlignment,source);
+    assert.equal(geometry.design.sources.align,source);
     assert.equal(metrics(geometry)[0].metricLayout.alignment,align);
   }
 });
@@ -116,10 +116,10 @@ test('ordinary prose, lists and tables retain their previous alignment and geome
   const blocks=[{text:'Ordinary prose'},{items:['First','Second']},{table:{columns:['Text','Value'],rows:[['Apples',42]]}}];
   const slide={composition:{mode:'column'},blocks};
   const geometry=composeSlide(slide,{textMeasurement});
-  const explicit=composeSlide({...slide,design:{contentAlignment:'start'}},{textMeasurement});
+  const explicit=composeSlide({...slide,design:{align:'start'}},{textMeasurement});
   assert.ok(geometry.items.every(item=>item.alignment==='left'));
   assert.deepEqual(geometry.items,explicit.items);
   for(const [word,align] of [['center','center'],['end','right']]) {
-    assert.ok(composeSlide(slide,{contentAlignment:word,textMeasurement}).items.every(item=>item.alignment===align));
+    assert.ok(composeSlide(slide,{align:word,textMeasurement}).items.every(item=>item.alignment===align));
   }
 });

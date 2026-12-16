@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { composeSlide } from "../dist/composition.js";
+import { fix } from "../dist/index.js";
 import { fromMarkdown, toMarkdown } from "../dist/markdown.js";
 import { validate } from "../dist/validator.js";
 import { fromYaml, toYaml } from "../dist/yaml.js";
 
-// FR-17: `align` (start, center, end) on text, metric and shape blocks and on overlay shapes, and on a run for its paragraph.
+// FR-17: one word, `align` (start, center, end), on design, a group, a text, quote, metric or shape block, an overlay shape and a run.
+// The nearest wins: the run's (its paragraph), the block's, its group's (the innermost), then design.align, then start.
 const deckOf = (slide, language = "en-US") => ({ $schema: "https://openpresentation.org/schema/opf/v1", name: "Align", language, slides: [slide] });
 const compose = (slide, language) => composeSlide(slide, { presentation: deckOf(slide, language) });
 const formatErrors = (document) => validate(document, { only: ["format"] }).findings.filter((finding) => finding.severity === "error");
@@ -19,8 +21,8 @@ describe("FR-17 text alignment: composition", () => {
     assert.deepEqual(["blocks.0", "blocks.1", "blocks.2"].map((block) => item(composed, `slides.0.${block}.text`).alignment), ["right", "center", "left"]);
   });
 
-  test("the block wins over a slide's contentAlignment", () => {
-    const slide = { title: "Plan", design: { contentAlignment: "center" }, blocks: [{ text: "Centered by the slide" }, { text: "Started by the block", align: "start" }] };
+  test("the block wins over a slide's align", () => {
+    const slide = { title: "Plan", design: { align: "center" }, blocks: [{ text: "Centered by the slide" }, { text: "Started by the block", align: "start" }] };
     const composed = compose(slide);
     assert.equal(item(composed, "slides.0.blocks.0.text").alignment, "center");
     assert.equal(item(composed, "slides.0.blocks.1.text").alignment, "left");
@@ -95,24 +97,122 @@ describe("FR-17 text alignment: composition", () => {
   });
 });
 
+describe("FR-17 text alignment: the nearest align wins", () => {
+  const groupSlide = (design) => ({
+    title: "Plan",
+    ...(design ? { design } : {}),
+    blocks: [
+      { align: "start", blocks: [{ text: "From the group" }, { metric: { value: "12", label: "Sites" } }, { items: ["Bullet one", "Bullet two"] }, { text: "Own", align: "end" }] },
+      { quote: { text: "One page for the whole plan.", attribution: "Pilot team" }, align: "end" },
+      { text: "From the design" },
+    ],
+  });
+  const alignments = (composed) => Object.fromEntries(composed.items.filter((entry) => /blocks\./.test(entry.path)).map((entry) => [entry.path.replace(/^slides\.0\./, ""), entry.alignment]));
+
+  test("a group's align is the default for its text and metric blocks; a block's own align wins", () => {
+    const found = alignments(compose(groupSlide({ align: "center" })));
+    assert.equal(found["blocks.0.blocks.0.text"], "left");
+    assert.equal(found["blocks.0.blocks.1.metric"], "left");
+    assert.equal(found["blocks.0.blocks.3.text"], "right");
+    assert.equal(found["blocks.2.text"], "center", "a block outside the group follows design.align");
+  });
+
+  test("a quote takes its own align", () => {
+    const found = alignments(compose(groupSlide({ align: "center" })));
+    assert.equal(found["blocks.1.quote"], "right");
+  });
+
+  test("a list is placed the same under a centered or end-aligned group or design: its bullets stay at the start edge", () => {
+    const listOf = (design, groupAlign) => {
+      const slide = groupSlide(design);
+      if (groupAlign) slide.blocks[0].align = groupAlign;
+      else delete slide.blocks[0].align;
+      const listed = compose(slide).items.find((entry) => entry.path === "slides.0.blocks.0.blocks.2.items");
+      assert.ok(listed, "the list is composed");
+      return { box: listed.box, lines: listed.text?.lines, placement: listed.text?.placement?.lines?.map((line) => line.alignment) };
+    };
+    const plain = listOf(undefined, undefined);
+    for (const [design, groupAlign] of [[{ align: "center" }, undefined], [{ align: "end" }, undefined], [undefined, "center"], [{ align: "center" }, "end"]]) assert.deepEqual(listOf(design, groupAlign), plain, JSON.stringify([design, groupAlign]));
+  });
+
+  test("the innermost group wins", () => {
+    const slide = { title: "Plan", design: { align: "end" }, blocks: [{ align: "center", blocks: [{ align: "start", blocks: [{ text: "Inner" }] }, { text: "Outer" }] }] };
+    const found = alignments(compose(slide));
+    assert.equal(found["blocks.0.blocks.0.blocks.0.text"], "left");
+    assert.equal(found["blocks.0.blocks.1.text"], "center");
+  });
+
+  test("a shape block takes no group's or design's align: its text stays centered unless the shape sets one", () => {
+    const slide = { title: "Plan", design: { align: "end" }, blocks: [{ align: "start", blocks: [{ shape: "roundRect", text: "Shape" }, { text: "Text" }] }] };
+    const found = alignments(compose(slide));
+    assert.equal(found["blocks.0.blocks.0.shape"], "center");
+    assert.equal(found["blocks.0.blocks.1.text"], "left");
+  });
+
+  test("in a right-to-left deck a group's start is the right edge", () => {
+    const slide = { title: "الخطة", design: { align: "center" }, blocks: [{ align: "start", blocks: [{ text: "نص عربي" }, { text: "نص آخر" }] }] };
+    const found = alignments(compose(slide, "ar-SA"));
+    assert.equal(found["blocks.0.blocks.0.text"], "left", "the engine's left is the logical start edge");
+  });
+
+  test("a deck that sets no align composes exactly as a deck with design.align start", () => {
+    const plain = { title: "Plan", blocks: [{ text: "One" }, { metric: { value: "3", label: "Two" } }, { items: ["Three"] }] };
+    const started = { ...plain, design: { align: "start" } };
+    assert.deepEqual(compose(started).items.map((entry) => [entry.path, entry.alignment]), compose(plain).items.map((entry) => [entry.path, entry.alignment]));
+  });
+});
+
+describe("FR-17 text alignment: the rename of design.contentAlignment", () => {
+  test("design.contentAlignment is an error that names align, and opf fix renames it in a deck, a slide, a theme and a layout record", () => {
+    const deck = {
+      ...deckOf({ title: "Plan", design: { contentAlignment: "end" }, text: "Body" }),
+      design: { contentAlignment: "center" },
+    };
+    const errors = formatErrors(deck);
+    assert.deepEqual(errors.map((error) => error.path).sort(), ["/design/contentAlignment", "/slides/0/design/contentAlignment"]);
+    assert.match(errors[0].message, /align/);
+    const fixed = fix(deck);
+    assert.equal(fixed.document.design.align, "center");
+    assert.equal(fixed.document.design.contentAlignment, undefined);
+    assert.equal(fixed.document.slides[0].design.align, "end");
+    assert.equal(fixed.document.slides[0].design.contentAlignment, undefined);
+    assert.ok(fixed.applied.every((applied) => applied.changesDrawing === false), JSON.stringify(fixed.applied));
+    assert.deepEqual(formatErrors(fixed.document), []);
+    assert.deepEqual(compose(fixed.document.slides[0]).items.map((entry) => entry.alignment), compose({ title: "Plan", design: { align: "end" }, text: "Body" }).items.map((entry) => entry.alignment));
+  });
+
+  test("a key named contentAlignment outside design is not renamed", () => {
+    const deck = { ...deckOf({ title: "Plan", text: "Body" }), extensions: { "x-acme": { contentAlignment: "center" } } };
+    assert.deepEqual(fix(deck).document.extensions, deck.extensions);
+  });
+});
+
 describe("FR-17 text alignment: validation", () => {
-  test("align is valid on text, metric and shape blocks, overlay shapes and runs", () => {
+  test("align is valid on design, groups, text, quote, metric and shape blocks, overlay shapes and runs", () => {
     const slide = {
       title: "Plan",
-      blocks: [{ text: "Text", align: "end" }, { metric: { value: "1", label: "One" }, align: "start" }, { shape: "rect", text: [{ text: "Runs", align: "center" }], align: "start" }],
+      design: { align: "center" },
+      blocks: [{ text: "Text", align: "end" }, { metric: { value: "1", label: "One" }, align: "start" }, { shape: "rect", text: [{ text: "Runs", align: "center" }], align: "start" }, { quote: { text: "Quoted" }, align: "end" }, { align: "start", blocks: [{ text: "Grouped" }, { items: ["A list in an aligned group is fine"] }] }],
       shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align: "end", text: "Shape" }],
     };
     assert.deepEqual(formatErrors(deckOf(slide)), []);
   });
 
-  test("align on a list, bullets, a picture or a group is one located error", () => {
+  test("align on a list, bullets, a picture or a table is one located error", () => {
     const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-    for (const block of [{ items: ["One", "Two"], align: "center" }, { bullets: ["One", "Two"], align: "center" }, { image: { src: image, alt: "A picture" }, align: "center" }, { blocks: [{ text: "One" }], align: "center" }]) {
+    for (const block of [{ items: ["One", "Two"], align: "center" }, { bullets: ["One", "Two"], align: "center" }, { image: { src: image, alt: "A picture" }, align: "center" }, { code: "let a = 1", align: "center" }]) {
       const errors = formatErrors(deckOf({ title: "Plan", blocks: [block] }));
       assert.equal(errors.length, 1, JSON.stringify(errors.map((error) => `${error.ruleId} ${error.path}`)));
       assert.equal(errors[0].ruleId, "opf/align-unsupported-payload");
       assert.equal(errors[0].path, "/slides/0/blocks/0/align");
     }
+  });
+
+  test("the error on a list says why and what to do, and never names a design key the list would follow", () => {
+    const [error] = formatErrors(deckOf({ title: "Plan", blocks: [{ items: ["One"], align: "center" }] }));
+    const words = JSON.stringify(error);
+    assert.match(words, /bullets at the start edge/);
+    assert.doesNotMatch(words, /contentAlignment|follow design/);
   });
 
   test("a text block that carries bullets beside its text may align its text", () => {
@@ -134,7 +234,8 @@ describe("FR-17 text alignment: validation", () => {
 describe("FR-17 text alignment: round trips", () => {
   const document = deckOf({
     title: "Plan",
-    blocks: [{ text: "Aligned at the end", align: "end" }, { metric: { value: "42%", label: "Margin" }, align: "start" }, { shape: "roundRect", text: [{ text: "A quote\n", align: "center" }, { text: "Ada", align: "end" }], align: "start", padding: { left: 24 } }],
+    design: { align: "center" },
+    blocks: [{ align: "start", blocks: [{ text: "Grouped" }, { quote: { text: "Quoted", attribution: "Ada" }, align: "end" }] }, { text: "Aligned at the end", align: "end" }, { metric: { value: "42%", label: "Margin" }, align: "start" }, { shape: "roundRect", text: [{ text: "A quote\n", align: "center" }, { text: "Ada", align: "end" }], align: "start", padding: { left: 24 } }],
     shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { left: 24 }, text: "Plan the rollout" }],
   });
 
@@ -156,6 +257,13 @@ describe("FR-17 text alignment: round trips", () => {
 describe("FR-17 text alignment: run warnings", () => {
   const warningsOf = (slide) => validate(deckOf(slide), { only: ["format"] }).findings.filter((finding) => finding.severity === "warning");
   const ruleAt = (findings, ruleId) => findings.filter((finding) => finding.ruleId === ruleId).map((finding) => finding.path);
+
+  test("a run's align in a quote is ignored, and the warning points to the quote block's align", () => {
+    const found = warningsOf({ title: "Plan", blocks: [{ quote: { text: [{ text: "Quoted", align: "center" }] } }] });
+    const ignored = found.filter((finding) => finding.ruleId === "opf/run-align-ignored");
+    assert.equal(ignored.length, 1, JSON.stringify(found));
+    assert.match(JSON.stringify(ignored[0]), /quote block/);
+  });
 
   test("a run's align in a list entry, a title or a quote is ignored with a warning at the run", () => {
     const found = warningsOf({ title: [{ text: "Plan", align: "center" }], items: [[{ text: "Scope", align: "center" }]] });

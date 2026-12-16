@@ -189,6 +189,14 @@
       "basis": "opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/OverlayShape/properties/align; opf.schema.json#/$defs/TextRun"
     },
     {
+      "id": "core.valid.text-align-group",
+      "file": "core/valid/text-align-group.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The nearest align wins: a deck that centers its body text (design.align), a group aligned at the start for its text, metric and list (the list keeps its bullets at the start edge), and a quote aligned at the end.",
+      "basis": "opf.schema.json#/$defs/Design/properties/align; opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/TextAlignBlockOption"
+    },
+    {
       "id": "core.valid.table-color-scale",
       "file": "core/valid/table-color-scale.opf.json",
       "levels": ["reader", "writer"],
@@ -713,7 +721,7 @@
       "file": "core/invalid/align-on-list.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
-      "description": "A list carries align: align is not supported on a list, bullets or a quote block yet; they follow design.contentAlignment.",
+      "description": "A list carries align: a list and bullets keep their bullets at the start edge, so they take no align.",
       "basis": "opf.schema.json#/$defs/TextAlignBlockOption"
     },
     {
@@ -931,6 +939,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/chart/line" },
       "description": "0.36 spelling: a combo chart names the columns it draws as lines with `lineSeries`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
       "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+    },
+    {
+      "id": "core.invalid.key-content-alignment-old",
+      "file": "core/invalid/key-content-alignment-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/contentAlignment" },
+      "description": "0.37 spelling: a design sets the default alignment of the body text with `contentAlignment`. OPF 0.38 renamed the key `align` (values unchanged); `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Design/properties/align"
     },
     {
       "id": "core.invalid.key-script-group-short-value",

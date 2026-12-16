@@ -14,7 +14,7 @@ import { REMOVED_DESIGN_KEYS } from "./design-hints.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
-import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedValueMessage } from "./renamed-keys.js";
+import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
 
 /** The most "Change to ..." fixes one enum finding carries. */
 const MAX_CHANGES = 5;
@@ -211,8 +211,8 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
     const both = Object.hasOwn(owner, rename.to);
     const note = rename.note ? ` ${rename.note}` : "";
     const help = both
-      ? `OPF 0.37 renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
-      : `OPF 0.37 renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
+      ? `OPF ${renamedSince(rename)} renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
+      : `OPF ${renamedSince(rename)} renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
     const fixes = both ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }], true)];
     return { help, message: renamedKeyMessage(rename, both), dropSuggestions: true, exclusive: true, fixes };
   }
@@ -276,7 +276,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   }
   // An embedded record copied before OPF 0.34 (a host's stale copy of a built-in layout) can still say left or right, which 0.34 renamed.
   const alignment = segments.at(-1);
-  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && segments.at(-2) === "design" && (alignment === "titleAlignment" || alignment === "contentAlignment")) {
+  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && segments.at(-2) === "design" && (alignment === "titleAlignment" || alignment === "align")) {
     const value = readAt(document, segments), next = value === "left" ? "start" : value === "right" ? "end" : undefined;
     if (next === undefined) return undefined;
     return { help: `OPF 0.34 renamed the alignment "${String(value)}" to "${next}" (the start and end of the reading direction; the left and right edges of a left-to-right deck).`, fixes: [patch(`change-to:${next}`, `Change to ${next}`, [{ op: "replace", path: finding.path, value: next }], true)] };

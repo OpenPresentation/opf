@@ -21,10 +21,13 @@ import {gridCells, isGridCell} from '@openpresentation/opf/composition';
 //            | {form: 'blocks', blocks: Node[]}
 //            | {form: 'regions', regions: {[key]: Node}}   // 0.34 and earlier: key = a slide key that named a cell (`top:start`);
 //                                                             // import rebuilds it as blocks whose `region` names the cell (OPF 0.35)
-//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, emph?, blocks: Node[]}
-//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
+//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, emph?, al?, blocks: Node[]}
+//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, al?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   emph = the block's or group's authored `emphasis` (true or false, LH-06), restored onto it
+//   al  = the authored `align` (start, center or end, FR-17) of a group or of a text, quote or metric block, restored onto it. The native
+//         paragraphs hold only the resolved alignment, which cannot tell a block's own align from its group's or the design's. A shape
+//         block's align is read back from its paragraphs (shape-import.js) and is not stored here.
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
 //   bullets = true when the authored list block used the `bullets` key (import names every list `items`), also under `type: 'text'`
@@ -73,6 +76,8 @@ const REGION_NAME = /^[a-z][a-z0-9-]{0,63}$/;
 // A block's `region`: a template region name, or (OPF 0.35) a cell of the slide grid.
 const pinOf = value => typeof value === 'string' && (REGION_NAME.test(value) || isGridCell(value));
 
+// FR-17: the values of a block's or group's `align`.
+const ALIGNS = Object.freeze(['start', 'center', 'end']);
 const kindOfField = field => field === 'items' || field === 'bullets' ? 'list' : field;
 const isGroup = block => object(block) && (block.type === 'group' || (block.type === undefined && Array.isArray(block.blocks)));
 const round1 = value => Math.round(value * 10) / 10;
@@ -300,6 +305,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (typeof block.type === 'string') node.typed = true;
     if (pinOf(block.region)) node.pin = block.region;
     if (typeof block.emphasis === 'boolean') node.emph = block.emphasis;
+    if (ALIGNS.includes(block.align) && (isGroup(block) || ['text', 'quote', 'metric'].includes(blockKind(block)))) node.al = block.align;
     if (regionOf.has(path)) node.in = regionOf.get(path);
     return node;
   };
@@ -538,6 +544,7 @@ export function validateTopology(value) {
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
+    if (item.al !== undefined && (!ALIGNS.includes(item.al) || !(item.t === 'group' || ['text', 'quote', 'metric'].includes(item.k)))) throw Error('Invalid content node alignment.');
     if (item.columns !== undefined && (item.t !== 'leaf' || !(item.k === 'list' || (item.k === 'text' && item.bullets === true)) || ![1, 2, 3, 'auto'].includes(item.columns))) throw Error('Invalid list columns.');
     if (item.t === 'group') {
       if (depth >= MAX_GROUP_DEPTH) throw Error(`Content groups nest deeper than ${MAX_GROUP_DEPTH} levels.`);
@@ -684,6 +691,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.ext !== undefined) payload.extensions = clone(leaf.node.ext);
     if (leaf.node.pin !== undefined) payload.region = leaf.node.pin;
     if (leaf.node.emph !== undefined) payload.emphasis = leaf.node.emph;
+    if (leaf.node.al !== undefined && (payload.text !== undefined || payload.quote !== undefined || payload.metric !== undefined)) payload.align = leaf.node.al;
     if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
     return payload;
   };
@@ -700,6 +708,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (item.comp !== undefined) group.composition = clone(item.comp);
     if (item.pin !== undefined) group.region = item.pin;
     if (item.emph !== undefined) group.emphasis = item.emph;
+    if (item.al !== undefined) group.align = item.al;
     group.blocks = children;
     return group;
   };

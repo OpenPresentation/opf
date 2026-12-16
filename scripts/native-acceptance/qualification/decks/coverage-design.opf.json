@@ -57,7 +57,7 @@
     },
     "background": "light1",
     "titleAlignment": "start",
-    "contentAlignment": "start",
+    "align": "start",
     "contentBox": false,
     "watermark": {
       "text": "DRAFT",
@@ -372,7 +372,7 @@
       "text": "Centered text suits a short statement.",
       "design": {
         "titleAlignment": "center",
-        "contentAlignment": "center"
+        "align": "center"
       }
     },
     {
@@ -381,7 +381,7 @@
       "text": "End-aligned text sits against the right edge in this left-to-right deck.",
       "design": {
         "titleAlignment": "end",
-        "contentAlignment": "end",
+        "align": "end",
         "contentBox": true
       }
     },

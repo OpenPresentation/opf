@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["titleAlignment", "titlePosition", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
+    ["titleAlignment", "titlePosition", "align", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], design[option.id].enum, `${option.id} values follow the schema`);
@@ -73,7 +73,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 // Each option: patch, scope, one undo step, preview, and export.
 const cases = [
   { option: "titleAlignment", value: "end", slide: 0, patch: { op: "add", path: "/design/titleAlignment", value: "end" }, preview: true },
-  { option: "contentAlignment", value: "center", slide: 1, patch: { op: "add", path: "/design/contentAlignment", value: "center" } },
+  { option: "align", value: "center", slide: 1, patch: { op: "add", path: "/design/align", value: "center" } },
   // OPF 0.35: the title beside the body, in the start column; the list slide (automatic composition) draws it there.
   { option: "titlePosition", value: "start", slide: 1, patch: { op: "add", path: "/design/titlePosition", value: "start" }, preview: true },
   { option: "contentBox", value: true, slide: 1, patch: { op: "add", path: "/design/contentBox", value: true }, preview: true },

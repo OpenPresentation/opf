@@ -10,7 +10,7 @@
     "dimensions": "widescreen",
     "background": "light1",
     "titleAlignment": "start",
-    "contentAlignment": "start",
+    "align": "start",
     "contentBox": false,
     "imageFit": "cover",
     "listBullet": "character"
@@ -28,7 +28,7 @@
       "title": "Carded Content Override",
       "design": {
         "contentBox": true,
-        "contentAlignment": "center",
+        "align": "center",
         "titleAlignment": "center"
       },
       "items": [

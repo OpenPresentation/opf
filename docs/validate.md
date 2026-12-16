@@ -448,7 +448,7 @@ Default severity: **error**. Cost: structure. An image option is on a payload th
 
 Default severity: **error**. Cost: structure. An align option is on a block that has no text alignment.
 
-**Why.** `align` sets the horizontal alignment of the text of a text, metric or shape block. It is not supported on a list, bullets or a quote block yet (they follow design.contentAlignment); a picture, chart, table or code block has no paragraph to align, and a group takes the alignment of each of its blocks.
+**Why.** `align` sets the horizontal alignment of the text of a text, quote, metric or shape block, and on a group it is the default for the group's blocks. A list and bullets keep their bullets at the start edge (they ignore an inherited align too), and a picture, chart, table or code block has no paragraph to align.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

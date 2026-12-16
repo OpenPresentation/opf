@@ -70,7 +70,7 @@ try {
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   const deck = {name: 'Interop', filename: 'interop-deck', extensions: {'x-vendor': {a: 1}}, tone: 'formal', purpose: 'inform',
     organization: {id: 'acme', name: 'Acme', logo: png}, assets: {spare: png},
-    design: {fontScheme: 'arial', logo: 'var:organization.acme.logo', contentAlignment: 'center'},
+    design: {fontScheme: 'arial', logo: 'var:organization.acme.logo', align: 'center'},
     slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: false, titleAlignment: 'center'}},
       {title: 'Two', section: 'Intro', blocks: [{type: 'group', id: 'g', blocks: [{type: 'text', text: 'a'}, {type: 'text', text: 'b'}]}]}]};
   const bytes = await toPptx(deck, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
@@ -95,7 +95,7 @@ try {
   assert.equal(old.slides[0].title,'One'); assert.equal(old.slides[0].subtitle,'Two');
   assert.equal(old.tone, 'formal'); assert.equal(old.purpose, 'inform');
   assert.deepEqual(old.organization, {id: 'acme', name: 'Acme', logo: png});
-  assert.equal(old.design.contentAlignment, 'center'); assert.equal(old.design.fontScheme, 'arial');
+  assert.equal(old.design.contentAlignment, 'center', 'the tag keeps the v1 name contentAlignment for design.align (FR-17)'); assert.equal(old.design.fontScheme, 'arial');
   assert.deepEqual(old.slides.map(item => [item.id, item.layout, item.design?.titleAlignment]), [['one', undefined, 'center'], [undefined, undefined, undefined]]);
   assert.equal(old.filename, undefined); assert.equal(old.design.logo, undefined); assert.equal(old.slides[1].blocks[0].type, 'text', 'older importers keep flat blocks');
 

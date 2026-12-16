@@ -1601,7 +1601,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -1635,7 +1635,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -1687,7 +1687,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -1721,7 +1721,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
@@ -2193,7 +2193,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -2960,7 +2960,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
@@ -2998,7 +2998,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover",
             "variant": "accent1"
           },
@@ -3035,7 +3035,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover"
           },
           "direction": "row",
@@ -3084,7 +3084,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "listStyle": "rows"
           },
           "direction": "row",
@@ -3119,7 +3119,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "row",
           "regions": [
@@ -3152,7 +3152,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",

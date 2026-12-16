@@ -148,7 +148,7 @@
     ],
     "design": {
       "titleAlignment": "center",
-      "contentAlignment": "center"
+      "align": "center"
     },
     "areas": [
       [
@@ -313,7 +313,7 @@
     ],
     "design": {
       "titleAlignment": "center",
-      "contentAlignment": "center"
+      "align": "center"
     },
     "areas": [
       [
@@ -733,7 +733,7 @@
       "Numbers"
     ],
     "design": {
-      "contentAlignment": "center"
+      "align": "center"
     },
     "areas": [
       [
@@ -959,7 +959,7 @@
     ],
     "design": {
       "titleAlignment": "center",
-      "contentAlignment": "center"
+      "align": "center"
     },
     "areas": [
       [
@@ -988,7 +988,7 @@
     ],
     "design": {
       "titleAlignment": "center",
-      "contentAlignment": "center"
+      "align": "center"
     },
     "areas": [
       [

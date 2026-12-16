@@ -8,6 +8,7 @@
 // with the classic chart run on that form.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {renameRecordKeys} from '@openpresentation/opf';
 import {readFileSync} from 'node:fs';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
@@ -483,7 +484,9 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
   const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
   const run = async (deck, mode) => {
     const diagnostics = [];
-    const bytes = await toPptx(structuredClone(deck), {...(mode ? {chartex: mode} : {}), onDiagnostic: (d) => diagnostics.push(`${d.code}${d.adaptation ? `/${d.adaptation}` : ''}`)});
+    // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17),
+    // which gives the same archive bytes, since the stored design keeps the 0.37 name.
+    const bytes = await toPptx(renameRecordKeys(structuredClone(deck)), {...(mode ? {chartex: mode} : {}), onDiagnostic: (d) => diagnostics.push(`${d.code}${d.adaptation ? `/${d.adaptation}` : ''}`)});
     const parts = unzipSync(bytes);
     return {
       bytes, diagnostics,

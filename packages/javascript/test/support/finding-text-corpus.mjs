@@ -176,7 +176,7 @@ export const CASES = [
 	{ name: 'variable-overflow-length', rule: 'opf/variable-overflow', input: deck([{ title: '{{headline}}' }], { variables: { headline: { type: 'text', value: 'A headline that runs well past the room the template has for it', maxLength: 24 } } }) },
 	{ name: 'variable-overflow-items', rule: 'opf/variable-overflow', input: deck([{ title: 'Agenda', items: 'var:agenda' }], { variables: { agenda: { type: 'list', value: ['One', 'Two', 'Three', 'Four'], maxItems: 3 } } }) },
 	{ name: 'variable-overflow-lines', rule: 'opf/variable-overflow', input: deck([{ title: 'Intro' }, { title: '{{headline}}' }], { variables: { headline: { type: 'text', value: 'A headline that runs well past the room the template has for it, so it wraps onto a third line of the title', maxLines: 1 } } }) },
-	{ name: 'centered-body', rule: 'opf/centered-body', input: deck([{ title: 'Why now', items: longItems.slice(0, 3), design: { contentAlignment: 'center' } }]) },
+	{ name: 'centered-body', rule: 'opf/centered-body', input: deck([{ title: 'Why now', items: longItems.slice(0, 3), design: { align: 'center' } }]) },
 	{ name: 'tight-spacing-gap', rule: 'opf/tight-spacing', input: deck([{ title: 'Two options', composition: { gap: 0.01 }, blocks: [{ text: 'Build it in house.' }, { text: 'Buy a hosted service.' }] }]) },
 	{ name: 'tight-spacing-margin', rule: 'opf/tight-spacing', input: deck([{ title: 'Two options', composition: { padding: 0.02 }, blocks: [{ text: 'Build it in house.' }, { text: 'Buy a hosted service.' }] }]) },
 	{ name: 'layout-monotony', rule: 'opf/layout-monotony', input: deck(['Hiring', 'Budget', 'Roadmap', 'Risks', 'Asks'].map((title) => ({ title, layout: 'list', items: ['One point', 'Another point'] }))), options: withGallery },

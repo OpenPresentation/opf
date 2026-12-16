@@ -16,7 +16,7 @@ const TEXT = 'The northern hubs cut the average wait at the gates from 31 to 24 
 const TITLE = 'Every line of this long title ends flush on the right edge, whichever way the title is aligned on its slide';
 const HYPHENS = 'A state-of-the-art, long-term, cross-border, well-known, ever-changing, high-level, so-called, first-class, three-quarter, up-to-date, one-on-one, run-of-the-mill and made-to-order plan for the north-east terminals.';
 const NO_BREAK = 'The gate\u00a0staff read the forecast at five and again at nine in the pilot, and the same scheduling rules can be rolled out to the four remaining terminals before\u00a0the January peak without\u00a0new hardware.';
-const slide = (title, text, alignment, extra = {}) => ({title, blocks: [{text}], design: {titleAlignment: alignment, contentAlignment: alignment}, ...extra});
+const slide = (title, text, alignment, extra = {}) => ({title, blocks: [{text}], design: {titleAlignment: alignment, align: alignment}, ...extra});
 const deck = {language: 'en-US', slides: [
   slide('Left-aligned body', TEXT, 'start'),
   slide('Right-aligned body', TEXT, 'end'),
@@ -26,9 +26,9 @@ const deck = {language: 'en-US', slides: [
   slide('A hard line break', `${TEXT}\n${TEXT.split(' ').reverse().join(' ')}`, 'end'),
   slide('Lines that end at a hyphen', HYPHENS, 'end'),
   slide('Lines with no-break spaces', NO_BREAK, 'center'),
-  {title: 'A bulleted list', blocks: [{items: [TEXT, 'A second entry that is long enough to wrap onto a second line of its own in the list']}], design: {contentAlignment: 'end'}},
+  {title: 'A bulleted list', blocks: [{items: [TEXT, 'A second entry that is long enough to wrap onto a second line of its own in the list']}], design: {align: 'end'}},
   {title: 'A caption under a picture', image: {src: './assets/terminal.png', alt: 'Drawing of a container terminal'}, caption: {text: 'The North terminal at dusk in the sixth pilot week: the orange gate building on the left is where the dock scheduler forecast is shown to the gate staff, and the gray warehouse on the right holds the handheld screens.', position: 'below', align: 'center'}},
-  {title: 'Emphasis across a wrap', blocks: [{text: [{text: 'The northern hubs cut the average wait '}, {text: 'at the gates from 31 to 24 minutes in the pilot, and the same scheduling rules', bold: true}, {text: ' can be rolled out to the four remaining terminals before the January peak without new hardware.'}]}], design: {contentAlignment: 'end'}},
+  {title: 'Emphasis across a wrap', blocks: [{text: [{text: 'The northern hubs cut the average wait '}, {text: 'at the gates from 31 to 24 minutes in the pilot, and the same scheduling rules', bold: true}, {text: ' can be rolled out to the four remaining terminals before the January peak without new hardware.'}]}], design: {align: 'end'}},
 ]};
 const diagnostics = [];
 const bytes = await toPptx(deck, {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});

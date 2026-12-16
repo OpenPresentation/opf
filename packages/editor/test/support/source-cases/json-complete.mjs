@@ -98,7 +98,7 @@ export const jsonInsert = [
 // ---- 4.4 values by field ------------------------------------------------------------------------------------------------------------------------
 const ENUMS = [
   ['design.titleAlignment', '{"slides":[],"design":{"titleAlignment":"|"}}', ['start', 'center', 'end']],
-  ['design.contentAlignment', '{"slides":[],"design":{"contentAlignment":"|"}}', ['start', 'center', 'end']],
+  ['design.align', '{"slides":[],"design":{"align":"|"}}', ['start', 'center', 'end']],
   ['design.imageFit', '{"slides":[],"design":{"imageFit":"|"}}', ['cover', 'contain', 'stretch', 'auto']],
   ['design.listBullet', '{"slides":[],"design":{"listBullet":"|"}}', ['character', 'image', 'none']],
   ['slide.type', '{"slides":[{"type":"|"}]}', ['text', 'list', 'image', 'chart', 'table', 'video', 'embed', 'code', 'metric', 'quote', 'timeline', 'diagram']],

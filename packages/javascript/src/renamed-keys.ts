@@ -1,5 +1,5 @@
 /**
- * OPF 0.37: the keys and values of 0.36 that were renamed for consistency, in one table that validation and `fix` both read. Before 1.0 OPF
+ * OPF 0.37 and later: the keys and values that were renamed for consistency (0.37's of 0.36, 0.38's of 0.37), in one table that validation and `fix` both read. Before 1.0 OPF
  * keeps no alias, so a deck that still writes the old name fails its schema; validation says what the name became and offers the safe
  * fix that renames it (`rename-key`, `rename-value`). Nothing else in core accepts an old name. The PowerPoint importer passes the records
  * it restores through the same table (`renameRecordKeys`), so files written before 0.37 still import.
@@ -11,17 +11,19 @@ import { isRecord } from "./finding-text-util.js";
 
 /** One renamed key: where it applies is decided by the segments of its path (several old names are also valid keys elsewhere). */
 export interface KeyRename {
-  /** The 0.36 name. */
+  /** The old name. */
   from: string;
-  /** The 0.37 name. */
+  /** The new name. */
   to: string;
+  /** The release that renamed it, when not 0.37. */
+  since?: string;
   /** Whether a key of this name at `segments` (the path of the key itself) is the renamed one. Absent: wherever the name appears. */
   at?: (segments: readonly string[]) => boolean;
   /** One line of what else changed with the key, appended to the finding's help. */
   note?: string;
 }
 
-/** The ten renames of OPF 0.37 (eight keys, listed in the migration note). */
+/** The ten renames of OPF 0.37 (eight keys, listed in the migration note) and the rename of OPF 0.38 (FR-17). */
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
   { from: "verticalAlign", to: "anchor" },
@@ -31,6 +33,8 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "url", to: "link", at: (segments) => segments.at(-3) === "references", note: 'A reference link is an http or https address, a "mailto:" or a "tel:" link.' },
   { from: "tone", to: "appearance", at: (segments) => segments.at(-2) === "background" },
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },
+  // OPF 0.38 (FR-17): one word for horizontal text alignment at every level; the values are unchanged (start, center, end).
+  { from: "contentAlignment", to: "align", since: "0.38", at: (segments) => segments.at(-2) === "design", note: "Its values are unchanged. The nearest align wins: a run's, then a block's, then its group's, then design.align." },
 ]);
 
 /** The renamed key a key at `segments` (its own path) is, or `undefined`. */
@@ -50,8 +54,11 @@ export function renamedScriptGroupValue(value: unknown): string | undefined {
   return typeof value === "string" && Object.hasOwn(RENAMED_SCRIPT_GROUP_VALUES, value) ? RENAMED_SCRIPT_GROUP_VALUES[value] : undefined;
 }
 
+/** The release that renamed a key. */
+export const renamedSince = (entry: KeyRename): string => entry.since ?? "0.37";
+
 /** The finding text of a renamed key (the validator's message in place of the generic unknown-key text). */
-export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF 0.37${bothPresent ? `, and this object has both: remove one` : ""}.`;
+export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF ${renamedSince(entry)}${bothPresent ? `, and this object has both: remove one` : ""}.`;
 
 /** The finding text of an old short value of `scriptGroup`. */
 export const renamedValueMessage = (from: string, to: string): string => `"${from}" is written "${to}" since OPF 0.37.`;
