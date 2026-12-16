@@ -1,6 +1,6 @@
 // The shape controls (SH-06): the DOM section of the design controls for a selected shape block. It edits every property of the block: the preset
 // (the picker), its adjust values, the fill (none, color, gradient, pattern) and opacity, the line (color or gradient, width, dash, cap, join, miter
-// limit, compound, alignment, arrowheads, sketch), the theme style, the six effects, rotation and flip, the text (its anchor, padding and direction) and
+// limit, compound, alignment, arrowheads, sketch), the theme style, the six effects, rotation and flip, the text (its alignment, verticalAlign, padding and direction) and
 // the accessibility keys (alt text, decorative, hidden, link). A color is any ColorRef, with PowerPoint's lighter and darker tints. Every control commits
 // one validated, undoable change through `setShapeProperties`, `setShapePreset` or `setShapeAdjust` (shape-options.js), so Undo, Redo and every host
 // subscription work as for any other edit; the section owns no document state and `load(path)` re-reads the block after every change.
@@ -365,7 +365,7 @@ export function createShapeControls(ctx) {
   const text = textField("shape-text", "Text", { multiline: true, help: "The text inside the shape. Enter applies; Shift+Enter starts a new line.", onCommit: (value) => commit({ text: value }, value === "" ? "Text removed." : "Text changed.") });
   const align = selectField("shape-align", "Text alignment", { empty: "Center (default)", onChange: (value) => commit({ align: value === "" ? null : value }, "Text alignment changed.") });
   align.setOptions([{ value: "start", label: "Start" }, { value: "end", label: "End" }]);
-  const anchor = selectField("shape-anchor", "Text anchor", { empty: "Middle (default)", onChange: (value) => commit({ anchor: value === "" ? null : value }, "Text anchor changed.") });
+  const anchor = selectField("shape-anchor", "Text anchor", { empty: "Middle (default)", onChange: (value) => commit({ verticalAlign: value === "" ? null : value }, "Text anchor changed.") });
   anchor.setOptions([{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }]);
   const padding = textField("shape-padding", "Padding", { placeholder: "9.6 or 4.8 9.6 4.8 9.6", help: "Text insets in reference pixels: one number, or top right bottom left. Clear for the default.", onCommit: (value) => {
     const parts = value.split(/[\s,]+/).filter(Boolean).map(Number);
@@ -652,7 +652,7 @@ export function createShapeControls(ctx) {
       text.input.title = "This text has formatting. Edit it on the slide.";
     }
     align.set(block.align === "center" ? "" : (block.align ?? ""));
-    anchor.set(block.anchor === "middle" ? "" : (block.anchor ?? ""));
+    anchor.set(block.verticalAlign === "middle" ? "" : (block.verticalAlign ?? ""));
     padding.set(isObject(block.padding) ? [block.padding.top ?? 4.8, block.padding.right ?? 9.6, block.padding.bottom ?? 4.8, block.padding.left ?? 9.6].join(" ") : show(block.padding));
     direction.set(block.textDirection === "horizontal" ? "" : (block.textDirection ?? ""));
     alt.set(show(block.alt));
