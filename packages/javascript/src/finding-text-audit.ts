@@ -351,6 +351,12 @@ const chartLabelCollision: RuleText = () => ({
   next: "shorten the label, give the chart more room, or set the line where a bar or the area leaves room beside it.",
 });
 
+// FR-21: a size in pixels larger than the block's cell.
+const blockSizeClamped: RuleText = (finding) => ({
+  message: `The block's size does not fit its cell, so its ${/\bheight\b/.test(finding.message) ? "height" : "width"} is drawn at the largest size that fits.`,
+  next: "lower the size or write it as a fraction of the cell, or give the block a larger cell.",
+});
+
 // RR-105: a timeline period shorter than its marker.
 const timelinePeriodShort: RuleText = () => ({
   message: "A timeline period is too short to read: its duration gives it less room than its marker.",
@@ -802,6 +808,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
+  "opf/block-size-clamped": blockSizeClamped,
   "opf/timeline-period-short": timelinePeriodShort,
   "opf/layout-unplaced": layoutUnplaced,
   "opf/furniture-wraps": furnitureWraps,
