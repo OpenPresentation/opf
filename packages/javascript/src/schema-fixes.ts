@@ -209,14 +209,21 @@ function anchorRepair(finding: Finding, document: unknown, segments: string[]): 
   if (key === "anchor" && typeof value === "string" && ["top", "middle", "bottom"].includes(value) && holdsText(document, segments)) {
     const parent = segments.slice(0, -1), owner = readAt(document, parent);
     if (isRecord(owner) && Object.hasOwn(owner, "verticalAlign")) return { help: `${VERTICAL_ALIGN_HELP} This object has both: keep verticalAlign and remove anchor.`, dropSuggestions: true, exclusive: true, fixes: [] };
-    return { help: VERTICAL_ALIGN_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-vertical-align", `Write verticalAlign ${value}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, "verticalAlign"]) }], true)] };
+    // A 0.37 record (a deck, or the document a 0.37 PowerPoint file stores, imported as written): the message names opf fix.
+    return { message: `The text's place is written verticalAlign "${value}" since OPF 0.38 (0.37 wrote anchor "${value}"); run opf fix, which rewrites it and draws the same.`, help: VERTICAL_ALIGN_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-vertical-align", `Write verticalAlign ${value}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, "verticalAlign"]) }], true)] };
   }
   if (key === "anchor" && validation.keyword === "type" && typeof value === "string" && ["top", "middle", "bottom"].includes(value))
-    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-anchor-y", `Write anchor { y: ${value} }`, [{ op: "replace", path: finding.path, value: { y: value } }], true)] };
+    return { message: `anchor is written { "y": "${value}" } since OPF 0.38 (0.37 wrote "${value}"); run opf fix, which rewrites it and draws the same.`, help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-anchor-y", `Write anchor { y: ${value} }`, [{ op: "replace", path: finding.path, value: { y: value } }], true)] };
   if ((key === "x" || key === "y") && segments.at(-2) === "anchor" && validation.keyword === "enum" && typeof value === "string") {
     const synonym = ANCHOR_SYNONYMS[key][value];
     if (synonym) return { help: `anchor.${key} is ${key === "x" ? "start | center | end | stretch (side to side)" : "top | middle | bottom | stretch (up and down)"}: "${value}" is written "${synonym}" here.`, dropSuggestions: true, exclusive: true, fixes: [patch(`change-to:${synonym}`, `Change to ${synonym}`, [{ op: "replace", path: finding.path, value: synonym }], true)] };
   }
+  // FR-15 (the #1693 schema review): verticalAlign takes the anchor word for up and down; "center" is the side-to-side word, written "middle".
+  if (key === "verticalAlign" && validation.keyword === "enum" && value === "center")
+    return { help: `${VERTICAL_ALIGN_HELP} "center" is written "middle" here.`, dropSuggestions: true, exclusive: true, fixes: [patch("change-to:middle", 'Change to "middle"', [{ op: "replace", path: finding.path, value: "middle" }], true)] };
+  // Any other anchor on a cell or an overlay shape (an object, another word): their text goes by verticalAlign; no move into extensions.
+  if (key === "anchor" && validation.keyword === "additionalProperties" && (segments.at(-3) === "shapes" || (segments.at(-2) === "style" && segments.includes("table"))))
+    return { help: VERTICAL_ALIGN_HELP, dropSuggestions: true, exclusive: true, fixes: [] };
   return undefined;
 }
 

@@ -307,6 +307,36 @@ test('a grid with an explicit anchor y moves its rows together toward it at the 
   assert.ok(topLast - topFirst <= noneLast - noneFirst + 0.5, 'the rows pack: no taller than the unanchored grid');
 });
 
+test('an equal 2x3 grid anchored top starts at the body top; a dense 3x3 grid that fills its space does not change for any y (#1693 review)', () => {
+  const frames = (result) => [...new Map(result.items.filter((entry) => entry.frameBox).map((entry) => [JSON.stringify(entry.frameBox), entry.frameBox])).values()];
+  const span = (result) => { const boxes = frames(result); return [Math.min(...boxes.map((box) => box.y)), Math.max(...boxes.map((box) => box.y + box.height))]; };
+  const sizes = (result) => [...new Set(result.items.filter((entry) => entry.field === 'text' && entry.text).map((entry) => entry.text.fontSize))];
+  const grid = (title, texts, y) => compose({ title, design: { contentBox: true }, composition: { mode: 'grid', columns: 3, ...(y ? { anchor: { y } } : {}) }, blocks: texts.map((text) => ({ text })) });
+  const equal = ['Beds', 'Water', 'Tools', 'Compost', 'Seeds', 'Paths'].map((name) => `${name}: ask at the shed on Saturdays.`);
+  const loose = grid('Ask at the shed', equal), top = grid('Ask at the shed', equal, 'top');
+  assert.equal(frames(top).length, 6);
+  assert.ok(span(loose)[0] > loose.contentBox.y + 20, 'without an anchor the equal grid sits lower than the body top');
+  assert.ok(near(span(top)[0], top.contentBox.y), 'top: the first row starts at the body top');
+  assert.deepEqual(sizes(top), sizes(loose), 'the type size stays');
+  const dense = [
+    'Plots open on the first Saturday of March, after the committee walks the beds and marks the ones that need new boards.',
+    'Water barrels fill from the shed roof, so close the lids after each use and report a leak on the board.',
+    'Tools live in the blue box; clean the soil off before you put them back and lock the box at dusk.',
+    'Compost bays turn on Sundays; green waste goes left, woody waste goes right, and nothing cooked goes in at all.',
+    'Seeds swap at the gate table each Saturday morning; label every packet with the plant, the year and your plot.',
+    'Paths stay clear of hoses, barrows and bags, so a wheelchair can reach every bed at any time of day.',
+    'Children are welcome with an adult; the pond has a fence, and the gate latch is high for a reason.',
+    'Dogs stay on a lead outside the beds, and owners pick up after them before they leave the garden.',
+    'Work parties meet on the last Saturday of each month at nine, with tea at eleven and lunch shared at noon.',
+  ];
+  const plain = grid("Members' handbook", dense);
+  for (const y of ['top', 'middle', 'bottom']) {
+    const placed = grid("Members' handbook", dense, y);
+    assert.deepEqual(frames(placed), frames(plain), `dense ${y}: every card where it is without the anchor`);
+    assert.deepEqual(sizes(placed), sizes(plain), `dense ${y}: the type size stays`);
+  }
+});
+
 test('a chart with its own anchor y is reported (it fills its cell); anchor.x names the block it is on', () => {
   const findings = (slide) => validate({ slides: [{ title: 'Keys', ...slide }] }).findings.filter((finding) => finding.ruleId === 'opf/anchor-ignored').map((finding) => [finding.path, finding.message.split(':')[0]]);
   const chart = { chart: { type: 'column', alt: 'Loaves', data: { columns: ['Week', 'Loaves'], rows: [['1', 14], ['2', 10]] } } };
@@ -338,4 +368,28 @@ test("opf fix never rewrites a table cell's verticalAlign (a body cell, a header
     assert.deepEqual(result.applied.filter((entry) => /verticalAlign|anchor/.test(JSON.stringify(entry))), []);
     assert.deepEqual(result.document, deck);
   }
+});
+
+test('another anchor on a cell or an overlay points to verticalAlign with no fix; verticalAlign "center" gets the safe fix change-to:middle (#1693 review)', () => {
+  const findings = (slide) => validate({ name: 'Cells', slides: [{ title: 'T', ...slide }] }).findings.filter((finding) => finding.severity === 'error');
+  const cell = findings({ table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: { y: 'top' } } }]] } });
+  assert.deepEqual(cell.map((finding) => [finding.path, (finding.fixes ?? []).map((entry) => entry.id)]), [['/slides/0/table/rows/0/0/style/anchor', []]]);
+  assert.match(cell[0].help, /verticalAlign/);
+  const overlay = findings({ shapes: [{ shape: 'rect', x: 0.1, y: 0.1, width: 0.2, height: 0.2, text: 'Note', anchor: 'center' }] });
+  assert.deepEqual(overlay.map((finding) => [finding.path, (finding.fixes ?? []).map((entry) => entry.id)]), [['/slides/0/shapes/0/anchor', []]], 'no move into extensions');
+  assert.match(overlay[0].help, /verticalAlign/);
+  const centered = { name: 'Center', slides: [{ title: 'T', blocks: [{ shape: 'rect', text: 'Plan', verticalAlign: 'center' }] }] };
+  const found = validate(centered).findings.filter((finding) => finding.severity === 'error');
+  assert.deepEqual(found.map((finding) => [finding.path, finding.fixes.map((entry) => [entry.id, entry.safe])]), [['/slides/0/blocks/0/verticalAlign', [['change-to:middle', true]]]]);
+  assert.equal(fix(centered).document.slides[0].blocks[0].verticalAlign, 'middle');
+});
+
+test("a 0.37 record imported as written (a cell's or a shape's string anchor) fails validate with a message that names opf fix", () => {
+  const deck = { name: 'From a 0.37 file', slides: [
+    { title: 'Cell', table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } },
+    { title: 'Shape', blocks: [{ shape: 'roundRect', text: 'Plan', anchor: 'bottom' }] },
+  ] };
+  const errors = validate(deck).findings.filter((finding) => finding.severity === 'error');
+  assert.deepEqual(errors.map((finding) => finding.path), ['/slides/0/table/rows/0/0/style/anchor', '/slides/1/blocks/0/anchor']);
+  for (const finding of errors) assert.match(finding.message, /opf fix/, finding.message);
 });
