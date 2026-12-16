@@ -175,6 +175,12 @@ before it merges" ([working-rules.md of 2026-11-24](handoff/2026-11-24/working-r
 PowerPoint run joins the release gate above is not decided: that is the owner's decision. Impress does not gate: its nightly leg is report-only, and `release.yml` turns it off in the release gate, until the
 classify step runs on it and it has a known-difference file.
 
+PowerPoint's slide pictures come from `SaveCopyAs` with ppSaveAsPNG, resampled to the run's size, not from `Slide.Export` (NT-33).
+`Slide.Export` ignores the fonts embedded in the file: it draws a fallback face laid out with the embedded face's metrics, so a
+deck that embeds its fonts looked wrong in the picture although PowerPoint's window and PDF export drew it right (PowerPoint 16.0
+build 20625, 2026-12-06). Runs before NT-33 drew their pictures with `Slide.Export`; that matters only for decks with embedded
+fonts. Details: [apps/powerpoint/README.md](../scripts/native-acceptance/apps/powerpoint/README.md#pictures).
+
 ## After the release
 
 - The summary of a release is `scripts/native-acceptance/runs/<version>/<target>.json` (decision D5). It is written from the

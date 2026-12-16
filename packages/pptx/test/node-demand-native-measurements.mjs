@@ -3,11 +3,14 @@ import {test} from 'node:test';
 import {unzipSync, strFromU8} from 'fflate';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toSvg} from '@openpresentation/opf-render';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {toPptx, fromPptx} from '../dist/index.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
-const deck = {slides: [{title: 'Title', text: [
+// The deck names the Aptos scheme (the default until DD-07b): its undrawn wrap face is the Intos 400 these checks prepare.
+const deck = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Title', text: [
   {text: 'Bonjour 1\nWelcome 2 ', language: 'ar-SA', fontFamily: 'Georgia'},
   {text: 'Hello 2', language: 'ar-SA', fontFamily: 'Times New Roman'},
 ]}]};

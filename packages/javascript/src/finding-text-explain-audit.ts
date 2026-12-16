@@ -188,4 +188,9 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { slides: ["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })) },
     { slides: [...["Hiring", "Budget", "Roadmap"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })), { title: "Risks", layout: "statement", text: "One risk matters." }] },
   ),
+  "opf/background-monotony": ex(
+    "Change the ground at least every seven slides: a section, statement or quote slide (their layouts draw on the accent or the deck's surface), a picture that fills the slide (`cover-split`, `section-picture`), or a dark or tint `design.variant` (`dark1`, `light2`) on one slide of the run.",
+    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, items: ["One point", "Another point"] })) },
+    { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, items: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, items: ["One point", "Another point"] }))] },
+  ),
 };

@@ -99,6 +99,13 @@ export interface ExportLossyDiagnostic { code: "export-lossy"; feature: "svg-ras
 /** LH-28, `typefaces: "safe"`: an authored family written as its Office-safe family (`replacement`), once per family; `path` is `""`. */
 export interface TypefaceReplacedDiagnostic { code: "typeface-replaced"; path: string; family: string; replacement: string; message: string }
 /**
+ * DD-30, `embedFonts: "open"`: a typeface the file names that was not embedded, once per typeface; `path` is `""`. Reported for an openly
+ * licensed typeface the fonts handle holds no embeddable face of (`no-face`, `format`: not TrueType, `restricted`: its OS/2 fsType
+ * forbids an editable document, `size`: over EMBED_FONT_MAX_BYTES) and for one with no license record in the OPF font policy (`license`).
+ * A licensed typeface (Aptos, Calibri) is never embedded and never reported.
+ */
+export interface FontNotEmbeddedDiagnostic { code: "font-not-embedded"; path: string; family: string; reason: "license" | "no-face" | "format" | "restricted" | "size"; message: string }
+/**
  * The chart data was reshaped to export a native chart: a single value column was plotted against row numbers; a one-series construct
  * (pie, doughnut, and with `chartex: "native"` treemap, histogram, pareto, waterfall, funnel, map) kept only its first series; by default
  * a chartex chart type was written as a clustered column chart (`chartex-fallback`) and a one-column histogram was binned into counts
@@ -225,6 +232,17 @@ export interface ToPptxOptions {
    */
   typefaces?: "selected" | "safe";
   /**
+   * DD-30: "open" writes the open font faces the file names into it, so PowerPoint shows them where they are not installed: for each
+   * typeface whose OPF font-policy row is openly licensed (OFL-1.1, Apache-2.0, MIT or UFL-1.0) and embeddable, each style link (regular,
+   * bold, italic, bold italic) the `fonts` handle holds under that typeface's own name, as `ppt/fonts/fontN.fntdata` (an EOT around the
+   * unchanged TrueType face), with `p:embeddedFontLst` and `embedTrueTypeFonts="1"`. Whole faces, never subsets, so text typed in
+   * PowerPoint keeps the face; a face whose OS/2 fsType does not allow an editable document is skipped. A licensed font, or an open
+   * replacement drawn under a licensed font's name, is never embedded. A handle that loads faces on demand is asked for the other
+   * style links first. Reports `font-not-embedded`. "none" (the default) embeds nothing, so the file is byte for byte the export of
+   * earlier releases. `opf convert` and the MCP viewer embed by default (`--embed-fonts none` turns it off).
+   */
+  embedFonts?: "none" | "open";
+  /**
    * LH-20: "native" (default) writes editable shapes, text and charts. "images" writes each slide as one full-bleed PNG picture
    * drawn like the preview, with its speaker notes, hidden flag and section, and the slide's text as the picture's alternative text:
    * a fidelity fallback that needs no fonts and has no editable text. The pictures are drawn by `slideRasterizer`.
@@ -262,7 +280,7 @@ export interface ToPptxOptions {
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
   /** Layout diagnostics, `media-provenance-omitted` when video data cannot be stored, and, from core's slide context, `unresolved-reference` (once per reference path) when a layout, theme, color-scheme or font-scheme reference resolves nowhere (not embedded in the document's `catalogs` and not in a registered catalog): core's engine defaults are drawn instead, and a slide whose layout resolves nowhere, like one with no layout, composes automatically. None of them refuses the export unless `strictReferences` is set. */
-  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
+  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
   baseDir?: string;
   compressionLevel?: number;
   imageResolver?: (src: string, context: ImageResolverContext) => ImageResolverResult | Promise<ImageResolverResult | null | undefined> | null | undefined;

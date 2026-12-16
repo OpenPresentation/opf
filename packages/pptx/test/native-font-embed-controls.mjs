@@ -271,7 +271,8 @@ record('canonical-manifest-negatives');
   assert.deepEqual(strict.failures, [], JSON.stringify(strict.failures));
   assert.ok(strict.residual.every(item => item.code === 'theme-script-supplement'));
   assert.ok(typefaceInventory(transformed.bytes).every(row => row.element === 'a:font' || ['Carlito', ''].includes(row.typeface) || /^\+m[jn]-/.test(row.typeface)));
-  const aptos = inspect(await toPptx({slides: [{title: 'Plain control', text: 'Current content'}]}, {strictAssets: true}))(false);
+  // DD-07b: the control names the Aptos scheme (the default until then) whose non-Carlito typeface this gate must flag.
+  const aptos = inspect(await toPptx({design: {fontScheme: {major: 'Aptos Display', minor: 'Aptos'}}, slides: [{title: 'Plain control', text: 'Current content'}]}, {strictAssets: true}))(false);
   assert.ok(aptos.failures.some(item => item.code === 'non-carlito-text-typeface' && /Aptos/.test(item.row.typeface)));
   assert.ok(aptos.failures.some(item => item.code === 'theme-latin-not-carlito'));
   assert.throws(() => applyMasterBulletFontTransform(transformed.bytes), /Expected 9 Arial master bullet fonts/);

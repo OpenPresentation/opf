@@ -4,7 +4,7 @@ The published baseline is core **0.11.0**, CLI/renderer **0.9.0**, PPTX **0.9.1*
 and editor **0.8.0** on Node 24. ColorRef and shared furniture (`furniture-flow-v2`)
 are shipped. PPTX furniture is editable tagged slide shapes (`OPF_FURNITURE_V1`),
 not native Office Header/Footer (`p:hf` / notes master). Read the
-[current handoff](../handoff-2026-09-21.md) and
+[current handoff](../handoff/2026-09/handoff-2026-09-21.md) and
 [compatibility matrix](../compatibility-matrix.md) for verified scope.
 
 The independent registry quickstart is on main. Production sites carry the

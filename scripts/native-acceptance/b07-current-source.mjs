@@ -77,6 +77,11 @@ export function b07SourceSummary() {
 }
 
 // This is an exact current-source qualification bound, never a caller cap.
+// DD-07b: the B07 sources name no design, and their PowerPoint witnesses were measured on the former default font scheme (Aptos Display
+// over Aptos). They are exported with that scheme named inline, so a source keeps its measured topology now that a deck naming no font
+// scheme is set in Figtree (on Figtree, case 10 exports 23 top-level shapes, one over its bound). The sealed source bytes are unchanged.
+export const B07_FONT_SCHEME=Object.freeze({major:'Aptos Display',minor:'Aptos'});
+export function b07ExportDeck(document){return document.design?.theme||document.design?.fontScheme?document:{...document,design:{...document.design,fontScheme:B07_FONT_SCHEME}};}
 export const B07_CASE10_ID='rtl-contrast-10-non-ascii-digits';
 export function b07CurrentShapeBound(source){
  if(source===undefined)return 16;

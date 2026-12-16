@@ -26,7 +26,7 @@ The native variable-font browser gate still fails on Linux: Source Serif SmText 
 
 Track coordinated font/measurement work in [renderer issue24](https://github.com/OpenPresentation/opf-render/issues/24).
 Follow the [central deferred-work plan](https://github.com/OpenPresentation/opf/blob/main/docs/plans/deferred-shaping-20260915.md)
-and [project handoff](https://github.com/OpenPresentation/opf/blob/main/docs/handoff-2026-09-15.md).
+and [project handoff](https://github.com/OpenPresentation/opf/blob/main/docs/handoff/2026-09/handoff-2026-09-15.md).
 
 Resume from current main in a new branch and port a bounded supported subset.
 Do not merge the entire archive to bypass release fixes. Preserve original

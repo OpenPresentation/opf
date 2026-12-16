@@ -194,7 +194,7 @@ try {
 		}
 	};
 
-	// A deck in the default font scheme (Aptos, drawn with the vendored Intos faces): the view must get them through read_font_file.
+	// A deck in the default font scheme (studio's Figtree since DD-07b, a lazy face of the renderer): the view must get it through read_font_file.
 	const deck = {
 		name: "Quarterly update",
 		language: "en-US",
@@ -233,12 +233,12 @@ try {
 		const text = await view().locator("#deck-canvas").innerText();
 		assert.match(text, /Revenue grew 18% in Q3/);
 		const state = await hostState();
-		assert.ok(state.toolCalls.includes("read_font_file"), `the deck's Intos faces come from the server (calls: ${state.toolCalls.join(", ")})`);
+		assert.ok(state.toolCalls.includes("read_font_file"), `the deck's Figtree faces come from the server (calls: ${state.toolCalls.join(", ")})`);
 		const fontsLoaded = await page.frame({ url: /\/view$/ }).evaluate(async () => {
 			await document.fonts.ready;
 			return [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family);
 		});
-		assert.ok(fontsLoaded.some((family) => /Intos/.test(family)), `Intos is registered as bytes (loaded: ${fontsLoaded.join(", ")})`);
+		assert.ok(fontsLoaded.some((family) => /Figtree/.test(family)), `Figtree is registered as bytes (loaded: ${fontsLoaded.join(", ")})`);
 		assert.ok(fontsLoaded.some((family) => /Roboto/.test(family)), "Roboto, the startup face, is registered");
 		await shoot("preview-light");
 	});
@@ -698,24 +698,23 @@ try {
 		}
 	});
 
-	await run("a PowerPoint export names the fonts a viewer's PowerPoint may lack, as a note beside the file, and still succeeds", async () => {
-		// The note `opf convert` reports as pptx/typeface-not-office-safe (opf-pptx's typefacesNotOfficeSafe and the same sentence).
+	await run("a PowerPoint export embeds the deck's open fonts, so it has no missing-font note, and still succeeds", async () => {
+		// DD-30: the viewer exports with embedFonts: "open", so Roboto travels inside the file (ppt/fonts, p:embeddedFontLst) and
+		// typefacesNotOfficeSafe, which skips embedded typefaces, reports nothing; `opf convert` reports the same.
 		await open({ document: downloadDeck }, "light", { downloadMode: "accepted" });
 		await openExport();
 		await view().locator('.opf-export-item[data-format="pptx"]').click();
 		await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 120000 });
 		const bytes = Buffer.from((await hostState()).downloads[0].contents[0].resource.blob, "base64");
-		const families = typefacesNotOfficeSafe(new Uint8Array(bytes));
-		assert.ok(families.includes("Roboto"), `the file names Roboto (${families.join(", ")})`);
+		assert.ok(bytes.toString("latin1").includes("ppt/fonts/"), "the file carries embedded font parts");
+		assert.deepEqual(typefacesNotOfficeSafe(new Uint8Array(bytes)), [], "Roboto is embedded, so no typeface is reported");
+		assert.equal(typefacesNotOfficeSafeMessage([]), undefined);
 		const status = view().locator(".opf-export-status");
-		const notes = view().locator(".opf-export-notes li");
 		await status.filter({ hasText: /.pptx/ }).waitFor({ timeout: 30000 });
-		await shoot("export-font-note");
-		await notes.first().waitFor({ timeout: 30000 });
-		assert.deepEqual(await notes.allInnerTexts(), [typefacesNotOfficeSafeMessage(families)], "one note, the sentence the command line prints");
-		assert.match(await notes.first().innerText(), /^The PPTX names .*Roboto.*not on every Windows and macOS machine/);
-		assert.match(await status.innerText(), /1 note to review/);
-		assert.doesNotMatch(await status.innerText(), /failed|error/i, "information: the export succeeded");
+		await shoot("export-font-embedded");
+		assert.equal(await view().locator(".opf-export-notes li").count(), 0, "no note");
+		assert.doesNotMatch(await status.innerText(), /to review/);
+		assert.doesNotMatch(await status.innerText(), /failed|error/i, "the export succeeded");
 	});
 
 	await run("a capable host binary Export denial is visible and never uses an iframe download", async () => {

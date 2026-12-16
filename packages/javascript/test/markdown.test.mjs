@@ -565,7 +565,9 @@ describe("round trips", () => {
     // What Markdown cannot write is embedded as YAML and reported with its reason, never dropped. Which reasons occur depends on
     // the decks in the corpus, so they are not pinned here: adding an example must not fail this test.
     // A floor that catches a converter regression, with room for hand-styled example decks (whose styled titles are embedded).
-    assert.ok(nativeSlides / total > 0.8, `${nativeSlides} of ${total} slides are plain Markdown`);
+    // DD-13: the gallery decks highlight a chart series on every chart slide and name an icon on every card slide, and neither has
+    // a Markdown form yet (both are embedded as YAML with a reason), so about a third of the corpus slides are embedded.
+    assert.ok(nativeSlides / total > 0.6, `${nativeSlides} of ${total} slides are plain Markdown`);
   });
 
   test("for slides with nothing embedded the round trip returns the same slide, apart from shorthand collapsed to one form", () => {

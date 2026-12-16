@@ -83,7 +83,7 @@ console.log(report.findings); // warnings and info: unresolved references, alt t
 
 ## Tables you can read from the back of the room
 
-A table's text draws at the body size (about 19 pt, next to 24 pt bullets) and the whole table shrinks together toward `composition.minFontSizePx` when its rows do not fit, so you do not size cells yourself: leave `fontSize` out unless one cell must differ (a run's own `fontSize` is drawn as written). Wrap a cell in `{"value", "style"}` when it needs bold, alignment, padding or a border; `style.bold` makes the whole cell bold, including a number cell that keeps its `format`. `padding` is an object of `top`, `right`, `bottom`, `left` in reference pixels (0-200), never a number: `"padding": 8` is a schema error (`must be object`). Header cells go in `columns` in the same styled form.
+A table's text draws at the body size (about 19 pt, next to 24 pt bullets) and the whole table shrinks together toward `composition.minFontSizePx` when its rows do not fit, so you do not size cells yourself: leave `fontSize` out unless one cell must differ (a run's own `fontSize` is drawn as written). Wrap a cell in `{"value", "style"}` when it needs bold, alignment, padding or a border; `style.bold` makes the whole cell bold, including a number cell that keeps its `format`; a header cell is bold unless its `style.bold` is `false`. `padding` is an object of `top`, `right`, `bottom`, `left` in reference pixels (0-200), never a number: `"padding": 8` is a schema error (`must be object`). Header cells go in `columns` in the same styled form.
 
 ```json
 {

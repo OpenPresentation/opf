@@ -6,7 +6,8 @@ test('structural rules are derived from the scheme, follow slide luminance and d
  const scheme={accent5:'#3AC67A',accent1:'#2874A6'};
  // RR-96: structural rules are the text colour (tx1) mixed into the background (bg1), so they follow the slide's light or dark map.
  assert.equal(resolveColorRoles(scheme,{background:'#FFFFFF'}).border,'#C0CBE3');
- assert.equal(resolveColorRoles(scheme,{background:'#000000'}).border,'#333333');
+ // DD-28: on a dark slide they are tx1 laid over bg1 at 25%, an opaque literal.
+ assert.equal(resolveColorRoles(scheme,{background:'#000000'}).border,'#404040');
  assert.equal(resolveColorRoles(scheme).primary,'#2874A6');assert.equal(scheme.accent5,'#3AC67A');
 });
 test('typed numeric alignment survives formatting, headers, explicit controls and RTL without changing source',()=>{

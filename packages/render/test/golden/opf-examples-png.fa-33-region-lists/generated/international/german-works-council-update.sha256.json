@@ -1,0 +1,53 @@
+{
+  "deck": "generated/international/german-works-council-update.opf.json",
+  "entries": {
+    "generated/international/german-works-council-update.opf.json#0": {
+      "sha256": "6eab6f5f4a757006c308a77a3babb675363cc23ab542b6a9666b40a16769cf36",
+      "bytes": 5487
+    },
+    "generated/international/german-works-council-update.opf.json#1": {
+      "sha256": "32e69b2fcb626013efc5ff827008661ef95bf1f3270183b8e8478d38ddd2b260",
+      "bytes": 7186
+    },
+    "generated/international/german-works-council-update.opf.json#2": {
+      "sha256": "3ace0ed92cee78f26f6845780288539beeed0cac708bb2037de27060de5e2266",
+      "bytes": 9147
+    },
+    "generated/international/german-works-council-update.opf.json#3": {
+      "sha256": "39d19dd8b0aca0105b825d885322b18642371ec94ef2a941e5dc6639b3bdbed5",
+      "bytes": 9762
+    },
+    "generated/international/german-works-council-update.opf.json#4": {
+      "sha256": "e8686f8cea382ce8856e3b37415860e8e6d0579fb8ec3374952833bedb9b4791",
+      "bytes": 8909
+    },
+    "generated/international/german-works-council-update.opf.json#5": {
+      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
+      "bytes": 3228
+    },
+    "generated/international/german-works-council-update.opf.json#6": {
+      "sha256": "7ef8a23e7c7a083aa37add02220b71c17a56e4cd3926dddfa6e0525c78536c20",
+      "bytes": 11522
+    },
+    "generated/international/german-works-council-update.opf.json#7": {
+      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
+      "bytes": 8010
+    },
+    "generated/international/german-works-council-update.opf.json#8": {
+      "sha256": "fe8963c52625c33b2cae6c8bd2c44b57e2daea3f2680b402582d4f9008cd3874",
+      "bytes": 8712
+    },
+    "generated/international/german-works-council-update.opf.json#9": {
+      "sha256": "f5387b4eb25d4a383903b562692e6a67e4eab2be2f3112a5be6d44643a82a8b7",
+      "bytes": 6194
+    },
+    "generated/international/german-works-council-update.opf.json#10": {
+      "sha256": "20688b1730b54a8aa1e2c36f664fd02ac91b556f25d6cc6409ec94a44cd2f4cd",
+      "bytes": 5646
+    },
+    "generated/international/german-works-council-update.opf.json#11": {
+      "sha256": "0ba5ec9263e86ec2fe4a772a63e7f1bb979ce9e068c953b6531a4df38409e8dc",
+      "bytes": 6483
+    }
+  }
+}

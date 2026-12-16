@@ -1,315 +1,183 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Support Deflection Program",
-  "description": "Support Deflection Program is a fictional OPF example for customer support teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "support-deflection-program",
-  "language": "en-CA",
+  "description": "A fictional 8-slide deck for Waypoint Apps (Customer support) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "board",
-    {
-      "id": "executive",
-      "attentionBudgetMinutes": 34,
-      "technicalFluency": "high",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "scqa"
-      ],
-      "recommendedTones": [
-        "technical"
-      ]
-    }
+    "board"
   ],
-  "purpose": {
-    "id": "report",
-    "outcome": "Move repetitive questions into self-service without hurting CSAT",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "technical",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "scqa",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "deep-purple",
-      "primary": "#0B6258",
-      "secondary": "#0F172A",
-      "accent": "#1B49CB",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "consolas",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "letter",
-    "background": "#F8FAFC",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character",
-    "watermark": {
-      "src": "asset:watermark",
-      "opacity": 0.06
-    },
-    "header": {
-      "start": {
-        "text": "{{slide.section}}"
-      },
-      "end": {
-        "image": "asset:brand-icon"
-      }
-    },
-    "footer": {
-      "start": {
-        "text": "{{organization.name}}"
-      },
-      "center": {
-        "text": "Internal planning draft"
-      },
-      "end": {
-        "text": "{{slide.number}}"
-      }
-    }
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Customer support",
-      "title": "Support Deflection Program",
-      "subtitle": "Waypoint Apps Customer support",
-      "notes": "Open by naming the decision: Move repetitive questions into self-service without hurting CSAT."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Waypoint Apps should focus the next cycle on ",
-        {
-          "text": "move repetitive questions into self-service without hurting csat",
-          "bold": true,
-          "color": "#0B6258"
-        },
-        " while making the operating tradeoffs clear to customer support stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "combo",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              12,
-              9
-            ],
-            [
-              "Q2",
-              16,
-              11
-            ],
-            [
-              "Q3",
-              19,
-              13
-            ],
-            [
-              "Q4",
-              23,
-              15
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Customer support",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Customer support execution path",
-        "description": "Major milestones for Waypoint Apps.",
-        "events": [
-          {
-            "when": "Sep",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Oct",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "May",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jun",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for move repetitive questions into self-service without hurting csat.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "report",
+  "tone": "technical",
   "organization": {
     "id": "waypoint-apps",
     "name": "Waypoint Apps",
-    "legalName": "Waypoint Apps, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "waypoint-apps.example",
-    "email": "hello@waypoint-apps.example",
-    "phone": "+15551000034",
-    "tagline": "Move repetitive questions into self-service without hurting CSAT",
-    "role": "primary",
-    "socials": {
-      "linkedin": "@waypoint-apps",
-      "tiktok": "https://tiktok.example/waypoint-apps"
-    }
+    "domain": "waypoint-apps.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Evan Brooks",
-    "title": "Product Lead",
-    "organization": "waypoint-apps",
-    "bio": "Leads customer support planning for Waypoint Apps.",
-    "socials": {
-      "linkedin": "@waypoint-apps-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Move repetitive questions into self-service without hurting CSAT",
-  "duration": 17,
-  "tags": [
-    "business-functions",
-    "customer-support",
-    "report",
-    "technical",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEIUlEQVR42u3dP2sbZxzAcWd86KBRi9XB2QQeMjWr4XkHZ/CmgPALMAaDs2rLnCwOIaMHb4Gnq3ZBhd5ApwTi8YZOmdReOYc2YFrZz6NTcp8P/PaDu/ty/29vDwAAAAAAAAAAAAAAAAAAAAAAAL5fqQoHqQqzVIV5qsJqw1mmKtykKkxKL2cd46SO8aaOcVnHuNpw5nWMszrGA2scuIvfearCOtMsUhUOC4TvsI5xUce4zjTn1jyIX8743c2nVIVRxviN6hg/ZYyfCIL4/X3auy401xkDeF0gfnfjdBh6GsBZwQA2s58hfvsF49fMzJYA/QzgvHAAjzME8LhwAOe2BOhnAFeFA3iaIYCnhQO4siWAAAogIIAC2I3BcHwxGI5/GwzHXwbD8dqY73i+tNvyhQAK4H+F72m7sdhxzI84zbb9VAAF8L4Aip/54SMogAJ432mvHcT0YS4EUAAd/RlHgQIogG0A3fAwvbkxIoAC+G0A7RimNyOAAugI0DgCFEABdA3QuAYogO4C2zGMu8CdBHBZOIDTDAGcFg7g0nOAxvTzOcCbwgE8yhDAo8IBvPEmiDH9fBNkUjB+t7mWs47xtmAAJ7uyPrwLbLwLvP0ILgoF8CxjAM8KxW+xB/RX8wOj9h8eOeN3lXs56xivMsev+cfIoS0ARHDU/MMjx2lvziO/e44Ec5wON/8YGVnzwD9DuN98xr55fGXDmea44bHhjZFp+4jMJtN8Xn/fmgYAAAAAAAAAAAAAAODhBsPx88FwfDkYjt8OhuP3phfztl3nz+0B9Dl+J2LQ+zmxJ/AvqQq/pCq8TFV4narwptC8SlU4SVV40uGRnwCY944EuQvfz6kKHwp/rfrb+Zyq8KKDAF7a8U07l/Z+8Wvi9/uW41fkQ67/M4Cu+Zmv1wQVQAA/dBi/u3m2xQDa8c3XUQDX/NY7MO8cARpHgD3TfCy0/Wjoph8abT5OepQhgC93JIAfXQM0rgH2J3yj9jPxj/3UfPO5+rNHBPD1jgRw7S6wcRe4H/E7bH8QlPOHQ1cPDOCbvgVwz3OAxnOAnQZwUeiXk2cCuPGRoDdBvAnCFuM3KfjD8VsBBHY5gDcFA7je9MaIAALbDOCycACnAgjsagBXhQN4KoCAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAIPCuC8cACPBRDY1QDOCgdwXwCBXQ3gQcH4XW+6PAIIbDuC5wXi1/xjZCSAQN8i2Pxj5PAhyyGAQJenw7P2xshqw1m2n9efPGYZUhVe7UgA/7BFAFuVqnCyIwGcWxvAtgP4JFXh8w4EcGptAF1E8EXH8fvVWgC6jOBZV/FLVfjJGgC6juCzVIV3f52Ofix9w6O55ue0FwAAAAAAAAAAAAAAAKC0PwG9/b1rW0rtKgAAAABJRU5ErkJggg==",
-      "alt": "Waypoint Apps logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-icon": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFjklEQVR42u2dTYgcRRiG+zh99JLDhOQyueUmrOBlIh4EvUnjYQg6mEMUNKAyCBHUnAbxsqAgDJ4yhBwyB/fQEDfExWTjRLIaiUpi4v8k0dWFhLgZicZMyRd6wzJkN/1T1dVd/bzwnrf2+56u369qPA8hhBBCyJDCwG+Ggd8JA78fBv4wDPxRGPjjMPAnYeCrinsSxWIUxaYfxapZ9qS3wsAfRP+cwqk8jmLYKkvS62Hgd8PAXyF52r0SxbZexMTXosbRpeczZEisa0Xq6kckJnePrA8NYeD3SIR192wkvhHNWElAMSy5aOSV/Bm6/MIOCTN5JJ8ZfrFXCjMmu32+/HL0BA0TADDml2hOwGwf93Su8wloOd3SscPHuF/u+UAtCwBdglh6d7Mc7LC378bZQZ2vn14gMQBs+Di0QcTMH7eSADAgYM55kAQAyrgcLC9LUsBJwNx0Mw4AHQLlrDtxAOgTKGfd59SPU8IHAsDev8NnA6wAWAk8EAD2/x0+F4gDAIFy2KUBYOGlneqz/Y8l8C51fO8O4+063t6uFl9+WJ1K4IU9DQCI63MfvKhWR+dVWl27+LlaeucZ7e068/rj6s8jPfXv4mIqX5s7pL5662kA2Mw/he8rXTp/cL+2dn3bfTZ14qf9/XuvAsBGX75unX77ycztGr7yqLbkr9lmT1BYALJ0+xtp+UyYuV1XD76rHQAZDgBgasJnQndu/5O5bbc+XdAOgNjWxLCQAMgs3pTm21tTt2t+9xYjyRfL6gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKBSAOwyCEC9kAAsAsC6Kpu9O4wk//b4Rua2/f3JvBEApLIIANZZKnl068qJw5nb9euHB7QnXyqLOA6espRx6dbJ1x7J3K4TL+zUDoCUlwHAfSxlXLp0dratrV1fvPGUtuRLeRklYZtYyrikkkeKOdKM+dLt6/jy79cTyHCQZk4gRSVSWSTlZRSFJpmFt7cmcD2/du3eksjcC8AAgAEAAwAGAAwAGAAwAGAAwACAAaCQPjv7nPr99Edq9fIFdfPqJa1evXJR/fHlx+rr3j4AKJqPth5Sy0uhykvXLy3dvR0NAAVxnslf042fzwFAUbp9W/ru8AEAsH3sKmO+Lf31yzcAsPYmjxRPpHmZQ4o1pGhDijdSPVNz+YI1ACZ3/gMAna9xSRlX0r8vM3SbqjQAUiipu/gyaU8AABYByPII40aW4QAAynAxpL3dyOULmRMAQAkAkGtSpq5gJVkdAIAlAE4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgPM/GbOnYST5UlTCYVBZXgmbO6QdAKksAoCSACA/paYbgKRv8gCA5ZIw+VFFm69xAUABikKlJ8gyHEhlUdp3+OTGjr2q0AkATE8Mk/xAsxSVZH1+Va5r2dLN334AANuWu3q29OPcbGEAmFQZArmrl7duXV9Wx57flsf/N4kDwLjKAMhFTbmrl2fyh28+kdf/N44DwIjr4f7du3pyXUtu7JiY8MmYL91+Tl/+mkdxABgCgLMexgGgT6CcdT8OAB0C5aw7cQBoEihn3fTiqOorAUc99uIqDPwBAXPOgyQAtAiYc255SRQG/gpBc8YrXlKFgd8lcM64mwaAetXPBRyx5LDupRG9QEW//nUA1DgbKLUldzUvi1gRVGjmvwkEPYJZOvc8neKU0LFTvxQANJgPlGbcb3gmFAb+DBtExd7wkRx5JhVBQE9QzC/fbPKnhgPmBAUa8411+6wOKjbbT7lPwJBgp8tveUVQtGPY5ewgt739buYdPkMg1KPGsVIwM8Pvpj7YsTQ0DCgvy1bGFcWw5ZVZUaFpJyo5H0bj15gh416XPo5iMoxi1IldwIkQQgghlEL/A+2c71LPyoOpAAAAAElFTkSuQmCC",
-      "alt": "Waypoint Apps icon",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/waypoint-apps-demo.mp4",
-      "title": "Customer support walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/support-deflection-program.csv",
-      "mediaType": "text/csv",
-      "title": "Support Deflection Program data"
-    },
-    "watermark": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAIaElEQVR42u3cv0td5x/A8UIHgxAXMzq06d7v8AxFBOGhQ7XQweFxFbMI/QMKVQJFx9LgKliEUkugQ6e6iBE7+F062C7SOgkGcbJDm7FpLz0ZmvabfM2999xzzuf1gucPyHk+n3f0/vC11wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgC5JuYynXO6M+EymXMbcxo3vbqx6dqO+v3G30Z6hmUu5PEi5HKdcrlMuTxt0rlIuBymX9ZTLtNv6x91NV8/moHpWTbq762qmerM157aaNTi3Ui5rKZfzhg3Ny85JymXF/ZWV6lm06e7Oq5m7ZQNHOzz3/hygy5YNz7+FYD7g3c23cPGfP73Zu2cTRzNAOy0fnufPRqC72+jY3e3YyPqG53bK5VHHBijMIHUw3M9ObyZv29DhD1BXl//Z2e7w3W13/O4e2VD/ewzirHbw7laD3J1fB4b4gt/TQGemQ3c3E+zuvDA4hLf6LoMN0WGH7u8w2N1deotwsAO0FmyAnp2FDtzdQtC7W7O5gxui86BDtNeBu9sLenfnNncwAzQXdICenakW391U8LvzseEBDNGD4EO03OK7Ww5+dw9scP9DdBx8iLZafHdbwe/u2Ab3P0TXwYfoqMV3dxT87q5tcH8DNB58gHrnrMX3d+b+/D2BfgbojgEqj1t8f4/dX7ljkwVAAAQAARAAAUAABEAAEAABEAAEQAAEAAEQAAFAAARAABAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARCAGgZo0gCVixbf34X7K5M2+dUHaMwAldMW39+p+ytjNrm/IboKPkD7Lb67/eB3d2WD+x+ig+BDtNniu9sMfncHNrj/IVoPPkSLLb67xeB3t26D+x+i6eBDNNHiu5sIfnfTNngwg3QSdIB2O3B3u0Hv7sTmDm6IVoIO0WwH7m426N2t2Fw/BfRzHnbo7h76359+h2g+0AA9Sbnc7dDd3a3+TVHub97GDmeQNoIM0FIH724pyN1t2NThDtJOxwfofofv7n7H727HhtYzSNuWXwQadrZtZr2DtNqx3/mXAt3dUsdeE1i1kaMZpJmUy2HbX+3v0gt+N3xhsO3vDvRmb8Ymjn6YFlIue237kE8X3ucfwN3NtvDDQr1ZW7B5zRumqZTLcsplK+VylHI5q/4oxSjPRfW12P3qyzGLbf547xDvbqJ6NpvVszqtnt2o7++smqWtaram3BYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH1JucymXD5OueymXL5LuZykXH4Ido5TLl+nXNZTLu+nXF43GXR56d9KuXyacrlMuTx1/nF+S7l8nnJ5x7TQpcUfS7l8ZsFvdL5Mubxhemj78r+bcvnZQr/yTwRLpoi2Lv+yJR7I+cQ0Yfljnw1TRZt+7Le0gz8rpos2vODnd/7hnbdNGU0OgFf7h3u+NWU0dfnfsqC1nA9MG00MwKeWs5azZ9poYgB8wq++86aJo0nLP2spaz0fmjqaFICPLWWt5ytT92qDOlV9SGUr5XKUcjlLuTwe8blIuZymXPZTLpspl8WUy0TLnuuupaz1/GibbzagC70XT1p2yb2lmm3J8/3OUtZ6frHV/99gzqRcDlt+2Q9TLncb/pxPLGWt53fb/fKhXO3QhT9p8jfDqj9wYTFrPDb8xQO53dGLvy8AjgC8eBh3On759wXAsen/PogbQQZgSQAEgL8P4XygAXjSpBcGBUAAvBI9gncHBEAA+GsAV4IOwqwACIAAxH0felcABCD68k8HH4YJARCAyAFYDz4MiwIgAJEDcBB8GDYFQAAiB+Aq+DDsC4AARF3+McNQTgVAAKIGYNIwlAsBEICoAbhjGMpjARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAAARAA9yAAAiAAjgAIgAA4AiAAAuAIgAAIgCMAAiAAjgAIgAA4AiAAAuAIgAAIgCMAAiAAjgAIgAA4AiAAAuAIgAAIgCMALxm8ccNQzgRAACJH4Dr4MBwJgABEDsBx8GHYEgABiByAB8GHYVkABCByAOaCD8OUAAhA9AicBx2EvYY8fwEQgJEO4FrQQVgQAAEQgFxupVwugw3BYYOevwAIwMiH8F6wIZgRAAHg74O4E2QAVhv23AVAABozjI86fvnbDXzmAiAAjRnG2x2OwE5Dn7kACIBfB4Z8Nhr8rAVAABr7wmDb3x04SbnMN/w5C4AANPotwrUWfliot/grLXnGx5ay1vOrzX61QZ2rvjtw3MBvEV6lXA5SLuspl+mWPdevLWWt5yfbPJjBHa/+qMgoz2TKZazlz3HdUtZ6vrG9NCkA71vKWs9Hpo4mBeD1lMtvFrO28x9TR9Mi8LnFrOX817TRxAC8Yzlj/AEY+F8R+NKCDvV8b8pocgDe8FrAUM97poymR2DJosb6KDg8H4FPLOxAzxemirZFYMPiWn5iR2DFAvuxn9gReDvl8q1lvtmr/V7wo2sh+KD3Z8wt94s/5ON9froegjdTLh+mXL5KufyYcvkl5fJ7xK/09r7V1/tiT++z/T7eCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAR/AGgqax73gWiegAAAABJRU5ErkJggg==",
-      "alt": "Waypoint Apps watermark",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Support Deflection Program",
+      "subtitle": "Waypoint Apps, first-quarter readout",
+      "notes": "Open by naming the decision: move repetitive questions into self-service without hurting CSAT."
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "The job in one line: move repetitive questions into self-service without hurting CSAT."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "Three numbers from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "3.0x",
+            "label": "Return on phase one"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "6",
+            "label": "Open risks",
+            "description": "Down from 11"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "26%",
+            "label": "Shorter cycle time",
+            "description": "Against last year"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart",
+      "title": "Every site got faster",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Site",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "North",
+                  16,
+                  12
+                ],
+                [
+                  "Harbor",
+                  14,
+                  11
+                ],
+                [
+                  "Central",
+                  19,
+                  10
+                ],
+                [
+                  "Valley",
+                  13,
+                  10
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "After"
+              ]
+            },
+            "alt": "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most."
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "What changes",
+      "subtitle": "Part two: three changes"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three workstreams",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Simpler process",
+              "description": "Fewer handoffs between request and answer.",
+              "icon": "lucide:route"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Fewer tools",
+              "description": "One queue replaces five trackers.",
+              "icon": "lucide:wrench"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Coached teams",
+              "description": "Help on site for six weeks.",
+              "icon": "lucide:message-circle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "layout": "chevrons",
+      "title": "Three stages to full rollout",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Baseline",
+            "Pilot",
+            "Scale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Fund the pilot, then decide",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "The first review is six weeks after approval.\nhello@waypoint-apps.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "business-functions",
-      "density": "medium",
       "scenario": "support-deflection-program",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -317,61 +185,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "scqa": {
-          "name": "SCQA (Situation–Complication–Question–Answer)",
-          "summary": "Barbara Minto's pyramid-principle arc: surface the recommendation up front, then layer key arguments and supporting evidence beneath it. The default for executive memos, strategic recommendations, and consulting decks where the audience needs the answer fast.",
-          "audienceFit": [
-            "executives",
-            "boards",
-            "leadership-teams"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "executive",
-            "strategy",
-            "consulting",
-            "minto",
-            "pyramid"
-          ],
-          "beats": [
-            {
-              "id": "situation",
-              "name": "Situation",
-              "description": "Establish the shared context: what is true today that the audience already agrees on. State only facts the audience accepts without argument. The goal is alignment, not persuasion — you are setting the stage."
-            },
-            {
-              "id": "complication",
-              "name": "Complication",
-              "description": "Introduce the disturbance to the situation: what changed, what is at risk, what is no longer working. This is the tension that makes the audience lean in. Be specific and quantify the change where possible."
-            },
-            {
-              "id": "question",
-              "name": "Key Question",
-              "description": "Surface the question the complication forces the audience to answer. Frame it explicitly — 'Should we…?', 'How do we…?', 'What changes if…?'. The question should feel inevitable given the complication."
-            },
-            {
-              "id": "answer",
-              "name": "Answer",
-              "description": "Deliver the recommendation in a single sentence, up front. No arguments yet, no caveats — just the conclusion the rest of the deck will defend. This is the apex of the Minto pyramid; everything that follows supports it.",
-              "layout": "statement"
-            },
-            {
-              "id": "key-arguments",
-              "name": "Key Arguments",
-              "description": "Lay out the two or three top-level reasons the answer is correct. One slide per argument, or one summary slide naming all of them. Each argument should stand alone as a compelling reason; together they should be exhaustive of the case."
-            },
-            {
-              "id": "supporting-evidence",
-              "name": "Supporting Evidence",
-              "description": "Present the data, examples, and case studies that ground each argument. Pyramid-principle style: every claim above is backed by something verifiable here. Cite sources; show the numbers; let the evidence carry the weight."
-            }
-          ]
-        }
-      },
       "audiences": {
         "board": {
           "name": "Board of Directors",
@@ -397,28 +210,6 @@
             "governance",
             "oversight",
             "leadership"
-          ]
-        },
-        "executive": {
-          "name": "Executive",
-          "summary": "C-suite and senior leadership focused on strategic decisions, ROI, and big-picture outcomes. Highly time-constrained.",
-          "description": "C-suite and senior leaders deciding on strategy, ROI, and big-picture outcomes with very little time. Lead with the conclusion and keep to one insight per slide; set the key numbers in bold type and use as few bullet points as possible. Keep chart density low and the deck to 10-15 slides at most.",
-          "seniority": "c-suite",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "pyramid-principle",
-            "situation-complication-resolution"
-          ],
-          "recommendedTones": [
-            "formal",
-            "authoritative",
-            "persuasive"
-          ],
-          "tags": [
-            "leadership",
-            "decision-making"
           ]
         }
       },
@@ -486,135 +277,63 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Paper",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Brick",
-              "variant": "accent1"
-            },
-            {
-              "id": "moss",
-              "name": "Moss",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "deep-purple": {
-          "name": "Deep Purple",
-          "accent1": "#7733A5",
-          "accent2": "#BB6FC6",
-          "accent3": "#523B9B",
-          "accent4": "#9E82A4",
-          "accent5": "#9B4285",
-          "accent6": "#9084D3",
-          "dark1": "#332D38",
-          "dark2": "#462B55",
-          "followedHyperlink": "#523B9B",
-          "hyperlink": "#7733A5",
-          "light1": "#F8F6FA",
-          "light2": "#EFE8F3",
-          "summary": "Purple-led palette for innovation and premium positioning.",
-          "description": "A focused purple palette for decks that need to feel creative, distinctive, and premium.",
-          "tags": [
-            "innovative",
-            "creative",
-            "premium",
-            "distinctive",
-            "modern"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "consolas": {
-          "name": "Consolas",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Consolas",
-          "minor": "Consolas",
-          "code": "Consolas",
-          "textSample": "Code block view",
-          "type": "monospace",
-          "description": "Consolas is a monospace OPF font scheme for Latin presentations, using Consolas for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -653,32 +372,72 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
               "accepts": [
-                "text",
-                "list",
-                "quote",
-                "code",
+                "metric",
                 "group"
               ],
-              "flow": "auto"
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
           }
         },
         "chart": {
@@ -716,51 +475,67 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
           "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "chevrons": {
+          "name": "Chevrons",
+          "summary": "Stages in order, as a row of chevrons.",
           "tags": [
             "Groups of items"
           ],
@@ -770,63 +545,124 @@
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
               "name": "body",
               "accepts": [
-                "timeline",
-                "diagram"
+                "list"
               ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
+              "max": 1,
+              "arrangement": "chevrons"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Show 1 to 8 stages that follow one another, each leading into the next. Write one short list entry per stage, in order; a word or two reads best inside a chevron.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chevrons.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
+              "size": "auto",
               "accepts": [
-                "list",
                 "text",
-                "group"
+                "list",
+                "image"
               ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "message-circle": "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
+            "route": "M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15M15 19A3 3 0 1 0 21 19A3 3 0 1 0 15 19ZM3 5A3 3 0 1 0 9 5A3 3 0 1 0 3 5Z",
+            "wrench": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
           }
         }
       }

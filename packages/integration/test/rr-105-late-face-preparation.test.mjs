@@ -10,12 +10,13 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 
 const renderOptions = {catalogs: [gallery]}, date = '2026-11-12';
 // The title wraps and splits at its colon, so the qualifier is set in the body face (Intos 400) beside the heading face.
-const deck = {slides: [{title: 'Preset shapes 49 to 60: notchedRightArrow to leftRightArrowCallout', blocks: [{shape: 'rect'}]}]};
+// The deck names the aptos scheme it was reported on (DD-07b: the engine default is Figtree now).
+const deck = {design: {fontScheme: 'aptos'}, slides: [{title: 'Preset shapes 49 to 60: notchedRightArrow to leftRightArrowCallout', blocks: [{shape: 'rect'}]}]};
 const EMPTY = {slides: []};
 
 /** A demand handle prepared for a one-line title (the heading face only) whose analysis then sees nothing. */
 async function blindHandle({prepareRequests}) {
-  const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: {slides: [{title: 'Quarterly review'}]}, renderOptions});
+  const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: {design: {fontScheme: 'aptos'}, slides: [{title: 'Quarterly review'}]}, renderOptions});
   const ensure = fonts.ensure.bind(fonts), requests = [];
   fonts.ensure = (_presentation, options = {}) => {
     if (options.measurementRequests?.length) requests.push(...options.measurementRequests);
