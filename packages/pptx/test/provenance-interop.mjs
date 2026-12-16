@@ -68,9 +68,13 @@ try {
   const published = await import(pathToFileURL(path.join(consumer, 'node_modules/@openpresentation/opf-pptx/dist/index.js')).href);
   const dec = new TextDecoder();
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  // The deck keeps to the vocabulary both readers share. design.align is not in it: 0.11.6 knows the 0.37 name contentAlignment, and
+  // since FR-17 the tag stores the current name align (decisions.md, "The name stored in PowerPoint files", on the owner's rule of
+  // 2026-11-25: no compatibility layer for older importers), so 0.11.6 drops a tag that carries it, as it does one with
+  // titlePosition, imageFit or surface. fr-17-text-align.mjs covers align with this build.
   const deck = {name: 'Interop', filename: 'interop-deck', extensions: {'x-vendor': {a: 1}}, tone: 'formal', purpose: 'inform',
     organization: {id: 'acme', name: 'Acme', logo: png}, assets: {spare: png},
-    design: {fontScheme: 'arial', logo: 'var:organization.acme.logo', align: 'center'},
+    design: {fontScheme: 'arial', logo: 'var:organization.acme.logo'},
     slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: false, titleAlignment: 'center'}},
       {title: 'Two', section: 'Intro', blocks: [{type: 'group', id: 'g', blocks: [{type: 'text', text: 'a'}, {type: 'text', text: 'b'}]}]}]};
   const bytes = await toPptx(deck, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
@@ -95,7 +99,7 @@ try {
   assert.equal(old.slides[0].title,'One'); assert.equal(old.slides[0].subtitle,'Two');
   assert.equal(old.tone, 'formal'); assert.equal(old.purpose, 'inform');
   assert.deepEqual(old.organization, {id: 'acme', name: 'Acme', logo: png});
-  assert.equal(old.design.contentAlignment, 'center', 'the tag keeps the v1 name contentAlignment for design.align (FR-17)'); assert.equal(old.design.fontScheme, 'arial');
+  assert.equal(old.design.fontScheme, 'arial');
   assert.deepEqual(old.slides.map(item => [item.id, item.layout, item.design?.titleAlignment]), [['one', undefined, 'center'], [undefined, undefined, undefined]]);
   assert.equal(old.filename, undefined); assert.equal(old.design.logo, undefined); assert.equal(old.slides[1].blocks[0].type, 'text', 'older importers keep flat blocks');
 
