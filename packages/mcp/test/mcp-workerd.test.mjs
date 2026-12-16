@@ -70,11 +70,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
 	// The unminified and minified ceilings still hold, 0.27% and 0.63% above the branch.
 	// FR-10 (above) sets it to 1,339,000.
-	// FR-17 (one align on design, group, block and run), measured on 2026-12-16 (vetoable): 7,925,532 / 5,062,783 / 1,340,922 bytes on the
-	// branch at c9ae36f0a (no MCP source changed; core's alignment rules, the rename to align and the conflict hints grew it). The gzip
-	// ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,382,000. The unminified and minified ceilings still hold,
-	// 0.86% and 1.03% above the branch.
-	assert.ok(compressed < 1_382_000, `${compressed} gzip bytes`);
+	// FR-21 (#1613, sized blocks at their region's anchor), measured on 2026-12-16 (vetoable, release operator): CI on the branch head ff5f7f792 measures 1,340,113 gzip bytes, over
+	// 1,339,000; main already sits within 0.07% of that ceiling. The growth is FR-21 (#1613, sized blocks at their region's anchor)'s own engine code, so the ceiling comes back to the 3%
+	// headroom over the head's bytes, rounded up to 1,000 bytes: 1,381,000. The unminified and minified ceilings are unchanged.
+	assert.ok(compressed < 1_381_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {
