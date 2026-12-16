@@ -18,15 +18,25 @@ export const CATALOG_REFERENCE_EXAMPLES={
   'color-scheme.schema.json#/properties/id':'color-schemes','font-scheme.schema.json#/properties/id':'font-schemes',
   'icon-set.schema.json#/properties/id':'icon-sets','language.schema.json#/properties/id':'languages',
   'language.schema.json#/properties/fontScheme':'font-schemes','layout.schema.json#/properties/id':'layouts',
-  'narrative.schema.json#/\u0024defs/Beat/properties/layout':'layouts','purpose.schema.json#/properties/id':'purposes',
+  'narrative.schema.json#/$defs/Beat/properties/layout':'layouts','purpose.schema.json#/properties/id':'purposes',
   'social-platform.schema.json#/properties/id':'social-platforms','theme.schema.json#/properties/id':'themes',
   'theme.schema.json#/properties/colorScheme':'color-schemes','theme.schema.json#/properties/fontScheme':'font-schemes',
   'tone.schema.json#/properties/id':'tones','opf.schema.json#/properties/narrative':'narratives',
-  'opf.schema.json#/\u0024defs/Audience/properties/id':'audiences','opf.schema.json#/\u0024defs/Purpose/properties/id':'purposes',
-  'opf.schema.json#/\u0024defs/Tone/properties/id':'tones','opf.schema.json#/\u0024defs/Design/properties/theme':'themes',
-  'opf.schema.json#/\u0024defs/Design/properties/colorScheme':'color-schemes','opf.schema.json#/\u0024defs/Design/properties/fontScheme':'font-schemes',
-  'opf.schema.json#/\u0024defs/ColorScheme/properties/id':'color-schemes','opf.schema.json#/\u0024defs/FontScheme/properties/id':'font-schemes',
+  'opf.schema.json#/$defs/Audience/properties/id':'audiences','opf.schema.json#/$defs/Purpose/properties/id':'purposes',
+  'opf.schema.json#/$defs/Tone/properties/id':'tones','opf.schema.json#/$defs/Design/properties/theme':'themes',
+  'opf.schema.json#/$defs/Design/properties/colorScheme':'color-schemes','opf.schema.json#/$defs/Design/properties/fontScheme':'font-schemes',
+  'opf.schema.json#/$defs/ColorScheme/properties/id':'color-schemes','opf.schema.json#/$defs/FontScheme/properties/id':'font-schemes',
+  'opf.schema.json#/$defs/Slide/properties/layout':'layouts','opf.schema.json#/properties/tone':'tones',
+  'opf.schema.json#/properties/audience':'audiences','opf.schema.json#/properties/purpose':'purposes',
+  'language.schema.json#/properties/googleFontScheme':'font-schemes',
 };
+// A node with examples that is a catalog reference (it refers to CatalogReference or carries its pattern) but names no single kind, with the
+// reason it is not checked. Any other such node must be listed above, so a new reference field cannot be skipped without a word.
+export const NOT_CHECKED={
+  'opf.schema.json#/$defs/CatalogReference':'the reference type itself, of no single kind: its examples show the forms (a bare id, name:id, default:id)',
+};
+const REFERENCE_PATTERN='^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$';
+const isReference=node=>[node,...(node.oneOf??[]),...(node.anyOf??[])].some(part=>part&&typeof part==='object'&&(String(part.$ref??'').endsWith('/$defs/CatalogReference')||part.pattern===REFERENCE_PATTERN));
 export async function checkCatalogReferenceExamples({schemaRoot=path.join(root,'spec/schemas'),galleryRoot=path.join(root,'packages/gallery/catalog')}={}){
   const failures=[];let references=0;const ids=new Map();
   const has=async(kind,id)=>{if(!ids.has(kind))ids.set(kind,new Set((await readdir(path.join(galleryRoot,kind))).filter(file=>file.endsWith('.json')&&file!=='index.json').map(file=>file.slice(0,-5))));return ids.get(kind).has(id);};
@@ -35,14 +45,23 @@ export async function checkCatalogReferenceExamples({schemaRoot=path.join(root,'
     let node=JSON.parse(await readFile(path.join(schemaRoot,file),'utf8'));
     for(const part of pointer.split('/').slice(1))node=node?.[part.replaceAll('~1','/').replaceAll('~0','~')];
     if(!Array.isArray(node?.examples)){failures.push(`${key}: no examples (update CATALOG_REFERENCE_EXAMPLES)`);continue;}
-    for(const value of node.examples){
-      const reference=typeof value==='string'?value:value&&typeof value==='object'&&!Array.isArray(value)?value.id:undefined;
-      if(typeof reference!=='string')continue;
+    for(const value of node.examples.flat()){
+      const reference=typeof value==='string'?value:value&&typeof value==='object'?value.id:undefined;
+      if(typeof reference!=='string'||!new RegExp(REFERENCE_PATTERN).test(reference))continue;
       const [catalog,id]=reference.includes(':')?reference.split(':'):['default',reference];
       if(catalog!=='default')continue;
       references++;
       if(!(await has(kind,id)))failures.push(`${key}: the example ${JSON.stringify(reference)} names no record in packages/gallery/catalog/${kind}`);
     }
+  }
+  for(const file of (await readdir(schemaRoot)).filter(name=>name.endsWith('.schema.json'))){
+    const walk=(node,pointer)=>{
+      if(!node||typeof node!=='object')return;
+      const key=`${file}#${pointer}`;
+      if(Array.isArray(node.examples)&&isReference(node)&&!(key in CATALOG_REFERENCE_EXAMPLES)&&!(key in NOT_CHECKED))failures.push(`${key}: a catalog-reference field with examples is not in CATALOG_REFERENCE_EXAMPLES`);
+      for(const [name,value] of Object.entries(node))if(!['examples','default','const','enum'].includes(name))walk(value,`${pointer}/${pointerEscape(name)}`);
+    };
+    walk(JSON.parse(await readFile(path.join(schemaRoot,file),'utf8')),'');
   }
   return {references,failures};
 }
@@ -76,8 +95,8 @@ export async function checkSchemaExamples({schemaRoot=path.join(root,'spec/schem
       if(Array.isArray(node.examples))for(const [index,value] of node.examples.entries()){
         const where=`${file}#${pointer}/examples/${index}`;examples++;
         check(`${schema.$id}#${pointer}`,value,where);embedded(value,where);
-        if(pointer==='/\u0024defs/Catalogs')checkCatalogs(value,where);
-        if(pointer==='/\u0024defs/CatalogGroup'||pointer==='/\u0024defs/Catalogs/properties/default')checkGroup(value,where);
+        if(pointer==='/$defs/Catalogs')checkCatalogs(value,where);
+        if(pointer==='/$defs/CatalogGroup'||pointer==='/$defs/Catalogs/properties/default')checkGroup(value,where);
       }
       const schemaMap=['properties','patternProperties','$defs','definitions','dependentSchemas'].some(key=>pointer.endsWith(`/${key}`));
       for(const [key,value] of Object.entries(node))if(schemaMap||!['examples','default','const','enum'].includes(key))walk(value,`${pointer}/${pointerEscape(key)}`);

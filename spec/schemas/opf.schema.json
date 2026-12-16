@@ -88,7 +88,7 @@
         "executive",
         "Biology Students and Wildlife Enthusiasts",
         ["executive"],
-        ["board", "c-suite"],
+        ["board", "investor"],
         { "id": "executive", "attentionBudgetMinutes": 20 },
         ["Series B investors", "acme:board"],
         [
