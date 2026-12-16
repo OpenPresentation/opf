@@ -178,7 +178,7 @@ test("the title's and subtitle's weight, capitals and letter spacing reach the c
   const style = title(result).textStyle;
   assert.equal(style.requestedWeight ?? style.fontWeight, 300);
   assert.equal(style.caps, true, JSON.stringify(style));
-  assert.ok((style.tracking ?? style.letterSpacing) > 0, JSON.stringify(style));
+  assert.ok(style.letterSpacing > 0, JSON.stringify(style));
   assert.equal(subtitle(result).textStyle.requestedWeight ?? subtitle(result).textStyle.fontWeight, 700);
 });
 

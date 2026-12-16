@@ -4935,7 +4935,7 @@
     "TagStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the layout record's design.tag, then the deck's design.tag, then the theme's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em letterSpacing where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, tracking or caps wins over this. Its fields are a run's keys in a run's units (design.tag is the tag's default run style), and each is resolved on its own, as every object-valued design key is. Only the slide tag takes it; labels the engine draws as eyebrows keep their own look.",
+      "description": "The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the layout record's design.tag, then the deck's design.tag, then the theme's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em letterSpacing where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, letterSpacing or caps wins over this. Its fields are a run's keys in a run's units (design.tag is the tag's default run style), and each is resolved on its own, as every object-valued design key is. Only the slide tag takes it; labels the engine draws as eyebrows keep their own look.",
       "properties": {
         "fontSize": {
           "type": "number",

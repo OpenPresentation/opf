@@ -605,7 +605,7 @@
       ]
     },
     {
-      "title": "Overlay typography: weight, capitals, tracking and spacing (FR-13)",
+      "title": "Overlay typography: weight, capitals, letter spacing and spacing (FR-13)",
       "design": {
         "colorScheme": {
           "accent1": "#2874A6",
