@@ -243,7 +243,7 @@ try {
   await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
   await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
   await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);
-  await step('opener title size in points', async () => { const input = field(design, 'Opener title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.opener?.title?.fontSize === 60 && current.design.title?.fontSize === 44);
+  await step('opener title size in points', async () => { const input = field(design, 'Opener title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.opener?.title?.fontSize === 60 && current.design.title === undefined); // each step is undone, so the deck has no design.title here: the opener size writes design.opener.title only
   await step('opener title alignment', () => field(design, 'Opener title alignment').selectOption('center'), current => current.design.opener?.title?.align === 'center');
   await step('text alignment', () => field(design, 'Text alignment').selectOption('center'), current => current.design.align === 'center');
   await step('content surface', () => field(design, 'Content surface').selectOption('card'), current => current.design.surface === 'card');
