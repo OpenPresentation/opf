@@ -49,7 +49,7 @@ test('the lists check tiles refuse grow on dark1 as on light1', () => {
 
 test('a surface on the slide: the list the tiles may not draw grows on dark1 as on light1', () => {
   for (const theme of THEMES) {
-    const block = { items: three, emphasis: true };
+    const block = { items: three, surface: 'emphasis' };
     const light = sizeOn(theme, 'light1', block), dark = sizeOn(theme, 'dark1', block);
     assert.equal(dark, light, `${theme}: dark1 ${dark}, light1 ${light}`);
   }
