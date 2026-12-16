@@ -370,8 +370,9 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   // LH-60: the drawn construct (a map over categories that are not places is drawn as columns, and takes their axis).
   const id = resolved.ok ? chartDrawPlan(chart, resolved, { language: geometry.language }).type : authored;
   const spec = Object.hasOwn(CATEGORY_CHARTS, id) ? CATEGORY_CHARTS[id] : undefined;
-  // A combo takes a composed axis only for its explicit reference lines (LH-110); without them both engines scale it themselves, as in v0.33.
-  if (resolved.ok && resolved.combo) return chartReferences(chart).length ? chartComboAxes(chart,resolved,geometry)?.value : undefined;
+  // FR-20 (P7): a combo takes its composed axes (chartComboAxes), with or without reference lines (LH-110), so the PPTX export writes the
+  // scale the preview draws (PowerPoint scaled a combo of its own accord: 0 to 180,000 by 20,000 where the preview drew 0 to 200,000 by 50,000).
+  if (resolved.ok && resolved.combo) return chartComboAxes(chart,resolved,geometry)?.value;
   if (!spec || !resolved.ok) return undefined;
   const { scale, width, height } = geometry;
   if (![width, height, scale].every(Number.isFinite) || width <= 0 || height <= 0 || scale <= 0) return undefined;
@@ -440,8 +441,10 @@ export interface SiblingChart {
 /**
  * LH-33: sibling charts of one unit on one slide share their value axis, so equal values stand equally tall and the charts can be read
  * against each other. Two column, bar, line or area charts of a slide are of one unit when they run the same way (vertical or horizontal),
- * are both 100% stacked or both not, and their first series has the same number format; without a format, when they plot the same series
- * names (Current and Baseline in both). Each set of two or more is given one axis, `niceScale` from the lowest minimum to the highest
+ * are both 100% stacked or both not, break down the same dimension (their category columns have one name, compared without case: Quarter
+ * in both), and their first series has the same number format; without a format, when they plot the same series names (Current and
+ * Baseline in both). FR-20 (E5): charts of two dimensions (rent by grade beside rent by unit) keep their own axes even when their format
+ * is one; before, only a different format kept them apart. Each set of two or more is given one axis, `niceScale` from the lowest minimum to the highest
  * maximum with the fewest intervals any member had (its plot is the shortest), and both engines draw it (the preview draws `valueAxis`, the
  * PPTX export writes it). `document` resolves dataset references. The axes are changed in place; the sets of two or more are returned
  * (LH-93 gives each one plot height, chart-plot.ts).
@@ -457,7 +460,8 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
     if (!resolved.ok) continue;
     const spec = Object.hasOwn(CATEGORY_CHARTS, id) ? CATEGORY_CHARTS[id]! : CATEGORY_CHARTS.column!;
     const format = resolved.formats[1];
-    const key = JSON.stringify([spec.horizontal, axis.percent === true, format ?? null, format === undefined ? resolved.columns.slice(1) : null]);
+    const dimension = (resolved.columns[0] ?? '').trim().toLowerCase();
+    const key = JSON.stringify([spec.horizontal, axis.percent === true, dimension, format ?? null, format === undefined ? resolved.columns.slice(1) : null]);
     sets.set(key, [...sets.get(key) ?? [], item]);
   }
   const out: T[][] = [];

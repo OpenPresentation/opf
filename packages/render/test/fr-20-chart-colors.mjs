@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { chartColorForFill } from '@openpresentation/opf/composition';
+import { toSvg } from './catalog-harness.mjs';
+
+// FR-20: chart colors in the preview. Authored colors are drawn as written unless colorContrast is "adjust"; colorBy: category gives each
+// bar of a one-series chart its own color; highlight.color and highlight.mutedColor are the two highlight fills; E5 defects are fixed.
+
+const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+const PASTELS = ['#F4C2C2', '#C9E4CA', '#C6D8F0', '#F6E3B4'];
+const data = { columns: ['Shelf', 'Loans'], rows: [['Atlases', 14], ['Poetry', 22], ['Cookbooks', 37], ['Mysteries', 45]] };
+const WHITE = { background: { type: 'solid', color: '#FFFFFF' } };
+const deck = (chart, design = WHITE) => ({ design, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
+const render = (chart, design) => toSvg(deck(chart, design), 1, { trace: true });
+function barFills(svg) {
+  return [...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)]
+    .map(([, , attrs]) => attributesOf(attrs))
+    .filter((mark) => /^slides\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? ''))
+    .map((mark) => mark.fill?.toUpperCase());
+}
+let checks = 0;
+
+// 1. As written by default; adjust shades to 3:1 against the slide.
+{
+  const written = barFills(render({ colors: [PASTELS[0]] }));
+  assert.deepEqual([...new Set(written)], [PASTELS[0]], 'a pastel series is drawn as written');
+  const adjusted = barFills(render({ colors: [PASTELS[0]], colorContrast: 'adjust' }));
+  assert.deepEqual([...new Set(adjusted)], [chartColorForFill('#FFFFFF', PASTELS[0]).toUpperCase()], 'adjust draws the 3:1 shade');
+  checks += 2;
+}
+
+// 2. colorBy: category, one color per bar.
+{
+  assert.deepEqual(barFills(render({ colors: PASTELS, colorBy: 'category' })), PASTELS, 'each bar in its category color');
+  assert.equal(new Set(barFills(render({ colors: PASTELS }))).size, 1, 'without colorBy one series is one color');
+  const svg = render({ colors: PASTELS, colorBy: 'category', legend: 'bottom' });
+  for (const name of ['Atlases', 'Mysteries']) assert.ok(svg.includes(`>${name}<`), `the legend names ${name}`);
+  checks += 3;
+}
+
+// 3. highlight.color and highlight.mutedColor.
+{
+  const fills = barFills(render({ highlight: { categories: ['Cookbooks'], color: '#E07A5F', mutedColor: '#D9D4CC' } }));
+  assert.deepEqual(fills, ['#D9D4CC', '#D9D4CC', '#E07A5F', '#D9D4CC'], 'the highlighted bar and the muted rest as written');
+  checks += 1;
+}
+
+// 4. E5: number format literals print without their quotes or backslash.
+{
+  const labelled = (format) => toSvg(deck({ dataLabels: true, data: { columns: [{ name: 'Shelf' }, { name: 'Loans', format }], rows: data.rows } }), 1);
+  const quoted = labelled('$#,##0"m"');
+  assert.ok(quoted.includes('$45m'), 'a quoted suffix prints as text');
+  assert.ok(!/\$45&quot;m|\$45"m/.test(quoted), 'the quotes are not printed');
+  const escaped = labelled('0\\k');
+  assert.ok(escaped.includes('45k') && !escaped.includes('45\\k'), 'an escaped suffix prints without its backslash');
+  checks += 2;
+}
+
+// 5. E5: a funnel takes chart.colors per bar; one entry or none keeps one color.
+{
+  const stages = { columns: ['Stage', 'People'], rows: [['Visit', 900], ['Trial', 400], ['Buy', 120]] };
+  const funnel = (colors) => barFills(toSvg(deck({ type: 'funnel', data: stages, ...(colors ? { colors } : {}) }), 1, { trace: true }));
+  assert.deepEqual(funnel(['#2A9D8F', '#E9C46A', '#E76F51']), ['#2A9D8F', '#E9C46A', '#E76F51'], 'each bar in its entry');
+  assert.deepEqual(funnel(['#2A9D8F', '#E9C46A']), ['#2A9D8F', '#E9C46A', '#2A9D8F'], 'past the last entry, the first color');
+  assert.deepEqual(funnel(['#2A9D8F']), ['#2A9D8F', '#2A9D8F', '#2A9D8F'], 'one entry, one color');
+  assert.equal(new Set(funnel()).size, 1, 'no colors, one color');
+  checks += 4;
+}
+
+// 6. E5: a line break the author wrote in a category label starts a new line, under columns and beside bars.
+{
+  const rows = [['Atlases\nand maps', 14], ['Poetry', 22], ['Cook\r\nbooks', 30]];
+  for (const type of ['column', 'bar']) {
+    const svg = toSvg(deck({ type, data: { columns: ['Shelf', 'Loans'], rows } }), 1, { trace: true });
+    const lines = (row) => [...svg.matchAll(new RegExp(`<text\\b[^>]*data-opf-path="slides\\.0\\.chart\\.data\\.rows\\.${row}\\.0"[^>]*>([\\s\\S]*?)</text>`, 'g'))].map((match) => match[1].replace(/<[^>]+>/g, ''));
+    assert.deepEqual(lines(0), ['Atlases', 'and maps'], `${type}: two lines`);
+    assert.deepEqual(lines(2), ['Cook', 'books'], `${type}: a CRLF break too`);
+    assert.deepEqual(lines(1), ['Poetry'], `${type}: a label without a break stays one line`);
+  }
+  checks += 2;
+}
+
+// 7. E5: a series color with alpha is drawn with it: '#FFFFFF00' is an invisible series, never a gray one, with or without adjust.
+{
+  const span = { columns: ['Stage', 'Offset', 'Span'], rows: [['Plan', 10, 5], ['Build', 12, 8]] };
+  const paints = (chart) => [...render({ type: 'stacked-bar', data: span, ...chart }).matchAll(/<rect\b([^>]*)\/>/g)]
+    .map(([, attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.chart\.data\.rows\.0\.\d$/.test(mark['data-opf-path'] ?? ''))
+    .map((mark) => mark.fill);
+  for (const colorContrast of [undefined, 'adjust']) {
+    assert.deepEqual(paints({ colors: ['#FFFFFF00', '#33669980'], ...(colorContrast ? { colorContrast } : {}) }), ['#FFFFFF00', '#33669980'], `the alpha is kept (${colorContrast ?? 'as-written'})`);
+  }
+  const line = render({ type: 'line', data: span, colors: ['#FFFFFF00'] });
+  assert.ok(/<polyline\b[^>]*stroke="#FFFFFF00"/.test(line), 'a line series: its stroke too');
+  checks += 3;
+}
+
+console.log(`fr-20 chart colors (preview): ${checks} checks passed`);

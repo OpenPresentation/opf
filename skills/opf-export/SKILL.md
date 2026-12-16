@@ -108,7 +108,8 @@ Some OPF features have no exact PowerPoint form. The export draws the nearest na
 | Engine-defined pattern preset (`diagStripe`) | Its closest DrawingML preset (`wdUpDiag`) | `export-lossy`, `pattern-preset` |
 | Unknown pattern preset | The pattern's background color only, as in the preview | `unsupported-pattern` (both engines) |
 | Named CSS color (`"red"`) on a run | Not an OPF color: every engine draws the theme text color | `opf/run-color-unrecognized` (validation) |
-| Chart color that cannot be resolved or has too little contrast | The adjusted color, in every engine | `opf/chart-colors-adjusted` (validation) |
+| Chart color that cannot be resolved | The palette color of its position, in every engine | `opf/chart-color-contrast` (validation) |
+| Chart color with too little contrast | As written in every engine (the 3:1 shade with `colorContrast: "adjust"`) | `opf/chart-color-contrast` (validation) |
 | Chart option the chart type cannot show | The adapted chart, in every engine | `opf/chart-option-adapted` (validation) |
 | Chartex chart type (treemap, waterfall, ...) PowerPoint has not confirmed | A clustered column chart (`--charts native` writes the chartex part) | `chart-data-adapted`, `chartex-fallback` |
 | Content with no PowerPoint form | A plain-language placeholder frame | `content-placeholder` |
