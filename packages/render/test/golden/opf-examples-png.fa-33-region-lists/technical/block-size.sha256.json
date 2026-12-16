@@ -10,12 +10,12 @@
       "bytes": 7595
     },
     "technical/block-size.opf.json#2": {
-      "sha256": "7e09807a9ea9b1ff4ac3e6da3f1747c961796ffd7b0d026436f9d2086354cb04",
-      "bytes": 5975
+      "sha256": "93b188a7a90e7bb5d72483bf014dfcc5ede8a9db2b9896a44aa84213d965a72f",
+      "bytes": 6064
     },
     "technical/block-size.opf.json#3": {
-      "sha256": "9dce08f6866d153a4981ce4eddfd46b28e1b347b8b50f5d90032f0d5bca7fbf1",
-      "bytes": 6361
+      "sha256": "75193396b1a735a3dd8ded69fa0a9b28c0a93e68c79ce3be549c480f63cfc182",
+      "bytes": 6396
     }
   }
 }
