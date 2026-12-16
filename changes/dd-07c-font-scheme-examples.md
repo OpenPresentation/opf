@@ -2,4 +2,4 @@
 type: fixed
 packages: [opf]
 ---
-DD-07: the font-scheme reference examples in the OPF schema name schemes that exist in the gallery (`figtree`, `lora-figtree`) instead of `modern-sans` and `classic-serif`, which never existed.
+DD-07: every catalog-reference example in the schemas names a record that exists in the gallery (the font-scheme, color-scheme, layout, narrative-beat and theme scheme examples named records that never existed), and `check:schema-examples` now fails when one does not.
