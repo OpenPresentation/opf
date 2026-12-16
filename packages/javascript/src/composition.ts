@@ -9460,7 +9460,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // columns, and groups of them; on a slide that draws cards a block keeps the need-sized box (its card is its frame).
   const movable = (node: Pending): boolean => {
     const host = record(node.host ?? node.payload);
-    if (hasCards || node.cardCell || node.emphasis !== undefined || host.icon !== undefined || node.caption !== undefined) return false;
+    // FR-14 review Q7: a block or group on a surface of its own is placed at the height it needs (placeAcross), so its surface hugs it.
+    if (hasCards || node.cardCell || node.surface !== undefined || node.emphasis !== undefined || host.icon !== undefined || node.caption !== undefined) return false;
     if (node.children) return node.children.length > 0 && node.children.every(movable);
     return node.field === 'text' || ((node.field === 'items' || node.field === 'bullets') && host.columns === undefined) || (node.field === 'metric' && node.metricGauge === undefined);
   };
@@ -9544,6 +9545,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const anchor = side(y);
     settings = anchorCapped(node, settings);
     if (movedInCell(node, cell, settings, anchor)) return;
+    // A lone block on a card or a surface of its own (not movable) grows as it does without the anchor (fillLone), and its card hugs it
+    // where the anchor puts it (FR-14 review Q7): the anchor moves the block and never sets its text at another size.
+    const lone = node.fills ? fillLone(node, cell, settings, hasCards && !insideTier) : undefined;
+    if (lone) { contentSized.add(node); placeNode(node, { ...lone, y: cell.y + anchoredOffset(cell.height - lone.height, anchor) }, settings, undefined, undefined, undefined, anchor); return; }
     const need = placedNeed(node, cell.width, settings, hasCards && !insideTier);
     if (need === undefined || need >= cell.height) { placeNode(node, cell, settings, undefined, undefined, undefined, anchor); return; }
     if (!node.children) contentSized.add(node);
@@ -9789,12 +9794,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const ownX = node.anchor?.x ?? containerX, ownY = node.anchor?.y ?? containerY;
       // Only an anchor that places something leaves the automatic placement: any y (stretch fills the cell), and x on a picture or shape
       // of fixed proportions. An x alone that moves nothing (stretch, or text, which keeps its width) places the block as without it.
-      const movesX = ownX !== undefined && ownX !== 'stretch' && !!fixedAspect(node), movesY = ownY !== undefined;
-      if (recorded && !movesX && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !(movesY) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
+      // FR-21: a sized block moves side to side by its anchor too (sizedAnchorOf).
+      const movesX = ownX !== undefined && ownX !== 'stretch' && (!!fixedAspect(node) || !!sizeOf(node)), movesY = ownY !== undefined;
+      if (recorded && !movesX && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !sizeOf(node) && !(movesY) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
       if (movesX || movesY) {
-        if (recorded && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
+        if (recorded && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !sizeOf(node) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
         // A block that takes the height it is given (a chart, a diagram) fills its cell: its own y top, middle or bottom places nothing.
-        if (recorded && node.anchor?.y !== undefined && node.anchor.y !== 'stretch' && !node.children && !fixedAspect(node) && placedNeed(node, placed.width, settings, hasCards && !insideTier) === undefined)
+        if (recorded && node.anchor?.y !== undefined && node.anchor.y !== 'stretch' && !node.children && !fixedAspect(node) && !sizeOf(node) && placedNeed(node, placed.width, settings, hasCards && !insideTier) === undefined)
           ignoredKey('anchor-ignored', `${blockPathOf(node)}.anchor.y`, `anchor.y has no effect on ${blockNoun(node)}: it takes the whole height of its cell, so there is no room to move it up or down. To give it less height, use the container's weights, or remove anchor.y.`);
         if (recorded) shapeFills(node, placed);
         placeAcross(node, placed, settings, ownX, placeOfY(ownY));
@@ -10268,7 +10274,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // region's anchor puts content, else at the top (sizedAnchorOf); a picture shown whole sits at the same place in its sized box.
     const ownSize = node.field === 'image' ? sizeOf(node) : undefined;
     const sizedDown = ownSize ? sizedAnchorOf(node).y ?? 'top' : anchor;
-    if (ownSize) box = sizedIn(node, ownSize, box);
+    if (ownSize) {
+      const room = box;
+      box = sizedIn(node, ownSize, box);
+      // FR-14 review Q7: a sized block's own surface (an authored one, or `surface: card`) takes the block's box with the surface's insets
+      // around it, not the whole cell, as LH-48's card hugs a lone block. The design's cards keep filling their cells.
+      if (frameBox && (authored || node.cardSurface) && !caption && room === captionArea) {
+        const before = { left: room.x - frameBox.x, top: room.y - frameBox.y, right: frameBox.x + frameBox.width - room.x - room.width, bottom: frameBox.y + frameBox.height - room.y - room.height };
+        frameBox = acceptedBox({ x: box.x - before.left, y: box.y - before.top, width: box.width + before.left + before.right, height: box.height + before.top + before.bottom });
+      }
+    }
     // LH-50: a paragraph's eyebrow takes a band at the top of its box; it is placed over the text's final box at the end (placeEyebrows).
     const brow = node.eyebrow ? eyebrowBand(node.eyebrow, box.width, proseMeasure(node, box.width).size) : 0;
     if (brow) box = { ...box, y: box.y + brow, height: Math.max(scale, box.height - brow) };
