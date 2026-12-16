@@ -11,7 +11,6 @@
     "title": {
       "rule": "above"
     },
-    "contentAlignment": "start",
     "imageFit": "contain",
     "variant": "brand"
   },

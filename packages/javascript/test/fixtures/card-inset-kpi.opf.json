@@ -775,7 +775,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",

@@ -6,9 +6,6 @@
   "tags": [
     "Mixed"
   ],
-  "design": {
-    "contentBox": false
-  },
   "direction": "column",
   "regions": [
     {

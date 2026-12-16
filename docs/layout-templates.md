@@ -150,8 +150,8 @@ accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at it
 title). A tag is the group's eyebrow and takes the rule's place. Both engines fill it in the tag's color: the primary, or the
 text color where the primary is under 4.5:1 on the slide (`SlideComposition.titleRule`; the PPTX export writes a native
 rectangle tagged `OPF_TITLE_RULE_V1`, which import consumes as the layout's drawing). OPF 0.38: the rule is the record's
-`design.displayTitle.rule: "above"` (`design.title.rule` on `numbers`), the 0.37 title region's `rule: true`. The gallery `cover` and `section` use
-both, with `design.displayTitle.align` and `contentAlignment` `start`, so a display title sits low at the start edge as Claude
+`design.title.rule: "above"`, the 0.37 title region's `rule: true`. The gallery `cover` and `section` use
+both, at the start edge (the default alignment), so a display title sits low at the start edge as Claude
 Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
 Over a picture background the group goes where the measured picture is calm under its text (LH-158, see
@@ -160,7 +160,7 @@ before LH-130, keeping its start alignment, rule and eyebrow. Plain and variant 
 
 LH-155: the gallery `closing` takes the same treatment as a stacked record: its all-`auto` column has `anchor: "bottom"`, so the stack (the title
 under the accent rule, then the contact lines) stands at the foot of the content box at the start edge, as Claude Design sets a closing. The
-rule rides on the title (the record's `design.displayTitle.rule`) and is a guarded rule (`title-rule`): where the stack has no room to spare, so that the rule
+rule rides on the title (the record's `design.title.rule`) and is a guarded rule (`title-rule`): where the stack has no room to spare, so that the rule
 would set the contact lines smaller, the slide has no rule. Over a picture background the low stack is placed by the same scores as a
 heading group (LH-158), as one group (title and contact lines) at the top, middle or foot of the content box, keeping its alignment and
 with no panel; `textPlacement` picks its anchor. In a run that measured nothing the stack is centered, as it was before.
@@ -169,7 +169,7 @@ Such a title grows to display size by steps of the type scale (LH-129, up to 75 
 size may take a second line on the way (LH-130) when the two lines read as one balanced block: the shorter at least half the
 longer, and no line but the last ending in a one-letter word or an article. A title that already wraps keeps the breaks its
 role size balanced (LH-148). Nothing is set smaller than without the growth. A title whose run sets a `fontSize`, or a slide whose
-`design.title.fontSize` (`design.displayTitle.fontSize` on an opener) requests a size, keeps that size instead (FR-19): its area grows to hold it, on as many lines as it takes.
+`design.title.fontSize` (`design.opener.title.fontSize` on an opener) requests a size, keeps that size instead (FR-19): its area grows to hold it, on as many lines as it takes.
 
 #### Placing the whole group
 
@@ -470,16 +470,19 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 
 ## Design keys
 
-Per key: the slide's `design`, the deck's `design`, the theme record's `design` (new in 0.19: `contentAlignment`, `contentBox`,
-`imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine default. The style objects `title`, `displayTitle`,
-`subtitle` and `tag` resolve per field in another order: the slide, the layout record, the deck, then the theme.
+OPF 0.38: every shared design key resolves in one order, per key and per field of a style object, nearest first: the slide's
+`design`, the layout record's `design`, the deck's `design`, the theme record's `design`, then the engine default, as PowerPoint
+reads a slide, its layout and its master. The keys are `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`,
+`mirror` (a theme sets no `mirror`) and the style objects `title`, `subtitle`, `tag` and `opener`. A value a level does not allow
+is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
+that now writes the value on the slide, and the gallery records no longer restate a default (a deck's `contentBox` or
+`listBullet` reaches `comparison`, `process`, `faq`, `dashboard`, `team` and `pillars` as before).
 
-`design.title`, `design.displayTitle` and `design.subtitle` (OPF 0.38) are the style objects of the slide's headings. `title` styles
-every slide title; `displayTitle` styles the title of an opener and falls back to `title` for each field it leaves out; `subtitle` styles
-the subtitle. An opener is a slide whose layout is one of the opener layouts (`cover`, `cover-split`, `section`, `section-picture`,
-`closing`, `statement`; `OPENER_LAYOUTS`, named in any catalog group, so `custom:cover` is one too), a slide on a layout record whose own
-`design` sets `displayTitle` (a deck's own record declares itself an opener that way), or a slide without body content (its headings
-are its message). Every other slide is a supporting slide. The fields:
+`design.title`, `design.subtitle` and `design.opener` (OPF 0.38) are the style objects of the slide's headings. `title` and
+`subtitle` style every slide's title and subtitle. `opener.title` and `opener.subtitle` style only an opener and win there. An
+opener is a slide whose layout record says `opener: true`: the gallery's `cover`, `cover-split`, `section`, `section-picture`,
+`statement` and `closing`, and any custom record that sets it. There is no list of names in the engine, and a slide without body
+content on another layout is not an opener. The fields:
 
 | Field | Values | What it sets |
 | --- | --- | --- |
@@ -489,14 +492,16 @@ are its message). Every other slide is a supporting slide. The fields:
 | `letterSpacing` | em (-0.1 to 0.5) | Its letter spacing (dropped over a joining script) |
 | `caps` | `none`, `all`, `small` | Its capitals |
 | `align` | `start`, `center`, `end` | Its horizontal alignment (with the tag over the title) |
-| `position` | `top`, `start` | Where the heading group sits (title and displayTitle only; see below) |
+| `position` | `top`, `start` | `design.title` only: the heading group above the body or beside it (see below) |
 | `rule` | `above`, `below`, `none`, or `{ position, width, thickness, color, gap }` | A short rule above or under the heading (FR-18) |
 
-Each field resolves on its own, nearest first: the slide's `design`, the layout record's `design`, the deck's `design`, then the
-theme's `design`. On an opener each level is read `displayTitle` first, then `title`, before the next level. So a layout record's
-`displayTitle.align` beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. (The
-other design keys keep the order slide, deck, theme, layout.) `SlideComposition.design.title` and `.subtitle` hold the merged result,
-and `resolveDesignHints()` names the level and path of each field (`sources['title.align']`, `paths['title.fontSize']`).
+On an opener each level is read `opener.title` first, then `title`, before the next level, so a layout record's `opener.title.align`
+beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` is the
+exception: `design.title.fontSize` never reaches an opener, whose size comes from `opener.title.fontSize` or the engine's display
+growth. `fontWeight`, `color`, `letterSpacing`, `caps`, `align` and `rule` flow from `title` to openers. `design.opener.title`
+takes no `position` (the schema refuses it): `design.title.position` arranges every slide. `SlideComposition.design.title` and
+`.subtitle` hold the merged result, and `resolveDesignHints()` names the level and path of each field (`sources['title.align']`,
+`paths['title.fontSize']`).
 
 A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`width` and
 `thickness` in reference pixels, `width: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
@@ -504,14 +509,14 @@ above the heading's first line or under its last line, at its start edge, in its
 rule above the title. A rule set by a layout record is drawn only where the headings are the slide's message (the guarded rule
 `title-rule`, as LH-130's was); a rule set by the slide, the deck or the theme is drawn on every slide its object reaches.
 
-The 0.37 keys moved: `titleAlignment` is `title.align`, `titlePosition` is `title.position`, FR-19's `titleSize` is
-`title.fontSize` (its `display` keyword, the display size on openers, is `displayTitle.fontSize: 56.25`), FR-18's `titleRule` is
-`title.rule`, and a layout's title region `rule: true` is the record's `design.title.rule: "above"`. `opf fix` moves each of them
-(the fix `move-to-title`); an embedded copy of a gallery record is replaced with the current record (`use-current-record`).
-A layout record's `titleAlignment: "start"` is removed rather than moved: in 0.37 a record's design was the lowest level, so its
-`start` (the engine default) never beat the deck or the theme, and a record's `title.align` now does. The gallery records that wrote
-it (the openers, `agenda-beside`, `list-beside`, `metrics-beside`, `numbers`) set no alignment, so a deck's `title.align` still
-reaches their slides.
+The 0.37 keys moved: `titleAlignment` is `title.align`, `titlePosition` is `title.position`, and a layout's title region
+`rule: true` is the record's `design.title.rule: "above"`. `opf fix` moves each of them (the fix `move-to-title`); an embedded copy
+of a gallery record is replaced with the current record (`use-current-record`). A layout record's `titleAlignment: "start"` is removed
+rather than moved: in 0.37 a record's design was the lowest level, so its `start` (the engine default) never beat the deck or the
+theme, and a record's `title.align` now does. Where a 0.37 deck or theme `titlePosition` beat a layout record that sets another
+position (`cycle`, `matrix` and `vertical-process` set `start`), `opf fix` writes the old value on that slide, so it draws as it
+did; a slide whose layout or theme does not resolve is left alone and listed in `fix.manual` and by `opf/title-position-unresolved`
+with the JSON to add.
 
  `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.
@@ -530,8 +535,8 @@ body) whose `design` sets `title.position: "start"`; an `agenda` slide with `des
 beside its title. A slide without `layout` is composed automatically.
 
 `design.title.fontSize` (OPF 0.38, FR-19) is `auto` (the default) or a number of points: the size a slide title requests when
-no run of it sets one; `design.displayTitle.fontSize` the same for the opener titles. A layout record may set either (a cover record
-that wants larger titles sets `displayTitle.fontSize`). The title area's heading
+no run of it sets one, on every slide but an opener; `design.opener.title.fontSize` the same for the opener titles. A layout record may
+set either (a cover record that wants larger titles sets `opener.title.fontSize`). The title area's heading
 row then takes what the requested size needs, up to the whole content box when the headings stand alone and half of it over a body; see
 [dynamic composition](dynamic-composition.md).
 

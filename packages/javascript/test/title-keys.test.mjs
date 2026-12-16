@@ -430,7 +430,7 @@ test('opf/title-position-unresolved and fix.manual: a layout or a theme that doe
   assert.deepEqual(validate(deck([matrixSlide()], { design: { theme: 'studio' } }), { catalogs: [gallery], only: ['opf/title-position-unresolved'] }).findings, []);
 });
 
-test('the validator: position under design.opener.title names design.title.position, an unknown position gets no guessed value, verticalAlign under a title is not anchor', () => {
+test('the validator: position under design.opener.title names design.title.position, an unknown position gets no guessed value', () => {
   const findingAt = (design, prefix) => validate(deck([{ title: 'T', items: ['a'], design }])).findings.find((finding) => finding.path.startsWith(prefix));
   const opener = findingAt({ opener: { title: { position: 'start' } } }, '/slides/0/design/opener/title');
   assert.match(opener.message, /design\.title\.position/);
@@ -443,13 +443,6 @@ test('the validator: position under design.opener.title names design.title.posit
     assert.match(`${unknown.message} ${unknown.help ?? ''}`, /top/);
     assert.match(`${unknown.message} ${unknown.help ?? ''}`, /start/);
   }
-  const vertical = findingAt({ title: { verticalAlign: 'middle' } }, '/slides/0/design/title');
-  assert.ok(vertical);
-  assert.doesNotMatch(`${vertical.message} ${vertical.help ?? ''}`, /anchor/);
-  assert.ok(!(vertical.fixes ?? []).some((entry) => /anchor/.test(entry.title)));
-  // In a table cell's style it is still the 0.37 rename.
-  const cell = validate(deck([{ title: 'T', table: { columns: ['A', 'B'], rows: [[{ value: 'x', style: { verticalAlign: 'bottom' } }, 'y']] } }])).findings.find((finding) => finding.path.endsWith('/style/verticalAlign'));
-  assert.match(cell.message, /anchor/);
 });
 
 test('a long title under start follows the fit rules of any title: it shrinks to the floor, then overflows with opf/text-overflow', () => {

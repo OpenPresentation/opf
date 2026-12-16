@@ -341,7 +341,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -372,10 +371,6 @@
           "tags": [
             "Openers and closers"
           ],
-          "design": {
-            "contentAlignment": "start",
-            "imageFit": "cover"
-          },
           "direction": "row",
           "regions": [
             {
@@ -425,7 +420,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -461,8 +455,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
-            "imageFit": "cover",
             "variant": "accent1"
           },
           "direction": "row",
@@ -674,8 +666,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
-            "listBullet": "none"
+            "contentBox": true
           },
           "direction": "column",
           "anchor": "middle",
@@ -763,7 +754,6 @@
             "Text"
           ],
           "design": {
-            "contentAlignment": "start",
             "listStyle": "rows"
           },
           "direction": "row",
@@ -849,7 +839,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

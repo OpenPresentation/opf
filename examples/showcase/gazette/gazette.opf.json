@@ -362,8 +362,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
-            "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
           },
@@ -402,7 +400,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -438,8 +435,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
-            "imageFit": "cover",
             "variant": "accent1"
           },
           "direction": "row",
@@ -597,9 +592,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "contentBox": false
-          },
           "direction": "column",
           "regions": [
             {
@@ -750,8 +742,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
-            "listBullet": "none"
+            "contentBox": true
           },
           "direction": "column",
           "anchor": "middle",
@@ -835,7 +826,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

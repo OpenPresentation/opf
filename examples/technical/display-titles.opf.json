@@ -159,7 +159,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -195,7 +194,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -231,7 +229,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "accent1"
           },
           "direction": "column",

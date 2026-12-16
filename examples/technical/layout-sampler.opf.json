@@ -1608,7 +1608,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -1644,7 +1643,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -1698,7 +1696,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -1734,7 +1731,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
@@ -2001,8 +1997,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
-            "listBullet": "none"
+            "contentBox": true
           },
           "direction": "column",
           "anchor": "middle",
@@ -2033,9 +2028,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "contentBox": false
-          },
           "direction": "column",
           "regions": [
             {
@@ -2096,9 +2088,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "contentBox": false
-          },
           "direction": "column",
           "regions": [
             {
@@ -2174,10 +2163,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "contentBox": false,
-            "listBullet": "none"
-          },
           "direction": "column",
           "regions": [
             {
@@ -2633,9 +2618,6 @@
           "tags": [
             "Mixed"
           ],
-          "design": {
-            "contentBox": false
-          },
           "direction": "column",
           "regions": [
             {
@@ -2672,7 +2654,6 @@
             "Mixed"
           ],
           "design": {
-            "listBullet": "none",
             "contentBox": true
           },
           "direction": "column",
@@ -2981,8 +2962,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
-            "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
           },
@@ -3021,8 +3000,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
-            "imageFit": "cover",
             "variant": "accent1"
           },
           "direction": "row",
@@ -3055,10 +3032,6 @@
           "tags": [
             "Openers and closers"
           ],
-          "design": {
-            "contentAlignment": "start",
-            "imageFit": "cover"
-          },
           "direction": "row",
           "regions": [
             {
@@ -3104,7 +3077,6 @@
             "Text"
           ],
           "design": {
-            "contentAlignment": "start",
             "listStyle": "rows"
           },
           "direction": "row",

@@ -7,7 +7,6 @@
     "Text"
   ],
   "design": {
-    "contentAlignment": "start",
     "listStyle": "rows"
   },
   "direction": "row",

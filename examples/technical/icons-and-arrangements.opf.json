@@ -320,9 +320,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "contentBox": false
-          },
           "direction": "column",
           "regions": [
             {

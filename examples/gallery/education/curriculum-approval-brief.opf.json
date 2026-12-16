@@ -371,7 +371,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -491,7 +490,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -514,8 +512,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
-            "listBullet": "none"
+            "contentBox": true
           },
           "direction": "column",
           "anchor": "middle",
@@ -626,7 +623,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

@@ -106,10 +106,6 @@
           "tags": [
             "Openers and closers"
           ],
-          "design": {
-            "contentAlignment": "start",
-            "imageFit": "cover"
-          },
           "direction": "row",
           "regions": [
             {

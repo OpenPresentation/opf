@@ -3,8 +3,8 @@ import {test} from 'node:test';
 import {composeSlide, resolveDesignHints, DESIGN_HINT_KEYS} from '../dist/composition.js';
 import * as root from '../dist/index.js';
 
-// FA-17: every shared design key resolves with one merge, per key: slide design, then deck design, then the
-// layout record's design, then the engine default. SlideComposition.design carries the result, so the render and
+// FA-17, OPF 0.38: every shared design key resolves with one merge, per key, in one order: the slide's design, then the layout
+// record's, then the deck's, then the theme's, then the engine default (the order of PowerPoint's slide, layout and master). SlideComposition.design carries the result, so the render and
 // PPTX engines read the same values composition used.
 const layout = id => design => ({id, design, regions: [{name: 'title'}, {name: 'body-1', accepts: ['text', 'list', 'chart'], max: 1}]});
 const asset = name => `data:image/png;base64,${name}`;
@@ -34,7 +34,7 @@ test('the shared key list; the helper is an engine name on the composition entry
 });
 
 for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
-  test(`${key}: layout only, deck over layout, slide over deck`, () => {
+  test(`${key}: layout only, layout over deck, slide over layout`, () => {
     const record = layout('l')({[key]: layoutValue});
     const slide = {title: 'T', text: 'Body', layout: 'l'};
     // Layout only.
@@ -44,11 +44,22 @@ for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
     assert.equal(hints.paths[key], 'slides.3.layout');
     // No layout, deck or slide value: absent, so the engine default applies.
     assert.equal(resolveDesignHints({slide, layout: layout('plain')({}), slideIndex: 3})[key], undefined);
-    // The deck's value beats the layout's.
-    hints = resolveDesignHints({slide, layout: record, presentation: {design: {[key]: otherValue}}, slideIndex: 3});
+    // The deck alone answers when the record says nothing.
+    hints = resolveDesignHints({slide, layout: layout('plain')({}), presentation: {design: {[key]: otherValue}}, slideIndex: 3});
     assert.equal(hints[key], otherValue);
     assert.equal(hints.sources[key], 'deck');
     assert.equal(hints.paths[key], 'design.' + key);
+    // The layout record's value beats the deck's (OPF 0.38; until 0.37 the deck won).
+    hints = resolveDesignHints({slide, layout: record, presentation: {design: {[key]: otherValue}}, slideIndex: 3});
+    assert.equal(hints[key], layoutValue);
+    assert.equal(hints.sources[key], 'layout');
+    // The theme answers below the deck.
+    hints = resolveDesignHints({slide, layout: layout('plain')({}), theme: {design: {[key]: layoutValue}}, presentation: {design: {[key]: otherValue}}, slideIndex: 3});
+    assert.equal(hints[key], otherValue);
+    // A theme does not set mirror (a layout's own geometry): its value is not read.
+    hints = resolveDesignHints({slide, layout: layout('plain')({}), theme: {design: {[key]: layoutValue}}, presentation: {design: {}}, slideIndex: 3});
+    assert.equal(hints[key], key === 'mirror' ? undefined : layoutValue);
+    if (key !== 'mirror') assert.equal(hints.sources[key], 'theme');
     // The slide's value beats both.
     hints = resolveDesignHints({slide: {...slide, design: {[key]: layoutValue}}, layout: record, presentation: {design: {[key]: otherValue}}, slideIndex: 3});
     assert.equal(hints[key], layoutValue);
@@ -61,7 +72,7 @@ for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
     assert.equal(hints.sources[other], 'slide');
     // The composed slide reports the same effective value.
     assert.equal(composeSlide(slide, {layout: record, presentation: {design: {}}}).design[key], layoutValue);
-    assert.equal(composeSlide(slide, {layout: record, presentation: {design: {[key]: otherValue}}}).design[key], otherValue);
+    assert.equal(composeSlide(slide, {layout: record, presentation: {design: {[key]: otherValue}}}).design[key], layoutValue);
     assert.equal(composeSlide({...slide, design: {[key]: layoutValue}}, {layout: record, presentation: {design: {[key]: otherValue}}}).design[key], layoutValue);
   });
 }
@@ -112,14 +123,14 @@ test('host-resolved deck values rank with the deck design: below the slide, abov
 
 const alignments = result => Object.fromEntries(result.items.map(item => [item.field, item.alignment]));
 
-test('layout title.align and contentAlignment align title and content; the deck overrides contentAlignment, the slide both', () => {
+test('layout title.align and contentAlignment align title and content above the deck; the slide overrides both', () => {
   const record = layout('centered')({title: { align: 'center' }, contentAlignment: 'end'});
   const slide = {title: 'Title', text: 'Body', layout: 'centered'};
   assert.deepEqual(alignments(composeSlide(slide, {layout: record})), {title: 'center', text: 'right'});
   // Without a layout record the engine default (left) applies.
   assert.deepEqual(alignments(composeSlide(slide, {})), {title: 'left', text: 'left'});
-  // OPF 0.38: the record's title.align beats the deck's; the deck's contentAlignment still beats the record's.
-  assert.deepEqual(alignments(composeSlide(slide, {layout: record, presentation: {design: {title: { align: 'start' }, contentAlignment: 'start'}}})), {title: 'center', text: 'left'});
+  // OPF 0.38: the record's title.align and contentAlignment beat the deck's (one cascade for every key).
+  assert.deepEqual(alignments(composeSlide(slide, {layout: record, presentation: {design: {title: { align: 'start' }, contentAlignment: 'start'}}})), {title: 'center', text: 'right'});
   // The slide's title.align beats the record.
   assert.deepEqual(alignments(composeSlide({...slide, design: {title: {align: 'start'}}}, {layout: record})), {title: 'left', text: 'right'});
   // The slide's design wins over the deck and the layout.
@@ -134,13 +145,14 @@ test('a cover keeps tag, title and subtitle together under the layout title.alig
   assert.deepEqual(alignments(composeSlide({...cover, design: {contentAlignment: 'start'}}, {layout: record})), {tag: 'left', title: 'center', subtitle: 'left'});
 });
 
-test('layout contentBox draws body cards unless the deck or the slide says otherwise', () => {
+test('layout contentBox draws body cards unless the slide says otherwise; the deck answers only where the record says nothing', () => {
   const record = layout('cards')({contentBox: true});
   const slide = {title: 'Cards', blocks: [{text: 'a'}, {text: 'b'}]};
   const frames = result => result.items.filter(item => item.frameBox).length;
   assert.equal(frames(composeSlide(slide, {layout: record})), 2);
   assert.equal(frames(composeSlide(slide, {})), 0);
-  assert.equal(frames(composeSlide(slide, {layout: record, presentation: {design: {contentBox: false}}})), 0);
+  assert.equal(frames(composeSlide(slide, {layout: record, presentation: {design: {contentBox: false}}})), 2);
+  assert.equal(frames(composeSlide(slide, {layout: layout('plain')({}), presentation: {design: {contentBox: true}}})), 2);
   assert.equal(frames(composeSlide({...slide, design: {contentBox: false}}, {layout: record})), 0);
   assert.equal(frames(composeSlide({...slide, design: {contentBox: true}}, {layout: layout('flat')({contentBox: false})})), 2);
 });
@@ -152,8 +164,9 @@ test('layout listBullet image attaches the organization icon logo, and reports a
   const withLogo = composeSlide(slide, {layout: record, presentation});
   const item = withLogo.items.find(entry => entry.field === 'items');
   assert.deepEqual(item.bulletImage, {source: asset('icon'), path: 'organization.logo.icon'});
-  // The deck's `character` beats the layout's `image`.
-  assert.equal(composeSlide(slide, {layout: record, presentation: {...presentation, design: {listBullet: 'character'}}}).items.find(entry => entry.field === 'items').bulletImage, undefined);
+  // The layout's `image` beats the deck's `character` (OPF 0.38); the slide's own wins.
+  assert.ok(composeSlide(slide, {layout: record, presentation: {...presentation, design: {listBullet: 'character'}}}).items.find(entry => entry.field === 'items').bulletImage);
+  assert.equal(composeSlide({...slide, design: {listBullet: 'character'}}, {layout: record, presentation}).items.find(entry => entry.field === 'items').bulletImage, undefined);
   const unresolved = composeSlide(slide, {layout: record, presentation: {design: {}}, slideIndex: 4});
   assert.deepEqual(unresolved.diagnostics.map(({code, path}) => ({code, path})), [{code: 'unresolved-content', path: 'slides.4.layout'}]);
 });
@@ -173,7 +186,8 @@ test('the effective imageFit is the fit of every image item that sets none: cove
   const fit = (slide, options) => composeSlide(slide, options).items.find(item => item.field === 'image').image.fit;
   assert.equal(composeSlide({title: 'T', image: asset('x')}, {layout: record}).design.imageFit, 'contain');
   assert.equal(fit({title: 'T', image: asset('x')}, {layout: record}), 'contain');
-  assert.equal(fit({title: 'T', image: asset('x')}, {layout: record, presentation: {design: {imageFit: 'stretch'}}}), 'stretch');
+  assert.equal(fit({title: 'T', image: asset('x')}, {layout: record, presentation: {design: {imageFit: 'stretch'}}}), 'contain');
+  assert.equal(fit({title: 'T', image: asset('x'), design: {imageFit: 'stretch'}}, {layout: record}), 'stretch');
   // WI-3 (P33): a slide with no layout shows its pictures whole; a layout record without an imageFit keeps the engine default.
   assert.equal(fit({title: 'T', image: asset('x')}, {}), 'contain');
   assert.equal(fit({title: 'T', image: asset('x')}, {layout: {id: 'plain', regions: [{name: 'title'}, {name: 'body-1', accepts: ['image'], max: 1}]}}), 'cover');

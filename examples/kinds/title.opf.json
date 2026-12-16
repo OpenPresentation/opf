@@ -62,8 +62,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
-            "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
           },
@@ -102,7 +100,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",

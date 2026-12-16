@@ -11,8 +11,6 @@
     "title": {
       "rule": "above"
     },
-    "contentAlignment": "start",
-    "imageFit": "cover",
     "variant": "accent1"
   },
   "direction": "row",

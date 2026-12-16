@@ -238,7 +238,6 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
