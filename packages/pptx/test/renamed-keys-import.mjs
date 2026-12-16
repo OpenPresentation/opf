@@ -45,4 +45,20 @@ const note = upgradeTag({v: 1, role: 'entry', slide: 0, entry: 0, number: 1, kin
 assert.equal(note.link, 'https://example.com/r');
 assert.equal(note.url, undefined);
 
+// Authored identifiers are opaque, even when their spelling was a structural key in 0.36.
+const ids = {
+  assets: {verticalAlign: './picture.png'},
+  metadata: {variables: {organizationId: 'literal', languageFamily: 'ea'}},
+  catalogs: {languageFamily: {fontSchemes: {minFontSize: {languageFamily: 'ea'}}}},
+};
+assert.deepEqual(upgradeTag(ids, 'document'), {
+  ...ids,
+  catalogs: {languageFamily: {fontSchemes: {minFontSize: {scriptGroup: 'eastAsian'}}}},
+});
+const authoredChart = {kind: 'chart', data: [{organizationId: 'EMEA', minFontSize: 4}, {organizationId: 'APAC', minFontSize: 9}]};
+assert.equal(upgradeTag(authoredChart, 'data'), authoredChart);
+const keyedDeck = {slides: [{title: 'Keys'}], assets: {verticalAlign: './picture.png', minFontSize: './another-picture.png'}};
+const keyedRoundTrip = await fromPptx(await toPptx(keyedDeck));
+assert.deepEqual(keyedRoundTrip.assets, keyedDeck.assets);
+
 console.log('Renamed keys: a 0.36 PowerPoint file imports as valid 0.37 OPF, records written now use the new spelling, current records are not copied.');
