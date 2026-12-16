@@ -31,8 +31,8 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	const doc = readFileSync(new URL('../../../docs/validate.md', import.meta.url), 'utf8');
 	// OPF 0.19 (RR-79) added the template rules (layout-template, layout-region) and the binding warnings (region-unknown,
 	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped; FR-19 added display-title-ignored (OPF 0.38 title keys); FR-13 text-option-unsupported-payload, run-weight-bold,
-	// text-option-ignored and tag-size-raised.
-	assert.equal(validationRules.length, 131);
+	// text-option-ignored and tag-size-raised. FR-21 added block-size-clamped.
+	assert.equal(validationRules.length, 132);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);
@@ -51,13 +51,13 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	// opf/unused-beat and FA-29's opf/language-tag; the four taste rules are gone. DD-27 added two info findings on a deck's rhythm
 	// (opf/background-monotony, opf/many-words), measured against 200 designed decks. The rest of these categories are the engine's data, highlight, variable
 	// and narrative warnings. FR-19 added opf/display-title-ignored (layout), FR-13 its typography warnings (opf/run-weight-bold, opf/text-option-ignored, opf/tag-size-raised).
-	const engineWarnings = ['opf/arrangement-adapted', 'opf/chart-option-adapted', 'opf/chart-value-not-numeric', 'opf/data-cell-type', 'opf/chart-mapping-adapted', 'opf/chart-highlight-adapted', 'opf/chart-series-dropped', 'opf/text-option-ignored', 'opf/run-weight-bold', 'opf/tag-size-raised', 'opf/table-color-scale-no-data', 'opf/table-color-scale-range', 'opf/chart-bands-order', 'opf/chart-bands-unsupported', 'opf/metric-gauge-range', 'opf/metric-gauge-value', 'opf/metric-data-stale', 'opf/metric-data-aggregate', 'opf/metric-data-empty', 'opf/metric-data-delta', 'opf/metric-unit-repeated', 'opf/embed-credentials', 'opf/datasource-credentials', 'opf/dataset-stale', 'opf/code-highlight-out-of-range', 'opf/code-highlight-range-reversed', 'opf/variable-builtin-missing', 'opf/variable-group-omitted', 'opf/duration-outside-narrative', 'opf/narrative-duration-range'];
+	const engineWarnings = ['opf/arrangement-adapted', 'opf/block-size-clamped', 'opf/chart-option-adapted', 'opf/chart-value-not-numeric', 'opf/data-cell-type', 'opf/chart-mapping-adapted', 'opf/chart-highlight-adapted', 'opf/chart-series-dropped', 'opf/text-option-ignored', 'opf/run-weight-bold', 'opf/tag-size-raised', 'opf/table-color-scale-no-data', 'opf/table-color-scale-range', 'opf/chart-bands-order', 'opf/chart-bands-unsupported', 'opf/metric-gauge-range', 'opf/metric-gauge-value', 'opf/metric-data-stale', 'opf/metric-data-aggregate', 'opf/metric-data-empty', 'opf/metric-data-delta', 'opf/metric-unit-repeated', 'opf/embed-credentials', 'opf/datasource-credentials', 'opf/dataset-stale', 'opf/code-highlight-out-of-range', 'opf/code-highlight-range-reversed', 'opf/variable-builtin-missing', 'opf/variable-group-omitted', 'opf/duration-outside-narrative', 'opf/narrative-duration-range'];
 	assert.equal(validationRules.filter((info) => ['accessibility', 'layout', 'content'].includes(info.category) && !engineWarnings.includes(info.id)).length, 42);
 	assert.equal(findValidationRule('variable-unfilled').category, 'format');
 	for (const gone of ['font-family-count', 'slide-word-count', 'title-position', 'small-cell', 'unfilled-variable', 'invalid-document', 'catalog-reference', 'deprecated-catalog-id', 'catalog-source'])
 		assert.equal(findValidationRule(gone), undefined, gone);
 	// Only the composition-cost rules build layouts.
-	assert.deepEqual(validationRules.filter((info) => info.cost === 'composition').map((info) => info.name).sort(), ['arrangement-adapted', 'background-monotony', 'centered-body', 'chart-label-collision', 'display-title-ignored', 'furniture-wraps', 'icon-dropped', 'image-resolution', 'layout-failed', 'layout-unplaced', 'min-font-size', 'reading-order', 'region-full', 'region-kind', 'region-unknown', 'shape-off-slide', 'text-contrast', 'text-on-image', 'text-overflow', 'text-shrunk', 'tight-spacing', 'timeline-period-short', 'unresolved-content', 'variable-overflow']);
+	assert.deepEqual(validationRules.filter((info) => info.cost === 'composition').map((info) => info.name).sort(), ['arrangement-adapted', 'background-monotony', 'block-size-clamped', 'centered-body', 'chart-label-collision', 'display-title-ignored', 'furniture-wraps', 'icon-dropped', 'image-resolution', 'layout-failed', 'layout-unplaced', 'min-font-size', 'reading-order', 'region-full', 'region-kind', 'region-unknown', 'shape-off-slide', 'text-contrast', 'text-on-image', 'text-overflow', 'text-shrunk', 'tight-spacing', 'timeline-period-short', 'unresolved-content', 'variable-overflow']);
 });
 
 test('docs/validate.md carries the current generated rule reference', () => {

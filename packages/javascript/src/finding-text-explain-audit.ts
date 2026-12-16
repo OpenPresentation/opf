@@ -123,6 +123,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 70, y: 10, width: 0.2, height: 0.1 }] },
     { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 0.7, y: 0.1, width: 0.2, height: 0.1 }] },
   ),
+  "opf/block-size-clamped": ex(
+    "Ask for a size the cell holds (or a fraction of the cell, up to 1), or give the block a larger cell.",
+    { title: "Route", blocks: [{ shape: "rightArrow", size: { widthPx: 1200 }, text: "Ship" }, { text: "The route ends at the dock." }] },
+    { title: "Route", blocks: [{ shape: "rightArrow", size: { width: 0.6 }, text: "Ship" }, { text: "The route ends at the dock." }] },
+  ),
   "opf/chart-label-collision": ex(
     "Set the line where a bar or the area leaves room beside it at one of its ends, or give each reference its own value, so its label has a free place.",
     { title: "Results", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12], ["Q2", 18], ["Q3", 22], ["Q4", 26]] }, referenceLines: [{ value: 6, label: "Floor" }] } },
