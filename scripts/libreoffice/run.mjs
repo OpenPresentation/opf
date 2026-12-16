@@ -281,7 +281,7 @@ async function main() {
   prepareOutputDirectory(options.out);
   const core = await import("@openpresentation/opf");
   engines.core = core;
-  const selection = options.qualification ? qualificationSelection(options.qualification, { tier: options.tier }) : null;
+  const selection = options.qualification ? qualificationSelection(options.qualification, { tier: options.tier, ids: options.cases }) : null;
   const cases = selectCases([...(await corpusCases({ tier: options.tier })), ...(selection?.cases ?? [])], options.cases);
   const report = { schemaVersion: 1, environment: identities(soffice), profiles: {}, cases: [] };
   console.log(`libreoffice: ${report.environment.libreoffice}; ${cases.length} cases; profiles ${options.profiles.join(", ")}${selection ? `; tier ${options.tier}: ${selection.cases.length} manifest files` : ""}`);

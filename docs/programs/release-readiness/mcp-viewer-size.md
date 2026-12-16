@@ -127,3 +127,32 @@ The catalog-free entries stay within their gzip budgets (`check:catalog-free`); 
 - **The date names and number locales**: already one joined string per language; nothing repeats.
 - **Code the viewer never reaches**: on 14170de4f nothing; no Node file API module is in the bundle, and the other inputs are reached as the 2026-11-16 section says. With embed, `@openpresentation/opf-render/live-embeds` is in it (2,309 bytes of script), imported by the editor's presenter, which mounts it only when a host passes `embeds`; the viewer passes none. Its other embed code is reached: the editor's embed options (3,063) and the exporter's embed record (2,091). A viewer-only stub for 2,309 bytes would need a test that proves the viewer can never pass `embeds` through the workspace to the presenter, and was not taken.
 - **Escapes**: what is left after the gallery step is in template literals (already delimited by a backtick), regular expressions (10,130 bytes, mostly `\`) and the CSS; none has a provably identical spelling that is shorter.
+
+## 2026-12-16: the 0.38.0 cut (opf#1633), packed data tables
+
+The 0.38.0 format changes (FR-12 to FR-21) were landing with the floor at 800,000. Three build-time steps, each proven identical, pack the viewer's data tables and put the floor back at 1,000,000. Node 24, esbuild 0.28.2, on `main` at 61666026e.
+
+| Tree | Frame bytes before | Headroom before | Frame bytes after | Headroom after |
+| --- | ---: | ---: | ---: | ---: |
+| `main` (61666026e) | 9,453,136 | 1,032,624 | 8,805,471 | 1,680,289 |
+| `main` with FR-14, FR-12, FR-13, FR-20 and FR-21 merged (measured) | 9,699,046 | 786,714 | 9,030,462 | 1,455,298 |
+| the same plus FR-17, FR-18, FR-19, FR-16 and FR-15 (estimated, below) | about 9,818,200 | about 667,500 | about 9,137,900 | about 1,347,800 |
+
+**The worst case.** A scratch branch (`codex/rr-viewer-headroom-measure`, never pushed) merged the open format pull requests into `main` in the order FR-14 (#1622), FR-12 (#1626), FR-13 (#1635), FR-20 (#1627), FR-21 (#1613): conflicts in documentation, tests and generated baselines took `main`'s side, and conflicts in code and schemas were resolved by keeping both sides (one side's version of two chart-color hunks of `rules-accessibility.ts` in FR-20, where both rewrote the same lines). Core built with its type check. FR-17 (#1601), FR-18 (#1617), FR-19 (#1607), FR-16 (#1611) and FR-15 (#1609) conflict with that tree in the shape text, icon and heading code of `composition.ts`, so each is estimated as the growth its own branch shows over its merge base, built the same way: before the cut 22,065, 37,642, 18,061, 25,401 and 15,989 bytes (119,158), after it 20,506, 34,294, 16,460, 22,362 and 13,841 (107,463). The estimate is additive: the five merged pull requests grew the frame by 245,910 bytes together and by 245,951 as the sum of their branches' growths (FR-12 77,197, FR-13 69,974, FR-14 65,010, FR-20 18,623, FR-21 15,147).
+
+### Taken
+
+The viewer build (`packages/mcp/scripts/app-packed.mjs`, `app-data.mjs`) writes each data table as the base64 of its JSON text compressed with raw DEFLATE (Node's zlib, level 9), and the module builds the value when it loads with `app/unpack.js`: `atob`, fflate's `inflateSync` (already in the viewer for the PPTX export's zip code, so no new library) and `JSON.parse`. Nothing is run from a string, so the sandbox's CSP (no `unsafe-eval`) is unaffected; this is the data half of option 1 above, which needs no host test because it runs no code it decompressed. Other consumers of the packages are unchanged.
+
+What makes each step identical: a table is packed only when its initializer is a literal of JSON values or the compact form of core's generator (an arrow function called at once); the build evaluates it and stops unless the value is a tree of plain, extensible, unshared objects and arrays of JSON values (no frozen object, accessor, `__proto__` key, `-0`, `NaN` or shared object, which a literal and `JSON.parse` would build differently), and unless `app/unpack.js` itself returns a value that is deeply and strictly equal (`isDeepStrictEqual`) with the same JSON text. Only the packed statements and the unpacker's import change. `test/app-packed.test.mjs` bundles the schemas, font-policy, symbol-font-encodings, shape-geometry, composition and gallery entries and the font manifest as the viewer bundles them, imports the bundle, and compares every data export with the published packages (deeply and strictly, with the same freezing tree), checks that `schemas.<name>` and `schemaEntries[].schema` are still the same objects, compares every preset's geometry and adjustments and every symbol code of every symbol font, and checks the rewrite's failure paths; `test/app-data.test.mjs` does the same for the gallery and font manifest modules as before.
+
+1. **The JSON Schemas** (the 14 schema literals of core's `src/generated/schemas.ts`): frame -233,838 (9,453,136 to 9,219,298).
+2. **Core's other generated tables**: the DrawingML preset geometry, the font policy, the symbol-font encodings and the engine data (defaults and vocabularies): frame -255,489 (to 8,963,809).
+3. **The gallery data and the renderer's font manifest**, packed instead of the compact expressions of 2026-11-26: frame -158,338 (to 8,805,471).
+
+Load time: the viewer page of `main` and of the three steps together in Chromium (Playwright), served with the restrictive default CSP, a fresh context per run (no code cache), the two pages alternating; DOMContentLoaded medians before and after: 725.3 and 703.5 ms (30 runs each), 580.4 and 554.0 ms (40), 3,273.5 and 3,127.3 ms at 4x CPU throttling (25). A first throttled set of 15 runs gave 5,311.9 and 5,860.8 ms on a loaded machine, with each page's runs spread over more than 3.4 s, so it measures nothing. Inflating about 1.2 MB of JSON text and parsing it as JSON is no slower than parsing the same values as JavaScript literals; no slowdown is measurable at the page.
+
+### Measured and not taken
+
+- **Roboto Regular (the startup face) compressed**: its 159,108 bytes are 212,144 as base64; raw DEFLATE would take that to 126,816 (-85,328) and Brotli (fontkit's decoder is in the viewer) to 103,556 (-108,588). It changes `app/fonts.ts` and was not needed.
+- **Ajv's `inlineRefs: false`** for the precompiled validators: 82,224 bytes less generated source, but the errors would have to be proven equal to Ajv's with its default options again, and it was not needed.
