@@ -14,10 +14,10 @@ const base = {seed: 1, timestamp: '2026-11-24T00:00:00Z', zipDate: '2026-11-24T0
 const heading = 'Scale the pilot to four teams in January.';
 const body = 'A paragraph of body text that is long enough to wrap onto a second and a third line inside its text box, so that every wrapped line ends in a space that hangs at the wrap.';
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {layout: 'statement', title: heading, design: {titleAlignment: 'end'}},
-  {layout: 'statement', title: heading, design: {titleAlignment: 'center'}},
-  {title: 'Right-aligned body', design: {titleAlignment: 'end', contentAlignment: 'end'}, blocks: [{text: body}]},
-  {title: 'Centered body', design: {titleAlignment: 'center', contentAlignment: 'center'}, blocks: [{text: body}]},
+  {layout: 'statement', title: heading, design: {title: { align: 'end' }}},
+  {layout: 'statement', title: heading, design: {title: { align: 'center' }}},
+  {title: 'Right-aligned body', design: {title: { align: 'end' }, contentAlignment: 'end'}, blocks: [{text: body}]},
+  {title: 'Centered body', design: {title: { align: 'center' }, contentAlignment: 'center'}, blocks: [{text: body}]},
   {title: 'Start-aligned body', blocks: [{text: body}]},
 ]};
 const EMU = 9525;

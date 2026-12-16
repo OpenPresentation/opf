@@ -476,7 +476,7 @@ switchDimension(editor, "font-schemes", "georgia");                      // /des
 switchDimension(editor, "charts", "line", { slideIndex: 1 });            // /slides/1/chart/type
 switchDimension(editor, "blocks", "list", { path: "slides.2.blocks.0" }); // replace one block
 editor.undo();                                                            // one step per switch
-const { patches, presentation } = prepareDimensionSwitch(editor.presentation, "themes", "classic"); // preview only
+const { patches, presentation } = prepareDimensionSwitch(editor.presentation, "themes", "studio"); // preview only
 ```
 
 | Dimension | Document patch | Notes |
@@ -565,7 +565,7 @@ Color variants (RR-96, needs core 0.23): `@openpresentation/opf-editor/design-va
 ```js
 import { setDesignOption, setOrganizationLogo, setHeaderFooterZone, insertZoneValue, insertZoneLogo, getDesignOption, designWarnings } from "@openpresentation/opf-editor/design-options";
 
-setDesignOption(editor, "titleAlignment", "center", { slideIndex: 2 });   // /slides/2/design/titleAlignment
+setDesignOption(editor, "title.align", "center", { slideIndex: 2 });   // /slides/2/design/title/align
 setDesignOption(editor, "watermark", { src: "asset:mark", opacity: 0.1 }); // merges into an existing watermark; false hides an inherited one
 setOrganizationLogo(editor, "all", "asset:logo");                         // organization.logo: one image for every shape
 setOrganizationLogo(editor, "icon", "asset:mark-white", { background: "onDark" }); // a shape's own image for dark backgrounds (the rest keeps what it had)
@@ -577,7 +577,9 @@ insertZoneLogo(editor, "header", "start");                                 // th
 
 | Option | Writes | Values |
 | --- | --- | --- |
-| `titleAlignment`, `contentAlignment` | `design.titleAlignment`, `design.contentAlignment` | `start`, `center`, `end` |
+| `title.align`, `displayTitle.align`, `subtitle.align`, `contentAlignment` | `design.title.align`, `design.displayTitle.align`, `design.subtitle.align`, `design.contentAlignment` | `start`, `center`, `end` |
+| `title.position` | `design.title.position` | `top`, `start` |
+| `title.fontSize`, `displayTitle.fontSize`, `subtitle.fontSize` | `design.title.fontSize` and the others | `auto`, or points up to 4000 |
 | `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `contentBox` | `design.contentBox` | `true`, `false` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |

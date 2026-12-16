@@ -2,7 +2,7 @@
 
 Catalog records are reusable presets that OPF documents reference by id. This page summarizes every catalog companion schema in `spec/schemas/`. The top-level presentation schema has its own [schema reference](schema-reference.md), and the report format every tool shares has the [validation results reference](finding-schema-reference.md).
 
-OPF documents usually reference these records with string ids such as `design.theme = "minimal"`, `tone = "formal"`, or `chart.type = "line"`. Dense examples may also embed catalog sources or inline records under `catalogs`.
+OPF documents usually reference these records with string ids such as `design.theme = "studio"`, `tone = "formal"`, or `chart.type = "line"`. Dense examples may also embed catalog sources or inline records under `catalogs`.
 
 ## Audience
 
@@ -341,14 +341,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `name`
-- Purpose: A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor, and the 'title' a rule; the content rules belong on body regions. At most one of each; a 'subtitle' needs a 'title'.
+- Purpose: A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule or design.displayTitle.rule (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `name` | yes | `enum:title \| subtitle` | 'title' or 'subtitle'. |
 | `size` | no | `ref:RegionSize` |  |
 | `anchor` | no | `enum:top \| middle \| bottom` | Vertical position of the heading group in its area when the area is sized (a number): 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at... |
-| `rule` | no | `boolean` | 'title' only: draw a short accent rule (80 by 5 px at a 720 px short edge) half a gap above the title, at the title's start edge, on a slide with a title and no tag; a tag is the group's eyebrow and takes the rule's p... |
 
 #### Split
 
@@ -391,15 +390,16 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `titleAlignment` | no | `enum:start \| center \| end` | Horizontal alignment of the title heading area. Logical, as design.titleAlignment of a deck: 'start' is the edge a paragraph starts on. |
-| `titlePosition` | no | `enum:top \| start` | Where the heading group sits, as design.titlePosition of a deck: 'top' above the body, or 'start' beside it in a column of two fifths of the content width on the reading side. A record writes its regions under its tit... |
-| `titleSize` | no | `oneOf:enum:auto \| display / number` | As design.titleSize of a deck, for the slides that use this layout: the size of a slide title that sets no run fontSize. 'auto' (the default): the engine's size. 'display': the display size (56.25 pt) on a slide witho... |
+| `title` | no | `ref:TitleStyle` | As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and... |
+| `displayTitle` | no | `ref:TitleStyle` | As design.displayTitle of a deck, for the slides that use this layout: the title of an opener (a cover, cover-split, section, section-picture, closing or statement slide, or a slide without body content); each field i... |
+| `subtitle` | no | `ref:SubtitleStyle` | As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule. |
 | `contentAlignment` | no | `enum:start \| center \| end` | Horizontal alignment of the body regions. Logical, as design.contentAlignment of a deck: 'start' is the edge a paragraph starts on. |
 | `contentBox` | no | `boolean` | Whether the body regions are drawn inside a visible card or surface. |
 | `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the pictu... |
 | `listBullet` | no | `enum:character \| image \| none` | Marker style of lists: 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists). |
 | `listStyle` | no | `enum:stack \| rows` | As design.listStyle of a deck: 'stack' or 'rows' (ruled rows) for the lists of slides using this layout. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |
+| `tag` | no | `ref:TagStyle` | As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant / ref:LayoutVariantRole` | The color variant slides on this layout draw on: a background slot ('accent1', 'dark1', ...) or the ColorVariant object, as design.variant, or a value relative to the deck's own variant (LayoutVariantRole: 'surface',... |
 
 #### LayoutVariantRole
@@ -459,7 +459,7 @@ _No named properties._
 | `description` | no | `string` | Curator-written prose that explains what this beat should accomplish. |
 | `instructions` | no | `string` | Short author-facing instruction for the beat typically one phrase. Complements 'description' with a concise directive. |
 | `type` | no | `enum:text \| list \| image \| video \| embed \| chart \| table \| code \| metric \| quote \| timeline \| diagram` | Default content kind for the beat's slide: the same values as Slide.type. Helps engines and planners choose a layout when only the beat is known. |
-| `layout` | no | `string` | Suggested layout id for the beat's slide, e.g. 'section-divider', 'title-slide', 'text-left'. Resolves the same way as Slide.layout against catalogs.layouts and the default catalog at https://www.pptx.gallery/layouts. |
+| `layout` | no | `string` | Suggested layout id for the beat's slide, e.g. 'section', 'cover', 'two-column'. Resolves the same way as Slide.layout against catalogs.layouts and the default catalog at https://www.pptx.gallery/layouts. |
 | `thoughtCues` | no | `array<string>` | Optional speaker or thinking cues for the beat: questions the slide should answer. A planner or author turns them into the slide's notes; no engine copies them there on its own. |
 
 ## Purpose
@@ -528,7 +528,7 @@ _No named properties._
 | `background` | no | `ref:ThemeBackground` |  |
 | `variants` | no | `array<ref:ThemeVariant>` | The color variants the theme offers (OPF 0.23), for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme... |
 | `dimensions` | no | `enum:16:9 \| 4:3 \| 16:10 \| 1:1 \| 4:5 \| 9:16 \| letter \| a4 \| widescreen \| standard` | Default slide size for this theme. Accepts the same preset values as design.dimensions.preset. |
-| `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for titleAlignment, titlePosition, titleSize, contentAlignment, c... |
+| `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, displayTitle, subtitle, contentAlignment, contentBox,... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 

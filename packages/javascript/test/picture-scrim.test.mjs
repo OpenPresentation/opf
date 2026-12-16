@@ -52,8 +52,8 @@ test('the form follows where the text sits: a gradient from the bottom, the top 
   // A centered cover title: a band across the text that fades out above and below.
   // Wave 5: LH-129 grows a cover title to its 75 px display size, which stays a band (below); the band's proportions are pinned at the
   // 54 px role size (fill: false), where its fade is longer than the solid part.
-  assert.equal(composed(deck([{ title: 'Part two', design: { ...picture(), titleAlignment: 'center' } }])).result.backgroundImage.scrims?.[0].form, 'band');
-  const band = composed(deck([{ title: 'Part two', design: { ...picture(), titleAlignment: 'center' } }]), 0, { fill: false }).result.backgroundImage.scrims?.[0];
+  assert.equal(composed(deck([{ title: 'Part two', design: { ...picture(), title: { align: 'center' } } }])).result.backgroundImage.scrims?.[0].form, 'band');
+  const band = composed(deck([{ title: 'Part two', design: { ...picture(), title: { align: 'center' } } }]), 0, { fill: false }).result.backgroundImage.scrims?.[0];
   assert.equal(band.form, 'band');
   assert.equal(band.edge, undefined);
   assert.deepEqual([band.stops[0].opacity, band.stops.at(-1).opacity], [0, 0]);
@@ -96,7 +96,7 @@ test('a slide with no text on the picture, and text on a card, get no scrim', ()
 });
 
 test('header and footer text get scrims of their own at their edges, and the muted color reads too', () => {
-  const { context, result } = composed(deck([{ title: 'The trails are busier than ever', design: { ...picture({ appearance: 'dark' }), titleAlignment: 'center', header: { start: { text: 'Parks review' } }, footer: { start: { text: 'Parks department' } } } }]));
+  const { context, result } = composed(deck([{ title: 'The trails are busier than ever', design: { ...picture({ appearance: 'dark' }), title: { align: 'center' }, header: { start: { text: 'Parks review' } }, footer: { start: { text: 'Parks department' } } } }]));
   const scrims = result.backgroundImage.scrims;
   assert.equal(scrims.length, 3, 'the body\'s, the header\'s and the footer\'s');
   assert.deepEqual(scrims.map((scrim) => scrim.edge ?? scrim.form), ['band', 'top', 'bottom']);
@@ -141,7 +141,7 @@ test('opf/text-on-image notes the scrim, and says contrast cannot be guaranteed 
   assert.match(off.help, /overlay: false/);
   // The rule reads the slide's own tone: light text on a dark-toned picture.
   const [toned] = findings({ appearance: 'dark' });
-  assert.equal(toned.measured.textColor.toUpperCase(), '#FFFFFF');
+  assert.equal(toned.measured.textColor.toUpperCase(), '#F8F5EF', 'light1 of the engine default scheme (studio)');
 });
 
 test('a right-to-left slide is covered whole', () => {

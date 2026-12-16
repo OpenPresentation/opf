@@ -33,11 +33,11 @@ const source = {
   narrative: 'problem-solution', takeaway: ['Ship it'], duration: 20, tags: ['gallery:test'],
   variables: {risk: '#C0392B'},
   assets: {'acme-logo': {src: logo, alt: 'Acme logo'}, unrelated: 'https://example.com/unused.png'},
-  design: {theme: 'bold', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: {type: 'solid', color: '#FAFAFA'},
+  design: {theme: 'studio', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: {type: 'solid', color: '#FAFAFA'},
     contentAlignment: 'center'},
   catalogs: {custom: {layouts: {'hero-title': layoutRecord, 'never-used': unused}}},
   slides: [
-    {id: 'intro', beat: 'problem', layout: 'hero-title', title: 'Hello', subtitle: 'World', design: {titleAlignment: 'center', contentBox: false}},
+    {id: 'intro', beat: 'problem', layout: 'hero-title', title: 'Hello', subtitle: 'World', design: {title: { align: 'center' }, contentBox: false}},
     {id: 'body', layout: 'cover', title: 'Second', subtitle: 'Slide', design: {background: {type: 'solid', color: '#102030'}}},
     {layout: 'cover', title: 'Third', subtitle: 'Inherits'}
   ]
@@ -81,7 +81,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const slide = dec.decode(entries['ppt/slides/slide1.xml']);
   assert.match(slide, /<\/p:spTree><p:custDataLst><p:tags r:id="rIdOpfSlide"\/><\/p:custDataLst><\/p:cSld>/);
   const record = tagValue(dec.decode(entries['ppt/tags/opfSlide1.xml']));
-  assert.deepEqual({id: record.id, beat: record.beat, layout: record.layout, design: record.design}, {id: 'intro', beat: 'problem', layout: 'hero-title', design: {titleAlignment: 'center', contentBox: false}});
+  assert.deepEqual({id: record.id, beat: record.beat, layout: record.layout, design: record.design}, {id: 'intro', beat: 'problem', layout: 'hero-title', design: {title: { align: 'center' }, contentBox: false}});
   for (const key of ['structure', 'background', 'style']) assert.match(record.native[key], /^[0-9a-f]{14}$/);
   // Tags carry no typeface attribute, so package font inventories are unchanged.
   for (const part of Object.keys(entries).filter(path => path.startsWith('ppt/tags/'))) assert.doesNotMatch(dec.decode(entries[part]), /typeface=/);
@@ -96,7 +96,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.deepEqual(deck.assets, source.assets, 'Unreferenced assets return as authored.');
   assert.deepEqual(deck.catalogs, source.catalogs, 'Native layout tags retain all reachable custom layouts');
   assert.deepEqual(deck.slides.map(slide => [slide.id, slide.beat, slide.layout]), [['intro', 'problem', 'hero-title'], ['body', undefined, 'cover'], [undefined, undefined, 'cover']]);
-  assert.deepEqual(deck.slides.map(slide => slide.design), [{titleAlignment: 'center', contentBox: false}, {background: {type: 'solid', color: '#102030'}}, undefined],
+  assert.deepEqual(deck.slides.map(slide => slide.design), [{title: { align: 'center' }, contentBox: false}, {background: {type: 'solid', color: '#102030'}}, undefined],
     'Inherited backgrounds are not repeated as slide overrides; local ones return as authored.');
   // The reimported document exports again and keeps its references.
   const again = await read(await toPptx(deck));
@@ -134,7 +134,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const {deck, provenance} = await read(modify(exported, entries => text(entries, 'ppt/theme/theme1.xml', xml => xml.replace(/<a:accent1>[\s\S]*?<\/a:accent1>/, '<a:accent1><a:srgbClr val="00FF00"/></a:accent1>'))));
   // Stored references win only while the theme matches; FF-24's recovered scheme is the observed fallback.
   assert.deepEqual(deck.design.colorScheme, {id: 'boost', accent1: '#00FF00'});
-  assert.notEqual(deck.design.theme, 'bold');
+  assert.notEqual(deck.design.theme, 'studio');
   assert.equal(deck.design.fontScheme, 'arial');
   assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [['design-reference-changed', 'design.theme'], ['design-reference-changed', 'design.colorScheme']]);
   assert.match(provenance[1].message, /accent1/);
@@ -147,7 +147,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const {deck, provenance} = await read(modify(exported, entries => text(entries, 'ppt/theme/theme1.xml', xml => xml.replace(/(<a:majorFont><a:latin typeface=")[^"]*"/, '$1Georgia"'))));
   const minor = /<a:minorFont><a:latin typeface="([^"]*)"/.exec(dec.decode(unzipSync(exported)['ppt/theme/theme1.xml']))[1];
   assert.deepEqual(deck.design.fontScheme, {id: 'arial', major: 'Georgia', minor});
-  assert.equal(deck.design.theme, 'bold');
+  assert.equal(deck.design.theme, 'studio');
   assert.equal(deck.design.colorScheme, 'boost');
   assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [['design-reference-changed', 'design.fontScheme']]);
   assert.match(provenance[0].message, /major font/);
@@ -169,7 +169,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.equal(deck.slides[0].beat, 'problem');
   assert.equal(deck.design.contentAlignment, undefined, 'Deck composition defaults need every slide unchanged.');
   assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [
-    ['layout-reference-changed', 'slides.0.layout'], ['design-reference-changed', 'slides.0.design.titleAlignment'],
+    ['layout-reference-changed', 'slides.0.layout'], ['design-reference-changed', 'slides.0.design.title'],
     ['design-reference-changed', 'slides.0.design.contentBox'], ['design-reference-changed', 'design.contentAlignment']]);
   assert.deepEqual(deck.catalogs, source.catalogs, 'Native template metadata preserves reachable embedded records after a geometry edit.');
 }
@@ -212,7 +212,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.deepEqual(stripped.provenance, []);
   assert.equal(stripped.deck.narrative, undefined);
   assert.deepEqual(stripped.deck.slides.map(slide => [slide.id, slide.layout]), [[undefined, 'hero-title'], [undefined, 'cover'], [undefined, 'cover']]);
-  assert.deepEqual([stripped.deck.slides[0].design.titleAlignment, stripped.deck.slides[0].design.contentBox], ['center', false]);
+  assert.deepEqual([stripped.deck.slides[0].design.title?.align, stripped.deck.slides[0].design.contentBox], ['center', false]);
   assert.deepEqual(stripped.deck.catalogs, source.catalogs);
   // With no customer data at all it is an ordinary foreign deck.
   const foreign = await read(modify(exported, entries => {
@@ -409,7 +409,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const result = restoreDocumentProvenance(imported, {entries, presentationRoot, presentationRels: rels('ppt/presentation.xml'), slides, catalogs}, () => {});
   assert.deepEqual(imported, before, 'Reading provenance does not modify the document.');
   assert.deepEqual(result.slides.map(slide => [slide.layout, slide.structure]), [['hero-title', 'match'], ['cover', 'match'], ['cover', 'match']]);
-  assert.deepEqual(result.slides[0].record.design, {titleAlignment: 'center', contentBox: false});
+  assert.deepEqual(result.slides[0].record.design, {title: { align: 'center' }, contentBox: false});
   assert.equal(result.slides[0].record.native, undefined);
   assert.deepEqual(result.slides[0].catalogRecord, layoutRecord);
   assert.equal(result.slides[1].catalogRecord, undefined, 'A layout from a registered catalog needs no stored record.');

@@ -151,7 +151,8 @@ export async function createNodeDemand(
         "Supply a concrete theme family for '" + requested + "'.",
         { path: style.path },
       );
-    const id = key({ family, weight, italic: !!style.italic });
+    // FR-13: an author's weight (`requestedWeight`) can resolve where the same weight without it cannot (pickFace).
+    const id = key({ family, weight, italic: !!style.italic }) + (style.requestedWeight !== undefined ? '*' : '');
     let selected = selections.get(id);
     if (!selected) {
       selected = pickFace(metadata.faces, family, style, {

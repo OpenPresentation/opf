@@ -7,7 +7,7 @@ const arbitrary = {
   text: literal,
   code: {source: literal, language: 'text'},
   table: {columns: ['Field'], rows: [[literal]]},
-  extensions: {note: literal, titleAlignment: 'left', [literal]: 'literal key'},
+  extensions: {note: literal, title: { align: 'left' }, [literal]: 'literal key'},
 };
 for (const family of ['document', 'slide', 'data', 'datasets', 'image', 'annotation', 'furniture']) {
   const input = structuredClone(arbitrary);
@@ -17,7 +17,7 @@ assert.equal(upgradeTag(arbitrary), arbitrary, 'a caller without a known family 
 
 const slide = {
   v: 1,
-  design: {titleAlignment: 'left', contentAlignment: 'right', footer: {left: {text: [{text: literal, lang: 'fr-FR'}]}}},
+  design: {title: { align: 'left' }, contentAlignment: 'right', footer: {left: {text: [{text: literal, lang: 'fr-FR'}]}}},
   content: {form: 'regions', regions: {left: {t: 'leaf', k: 'text', ext: arbitrary}, right: {t: 'leaf', k: 'text'}, center: {t: 'leaf', k: 'text'}}},
   lists: [['slides.0.left.items', [[0, 'text']]]],
   listRuns: [['slides.0.right.items', {text: {fontFamily: 'Georgia'}}]],
@@ -25,7 +25,7 @@ const slide = {
   extensions: arbitrary,
 };
 const migrated = upgradeTag(slide, 'slide');
-assert.equal(migrated.design.titleAlignment, 'start');
+assert.equal(migrated.design.title?.align, 'start');
 assert.equal(migrated.design.contentAlignment, 'end');
 assert.deepEqual(migrated.design.footer.start.text, [{text: literal, language: 'fr-FR'}]);
 assert.deepEqual(Object.keys(migrated.content.regions), ['start', 'end', 'center']);
@@ -44,10 +44,10 @@ const map = new Map([['a', {v: 1}]]);
 assert.deepEqual(currentTags(map).get('a'), {v: 1, vocabulary: 2});
 assert.deepEqual(map.get('a'), {v: 1});
 
-const document = {v: 1, design: {titleAlignment: 'right'}, metadata: {extensions: arbitrary}, catalogs: {custom: {themes: {sample: {design: {titleAlignment: 'left'}, extensions: arbitrary}}}}};
+const document = {v: 1, design: {title: { align: 'right' }}, metadata: {extensions: arbitrary}, catalogs: {custom: {themes: {sample: {design: {title: { align: 'left' }}, extensions: arbitrary}}}}};
 const upgradedDocument = upgradeTag(document, 'document');
-assert.equal(upgradedDocument.design.titleAlignment, 'end');
-assert.equal(upgradedDocument.catalogs.custom.themes.sample.design.titleAlignment, 'start');
+assert.equal(upgradedDocument.design.title?.align, 'end');
+assert.equal(upgradedDocument.catalogs.custom.themes.sample.design.title?.align, 'start');
 assert.deepEqual(upgradedDocument.metadata.extensions, arbitrary);
 assert.deepEqual(upgradedDocument.catalogs.custom.themes.sample.extensions, arbitrary);
 
@@ -77,7 +77,7 @@ for (const input of [
 ]) assert.throws(() => upgradeTag(input, 'slide'), /Ambiguous legacy/);
 assert.throws(() => upgradeTag({vocabulary: 3}, 'slide'), /Unsupported native provenance vocabulary/);
 
-const hostile = JSON.parse('{"design":{"titleAlignment":"left"},"__proto__":{"polluted":true},"toString":"slides.0.left"}');
+const hostile = JSON.parse('{"design":{"title":{ "align": "left" }},"__proto__":{"polluted":true},"toString":"slides.0.left"}');
 const upgradedHostile = upgradeTag(hostile, 'slide');
 assert.equal({}.polluted, undefined);
 assert.equal(upgradedHostile.toString, literal);

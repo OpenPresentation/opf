@@ -80,7 +80,7 @@ const BODY = '<div id="stage" class="opf-ui" style="padding:12px;display:flex;fl
         const box = svg.getBoundingClientRect();
         return { cls: svg.getAttribute('class'), name: svg.getAttribute('data-opf-icon'), aria: svg.getAttribute('aria-hidden'), focusable: svg.getAttribute('focusable'), d: svg.querySelector('path')?.getAttribute('d') ?? null, marker: svg.getAttribute('data-marker'), width: Math.round(box.width), height: Math.round(box.height) };
       };
-      window.session = (slides = 3) => window.opfWs.createEditorSession({ name: 'Icons', design: { theme: 'classic', fontScheme: 'roboto' }, slides: Array.from({ length: slides }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words ${index + 1}` })) }, { catalogs: [window.opfWs.gallery] });
+      window.session = (slides = 3) => window.opfWs.createEditorSession({ name: 'Icons', design: { theme: 'studio', fontScheme: 'roboto' }, slides: Array.from({ length: slides }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words ${index + 1}` })) }, { catalogs: [window.opfWs.gallery] });
     });
     const icon = (selector) => ev((s) => window.icon(s), selector);
 

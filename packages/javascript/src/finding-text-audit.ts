@@ -459,10 +459,10 @@ const variableOverflow: RuleText = (finding) => {
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
 };
 
-// FR-19: design.titleSize display set on a slide with body content.
-const titleSizeDisplayIgnored: RuleText = (finding) => ({
-  message: `The title${onSlide(finding)} keeps its automatic size: ${code('titleSize: "display"')} applies only to slides without body content.`,
-  next: `set ${code("design.titleSize")} to a number of points to size this title, or remove it.`,
+// OPF 0.38: a slide's own design.displayTitle on a slide that is no opener.
+const displayTitleIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.displayTitle")} styles only an opener (a cover, section, statement or closing, or a slide without body content).`,
+  next: `move its keys into ${code("design.title")} to style this title, or remove it.`,
 });
 
 const centeredBody: RuleText = (finding) => {
@@ -506,6 +506,28 @@ const layoutMonotony: RuleText = (finding) => {
   return {
     message: `Slides ${first} to ${last} (${slides} in a row) all use layout ${code(layout)}, so they look alike.`,
     next: "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides.",
+  };
+};
+
+const backgroundMonotony: RuleText = (finding) => {
+  const slides = measuredNumber(finding, "slides");
+  const first = measuredNumber(finding, "first");
+  const last = measuredNumber(finding, "last");
+  if (slides === undefined || first === undefined || last === undefined) return undefined;
+  return {
+    message: `Slides ${first} to ${last} (${slides} in a row) are drawn on one background tone, so the deck reads as one long page.`,
+    next: `give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint ${code("design.variant")}.`,
+  };
+};
+
+const manyWords: RuleText = (finding) => {
+  const words = measuredNumber(finding, "words");
+  const maximum = measuredNumber(finding, "maximumWords");
+  if (words === undefined) return undefined;
+  const slide = slideNumber(finding);
+  return {
+    message: `${slide === undefined ? "This slide" : `Slide ${slide}`} carries ${words} words${maximum === undefined ? "" : `, more than ${maximum}`}; the audience reads it instead of listening.`,
+    next: "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide.",
   };
 };
 
@@ -590,6 +612,26 @@ const chartMappingAdapted: RuleText = (finding) => ({
 const chartSeriesDropped: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "use a chart type that plots every series, or one chart per series.",
+});
+
+const runWeightBold: RuleText = (finding) => {
+  const parts = match(finding.message, /^This run sets fontWeight (\d+) and bold (true|false)/);
+  if (!parts) return undefined;
+  const weight = Number(parts[1]);
+  return {
+    message: `This run sets ${code(`fontWeight: ${weight}`)} and ${code(`bold: ${parts[2]}`)}, which say two weights; the fontWeight wins.`,
+    next: `remove ${code("bold")}, or set the ${code("fontWeight")} you want (${code("bold: true")} is weight 700).`,
+  };
+};
+
+const textOptionIgnored: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `tracking` from this text.",
+});
+
+const tagSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
 });
 
 const embedCredentials: RuleText = (finding) => {
@@ -806,6 +848,9 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/table-color-scale-range": tableColorScaleRange,
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
+  "opf/run-weight-bold": runWeightBold,
+  "opf/text-option-ignored": textOptionIgnored,
+  "opf/tag-size-raised": tagSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,
@@ -822,11 +867,13 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
-  "opf/title-size-display-ignored": titleSizeDisplayIgnored,
+  "opf/display-title-ignored": displayTitleIgnored,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,
   "opf/layout-monotony": layoutMonotony,
+  "opf/background-monotony": backgroundMonotony,
+  "opf/many-words": manyWords,
   "opf/chart-dual-axis": chartDualAxis,
   "opf/chart-pie-many-slices": chartPieManySlices,
 };

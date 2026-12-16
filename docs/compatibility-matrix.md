@@ -46,8 +46,8 @@ imply universal Office or full-catalog visual parity.
 
 ## Current source inventory
 
-This checkout's v0.34 source contains **163 JSON** example decks (101 gallery,
-62 technical), **38 default layouts** and a **52-slide sampler** (38 layouts plus
+This checkout's v0.34 source contains **165 JSON** example decks (101 gallery,
+64 technical), **44 default layouts** and a **58-slide sampler** (44 layouts plus
 14 dynamic compositions). Two Markdown decks and the quickstart fixture are
 outside the JSON catalog. These counts describe source, not an already-published
 v0.34 registry set. The recorded 0.33 release contains 137 JSON examples,
@@ -205,7 +205,7 @@ is merged as `4f7a4bd494f1a873319eff897423d301d1cfc9d6`, from reviewed fc3c36e
 with four required PR checks passing. [Renderer30](https://github.com/OpenPresentation/opf-render/pull/30) is now merged
 as `c8d7d5ca1f67a7b39f70c7c4bd14577a865b175b`, with exact-head CI 35661051100
 passing. The supervisor reports postmerge 35661504472 also passed. Its companion
-source preserves rich-tab advances/spans; the [accepted Windows wrap-up](handoff-windows-native-2026-09-21-wrap-up.md)
+source preserves rich-tab advances/spans; the [accepted Windows wrap-up](handoff/2026-09/handoff-windows-native-2026-09-21-wrap-up.md)
 records bounded source-linked rendering/browser checks and the original missing-test
 CI failure. These checks do not update the frozen registry consumer. Core111
 `3c5048522714365a41d9b5b9ba81620affae718b` publishes the font-inventory evidence
@@ -234,7 +234,7 @@ CLI consume the Gallery package (Gallery 2 in OPF 0.19; Gallery 3 in OPF 0.20), 
 | Capability | How | Notes |
 | --- | --- | --- |
 | JSON authoring | `*.opf.json` plus CLI `opf create` | Local files only |
-| Bundled examples catalog | `@openpresentation/opf/examples` | **163 JSON** decks in this source (101 gallery, 62 technical); published counts follow the installed release; two Markdown decks and quickstart JSON are outside this catalog |
+| Bundled examples catalog | `@openpresentation/opf/examples` | **165 JSON** decks in this source (101 gallery, 64 technical); published counts follow the installed release; two Markdown decks and quickstart JSON are outside this catalog |
 | Validate | `validate` / `opf validate` | One read-only checker: format, references, policy, accessibility, layout and content findings ([guide](validate.md)); no network catalog fetch |
 | Color references | `ColorRef`, `variables`, `resolveColorRef` | Core schema/resolution, renderer preview and PPTX resolved colors are shipped. Supported theme-slot colors write native `schemeClr` references; arbitrary native Office recoloring and full visual fidelity remain separately scoped. |
 | Embed catalog records | `embed` / `opf embed` | Embeds every record a document references, in the group it resolves in, so it renders with no catalog registered; remote media and data remain explicit host concerns. |
@@ -271,7 +271,7 @@ earlier publication checkpoint,
 source-preservation checkpoint,
 completion checkpoint,
 earlier acceptance ledger and
-[handoff](handoff-2026-09-21.md). [Issue88](https://github.com/OpenPresentation/opf/issues/88)
+[handoff](handoff/2026-09/handoff-2026-09-21.md). [Issue88](https://github.com/OpenPresentation/opf/issues/88)
 remains open. Package adoption, deployed features and complete workflow
 acceptance are separate claims.
 
@@ -446,7 +446,7 @@ passing on each. Windows fails initial gallery-rail title visibility after 5,000
 with correct source, clean schema and Loading slide fonts; later editing/export/
 reimport checks were not reached. The final audit
 preserves this separate failed gate without cause inference or a retry. No canonical
-pass or general native/font acceptance is claimed. That September 21 checkpoint was paused; the user resumed work on September 29. See the [current source checkpoint](handoff-runtime-2026-09-29.md) for ongoing repairs and release holds.
+pass or general native/font acceptance is claimed. That September 21 checkpoint was paused; the user resumed work on September 29. See the [current source checkpoint](handoff/2026-09/handoff-runtime-2026-09-29.md) for ongoing repairs and release holds.
 
 Separate local negative controls confirmed that preset Undo all discarded New run
 and imported replacement documents. The guarded correction is now preserved in
@@ -460,7 +460,7 @@ Other local source writers still require their separate preservation checks. The
 App53 and App54. See the App53 ledger
 and its immutable application evidence links. Issue88 remains OPEN. Native/font
 compatibility, required repair and release gates remain separate; geometry is
-deferred as the coordinated set below. The unimplemented worker candidate remains in the [handoff](handoff-2026-09-21.md).
+deferred as the coordinated set below. The unimplemented worker candidate remains in the [handoff](handoff/2026-09/handoff-2026-09-21.md).
 
 The five coordinated geometry drafts (core94, renderer27, editor25, PPTX42,
 site40) remain unmerged. In particular, site40 is not independently shipped.

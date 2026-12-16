@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {toSvg} from '@openpresentation/opf-render';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
-import {composeSlide} from '@openpresentation/opf/composition';
+import {composeSlide, ENGINE_DEFAULT_COLOR_SCHEME} from '@openpresentation/opf/composition';
 import {toPptx} from '../dist/index.js';
 import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs';
 
@@ -44,8 +44,8 @@ const previewAnchor = (svg, text) => {
 const nativeAlign = {start: 'l', middle: 'ctr', end: 'r'};
 
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', contentAlignment: 'center'}},
-  {title: 'Left title', text: 'Right aligned body', design: {titleAlignment: 'start', contentAlignment: 'end'}},
+  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {title: { align: 'center' }, contentAlignment: 'center'}},
+  {title: 'Left title', text: 'Right aligned body', design: {title: { align: 'start' }, contentAlignment: 'end'}},
   // Content alignment never applies to the title.
   {title: 'Default title', blocks: [{text: 'Centered supporting copy'}, {text: 'Second centered block'}], design: {contentAlignment: 'center'}},
 ]};
@@ -96,7 +96,7 @@ assert.equal(metricLines, 30);
 // Review" cover wrote a left title over a centered tag and subtitle). Only the slide's own
 // contentAlignment keeps them apart, and so does the subtitle of a slide with body content (WI-2); body text keeps the content alignment.
 const coverText = {tag: 'Compliance', title: 'Compliance Readiness Review', subtitle: 'Tandem BioSystems Compliance'};
-const coverDeck = {design: {fontScheme: 'roboto', titleAlignment: 'start', contentAlignment: 'center'}, slides: [
+const coverDeck = {design: {fontScheme: 'roboto', title: { align: 'start' }, contentAlignment: 'center'}, slides: [
   {layout: 'cover', ...coverText},
   {layout: 'cover', ...coverText, design: {contentAlignment: 'end'}},
   {...coverText, text: 'Body copy'},
@@ -127,12 +127,14 @@ assert.ok(frame && badge && play, 'Media placeholder shapes');
 assert.equal(badge.geometry, 'ellipse');
 assert.equal(play.geometry, 'triangle');
 assert.equal(play.rotation, String(90 * 60000));
-// The default deck is dark (bg1 = dk2, tx1 = lt1): the surface is the slide background role, the badge the accent, the play mark the text role.
-assert.deepEqual(play.fill, {hex: 'FFFFFF', role: 'tx1'});
-assert.deepEqual(frame.fill, {hex: '011842', role: 'bg1'});
-assert.deepEqual(badge.fill, {hex: '2874A6', role: 'accent1'});
+// The default deck is light (DD-07b: studio's light1 ground, bg1 = lt1, bg2 = lt2): the frame is the surface role (bg2), the badge the accent,
+// the play mark the light background role that reads on the accent.
+const slot = name => ENGINE_DEFAULT_COLOR_SCHEME[name].slice(1).toUpperCase();
+assert.deepEqual(play.fill, {hex: slot('light1'), role: 'bg1'});
+assert.deepEqual(frame.fill, {hex: slot('light2'), role: 'bg2'});
+assert.deepEqual(badge.fill, {hex: slot('accent1'), role: 'accent1'});
 for (const shape of [frame, badge]) assert.ok(mediaSvg.includes(`fill="#${shape.fill.hex}"`), `Preview uses media fill ${shape.fill.hex}`);
-assert.match(mediaSvg, /<path\b[^>]*\bd="M [^"]* Z"[^>]*\bfill="#FFFFFF"/, 'Preview draws the play mark in the same colour');
+assert.match(mediaSvg, new RegExp(`<path\\b[^>]*\\bd="M [^"]* Z"[^>]*\\bfill="#${play.fill.hex}"`), 'Preview draws the play mark in the same colour');
 assert.deepEqual(alignmentOf(mediaXml, 'https://example.com/video.mp4'), ['ctr']);
 assert.ok(!mediaXml.includes('&quot;src&quot;'), 'Media export must not print the payload as JSON');
 

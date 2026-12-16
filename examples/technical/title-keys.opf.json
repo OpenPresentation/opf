@@ -1,0 +1,279 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Title keys",
+  "language": "en-US",
+  "description": "The heading style objects (OPF 0.38): the deck sets every title in semibold (design.title), the opener titles at 54 pt in the second accent color (design.displayTitle) and the subtitles in semibold (design.subtitle); a layout record of its own sets its title at the end edge over a full-width rule, one slide sets its title centered in small capitals, and the closing slide turns off the rule its gallery record draws. Fictional cycling club.",
+  "design": {
+    "theme": "studio",
+    "title": {
+      "fontWeight": 600
+    },
+    "displayTitle": {
+      "fontSize": 54,
+      "color": "accent2"
+    },
+    "subtitle": {
+      "fontWeight": 600
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "part": {
+          "name": "Part",
+          "summary": "A divider whose title stands at the end edge over a full-width rule.",
+          "design": {
+            "displayTitle": {
+              "align": "end",
+              "rule": {
+                "position": "below",
+                "width": "full",
+                "thickness": 2
+              }
+            },
+            "subtitle": {
+              "align": "end"
+            }
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "subtitle",
+              "size": "auto"
+            }
+          ]
+        }
+      }
+    },
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "displayTitle": {
+              "rule": "above"
+            },
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom"
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "displayTitle": {
+              "rule": "above"
+            },
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Fernhill Cycle Club",
+      "subtitle": "The 2026 season in review"
+    },
+    {
+      "id": "routes",
+      "title": "Ridership grew on every route",
+      "items": [
+        "Saturday loops doubled their regular riders",
+        "The river path drew forty new members",
+        "Night rides kept a steady group of twelve"
+      ]
+    },
+    {
+      "id": "part",
+      "layout": "custom:part",
+      "title": "Part two",
+      "subtitle": "What the club will try next"
+    },
+    {
+      "id": "plans",
+      "title": "Three plans for next season",
+      "design": {
+        "title": {
+          "align": "center",
+          "color": "accent1",
+          "caps": "small",
+          "letterSpacing": 0.04
+        }
+      },
+      "items": [
+        "A beginners' loop every second Sunday",
+        "Shared repair evenings at the boathouse",
+        "One long ride to the coast in June"
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "See you on the road",
+      "subtitle": "rides@fernhill.example",
+      "design": {
+        "displayTitle": {
+          "rule": "none"
+        }
+      }
+    }
+  ]
+}

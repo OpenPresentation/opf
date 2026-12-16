@@ -1,0 +1,509 @@
+{
+  "name": "Employee Town Hall Run of Show",
+  "language": "en-US",
+  "audience": [
+    "internal-team"
+  ],
+  "purpose": "persuade",
+  "tone": "persuasive",
+  "narrative": "strategic-narrative",
+  "design": {
+    "theme": "studio",
+    "colorScheme": "steel-blue",
+    "fontScheme": "impact",
+    "dimensions": "letter",
+    "background": "#FFFFFF",
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "cover",
+    "listBullet": "character"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Corporate communications",
+      "title": "Employee Town Hall Run of Show",
+      "subtitle": "Copperline Health Corporate communications",
+      "notes": "Open by naming the decision: Align leaders on narrative, timing, and live questions."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Copperline Health should focus the next cycle on ",
+        {
+          "text": "align leaders on narrative, timing, and live questions",
+          "bold": true,
+          "color": "#6B27D5"
+        },
+        " while making the operating tradeoffs clear to corporate communications stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              18,
+              15
+            ],
+            [
+              "Q2",
+              22,
+              17
+            ],
+            [
+              "Q3",
+              25,
+              19
+            ],
+            [
+              "Q4",
+              29,
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Next",
+      "layout": "list",
+      "title": "Next Steps",
+      "items": [
+        "Agree on the owner for corporate communications.",
+        "Confirm the reporting cadence.",
+        "Return with the first progress readout."
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "strategic-narrative": {
+          "name": "Strategic Narrative",
+          "summary": "The change-driven founder/sales arc: a tectonic shift creates winners and losers, the audience must respond, and your product is the only credible way to land in the winners' camp. Used for top-of-funnel sales pitches, board re-positioning, and high-stakes founder talks.",
+          "audienceFit": [
+            "customers",
+            "prospects",
+            "board",
+            "investors",
+            "executives"
+          ],
+          "duration": {
+            "min": 10,
+            "max": 30
+          },
+          "tags": [
+            "strategic",
+            "sales",
+            "positioning",
+            "category"
+          ],
+          "beats": [
+            {
+              "id": "shift",
+              "name": "The Shift",
+              "description": "Open by naming a large, undeniable change in the world that the audience already half-believes. Technology, regulation, customer behavior, economics — pick the shift that recasts the audience's reality. The shift, not your product, is the protagonist of the first half of the deck."
+            },
+            {
+              "id": "stakes",
+              "name": "Winners and Losers",
+              "description": "Make the consequences of the shift concrete. Who wins, who loses, by how much, on what timeframe. Use specific examples — companies, products, segments — that have already moved or are about to. The audience should feel that standing still is the riskiest choice."
+            },
+            {
+              "id": "promised-land",
+              "name": "Promised Land",
+              "description": "Paint a vivid picture of the future state your audience could occupy if they navigate the shift well. Describe outcomes, not features. The promised land must feel desirable, achievable, and meaningfully different from where they are today."
+            },
+            {
+              "id": "obstacles",
+              "name": "Old Game",
+              "description": "Show why the existing playbook can't get the audience to the promised land. Name the legacy approach honestly and credit what it once did, then explain why the shift has rendered it insufficient. Avoid strawmen — the more fairly you state the old game, the more credible your new game becomes."
+            },
+            {
+              "id": "mechanism",
+              "name": "New Game",
+              "description": "Introduce your category-defining approach as the way to play the new game. Show the principles or capabilities that make it possible only now. Emphasize what's structurally different from the old game, not what's marginally better."
+            },
+            {
+              "id": "evidence",
+              "name": "Evidence",
+              "description": "Prove the new game works. Customer outcomes, named logos, before/after data, third-party validation. Choose evidence that maps directly to the shift you opened with — proof that other audiences in the same boat made it to the promised land."
+            },
+            {
+              "id": "ask",
+              "name": "Call to Action",
+              "description": "Close with the single decision you want the audience to make. Frame it as the obvious next move given the shift, the stakes, and the new game. Make it small enough to say yes to today and large enough to start a real engagement.",
+              "layout": "list"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "internal-team": {
+          "name": "Internal Team",
+          "summary": "Company employees across functions receiving operational updates, project status, or training content.",
+          "description": "Employees across functions receiving operational updates, project status, or training. Make next steps, owners, and progress visible, and state action items explicitly. Moderate chart density; 10-20 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "what-so-what-now-what",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "casual",
+            "conversational",
+            "authoritative"
+          ],
+          "tags": [
+            "internal",
+            "operations",
+            "team"
+          ]
+        }
+      },
+      "purposes": {
+        "persuade": {
+          "name": "Persuade",
+          "summary": "Change belief or win support for a specific argument, idea, or recommendation.",
+          "description": "Use when the audience may be skeptical or undecided. Build a crisp thesis, support it with evidence, address objections, and end with a clear action.",
+          "outcome": "The audience accepts the argument or supports the recommendation.",
+          "successCriteria": [
+            "Main thesis is memorable",
+            "Evidence supports the argument",
+            "Likely objections are handled"
+          ],
+          "recommendedNarratives": [
+            "problem-solution",
+            "persuasive-sales",
+            "golden-circle"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "authoritative"
+          ],
+          "tags": [
+            "argument",
+            "support",
+            "belief-change"
+          ]
+        }
+      },
+      "tones": {
+        "persuasive": {
+          "name": "Persuasive",
+          "summary": "Argument-led voice for sales, fundraising, and recommendation-driven decks.",
+          "description": "Frame every section as an argument that builds toward an ask. Surface objections, answer them, and pair claims with the strongest available proof. Read more like a memo than a report.",
+          "voiceCues": [
+            "Lead each section with the claim it's making.",
+            "Surface the strongest counter-argument and address it.",
+            "Pair every claim with proof — customer, benchmark, or analyst.",
+            "End on a clear ask with named owner and date."
+          ],
+          "avoid": [
+            "Buried leads.",
+            "Symmetrical 'on one hand / on the other' framing without a verdict.",
+            "Information for its own sake — every chart should advance the argument.",
+            "Passive endings without a clear ask."
+          ],
+          "samplePhrases": [
+            "Adopting our runtime cuts inference latency 8× while preserving accuracy.",
+            "The most common objection — 'we'll be locked in' — is addressed by our open OPF spec.",
+            "We're asking for a $30M Series B to ship into the enterprise tier."
+          ],
+          "recommendedNarratives": [
+            "pitch-deck",
+            "venture-pitch",
+            "early-startup-pitch",
+            "persuasive-sales",
+            "project-proposal"
+          ],
+          "tags": [
+            "sales",
+            "pitch",
+            "argumentative"
+          ]
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "steel-blue": {
+          "name": "Steel Blue",
+          "accent1": "#4C5D8B",
+          "accent2": "#5690C2",
+          "accent3": "#224E89",
+          "accent4": "#5198A4",
+          "accent5": "#596982",
+          "accent6": "#948797",
+          "dark1": "#2C2F3A",
+          "dark2": "#2B3651",
+          "followedHyperlink": "#224E89",
+          "hyperlink": "#4C5D8B",
+          "light1": "#F6F7FB",
+          "light2": "#E7EAF4",
+          "summary": "Cool steel blues for credible, data-forward presentations.",
+          "description": "A steel-blue palette that combines credibility, precision, and calm. Useful for analysis-heavy decks.",
+          "tags": [
+            "calm",
+            "precise",
+            "measured",
+            "professional",
+            "analytical"
+          ]
+        },
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "impact": {
+          "name": "Impact",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Impact",
+          "minor": "Grandview",
+          "textSample": "Strong bold headline",
+          "type": "sans-serif",
+          "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."
+        },
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,9 +1,13 @@
 import type { EditorChange, EditorSession, JsonPatchOperation } from "./index.js";
 
 export type DesignOptionId =
-  | "titleAlignment"
-  | "titlePosition"
-  | "titleSize"
+  | "title.align"
+  | "title.position"
+  | "title.fontSize"
+  | "displayTitle.align"
+  | "displayTitle.fontSize"
+  | "subtitle.align"
+  | "subtitle.fontSize"
   | "contentAlignment"
   | "listBullet"
   | "contentBox"
@@ -15,7 +19,7 @@ export interface DesignOptionDescriptor {
   id: DesignOptionId;
   label: string;
   type: "enum" | "boolean" | "size" | "font" | "logo" | "watermark";
-  /** Allowed values of an enum option, or the keywords of a size option (FR-19 `titleSize`: "auto", "display"). */
+  /** Allowed values of an enum option, or the keywords of a size option (a style object's `fontSize`: "auto"). */
   values?: readonly string[];
   /** The largest number of points a size option takes. */
   max?: number;

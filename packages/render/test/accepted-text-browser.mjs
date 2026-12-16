@@ -16,7 +16,7 @@ const cases=fixtures.map(({id,deck})=>{
   const options={trace:true,fonts:{textMeasurement:fonts.textMeasurement},textRasterPadding},bound=resolvePresentation(deck,options).slides[0];
   const svg=toSvg(deck, 1,options);
   const expected=bound.geometry.items.flatMap(item=>{
-    const fit=item.text,align=item.field==='title'?bound.design.titleAlignment:bound.design.contentAlignment;
+    const fit=item.text,align=item.field==='title'?bound.design.title?.align:bound.design.contentAlignment;
     return fit.richLines?fit.richLines.flatMap((line,index)=>line.fragments.map(fragment=>({
       text:fragment.text,path:item.path,box:item.box,style:fragment.style,size:fragment.fontSize,
       x:(fit.placement?.lines[index].x??item.box.x+(align==='right'?item.box.width-line.width:align==='center'?(item.box.width-line.width)/2:0))+fragment.x,

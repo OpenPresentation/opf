@@ -88,7 +88,7 @@
         "executive",
         "Biology Students and Wildlife Enthusiasts",
         ["executive"],
-        ["board", "c-suite"],
+        ["board", "investor"],
         { "id": "executive", "attentionBudgetMinutes": 20 },
         ["Series B investors", "acme:board"],
         [
@@ -769,8 +769,8 @@
       "properties": {
         "theme": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Theme for the deck: a themes reference, a bare id ('minimal') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
-          "examples": ["minimal", "classic", "bold", "acme:brand"]
+          "description": "Theme for the deck: a themes reference, a bare id ('studio') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
+          "examples": ["studio", "night", "gazette", "acme:brand"]
         },
         "colorScheme": {
           "oneOf": [
@@ -860,28 +860,25 @@
             { "start": { "image": "var:organization.logo.icon" }, "center": { "text": "Confidential" }, "end": { "text": "{{slide.number}}" } }
           ]
         },
-        "titleAlignment": {
-          "type": "string",
-          "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment for the title heading area (the title and the tag) in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.titleAlignment, then the layout record's design.titleAlignment, then the engine default. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
+        "title": {
+          "$ref": "#/$defs/TitleStyle",
+          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. On an opener each level's design.displayTitle field comes before its design.title field (a slide's own title.fontSize still beats a deck's displayTitle.fontSize). Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
-        "titlePosition": {
-          "type": "string",
-          "enum": ["top", "start"],
-          "description": "Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size, aligned by titleAlignment. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions, which keep their own arrangement; a 'subtitle' region joins the title's group, and a layout without a title region gets the column for the slide's title. Content no region takes sits below them, across the slide. A layout whose title already shares a row with a body region keeps its own placement. On a slide without a layout the automatic composition fills the free area beside the column. A slide without body content (a cover), a slide whose blocks name cells of its grid ('region': start, center, end, top, middle, bottom: they name its columns themselves) and a portrait canvas (taller than wide) keep the title on top. Header and footer zones, placed pictures and footnotes keep their places: the column lies between them. A slide that gives up its layout for the automatic grid to set its text larger (the layout's recomposition) puts its title on top, taking the column's width for its body. Effective value: the slide's design, then the deck's design, then the theme's design.titlePosition, then the layout record's design.titlePosition, then 'top'. PPTX export: a layout record that sets 'start' (and every layout of a deck or theme that sets it) gets a slide layout with its title placeholder beside the body; a slide that sets it on another layout keeps its title's own position on that slide."
+        "displayTitle": {
+          "$ref": "#/$defs/TitleStyle",
+          "description": "The title of an opener (OPF 0.38), in the shape of design.title. An opener is a slide that opens or closes a part of the deck and whose title is its message: a slide whose layout is cover, cover-split, section, section-picture, closing or statement, or a slide without body content. Each field it leaves out falls back to design.title on the same level, and the levels keep design.title's order (the slide, the layout record, the deck, the theme). Every other slide ignores it. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
+          "examples": [{ "fontSize": 60, "fontWeight": 300 }, { "align": "center", "rule": "above" }]
         },
-        "titleSize": {
-          "oneOf": [
-            { "type": "string", "enum": ["auto", "display"] },
-            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
-          ],
-          "description": "The size of a slide title that sets no run fontSize (OPF 0.38). 'auto' (the default): the engine's size. 'display': the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout's title; every other slide keeps 'auto'. 'auto' grows such a title to the display size only while it keeps its line count; 'display' sets that size even when it takes more lines. A number: that many points on every slide. A title run's own fontSize wins over this. Effective value: the slide's design, then the deck's design, then the theme's design.titleSize, then the layout record's design.titleSize, then 'auto'. A requested size the slide cannot hold is drawn smaller and reported as opf/text-shrunk; 'display' in a slide's own design on a slide with body content is reported as opf/title-size-display-ignored. How the title box grows: docs/dynamic-composition.md.",
-          "examples": ["display", 60]
+        "subtitle": {
+          "$ref": "#/$defs/SubtitleStyle",
+          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group.",
+          "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
         "contentAlignment": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.contentAlignment, then the engine default. The tag follows titleAlignment (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
+          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.contentAlignment, then the engine default. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
         },
         "contentBox": {
           "type": "boolean",
@@ -904,7 +901,12 @@
         },
         "mirror": {
           "type": "boolean",
-          "description": "Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change. Effective value: the slide's design, then the deck's design, then the layout record's design.mirror, then false. Slides without a template layout ignore it, except that it moves a title beside the body (titlePosition 'start') to the end side."
+          "description": "Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change. Effective value: the slide's design, then the deck's design, then the layout record's design.mirror, then false. Slides without a template layout ignore it, except that it moves a title beside the body (design.title.position 'start') to the end side."
+        },
+        "tag": {
+          "$ref": "#/$defs/TagStyle",
+          "description": "The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, letterSpacing and caps, a run's keys in a run's units, the type keys of design.title and design.subtitle. Each field is resolved on its own: the slide's design.tag, then the layout record's design.tag, then the deck's, then the theme's design.tag, then the engine default (16.5 points, weight 700, the primary, capitals tracked 0.08 em where the script has case). A tag run's own keys win.",
+          "examples": [{ "fontWeight": 500, "color": "textSecondary", "letterSpacing": 0, "caps": "none", "fontSize": 15 }]
         }
       }
     },
@@ -922,7 +924,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
-          "examples": ["cool-horizon", "boost", "burnt-orange", "ocean-depth", "corporate-blue"]
+          "examples": ["studio", "night", "gazette", "cool-horizon", "corporate-blue"]
         },
         "accent1": {
           "$ref": "#/$defs/HexColor",
@@ -1029,7 +1031,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme.",
-          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "modern-sans", "classic-serif"]
+          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "figtree", "lora-figtree"]
         },
         "major": {
           "type": "string",
@@ -2889,6 +2891,26 @@
           "$ref": "#/$defs/ContentPayload/properties/text",
           "description": "Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it."
         },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "The weight of the shape's text; a run's own fontWeight or bold wins."
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "Letter spacing of the shape's text in em; a run's own tracking wins."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "Capitals for the shape's text; a run's own caps wins."
+        },
+        "lineSpacing": {
+          "$ref": "#/$defs/LineSpacing",
+          "description": "Line spacing of the shape's text, as a multiple of the size."
+        },
+        "paragraphSpacing": {
+          "$ref": "#/$defs/ParagraphSpacing",
+          "description": "Extra space before each paragraph of the shape's text after the first, as a multiple of the size."
+        },
         "anchor": {
           "type": "string",
           "enum": ["top", "middle", "bottom"],
@@ -3290,6 +3312,14 @@
       "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
+    "TextBlockOption": {
+      "description": "A typography default of blocks that hold text (fontWeight, tracking, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).",
+      "anyOf": [{ "required": ["text"] }, { "required": ["bullets"] }, { "required": ["items"] }]
+    },
+    "TextSpacingOption": {
+      "description": "A paragraph spacing of blocks that hold 'text' (lineSpacing, paragraphSpacing): a text block or a shape block with text. A list keeps its own spacing.",
+      "required": ["text"]
+    },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
@@ -3388,6 +3418,21 @@
             ]
           },
           "description": "A custom outline makes a shape block; a picture's mask is a preset 'shape'."
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/TextBlockOption"
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextBlockOption"
+        },
+        "caps": {
+          "$ref": "#/$defs/TextBlockOption"
+        },
+        "lineSpacing": {
+          "$ref": "#/$defs/TextSpacingOption"
+        },
+        "paragraphSpacing": {
+          "$ref": "#/$defs/TextSpacingOption"
         },
         "caption": {
           "anyOf": [
@@ -3779,6 +3824,26 @@
         "composition": {
           "$ref": "#/$defs/Composition",
           "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "Blocks that hold text (text, bullets, items, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the block's role applies (400 for body text, 700 for a heading it draws)."
+        },
+        "tracking": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "Blocks that hold text. Letter spacing of the block's text in em; a run's own tracking wins."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "Blocks that hold text. Capitals for the block's text ('all', 'small' or 'none'); a run's own caps wins."
+        },
+        "lineSpacing": {
+          "$ref": "#/$defs/LineSpacing",
+          "description": "Blocks with 'text' (a text block or a shape block's text). Distance from one baseline to the next as a multiple of the size; without it the engine's pitch applies (1.22 for body text). A list keeps its own."
+        },
+        "paragraphSpacing": {
+          "$ref": "#/$defs/ParagraphSpacing",
+          "description": "Blocks with 'text'. Extra space before each paragraph after the first, as a multiple of the size; without it none."
         },
         "emphasis": {
           "type": "boolean",
@@ -4490,7 +4555,19 @@
             },
             "bold": {
               "type": "boolean",
-              "description": "Whether the run is rendered in bold."
+              "description": "Whether the run is rendered in bold: true is weight 700, false weight 400. A run that also sets 'fontWeight' takes that weight; when the two disagree (bold true under 600, bold false from 600) validation warns (opf/run-weight-bold)."
+            },
+            "fontWeight": {
+              "$ref": "#/$defs/FontWeight",
+              "description": "The run's font weight, 100 (thin) to 900 (black) in steps of 100: 300 light, 400 regular, 500 medium, 600 semibold, 700 bold, 800 extra bold. It wins over 'bold' and over the block's fontWeight. See FontWeight for the face engines draw and what PowerPoint export writes. Works in every TextRun, in the preview and in PowerPoint export."
+            },
+            "tracking": {
+              "$ref": "#/$defs/TextTracking",
+              "description": "Letter spacing of the run in em, between every two characters; the fit also reserves the space PowerPoint adds after the last. It wins over the block's tracking. It is dropped, with the warning opf/text-option-ignored, on text in a joining script (Arabic and the like) and on stacked text. Works in every TextRun, in the preview and in PowerPoint export."
+            },
+            "caps": {
+              "$ref": "#/$defs/TextCaps",
+              "description": "Capitals for the run: 'all' draws its letters as capitals, 'small' as small capitals, 'none' as authored (it also turns off the capitals a slide tag's design draws). The text stays as authored. It wins over the block's caps. Works in every TextRun, in the preview and in PowerPoint export."
             },
             "italic": {
               "type": "boolean",
@@ -4577,6 +4654,187 @@
             }
           }
         }
+      ]
+    },
+    "FontWeight": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 900,
+      "multipleOf": 100,
+      "description": "A font weight as CSS numbers it: 100 (thin) to 900 (black) in steps of 100; 400 is regular and 700 bold. Engines draw the family's face of that weight where the fonts they have hold one, else the nearest face they have (the preview reports a face it replaced once per family and weight, as the font-weight-substituted diagnostic). PowerPoint has no numeric weight: export writes b=\"1\" from 600 and b=\"0\" under it, and a weight other than 400 and 700 is written as the family's named face (\"Segoe UI Light\", \"Arial Black\") where OPF's font policy knows a face of that name; otherwise as the family with the bold flag, which PowerPoint draws regular (under 600) or bold (from 600), and export reports that once per family and weight (export-lossy). Import reads a named face back as the family and its weight.",
+      "examples": [300, 500, 600, 800]
+    },
+    "TextTracking": {
+      "type": "number",
+      "minimum": -0.1,
+      "maximum": 0.5,
+      "description": "Letter spacing in em: the space added between every two characters, as a share of the font size (0.08 is the slide tag's default, -0.02 a tight display line). Negative values tighten. Not after the last character, so a centered or end-aligned line ends on its last letter. PowerPoint export writes it as the run's spc in hundredths of a point; import reads it back.",
+      "examples": [0.08, 0.12, -0.02]
+    },
+    "TextCaps": {
+      "type": "string",
+      "enum": ["all", "small", "none"],
+      "description": "Capitals: 'all' draws every letter as a capital, 'small' draws lower-case letters as capitals at 0.8 of the size (synthesized small capitals, as PowerPoint draws them; capitals stay full size), 'none' draws the letters as authored. The text itself is never changed, and a letter whose capital is more than one character (the German sharp s) is drawn as authored. PowerPoint export writes cap=\"all\" or cap=\"small\"; import reads them back."
+    },
+    "LineSpacing": {
+      "type": "number",
+      "minimum": 0.7,
+      "maximum": 3,
+      "description": "Line spacing as a multiple of the font size: the distance from one baseline to the next within a paragraph (1.22 is the engine's body text, 1 a display line, 1.3 or 1.5 airy body copy). 1 is not PowerPoint's single spacing, which is about 1.2 of the size: lines at 1 nearly touch. A text fitted to its box measures its height with it. PowerPoint export places the lines where the preview draws them.",
+      "examples": [1, 1.3, 1.5]
+    },
+    "ParagraphSpacing": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Extra space before each paragraph after the first, as a multiple of the font size (0.6 adds three fifths of the size between paragraphs). A paragraph is the text after a line break the author wrote. A text fitted to its box measures its height with it. PowerPoint export places the paragraphs where the preview draws them.",
+      "examples": [0.5, 0.6, 1]
+    },
+    "TitleStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The look and place of a slide title (design.title, design.displayTitle; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the three objects share one shape, and only the title adds position.",
+      "properties": {
+        "fontSize": {
+          "oneOf": [
+            { "type": "string", "enum": ["auto"] },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
+          ],
+          "description": "The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, an opener's title grown by the type scale while it keeps its line count. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
+          "examples": ["auto", 44]
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "The title's weight (engine default 700)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The title's color, drawn as given (engine default: the slide's text color)."
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "The title's capitals (engine default 'none'). PowerPoint: cap on the title's runs."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of the title. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does the subtitle while it sits in the title's group and sets no align of its own. Engine default 'start'."
+        },
+        "position": {
+          "type": "string",
+          "enum": ["top", "start"],
+          "description": "Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
+        },
+        "rule": {
+          "$ref": "#/$defs/TitleRule",
+          "description": "A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule from a layout record draws only where the headings are the slide's message (the 0.37 title region rule)."
+        }
+      },
+      "examples": [
+        { "fontSize": 32, "align": "start", "rule": "below" },
+        { "fontSize": 60, "fontWeight": 300, "letterSpacing": -0.02 }
+      ]
+    },
+    "SubtitleStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The look of a slide subtitle (design.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle).",
+      "properties": {
+        "fontSize": {
+          "oneOf": [
+            { "type": "string", "enum": ["auto"] },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
+          ],
+          "description": "The subtitle's size in points, as a run's fontSize, or 'auto' (the default): the engine's size, the body's role size, grown with the title on an opener. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
+          "examples": ["auto", 44]
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "The subtitle's weight (engine default 400)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The subtitle's color, drawn as given (engine default: the slide's secondary text color)."
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "The subtitle's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the subtitle's runs."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "The subtitle's capitals (engine default 'none'). PowerPoint: cap on the subtitle's runs."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of the subtitle. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. Default: the title's alignment while the subtitle sits in the title's group, else the slide's body alignment."
+        },
+        "rule": {
+          "$ref": "#/$defs/TitleRule",
+          "description": "A short bar drawn with the subtitle: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place."
+        }
+      },
+      "examples": [{ "fontSize": 20, "color": "textSecondary" }, { "caps": "small", "letterSpacing": 0.06 }]
+    },
+    "TitleRule": {
+      "description": "A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). PowerPoint: a line shape beside the placeholder.",
+      "oneOf": [
+        { "type": "string", "enum": ["above", "below", "none"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["position"],
+          "properties": {
+            "position": { "type": "string", "enum": ["above", "below"], "description": "Before the text ('above') or after it ('below')." },
+            "width": {
+              "oneOf": [
+                { "type": "number", "exclusiveMinimum": 0, "maximum": 1280 },
+                { "type": "string", "enum": ["full"] }
+              ],
+              "description": "The bar's width in reference pixels (at a 720 px short edge), or 'full': the heading area's whole width. Default 80."
+            },
+            "thickness": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "The bar's thickness in reference pixels. Default 5." },
+            "color": { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ColorRef", "description": "The bar's color. Default: the tag's color." },
+            "gap": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "The space between the bar and the text, a fraction of the slide's short edge. Default: half the slide's gap." }
+          }
+        }
+      ],
+      "examples": ["above", "below", { "position": "below", "width": "full", "thickness": 1 }]
+    },
+    "TagStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the layout record's design.tag, then the deck's design.tag, then the theme's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em tracking where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, tracking or caps wins over this. Its fields are a run's keys in a run's units (design.tag is the tag's default run style), and each is resolved on its own, as every object-valued design key is. Only the slide tag takes it; labels the engine draws as eyebrows keep their own look.",
+      "properties": {
+        "fontSize": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "The tag's weight (engine default 700)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide)."
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0)."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow."
+        }
+      },
+      "examples": [
+        { "fontWeight": 500, "color": "textSecondary", "letterSpacing": 0, "caps": "none", "fontSize": 15 },
+        { "caps": "small", "letterSpacing": 0.12 }
       ]
     },
     "Caption": {
@@ -5538,7 +5796,7 @@
         },
         "bold": {
           "type": "boolean",
-          "description": "Bold cell text. Runs that set their own bold keep it; a number cell stays bold and still uses the cell's or column's number format."
+          "description": "Bold cell text. A header cell is bold by default; false makes it regular. Runs that set their own bold keep it, and a bold number cell still uses the cell's or column's number format."
         },
         "align": {
           "type": "string",
@@ -5670,7 +5928,7 @@
         {
           "default": {
             "source": "https://www.pptx.gallery",
-            "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+            "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
           },
           "acme": {
             "source": "pkg:@acme/opf-catalog",
@@ -5759,7 +6017,7 @@
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "A content reference: a bare id ('two-column') or 'name:id' ('acme:hero'), where the prefix names a group of 'catalogs'. URLs and 'pkg:' strings are not references; a named catalog group replaces them. See Catalogs for the resolution order.",
-      "examples": ["two-column", "acme:hero", "default:minimal", "custom:q4-special"]
+      "examples": ["two-column", "acme:hero", "default:studio", "custom:q4-special"]
     },
     "LanguageTag": {
       "type": "string",

@@ -270,6 +270,9 @@ export function buildResult({ raw, input, application, system, opf, fonts = 'ins
   }
   const details = { driver: 'powerpoint.ps1: PowerPoint over COM, read-only, no window' };
   if (raw.slideSize) details.slideSize = raw.slideSize;
+  // How the pictures were made (SaveCopyAs ppSaveAsPNG, resampled: Slide.Export ignores embedded fonts) and the size
+  // PowerPoint wrote before the resample.
+  if (raw.render?.method) details.render = { method: raw.render.method, savedPixelSize: raw.render.savedPixelSize ?? null };
   if (raw.fonts) {
     // Presentation.Fonts lists "" and theme references ("+mn-lt", from SmartArt data parts) and may repeat a name
     // (coverage-languages: "Yu Gothic" twice); details.fonts keeps each real name once, in PowerPoint's order, with

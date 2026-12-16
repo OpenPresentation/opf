@@ -51,8 +51,8 @@ const yamlContexts = [
   ['key of a slide item further down', 'slides:\n  - title: a\n    it¦', { mode: 'key', path: ['slides', 0], existing: ['title'], text: 'it' }],
   ['key of the second item', 'slides:\n  - title: a\n  - ¦', { mode: 'key', path: ['slides', 1], existing: [], text: '', itemStart: true }],
   ['siblings below the caret count', 'slides:\n  - title: a\n    ¦\n    items: []', { mode: 'key', path: ['slides', 0], existing: ['title', 'items'], text: '' }],
-  ['value of a key', 'design:\n  titleAlignment: ¦', { mode: 'value', path: ['design', 'titleAlignment'], key: 'titleAlignment', text: '' }],
-  ['value, partly typed', 'design:\n  titleAlignment: ce¦', { mode: 'value', path: ['design', 'titleAlignment'], key: 'titleAlignment', text: 'ce' }],
+  ['value of a key', 'design:\n  contentAlignment: ¦', { mode: 'value', path: ['design', 'contentAlignment'], key: 'contentAlignment', text: '' }],
+  ['value, partly typed', 'design:\n  contentAlignment: ce¦', { mode: 'value', path: ['design', 'contentAlignment'], key: 'contentAlignment', text: 'ce' }],
   ['value of a key in a slide', 'slides:\n  - layout: pi¦', { mode: 'value', path: ['slides', 0, 'layout'], key: 'layout', text: 'pi' }],
   ['value inside quotes', 'slides:\n  - layout: "pi¦"', { mode: 'value', path: ['slides', 0, 'layout'], key: 'layout', text: 'pi', quoted: true }],
   ['a promoted region key is one key', 'top+middle:start: ¦', { mode: 'value', path: ['top+middle:start'], key: 'top+middle:start', text: '' }],
@@ -88,10 +88,10 @@ for (const doc of ['name: x # ¦', '# ¦', 'slides:\n  - notes: |\n      ¦', 's
 }
 // Typing the colon and nothing after: a list opens only when asked for.
 {
-  const { text, at } = caret('titleAlignment:¦');
+  const { text, at } = caret('contentAlignment:¦');
   assert.equal(yamlContextAt(text, at, { explicit: false }), null);
   assert.equal(yamlContextAt(text, at, { explicit: true }).needsSpace, true);
-  const typed = caret('titleAlignment: ¦');
+  const typed = caret('contentAlignment: ¦');
   assert.equal(yamlContextAt(typed.text, typed.at, { explicit: false })?.needsSpace, false, 'the space after the colon opens the value place');
 }
 // The skeleton tells the schema what the document has.
@@ -112,7 +112,7 @@ for (const doc of ['name: x # ¦', '# ¦', 'slides:\n  - notes: |\n      ¦', 's
 
 // ---- the lists -----------------------------------------------------------------------------------------------------------------------------------
 assert.ok(labels('yaml', 'name: x\n¦').includes('slides') && !labels('yaml', 'name: x\n¦').includes('name'));
-assert.deepEqual(labels('yaml', 'design:\n  titleAlignment: ¦').slice(0, 3).sort(), ['center', 'end', 'start']);
+assert.deepEqual(labels('yaml', 'design:\n  contentAlignment: ¦').slice(0, 3).sort(), ['center', 'end', 'start']);
 assert.ok(labels('yaml', 'slides:\n  - layout: ¦').includes('pillars'));
 assert.deepEqual(labels('yaml', 'slides:\n  - hidden: ¦').sort(), ['false', 'true']);
 assert.equal(labels('yaml', 'slides:\n  - title: ¦'), null, 'free text');
@@ -134,7 +134,7 @@ const yamlPlan = (doc, completion, token) => {
 };
 const key = (name) => ({ opf: { kind: 'key', key: name } });
 assert.deepEqual(yamlPlan('na¦', key('name')), { template: 'name: ', fields: 0, chain: false });
-assert.deepEqual(yamlPlan('design:\n  ti¦', key('titleAlignment')), { template: 'titleAlignment: ', fields: 0, chain: true }, 'a closed set chains into its list');
+assert.deepEqual(yamlPlan('design:\n  ti¦', key('contentAlignment')), { template: 'contentAlignment: ', fields: 0, chain: true }, 'a closed set chains into its list');
 assert.deepEqual(yamlPlan('slides:\n  - hid¦', key('hidden')), { template: 'hidden: ', fields: 0, chain: true }, 'a boolean chains too');
 assert.deepEqual(yamlPlan('sl¦', key('slides')), { template: 'slides:\n  - ${0}', fields: 1, chain: false });
 assert.deepEqual(yamlPlan('de¦', key('design')), { template: 'design:\n  ${0}', fields: 1, chain: false });
@@ -235,20 +235,20 @@ assert.deepEqual(tokenFor('md', 'sli', 3), { quoted: false, closed: false, start
 
 // ---- hover ---------------------------------------------------------------------------------------------------------------------------------------
 {
-  const text = 'design:\n  titleAlignment: start\nslides:\n  - layout: pillars\n    title: Hello\n';
+  const text = 'design:\n  contentAlignment: start\nslides:\n  - layout: pillars\n    title: Hello\n';
   const hover = (needle, shift = 0) => hoverModelAt(EditorState.create({ doc: text }), text.indexOf(needle) + shift, { catalogs, format: 'yaml' });
-  assert.equal(hover('titleAlignment', 2).model.title, 'titleAlignment');
-  assert.ok(hover('titleAlignment', 2).model.description, 'the key has the schema description');
+  assert.equal(hover('contentAlignment', 2).model.title, 'contentAlignment');
+  assert.ok(hover('contentAlignment', 2).model.description, 'the key has the schema description');
   assert.equal(hover('pillars', 2).model.title, 'pillars');
   assert.equal(hover('pillars', 2).model.type, 'layout');
   assert.equal(hover('Hello', 1), null, 'free text');
   assert.equal(hover('design:', 2).model.title, 'design');
-  assert.equal(hover('start', 1).model.title, 'titleAlignment', 'an enum value shows its field');
+  assert.equal(hover('start', 1).model.title, 'contentAlignment', 'an enum value shows its field');
 }
 {
-  const text = '---\nname: Deck\ndesign:\n  titleAlignment: start\n---\n# A\n<!-- slide: layout=pillars -->\n';
+  const text = '---\nname: Deck\ndesign:\n  contentAlignment: start\n---\n# A\n<!-- slide: layout=pillars -->\n';
   const hover = (needle, shift = 0) => hoverModelAt(EditorState.create({ doc: text }), text.indexOf(needle) + shift, { catalogs, format: 'md' });
-  assert.equal(hover('titleAlignment', 3).model.title, 'titleAlignment');
+  assert.equal(hover('contentAlignment', 3).model.title, 'contentAlignment');
   assert.equal(hover('pillars', 2).model.type, 'layout');
   assert.equal(hover('layout=', 2).model.title, 'layout', 'the key of an option');
   assert.equal(hover('# A', 3), null, 'a title shows nothing');
@@ -307,7 +307,7 @@ const textFinding = (format, text, index = 0) => {
   const deck = format === 'yaml' ? parseYaml(text) : fromMarkdown(text, { validate: false }).presentation;
   return normalizeFinding(validate(deck, { catalogs }).findings.filter((entry) => entry.ruleId === 'opf/schema' || entry.ruleId === 'opf/unresolved-reference')[index]);
 };
-const keysOf = (format, text) => (segments) => { void format; void text; return segments.length === 0 ? ['slides', 'name', 'design'] : segments.at(-1) === 'design' ? ['theme', 'colorScheme', 'fontScheme', 'titleAlignment'] : ['title', 'items', 'layout']; };
+const keysOf = (format, text) => (segments) => { void format; void text; return segments.length === 0 ? ['slides', 'name', 'design'] : segments.at(-1) === 'design' ? ['theme', 'colorScheme', 'fontScheme', 'contentAlignment'] : ['title', 'items', 'layout']; };
 const textFixed = (format, text, title, index = 0) => {
   const found = textFinding(format, text, index);
   const deck = format === 'yaml' ? parseYaml(text) : fromMarkdown(text, { validate: false }).presentation;
@@ -316,14 +316,14 @@ const textFixed = (format, text, title, index = 0) => {
   assert.ok(fix, `${title} is offered for ${JSON.stringify(text)}`);
   return applySourceEdits(text, fix.edits);
 };
-assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment: middle\n', 'Change to center'), 'slides:\n  - title: a\ndesign:\n  titleAlignment: center\n');
-assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment: "middle" # guess\n', 'Change to center'), 'slides:\n  - title: a\ndesign:\n  titleAlignment: "center" # guess\n', 'quotes and trailing comments stay');
+assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment: middle\n', 'Change to center'), 'slides:\n  - title: a\ndesign:\n  contentAlignment: center\n');
+assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment: "middle" # guess\n', 'Change to center'), 'slides:\n  - title: a\ndesign:\n  contentAlignment: "center" # guess\n', 'quotes and trailing comments stay');
 assert.equal(textFixed('yaml', 'slides:\n  - title: a\n    layot: x\n', 'Remove property').trim(), 'slides:\n  - title: a', 'a whole line goes');
-assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  # note\n  titleAlignment: middle\n', 'Change to center'), 'slides:\n  - title: a\ndesign:\n  # note\n  titleAlignment: center\n', 'comments stay');
+assert.equal(textFixed('yaml', 'slides:\n  - title: a\ndesign:\n  # note\n  contentAlignment: middle\n', 'Change to center'), 'slides:\n  - title: a\ndesign:\n  # note\n  contentAlignment: center\n', 'comments stay');
 assert.equal(textFixed('yaml', 'slides:\n  - title: a\norganization:\n  id: acme\n', 'Add `name`'), 'slides:\n  - title: a\norganization:\n  id: acme\n  name: Name\n', 'an added key is indented like its mapping');
 assert.equal(textFixed('yaml', 'slides:\n  - title: a\n  - title: b\n    layot: x\n', 'Remove property'), 'slides:\n  - title: a\n  - title: b\n', 'the last line of the text');
-assert.equal(textFixed('md', '---\ndesign:\n  titleAlignment: middle\n---\n# A\n', 'Change to center'), '---\ndesign:\n  titleAlignment: center\n---\n# A\n', 'the front matter is YAML');
-assert.equal(textFixed('md', '---\ndesgin:\n  theme: minimal\n---\n# A\n', 'Rename to design'), '---\ndesign:\n  theme: minimal\n---\n# A\n');
+assert.equal(textFixed('md', '---\ndesign:\n  contentAlignment: middle\n---\n# A\n', 'Change to center'), '---\ndesign:\n  contentAlignment: center\n---\n# A\n', 'the front matter is YAML');
+assert.equal(textFixed('md', '---\ndesgin:\n  theme: night\n---\n# A\n', 'Rename to design'), '---\ndesign:\n  theme: night\n---\n# A\n');
 {
   const text = '# A\n<!-- slide: layout=covr -->\n';
   const found = textFinding('md', text);
@@ -337,10 +337,10 @@ assert.equal(textFixed('md', '---\ndesgin:\n  theme: minimal\n---\n# A\n', 'Rena
   assert.deepEqual(rows.map((row) => [row.line, row.column, text.slice(row.from, row.to)]), [[2, 12, '42'], [3, 5, 'bogus']]);
 }
 {
-  const text = '---\ndesign:\n  titleAlignment: middle\n---\n# A\n';
+  const text = '---\ndesign:\n  contentAlignment: middle\n---\n# A\n';
   const findings = validate(fromMarkdown(text, { validate: false }).presentation).findings.filter((entry) => entry.ruleId === 'opf/schema').map((entry) => normalizeFinding(entry, 'schema'));
   const rows = buildProblems({ format: 'md', text, findings, context: {}, actions: {} });
-  assert.deepEqual(rows.map((row) => [row.line, row.column, text.slice(row.from, row.to)]), [[3, 19, 'middle']]);
+  assert.deepEqual(rows.map((row) => [row.line, row.column, text.slice(row.from, row.to)]), [[3, 21, 'middle']]);
 }
 
 console.log(`Source language units (YAML and Markdown): contexts, lists, accepted text, snippets, regions, hover and Enter pass; ${compared} positions of the example decks agree with core.`);

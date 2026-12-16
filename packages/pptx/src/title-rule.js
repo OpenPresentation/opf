@@ -1,8 +1,9 @@
-// LH-130 in the PPTX export and import: the short accent rule core sets above a cover's or section's title (`SlideComposition.titleRule`,
-// core composition.ts), drawn as one native rectangle at core's box, as the preview draws it, in the tag's color (the primary, or the
-// text color where the primary is under 4.5:1 on the slide). The shape carries an OPF_TITLE_RULE_V1 tag naming the title's path, and
-// import consumes the tagged shape: it is the layout's drawing of the heading, which a reflowed document gets back from its layout, not
-// content.
+// LH-130 in the PPTX export and import: the rule core sets with a title (`SlideComposition.titleRule`, core composition.ts; OPF 0.38:
+// design.title.rule, or design.displayTitle.rule on an opener, above or below it) or a subtitle (`subtitleRule`, design.subtitle.rule),
+// drawn as one native rectangle at core's box, as the preview draws it, in the rule's own color or the tag's color (the primary, or the
+// text color where the primary is under 4.5:1 on the slide). The shape carries an OPF_TITLE_RULE_V1 tag naming its heading's path, and
+// import consumes the tagged shape: it is the drawing of the heading, which a reflowed document gets back from its design (the style
+// objects return with the document's record), not content.
 import {XMLParser} from 'fast-xml-parser';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 
@@ -10,7 +11,7 @@ const RULE_TAG = 'OPF_TITLE_RULE_V1', REL = 'http://schemas.openxmlformats.org/o
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 
-/** Draw a slide's title rule (core `geometry.titleRule`) in `color` (a PptxGenJS color); `tags` collects its name and record. */
+/** Draw a slide's title or subtitle rule (core `geometry.titleRule`, `subtitleRule`) in `color` (a PptxGenJS color); `tags` collects its name and record. */
 export function addTitleRule(slide, rule, color, tags) {
   if (!rule) return;
   const objectName = `OPF title rule ${rule.path}`;

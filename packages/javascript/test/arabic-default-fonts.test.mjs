@@ -26,8 +26,8 @@ describe("the Arabic, Persian and Urdu default fonts (v0.35)", () => {
       assert.equal(resolved.body.complexScript, "Arial");
       assert.equal(resolved.sources.complexScript, "language");
       assert.deepEqual(resolved.supplement, { script: "Arab", heading: "Times New Roman", body: "Arial" });
-      // The Latin slots keep the deck's own scheme (the engine default, Aptos).
-      assert.deepEqual([resolved.heading.latin, resolved.body.latin], ["Aptos Display", "Aptos"]);
+      // The Latin slots keep the deck's own scheme (the engine default, Figtree).
+      assert.deepEqual([resolved.heading.latin, resolved.body.latin], ["Figtree", "Figtree"]);
       // The vocabulary and the gallery's language record say the same thing: the record names the scheme with these families.
       assert.deepEqual(LANGUAGES.find((entry) => entry.tag === tag).fonts.powerpoint, { major: "Times New Roman", minor: "Arial" });
       const language = catalogDisplay.languages[record];
@@ -42,7 +42,7 @@ describe("the Arabic, Persian and Urdu default fonts (v0.35)", () => {
     const chosen = resolveScriptFonts({ language: "ar", design: { fontScheme: "arabic-typesetting" }, slides: [{ title: "x" }] }, { catalogs });
     assert.equal(chosen.body.complexScript, "Arabic Typesetting");
     const named = resolveScriptFonts({ language: { bcp47: "ar", fontScheme: "arabic-typesetting" }, slides: [{ title: "x" }] }, { catalogs });
-    assert.deepEqual([named.heading.complexScript, named.body.complexScript, named.body.latin], ["Arabic Typesetting", "Arabic Typesetting", "Aptos"]);
+    assert.deepEqual([named.heading.complexScript, named.body.complexScript, named.body.latin], ["Arabic Typesetting", "Arabic Typesetting", "Figtree"]);
   });
 
   test("the policy previews Arabic-script runs of Arial and Times New Roman with Noto Naskh Arabic, and Latin text as before", () => {

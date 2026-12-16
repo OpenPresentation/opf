@@ -58,27 +58,35 @@ function checkZoneField(key, value) {
 }
 
 const ENUMS = Object.freeze({
-  titleAlignment: ["start", "center", "end"],
-  titlePosition: ["top", "start"],
+  "title.align": ["start", "center", "end"],
+  "title.position": ["top", "start"],
+  "displayTitle.align": ["start", "center", "end"],
+  "subtitle.align": ["start", "center", "end"],
   contentAlignment: ["start", "center", "end"],
   listBullet: ["character", "image", "none"],
   imageFit: ["cover", "contain", "stretch", "auto"],
 });
 
-/** FR-19: design.titleSize is a keyword or a number of points up to PowerPoint's largest run size. */
-const TITLE_SIZE_KEYWORDS = Object.freeze(["auto", "display"]);
+/** FR-19, OPF 0.38: a style object's fontSize is "auto" or a number of points up to PowerPoint's largest run size. */
+const TITLE_SIZE_KEYWORDS = Object.freeze(["auto"]);
 const TITLE_SIZE_MAX = 4000;
 
 /**
- * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (`design.titleSize`: a
- * keyword of `values` or a number of points up to `max`),
+ * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (a style object's
+ * `fontSize`: a keyword of `values` or a number of points up to `max`),
+ * OPF 0.38: an option whose id has a dot (`title.align`) is one field of a style object (design.title, design.displayTitle for an opener's
+ * title, design.subtitle); setting it writes only that field, and removing the last field removes the object.
  * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
-  { id: "titleAlignment", label: "Title alignment", type: "enum", values: ENUMS.titleAlignment, scopes: ["deck", "slide"], path: "design.titleAlignment" },
-  { id: "titlePosition", label: "Title position", type: "enum", values: ENUMS.titlePosition, scopes: ["deck", "slide"], path: "design.titlePosition" },
-  { id: "titleSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.titleSize" },
+  { id: "title.align", label: "Title alignment", type: "enum", values: ENUMS["title.align"], scopes: ["deck", "slide"], path: "design.title.align" },
+  { id: "title.position", label: "Title position", type: "enum", values: ENUMS["title.position"], scopes: ["deck", "slide"], path: "design.title.position" },
+  { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
+  { id: "displayTitle.align", label: "Opener title alignment", type: "enum", values: ENUMS["displayTitle.align"], scopes: ["deck", "slide"], path: "design.displayTitle.align" },
+  { id: "displayTitle.fontSize", label: "Opener title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.displayTitle.fontSize" },
+  { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
+  { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "contentAlignment", label: "Content alignment", type: "enum", values: ENUMS.contentAlignment, scopes: ["deck", "slide"], path: "design.contentAlignment" },
   { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
   { id: "contentBox", label: "Content box", type: "boolean", scopes: ["deck", "slide"], path: "design.contentBox" },
@@ -226,8 +234,20 @@ export function designWarnings(presentation, slideIndex = 0) {
   return warnings;
 }
 
+/** A design key, or a style object's field (`title.align`), as the path of its segments under `design`. */
+const fieldPath = (key) => key.split(".");
+const designValue = (design, key) => fieldPath(key).reduce((value, segment) => (isObject(value) ? value[segment] : undefined), design);
 function shadowed(presentation, keys) {
-  return (presentation.slides ?? []).flatMap((slide, index) => (keys.some((key) => slide?.design?.[key] !== undefined) ? [index] : []));
+  return (presentation.slides ?? []).flatMap((slide, index) => (keys.some((key) => designValue(slide?.design, key) !== undefined) ? [index] : []));
+}
+/** OPF 0.38: the entries that set or clear one field of a style object: the whole object, with the field changed (null when it empties). */
+function styleEntries(presentation, base, option, value) {
+  const [owner, field] = fieldPath(option);
+  const current = ownDesign(presentation, base)[owner];
+  const next = isObject(current) ? { ...current } : {};
+  if (value === null) delete next[field];
+  else next[field] = value;
+  return { [owner]: Object.keys(next).length ? next : isObject(current) ? null : undefined };
 }
 
 function finish(presentation, patches, extra) {
@@ -319,11 +339,11 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
   let entries;
   if (descriptor.type === "enum") {
     if (value !== null && !ENUMS[option].includes(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${ENUMS[option].join(", ")}.`, { option, value });
-    entries = { [option]: value };
+    entries = option.includes(".") ? styleEntries(presentation, base, option, value) : { [option]: value };
   } else if (descriptor.type === "size") {
     if (value !== null && !TITLE_SIZE_KEYWORDS.includes(value) && !(typeof value === "number" && Number.isFinite(value) && value > 0 && value <= TITLE_SIZE_MAX))
       throw fail("invalid-design-value", `${descriptor.label} is ${TITLE_SIZE_KEYWORDS.join(" or ")}, or a number of points above 0 and at most ${TITLE_SIZE_MAX}.`, { option, value });
-    entries = { [option]: value };
+    entries = styleEntries(presentation, base, option, value);
   } else if (descriptor.type === "boolean") {
     if (value !== null && typeof value !== "boolean") throw fail("invalid-design-value", `${descriptor.label} is true or false.`, { option, value });
     entries = { [option]: value };
@@ -335,7 +355,7 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     const existing = ownDesign(presentation, base).watermark;
     entries = { watermark: mergedWatermark(existing, value) };
   }
-  const keys = Object.keys(entries);
+  const keys = option.includes(".") ? [option] : Object.keys(entries);
   const patches = designPatches(presentation, base, entries);
 
   let shadowedSlides = [];
@@ -344,7 +364,12 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     if (options.clearSlideOverrides) {
       for (const index of shadowedSlides)
         for (const key of keys)
-          if (presentation.slides[index].design?.[key] !== undefined) patches.push({ op: "remove", path: opfPathToJsonPointer(["slides", String(index), "design", key]) });
+          if (designValue(presentation.slides[index].design, key) !== undefined) {
+            // A style object's field: the field, or the object when it is the object's only field.
+            const [owner] = fieldPath(key), object = presentation.slides[index].design[owner];
+            const path = key.includes(".") && Object.keys(object).length > 1 ? ["slides", String(index), "design", ...fieldPath(key)] : ["slides", String(index), "design", owner];
+            patches.push({ op: "remove", path: opfPathToJsonPointer(key.includes(".") ? path : ["slides", String(index), "design", key]) });
+          }
       shadowedSlides = [];
     }
   }
@@ -380,7 +405,7 @@ export function getDesignOption(presentation, option, options = {}) {
   if (!descriptor) throw fail("unknown-design-option", `Unknown design option: ${option}.`, { option });
   const key = descriptor.type === "font" ? "fontScheme" : option;
   const pick = (design) => {
-    const value = design?.[key];
+    const value = designValue(design, key);
     return descriptor.type === "font" ? (isObject(value) ? value.accent : undefined) : value;
   };
   const slideValue = options.slideIndex === undefined ? undefined : pick(presentation.slides?.[options.slideIndex]?.design);

@@ -126,7 +126,7 @@ describe('Watermark', () => {
 describe("a slide's design cannot set dimensions", () => {
   test('the deck sets dimensions, a slide does not', () => {
     valid(deck({ design: { dimensions: '4:3' } }));
-    valid(deck({}, { design: { background: 'dark1', titleAlignment: 'start' } }));
+    valid(deck({}, { design: { background: 'dark1', title: { align: 'start' } } }));
     const result = invalid(deck({}, { design: { dimensions: 'a4' } }), '/slides/0/design');
     assert.ok(errorsOf(result).some((error) => /cannot set 'dimensions'/.test(error.message)), JSON.stringify(errorsOf(result)));
     invalid(deck({}, { design: { dimensions: { preset: '16:9' } } }), '/slides/0/design');
@@ -134,7 +134,7 @@ describe("a slide's design cannot set dimensions", () => {
   });
   test('a slide-level theme whose dimensions differ from the deck is a references warning', () => {
     const catalogs = { custom: { themes: { 'wide-a4': { name: 'A4', dimensions: 'a4' } } } };
-    const mixed = deck({ design: { theme: 'minimal' }, catalogs }, { design: { theme: 'wide-a4' } });
+    const mixed = deck({ design: { theme: 'night' }, catalogs }, { design: { theme: 'wide-a4' } });
     const result = checkAll(mixed);
     assert.equal(result.valid, true, JSON.stringify(errorsOf(result)));
     const warning = warningsOf(result).find((issue) => issue.ruleId === 'opf/slide-theme-dimensions');
@@ -146,11 +146,11 @@ describe("a slide's design cannot set dimensions", () => {
     assert.equal(finding.severity, 'warning');
     assert.equal(finding.path, '/slides/0/design/theme');
     // A theme of a named catalog group counts too.
-    const named = deck({ design: { theme: 'minimal' }, catalogs: { acme: { source: 'pkg:@acme/opf-catalog', themes: { square: { name: 'Square', dimensions: '4:3' } } } } }, { design: { theme: 'acme:square' } });
+    const named = deck({ design: { theme: 'night' }, catalogs: { acme: { source: 'pkg:@acme/opf-catalog', themes: { square: { name: 'Square', dimensions: '4:3' } } } } }, { design: { theme: 'acme:square' } });
     assert.ok(warningsOf(checkAll(named)).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'));
     // Same size: nothing to say. A deck-level dimensions override is reported as ignored.
     assert.equal(warningsOf(checkAll(deck({ design: { theme: 'wide-a4' }, catalogs }, { design: { theme: 'wide-a4' } }))).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'), false);
-    assert.equal(warningsOf(checkAll(deck({ design: { theme: 'minimal' } }, { design: { theme: 'classic' } }))).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'), false);
+    assert.equal(warningsOf(checkAll(deck({ design: { theme: 'night' } }, { design: { theme: 'studio' } }))).some((issue) => issue.ruleId === 'opf/slide-theme-dimensions'), false);
     assert.ok(warningsOf(checkAll(deck({ design: { dimensions: '4:3' }, catalogs }, { design: { theme: 'wide-a4' } }))).some((issue) => /deck's size is used/.test(issue.message)));
   });
 });

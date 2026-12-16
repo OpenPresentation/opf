@@ -23,7 +23,7 @@ import {
 	centeredBodyRule,
 	layoutMonotonyRule,
 	textShrunkRule,
-	titleSizeDisplayIgnoredRule,
+	displayTitleIgnoredRule,
 	tightSpacingRule,
 } from './validation-rule-info.js';
 
@@ -84,7 +84,7 @@ const textShrunk: ValidationRule = {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			if (!composition) continue;
-			// FR-19: a heading that requested a size (a run's fontSize, or design.titleSize) and is drawn smaller because the slide cannot hold it.
+			// FR-19: a heading that requested a size (a run's fontSize, or design.title.fontSize, displayTitle.fontSize or subtitle.fontSize) and is drawn smaller because the slide cannot hold it.
 			for (const item of composition.items) {
 				const requested = item.requestedSize;
 				if (!requested || !HEADINGS.has(item.field) || requested.drawn >= requested.size - 0.01) continue;
@@ -124,24 +124,22 @@ const textShrunk: ValidationRule = {
 	},
 };
 
-// ------------------------------------------------------------------ title-size-display-ignored
+// ------------------------------------------------------------------ display-title-ignored
 
-// FR-19: `display` applies to a slide without body content and to a statement layout's title; set on a slide with a body, it changes
-// nothing. Reported only for the slide's own key: on the deck, a theme or a layout record it is meant for some slides only.
-const titleSizeDisplayIgnored: ValidationRule = {
-	info: titleSizeDisplayIgnoredRule,
+// OPF 0.38: design.displayTitle styles the title of an opener (an opener layout, or a slide without body content); set on another slide,
+// it changes nothing. Reported only for the slide's own key: on the deck, a theme or a layout record it is meant for some slides only.
+const displayTitleIgnored: ValidationRule = {
+	info: displayTitleIgnoredRule,
 	run(context) {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			const design = rec(slide.slide.design);
-			if (!composition || design.titleSize !== 'display') continue;
-			const title = composition.items.find((item) => item.field === 'title');
-			if (!title || title.requestedSize) continue;
-			context.report(titleSizeDisplayIgnoredRule, {
-				path: `${slide.path}/design/titleSize`,
+			if (!composition || design.displayTitle === undefined || composition.design.opener) continue;
+			context.report(displayTitleIgnoredRule, {
+				path: `${slide.path}/design/displayTitle`,
 				slide,
-				message: 'display applies to slides without body content; use a number of points to size this title.',
-				help: 'Set `design.titleSize` to a number of points (for example 44) to size this title, or remove the key to keep `auto`.',
+				message: 'displayTitle styles the title of an opener (a cover, section, statement or closing, or a slide without body content); this slide is none.',
+				help: 'Move the keys into `design.title` to style this slide\'s title, or remove `design.displayTitle`.',
 			});
 		}
 	},
@@ -322,5 +320,5 @@ const layoutMonotony: ValidationRule = {
 	},
 };
 
-/** In report order: text-shrunk, title-size-display-ignored, centered-body, tight-spacing, layout-monotony. */
-export const layoutFindingRules: ValidationRule[] = [textShrunk, titleSizeDisplayIgnored, centeredBody, tightSpacing, layoutMonotony];
+/** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
+export const layoutFindingRules: ValidationRule[] = [textShrunk, displayTitleIgnored, centeredBody, tightSpacing, layoutMonotony];

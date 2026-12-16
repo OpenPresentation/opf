@@ -54,6 +54,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('slide-link-unknown', 'format', 'error', 'A link names a slide the document does not have.', 'A `slide:<id>` link jumps to the slide with that `id`; an id no slide has leaves the link with nowhere to go in the preview, in PDF and in PowerPoint. A slide with no `id` cannot be linked to; `assignIds` gives every slide one.', { standard: SCHEMA }),
 	rule('caption-unsupported-payload', 'format', 'error', 'A caption is on a payload that cannot carry one.', 'A caption belongs to exactly one image, chart, table, video or diagram; a group, text or code block has no place to draw it.', { standard: SCHEMA }),
 	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio` too.', { standard: SCHEMA }),
+	rule('text-option-unsupported-payload', 'format', 'error', 'A typography option is on a payload that has no text.', "`fontWeight`, `tracking` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.", { standard: SCHEMA }),
 	rule('shape-option-unsupported-payload', 'format', 'error', 'A shape option is on a payload that is not a shape block.', '`fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.', { standard: SCHEMA }),
 	rule('shape-adjust-unknown', 'format', 'warning', 'An adjust value names a guide the preset does not have.', 'Each preset has its own adjust handles (DrawingML\'s avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset\'s default is drawn.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml' }),
 	rule('shape-adjust-range', 'format', 'warning', 'An adjust value is outside the range of the preset\'s handle.', 'An adjust value outside the range its handle allows is pinned by the preset\'s own formulas, so the shape is not drawn as the value says; core draws the preset\'s default instead and both engines agree.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml', approximations: 'Ranges are checked at a square shape of the default size; a handle whose range depends on the shape\'s proportions is checked at those proportions when the shape is drawn.' }),
@@ -62,7 +63,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('shape-anchor-missing', 'format', 'error', 'An overlay shape has no resolvable block or qualified plotted chart point.', 'An overlay shape placed with `at` sits against a composed block of its slide, named by the block\'s `id`. A chart point also requires a unique plotted category and series in a qualified shared plot. When an identity or geometry is missing, the shape is not drawn.', { standard: SCHEMA }),
 	rule('shape-anchor-size-unit', 'format', 'warning', 'A pixel size is under a fraction key.', 'In `at`, `width` and `height` are fractions of the block (up to 8); pixels are `widthPx` and `heightPx`. A value above 4 and up to 8 is reported here; above 8 it is a schema error that offers the same rename.', { standard: SCHEMA }),
 	rule('connector-end-missing', 'format', 'error', 'A connector end names no block or overlay shape on the slide.', 'A connector joins two shapes of its slide, each named by the `id` of a block or an overlay shape. With an end that names nothing (or names a connector) there is nothing to glue it to, so it is not drawn.', { standard: SCHEMA }),
-	rule('image-placement-invalid', 'format', 'error', 'An image placement cannot be honored.', 'A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group or in a cell of the slide grid, or a second block on the same edge, has nowhere to go.', { standard: SCHEMA }),
+	rule('image-placement-invalid', 'format', 'error', 'An image placement cannot be honored.', 'A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group, or a second block on the same edge, has nowhere to go. On a slide whose blocks are in cells, the cell of the placed picture says which side its band takes: it must lie along the edge, run its whole length and leave a column or row for the other cells, which compose beside the band; a cell that does not conflicts with the band.', { standard: SCHEMA }),
 	rule('layout-placeholder-group', 'format', 'error', 'A layout record\'s placeholder group breaks a nesting rule.', 'A placeholder group arranges body regions inside one cell of its layout record. Groups nest at most three levels inside a record, and a group holds body regions and groups only: the headings (title, subtitle, tag) stay at the record\'s top level, where the engine places them. Composition cannot use a record that breaks either rule.', { standard: SCHEMA }),
 	rule('dataset-unknown', 'format', 'error', 'A chart or table names a dataset that does not exist.', 'The data cannot be drawn without the dataset it refers to.', { standard: SCHEMA }),
 	rule('datasource-unknown', 'format', 'error', 'A dataset or chart data names a data source that does not exist.', 'A string `datasource` is the id of an entry in the top-level `datasources` map. An id that is not there says nothing about where the data came from. A file or a URL is written as an inline data source object, `{ "src": "./revenue.csv" }`.', { standard: SCHEMA }),
@@ -128,7 +129,7 @@ const referenceRules: ValidationRuleInfo[] = [
 		'error',
 		"A layout template's region list is malformed.",
 		'A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, splits nested more than three levels deep (the record\'s own list is level 1), or regions that compile to a grid larger than 12 x 12. composeSlide refuses such a record, so a slide that names it composes automatically.',
-		{ standard: 'spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)', approximations: 'Checked on every layout record the document embeds and every registered record it uses, once the record passes its schema.' },
+		{ standard: 'spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)', approximations: 'Checked on every layout record the document embeds and every registered record it uses. A record the schema refuses reports the size, direction or nesting finding at its exact path in place of the schema union error above it. Rendering and conversion refuse an embedded layout record with this finding instead of failing in composition.' },
 	),
 	rule(
 		'layout-region',
@@ -167,6 +168,13 @@ const referenceRules: ValidationRuleInfo[] = [
 	rule('variable-translation-duplicate', 'references', 'warning', 'Two translations of a variable have the same language tag.', "Language tags compare without regard to case, so 'de-AT' and 'de-at' name one language. The first in document order is used; the other is never drawn.", { standard: SCHEMA }),
 	rule('variable-translation-unused', 'references', 'warning', 'A translation of a variable is never drawn.', "A translation is drawn on a slide whose declared language (else the deck's) selects it. When no slide and not the deck declares a language that selects it, it has no effect. A language read from the text does not select a translation.", { standard: SCHEMA, approximations: 'Reads the declared language of the deck and of each slide, not where the variable is used.' }),
 	rule('variable-reference-unknown', 'references', 'warning', 'A `var:` color names a variable that is not declared.', 'An undeclared color variable falls back to a default color.', { standard: SCHEMA }),
+];
+
+/** FR-13: the typography checks of a document (check-document): runs, text options and the tag's size. */
+const typographyRules: ValidationRuleInfo[] = [
+	rule('run-weight-bold', 'content', 'warning', "A run's bold and fontWeight disagree.", "A run's `fontWeight` (100 to 900) decides its face, and `bold` true is weight 700. A run that sets both, with bold true under 600 or bold false from 600, says two weights; the fontWeight wins.", { standard: SCHEMA }),
+	rule('text-option-ignored', 'content', 'warning', 'A text option has nothing to act on.', "An overlay shape's text keys (anchor, padding, textDirection, fontWeight, tracking, caps, lineSpacing, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. Author tracking is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own tracking leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).", { standard: SCHEMA }),
+	rule('tag-size-raised', 'content', 'warning', "The tag's size is under the readability floor.", "design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked." }),
 ];
 
 const policyRules: ValidationRuleInfo[] = [
@@ -564,19 +572,19 @@ export const textShrunkRule = rule(
 	{
 		cost: 'composition',
 		standard: `The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with ${SHRUNK_RATIO} of the role size.`,
-		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or the title\'s `design.titleSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
+		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or `design.title.fontSize`, `design.displayTitle.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
 	},
 );
-export const titleSizeDisplayIgnoredRule = rule(
-	'title-size-display-ignored',
+export const displayTitleIgnoredRule = rule(
+	'display-title-ignored',
 	'layout',
 	'info',
-	'A slide sets `design.titleSize: "display"` but has body content, so its title keeps `auto`.',
-	'`display` sets the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout\'s title. On a slide with a body the title stays a running head at `auto`, so the key set on that slide changes nothing; a number of points sizes the title there.',
+	'A slide sets its own `design.displayTitle` but is no opener, so its title takes `design.title`.',
+	'`design.displayTitle` styles the title of an opener: a slide whose layout is cover, cover-split, section, section-picture, closing or statement, or a slide without body content. Set on any other slide, it changes nothing; `design.title` styles that slide\'s title.',
 	{
 		cost: 'composition',
-		standard: 'FR-19 (docs/dynamic-composition.md): the title composeSlide placed has no requested size although the slide\'s own `design.titleSize` is `display`.',
-		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `display` is meant to apply to only some slides, and it stays silent there.',
+		standard: 'OPF 0.38 (docs/dynamic-composition.md): the slide\'s own `design.displayTitle` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).',
+		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `displayTitle` is meant to apply to only some slides, and it stays silent there.',
 	},
 );
 export const centeredBodyRule = rule(
@@ -612,6 +620,40 @@ export const layoutMonotonyRule = rule(
 	{
 		standard: `Counted on the slide sequence: ${MONOTONY_RUN} or more consecutive visible slides with body content and the same \`layout\`.`,
 		approximations: 'Compares the layout reference of each slide (a catalog prefix is ignored). Cover, section and closing slides, slides with no body content and slides without a layout record (automatic composition) break a run and are not counted; hidden slides are skipped. One finding per run, at its first slide.',
+	},
+);
+// rules-rhythm-findings.ts (DD-27): info findings on the rhythm of the slide sequence (design defaults, Report 2).
+
+/** `opf/background-monotony`: this many visible slides in a row on one background tone. */
+export const ONE_TONE_RUN = 8;
+/** `opf/background-monotony`: two grounds within this CIE76 difference of the run's first are one tone. */
+export const ONE_TONE_DELTA_E = 5;
+/** `opf/background-monotony`: a picture covering at least this share of the slide is a ground of its own. */
+export const PICTURE_GROUND_SHARE = 0.5;
+/** `opf/many-words`: a slide with more visible words than this. */
+export const DENSE_SLIDE_WORDS = 40;
+
+export const backgroundMonotonyRule = rule(
+	'background-monotony',
+	'layout',
+	'info',
+	`${ONE_TONE_RUN} or more slides in a row are drawn on one background tone.`,
+	'A change of ground tells the audience that the story has turned: a new part, a statement, a picture. Designed decks change it every few slides; a long run on one tone flattens the deck into one continuous page.',
+	{
+		cost: 'composition',
+		standard: `Counted on the slide sequence: ${ONE_TONE_RUN} or more consecutive visible slides whose composed ground is within a CIE76 color difference of ${ONE_TONE_DELTA_E} of the run's first slide (about twice the just-noticeable difference of two flat fields, so a white and a near white, or two near blacks, are one tone, and a tint or dark variant is another). The run length is the design-defaults study's: its designed decks change the ground at least every seven slides.`,
+		approximations: `The ground is the slide background after the theme, the deck, the layout record's variant and a message slide's accent surface resolve: a solid color, the mean of a gradient's stops, the ground color of a pattern. A picture is a ground of its own (it ends a run and starts none): a background picture, or a picture block that covers at least ${PICTURE_GROUND_SHARE * 100}% of the slide. Cards and shapes on the slide do not change its ground. Hidden slides are skipped. One finding per run, at its first slide; \`measured.deltaE\` is the largest difference within the run.`,
+	},
+);
+export const manyWordsRule = rule(
+	'many-words',
+	'content',
+	'info',
+	`A slide carries more than ${DENSE_SLIDE_WORDS} words.`,
+	'An audience cannot read and listen at once: a slide of many words is read instead of heard, and the speaker competes with it. The designed decks of the design-defaults study keep most slides to a few dozen words; detail belongs in the speaker notes or on a slide of its own.',
+	{
+		standard: `Words a reader counts on the slide (more than ${DENSE_SLIDE_WORDS}): the visible text of the title, subtitle, tag, body, lists, table cells, quotes, metrics, timelines and picture callouts, never the speaker notes.`,
+		approximations: "A word is a run of characters between spaces that holds a letter or a digit, so a hyphenated word or a number is one word and a dash or a bullet character is none. Text in Chinese, Japanese, Thai, Lao, Khmer or Burmese, written without spaces, is counted with the platform's word segmenter (Intl.Segmenter). Chart and diagram labels and header and footer furniture are not counted; a variable is counted as written. Hidden slides are skipped. One finding per slide.",
 	},
 );
 // rules-variable-overflow.ts (FR-09): a variable's value is longer than its declaration allows.
@@ -695,16 +737,18 @@ const implementedRules: ValidationRuleInfo[] = [
 	emptySlideRule,
 	languageTagRule,
 	textShrunkRule,
-	titleSizeDisplayIgnoredRule,
+	displayTitleIgnoredRule,
 	centeredBodyRule,
 	tightSpacingRule,
 	layoutMonotonyRule,
+	backgroundMonotonyRule,
+	manyWordsRule,
 	variableOverflowRule,
 	chartDualAxisRule,
 	chartPieManySlicesRule,
 ];
 
-const infos: ValidationRuleInfo[] = [...formatRules, ...referenceRules, ...policyRules, ...dataRules, ...implementedRules];
+const infos: ValidationRuleInfo[] = [...formatRules, ...referenceRules, ...typographyRules, ...policyRules, ...dataRules, ...implementedRules];
 
 /**
  * Every rule `validate` can report, with its category, default severity, cost, rationale and approximations, ordered by

@@ -8,15 +8,15 @@ const metrics = {id: 'metrics', design: {contentAlignment: 'center'}, regions: [
 const slide = {tag: 'Q3', title: 'Revenue', blocks: [{metric: {value: '42', label: 'Accounts'}}]};
 
 test('the tag follows the title alignment, not content alignment', () => {
-  // The metrics layout centres its content and sets no titleAlignment: title and tag stay left together.
+  // The metrics layout centres its content and sets no design.title.align: title and tag stay left together.
   const composed = composeSlide(slide, {layout: metrics});
   assert.equal(field(composed, 'title').alignment, 'left');
   assert.equal(field(composed, 'tag').alignment, 'left');
   // A resolved titleAlignment moves both, from the slide, the deck option or the layout.
-  for (const options of [{layout: metrics, titleAlignment: 'end'}, {layout: {...metrics, design: {...metrics.design, titleAlignment: 'end'}}}]) {
+  for (const options of [{layout: metrics, presentation: {design: {title: {align: 'end'}}}}, {layout: {...metrics, design: {...metrics.design, title: { align: 'end' }}}}]) {
     assert.equal(field(composeSlide(slide, options), 'tag').alignment, 'right');
   }
-  const own = composeSlide({...slide, design: {titleAlignment: 'start'}}, {layout: {...metrics, design: {...metrics.design, titleAlignment: 'center'}}});
+  const own = composeSlide({...slide, design: {title: { align: 'start' }}}, {layout: {...metrics, design: {...metrics.design, title: { align: 'center' }}}});
   assert.equal(field(own, 'tag').alignment, 'left');
   assert.equal(field(own, 'title').alignment, 'left');
 });
@@ -24,7 +24,7 @@ test('the tag follows the title alignment, not content alignment', () => {
 test('the tag and the title-area subtitle keep the slide\'s own contentAlignment, and otherwise follow the title', () => {
   const withContent = composeSlide({...slide, subtitle: 'Sub', design: {contentAlignment: 'center'}}, {layout: metrics});
   assert.equal(field(withContent, 'tag').alignment, 'center');
-  const body = composeSlide({...slide, subtitle: 'Sub', text: 'Body'}, {titleAlignment: 'start', contentAlignment: 'center'});
+  const body = composeSlide({...slide, subtitle: 'Sub', text: 'Body'}, {presentation: {design: {title: {align: 'start'}}}, contentAlignment: 'center'});
   assert.equal(field(body, 'tag').alignment, 'left');
   // WI-2 (P35): the subtitle in the title area follows titleAlignment like the tag; only the slide's own design keeps it on the content.
   assert.equal(field(body, 'subtitle').alignment, 'left');

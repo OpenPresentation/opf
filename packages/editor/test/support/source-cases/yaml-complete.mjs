@@ -16,7 +16,7 @@ const wait = ['waitPopup'];
 export const yamlTriggers = [
   ['Y-TRG-001', 'R-CMP-20', 'Ctrl+Space at a new key line', 'yaml', 'name: x\n|', [K('Control+Space')], { popup: { open: 1, has: ['slides', 'design', 'description'], not: ['name'] } }],
   ['Y-TRG-002', 'R-CMP-20', 'typing a key prefix opens the list', 'yaml', 'name: x\n|', [T('des')], { popup: { open: 1, has: ['description', 'design', 'datasets'] } }],
-  ['Y-TRG-003', 'R-CMP-20', 'the space after "key:" opens the value list (enum)', 'yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment:|', [T(' ')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['Y-TRG-003', 'R-CMP-20', 'the space after "key:" opens the value list (enum)', 'yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment:|', [T(' ')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-TRG-004', 'R-CMP-20', 'the space after "-" under slides offers the slide keys and snippets', 'yaml', 'slides:\n  -|', [T(' ')], { popup: { open: 1, has: ['title', 'items', 'slide'] } }],
   ['Y-TRG-005', 'R-CMP-20', 'catalog ids', 'yaml', 'slides:\n  - layout: |', [K('Control+Space')], { popup: { open: 1, has: ['agenda', 'pillars'] } }],
   ['Y-TRG-006', 'R-CMP-20', 'booleans', 'yaml', 'slides:\n  - hidden: |', [K('Control+Space')], { popup: { open: 1, has: ['true', 'false'], count: [2, 2] } }],
@@ -26,15 +26,15 @@ export const yamlTriggers = [
   ['Y-TRG-010', 'R-CMP-20', 'a blank document offers the deck snippet', 'yaml', '|', [K('Control+Space')], { popup: { open: 1, has: ['deck', 'slides'] } }],
   ['Y-TRG-011', 'R-CMP-20', 'flow sequence item values', 'yaml', 'audience: [|]', [K('Control+Space')], { popup: { open: 1, has: ['board'] } }],
   ['Y-TRG-012', 'R-CMP-20', 'nested under design: keys of Design only', 'yaml', 'slides:\n  - title: a\ndesign:\n  |', [K('Control+Space')], { popup: { open: 1, has: ['theme', 'colorScheme', 'fontScheme'], not: ['slides'] } }],
-  ['Y-TRG-013', 'R-CMP-20', 'a flow mapping offers keys', 'yaml', 'design: {theme: minimal, |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
-  ['Y-TRG-014', 'R-CMP-20', 'a flow mapping value offers the enum', 'yaml', 'design: {titleAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['Y-TRG-013', 'R-CMP-20', 'a flow mapping offers keys', 'yaml', 'design: {theme: night, |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
+  ['Y-TRG-014', 'R-CMP-20', 'a flow mapping value offers the enum', 'yaml', 'design: {contentAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-TRG-015', 'R-CMP-20', 'items of a list of ids', 'yaml', 'audience:\n  - |', [K('Control+Space')], { popup: { open: 1, has: ['board', 'customer'] } }],
   ['Y-TRG-016', 'R-CMP-04', 'a list of lines of text never opens', 'yaml', 'slides:\n  - title: a\n    items:\n      - |', [T('Rev')], { popup: { open: 0 } }],
   ['Y-TRG-017', 'R-CMP-20', 'a quoted key opens the list inside the quotes', 'yaml', '"|"', [T('des')], { popup: { open: 1, has: ['design'] } }],
   ['Y-TRG-018', 'R-CMP-20', 'keys already in the mapping, above and below, are not offered', 'yaml', 'name: x\n|\nslides: []\n', [K('Control+Space')], { popup: { open: 1, has: ['design'], not: ['name', 'slides'] } }],
   ['Y-TRG-019', 'R-CMP-20', 'a second slide item offers the slide keys again', 'yaml', 'slides:\n  - title: a\n  - |', [K('Control+Space')], { popup: { open: 1, has: ['title', 'items', 'slide'] } }],
   ['Y-TRG-020', 'R-CMP-20', 'the keys of a slide item continue on its next line', 'yaml', 'slides:\n  - title: a\n    |', [K('Control+Space')], { popup: { open: 1, has: ['items', 'layout'], not: ['title'] } }],
-  ['Y-TRG-021', 'R-CMP-03', 'Ctrl+Space right after the colon, with no space, still offers the values', 'yaml', 'design:\n  titleAlignment:|', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['Y-TRG-021', 'R-CMP-03', 'Ctrl+Space right after the colon, with no space, still offers the values', 'yaml', 'design:\n  contentAlignment:|', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-TRG-022', 'R-CMP-20', 'the required keys come first', 'yaml', 'organization:\n  |', [K('Control+Space')], { popup: { open: 1, first: 'id' } }],
   ['Y-TRG-023', 'R-CMP-04', 'a number field opens nothing', 'yaml', 'duration: |', [T('4')], { popup: { open: 0 } }],
   ['Y-TRG-024', 'R-CMP-20', 'a value inside quotes lists the ids', 'yaml', 'slides:\n  - layout: "|"', [K('Control+Space')], { popup: { open: 1, has: ['pillars'] } }],
@@ -50,11 +50,11 @@ export const yamlInsert = [
   ['Y-ACC-003', 'R-CMP-07', 'Escape closes the list and keeps the text', 'yaml', 'name: x\n|', [T('des'), K('Escape')], { popup: { open: 0 }, text: 'name: x\ndes|' }],
   ['Y-ACC-004', 'R-CMP-05', 'Tab with no list indents', 'yaml', 'name: x|', [K('Tab')], { text: 'name: x |', popup: { open: 0 } }],
   ['Y-INS-001', 'R-CMP-21', 'a scalar key: "key: " and the caret', 'yaml', 'name: x\n|', [T('descr'), K('Tab')], { text: 'name: x\ndescription: |' }],
-  ['Y-INS-002', 'R-CMP-21', 'an enum key chains into the value list', 'yaml', 'design:\n  |', [T('titleA'), K('Tab'), wait], { popup: { open: 1, has: ['start', 'center', 'end'] }, text: 'design:\n  titleAlignment: |' }],
+  ['Y-INS-002', 'R-CMP-21', 'an enum key chains into the value list', 'yaml', 'design:\n  |', [T('contentA'), K('Tab'), wait], { popup: { open: 1, has: ['start', 'center', 'end'] }, text: 'design:\n  contentAlignment: |' }],
   ['Y-INS-003', 'R-CMP-21', 'a list key: "- " on the next line', 'yaml', '|', [T('slid'), K('Tab')], { text: 'slides:\n  - |' }],
   ['Y-INS-004', 'R-CMP-21', 'an object key with required members (phase 3: organization is a snippet key, its placeholders hold acme and Acme Inc.)', 'yaml', '|', [T('organ'), K('Tab')], { text: 'organization:\n  id: ⟦acme⟧\n  name: Acme Inc.' }],
   ['Y-INS-004b', 'R-CMP-16', 'Tab walks the required members', 'yaml', '|', [T('organ'), K('Tab'), T('acme'), K('Tab'), T('Acme')], { deck: { '/organization/id': 'acme', '/organization/name': 'Acme' } }],
-  ['Y-INS-005', 'R-CMP-21', 'an enum value is a plain scalar', 'yaml', 'design:\n  titleAlignment: |', [T('cen'), K('Tab')], { text: 'design:\n  titleAlignment: center|' }],
+  ['Y-INS-005', 'R-CMP-21', 'an enum value is a plain scalar', 'yaml', 'design:\n  contentAlignment: |', [T('cen'), K('Tab')], { text: 'design:\n  contentAlignment: center|' }],
   ['Y-INS-006', 'R-CMP-21', 'a boolean is true or false', 'yaml', 'slides:\n  - hidden: |', [T('tr'), K('Tab')], { text: 'slides:\n  - hidden: true|' }],
   ['Y-INS-007', 'R-CMP-21', 'a catalog id inserts the bare id', 'yaml', 'slides:\n  - layout: |', [T('pil'), K('Enter')], { text: 'slides:\n  - layout: pillars|' }],
   ['Y-INS-008', 'R-CMP-21', 'a key before an existing colon keeps it', 'yaml', 'na|: x', [K('Control+Space'), K('Enter')], { text: 'name|: x', not: '::' }],
@@ -105,7 +105,7 @@ export const yamlPairs = [
 ];
 
 export const yamlDiagnostics = [
-  ['Y-DIA-007', 'R-DIAG-03', 'an enum error is at the value, with line and column', 'yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment: middle\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 19, text: 'titleAlignment' }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
+  ['Y-DIA-007', 'R-DIAG-03', 'an enum error is at the value, with line and column', 'yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment: middle\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 19, text: 'contentAlignment' }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
   ['Y-DIA-012', 'R-DIAG-04', 'every finding has a squiggle at its value', 'yaml', 'slides:\n  - title: 42\n', [['waitProblems', 1]], { squiggles: [{ sev: 'error', text: '42' }], findings: { rows: [{ line: 2, col: 12 }] } }, { notify: true }],
   ['Y-DIA-013', 'R-DIAG-05', 'F8 selects the problem range', 'yaml', 'slides:\n  - title: 42\n', [['waitProblems', 1], K('F8')], { text: 'slides:\n  - title: ⟦42⟧\n' }, { notify: true }],
   ['Y-DIA-014', 'R-DIAG-04', 'a finding about a nested list item is at the item', 'yaml', 'slides:\n  - title: a\n    items:\n      - ok\n      - 7\n', [['waitProblems', 1]], { squiggles: [{ text: '7' }] }, { notify: true }],
@@ -126,7 +126,7 @@ export const yamlHover = [
   ['Y-HOV-001', 'R-HOV-01', 'a key shows its description and type', 'yaml', 'name: Deck\nslides:\n  - title: a\n    layout: pillars\n', [['hoverText', 'layout']], { hover: { open: true, has: ['layout'] } }],
   ['Y-HOV-002', 'R-HOV-02', 'a catalog id shows the record', 'yaml', 'slides:\n  - title: a\n    layout: pillars\n', [['hoverText', 'pillars']], { hover: { open: true, has: ['Pillars'] } }],
   ['Y-HOV-003', 'R-HOV-01', 'free text shows nothing', 'yaml', 'slides:\n  - title: Hello there\n', [['hoverText', 'Hello']], { hover: { open: false } }],
-  ['Y-HOV-004', 'R-HOV-01', 'Mod+K Mod+I shows the hover at the caret', 'yaml', 'design:\n  titleAlign⟦⟧ment: left\n', [['chord', 'Mod+k', 'Mod+i']], { hover: { open: true, has: ['titleAlignment'] } }],
+  ['Y-HOV-004', 'R-HOV-01', 'Mod+K Mod+I shows the hover at the caret', 'yaml', 'design:\n  contentAlign⟦⟧ment: left\n', [['chord', 'Mod+k', 'Mod+i']], { hover: { open: true, has: ['contentAlignment'] } }],
 ];
 
 export const yamlCases = [...yamlTriggers, ...yamlInsert, ...yamlEnter, ...yamlPairs, ...yamlDiagnostics, ...yamlFormat, ...yamlHover];
@@ -134,13 +134,13 @@ export { DECK_YAML };
 
 // Quick fixes in YAML (Cmd/Ctrl+. at the problem): the same fixes as in JSON, written as text edits that keep comments and layout.
 export const yamlFixes = [
-  ['Y-FIX-003', 'R-FIX-02', 'change an enum value to a suggestion', 'yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment: middle\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { deck: { '/design/titleAlignment': 'center' }, text: 'slides:\n  - title: a\ndesign:\n  titleAlignment: ⟦center⟧\n' }, { notify: true }],
-  ['Y-FIX-005', 'R-FIX-02', 'a fix keeps the comments around it', 'yaml', '# deck\nslides:\n  - title: a\ndesign:\n  # how titles line up\n  titleAlignment: middle # was a guess\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { has: '# how titles line up\n  titleAlignment: center # was a guess' }, { notify: true }],
-  ['Y-FIX-006', 'R-FIX-02', 'a quoted value stays quoted', 'yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment: "middle"\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { has: 'titleAlignment: "center"' }, { notify: true }],
+  ['Y-FIX-003', 'R-FIX-02', 'change an enum value to a suggestion', 'yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment: middle\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { deck: { '/design/contentAlignment': 'center' }, text: 'slides:\n  - title: a\ndesign:\n  contentAlignment: ⟦center⟧\n' }, { notify: true }],
+  ['Y-FIX-005', 'R-FIX-02', 'a fix keeps the comments around it', 'yaml', '# deck\nslides:\n  - title: a\ndesign:\n  # how titles line up\n  contentAlignment: middle # was a guess\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { has: '# how titles line up\n  contentAlignment: center # was a guess' }, { notify: true }],
+  ['Y-FIX-006', 'R-FIX-02', 'a quoted value stays quoted', 'yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment: "middle"\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { has: 'contentAlignment: "center"' }, { notify: true }],
   ['Y-FIX-007', 'R-FIX-01', 'rename an unknown key', 'yaml', 'slides:\n  - title: a\n    layot: cover\n', [['waitProblems', 1], ['quickFix', 'Rename to layout']], { deck: { '/slides/0/layout': 'cover' } }, { notify: true }],
   ['Y-FIX-008', 'R-FIX-01', 'remove an unknown key with its line', 'yaml', 'slides:\n  - title: a\n    bogus: 1\n    items:\n      - x\n', [['waitProblems', 1], ['quickFix', 'Remove property']], { text: 'slides:\n  - title: a\n|    items:\n      - x\n' }, { notify: true }],
   ['Y-FIX-009', 'R-FIX-01', 'add a missing required key', 'yaml', 'slides:\n  - title: a\norganization:\n  id: acme\n', [['waitProblems', 1], ['quickFix', 'Add `name`']], { deck: { '/organization/name': 'Acme Corp' } }, { notify: true }],
-  ['Y-FIX-010', 'R-FIX-01', 'a fix is one undo step', 'yaml', 'slides:\n  - title: a\ndesign:\n  titleAlignment: middle\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { undo: [1, 'slides:\n  - title: a\ndesign:\n  titleAlignment: ⟦middle⟧\n'] }, { notify: true }],
+  ['Y-FIX-010', 'R-FIX-01', 'a fix is one undo step', 'yaml', 'slides:\n  - title: a\ndesign:\n  contentAlignment: middle\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { undo: [1, 'slides:\n  - title: a\ndesign:\n  contentAlignment: ⟦middle⟧\n'] }, { notify: true }],
 ];
 yamlCases.push(...yamlFixes);
 
@@ -203,24 +203,24 @@ yamlCases.push(...yamlXrefs);
 
 // Snippets for the keys of a deck (SPEC 5): design, organization, speaker; and a key with its value as one undo step.
 export const yamlSnippets = [
-  ['Y-SNP-001', 'R-CMP-16', 'design: accepting the key writes the three members and opens the theme list', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'minimal'] }, text: 'name: x\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: ' }],
-  ['Y-SNP-002', 'R-CMP-16', 'design: three picks fill the design', 'yaml', 'slides:\n  - title: a\n|', [T('design'), K('Tab'), T('mini'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'minimal', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
+  ['Y-SNP-001', 'R-CMP-16', 'design: accepting the key writes the three members and opens the theme list', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: 'name: x\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: ' }],
+  ['Y-SNP-002', 'R-CMP-16', 'design: three picks fill the design', 'yaml', 'slides:\n  - title: a\n|', [T('design'), K('Tab'), T('nigh'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'night', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
   ['Y-SNP-003', 'R-CMP-16', 'speaker: the id is a selected placeholder and the name follows (deviation from SPEC 5: the Speaker schema requires both)', 'yaml', 'name: x\n|', [T('speak'), K('Tab')], { text: 'name: x\nspeaker:\n  id: ⟦alice⟧\n  name: Name' }],
   ['Y-SNP-004', 'R-CMP-16', 'speaker: Tab walks from the id to the name', 'yaml', 'name: x\n|', [T('speak'), K('Tab'), T('ada'), K('Tab'), T('Ada')], { deck: { '/speaker/id': 'ada', '/speaker/name': 'Ada' } }],
   ['Y-SNP-005', 'R-CMP-16', 'design in a flow mapping of a slide is the plain key', 'yaml', 'slides:\n  - {title: a, |}', [T('design'), K('Tab')], { has: '{title: a, design: ' }],
   ['Y-SNP-006', 'R-CMP-16', 'design in a slide is the plain key', 'yaml', 'slides:\n  - title: a\n    |', [T('design'), K('Tab')], { text: 'slides:\n  - title: a\n    design:\n      |' }],
   ['Y-SNP-007', 'R-CMP-16', 'design: the snippet is one undo step', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { undo: [1, 'name: x\ndesign|'] }],
   ['Y-SNP-008', 'R-CMP-16', 'design: the key is listed once', 'yaml', 'slides: []\n|', [T('des')], { popup: { open: 1, has: ['design', 'description', 'datasets', 'datasources'], count: [4, 4] } }],
-  ['Y-INS-020', 'R-CMP-14', 'chain: accepting the key and its value is one undo step', 'yaml', 'design:\n  |', [T('titleA'), K('Tab'), K('Tab')], { undo: [1, 'design:\n  titleA|'] }],
-  ['Y-INS-021', 'R-CMP-14', 'redo puts the key and its value back together', 'yaml', 'design:\n  |', [T('titleA'), K('Tab'), K('Tab')], { undo: [1, 'design:\n  titleA|'], redo: [1, 'design:\n  titleAlignment: start|'] }],
+  ['Y-INS-020', 'R-CMP-14', 'chain: accepting the key and its value is one undo step', 'yaml', 'design:\n  |', [T('contentA'), K('Tab'), K('Tab')], { undo: [1, 'design:\n  contentA|'] }],
+  ['Y-INS-021', 'R-CMP-14', 'redo puts the key and its value back together', 'yaml', 'design:\n  |', [T('contentA'), K('Tab'), K('Tab')], { undo: [1, 'design:\n  contentA|'], redo: [1, 'design:\n  contentAlignment: start|'] }],
 ];
 yamlCases.push(...yamlSnippets);
 
 // Flow collections that run over several lines and quoted scalars that do: the place of the caret is found from the lines above it, on a draft too.
 export const yamlMultiline = [
   ['Y-FLW-001', 'R-CMP-20', 'a flow list continued on the next line offers the ids', 'yaml', 'audience: [board,\n  |]', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],
-  ['Y-FLW-002', 'R-CMP-20', 'a flow mapping continued on the next line offers the keys left', 'yaml', 'design: {theme: minimal,\n  |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
-  ['Y-FLW-003', 'R-CMP-20', 'the value of a key in a continued flow mapping', 'yaml', 'design: {theme: minimal,\n  titleAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['Y-FLW-002', 'R-CMP-20', 'a flow mapping continued on the next line offers the keys left', 'yaml', 'design: {theme: night,\n  |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
+  ['Y-FLW-003', 'R-CMP-20', 'the value of a key in a continued flow mapping', 'yaml', 'design: {theme: night,\n  contentAlignment: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-FLW-004', 'R-CMP-20', 'typing in the continuation opens the list', 'yaml', 'audience: [board,\n  |]', [T('cus')], { popup: { open: 1, has: ['customer'] } }],
   ['Y-FLW-005', 'R-CMP-21', 'Tab accepts in the continuation and keeps the closing bracket', 'yaml', 'audience: [board,\n  |]', [T('cus'), K('Tab')], { text: 'audience: [board,\n  customer|]' }],
   ['Y-FLW-006', 'R-CMP-20', 'a comment in the first line of the flow collection does not hide the lines below', 'yaml', 'audience: [board, # first\n  |]', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],

@@ -12,7 +12,7 @@ export async function runThumbnailPaintedFitRegression({ artifactDir } = {}) {
   const { page, errors } = app;
   const observations = [];
   const ev = (fn, arg) => page.evaluate(fn, arg);
-  const makeDeck = () => deck(3, { design: { theme: 'classic', fontScheme: 'roboto', dimensions: { widthInches: 13.3333333333, heightInches: 7.5 } } });
+  const makeDeck = () => deck(3, { design: { theme: 'studio', fontScheme: 'roboto', dimensions: { widthInches: 13.3333333333, heightInches: 7.5 } } });
   const mount = async kind => {
     await ev(async ({ kind, value }) => {
       window.fitEditor?.destroy();

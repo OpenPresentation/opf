@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Display titles",
   "language": "en-US",
-  "description": "Headings drawn at the size they request (OPF 0.38): a cover title run at 96 pt on two lines, a statement at display size through design.titleSize, a section title at 110 pt, a content slide whose title requests 48 pt, a title beside its list at 54 pt, a lone big numeral and a row of sized figures. Fictional studio.",
+  "description": "Headings drawn at the size they request (OPF 0.38): a cover title run at 96 pt on two lines, a statement at display size through design.displayTitle.fontSize, a section title at 110 pt, a content slide whose title requests 48 pt, a title beside its list at 54 pt, a lone big numeral and a row of sized figures. Fictional studio.",
   "slides": [
     {
       "id": "cover",
@@ -20,7 +20,9 @@
       "layout": "statement",
       "title": "Small teams ship the boldest ideas when they can say no",
       "design": {
-        "titleSize": "display"
+        "displayTitle": {
+          "fontSize": 56.25
+        }
       }
     },
     {
@@ -56,7 +58,9 @@
       "id": "content",
       "title": "Three habits made the difference across every project we ran",
       "design": {
-        "titleSize": 48
+        "title": {
+          "fontSize": 48
+        }
       },
       "items": [
         "A weekly demo, whatever the state of the work",
@@ -73,7 +77,9 @@
         }
       ],
       "design": {
-        "titlePosition": "start"
+        "title": {
+          "position": "start"
+        }
       },
       "items": [
         "Status meetings without a decision to make",
@@ -147,15 +153,16 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "contentAlignment": "start"
           },
           "direction": "row",
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
-              "rule": true
+              "anchor": "bottom"
             },
             {
               "name": "media",
@@ -180,7 +187,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "displayTitle": {
+              "rule": "above"
+            },
             "contentAlignment": "start",
             "variant": "surface"
           },
@@ -188,8 +197,7 @@
           "anchor": "middle",
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -214,7 +222,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "displayTitle": {
+              "rule": "above"
+            },
             "contentAlignment": "start",
             "variant": "accent1"
           },
@@ -223,8 +233,7 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
-              "rule": true
+              "anchor": "bottom"
             }
           ],
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",

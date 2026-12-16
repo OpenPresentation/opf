@@ -25,7 +25,9 @@
         }
       ],
       "design": {
-        "titleAlignment": "center",
+        "title": {
+          "align": "center"
+        },
         "contentAlignment": "center"
       }
     }

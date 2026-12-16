@@ -3,8 +3,9 @@ import { sha256Bytes } from "./sha256.js";
 import bidiFactory from "bidi-js";
 import { create } from "fontkit";
 import { FONT_COMPATIBILITY, disabledFeaturesFor } from "./font-compatibility.js";
-import { adjustedFontSize, createScriptFonts, openTypeLanguage, scriptFontAliases, sizeAdjustFor } from "./script-fonts.js";
+import { adjustedFontSize, createScriptFonts, hasSymbolNotation, openTypeLanguage, scriptFontAliases, sizeAdjustFor } from "./script-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
+import { ENGINE_DEFAULT_FONT_SCHEME } from "@openpresentation/opf/composition";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { SYMBOL_SCRIPT, isSymbolEncodedFamily, symbolEncodingFamily, symbolPreviewFaces } from "./symbol-fonts.js";
 
@@ -85,6 +86,9 @@ export function pinGlyphCodePoints(font) {
  * fallback family, or an OPFFontError when none applies. Shared by the registry's resolution and by the lazy loader's face
  * planning (lazy-fonts.js), so the browser loads exactly the faces Node would draw with everything loaded.
  */
+// DD-29: the families of the engine default font scheme, and the base pack face that previews them visually when they are not held.
+const DEFAULT_SCHEME_FAMILIES = new Set([ENGINE_DEFAULT_FONT_SCHEME.major, ENGINE_DEFAULT_FONT_SCHEME.minor].filter(family => typeof family === "string" && !fontPolicyFor(family)?.replacement).map(family => family.toLowerCase()));
+export const DEFAULT_SCHEME_VISUAL_ALTERNATE = "Roboto";
 export function pickFace(faces, family, style, {policy = "none", aliases = new Map(), fallbackFamily} = {}) {
   const findFamily = name => faces.filter(face=>face.family.toLowerCase()===name.toLowerCase() || face.familyGroup.toLowerCase()===name.toLowerCase());
   const weight = style.fontWeight ?? 400;
@@ -111,15 +115,20 @@ export function pickFace(faces, family, style, {policy = "none", aliases = new M
     // replacement at weights 400 and 700, normal or italic, with an exact face weight.
     const metricFallback = policy!=="visual" && candidate?.metricModeFallback===true && [400,700].includes(weight);
     const allowVisual = policy==="visual" || metricFallback;
-    if (candidate && (allowVisual || tier==="metric")) {
+    // FR-13: in metric mode an author's weight (the run or block `weight` key, `requestedWeight`) that the metric row does not
+    // declare (300, 600) draws the declared replacement's nearest weight, reported visual. It is what the role family's own face
+    // gave such a run already, now without first needing that face, so a registry holding only the planned faces draws as one
+    // holding them all. A style without an author's weight still throws in metric mode, as before.
+    const nearestWeight = policy==="metric" && candidate?.compatibility==="metric" && tier==="visual" && style.requestedWeight!==undefined;
+    if (candidate && (allowVisual || tier==="metric" || nearestWeight)) {
       // A weight-named family keeps its lighter base weight. Native bold on Light/Semilight
       // is a modest emphasis, not the Bold face of the parent family (LH-177).
       const wanted = candidate.weight ? (weight>=600 ? candidate.weight<400 ? 400 : Math.max(candidate.weight,700) : candidate.weight) : weight;
       for (const [index, substitute] of candidate.substitutes.entries()) {
         // Only the declared replacement can carry the row's metric claim; an alternate is visual.
         const substituteTier = index===0 ? tier : "visual";
-        if (substituteTier==="visual" && !(policy==="visual" || metricFallback && index===0)) continue;
-        const exactWeight = substituteTier==="metric" || policy!=="visual";
+        if (substituteTier==="visual" && !(policy==="visual" || (metricFallback || nearestWeight) && index===0)) continue;
+        const exactWeight = (substituteTier==="metric" || policy!=="visual") && !(nearestWeight && index===0);
         const pool = findFamily(substitute).filter(face=>!face.fallbackOnly && (!exactWeight || face.weight===weight));
         let available = pool.filter(face=>face.italic===!!style.italic);
         // Visual replacements without the requested style draw the other one and say so.
@@ -127,6 +136,16 @@ export function pickFace(faces, family, style, {policy = "none", aliases = new M
         if (available.length) { matching=available; compatibility=substituteTier; rule={...candidate, substituteIndex:index}; targetWeight=wanted; via="replacement"; break; }
       }
     }
+  }
+  // DD-29: the engine default font scheme's families are open and bundled as themselves, so the policy declares no replacement for
+  // them. A registry that does not hold them (the base pack is Roboto only) draws them, under the visual policy, with its Roboto:
+  // their declared visual alternate, reported as a visual substitution. So a deck that names no font scheme renders with
+  // loadFonts({ substitutionPolicy: 'visual' }); under the metric and none policies it still fails explicitly.
+  if (!matching.length && policy==="visual" && DEFAULT_SCHEME_FAMILIES.has(family.toLowerCase())) {
+    const pool = findFamily(DEFAULT_SCHEME_VISUAL_ALTERNATE).filter(face=>!face.fallbackOnly);
+    let available = pool.filter(face=>face.italic===!!style.italic);
+    if (!available.length && pool.length) { available = pool.filter(face=>!face.italic); styleFallback = available.length>0; }
+    if (available.length) { matching=available; compatibility="visual"; via="replacement"; rule={requestedFamily:family,substitutes:[DEFAULT_SCHEME_VISUAL_ALTERNATE],compatibility:"visual",substituteIndex:0,note:`Approximate appearance; expect reflow against the real font. The engine default font scheme's visual alternate; load '${family}' (the office pack, or its bundled faces) to draw it exactly.`}; }
   }
   // FF-45: Cambria Math previews with STIX Two Math (the math pack, loaded as a script face: the alias above resolves it
   // under every policy). Without the pack the policy error below names the pack; the former `math-font-required` failure is gone.
@@ -246,14 +265,16 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     const measured = rule?.measured && rule.substituteIndex===0 ? rule.measured : undefined;
     const resolution={requestedFamily:requested,sourceFamily:family,resolvedFamily:face.family,requestedWeight:weight,resolvedWeight:face.weight,italic:face.italic,compatibility,substitute,...(styleFallback?{styleFallback:true}:{}),...(face.fontFace?{fontFace:{...face.fontFace}}:{}),...(style.path?{path:style.path}:{}),...(rule?{source:rule.source,note:rule.note,...(rule.decision?{decision:rule.decision}:{})}:{}),...(measured?{measured:{...measured}}:{}),...(policyRow?{licenseClass:policyRow.licenseClass,availability:[...policyRow.availability]}:{}),...(sizeAdjust?{sizeAdjust}:{}),...(encoding?{symbolEncoding:encoding}:{})};
     if (face.family.toLowerCase()!==family.toLowerCase() || face.weight!==weight || face.italic!==!!style.italic) substitutions.set(JSON.stringify([requested,weight,!!style.italic,style.path]),resolution);
-    return {face,resolution};
+    return {face,resolution,alternate:via==="replacement"&&rule?.substituteIndex>0};
   };
   const resolveFace = style => resolve(style).face;
   const resolveStyle = style => {
-    const {face,resolution}=resolve(style),resolved={...style,fontFamily:face.family,fontWeight:face.weight,italic:face.italic};
+    const {face,resolution,alternate}=resolve(style),resolved={...style,fontFamily:face.family,fontWeight:face.weight,italic:face.italic};
     // A rich run's explicit bold flag must link from the named lightweight family, not its parent replacement.
     const sourceWeight = fontPolicyFor(resolution.sourceFamily)?.replacement?.weight;
-    if (resolution.substitute && sourceWeight && sourceWeight<400) resolved.sourceFontFamily=resolution.sourceFamily;
+    // FR-13: so does a family drawn with an alternate of its policy row (the declared replacement lacks the weight in this registry):
+    // a run at an author's weight resolves the named family again and finds the declared replacement's nearest face.
+    if (resolution.substitute && (sourceWeight && sourceWeight<400 || alternate)) resolved.sourceFontFamily=resolution.sourceFamily;
     else if (style.sourceFontFamily && fontPolicyFor(style.sourceFontFamily)?.replacement?.family===face.family) resolved.sourceFontFamily=style.sourceFontFamily;
     else delete resolved.sourceFontFamily;
     // Never carry a stale selection from a previously resolved style.
@@ -278,7 +299,11 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
         if (!face.font.hasGlyphForCodePoint(code)) {
           // No loaded face has it: the script faces for this text are not loaded (glyph fallback needs a face to fall back to).
           const loadedElsewhere=faces.some(other=>other!==face&&other.font.hasGlyphForCodePoint(code));
-          throw new OPFFontError("missing-glyph", `Font '${face.family}' cannot display U+${code.toString(16).toUpperCase()}.${loadedElsewhere?"":" No loaded font has it, so glyph fallback has no face to fall back to; if it is a script character, load that script's font (loadFonts with scripts: 'auto' and the presentation, or fonts.ensure(presentation))."}`, {path:style.path,fontFamily:face.family,character,...(loadedElsewhere?{}:{loadedFaceHasGlyph:false})});
+          // DD-29: a symbol (U+2713 in Figtree) falls back to the open symbol faces; name them when none of them is loaded.
+          const symbol=hasSymbolNotation(character)&&!faces.some(other=>other.scripts?.includes(SYMBOL_SCRIPT));
+          const hint=symbol?" Glyph fallback draws a symbol from the open symbol faces, and none is loaded: load them (loadFonts with scripts: ['Zsym'], or scripts: 'auto' and the presentation, or fonts.ensure(presentation))."
+            :loadedElsewhere?"":" No loaded font has it, so glyph fallback has no face to fall back to; if it is a script character, load that script's font (loadFonts with scripts: 'auto' and the presentation, or fonts.ensure(presentation)).";
+          throw new OPFFontError("missing-glyph", `Font '${face.family}' cannot display U+${code.toString(16).toUpperCase()}.${hint}`, {path:style.path,fontFamily:face.family,character,...(loadedElsewhere?{}:{loadedFaceHasGlyph:false}),...(symbol?{scripts:[SYMBOL_SCRIPT]}:{})});
         }
       }
   };

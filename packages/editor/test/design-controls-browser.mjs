@@ -34,7 +34,7 @@ const source = {
   speaker: { id: 'alice', name: 'Alice Chen' },
   organization: { id: 'acme', name: 'Acme' },
   assets: { logo: PIXEL, mark: PIXEL, photo: PIXEL },
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Quarterly review', subtitle: 'Design controls' },
     { id: 'body', title: 'Body', blocks: [{ text: 'First line\nSecond line' }, { items: ['One', 'Two'] }, { metric: { value: 42, label: 'Retention' } }] },
@@ -152,7 +152,7 @@ try {
     const before = await doc();
     await keyNextOption(field(design, 'Theme'));
     const after = await waitDoc(current => current.design.theme !== before.design.theme, 'keyboard theme change');
-    assert.equal(after.design.theme, 'bold', 'the next theme in the list');
+    assert.equal(after.design.theme, 'night', 'the next theme in the list');
     await settle();
     await button('Undo').click();
     await waitDoc(current => JSON.stringify(current) === JSON.stringify(before), 'keyboard theme change undone');
@@ -162,7 +162,7 @@ try {
 
   // The 14 gallery dimensions, each from its control.
   // OPF 0.15: a theme brings its own schemes, so the deck's font scheme override is removed rather than a copy being written.
-  await step('themes', () => field(design, 'Theme').selectOption('minimal'), current => current.design.theme === 'minimal' && current.design.fontScheme === undefined && current.design.colorScheme === undefined, { preview: true });
+  await step('themes', () => field(design, 'Theme').selectOption('gazette'), current => current.design.theme === 'gazette' && current.design.fontScheme === undefined && current.design.colorScheme === undefined, { preview: true });
   // The chart slide shows scheme colors; the cover only uses the theme.
   await slide(2);
   await step('color-schemes', () => field(design, 'Color scheme').selectOption('forest-green'), current => current.design.colorScheme === 'forest-green', { preview: true });
@@ -186,7 +186,7 @@ try {
   // RR-96: the color variant gallery (the document and Undo only: the preview follows the variant once the renderer reads core's roles, step 2 of RR-96), the four backgrounds and the six accents as swatches from the deck's own scheme slots, and the accent order. A choice writes the slot name.
   const variantRadio = name => design.getByRole('radio', { name: new RegExp('^' + name + ':') });
   assert.deepEqual(await design.locator('[data-variant]').evaluateAll(nodes => nodes.map(node => node.dataset.variant)), ['light1', 'light2', 'dark1', 'dark2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'], 'the four variants and the six accents (LH-97)');
-  assert.equal(await variantRadio('Light 1').getAttribute('aria-checked'), 'true', 'the classic theme is light1');
+  assert.equal(await variantRadio('Light 1').getAttribute('aria-checked'), 'true', 'the studio theme is light1');
   await step('color variant', () => variantRadio('Dark 1').click(), current => current.design.variant === 'dark1');
   await step('color variant accent order', async () => { await field(design, 'Accent 1').selectOption('accent2'); }, current => JSON.stringify(current.design.variant) === JSON.stringify({ background: 'light1', accents: ['accent2', 'accent1', 'accent3', 'accent4', 'accent5', 'accent6'] }));
   await step('layouts', () => field(design, 'Layout of this slide').selectOption('two-column'), current => current.slides[0].layout === 'two-column', { preview: true });
@@ -198,7 +198,7 @@ try {
   await step('image fit default', () => field(design, 'Image fit').selectOption('contain'), current => current.design.imageFit === 'contain');
   // RR-41: slide size and purpose. The size is one deck-level choice; the preview recomposes at it.
   const previewBox = () => page.locator('#preview svg').first().getAttribute('viewBox');
-  assert.equal(await previewBox(), '0 0 1280 720', 'the classic theme composes at widescreen');
+  assert.equal(await previewBox(), '0 0 1280 720', 'the studio theme composes at widescreen');
   assert.deepEqual(await field(design, 'Slide size').locator('option').evaluateAll(nodes => nodes.map(node => node.value)), ['16:9', '4:3', '16:10', '1:1', '4:5', '9:16', 'letter', 'a4', 'widescreen', 'standard'], 'the ten presets');
   assert.equal(await field(design, 'Slide size').inputValue(), 'widescreen', 'the control shows the theme size');
   await step('slide-sizes', async () => {
@@ -215,7 +215,7 @@ try {
   await field(design, 'Applies to').selectOption('slide');
   await step('slide-scope font scheme', () => field(design, 'Font scheme').selectOption('georgia'), current => current.slides[1].design?.fontScheme === 'georgia' && current.design.fontScheme === 'roboto', { preview: true });
   await step('slide-scope color variant', () => variantRadio('Dark 2').click(), current => current.slides[1].design?.variant === 'dark2' && current.design.variant === undefined);
-  await step('slide-scope title alignment', () => field(design, 'Title alignment').selectOption('center'), current => current.slides[1].design?.titleAlignment === 'center' && current.design.titleAlignment === undefined);
+  await step('slide-scope title alignment', () => field(design, 'Title alignment').selectOption('center'), current => current.slides[1].design?.title?.align === 'center' && current.design.title === undefined);
   // A slide's own footer replaces the deck's whole footer, so the first slide edit starts from a copy of it.
   await field(design, 'Applies to').selectOption('deck');
   const footerCenter = field(design, 'Text');
@@ -238,11 +238,13 @@ try {
   await slide(0);
 
   // Design options.
-  await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.titleAlignment === 'end', { preview: true });
-  await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.titlePosition === 'start');
-  await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.titlePosition === 'top');
-  await step('title size display', () => field(design, 'Title size').selectOption('display'), current => current.design.titleSize === 'display');
-  await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.titleSize === 44);
+  await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.title?.align === 'end', { preview: true });
+  await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.title?.position === 'start');
+  await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
+  await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
+  await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);
+  await step('opener title size in points', async () => { const input = field(design, 'Opener title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.displayTitle?.fontSize === 60 && current.design.title?.fontSize === 44);
+  await step('opener title alignment', () => field(design, 'Opener title alignment').selectOption('center'), current => current.design.displayTitle?.align === 'center');
   await step('content alignment', () => field(design, 'Content alignment').selectOption('center'), current => current.design.contentAlignment === 'center');
   await step('content box', () => field(design, 'Content box').selectOption('yes'), current => current.design.contentBox === true);
   await step('accent font', async () => { const input = field(design, 'Accent font'); await input.fill('Georgia'); await input.press('Enter'); }, current => current.design.fontScheme?.accent === 'Georgia');
@@ -571,11 +573,11 @@ try {
 
   // The controls follow Undo and Redo done elsewhere: the theme select shows the document, not its last click.
   await page.locator('#tab-design').click();
-  await field(design, 'Theme').selectOption('bold');
-  await waitDoc(current => current.design.theme === 'bold', 'theme for the follow check');
+  await field(design, 'Theme').selectOption('night');
+  await waitDoc(current => current.design.theme === 'night', 'theme for the follow check');
   await button('Undo').click();
-  await waitDoc(current => current.design.theme === 'classic', 'theme undone');
-  assert.equal(await field(design, 'Theme').inputValue(), 'classic', 'the control follows Undo');
+  await waitDoc(current => current.design.theme === 'studio', 'theme undone');
+  assert.equal(await field(design, 'Theme').inputValue(), 'studio', 'the control follows Undo');
   mark('controls follow Undo and Redo');
 
   // RR-71: several organizations. The logo controls choose whose logo to edit, the logo picker names an organization and shape, Insert logo
@@ -592,7 +594,7 @@ try {
         { id: 'acme', name: 'Acme Corp', role: 'primary', logo: { icon: { onLight: LIGHT, onDark: DARK } } },
         { id: 'beta', name: 'Beta Ltd', logo: BETA },
       ],
-      design: { theme: 'classic', fontScheme: 'roboto' },
+      design: { theme: 'studio', fontScheme: 'roboto' },
       slides: [
         { id: 'light', layout: 'cover', title: 'Light slide', subtitle: 'Cover', design: { background: '#ffffff' } },
         { id: 'dark', layout: 'cover', title: 'Dark slide', subtitle: 'Cover', design: { background: '#000000' } },

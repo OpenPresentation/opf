@@ -243,6 +243,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
+| [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
@@ -322,12 +323,16 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
-| [`opf/title-size-display-ignored`](#opftitle-size-display-ignored) | Layout | info | composition | A slide sets `design.titleSize: "display"` but has body content, so its title keeps `auto`. |
+| [`opf/display-title-ignored`](#opfdisplay-title-ignored) | Layout | info | composition | A slide sets its own `design.displayTitle` but is no opener, so its title takes `design.title`. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
 | [`opf/layout-monotony`](#opflayout-monotony) | Layout | info | structure | 4 or more content slides in a row use the same layout record. |
+| [`opf/background-monotony`](#opfbackground-monotony) | Layout | info | composition | 8 or more slides in a row are drawn on one background tone. |
 | [`opf/variable-overflow`](#opfvariable-overflow) | Layout | warning | composition | A variable's value is longer than the room its declaration allows. |
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
+| [`opf/run-weight-bold`](#opfrun-weight-bold) | Content | warning | structure | A run's bold and fontWeight disagree. |
+| [`opf/text-option-ignored`](#opftext-option-ignored) | Content | warning | structure | A text option has nothing to act on. |
+| [`opf/tag-size-raised`](#opftag-size-raised) | Content | warning | structure | The tag's size is under the readability floor. |
 | [`opf/chart-value-not-numeric`](#opfchart-value-not-numeric) | Content | warning | structure | A chart value is text, not a number. |
 | [`opf/data-cell-type`](#opfdata-cell-type) | Content | warning | structure | A data cell does not match its column's declared type. |
 | [`opf/metric-data-stale`](#opfmetric-data-stale) | Content | warning | structure | A metric's written value or change differs from the one its data computes. |
@@ -357,6 +362,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-beat`](#opfunused-beat) | Content | info | structure | A beat of the narrative has no slide that references it. |
 | [`opf/empty-slide`](#opfempty-slide) | Content | warning | structure | A slide has no content at all. |
 | [`opf/language-tag`](#opflanguage-tag) | Content | warning | structure | A language tag is malformed, uses an unassigned region, is not in canonical case or names a numbering system OPF does not draw. |
+| [`opf/many-words`](#opfmany-words) | Content | info | structure | A slide carries more than 40 words. |
 | [`opf/chart-dual-axis`](#opfchart-dual-axis) | Content | info | structure | A combo chart plots a series on a secondary value axis. |
 | [`opf/chart-pie-many-slices`](#opfchart-pie-many-slices) | Content | info | structure | A pie or doughnut chart has more than 5 slices. |
 
@@ -440,6 +446,14 @@ Default severity: **error**. Cost: structure. An image option is on a payload th
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/text-option-unsupported-payload`
+
+Default severity: **error**. Cost: structure. A typography option is on a payload that has no text.
+
+**Why.** `fontWeight`, `tracking` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/shape-option-unsupported-payload`
 
 Default severity: **error**. Cost: structure. A shape option is on a payload that is not a shape block.
@@ -512,7 +526,7 @@ Default severity: **error**. Cost: structure. A connector end names no block or 
 
 Default severity: **error**. Cost: structure. An image placement cannot be honored.
 
-**Why.** A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group or in a cell of the slide grid, or a second block on the same edge, has nowhere to go.
+**Why.** A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group, or a second block on the same edge, has nowhere to go. On a slide whose blocks are in cells, the cell of the placed picture says which side its band takes: it must lie along the edge, run its whole length and leave a column or row for the other cells, which compose beside the band; a cell that does not conflicts with the band.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -715,7 +729,7 @@ Default severity: **error**. Cost: structure. A layout template's region list is
 
 **Basis.** spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)
 
-**Approximations.** Checked on every layout record the document embeds and every registered record it uses, once the record passes its schema.
+**Approximations.** Checked on every layout record the document embeds and every registered record it uses. A record the schema refuses reports the size, direction or nesting finding at its exact path in place of the schema union error above it. Rendering and conversion refuse an embedded layout record with this finding instead of failing in composition.
 
 ### `opf/layout-region`
 
@@ -1122,17 +1136,17 @@ Default severity: **info**. Cost: composition. Text is fitted far below its role
 
 **Basis.** The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with 0.7 of the role size.
 
-**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or the title's `design.titleSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
+**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.displayTitle.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
 
-### `opf/title-size-display-ignored`
+### `opf/display-title-ignored`
 
-Default severity: **info**. Cost: composition. A slide sets `design.titleSize: "display"` but has body content, so its title keeps `auto`.
+Default severity: **info**. Cost: composition. A slide sets its own `design.displayTitle` but is no opener, so its title takes `design.title`.
 
-**Why.** `display` sets the display size (56.25 pt) on a slide without body content (a cover, a section, a closing) and on a statement layout's title. On a slide with a body the title stays a running head at `auto`, so the key set on that slide changes nothing; a number of points sizes the title there.
+**Why.** `design.displayTitle` styles the title of an opener: a slide whose layout is cover, cover-split, section, section-picture, closing or statement, or a slide without body content. Set on any other slide, it changes nothing; `design.title` styles that slide's title.
 
-**Basis.** FR-19 (docs/dynamic-composition.md): the title composeSlide placed has no requested size although the slide's own `design.titleSize` is `display`.
+**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.displayTitle` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).
 
-**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `display` is meant to apply to only some slides, and it stays silent there.
+**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `displayTitle` is meant to apply to only some slides, and it stays silent there.
 
 ### `opf/centered-body`
 
@@ -1164,6 +1178,16 @@ Default severity: **info**. Cost: structure. 4 or more content slides in a row u
 
 **Approximations.** Compares the layout reference of each slide (a catalog prefix is ignored). Cover, section and closing slides, slides with no body content and slides without a layout record (automatic composition) break a run and are not counted; hidden slides are skipped. One finding per run, at its first slide.
 
+### `opf/background-monotony`
+
+Default severity: **info**. Cost: composition. 8 or more slides in a row are drawn on one background tone.
+
+**Why.** A change of ground tells the audience that the story has turned: a new part, a statement, a picture. Designed decks change it every few slides; a long run on one tone flattens the deck into one continuous page.
+
+**Basis.** Counted on the slide sequence: 8 or more consecutive visible slides whose composed ground is within a CIE76 color difference of 5 of the run's first slide (about twice the just-noticeable difference of two flat fields, so a white and a near white, or two near blacks, are one tone, and a tint or dark variant is another). The run length is the design-defaults study's: its designed decks change the ground at least every seven slides.
+
+**Approximations.** The ground is the slide background after the theme, the deck, the layout record's variant and a message slide's accent surface resolve: a solid color, the mean of a gradient's stops, the ground color of a pattern. A picture is a ground of its own (it ends a run and starts none): a background picture, or a picture block that covers at least 50% of the slide. Cards and shapes on the slide do not change its ground. Hidden slides are skipped. One finding per run, at its first slide; `measured.deltaE` is the largest difference within the run.
+
 ### `opf/variable-overflow`
 
 Default severity: **warning**. Cost: composition. A variable's value is longer than the room its declaration allows.
@@ -1188,6 +1212,32 @@ Default severity: **warning**. Cost: structure. An embed address carries what lo
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 **Approximations.** Matches the parameter names by word, not by letters: `api_key` and `accessToken` match, `monkey` does not. The value is never read, and nothing is fetched.
+
+### `opf/run-weight-bold`
+
+Default severity: **warning**. Cost: structure. A run's bold and fontWeight disagree.
+
+**Why.** A run's `fontWeight` (100 to 900) decides its face, and `bold` true is weight 700. A run that sets both, with bold true under 600 or bold false from 600, says two weights; the fontWeight wins.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/text-option-ignored`
+
+Default severity: **warning**. Cost: structure. A text option has nothing to act on.
+
+**Why.** An overlay shape's text keys (anchor, padding, textDirection, fontWeight, tracking, caps, lineSpacing, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. Author tracking is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own tracking leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/tag-size-raised`
+
+Default severity: **warning**. Cost: structure. The tag's size is under the readability floor.
+
+**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/chart-value-not-numeric`
 
@@ -1422,6 +1472,16 @@ Default severity: **warning**. Cost: structure. A language tag is malformed, use
 **Basis.** BCP 47 (RFC 5646, section 2.1) and the platform locale data (Intl.getCanonicalLocales, Intl.DisplayNames)
 
 **Approximations.** Checks the root and slide `language` (a tag string, or the `bcp47` of an inline Language object) and `language` on the TextRun objects of titles, subtitles, tags, text, lists, tables, quotes, metrics and timelines. A region is assigned when the runtime's CLDR data names it (ISO 3166-1 codes and UN M.49 areas such as 419); private-use regions (`AA`, `QM`-`QZ`, `XA`-`XZ`) and `ZZ` are accepted, as are private-use (`x-...`) tags. Only the spelling of a tag is checked, not whether the language subtag is assigned or whether the language suits the text. The schema rejects tags with characters other than letters, digits and hyphens (`en_US` is a schema error, with no suggestion), and `en-UK` as the deck language is already an error of the schema rule, so those are not reported twice.
+
+### `opf/many-words`
+
+Default severity: **info**. Cost: structure. A slide carries more than 40 words.
+
+**Why.** An audience cannot read and listen at once: a slide of many words is read instead of heard, and the speaker competes with it. The designed decks of the design-defaults study keep most slides to a few dozen words; detail belongs in the speaker notes or on a slide of its own.
+
+**Basis.** Words a reader counts on the slide (more than 40): the visible text of the title, subtitle, tag, body, lists, table cells, quotes, metrics, timelines and picture callouts, never the speaker notes.
+
+**Approximations.** A word is a run of characters between spaces that holds a letter or a digit, so a hyphenated word or a number is one word and a dash or a bullet character is none. Text in Chinese, Japanese, Thai, Lao, Khmer or Burmese, written without spaces, is counted with the platform's word segmenter (Intl.Segmenter). Chart and diagram labels and header and footer furniture are not counted; a variable is counted as written. Hidden slides are skipped. One finding per slide.
 
 ### `opf/chart-dual-axis`
 

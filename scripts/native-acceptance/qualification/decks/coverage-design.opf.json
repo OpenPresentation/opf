@@ -56,12 +56,17 @@
       "scriptGroup": "latin"
     },
     "background": "light1",
-    "titleAlignment": "start",
+    "title": {
+      "align": "start"
+    },
     "contentAlignment": "start",
     "contentBox": false,
     "watermark": {
       "text": "DRAFT",
       "opacity": 0.08
+    },
+    "subtitle": {
+      "fontWeight": 400
     }
   },
   "slides": [
@@ -371,7 +376,9 @@
       "title": "A centered title and body",
       "text": "Centered text suits a short statement.",
       "design": {
-        "titleAlignment": "center",
+        "title": {
+          "align": "center"
+        },
         "contentAlignment": "center"
       }
     },
@@ -380,7 +387,9 @@
       "title": "Title and body at the end edge",
       "text": "End-aligned text sits against the right edge in this left-to-right deck.",
       "design": {
-        "titleAlignment": "end",
+        "title": {
+          "align": "end"
+        },
         "contentAlignment": "end",
         "contentBox": true
       }
@@ -855,7 +864,9 @@
       "id": "title-start",
       "title": "The title beside the body",
       "design": {
-        "titlePosition": "start"
+        "title": {
+          "position": "start"
+        }
       },
       "text": "With titlePosition start the heading sits in a column at the start side and the body beside it."
     },
@@ -864,7 +875,9 @@
       "layout": "cycle",
       "title": "A cycle with its title on top",
       "design": {
-        "titlePosition": "top"
+        "title": {
+          "position": "top"
+        }
       },
       "blocks": [
         {
@@ -882,7 +895,9 @@
       "layout": "cover",
       "title": "A cover title set at display size on as many lines as it takes",
       "design": {
-        "titleSize": "display"
+        "displayTitle": {
+          "fontSize": 56.25
+        }
       },
       "subtitle": "design.titleSize display"
     },
@@ -890,7 +905,9 @@
       "id": "title-size-points",
       "title": "A title that asks forty points",
       "design": {
-        "titleSize": 40
+        "title": {
+          "fontSize": 40
+        }
       },
       "items": [
         "The title keeps 40 pt",
@@ -908,7 +925,82 @@
       ],
       "subtitle": "A title run at 96 pt on two lines",
       "design": {
-        "titleSize": "auto"
+        "title": {
+          "fontSize": "auto"
+        }
+      }
+    },
+    {
+      "id": "title-style",
+      "title": "Ridership grew on every route",
+      "subtitle": "Spring and summer, all four routes",
+      "design": {
+        "title": {
+          "fontWeight": 600,
+          "color": "accent1",
+          "letterSpacing": 0.02,
+          "caps": "small",
+          "rule": "below"
+        },
+        "subtitle": {
+          "fontSize": 20,
+          "fontWeight": 600,
+          "color": "textSecondary",
+          "letterSpacing": 0.04,
+          "caps": "all",
+          "align": "start",
+          "rule": "above"
+        }
+      },
+      "items": [
+        "Riverside loop up eighteen percent",
+        "Hill climb held steady all season",
+        "Coastal ride doubled its weekend riders"
+      ]
+    },
+    {
+      "id": "title-rule-object",
+      "title": "Three plans for next season",
+      "subtitle": "Chosen by the members in March",
+      "design": {
+        "title": {
+          "rule": {
+            "position": "above",
+            "width": "full",
+            "thickness": 3,
+            "color": "accent2",
+            "gap": 0.02
+          }
+        },
+        "subtitle": {
+          "fontSize": "auto",
+          "rule": "none",
+          "align": "end"
+        }
+      },
+      "items": [
+        "A new gravel route in the north",
+        "Two coached rides every week",
+        "A winter indoor league"
+      ]
+    },
+    {
+      "id": "display-title",
+      "layout": "section",
+      "title": "Part two",
+      "subtitle": "The routes in detail",
+      "design": {
+        "displayTitle": {
+          "fontSize": 60,
+          "rule": {
+            "position": "below",
+            "width": 160,
+            "thickness": 4
+          }
+        },
+        "subtitle": {
+          "align": "center"
+        }
       }
     }
   ]

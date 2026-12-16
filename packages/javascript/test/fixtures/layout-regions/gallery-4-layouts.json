@@ -147,7 +147,9 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
+      "title": {
+        "align": "center"
+      },
       "contentAlignment": "center"
     },
     "areas": [
@@ -312,7 +314,9 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
+      "title": {
+        "align": "center"
+      },
       "contentAlignment": "center"
     },
     "areas": [
@@ -958,7 +962,9 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
+      "title": {
+        "align": "center"
+      },
       "contentAlignment": "center"
     },
     "areas": [
@@ -987,7 +993,9 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
+      "title": {
+        "align": "center"
+      },
       "contentAlignment": "center"
     },
     "areas": [

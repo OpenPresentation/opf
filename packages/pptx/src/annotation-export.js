@@ -117,7 +117,7 @@ const INVALID_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF￾￿]
  * Write a core text fit (plain `fit.lines` with optional `sourceLines`/`placement`, or a rich fit
  * with `richLines`) as one native text box per line at `box`, named `${objectName} line N` and
  * recorded in `tags` with `record` plus the line's position and source boundary. `helpers` are the
- * exporter's private text helpers (textBoxOptions, nativeFontOptions, exportColor, nativeColor).
+ * exporter's private text helpers (textBoxOptions, nativeFontOptions, eyebrowOptions for FR-13's capitals and tracking, exportColor, nativeColor).
  */
 export function addFitLines(slide, value, fit, box, context, helpers, {objectName, record, tags, align = 'left', color, fontFamily, error}) {
   const text = typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? run : run.text).join('');
@@ -133,7 +133,7 @@ export function addFitLines(slide, value, fit, box, context, helpers, {objectNam
     fit.richLines.forEach((line, index) => {
       const runs = line.fragments.map(fragment => {
         const runColor = helpers.exportColor(fragment.run.color, context, lineColor), native = helpers.nativeColor(fragment.run.color, runColor, context, lineColor);
-        return {text: fragment.text, options: {...helpers.nativeFontOptions(fragment.style), fontSize: (fragment.nominalSize ?? fragment.fontSize) * .75, color: native,
+        return {text: fragment.text, options: {...helpers.nativeFontOptions(fragment.style), ...helpers.eyebrowOptions(fragment.style, fragment.nominalSize ?? fragment.fontSize), fontSize: (fragment.nominalSize ?? fragment.fontSize) * .75, color: native,
           underline: fragment.run.underline ? {style: 'sng', color: native} : undefined, strike: fragment.run.strikethrough ? 'sngStrike' : undefined,
           baseline: fragment.baselineShift ? -fragment.baselineShift / (fragment.nominalSize ?? fragment.fontSize) * 2000 : undefined,
           hyperlink: (fragment.kind !== 'marker' ? exportHyperlink(fragment.run.link, context) : undefined)}};

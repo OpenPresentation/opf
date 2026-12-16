@@ -482,6 +482,166 @@
           "decorative": true
         }
       ]
+    },
+    {
+      "title": "Arrowheads on thin lines",
+      "shapes": [
+        {
+          "id": "e7-plan",
+          "x": 0.1,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Plan"
+        },
+        {
+          "id": "e7-build",
+          "x": 0.43,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Build"
+        },
+        {
+          "id": "e7-ship",
+          "x": 0.76,
+          "y": 0.38,
+          "width": 0.14,
+          "height": 0.2,
+          "shape": "roundRect",
+          "fill": "#DDE8F3",
+          "stroke": {
+            "color": "#1F4E79",
+            "width": 2
+          },
+          "text": "Ship"
+        },
+        {
+          "connector": {
+            "from": "e7-plan",
+            "to": "e7-build"
+          },
+          "stroke": {
+            "color": "#333333",
+            "width": 1,
+            "end": {
+              "type": "triangle",
+              "width": "large",
+              "length": "large"
+            }
+          }
+        },
+        {
+          "connector": {
+            "from": "e7-build",
+            "to": "e7-ship"
+          },
+          "stroke": {
+            "color": "#333333",
+            "width": 2,
+            "start": {
+              "type": "oval",
+              "width": "small",
+              "length": "small"
+            },
+            "end": {
+              "type": "triangle",
+              "width": "large",
+              "length": "large"
+            }
+          }
+        },
+        {
+          "x": 0.1,
+          "y": 0.78,
+          "width": 0.8,
+          "height": 0,
+          "shape": "line",
+          "stroke": {
+            "color": "#333333",
+            "width": 4,
+            "end": {
+              "type": "stealth",
+              "width": "medium",
+              "length": "medium"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "A cover on a picture",
+      "subtitle": "The title sits on an opaque band, so no scrim fades the picture",
+      "design": {
+        "background": {
+          "type": "image",
+          "src": "./assets/cover-image.png",
+          "alt": "Harbor at dusk with cranes and containers"
+        }
+      },
+      "shapes": [
+        {
+          "x": 0,
+          "y": 0.25,
+          "width": 1,
+          "height": 0.5,
+          "shape": "rect",
+          "fill": "light1",
+          "layer": "back",
+          "decorative": true
+        }
+      ]
+    },
+    {
+      "title": "Overlay typography: weight, capitals, tracking and spacing (FR-13)",
+      "design": {
+        "colorScheme": {
+          "accent1": "#2874A6",
+          "accent2": "#1B4F72",
+          "accent3": "#5499C7",
+          "accent4": "#7BDBB2",
+          "accent5": "#3AC67A",
+          "accent6": "#24A89E",
+          "dark1": "#000000",
+          "dark2": "#011842",
+          "light1": "#FFFFFF",
+          "light2": "#F0F0F0",
+          "hyperlink": "#0000EE",
+          "followedHyperlink": "#551A8B"
+        },
+        "fontScheme": {
+          "major": "Aptos Display",
+          "minor": "Aptos"
+        }
+      },
+      "text": "An overlay note sits in the lower left corner.",
+      "shapes": [
+        {
+          "shape": "roundRect",
+          "x": 0.06,
+          "y": 0.72,
+          "width": 0.42,
+          "height": 0.2,
+          "text": "Draft for review\nNot for circulation",
+          "fontWeight": 600,
+          "caps": "all",
+          "tracking": 0.08,
+          "lineSpacing": 1.2,
+          "paragraphSpacing": 0.4
+        }
+      ]
     }
   ]
 }

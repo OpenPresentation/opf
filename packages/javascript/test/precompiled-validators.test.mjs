@@ -123,7 +123,9 @@ describe('the precompiled schema engine', () => {
 		// RR-111 lowered the bound from 2 MB: each error is built by a helper instead of an object literal at every site, with the
 		// values a helper can take from the schema left out and the constant strings shared (scripts/validators-codegen.mjs, opfError);
 		// the chunk is 1,012,264 bytes (1,924,752 before).
-		assert.ok(source.length < 1_100_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// OPF 0.38 (title keys) raised the bound from 1.1 MB: the style objects design.title, design.displayTitle and design.subtitle (TitleStyle,
+		// SubtitleStyle, TitleRule) are checked wherever a design is (deck, slide, theme, layout record); the chunk is 1,122,546 bytes (main 1,055,119).
+		assert.ok(source.length < 1_150_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });

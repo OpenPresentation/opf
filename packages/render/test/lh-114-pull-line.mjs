@@ -14,7 +14,7 @@ assert.equal(LANGUAGES.find((language) => language.tag === 'af').timelineStatusW
 assert.equal(timelineStatusWordsFor('af'), undefined, 'the public language lookup agrees with that precondition');
 let checked = 0;
 for (const [language, expectedWords] of cases) {
-  const deck = {name: 'Pull line', language, design: {theme: 'classic'}, slides: [
+  const deck = {name: 'Pull line', language, design: {theme: 'studio'}, slides: [
     {title: 'Why customers churn', blocks: [{items: ['Low usage', 'Slow support', 'Price increase']}, {quote}]},
     {title: 'Roadmap', blocks: [{timeline: events}]},
   ]};

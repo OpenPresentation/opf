@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {toSvg, resolvePresentation} from './catalog-harness.mjs';
+import {ENGINE_DEFAULT_COLOR_SCHEME} from '@openpresentation/opf/composition';
 
 const attrs = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
 const tags = (svg, name) => [...svg.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map(([, a]) => attrs(a));
@@ -27,7 +28,7 @@ for (const type of ['column', 'area']) {
     const svg = toSvg(deck(type, 6), 1, {trace: true});
     const plate = tags(svg, 'rect').find((r) => r['data-opf-path'] === 'slides.0.chart.referenceLines.0.label');
     assert.ok(plate, 'the plate is drawn');
-    assert.equal(plate.fill.toUpperCase(), '#FFFFFF', 'light1 surface');
+    assert.equal(plate.fill.toUpperCase(), ENGINE_DEFAULT_COLOR_SCHEME.light1, 'light1 surface'); // DD-07b: studio's light1
     assert.ok(svg.indexOf('slides.0.chart.referenceLines.0.label') < svg.lastIndexOf('Floor'), 'the text is drawn over its plate');
   });
 }

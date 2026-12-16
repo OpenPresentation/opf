@@ -96,10 +96,10 @@ for (const [family, calibri] of [['Aptos', 'Calibri']]) for (const weight of [30
 }
 for (const family of ['Aptos Display', 'Aptos Narrow', 'Aptos Serif']) assert.equal(visualPolicy.resolveFont({fontFamily: family, fontWeight: 600}).resolvedFamily.startsWith('Intos'), true, family);
 
-// Rendering: the default (Aptos) scheme measures and draws with Intos, and a standalone SVG embeds only the Intos faces
+// Rendering: an Aptos scheme (the engine default before DD-07b, written inline here) measures and draws with Intos, and a standalone SVG embeds only the Intos faces
 // its text draws (family, weight and style): Intos regular for the body and Intos Display bold for the title, not the other
 // six styles of those families and not the unused Narrow and Serif families. RR-61: nor any eager npm face the text does not draw.
-const deck = {name: 'Aptos preview', slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region.'}]};
+const deck = {name: 'Aptos preview', design: {fontScheme: {major: 'Aptos Display', minor: 'Aptos'}}, slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region.'}]};
 const source = JSON.stringify(deck);
 const svg = toSvg(deck, 1, options);
 assert.equal(JSON.stringify(deck), source);

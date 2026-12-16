@@ -19,7 +19,7 @@ const mark = (name) => checks.push(name);
 const source = {
   name: 'Navigator fixture',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'a', title: 'Alpha', text: 'First words' },
     { id: 'b', title: 'Beta', text: 'Second words' },
@@ -175,7 +175,7 @@ try {
   await settleStrip(4);
   await page.waitForFunction(() => document.querySelector('#thumb-strip .opf-thumbs-item[aria-current="true"] .opf-thumbs-index')?.textContent === '04', undefined, { timeout: 15000 });
   assert.equal(await counter.textContent(), '04 / 04', 'the count follows the session and the new slide is current');
-  await load({ name: 'Single', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Only', text: 'One slide' }] });
+  await load({ name: 'Single', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Only', text: 'One slide' }] });
   await page.waitForFunction(() => document.querySelectorAll('#thumb-strip .opf-thumbs-item').length === 1, undefined, { timeout: 15000 });
   assert.equal(await counter.textContent(), '01 / 01');
   assert.equal(await prev.isDisabled() && await next.isDisabled(), true, 'both buttons are disabled with one slide');
@@ -223,7 +223,7 @@ try {
   await page.evaluate(async (fontFaces) => {
     const { createEditorSession, gallery, loadFonts } = window.opfNav;
     window.fonts = await loadFonts({ faces: fontFaces.map((face) => ({ ...face, data: Uint8Array.from(atob(face.dataUrl.split(',')[1]), (c) => c.charCodeAt(0)) })), substitutionPolicy: 'visual', fallbackFamily: 'Roboto' });
-    window.makeDeck = (count, name = 'Long deck') => ({ name, design: { theme: 'classic', fontScheme: 'roboto' }, slides: Array.from({ length: count }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words on slide ${index + 1}` })) });
+    window.makeDeck = (count, name = 'Long deck') => ({ name, design: { theme: 'studio', fontScheme: 'roboto' }, slides: Array.from({ length: count }, (_, index) => ({ id: `s${index + 1}`, title: `Slide ${index + 1}`, text: `Words on slide ${index + 1}` })) });
     window.makeEditor = (count) => createEditorSession(window.makeDeck(count), { rejectInvalid: true, catalogs: [gallery] });
   }, faces);
   const ui = (fn, arg) => page.evaluate(fn, arg);

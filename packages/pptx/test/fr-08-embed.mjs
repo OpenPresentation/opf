@@ -42,7 +42,8 @@ assert.deepEqual(diagnostics.filter(entry => entry.code !== 'info'), [], JSON.st
 const first = slidePart(entries, 1);
 assert.match(first, /<p:pic>[\s\S]*name="OPF embed slides\.0\.embed" descr="Revenue dashboard"><a:hlinkClick r:id="rId\d+"[\s\S]*<\/p:pic>/, 'a picture named for the embed, described by its title, with a click link');
 assert.match(relsPart(entries, 1), /Target="https:\/\/app\.example\.com\/dashboards\/revenue" TargetMode="External"/);
-assert.match(first, /<a:prstGeom prst="rect"><a:avLst><\/a:avLst><\/a:prstGeom><a:solidFill><a:schemeClr val="bg1">/, 'the picture is filled with the surface color');
+// The surface role is a scheme slot: bg2 (light2) on the default light1 ground of studio (DD-07b), bg1 on a dark ground.
+assert.match(first, /<a:prstGeom prst="rect"><a:avLst><\/a:avLst><\/a:prstGeom><a:solidFill><a:schemeClr val="bg2">/, 'the picture is filled with the surface color');
 const second = slidePart(entries, 2);
 assert.match(second, /<p:grpSp><p:nvGrpSpPr><p:cNvPr id="\d+" name="OPF embed slides\.1\.embed group" descr="prototype\.example\.com"\/>/, 'the card is one group described by its title');
 for (const part of ['', ' badge', ' arrow', ' title line 0']) assert.match(second, new RegExp(`name="OPF embed slides\\.1\\.embed${part}"><a:hlinkClick`), `the card's ${part || 'panel'} links to the page`);

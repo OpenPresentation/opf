@@ -22,7 +22,7 @@ for(const outlines of [false,true])for(const {id,deck} of acceptedTextFixtures()
   assert.equal(JSON.stringify(deck),source);
   const nodes=[...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)];let cursor=0;
   for(const item of bound.geometry.items) {
-    const fit=item.text,align=item.field==='title'?bound.design.titleAlignment:bound.design.contentAlignment;
+    const fit=item.text,align=item.field==='title'?bound.design.title?.align:bound.design.contentAlignment;
     const lines=fit.richLines?fit.richLines.flatMap((line,index)=>line.fragments.map(fragment=>({line,fragment,index}))):fit.lines.map((text,index)=>({text,index}));
     for(const entry of lines) {
       const [,attrs,text]=nodes[cursor++],attr=name=>new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];

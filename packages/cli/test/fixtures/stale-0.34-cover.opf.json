@@ -8,7 +8,9 @@
       "title": "Company Overview",
       "subtitle": "Annual Strategy Meeting — March 2026",
       "design": {
-        "titleAlignment": "center"
+        "title": {
+          "align": "center"
+        }
       }
     }
   ],
@@ -23,7 +25,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "center",
+            "title": {
+              "align": "center"
+            },
             "contentAlignment": "center"
           },
           "direction": "row",

@@ -317,10 +317,12 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
   // An `auto` row is as tall as its content; on the empty layout it holds two body lines, so the text blocks here are two lines.
   // Cards on: each template's own design (comparison draws cards), then cards on every template; a carded auto row holds the card's
   // insets on the slide and on the empty layout alike.
+  // The empty layout holds a one-line title at the role size, so each slide's title is one that fits its title box on one line (the
+  // layout's name): a longer title that shrinks to fit a narrow title column (agenda-beside's, beside the band) moves the region under it.
   const band = {edge: 'start', size: 0.2}, twoLines = block => block.text !== undefined ? {text: 'First line.\nSecond line.', emphasis: false} : block;
   for (const contentBox of [undefined, true]) {
   const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {contentBox} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
-    slides: contentSlides().map(slide => ({...slide, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines)]}))};
+    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines)]}))};
   const {entries: parts} = await exportDeck(deck);
   const emu = value => Math.round(value * 9525), boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
   let compared = 0;
@@ -560,17 +562,17 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   checked++;
 }
 
-// ---- 13. OPF 0.35 design.titlePosition. A record that sets `start` (cycle) gets a slide layout with its title placeholder beside the body:
+// ---- 13. OPF 0.35 design.title.position. A record that sets `start` (cycle) gets a slide layout with its title placeholder beside the body:
 // the start column of two fifths, the body beside it, the slide's title bound to it at its own geometry. A slide that sets `start` on a
 // record that does not (list) keeps the layout's title on top and its own title shape beside the body. A right-to-left slide that is the
 // first on its layout (matrix) puts the layout's title column at the right; design.mirror on the slide moves only the slide's own title.
 // The deck's and the slide's titlePosition round-trip. A 0.34 file's agenda-split slide (stored layout or slide-layout tag) imports
-// on agenda with design.titlePosition start.
+// on agenda with design.title.position start.
 {
   const catalogs = [defaultCatalog];
-  const deck = {name: 'Title position', design: {titlePosition: 'top'}, slides: [
+  const deck = {name: 'Title position', design: {title: { position: 'top' }}, slides: [
     {layout: 'cycle', title: 'A review loop', blocks: [{items: ['Plan', 'Build', 'Measure', 'Learn']}]},
-    {layout: 'list', design: {titlePosition: 'start'}, title: 'Three parts', blocks: [{items: ['Define the problem', 'Review the evidence', 'Agree the decision']}]},
+    {layout: 'list', design: {title: { position: 'start' }}, title: 'Three parts', blocks: [{items: ['Define the problem', 'Review the evidence', 'Agree the decision']}]},
     {layout: 'matrix', language: 'ar', title: 'أربعة أجزاء', blocks: [{items: ['الأول', 'الثاني', 'الثالث', 'الرابع']}]},
     {layout: 'vertical-process', design: {mirror: true}, title: 'Steps in order', blocks: [{items: ['Draft', 'Review', 'Approve']}]},
   ]};
@@ -592,8 +594,8 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   // The deck's and the slide's titlePosition come back.
   const {bytes} = await exportDeck(deck, {catalogs});
   const {imported} = await read(bytes, {catalogs});
-  assert.equal(imported.design.titlePosition, 'top');
-  assert.equal(imported.slides[1].design.titlePosition, 'start');
+  assert.equal(imported.design.title?.position, 'top');
+  assert.equal(imported.slides[1].design.title?.position, 'start');
   // A 0.34 agenda-split slide: the agenda export with the 0.34 id written into its tags.
   const hexOf = (value, like) => { const hex = Buffer.from(JSON.stringify(value)).toString('hex'); return /[A-F]/.test(like) ? hex.toUpperCase() : hex; };
   const old34 = {name: 'A 0.34 layout', slides: [{layout: 'agenda', title: 'Three parts', items: ['Plan', 'Build', 'Ship']}]};
@@ -606,10 +608,10 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
       edits[path] = xml => xml.replace(/(name="OPF_SLIDE_V1" val=")([^"]+)"/, (_, head, value) => `${head}${hexOf({...JSON.parse(Buffer.from(value, 'hex').toString('utf8')), layout: 'agenda-split'}, value)}"`);
     const {imported: back, reports} = await read(mutate(agendaParts, edits), {catalogs});
     assert.equal(back.slides[0].layout, 'agenda', `agenda-split ${provenance}`);
-    assert.deepEqual(back.slides[0].design, {titlePosition: 'start'}, `agenda-split ${provenance}: the title beside the list`);
+    assert.deepEqual(back.slides[0].design, {title: { position: 'start' }}, `agenda-split ${provenance}: the title beside the list`);
     const renamed = reports.filter(report => report.code === 'layout-renamed');
     assert.deepEqual(renamed.map(report => report.path), provenance === 'full' ? ['slides.0.layout'] : [], JSON.stringify(reports));
-    if (provenance === 'full') assert.match(renamed[0].message, /design\.titlePosition start/);
+    if (provenance === 'full') assert.match(renamed[0].message, /design\.title\.position start/);
   }
   checked++;
 }

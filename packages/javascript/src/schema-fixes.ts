@@ -10,7 +10,8 @@ import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/
 import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text-util.js";
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
-import { REMOVED_DESIGN_KEYS } from "./design-hints.js";
+import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
+import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
@@ -253,6 +254,25 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     const repaired = sourceRepair(finding, document, segments);
     if (repaired) return repaired;
   }
+  // OPF 0.38: a flat title key in a deck, slide, theme or layout design moves into design.title (design.displayTitle for FR-19's "display").
+  const flat = segments.at(-1) ?? "";
+  if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(FLAT_TITLE_KEYS, flat) && readAt(document, segments) !== undefined) {
+    const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
+    return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
+  }
+  // OPF 0.38: a title region's boolean rule moves into its record's design.displayTitle.rule ("above" for true).
+  const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;
+  if (ruleAt && ruleAt.at(-3) === "regions" && typeof readAt(document, ruleAt) === "boolean") {
+    const recordAt = ruleAt.slice(0, ruleAt.indexOf("regions"));
+    const on = readAt(document, ruleAt) === true;
+    return {
+      help: `OPF 0.38 moved the title region's rule into the record's design.title.rule: true is "above" (the short accent rule above the title, drawn where the headings are the slide's message, as before), false is no rule. "below", "none" and the object form { "position", "width", "thickness", "color", "gap" } are new.`,
+      message: `the title region takes no rule since OPF 0.38; ${on ? 'write design.title.rule "above" in the record' : "remove it"}`,
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: [patch("move-to-title", on ? "Move to design.title.rule" : "Remove rule", regionRuleOperations(document, ruleAt, recordAt), true)],
+    };
+  }
   const inRegion = segments.at(-3) === "regions";
   if (validation.keyword === "additionalProperties" && inRegion && (segments.at(-1) === "sequence" || segments.at(-1) === "pyramidDirection")) {
     const parent = segments.slice(0, -1), region = readAt(document, parent), value = readAt(document, segments);
@@ -276,7 +296,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   }
   // An embedded record copied before OPF 0.34 (a host's stale copy of a built-in layout) can still say left or right, which 0.34 renamed.
   const alignment = segments.at(-1);
-  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && segments.at(-2) === "design" && (alignment === "titleAlignment" || alignment === "contentAlignment")) {
+  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && (segments.at(-2) === "design" || segments.at(-3) === "design") && (alignment === "contentAlignment" || (alignment === "align" && segments.at(-3) === "design"))) {
     const value = readAt(document, segments), next = value === "left" ? "start" : value === "right" ? "end" : undefined;
     if (next === undefined) return undefined;
     return { help: `OPF 0.34 renamed the alignment "${String(value)}" to "${next}" (the start and end of the reading direction; the left and right edges of a left-to-right deck).`, fixes: [patch(`change-to:${next}`, `Change to ${next}`, [{ op: "replace", path: finding.path, value: next }], true)] };

@@ -20,7 +20,7 @@ kind and then by id:
   "default": {
     "source": "https://www.pptx.gallery",
     "layouts": { "two-column": { "name": "Two column", "regions": [{ "name": "title" }, { "direction": "row", "regions": [{ "name": "first", "accepts": ["text"], "flow": "auto" }, { "name": "second", "accepts": ["text"], "flow": "auto" }] }] } },
-    "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+    "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
   },
   "acme": { "source": "pkg:@acme/opf-catalog", "layouts": { "hero": { "name": "Hero", "regions": [{ "name": "title" }, { "name": "media", "accepts": ["image"], "max": 1 }] } } },
   "custom": { "layouts": { "q4-special": { "name": "Q4 special", "regions": [{ "name": "title" }, { "name": "chart", "accepts": ["chart"], "max": 1 }] } } }
@@ -110,8 +110,10 @@ resolving again.
 | `catalogIndexes` | Each kind's `index.json` |
 | `catalogManifest` | A content hash per kind, and the pptx.gallery commit of the one-time 1.x snapshot (never re-synced: records have been authored in the gallery package since 2.0.0) |
 
-`@openpresentation/gallery/previews` exports the static HTML layout previews: `layoutPreviews`, `layoutPreviewIndex`,
-`layoutPreviewSlugs`, `getLayoutPreview` and `hasLayoutPreview`.
+`@openpresentation/gallery/previews` exports the static SVG layout previews: `layoutPreviews`, `layoutPreviewIndex`,
+`layoutPreviewSlugs`, `getLayoutPreview` and `hasLayoutPreview` for each layout's sample slide on the default theme, and
+`darkLayoutPreviews`, `darkLayoutPreviewIndex` and `getLayoutPreview(id, "dark")` for the same slide on the dark theme.
+`layoutPreviewSamples` names the photographs a preview embeds, with their license.
 
 The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 4` (exported from core).
 This package compatibility generation is separate from the layout schema URI: layout records retain
@@ -180,8 +182,9 @@ display metadata (`catalogDisplay`).
 When nothing names a theme, color scheme or font scheme, or a reference resolves nowhere, every engine draws with the
 same engine defaults: [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), exported as
 `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`. They are the drawing fields of
-the gallery's `minimal` and `aptos` records, compiled into code, and the color scheme is `cool-horizon` as it was before DD-01
-reworked the gallery's schemes; it moves with the default theme in a later design-defaults step.
+the gallery's default theme `studio` (its off-white `light1` background, widescreen size and variants), its `studio` color
+scheme and the `figtree` font scheme, compiled into code (DD-07b), so a deck that names no theme draws as one that names
+`studio`, with or without the gallery registered.
 
 ## Ownership
 
@@ -223,12 +226,36 @@ are never deprecated, because published core 0.25.0 depends on `^5.0.0`; the sha
 
 A theme record may list `variants`, an array of `{ "id", "name", "variant" }` whose `variant` is a value of `design.variant`
 (a background slot such as `"dark1"`, or `{ "background", "accents" }`; the same definition, `ColorVariant` in
-`opf.schema.json`, validates it). Gallery 4 gives `minimal`, `classic` and `bold` four each: `light`, `light-alt`, `dark`
-and `dark-alt`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
+`opf.schema.json`, validates it). The wave 1 themes (DD-07) give four each, named for their grounds: `studio` has `light`, `sand`, `accent` and
+`ink`; `night` has `dark`, `panel`, `light-break` and `light`; `gazette` has `light`, `cream`, `accent` and `moss`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
 the engines read only `design.variant`. Light and dark are therefore variants of every theme, and gallery 4 has no `dark`
-theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use a theme with a dark variant, for
-example `{ "theme": "classic", "variant": "dark1" }`, and `colorScheme: "boost"` with `fontScheme: "seaford"` for the old
-dark look.
+theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use the dark theme `night`, or a theme with
+a dark variant, for example `{ "theme": "studio", "variant": "dark2" }` (studio's ink).
+
+### Furniture is off; a theme has one mark (DD-06)
+
+No default sets page furniture. The engine draws no header, footer, slide number, section label, logo tile or watermark
+unless the deck's `design` names one, no theme, layout or font-scheme record adds one, and the starter and the gallery
+example decks set none (designed decks rarely repeat any of them: the design-defaults target T6 allows a page number on at
+most 0.12 of a deck's slides and a fixed eyebrow on at most 0.17). The furniture example is
+`examples/technical/header-footer-logo-set.opf.json`, which sets a header, a footer and a watermark itself.
+
+What recurs instead is one small mark per theme. Today every wave 1 theme has the same kind, because the only mark a
+record can ask for is the title region's `rule` of a layout record (LH-130): a short rule (80 by 5 px at a 720 px short
+edge) above the display title of a cover, a section, a statement, a closing and the other role layouts, never on a
+content slide and never together with a tag. The theme gives it its color:
+
+| Theme | Its one mark | Drawn as |
+| --- | --- | --- |
+| `studio` | A short sea-green rule above display titles | `accent1` on the off-white and sand grounds; the text color on the ink and sea-green grounds, where the accent is under 4.5:1 |
+| `night` | A short citron rule above display titles, the theme's "one accent used as a line" | `accent1` on charcoal and panel; `accent6` on the light break |
+| `gazette` | A short brick rule above display titles | `accent1` on paper and cream; the text color on the moss and brick grounds |
+
+A deck that needs more (a page number for a printed handout, a confidentiality line) sets `design.footer` itself; that
+is the deck's choice, not a theme default, and a deck with a footer on every slide is outside T6 unless the page number
+is its theme's one mark. A theme record has no key for furniture or for its mark, so a theme cannot yet choose another
+one (a hairline with a small page number would suit `gazette`, a rule under every content title `studio`): that needs the
+format item F6. Until then do not imitate a mark with an overlay or a per-slide patch (P0.10).
 
 ## Review checklist for records (design clichés)
 
@@ -237,7 +264,7 @@ LH-37. A reviewer applies this list to every new or changed theme, color scheme,
 1. **No accent line under titles.** No short rule, bar or underline under a title or tag, whether a layout region, a theme decoration or a preview. Hierarchy comes from size, weight and space.
 2. **No decorative side stripes on cards.** A card or `contentBox` surface is a fill or an outline, not a fill with a colored bar down one edge.
 3. **No default gradient backgrounds.** A theme background is a color-scheme slot (`light1`, `dark1`, ...) or a picture the user chose. A gradient is a deliberate, named variant of one theme and never the default; check the record and its previews.
-4. **No centered body text.** Center only a statement or a number (`titleAlignment` / `contentAlignment: "center"` on those layouts); a cover, a section and a closing set their display title at the start edge, low on the slide (LH-130, LH-155). A layout whose body is a list, a table, a paragraph or code stays start-aligned, in a right-to-left deck too.
+4. **No centered body text.** Center only a statement or a number (`design.title.align` / `contentAlignment: "center"` on those layouts); a cover, a section and a closing set their display title at the start edge, low on the slide (LH-130, LH-155). A layout whose body is a list, a table, a paragraph or code stays start-aligned, in a right-to-left deck too.
 5. **No emoji.** None in a record's names, descriptions, tags, sample content or previews, and none standing in for an icon or a bullet.
 6. **Not "cream, serif and terracotta" by default.** A scheme with a warm off-white `light1`/`light2` (hue 30-55, saturation 20% or more, lightness 88-97%) together with a terracotta accent (hue 8-28, saturation 35-75%, lightness 35-60%) and a theme that pairs it with a serif font scheme is the assistant-generated look. Offer it only with a reason, and never as a theme default.
 7. **No low-contrast tints.** Compute the WCAG contrast ratio of each pair (DD-01 restated the accent rules):

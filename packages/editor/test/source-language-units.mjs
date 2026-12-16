@@ -30,8 +30,8 @@ const contexts = [
   ['key after a quote', '{\n  "slides": [],\n  "de|"\n}', { mode: 'key', path: [], existing: ['slides'], quoted: true, text: 'de' }],
   ['key, bare word', '{\n  "slides": [],\n  de|\n}', { mode: 'key', path: [], existing: ['slides'], quoted: false, text: 'de' }],
   ['key in a nested object', '{"slides": [{"title": "a", |}]}', { mode: 'key', path: ['slides', 0], existing: ['title'], quoted: false, text: '' }],
-  ['value after a colon', '{"design": {"titleAlignment": |}}', { mode: 'value', path: ['design', 'titleAlignment'], key: 'titleAlignment', quoted: false, text: '' }],
-  ['value in quotes', '{"design": {"titleAlignment": "ce|"}}', { mode: 'value', path: ['design', 'titleAlignment'], key: 'titleAlignment', quoted: true, text: 'ce' }],
+  ['value after a colon', '{"design": {"contentAlignment": |}}', { mode: 'value', path: ['design', 'contentAlignment'], key: 'contentAlignment', quoted: false, text: '' }],
+  ['value in quotes', '{"design": {"contentAlignment": "ce|"}}', { mode: 'value', path: ['design', 'contentAlignment'], key: 'contentAlignment', quoted: true, text: 'ce' }],
   ['item of a list', '{"slides": [{"title": "a"}, |]}', { mode: 'item', path: ['slides', 1], quoted: false, text: '' }],
   ['item in quotes', '{"audience": ["bo|"]}', { mode: 'item', path: ['audience', 0], quoted: true, text: 'bo' }],
   ['a blank document', '|', { mode: 'value', path: [], quoted: false, text: '' }],
@@ -71,7 +71,7 @@ assert.deepEqual(labels('{"slides": [], "organization": {|}}').slice(0, 2), ['id
 assert.deepEqual(labels('{|}').slice(0, 6), ['slides', 'name', 'design', 'language', 'audience', 'purpose'], 'the deck: required first, then the common keys');
 assert.equal(labels('{"slides": [{"title": "a", |}]}').includes('title'), false, 'keys already there are not offered');
 // Equal boost: CodeMirror then lists them by label, as VS Code does.
-assert.deepEqual([...labels('{"design": {"titleAlignment": |}}')].sort((a, b) => a.localeCompare(b)), ['center', 'end', 'start']);
+assert.deepEqual([...labels('{"design": {"contentAlignment": |}}')].sort((a, b) => a.localeCompare(b)), ['center', 'end', 'start']);
 assert.deepEqual([...labels('{"template": |}')].sort(), ['false', 'true']);
 assert.equal(labels('{"slides": [{"title": |}]}'), null, 'free text offers nothing');
 assert.equal(labels('{"duration": |}'), null, 'a number offers nothing');
@@ -80,7 +80,8 @@ assert.deepEqual(labels('{"design": |}'), ['{}']);
 assert.deepEqual(labels('{"slides": |}'), ['[]']);
 assert.deepEqual(labels('{"slides": [|]}').slice(0, 2), ['{}', 'slide'].sort((a, b) => 0 * a.length * b.length) && ['{}', 'slide'], 'a slide entry: an object and the snippets');
 assert.ok(labels('{"slides": [{"layout": |}]}').includes('pillars'));
-assert.ok(labels('{"slides": [{"layout": |}]}').length >= 20 && labels('{"slides": [{"layout": |}]}').length <= 40);
+// Every layout of the registered catalog and nothing else: the count follows the catalog, not a constant.
+assert.deepEqual([...labels('{"slides": [{"layout": |}]}')].sort(), Object.keys(gallery.layouts).sort(), 'the layout ids of the catalog');
 assert.equal(labels('{"slides": [{"layout": |}]}')[0], 'cover', 'layouts in the order of their intents: openers first');
 assert.deepEqual(labels('{"catalogs": {"custom": {"layouts": {"mine": {"name": "Mine", "regions": [{"name": "title"}]}}}}, "slides": [{"layout": |}]}')[0], 'mine', 'records of the document come first');
 assert.ok(labels('{"audience": ["|"]}').includes('board'), 'a list of catalog ids');
@@ -102,7 +103,7 @@ assert.deepEqual(keyPlan('{"slides": [], "durat|"}', 'duration'), { template: '"
 assert.deepEqual(keyPlan('{"name": "x", "slid|"}', 'slides'), { template: '"slides": [${1}]${0}', fields: 1, chain: false });
 assert.deepEqual(keyPlan('{"slides": [], "desig|"}', 'design'), { template: '"design": {${1}}${0}', fields: 1, chain: false });
 assert.deepEqual(keyPlan('{"slides": [], "organ|"}', 'organization'), { template: '"organization": {\n\t"id": "${1}",\n\t"name": "${2}"\n}${0}', fields: 2, chain: false }, 'required members, one stop each');
-assert.deepEqual(keyPlan('{"design": {"titleA|"}}', 'titleAlignment'), { template: '"titleAlignment": "${1}"${0}', fields: 1, chain: true }, 'a closed set: the list opens inside the quotes');
+assert.deepEqual(keyPlan('{"design": {"contentA|"}}', 'contentAlignment'), { template: '"contentAlignment": "${1}"${0}', fields: 1, chain: true }, 'a closed set: the list opens inside the quotes');
 assert.deepEqual(keyPlan('{"slides": [{"title|"}]}', 'title'), { template: '"title": "${1}"${0}', fields: 1, chain: false });
 assert.equal(keyPlan('{"name": "x", "desc|"\n  "slides": []}', 'description').template, '"description": "${1}",${0}', 'a comma when a property follows');
 assert.equal(keyPlan('{"des|": {}}', 'design').template, '"design"', 'the colon that follows is kept');
@@ -144,7 +145,7 @@ const context = (text) => {
   return { unit: '  ', valueAt: (segments) => segments.reduce((value, key) => (value && typeof value === 'object' ? value[key] : undefined), draft), keysOf: () => ['slides', 'name', 'design', 'extensions'], catalogKind: (segments) => (segments.at(-1) === 'layout' ? 'layouts' : undefined), catalogCount: () => 28, starter: (_segments, property) => (property === 'slides' ? [{ title: 'Slide title' }] : '') };
 };
 const said = (text, index = 0) => describeFinding(finding(text, index), context(text));
-assert.deepEqual(said('{"slides":[{"title":"a"}],"design":{"titleAlignment":"middle"}}'), { message: '`titleAlignment` must be start, center or end, but is `middle`.', next: 'did you mean `center`?' });
+assert.deepEqual(said('{"slides":[{"title":"a"}],"design":{"contentAlignment":"middle"}}'), { message: '`contentAlignment` must be start, center or end, but is `middle`.', next: 'did you mean `center`?' });
 assert.equal(said('{"slides":[{"items":"One"}]}').message, '`items` should be a list, but it is text (`One`).');
 assert.equal(said('{"slides":[{"items":"One"}]}').next, 'write ["One"].');
 assert.equal(said('{"name":"x"}').message, 'The deck is missing `slides`.');
@@ -175,8 +176,8 @@ const fixed = (text, title, index = 0) => {
   assert.ok(fix, `${title} is offered for ${text}`);
   return applySourceEdits(text, fix.edits);
 };
-assert.deepEqual(JSON.parse(fixed('{"slides":[{"title":"a"}],"design":{"titleAlignment":"middle"}}', 'Change to center')).design, { titleAlignment: 'center' });
-assert.equal(validate(fixed('{"slides":[{"title":"a"}],"design":{"titleAlignment":"middle"}}', 'Change to start'), { only: ['format'] }).valid, true);
+assert.deepEqual(JSON.parse(fixed('{"slides":[{"title":"a"}],"design":{"contentAlignment":"middle"}}', 'Change to center')).design, { contentAlignment: 'center' });
+assert.equal(validate(fixed('{"slides":[{"title":"a"}],"design":{"contentAlignment":"middle"}}', 'Change to start'), { only: ['format'] }).valid, true);
 assert.deepEqual(JSON.parse(fixed('{"slids":[{"title":"a"}]}', 'Rename to slides', 1)), { slides: [{ title: 'a' }] });
 assert.deepEqual(JSON.parse(fixed('{"slides":[{"title":"a"}],"foo":1}', 'Remove property')), { slides: [{ title: 'a' }] });
 assert.deepEqual(JSON.parse(fixed('{"name":"x"}', 'Add `slides`')), { name: 'x', slides: [{ title: 'Slide title' }] });

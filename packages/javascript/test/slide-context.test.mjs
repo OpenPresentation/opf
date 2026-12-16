@@ -16,7 +16,7 @@ const recorder = () => {
 
 describe("resolveSlideContext", () => {
   test("resolves canvas, theme, colour scheme, font families and layout in one call", () => {
-    const deck = { design: { theme: "minimal", fontScheme: "roboto", dimensions: "4:3", contentAlignment: "center", titleAlignment: "end", contentBox: true }, slides: [{ layout: "cover", title: "Hi" }, { title: "Second" }] };
+    const deck = { design: { theme: "night", fontScheme: "roboto", dimensions: "4:3", contentAlignment: "center", title: { align: "end" }, contentBox: true }, slides: [{ layout: "cover", title: "Hi" }, { title: "Second" }] };
     const { options, diagnostics, resolved } = context(deck, 0);
     assert.deepEqual(diagnostics, []);
     assert.equal(options.width, 960);
@@ -32,28 +32,30 @@ describe("resolveSlideContext", () => {
     // in `presentation` and the layout record (FA-17), so every engine reads the same values from SlideComposition.design.
     for (const key of ["contentAlignment", "titleAlignment", "contentBox"]) assert.equal(key in options, false, key);
     const design = composeSlide(deck.slides[0], options).design;
-    assert.deepEqual([design.contentAlignment, design.titleAlignment, design.contentBox], ["center", "end", true]);
-    assert.deepEqual([design.sources.contentAlignment, design.sources.titleAlignment, design.sources.contentBox], ["deck", "deck", "deck"]);
+    // OPF 0.38: the cover record sets no title alignment (only its displayTitle rule), so the deck's title.align reaches its opener.
+    assert.deepEqual([design.contentAlignment, design.title?.align, design.contentBox], ["center", "end", true]);
+    assert.deepEqual([design.sources.contentAlignment, design.sources['title.align'], design.sources.contentBox], ["deck", "deck", "deck"]);
+    assert.equal(composeSlide(deck.slides[1], context(deck, 1).options).design.title?.align, "end", "a content slide keeps the deck title.align");
     assert.equal("socialPlatforms" in options, false, "social platforms are an engine vocabulary");
     assert.equal("textMeasurement" in options, false);
     assert.deepEqual(resolved.fontScheme, gallery.fontSchemes.roboto);
     assert.equal(resolved.fontSchemePath, "design.fontScheme");
-    assert.deepEqual(resolved.theme, gallery.themes.minimal);
-    assert.deepEqual(resolved.colorScheme, gallery.colorSchemes[gallery.themes.minimal.colorScheme]);
+    assert.deepEqual(resolved.theme, gallery.themes.night);
+    assert.deepEqual(resolved.colorScheme, gallery.colorSchemes[gallery.themes.night.colorScheme]);
     assert.equal("layout" in context(deck, 1).options, false);
   });
 
   test("a slide's design wins over the deck's, per field, and the theme supplies the font scheme last", () => {
     const deck = {
-      design: { theme: "minimal", fontScheme: "roboto" },
-      slides: [{ title: "deck scheme" }, { title: "slide scheme", design: { fontScheme: "consolas" } }, { title: "slide theme only", design: { theme: "classic" } }],
+      design: { theme: "night", fontScheme: "roboto" },
+      slides: [{ title: "deck scheme" }, { title: "slide scheme", design: { fontScheme: "consolas" } }, { title: "slide theme only", design: { theme: "studio" } }],
     };
     assert.equal(context(deck, 0).options.fontFamilies.body, "Roboto");
     assert.equal(context(deck, 1).options.fontFamilies.body, families("consolas").body);
     assert.equal(context(deck, 1).resolved.fontSchemePath, "slides.1.design.fontScheme");
     // The deck names a scheme, so a slide's own theme does not replace it (per-field override).
     assert.equal(context(deck, 2).options.fontFamilies.body, "Roboto");
-    const themed = { design: { theme: "classic" }, slides: [{ title: "x" }] };
+    const themed = { design: { theme: "studio" }, slides: [{ title: "x" }] };
     const theme = context(themed, 0);
     assert.deepEqual(theme.resolved.fontScheme, gallery.fontSchemes[theme.resolved.theme.fontScheme]);
     assert.equal(theme.resolved.fontSchemePath, "design.theme");
@@ -104,12 +106,12 @@ describe("resolveSlideContext", () => {
     assert.equal(named.resolved.colorScheme.light2, gallery.colorSchemes["cool-horizon"].light2);
   });
 
-  test("an unknown theme paints the engine default background (minimal's); darkBackground follows the resolved background", () => {
+  test("an unknown theme paints the engine default background (a deck that names none); darkBackground follows the resolved background", () => {
     const unknown = context({ design: { theme: "no-such-theme" }, slides: [{}] }, 0);
-    const minimal = context({ design: { theme: "minimal" }, slides: [{}] }, 0);
-    assert.equal(unknown.options.darkBackground, minimal.options.darkBackground);
-    assert.deepEqual(unknown.resolved.theme.background, minimal.resolved.theme.background);
-    assert.deepEqual(unknown.resolved.theme.dimensions, minimal.resolved.theme.dimensions);
+    const none = context({ slides: [{}] }, 0);
+    assert.equal(unknown.options.darkBackground, none.options.darkBackground);
+    assert.deepEqual(unknown.resolved.theme.background, none.resolved.theme.background);
+    assert.deepEqual(unknown.resolved.theme.dimensions, none.resolved.theme.dimensions);
     const background = (color) => ({ design: { background: { type: "solid", color } }, slides: [{}] });
     assert.equal(context(background("#101010"), 0).options.darkBackground, true);
     assert.equal(context(background("#FAFAFA"), 0).options.darkBackground, false);

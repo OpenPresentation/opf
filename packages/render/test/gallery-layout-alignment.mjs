@@ -16,6 +16,8 @@ for (const {document} of fixture.layouts) {
     if (design?.[key] === 'left') design[key] = 'start';
     else if (design?.[key] === 'right') design[key] = 'end';
   }
+  // OPF 0.38 moved design.titleAlignment into design.title.align.
+  for (const design of [document.design, document.slides[0].design]) if (design?.titleAlignment !== undefined) { design.title = {align: design.titleAlignment}; delete design.titleAlignment; }
   // OPF 0.35 removed design.contentDirection and design.chartPrimary: the historical documents drop them.
   for (const design of [document.design, document.slides[0].design]) if (design) { delete design.contentDirection; delete design.chartPrimary; }
 }
@@ -32,13 +34,13 @@ const withoutLayout = (document) => {
   const base = structuredClone(document), design = document.slides[0].design ?? {};
   delete base.slides[0].layout; delete base.slides[0].design; delete base.slides[0].composition; delete base.catalogs;
   const hints = Object.fromEntries(LAYOUT_HINTS.filter(key => design[key] !== undefined).map(key => [key, design[key]]));
-  base.slides[0].design = {...hints, titleAlignment: 'start', contentAlignment: 'start'};
+  base.slides[0].design = {...hints, title: { align: 'start' }, contentAlignment: 'start'};
   return base;
 };
 // The alignment the gallery design asks for, restated independently of core.
 const authoredAlignment = {left: 'start', center: 'center', right: 'end'};
 const physicalAlignment = {start: 'left', center: 'center', end: 'right'};
-const expectedAlignment = (slide, field) => physicalAlignment[(field === 'title' ? slide.design?.titleAlignment : slide.design?.contentAlignment) ?? 'start'];
+const expectedAlignment = (slide, field) => physicalAlignment[(field === 'title' ? slide.design?.title?.align : slide.design?.contentAlignment) ?? 'start'];
 const boxes = svg => [...svg.matchAll(/<(rect|image|circle|path|line)\b[^>]*>/g)].map(([token]) => token);
 
 let traced = 0, layoutEffects = 0, explicitMetrics = 0;

@@ -231,14 +231,14 @@ export const removedLayoutAuto = (kind: CatalogKind, reference: string): boolean
 
 /**
  * The gallery layouts OPF 0.35 removed, by the layout that replaced each: `process` draws a short list as `flow` did, and `agenda-split` is
- * `agenda` with `design.titlePosition: "start"` (titlePositionOfRenamedLayout).
+ * `agenda` with `design.title.position: "start"` (titlePositionOfRenamedLayout).
  */
 const RENAMED_LAYOUTS: Readonly<Record<string, string>> = Object.freeze({ flow: 'process', 'vertical-flow': 'vertical-process', 'agenda-split': 'agenda' });
 /** The removed gallery layouts whose replacement draws them only with a title position the slide sets: `agenda-split` was `agenda` with its title beside. */
 const RENAMED_TITLE_POSITIONS: Readonly<Record<string, 'start'>> = Object.freeze({ 'agenda-split': 'start' });
 
 /**
- * The `design.titlePosition` a slide needs on the layout that replaced a removed gallery layout to draw as before: `start` for `agenda-split`
+ * The `design.title.position` a slide needs on the layout that replaced a removed gallery layout to draw as before: `start` for `agenda-split`
  * (bare or `default:`); undefined for any other reference.
  */
 export function renamedLayoutTitlePosition(kind: CatalogKind, reference: string): 'start' | undefined {
@@ -249,7 +249,7 @@ export function renamedLayoutTitlePosition(kind: CatalogKind, reference: string)
 
 /**
  * The removed gallery layouts whose replacement can draw a slide differently (the fix `rename-layout` is marked `changesDrawing`): `agenda-split`
- * drew its title column at half the width, `agenda` with `titlePosition: "start"` at two fifths; `flow` drew any list as boxes joined by
+ * drew its title column at half the width, `agenda` with `title.position: "start"` at two fifths; `flow` drew any list as boxes joined by
  * arrows, `process` draws a list that Basic Process cannot hold at its size (entries of three or more words, more than 8) as numbered steps.
  * `vertical-flow` is `vertical-process` renamed and draws the same.
  */
@@ -292,7 +292,7 @@ export function unresolvedReference(document: unknown, kind: CatalogKind, refere
   const removed = removedLayoutAuto(kind, reference)
     ? `OPF 0.35 removed layout 'auto' (omit layout for automatic composition)`
     : renamed !== undefined
-      ? `OPF 0.35 removed layout '${reference}' (use '${renamed}'${position ? ` with design.titlePosition '${position}'` : ''})`
+      ? `OPF 0.35 removed layout '${reference}' (use '${renamed}'${position ? ` with design.title.position '${position}'` : ''})`
       : where;
   return {
     code: 'unresolved-reference',

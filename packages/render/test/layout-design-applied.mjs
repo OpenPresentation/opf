@@ -19,12 +19,14 @@ const layout = (design, placeholders = [{ type: 'title' }, { type: 'subtitle' },
 const deckOf = (record, slide = {}, deckDesign = {}) => ({ design: { fontScheme: 'roboto', ...deckDesign }, catalogs: { custom: { layouts: { 'design-layout': record } } }, slides: [{ layout: 'design-layout', title: 'Layout title', subtitle: 'Layout subtitle', text: 'Layout body text', ...slide }] });
 const texts = (svg, path) => [...svg.matchAll(/<text\b[^>]*>/g)].map(match => match[0]).filter(tag => attr(tag, 'data-opf-path') === path);
 
-// Alignment: layout only, deck over layout, slide over deck, per key. WI-2: the subtitle sits in the title area and follows
+// Alignment: layout only, then per key: OPF 0.38's style objects (design.title) resolve slide, layout record, deck, theme, so the
+// record beats the deck for title.align; contentAlignment keeps slide, deck, theme, layout. WI-2: the subtitle sits in the title area and follows
 // titleAlignment unless the slide's own design sets contentAlignment (the third case).
 const cases = [
-  ['layout only', deckOf(layout({ titleAlignment: 'end', contentAlignment: 'center' })), { title: 'right', subtitle: 'right', text: 'center' }],
-  ['deck over layout', deckOf(layout({ titleAlignment: 'end', contentAlignment: 'center' }), {}, { titleAlignment: 'start' }), { title: 'left', subtitle: 'left', text: 'center' }],
-  ['slide over deck over layout', deckOf(layout({ titleAlignment: 'end', contentAlignment: 'center' }), { design: { contentAlignment: 'end' } }, { titleAlignment: 'start', contentAlignment: 'start' }), { title: 'left', subtitle: 'right', text: 'right' }],
+  ['layout only', deckOf(layout({ title: { align: 'end' }, contentAlignment: 'center' })), { title: 'right', subtitle: 'right', text: 'center' }],
+  ['layout over deck for title.align', deckOf(layout({ title: { align: 'end' }, contentAlignment: 'center' }), {}, { title: { align: 'start' } }), { title: 'right', subtitle: 'right', text: 'center' }],
+  ['deck over layout (contentAlignment)', deckOf(layout({ title: { align: 'end' }, contentAlignment: 'center' }), {}, { contentAlignment: 'start' }), { title: 'right', subtitle: 'right', text: 'left' }],
+  ['slide over deck over layout', deckOf(layout({ title: { align: 'end' }, contentAlignment: 'center' }), { design: { title: { align: 'start' }, contentAlignment: 'end' } }, { title: { align: 'center' }, contentAlignment: 'start' }), { title: 'left', subtitle: 'right', text: 'right' }],
   ['no value anywhere', deckOf(layout({})), { title: 'left', subtitle: 'left', text: 'left' }],
 ];
 let checked = 0;
@@ -42,8 +44,8 @@ for (const [name, deck, expected] of cases) {
 }
 
 // The geometry the preview draws from is the same one every engine reads.
-const bound = resolvePresentation(deckOf(layout({ titleAlignment: 'center', contentAlignment: 'center', contentBox: true, imageFit: 'cover', listBullet: 'character' }))).slides[0];
-assert.deepEqual({ ...bound.geometry.design.sources }, { titleAlignment: 'layout', contentAlignment: 'layout', contentBox: 'layout', imageFit: 'layout', listBullet: 'layout' });
+const bound = resolvePresentation(deckOf(layout({ title: { align: 'center' }, contentAlignment: 'center', contentBox: true, imageFit: 'cover', listBullet: 'character' }))).slides[0];
+assert.deepEqual({ ...bound.geometry.design.sources }, { 'title.align': 'layout', contentAlignment: 'layout', contentBox: 'layout', imageFit: 'layout', listBullet: 'layout' });
 
 // contentBox: the layout asks for cards; the deck's false removes them and the slide's true adds them back.
 const cards = (deck) => [...toSvg(deck, 1, { trace: true }).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length;

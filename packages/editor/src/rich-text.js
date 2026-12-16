@@ -21,14 +21,19 @@ function range(value, start, end, allowEmpty) {
 }
 const booleans = ['bold','italic','underline','strikethrough','superscript','subscript','code'];
 const strings = ['color','fontFamily','link','language'];
+// FR-13: fontWeight (100 to 900 in steps of 100; it wins over bold), tracking (em, -0.1 to 0.5) and caps (all, small, none).
+const typography = ['fontWeight','tracking','caps'];
 // TextRun.language is a BCP-47 tag (core schema pattern).
 const languageTag = /^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/;
 function checkedFormat(format) {
   if (!format || typeof format !== 'object' || Array.isArray(format)) throw new TypeError('Expected a run formatting object.');
   for (const [key,value] of Object.entries(format)) {
-    if (![...booleans,...strings,'fontSize'].includes(key)) throw new TypeError(`Unknown run style: ${key}`);
+    if (![...booleans,...strings,'fontSize',...typography].includes(key)) throw new TypeError(`Unknown run style: ${key}`);
     if (value === null) continue;
-    if (booleans.includes(key) && typeof value !== 'boolean' || strings.includes(key) && typeof value !== 'string' || key === 'fontSize' && (!Number.isFinite(value) || value <= 0))
+    if (booleans.includes(key) && typeof value !== 'boolean' || strings.includes(key) && typeof value !== 'string' || key === 'fontSize' && (!Number.isFinite(value) || value <= 0)
+      || key === 'fontWeight' && !(Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0)
+      || key === 'tracking' && !(Number.isFinite(value) && value >= -0.1 && value <= 0.5)
+      || key === 'caps' && !['all','small','none'].includes(value))
       throw new TypeError(`Invalid run style: ${key}`);
   }
   if (typeof format.language === 'string' && !languageTag.test(format.language)) throw new TypeError('Use a BCP-47 language tag such as fr-FR or ja-JP.');

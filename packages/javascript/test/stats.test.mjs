@@ -25,7 +25,7 @@ const deck = () => ({
   organization: [{ id: "acme", name: "Acme", role: "primary", logo: { full: { onLight: "asset:dark-logo", onDark: "https://cdn.example.com/logo.png" }, icon: "./logo.svg" } }],
   speaker: { id: "ada", name: "Ada L", title: "CEO", organization: "acme", photo: PNG },
   design: {
-    theme: "minimal",
+    theme: "night",
     colorScheme: "cool-horizon",
     fontScheme: "roboto",
     dimensions: { widthInches: 10, heightInches: 5 },
@@ -98,7 +98,7 @@ describe("stats: deck facts", () => {
     assert.deepEqual(result.deck.tags, ["a", "b"]);
     assert.equal(result.deck.takeaways, 2);
     assert.equal(result.deck.declaredMinutes, 10);
-    assert.deepEqual(result.deck.design, { theme: { id: "minimal", inline: false }, colorScheme: { id: "cool-horizon", inline: false }, fontScheme: { id: "roboto", inline: false } });
+    assert.deepEqual(result.deck.design, { theme: { id: "night", inline: false }, colorScheme: { id: "cool-horizon", inline: false }, fontScheme: { id: "roboto", inline: false } });
     assert.deepEqual(result.deck.audience, [{ id: "executive", inline: false }, { id: "custom-audience", inline: true }]);
     assert.deepEqual(result.deck.purpose, { id: "decide", inline: false });
     assert.deepEqual(result.deck.tone, { id: "formal", inline: true });
@@ -109,7 +109,7 @@ describe("stats: deck facts", () => {
 
   test("slide size comes from the design, the theme or the default, with the preset when named", () => {
     assert.deepEqual(stats({ slides: [] }).deck.slideSize, { preset: "widescreen", widthInches: 13.3333, heightInches: 7.5, aspectRatio: 1.778, source: "default" });
-    assert.equal(stats({ design: { theme: "minimal" }, slides: [] }).deck.slideSize.source, "theme");
+    assert.equal(stats({ design: { theme: "night" }, slides: [] }).deck.slideSize.source, "theme");
     const a4 = stats({ design: { dimensions: "a4" }, slides: [] }).deck.slideSize;
     assert.equal(a4.preset, "a4");
     assert.equal(a4.source, "design");

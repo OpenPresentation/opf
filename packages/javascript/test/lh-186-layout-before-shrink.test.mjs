@@ -8,7 +8,7 @@ import { composeSlide } from '../dist/composition.js';
 
 const words = (count) => Array.from({ length: count }, (_, index) => ['growth', 'revenue', 'customers', 'market', 'platform', 'strategy', 'quarter', 'team'][index % 8]).join(' ');
 // OPF 0.35: 0.34's agenda-split is the agenda with its title beside it.
-const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, titlePosition: 'start' } };
+const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, title: { position: 'start' } } };
 const HEADINGS = new Set(['title', 'subtitle', 'tag']);
 const body = (result) => result.items.filter((item) => !HEADINGS.has(item.field));
 const smallest = (result) => Math.min(...body(result).map((item) => item.text.fontSize));

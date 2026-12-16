@@ -2,7 +2,7 @@
   "name": "Bundle Fixture",
   "narrative": "classic-story",
   "tone": "formal",
-  "design": { "theme": "classic" },
+  "design": { "theme": "studio" },
   "variables": { "risk": "#B42318" },
   "slides": [
     {

@@ -140,6 +140,17 @@ const shapeOptionUnsupportedPayload: RuleText = (finding) => {
   };
 };
 
+const textOptionUnsupportedPayload: RuleText = (finding) => {
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on a block with text/)?.[1];
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  if (!field) return undefined;
+  const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+  return {
+    message: `${code(field)} only applies to ${spacing ? "text" : "text and lists"}; this block is ${type ? kindPhrase(type) : "not text"}.`,
+    next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `items`"}.`,
+  };
+};
+
 const shapeAdjustUnknown: RuleText = (finding) => {
   const { name, shape, known } = params(finding);
   if (typeof name !== "string") return undefined;
@@ -210,8 +221,17 @@ const imagePlacementInvalid: RuleText = (finding) => {
       next: `move one of them to another edge, or remove its ${code("placement")}.`,
     };
   }
+  // E9: a placed picture in a cell of the slide's grid whose cell conflicts with its band.
+  const { cell, reason } = params(finding);
+  if (typeof edge === "string" && typeof cell === "string" && typeof reason === "string") {
+    const why = reason === "off-edge" ? "which does not lie along that edge" : reason === "part" ? "which runs along only part of it, and the band takes the whole edge" : "which covers the whole grid and leaves no cell beside the band";
+    return {
+      message: `The picture is placed on the ${edge} edge but names the cell ${code(cell)}, ${why}.`,
+      next: `name the cell ${code(edge)}, so the other cells compose beside the band, or remove ${code("placement")} to keep the picture in its cell.`,
+    };
+  }
   return {
-    message: `${code("placement")} can't be used here: a block inside a group or in a cell of the slide's grid can't bleed to a slide edge.`,
+    message: `${code("placement")} can't be used here: a block inside a group can't bleed to a slide edge.`,
     next: `use ${code("placement")} on a top-level block of the slide, one per slide edge, or remove it.`,
   };
 };
@@ -647,12 +667,12 @@ const unresolvedReference: RuleText = (finding, _context, helpers) => {
       next: `delete the ${code("layout")} key (the fix does).`,
     };
   }
-  const replaced = kind === "layouts" ? /removed layout '.+?' \(use '(.+?)'(?: with design\.titlePosition '(.+?)')?\)/.exec(finding.message) : undefined;
+  const replaced = kind === "layouts" ? /removed layout '.+?' \(use '(.+?)'(?: with design\.title\.position '(.+?)')?\)/.exec(finding.message) : undefined;
   const renamed = replaced?.[1], position = replaced?.[2];
   if (renamed && position) {
     return {
-      message: `Layout ${code(reference)} was removed in OPF 0.35: ${code(renamed)} with the title beside the body (${code(`design.titlePosition: "${position}"`)}) replaced it.`,
-      next: `change the layout to ${code(renamed)} and set the slide's ${code("design.titlePosition")} to ${code(position)} (the fix does both).`,
+      message: `Layout ${code(reference)} was removed in OPF 0.35: ${code(renamed)} with the title beside the body (${code(`design.title.position: "${position}"`)}) replaced it.`,
+      next: `change the layout to ${code(renamed)} and set the slide's ${code("design.title.position")} to ${code(position)} (the fix does both).`,
     };
   }
   if (renamed) {
@@ -807,6 +827,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
   "opf/shape-option-unsupported-payload": shapeOptionUnsupportedPayload,
+  "opf/text-option-unsupported-payload": textOptionUnsupportedPayload,
   "opf/shape-adjust-unknown": shapeAdjustUnknown,
   "opf/shape-adjust-range": shapeAdjustRange,
   "opf/shape-link-hidden": shapeLinkHidden,

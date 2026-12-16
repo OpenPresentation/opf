@@ -95,10 +95,10 @@ for (const [direction, text, language] of [['ltr', words.en, 'en-US'], ['rtl', w
   });
 
   test(`LH-164 (${direction}): a deliberately dark deck keeps its background`, () => {
-    for (const design of [{ background: 'dark1' }, { background: 'dark2' }, { background: { type: 'theme', slot: 'dark1' } }, { variant: 'dark1' }, { theme: 'minimal' }]) assert.equal(surface(deckOf([message], design, language), 0), undefined, JSON.stringify(design));
+    for (const design of [{ background: 'dark1' }, { background: 'dark2' }, { background: { type: 'theme', slot: 'dark1' } }, { variant: 'dark1' }, { theme: 'night' }]) assert.equal(surface(deckOf([message], design, language), 0), undefined, JSON.stringify(design));
     // The engine default (no theme, no background) is no choice of the deck's; a light theme and a light deck take it.
     assert.equal(surface(deckOf([message], undefined, language), 0)?.kind, 'display-message');
-    assert.equal(surface(deckOf([message], { theme: 'classic' }, language), 0)?.kind, 'display-message');
+    assert.equal(surface(deckOf([message], { theme: 'studio' }, language), 0)?.kind, 'display-message');
   });
 
   test(`LH-164 (${direction}): an accent too bright or too saturated to fill a slide keeps the plain surface`, () => {

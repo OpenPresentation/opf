@@ -45,7 +45,7 @@ describe("unknown property suggestions", () => {
     assert.deepEqual(names(found[0]), ["name"]);
   });
   test("an enum finding keeps its allowed values, all of them in the params", () => {
-    const found = validate({ slides: [{ title: "a" }], design: { titleAlignment: "middle" } }, { only: ["format"] }).findings.find((entry) => entry.validation?.keyword === "enum");
+    const found = validate({ slides: [{ title: "a" }], design: { title: { align: "middle" } } }, { only: ["format"] }).findings.find((entry) => entry.validation?.keyword === "enum");
     assert.deepEqual(found.validation.params.allowedValues, ["start", "center", "end"]);
     assert.deepEqual(names(found), ["start", "center", "end"]);
   });

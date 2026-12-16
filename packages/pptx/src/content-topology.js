@@ -25,6 +25,8 @@ import {gridCells, isGridCell} from '@openpresentation/opf/composition';
 //            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   emph = the block's or group's authored `emphasis` (true or false, LH-06), restored onto it
+//   typo = the block's own typography (FR-13): {fontWeight?, tracking?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
+//          native runs carry the look, so a run key equal to the block's default comes back on the block alone
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
 //   bullets = true when the authored list block used the `bullets` key (import names every list `items`), also under `type: 'text'`
@@ -321,6 +323,8 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (block.bullets !== undefined && block.items === undefined && ['list', 'text'].includes(kind)) leaf.bullets = true;
     if ((kind === 'list' || leaf.bullets) && block.columns !== undefined) leaf.columns = block.columns;
     if (kind === 'text') { const styles = sourceRunStyles(block.text); if (styles) leaf.sourceStyles = styles; }
+    const typo = blockTypography(block);
+    if (typo) leaf.typo = typo;
     if (kind === 'text' && wrapped.has(`${path}.text`)) Object.assign(leaf, wrapped.get(`${path}.text`));
     return leaf;
   };
@@ -526,6 +530,45 @@ const validField = value => { if (value?.sourceStyles !== undefined) validateSou
 /** The root payload leaves of a root-form record: [{field, box?}]. */
 export const rootFields = topology => topology.fields ?? [{field: topology.field, box: topology.box, lines: topology.lines, wrap: topology.wrap, sourceStyles: topology.sourceStyles}];
 
+// FR-13: a block's typography keys (opf.schema.json ContentPayload), each with the schema's range.
+export const TYPOGRAPHY = Object.freeze({
+  fontWeight: value => Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0,
+  tracking: value => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5,
+  caps: value => value === 'all' || value === 'small' || value === 'none',
+  lineSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0.7 && value <= 3,
+  paragraphSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 4,
+});
+export function blockTypography(block) {
+  const entries = Object.keys(TYPOGRAPHY).filter(key => block[key] !== undefined && TYPOGRAPHY[key](block[key])).map(key => [key, block[key]]);
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+// The imported runs carry the block's look on every run (the export writes it there): a run key that equals what the block gives
+// (its weight, and the bold flag that weight writes, its tracking, its caps) is the block's, so the run drops it; runs left with
+// text only join back into a string.
+export function restoreTypography(payload, typo) {
+  Object.assign(payload, clone(typo));
+  const strip = value => {
+    if (!Array.isArray(value)) return value;
+    const runs = value.map(run => {
+      if (!object(run)) return run;
+      const own = {...run};
+      if (typo.fontWeight !== undefined && own.fontWeight === typo.fontWeight) delete own.fontWeight;
+      if (typo.fontWeight !== undefined && own.fontWeight === undefined && own.bold === (typo.fontWeight >= 600)) delete own.bold;
+      if (typo.tracking !== undefined && own.tracking === typo.tracking) delete own.tracking;
+      if (typo.caps !== undefined && (own.caps === typo.caps || (typo.caps === 'none' && own.caps === undefined))) delete own.caps;
+      return Object.keys(own).length === 1 && typeof own.text === 'string' ? own.text : own;
+    });
+    return runs.every(run => typeof run === 'string') ? runs.join('') : runs;
+  };
+  if (payload.text !== undefined) payload.text = strip(payload.text);
+  // A list's items and bullets carry the block's caps, tracking and weight on every run once read back: an entry is a string, runs, or
+  // an object whose `text` is one of those.
+  for (const key of ['items', 'bullets']) {
+    if (!Array.isArray(payload[key])) continue;
+    payload[key] = payload[key].map(entry => Array.isArray(entry) ? strip(entry) : object(entry) && entry.text !== undefined ? {...entry, text: strip(entry.text)} : entry);
+  }
+}
+
 /** Throws when `value` is not a well-formed topology record. Returns it otherwise. */
 export function validateTopology(value) {
   if (!object(value)) throw Error('Invalid content topology.');
@@ -538,6 +581,7 @@ export function validateTopology(value) {
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
+    if (item.typo !== undefined && (item.t !== 'leaf' || !object(item.typo) || !Object.keys(item.typo).length || Object.entries(item.typo).some(([key, value]) => !TYPOGRAPHY[key]?.(value)))) throw Error('Invalid content node typography.');
     if (item.columns !== undefined && (item.t !== 'leaf' || !(item.k === 'list' || (item.k === 'text' && item.bullets === true)) || ![1, 2, 3, 'auto'].includes(item.columns))) throw Error('Invalid list columns.');
     if (item.t === 'group') {
       if (depth >= MAX_GROUP_DEPTH) throw Error(`Content groups nest deeper than ${MAX_GROUP_DEPTH} levels.`);
@@ -684,6 +728,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.ext !== undefined) payload.extensions = clone(leaf.node.ext);
     if (leaf.node.pin !== undefined) payload.region = leaf.node.pin;
     if (leaf.node.emph !== undefined) payload.emphasis = leaf.node.emph;
+    if (leaf.node.typo !== undefined) restoreTypography(payload, leaf.node.typo);
     if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
     return payload;
   };

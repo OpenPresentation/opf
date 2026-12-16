@@ -173,10 +173,10 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
-  "opf/title-size-display-ignored": ex(
-    "Set `design.titleSize` on this slide to a number of points (for example 44), or remove it: `display` sizes only a title without body content, such as a cover, a section, a closing or a statement layout's title.",
-    { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSize: "display" } },
-    { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSize: 44 } },
+  "opf/display-title-ignored": ex(
+    "Move the keys into `design.title` on this slide, or remove `design.displayTitle`: it styles only an opener's title, such as a cover, a section, a closing or a statement layout's title.",
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { displayTitle: { fontSize: 44 } } },
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
@@ -192,5 +192,10 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Give the slides the layouts their content asks for (a comparison, a chart, a statement, a picture), or merge or split them so one arrangement does not repeat four times in a row.",
     { slides: ["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })) },
     { slides: [...["Hiring", "Budget", "Roadmap"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })), { title: "Risks", layout: "statement", text: "One risk matters." }] },
+  ),
+  "opf/background-monotony": ex(
+    "Change the ground at least every seven slides: a section, statement or quote slide (their layouts draw on the accent or the deck's surface), a picture that fills the slide (`cover-split`, `section-picture`), or a dark or tint `design.variant` (`dark1`, `light2`) on one slide of the run.",
+    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, items: ["One point", "Another point"] })) },
+    { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, items: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, items: ["One point", "Another point"] }))] },
   ),
 };

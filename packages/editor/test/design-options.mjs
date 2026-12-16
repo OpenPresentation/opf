@@ -39,7 +39,7 @@ import {
 const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=";
 const deck = () => ({
   name: "Design options fixture",
-  design: { theme: "minimal", fontScheme: "aptos", colorScheme: "cool-horizon" },
+  design: { theme: "night", fontScheme: "aptos", colorScheme: "cool-horizon" },
   organization: { id: "acme", name: "Acme" },
   assets: { logo: PIXEL, mark: PIXEL, photo: PIXEL },
   slides: [
@@ -56,15 +56,21 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["titleAlignment", "titlePosition", "titleSize", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "displayTitle.align", "displayTitle.fontSize", "subtitle.align", "subtitle.fontSize", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
-  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], design[option.id].enum, `${option.id} values follow the schema`);
-  // FR-19: the size option's keywords and its largest number are the schema's.
-  const size = DESIGN_OPTIONS.find((entry) => entry.id === "titleSize");
-  assert.equal(size.type, "size");
-  assert.deepEqual([...size.values], design.titleSize.oneOf[0].enum);
-  assert.equal(size.max, design.titleSize.oneOf[1].maximum);
+  // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
+  const fieldSchema = (id) => {
+    if (!id.includes(".")) return design[id];
+    const [owner, field] = id.split(".");
+    return schemas.presentation.$defs[owner === "subtitle" ? "SubtitleStyle" : "TitleStyle"].properties[field];
+  };
+  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], fieldSchema(option.id).enum, `${option.id} values follow the schema`);
+  // FR-19: the size options' keywords and their largest number are the schema's.
+  for (const size of DESIGN_OPTIONS.filter((entry) => entry.type === "size")) {
+    assert.deepEqual([...size.values], fieldSchema(size.id).oneOf[0].enum, size.id);
+    assert.equal(size.max, fieldSchema(size.id).oneOf[1].maximum, size.id);
+  }
   assert.deepEqual([...LOGO_SHAPES], Object.keys(schemas.presentation.$defs.OrganizationLogo.properties), "logo shapes follow the schema");
   assert.deepEqual([...LOGO_BACKGROUNDS], ["both", "onLight", "onDark"]);
   assert.equal(schemas.presentation.$defs.LogoSet, undefined, "the 12-field LogoSet is gone");
@@ -77,10 +83,10 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 
 // Each option: patch, scope, one undo step, preview, and export.
 const cases = [
-  { option: "titleAlignment", value: "end", slide: 0, patch: { op: "add", path: "/design/titleAlignment", value: "end" }, preview: true },
+  { option: "title.align", value: "end", slide: 0, patch: { op: "add", path: "/design/title", value: { align: "end" } }, preview: true },
   { option: "contentAlignment", value: "center", slide: 1, patch: { op: "add", path: "/design/contentAlignment", value: "center" } },
   // OPF 0.35: the title beside the body, in the start column; the list slide (automatic composition) draws it there.
-  { option: "titlePosition", value: "start", slide: 1, patch: { op: "add", path: "/design/titlePosition", value: "start" }, preview: true },
+  { option: "title.position", value: "start", slide: 1, patch: { op: "add", path: "/design/title", value: { position: "start" } }, preview: true },
   { option: "contentBox", value: true, slide: 1, patch: { op: "add", path: "/design/contentBox", value: true }, preview: true },
   { option: "accentFont", value: "Georgia", slide: 0, patch: { op: "replace", path: "/design/fontScheme", value: { id: "aptos", accent: "Georgia" } } },
   // RR-71: design.logo picks the organization and shape that covers, sections and bullets draw; the organization has the logo.
@@ -151,68 +157,75 @@ for (const entry of cases) {
 // Slide scope writes the slide, never the deck; null removes it so the deck value shows again.
 {
   const editor = session();
-  setDesignOption(editor, "titleAlignment", "center");
-  const change = setDesignOption(editor, "titleAlignment", "start", { slideIndex: 1 });
-  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/1/design", value: { titleAlignment: "start" } }]);
+  setDesignOption(editor, "title.align", "center");
+  const change = setDesignOption(editor, "title.align", "start", { slideIndex: 1 });
+  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/1/design", value: { title: { align: "start" } } }]);
   assert.equal(change.scope, "slide");
-  assert.deepEqual(getDesignOption(editor.presentation, "titleAlignment", { slideIndex: 1 }), { value: "start", scope: "slide", inherited: false });
-  assert.deepEqual(getDesignOption(editor.presentation, "titleAlignment", { slideIndex: 0 }), { value: "center", scope: "deck", inherited: true });
-  setDesignOption(editor, "titleAlignment", "end", { slideIndex: 0 });
+  assert.deepEqual(getDesignOption(editor.presentation, "title.align", { slideIndex: 1 }), { value: "start", scope: "slide", inherited: false });
+  assert.deepEqual(getDesignOption(editor.presentation, "title.align", { slideIndex: 0 }), { value: "center", scope: "deck", inherited: true });
+  setDesignOption(editor, "title.align", "end", { slideIndex: 0 });
   assert.notEqual(svg(editor.presentation, 0), svg(session(deck()).presentation, 0), "a slide alignment changes that slide");
-  assert.equal(svg(editor.presentation, 2), svg(session(Object.assign(deck(), { design: { ...deck().design, titleAlignment: "center" } })).presentation, 2));
+  assert.equal(svg(editor.presentation, 2), svg(session(Object.assign(deck(), { design: { ...deck().design, title: { align: "center" } } })).presentation, 2));
   editor.undo();
-  setDesignOption(editor, "titleAlignment", null, { slideIndex: 1 });
-  assert.equal(editor.get("slides.1.design.titleAlignment"), undefined);
+  setDesignOption(editor, "title.align", null, { slideIndex: 1 });
+  assert.equal(editor.get("slides.1.design.title"), undefined);
   // A deck change reports the slides that hide it, and can clear them in the same transaction.
-  setDesignOption(editor, "titleAlignment", "end", { slideIndex: 2 });
-  const shadowed = setDesignOption(editor, "titleAlignment", "start");
+  setDesignOption(editor, "title.align", "end", { slideIndex: 2 });
+  const shadowed = setDesignOption(editor, "title.align", "start");
   assert.deepEqual(shadowed.shadowed, [2]);
   const depth = editor.snapshot().undoDepth;
-  const cleared = setDesignOption(editor, "titleAlignment", "end", { clearSlideOverrides: true });
+  const cleared = setDesignOption(editor, "title.align", "end", { clearSlideOverrides: true });
   assert.deepEqual(cleared.patches.map((patch) => patch.op), ["replace", "remove"]);
   assert.deepEqual(cleared.shadowed, []);
   assert.equal(editor.snapshot().undoDepth, depth + 1);
   assert.throws(() => setDesignOption(editor, "organizationLogo", "asset:logo"), (error) => error.code === "unknown-design-option", "the organization logo is edited with setOrganizationLogo");
-  assert.throws(() => setDesignOption(editor, "titleAlignment", "start", { slideIndex: 9 }), (error) => error.code === "slide-index-out-of-range");
+  assert.throws(() => setDesignOption(editor, "title.align", "start", { slideIndex: 9 }), (error) => error.code === "slide-index-out-of-range");
 }
 
-// OPF 0.35 titlePosition: a slide's own value moves only that slide's title beside its body; the cover keeps its centered title.
+// OPF 0.35 design.title.position: a slide's own value moves only that slide's title beside its body; the cover keeps its centered title.
 {
   const editor = session();
   const cover = svg(editor.presentation, 0), list = svg(editor.presentation, 1), data = svg(editor.presentation, 2);
-  const change = setDesignOption(editor, "titlePosition", "start", { slideIndex: 2 });
-  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/2/design", value: { titlePosition: "start" } }]);
-  assert.deepEqual(getDesignOption(editor.presentation, "titlePosition", { slideIndex: 2 }), { value: "start", scope: "slide", inherited: false });
+  const change = setDesignOption(editor, "title.position", "start", { slideIndex: 2 });
+  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/2/design", value: { title: { position: "start" } } }]);
+  assert.deepEqual(getDesignOption(editor.presentation, "title.position", { slideIndex: 2 }), { value: "start", scope: "slide", inherited: false });
   assert.notEqual(svg(editor.presentation, 2), data, "the slide's title moves beside its body");
   assert.equal(svg(editor.presentation, 1), list, "another slide keeps its title on top");
-  setDesignOption(editor, "titlePosition", "start");
+  setDesignOption(editor, "title.position", "start");
   assert.equal(svg(editor.presentation, 0), cover, "a cover (no body) keeps its centered title");
   assert.notEqual(svg(editor.presentation, 1), list);
-  setDesignOption(editor, "titlePosition", "top", { slideIndex: 1 });
+  setDesignOption(editor, "title.position", "top", { slideIndex: 1 });
   assert.equal(svg(editor.presentation, 1), list, "top on the slide wins over the deck's start");
-  assert.throws(() => setDesignOption(editor, "titlePosition", "left"), (error) => error.code === "invalid-design-value");
+  assert.throws(() => setDesignOption(editor, "title.position", "left"), (error) => error.code === "invalid-design-value");
 }
 
-// FR-19 titleSize: a keyword or points, per deck or slide; the slide's title is drawn at the requested size, and bad values are refused.
+// FR-19, OPF 0.38 title.fontSize and displayTitle.fontSize: auto or points, per deck or slide; one field of its object is written, and
+// bad values are refused.
 {
   const editor = session();
   const data = svg(editor.presentation, 2);
-  const change = setDesignOption(editor, "titleSize", 40, { slideIndex: 2 });
-  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/2/design", value: { titleSize: 40 } }]);
-  assert.deepEqual(getDesignOption(editor.presentation, "titleSize", { slideIndex: 2 }), { value: 40, scope: "slide", inherited: false });
+  const change = setDesignOption(editor, "title.fontSize", 40, { slideIndex: 2 });
+  assert.deepEqual(change.patches, [{ op: "add", path: "/slides/2/design", value: { title: { fontSize: 40 } } }]);
+  assert.deepEqual(getDesignOption(editor.presentation, "title.fontSize", { slideIndex: 2 }), { value: 40, scope: "slide", inherited: false });
   assert.notEqual(svg(editor.presentation, 2), data, "the slide's title is drawn at 40 pt");
-  setDesignOption(editor, "titleSize", "display");
-  assert.deepEqual(getDesignOption(editor.presentation, "titleSize", { slideIndex: 1 }), { value: "display", scope: "deck", inherited: true });
-  setDesignOption(editor, "titleSize", null, { slideIndex: 2 });
-  assert.equal(svg(editor.presentation, 2), data, "display keeps a slide with a body at its automatic title");
-  for (const bad of ["large", 0, -4, 4001, "60"]) assert.throws(() => setDesignOption(editor, "titleSize", bad), (error) => error.code === "invalid-design-value", String(bad));
+  // A second field joins the object; removing one keeps the other.
+  setDesignOption(editor, "title.align", "center", { slideIndex: 2 });
+  assert.deepEqual(editor.get("slides.2.design.title"), { fontSize: 40, align: "center" });
+  setDesignOption(editor, "title.align", null, { slideIndex: 2 });
+  assert.deepEqual(editor.get("slides.2.design.title"), { fontSize: 40 });
+  setDesignOption(editor, "displayTitle.fontSize", 60);
+  assert.deepEqual(getDesignOption(editor.presentation, "displayTitle.fontSize", { slideIndex: 1 }), { value: 60, scope: "deck", inherited: true });
+  setDesignOption(editor, "title.fontSize", null, { slideIndex: 2 });
+  assert.equal(editor.get("slides.2.design.title"), undefined, "removing the last field removes the object");
+  assert.equal(svg(editor.presentation, 2), data, "displayTitle keeps a slide with a body at its automatic title");
+  for (const bad of ["large", "display", 0, -4, 4001, "60"]) assert.throws(() => setDesignOption(editor, "title.fontSize", bad), (error) => error.code === "invalid-design-value", String(bad));
 }
 
 // Validation: bad values never reach the document.
 {
   const editor = session();
   const bad = [
-    ["titleAlignment", "middle", "invalid-design-value"],
+    ["title.align", "middle", "invalid-design-value"],
     ["contentBox", "yes", "invalid-design-value"],
     ["accentFont", "  ", "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: 2 }, "invalid-design-value"],
@@ -227,10 +240,10 @@ for (const entry of cases) {
     ["nope", "x", "unknown-design-option"],
   ];
   for (const [option, value, code] of bad) assert.throws(() => setDesignOption(editor, option, value), (error) => error.code === code, `${option} ${JSON.stringify(value)}`);
-  assert.throws(() => setDesignOption(editor, "titleAlignment"), (error) => error.code === "invalid-design-value");
+  assert.throws(() => setDesignOption(editor, "title.align"), (error) => error.code === "invalid-design-value");
   assert.equal(editor.snapshot().undoDepth, 0);
   assert.deepEqual(editor.presentation, deck());
-  assert.throws(() => setDesignOption({}, "titleAlignment", "start"), (error) => error.code === "invalid-editor");
+  assert.throws(() => setDesignOption({}, "title.align", "start"), (error) => error.code === "invalid-editor");
   // The organization logo needs an organization.
   const none = createEditorSession({ slides: [{ title: "x", text: "y" }] });
   assert.throws(() => setOrganizationLogo(none, "all", "asset:logo"), (error) => error.code === "missing-owner");
@@ -463,7 +476,7 @@ for (const entry of cases) {
   assert.throws(() => setHeaderFooterZone(editor, "middle", "end", { text: "x" }), (error) => error.code === "invalid-design-value");
   assert.throws(() => setHeaderFooterZone(editor, "footer", "top", { text: "x" }), (error) => error.code === "invalid-design-value");
   // A slide scope writes the slide; a suppressed footer is replaced when a zone is set.
-  setDesignOption(editor, "titleAlignment", "start");
+  setDesignOption(editor, "title.align", "start");
   editor.set("slides.1.design", { footer: false });
   setHeaderFooterZone(editor, "footer", "start", { text: "Only here" }, { slideIndex: 1 });
   assert.deepEqual(editor.get("slides.1.design.footer"), { start: { text: "Only here" } });
@@ -704,7 +717,7 @@ for (const entry of cases) {
 // Undo and redo through a sequence keep every step separate.
 {
   const editor = session();
-  setDesignOption(editor, "titleAlignment", "center");
+  setDesignOption(editor, "title.align", "center");
   setDesignOption(editor, "contentBox", true);
   setHeaderFooterZone(editor, "footer", "center", { text: "Draft" });
   assert.equal(editor.snapshot().undoDepth, 3);

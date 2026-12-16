@@ -52,8 +52,9 @@ describe("objects", () => {
     assert.equal(child(info, "theme").catalogKind, "themes");
     assert.equal(child(info, "colorScheme").catalogKind, "colorSchemes");
     assert.equal(child(info, "fontScheme").catalogKind, "fontSchemes");
-    assert.equal(child(info, "titleAlignment").hasEnum, true);
-    assert.equal(child(info, "titleAlignment").typeLabel, "enum");
+    assert.equal(child(info, "contentAlignment").hasEnum, true);
+    assert.equal(child(info, "contentAlignment").typeLabel, "enum");
+    assert.equal(child(info, "title").typeLabel, "TitleStyle");
     assert.equal(child(info, "colorScheme").typeLabel, "choice");
   });
   test("a slide's design ranks like the deck's and has no dimensions requirement", () => {
@@ -142,8 +143,8 @@ describe("slides", () => {
 });
 
 describe("values", () => {
-  test("design.titleAlignment is an enum of start, center and end", () => {
-    const info = describeField(["design", "titleAlignment"]);
+  test("design.title.align is an enum of start, center and end", () => {
+    const info = describeField(["design", "title", "align"]);
     assert.deepEqual(info.types, ["string"]);
     assert.deepEqual(info.enum, [{ value: "start" }, { value: "center" }, { value: "end" }]);
     assert.deepEqual(info.variants[0].enum.map((entry) => entry.value), ["start", "center", "end"]);
@@ -233,7 +234,7 @@ describe("maps and records", () => {
 });
 
 describe("unknown paths", () => {
-  for (const path of [["nope"], ["slides", 0, "nope"], ["slides", 0, "title", "deeper", "still"], "/design/nope/x", ["design", "titleAlignment", "x"]])
+  for (const path of [["nope"], ["slides", 0, "nope"], ["slides", 0, "title", "deeper", "still"], "/design/nope/x", ["design", "contentAlignment", "x"]])
     test(`${JSON.stringify(path)} is not known and does not throw`, () => {
       const info = describeField(path);
       assert.equal(info.known, false);

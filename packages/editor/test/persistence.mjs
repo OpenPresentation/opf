@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createEditorSession } from "../dist/index.js";
 import { createMemoryStorage, createPersistence, describeAutosave } from "../dist/persistence.js";
 
-const deck = (title = "Start") => ({ name: "Autosave", design: { theme: "classic", fontScheme: "roboto" }, slides: [{ id: "a", title, text: "Alpha" }, { id: "b", title: "Beta", text: "Beta text" }] });
+const deck = (title = "Start") => ({ name: "Autosave", design: { theme: "studio", fontScheme: "roboto" }, slides: [{ id: "a", title, text: "Alpha" }, { id: "b", title: "Beta", text: "Beta text" }] });
 const session = (presentation = deck()) => createEditorSession(presentation, { rejectInvalid: true });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const KEY = "opf-editor/v2/doc";

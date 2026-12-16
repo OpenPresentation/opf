@@ -63,6 +63,21 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: { type: "treemap", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
   ),
+  "opf/run-weight-bold": ex(
+    "Remove `bold` from a run that sets `fontWeight`, or set the weight you want: `bold: true` is weight 700, and a fontWeight decides the face on its own.",
+    { title: "Results", text: [{ text: "Up 12%", fontWeight: 300, bold: true }] },
+    { title: "Results", text: [{ text: "Up 12%", fontWeight: 300 }] },
+  ),
+  "opf/text-option-ignored": ex(
+    "Remove a text option that has nothing to act on: the text keys of an overlay shape without text, a slide's `design.tag` on a slide without a tag, or `tracking` on stacked text or on a joining script such as Arabic.",
+    { title: "Welcome", text: [{ text: "مرحبا بكم", tracking: 0.12 }] },
+    { title: "Welcome", text: [{ text: "مرحبا بكم" }] },
+  ),
+  "opf/tag-size-raised": ex(
+    "Set `design.tag.fontSize` (points) at or above the readability floor: 12 points (16 reference pixels) unless the slide lowers `composition.minFontSizePx`.",
+    { design: { tag: { fontSize: 9 } }, slides: [{ tag: "Update", title: "Status" }] },
+    { design: { tag: { fontSize: 12 } }, slides: [{ tag: "Update", title: "Status" }] },
+  ),
   "opf/embed-credentials": ex(
     "Take the user name, password or secret query parameter out of `src`. Anyone who has the deck can read the address, and every export links to it; the host that shows the page holds the credential.",
     { title: "Dashboard", embed: "https://app.example.com/dashboards/revenue?api_key=abc123" },
@@ -167,5 +182,10 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Show the parts as bars along one axis, which can be compared and ranked, or group the smallest categories into one \"Other\" slice.",
     { title: "Traffic sources", chart: { type: "pie", alt: "Traffic sources", data: { columns: ["Source", "Visits"], rows: [["Search", 48], ["Direct", 22], ["Social", 12], ["Email", 8], ["Referral", 5], ["Ads", 3], ["Other", 2]] } } },
     { title: "Traffic sources", chart: { type: "bar", alt: "Traffic sources", data: { columns: ["Source", "Visits"], rows: [["Search", 48], ["Direct", 22], ["Social", 12], ["Email", 8], ["Referral", 5], ["Ads", 3], ["Other", 2]] } } },
+  ),
+  "opf/many-words": ex(
+    "Keep the point on the slide and move the detail to the speaker notes, split the slide (`opf paginate`), or say it as a statement, quote or numbers slide or a second treatment (`list-beside`, `metrics-beside`). Speaker notes are not counted.",
+    { title: "Why we moved the depot", text: "We moved the depot because the old site flooded twice in three winters, the lease was ending in March, the new site sits next to the ring road so vans reach the north estates in half the time, and the council offered a grant that covers most of the fit-out costs for the first two years." },
+    { title: "The depot moved to the ring road", text: "Vans reach the north estates in half the time.", notes: "The old site flooded twice in three winters and its lease ended in March; the council grant covers most of the fit-out for two years." },
   ),
 };

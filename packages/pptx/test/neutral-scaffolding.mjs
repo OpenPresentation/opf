@@ -4,7 +4,7 @@ import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {toPptx} from '../dist/index.js';
 import {colorHex} from './helpers/scheme-colors.mjs';
 // The black-on-white case the percentages below pin (since DD-01 no gallery scheme has a pure black or white slot, so it is written inline).
-const design={theme:'classic',fontScheme:'roboto',colorScheme:{id:'cool-horizon',dark1:'#000000',light1:'#FFFFFF'}};
+const design={theme:'studio',fontScheme:'roboto',colorScheme:{id:'cool-horizon',dark1:'#000000',light1:'#FFFFFF'}};
 const exportXml=async doc=>Object.fromEntries(Object.entries(unzipSync(await toPptx(doc,{catalogs:[defaultCatalog]}))).filter(([n])=>n.endsWith('.xml')).map(([n,b])=>[n,strFromU8(b)]));
 const doc={design,slides:[{table:{columns:['Team','Amount'],rows:[['A',5.8],['B',6.7]]}}]};const before=structuredClone(doc);
 const parts=await exportXml(doc);assert.deepEqual(doc,before);const xml=parts['ppt/slides/slide1.xml'];const cells=[...xml.matchAll(/<a:tc\b[\s\S]*?<\/a:tc>/g)].map(m=>m[0]);

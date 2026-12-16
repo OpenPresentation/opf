@@ -13,10 +13,10 @@ const charts = [
   { type: 'column', alt: 'Sales by quarter.', data, legend: 'right', bands: [{ to: 6, label: 'Low' }, { to: 12, label: 'Target' }, { to: 18 }] },
 ];
 const designs = [
-  { theme: 'classic', colorScheme: 'studio', variant: 'light1' },
-  { theme: 'classic', colorScheme: 'gazette', variant: 'light1' },
-  { theme: 'classic', colorScheme: 'slate-gray', variant: 'light1' },
-  { theme: 'classic', colorScheme: 'night', variant: 'dark1' },
+  { theme: 'studio', colorScheme: 'studio', variant: 'light1' },
+  { theme: 'studio', colorScheme: 'gazette', variant: 'light1' },
+  { theme: 'studio', colorScheme: 'slate-gray', variant: 'light1' },
+  { theme: 'studio', colorScheme: 'night', variant: 'dark1' },
 ];
 let checks = 0;
 const unavoidable = new Set();

@@ -3,6 +3,10 @@
 // [id, requirement, title, format, doc, steps, expect, options?]; see support/source-keyboard.mjs.
 import { K, M, T, WAIT } from '../source-keyboard.mjs';
 import { phase4Json } from './phase4-extras.mjs';
+import { gallery } from '@openpresentation/gallery';
+
+// The layout list offers every layout of the registered catalog: its count follows the catalog, not a constant.
+const LAYOUTS = Object.keys(gallery.layouts).length;
 
 const KEY = '{\n  "slides": [],\n  |\n}';
 const OBJ = KEY;
@@ -12,11 +16,11 @@ export const jsonTriggers = [
   ['J-TRG-001', 'R-CMP-01', 'a quote at a key position opens the key list', 'json', OBJ, [T('"')], { popup: { open: 1, has: ['design', 'description', 'name'], not: ['slides'] } }],
   ['J-TRG-002', 'R-CMP-01', 'typing inside the quotes refilters', 'json', OBJ, [T('"des')], { popup: { open: 1, has: ['design', 'description', 'datasets'], not: ['name'] } }],
   ['J-TRG-003', 'R-CMP-01', 'a bare word at a key position opens the list', 'json', OBJ, [T('des')], { popup: { open: 1, has: ['design'] } }],
-  ['J-TRG-004', 'R-CMP-01', 'camelCase initials', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"tA')], { popup: { open: 1, first: 'titleAlignment' } }],
-  ['J-TRG-005', 'R-CMP-02', 'typing : after a key opens the value list (enum)', 'json', '{\n  "slides": [],\n  "design": {\n    "titleAlignment"|\n  }\n}', [T(':')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['J-TRG-004', 'R-CMP-01', 'camelCase initials', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"cA')], { popup: { open: 1, first: 'contentAlignment' } }],
+  ['J-TRG-005', 'R-CMP-02', 'typing : after a key opens the value list (enum)', 'json', '{\n  "slides": [],\n  "design": {\n    "contentAlignment"|\n  }\n}', [T(':')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['J-TRG-006', 'R-CMP-02', 'typing : after an object key offers a template', 'json', '{\n  "slides": [],\n  "design"|\n}', [T(':')], { popup: { open: 1, has: ['{}'] } }],
   ['J-TRG-007', 'R-CMP-02', 'a space after the colon opens the value list', 'json', '{\n  "slides": [],\n  "template":|\n}', [T(' ')], { popup: { open: 1, has: ['true', 'false'] } }],
-  ['J-TRG-008', 'R-CMP-02', 'a quote at a catalog value position opens the catalog ids', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('"')], { popup: { open: 1, has: ['pillars', 'agenda', 'cover'], count: [20, 40] } }],
+  ['J-TRG-008', 'R-CMP-02', 'a quote at a catalog value position opens the catalog ids', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('"')], { popup: { open: 1, has: ['pillars', 'agenda', 'cover'], count: [LAYOUTS, LAYOUTS] } }],
   ['J-TRG-009', 'R-CMP-04', 'free text never opens a list', 'json', '{\n  "slides": [{"title": |}]\n}', [T('"Rev')], { popup: { open: 0 } }],
   ['J-TRG-010', 'R-CMP-04', 'notes never open a list', 'json', '{\n  "slides": [{"notes": |}]\n}', [T('"He said ')], { popup: { open: 0 } }],
   ['J-TRG-011', 'R-CMP-04', 'a number field opens nothing', 'json', '{\n  "slides": [],\n  "duration": |\n}', [T('4')], { popup: { open: 0 } }],
@@ -34,11 +38,11 @@ const CTRL = [
   ['bare partial key', '{\n  "slides": [],\n  des|\n}', ['description', 'design', 'datasets', 'datasources'], [4, 4]],
   ['boolean right after the colon', '{\n  "slides": [],\n  "template":|\n}', ['true', 'false'], [2, 2]],
   ['boolean after the colon and a space', '{\n  "slides": [],\n  "template": |\n}', ['true', 'false'], [2, 2]],
-  ['enum after the colon', '{\n  "slides": [],\n  "design": {"titleAlignment": |}\n}', ['start', 'center', 'end'], [3, 3]],
-  ['enum in empty quotes', '{\n  "slides": [],\n  "design": {"titleAlignment": "|"}\n}', ['start', 'center', 'end'], [3, 3]],
-  ['enum partial', '{\n  "slides": [],\n  "design": {"titleAlignment": "ce|"}\n}', ['center'], [1, 1]],
-  ['catalog ref in empty quotes', '{\n  "slides": [{"layout": "|"}]\n}', ['agenda', 'chart', 'closing', 'cover'], [20, 40]],
-  ['catalog ref after the colon', '{\n  "slides": [{"layout": |}]\n}', ['agenda', 'chart', 'closing', 'cover'], [20, 40]],
+  ['enum after the colon', '{\n  "slides": [],\n  "design": {"contentAlignment": |}\n}', ['start', 'center', 'end'], [3, 3]],
+  ['enum in empty quotes', '{\n  "slides": [],\n  "design": {"contentAlignment": "|"}\n}', ['start', 'center', 'end'], [3, 3]],
+  ['enum partial', '{\n  "slides": [],\n  "design": {"contentAlignment": "ce|"}\n}', ['center'], [1, 1]],
+  ['catalog ref in empty quotes', '{\n  "slides": [{"layout": "|"}]\n}', ['agenda', 'chart', 'closing', 'cover'], [LAYOUTS, LAYOUTS]],
+  ['catalog ref after the colon', '{\n  "slides": [{"layout": |}]\n}', ['agenda', 'chart', 'closing', 'cover'], [LAYOUTS, LAYOUTS]],
   ['object-valued key after the colon', '{\n  "slides": [],\n  "design": |\n}', ['{}'], null],
   ['inside an existing {}', '{\n  "slides": [],\n  "design": {|}\n}', ['theme', 'colorScheme', 'fontScheme', 'background'], null],
   ['array item (audience)', '{\n  "slides": [],\n  "audience": ["|"]\n}', ['board', 'customer'], null],
@@ -67,16 +71,16 @@ export const jsonInsert = [
   ['J-INS-009', 'R-CMP-13', 'a comma is added when a property follows', 'json', '{\n  "name": "x",\n  |\n  "slides": []\n}', [T('"desc'), K('Tab')], { text: '{\n  "name": "x",\n  "description": "|",\n  "slides": []\n}' }],
   ['J-INS-010', 'R-CMP-13', 'no comma before the closing brace', 'json', KEY, [T('"desc'), K('Tab')], { not: '"",' }],
   ['J-INS-011', 'R-CMP-13', 'no second colon when one follows', 'json', '{\n  "slides": [],\n  "des|": {}\n}', [K('Control+Space'), K('Enter')], { not: '::', has: '"design": {}' }],
-  ['J-INS-012', 'R-CMP-12', 'an enum value inserts the quoted value', 'json', '{\n  "slides": [],\n  "design": {"titleAlignment": |}\n}', [K('Control+Space'), K('ArrowDown'), K('Tab')], { text: '{\n  "slides": [],\n  "design": {"titleAlignment": "end"|}\n}' }],
+  ['J-INS-012', 'R-CMP-12', 'an enum value inserts the quoted value', 'json', '{\n  "slides": [],\n  "design": {"contentAlignment": |}\n}', [K('Control+Space'), K('ArrowDown'), K('Tab')], { text: '{\n  "slides": [],\n  "design": {"contentAlignment": "end"|}\n}' }],
   ['J-INS-013', 'R-CMP-12', 'a catalog id inserts the quoted id', 'json', '{\n  "slides": [{"layout": "|"}]\n}', [T('pil'), K('Enter')], { text: '{\n  "slides": [{"layout": "pillars"|}]\n}', deck: { '/slides/0/layout': 'pillars' } }],
   ['J-INS-014', 'R-CMP-12', 'a bare word value is quoted on accept', 'json', '{\n  "slides": [{"layout": |}]\n}', [T('pill'), K('Tab')], { text: '{\n  "slides": [{"layout": "pillars"|}]\n}' }],
   ['J-INS-015', 'R-CMP-12', 'a named catalog group inserts name:id', 'json', '{\n  "catalogs": {"acme": {"source": "https://acme.test", "layouts": {"bespoke": {"name": "Bespoke", "regions": [{"name": "title"}]}}}},\n  "slides": [{"layout": "|"}]\n}', [K('Control+Space'), T('bespo'), K('Enter')], { has: '"layout": "acme:bespoke"' }],
-  ['J-INS-016', 'R-CMP-14', 'a key of a closed set chains into the list of its values', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"titleA'), K('Tab')], { popup: { open: 1, has: ['start', 'center', 'end'] }, text: '{\n  "slides": [],\n  "design": {\n    "titleAlignment": "|"\n  }\n}' }],
-  ['J-INS-017', 'R-CMP-14', 'chain: accepting the key and its value is one undo step (VS Code: the accept is one step, the typed prefix stays)', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"titleA'), K('Tab'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "design": {\n    "titleA|"\n  }\n}'] }],
-  ['J-INS-017b', 'R-CMP-14', 'redo puts the key and its value back together', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"titleA'), K('Tab'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "design": {\n    "titleA|"\n  }\n}'], redo: [1, '{\n  "slides": [],\n  "design": {\n    "titleAlignment": "start"|\n  }\n}'] }],
-  ['J-INS-017c', 'R-CMP-14', 'text typed between the key and the value keeps the two steps apart', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"titleA'), K('Tab'), T('ce'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "design": {\n    "titleAlignment": "ce|"\n  }\n}'] }],
+  ['J-INS-016', 'R-CMP-14', 'a key of a closed set chains into the list of its values', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"contentA'), K('Tab')], { popup: { open: 1, has: ['start', 'center', 'end'] }, text: '{\n  "slides": [],\n  "design": {\n    "contentAlignment": "|"\n  }\n}' }],
+  ['J-INS-017', 'R-CMP-14', 'chain: accepting the key and its value is one undo step (VS Code: the accept is one step, the typed prefix stays)', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"contentA'), K('Tab'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "design": {\n    "contentA|"\n  }\n}'] }],
+  ['J-INS-017b', 'R-CMP-14', 'redo puts the key and its value back together', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"contentA'), K('Tab'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "design": {\n    "contentA|"\n  }\n}'], redo: [1, '{\n  "slides": [],\n  "design": {\n    "contentAlignment": "start"|\n  }\n}'] }],
+  ['J-INS-017c', 'R-CMP-14', 'text typed between the key and the value keeps the two steps apart', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"contentA'), K('Tab'), T('ce'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "design": {\n    "contentAlignment": "ce|"\n  }\n}'] }],
   ['J-INS-017d', 'R-CMP-14', 'a boolean key and its value are one undo step too', 'json', KEY, [T('"templ'), K('Tab'), K('Tab')], { undo: [1, '{\n  "slides": [],\n  "templ|"\n}'] }],
-  ['J-INS-017e', 'R-CMP-14', 'Escape on the value list leaves the key accept as its own step', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"titleA'), K('Tab'), K('Escape'), T('x')], { undo: [2, '{\n  "slides": [],\n  "design": {\n    "titleA|"\n  }\n}'] }],
+  ['J-INS-017e', 'R-CMP-14', 'Escape on the value list leaves the key accept as its own step', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"contentA'), K('Tab'), K('Escape'), T('x')], { undo: [2, '{\n  "slides": [],\n  "design": {\n    "contentA|"\n  }\n}'] }],
   ['J-INS-018', 'R-CMP-13', 'a key in the middle of the document replaces the token only', 'json', '{\n  "slides": [],\n  "te|": 1\n}', [K('Control+Space'), T('mpl'), K('Enter')], { has: '"template": 1' }],
   ['J-INS-019', 'R-CMP-12', 'accepting works with a following property on the line', 'json', '{\n  "slides": [], |"name": "x"\n}', [T('"desi'), K('Tab')], { has: '"design": ' }],
   ['J-INS-020', 'R-CMP-12', 'Enter after a string in a list adds an item (kept behavior)', 'json', '{\n  "slides": [{"items": [\n    "One|"\n  ]}]\n}', [K('Enter')], { text: '{\n  "slides": [{"items": [\n    "One",\n    "|"\n  ]}]\n}' }],
@@ -93,7 +97,7 @@ export const jsonInsert = [
 
 // ---- 4.4 values by field ------------------------------------------------------------------------------------------------------------------------
 const ENUMS = [
-  ['design.titleAlignment', '{"slides":[],"design":{"titleAlignment":"|"}}', ['start', 'center', 'end']],
+  ['design.title.align', '{"slides":[],"design":{"title":{"align":"|"}}}', ['start', 'center', 'end']],
   ['design.contentAlignment', '{"slides":[],"design":{"contentAlignment":"|"}}', ['start', 'center', 'end']],
   ['design.imageFit', '{"slides":[],"design":{"imageFit":"|"}}', ['cover', 'contain', 'stretch', 'auto']],
   ['design.listBullet', '{"slides":[],"design":{"listBullet":"|"}}', ['character', 'image', 'none']],
@@ -108,10 +112,10 @@ const BOOLS = [
 ];
 const REFS = [
   ['slide.layout', '{"slides":[{"layout":"|"}]}', ['agenda', 'closing', 'cover', 'pillars']],
-  ['design.theme', '{"slides":[],"design":{"theme":"|"}}', ['bold', 'classic', 'minimal']],
+  ['design.theme', '{"slides":[],"design":{"theme":"|"}}', ['gazette', 'night', 'studio']],
   ['design.colorScheme', '{"slides":[],"design":{"colorScheme":"|"}}', ['bold-red', 'boost', 'burnt-orange']],
   ['design.fontScheme', '{"slides":[],"design":{"fontScheme":"|"}}', ['aptos', 'arial']],
-  ['slide.design.theme', '{"slides":[{"design":{"theme":"|"}}]}', ['minimal']],
+  ['slide.design.theme', '{"slides":[{"design":{"theme":"|"}}]}', ['night']],
   ['tone', '{"slides":[],"tone":"|"}', ['formal', 'casual', 'technical']],
   ['audience (array item)', '{"slides":[],"audience":["|"]}', ['board', 'customer']],
   ['audience (string)', '{"slides":[],"audience":"|"}', ['board', 'customer']],
@@ -197,7 +201,7 @@ export const jsonFooter = [
   ['J-VAL-R16', 'R-CMP-19', 'the footer is read out with the count', 'json', `{"catalogs":{"acme":{"source":"https://acme.test","layouts":{"bespoke":${BESPOKE}}}},"slides":[{"layout":"|"}]}`, [K('Control+Space')], { live: 'suggestions. Records from catalog acme are not loaded' }],
   ['J-VAL-R17', 'R-CMP-19', 'the custom group is never "not loaded"', 'json', `{"catalogs":{"custom":{"layouts":{"bespoke":${BESPOKE}}}},"slides":[{"layout":"|"}]}`, [K('Control+Space')], { popup: { open: 1, first: 'bespoke', footer: null } }],
   ['J-VAL-R18', 'R-CMP-19', 'two unregistered groups are named together', 'json', `{"catalogs":{"acme":{"source":"https://acme.test","layouts":{"bespoke":${BESPOKE}}},"zeta":{"source":"https://zeta.test","layouts":{"other":${BESPOKE}}}},"slides":[{"layout":"|"}]}`, [K('Control+Space')], { popup: { open: 1, footer: 'Records from catalog acme, zeta are not loaded' } }],
-  ['J-VAL-R19', 'R-CMP-19', 'a field that is not a catalog reference has no footer', 'json', `{"catalogs":{"acme":{"source":"https://acme.test","layouts":{"bespoke":${BESPOKE}}}},"slides":[],"design":{"titleAlignment":"|"}}`, [K('Control+Space')], { popup: { open: 1, footer: null } }],
+  ['J-VAL-R19', 'R-CMP-19', 'a field that is not a catalog reference has no footer', 'json', `{"catalogs":{"acme":{"source":"https://acme.test","layouts":{"bespoke":${BESPOKE}}}},"slides":[],"design":{"contentAlignment":"|"}}`, [K('Control+Space')], { popup: { open: 1, footer: null } }],
 ];
 
 export const jsonDocs = [
@@ -224,9 +228,9 @@ export const jsonSnippets = [
   ['J-SNP-009', 'R-CMP-16', 'the reference snippet in references', 'json', '{\n  "slides": [],\n  "references": [|]\n}', [T('refer'), K('Tab')], { deck: { '/references/0/id': 'smith2020' } }],
   ['J-SNP-010', 'R-CMP-16', 'every slide snippet makes a valid deck', 'json', SLIDES, [T('slide-image'), K('Tab'), K('Tab'), K('Tab'), K('Tab')], { findings: { errors: 0 } }],
   ['J-SNP-011', 'R-CMP-16', 'the dataset snippet in datasets', 'json', '{\n  "slides": [],\n  "datasets": {|}\n}', [T('datas'), K('Tab')], { has: '"sales"' }],
-  ['J-SNP-020', 'R-CMP-16', 'design: accepting the key writes the design snippet and opens the theme list (the plan row J-SNP-007 expected a closed list; SPEC 5 says each stop opens its catalog list)', 'json', KEY, [T('"design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'minimal'] }, text: '{\n  "slides": [],\n  "design": {\n    "theme": "|",\n    "colorScheme": "",\n    "fontScheme": ""\n  }\n}' }],
-  ['J-SNP-021', 'R-CMP-16', 'design: accepting a theme and Tab opens the color scheme list', 'json', KEY, [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab')], { popup: { open: 1, has: ['boost', 'slate-gray'] }, has: '"theme": "minimal"' }],
-  ['J-SNP-022', 'R-CMP-16', 'design: three picks fill the design and leave a valid deck', 'json', '{\n  "slides": [{"title": "a"}],\n  |\n}', [T('"design'), K('Tab'), T('mini'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'minimal', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
+  ['J-SNP-020', 'R-CMP-16', 'design: accepting the key writes the design snippet and opens the theme list (the plan row J-SNP-007 expected a closed list; SPEC 5 says each stop opens its catalog list)', 'json', KEY, [T('"design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: '{\n  "slides": [],\n  "design": {\n    "theme": "|",\n    "colorScheme": "",\n    "fontScheme": ""\n  }\n}' }],
+  ['J-SNP-021', 'R-CMP-16', 'design: accepting a theme and Tab opens the color scheme list', 'json', KEY, [T('"design'), K('Tab'), T('nigh'), K('Tab'), K('Tab')], { popup: { open: 1, has: ['boost', 'slate-gray'] }, has: '"theme": "night"' }],
+  ['J-SNP-022', 'R-CMP-16', 'design: three picks fill the design and leave a valid deck', 'json', '{\n  "slides": [{"title": "a"}],\n  |\n}', [T('"design'), K('Tab'), T('nigh'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'night', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
   ['J-SNP-023', 'R-CMP-16', 'design: Escape keeps the empty stop and Tab goes on', 'json', KEY, [T('"design'), K('Tab'), K('Escape'), K('Tab')], { popup: { open: 1, has: ['boost'] } }],
   ['J-SNP-024', 'R-CMP-16', 'speaker: the id is a selected placeholder and the name follows (deviation from SPEC 5, which lists only the name: the Speaker schema requires both)', 'json', KEY, [T('"speak'), K('Tab')], { text: '{\n  "slides": [],\n  "speaker": {\n    "id": "⟦alice⟧",\n    "name": "Name"\n  }\n}' }],
   ['J-SNP-025', 'R-CMP-16', 'speaker: Tab walks from the id to the name', 'json', KEY, [T('"speak'), K('Tab'), T('ada'), K('Tab'), T('Ada')], { deck: { '/speaker/id': 'ada', '/speaker/name': 'Ada' } }],

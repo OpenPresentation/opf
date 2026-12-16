@@ -87,11 +87,11 @@ test("a changed region is caught on the filled slide and a collapse change on th
 });
 
 test("color and font scheme changes are caught, through the themes that use them too", () => {
-  const color = compareReleases(baseline, release("0.26.1", (gallery) => { gallery.colorSchemes["cool-horizon"].accent1 = "#AA0000"; }), engines);
+  const color = compareReleases(baseline, release("0.26.1", (gallery) => { gallery.colorSchemes.studio.accent1 = "#AA0000"; }), engines);
   const verdict = judge(color, []);
-  assert.ok(verdict.undeclared.some((change) => change.key === "colorSchemes:cool-horizon"));
-  assert.deepEqual(verdict.undeclared.map((change) => change.key).sort(), ["colorSchemes:cool-horizon", "themes:classic", "themes:minimal"], "the minimal and classic themes use cool-horizon, so they draw differently too and must be declared");
-  const declare = fragment("mr-99-color", 'drawing: ["colorSchemes:cool-horizon", "themes:minimal", "themes:classic"]');
+  assert.ok(verdict.undeclared.some((change) => change.key === "colorSchemes:studio"));
+  assert.deepEqual(verdict.undeclared.map((change) => change.key).sort(), ["colorSchemes:studio", "themes:studio"], "the studio theme uses the studio color scheme, so it draws differently too and must be declared");
+  const declare = fragment("mr-99-color", 'drawing: ["colorSchemes:studio", "themes:studio"]');
   assert.equal(judge(color, [declare]).ok, true);
   const font = compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.major = "Georgia"; }), engines);
   assert.ok(font.kinds.fontSchemes.changed.some((change) => change.id === "aptos"), "a family change is a change even when the raster falls back to the same face");
@@ -171,13 +171,13 @@ test("gateVersion refuses a patch when the release needs a minor, and the first 
 });
 
 test("the removed-id and schema reasons need no fragment: the release type reads the comparison", () => {
-  const removed = compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.themes.minimal; }), engines);
+  const removed = compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.themes.night; }), engines);
   assert.equal(gateVersion({ previousVersion: "0.26.0", version: "0.26.1", stability: removed }).ok, false);
   assert.equal(gateVersion({ previousVersion: "0.26.0", version: "0.27.0", stability: removed }).ok, true);
 });
 
 test("declaredDrawing counts only gallery fragments and names every declaring fragment", () => {
-  const declared = declaredDrawing([fragment("a", 'drawing: ["layouts:hero"]'), fragment("b", 'drawing: ["layouts:hero", "tones:formal"]'), { slug: "c", packages: ["opf"], drawing: ["themes:minimal"] }]);
+  const declared = declaredDrawing([fragment("a", 'drawing: ["layouts:hero"]'), fragment("b", 'drawing: ["layouts:hero", "tones:formal"]'), { slug: "c", packages: ["opf"], drawing: ["themes:night"] }]);
   assert.deepEqual([...declared], [["layouts:hero", ["changes/a.md", "changes/b.md"]], ["tones:formal", ["changes/b.md"]]]);
 });
 
@@ -185,7 +185,7 @@ test("a prepared release's recorded declarations count like its fragments, and o
   const root = mkdtempSync(path.join(tmpdir(), "opf-release-drawing-"));
   try {
     mkdirSync(path.join(root, "packages", "gallery"), { recursive: true });
-    const record = releaseDrawingRecord("0.28.0", [fragment("b", 'drawing: ["layouts:quote", "layouts:hero"]'), { slug: "c", packages: ["opf"], drawing: ["themes:minimal"] }]);
+    const record = releaseDrawingRecord("0.28.0", [fragment("b", 'drawing: ["layouts:quote", "layouts:hero"]'), { slug: "c", packages: ["opf"], drawing: ["themes:night"] }]);
     assert.deepEqual(record, { version: "0.28.0", drawing: ["layouts:hero", "layouts:quote"] });
     writeFileSync(path.join(root, RELEASE_DRAWING_FILE), `${JSON.stringify(record)}\n`);
     const declared = declaredDrawing(releaseDeclarations(root, "0.28.0"));
@@ -205,7 +205,7 @@ const writePackage = (dir, version, edit = () => {}, catalogSchema = built.CATAL
   const subset = {
     source: built.gallery.source,
     layouts: { "two-column": built.gallery.layouts["two-column"], hero: built.gallery.layouts.hero },
-    themes: { minimal: built.gallery.themes.minimal },
+    themes: { night: built.gallery.themes.night },
     colorSchemes: { "cool-horizon": built.gallery.colorSchemes["cool-horizon"] },
     fontSchemes: { aptos: built.gallery.fontSchemes.aptos },
     narratives: {},
@@ -308,9 +308,9 @@ test("the command: an undeclared change exits 1, a declared one 0, with the mini
   assert.equal(removed.code, 1);
   assert.match(removed.output, /layouts:hero: removed; declare it/);
 
-  const stale = await runMain("cmd-stale", { fragments: { "mr-99-stale.md": gal('drawing: ["themes:minimal"]') } });
+  const stale = await runMain("cmd-stale", { fragments: { "mr-99-stale.md": gal('drawing: ["themes:night"]') } });
   assert.equal(stale.code, 0);
-  assert.match(stale.output, /warning: themes:minimal: declared in changes\/mr-99-stale\.md but it did not change against 0\.26\.0/);
+  assert.match(stale.output, /warning: themes:night: declared in changes\/mr-99-stale\.md but it did not change against 0\.26\.0/);
 });
 
 test("the command: a schema change passes as a new baseline and asks for a minor", async () => {

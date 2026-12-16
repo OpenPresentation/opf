@@ -362,7 +362,7 @@ Acceptance:
 - `icon` on overlay shapes and shape blocks, centered in the text rectangle or before the text.
 - `design.listBullet` takes an object form `{ type, character, color, size }`; the string forms stay.
 - `Numbering` gains `marker` (a chip behind the digit), `color`, `suffix: none` and a level entry `none`, so a numbered first level can sit over bulleted sub-items.
-- The eyebrow's `chip` (F5) lands here, with `design.tag` of FR-13.
+- The eyebrow's `chip` (F5): whichever of FR-12 (opf#1626) and FR-13 (opf#1635) merges second adds `chip` (`$ref IconChip`) to `TagStyle` (decisions.md).
 - PowerPoint: chips are an `ellipse` or another preset plus a glyph shape; bullet color `a:buClr`, size `a:buSzPct`, numbering `a:buAutoNum` per level; the importer reads them back.
 
 Progress log:
@@ -373,13 +373,16 @@ Tracked capitals, light and semibold weights and loose or tight leading are the 
 
 Acceptance:
 
-- On `TextRun` and as block defaults: `weight` (100 to 900), `tracking` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
-- `design.tag: { weight, color, tracking, caps, size }` styles the eyebrow; its `chip` comes with FR-12.
-- `weight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
-- PowerPoint: `spc`, `cap`, `a:lnSpc`, `a:spcBef`; a weight other than regular or bold is written as the face name (for example "Roboto Light"); the importer reads them back.
+- On `TextRun` and as block defaults: `fontWeight` (100 to 900), `tracking` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
+- `design.tag: { fontSize, fontWeight, color, tracking, caps }` (a run's keys; `fontSize` in points) styles the eyebrow; its `chip` is added by whichever of FR-12 and FR-13 merges second.
+- `fontWeight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
+- PowerPoint: `spc` and `cap` on every run; `a:lnSpc` and `a:spcBef` on a shape's and an overlay's text (a text block's lines are placed one by one); a weight other than regular or bold is written as the face name where one exists (for example "Roboto Light"), else reported as `export-lossy`; the importer reads them back.
 - Neutral by default: a deck without the keys draws exactly as before; the themes of the design defaults program decide any default look.
+- Open, not FR-13: a deck-wide title weight (an eventual `design.title` style); a title run's `fontWeight` is the way today.
 
 Progress log:
+
+- 2026-12-05: built in opf#1635 (in review). The five keys on runs and as block defaults, `design.tag` resolved per field with `fontSize` in points, the warnings `run-weight-bold`, `text-option-ignored` and `tag-size-raised`, the preview's `font-weight-substituted` and the export's `export-lossy`. The picture review's fixes (a light title writes `b="0"`, small capitals in PNG, a shape block's `a:spcBef`, the trailing tracking in the fit, the example in Raleway and Source Sans 3 with their Light, Medium and Semibold faces) and the schema review's (the rename to `fontWeight`, the tag size unit, tracking dropped on joined scripts and stacked text, `cap` and `spc` at every run site including table cells) are in. The chip waits for FR-12.
 
 ## FR-14: a surface on any block, group or region (F1)
 
