@@ -70,7 +70,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
 	// The unminified and minified ceilings still hold, 0.27% and 0.63% above the branch.
 	// FR-10 (above) sets it to 1,339,000.
-	assert.ok(compressed < 1_339_000, `${compressed} gzip bytes`);
+	// FR-20 (chart colors as written, opf#1627), measured on 2026-12-16 (vetoable): the chart color keys, the contrast rule's backdrop
+	// and the unresolved-color rule bring the lean Worker to 1,340,639 gzip bytes on the branch (no MCP source changed); main sits just
+	// under the old ceiling. It comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,381,000.
+	assert.ok(compressed < 1_381_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {
