@@ -16,7 +16,7 @@ export const jsonTriggers = [
   ['J-TRG-001', 'R-CMP-01', 'a quote at a key position opens the key list', 'json', OBJ, [T('"')], { popup: { open: 1, has: ['design', 'description', 'name'], not: ['slides'] } }],
   ['J-TRG-002', 'R-CMP-01', 'typing inside the quotes refilters', 'json', OBJ, [T('"des')], { popup: { open: 1, has: ['design', 'description', 'datasets'], not: ['name'] } }],
   ['J-TRG-003', 'R-CMP-01', 'a bare word at a key position opens the list', 'json', OBJ, [T('des')], { popup: { open: 1, has: ['design'] } }],
-  ['J-TRG-004', 'R-CMP-01', 'camelCase initials', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"cA')], { popup: { open: 1, first: 'align' } }],
+  ['J-TRG-004', 'R-CMP-01', 'camelCase initials', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"cS')], { popup: { open: 1, first: 'colorScheme' } }],
   ['J-TRG-005', 'R-CMP-02', 'typing : after a key opens the value list (enum)', 'json', '{\n  "slides": [],\n  "design": {\n    "align"|\n  }\n}', [T(':')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['J-TRG-006', 'R-CMP-02', 'typing : after an object key offers a template', 'json', '{\n  "slides": [],\n  "design"|\n}', [T(':')], { popup: { open: 1, has: ['{}'] } }],
   ['J-TRG-007', 'R-CMP-02', 'a space after the colon opens the value list', 'json', '{\n  "slides": [],\n  "template":|\n}', [T(' ')], { popup: { open: 1, has: ['true', 'false'] } }],

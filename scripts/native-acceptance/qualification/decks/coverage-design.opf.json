@@ -968,7 +968,7 @@
         "title": {
           "rule": {
             "position": "above",
-            "width": "full",
+            "length": "full",
             "thickness": 3,
             "color": "accent2",
             "gap": 0.02
@@ -997,7 +997,7 @@
             "fontSize": 60,
             "rule": {
               "position": "below",
-              "width": 160,
+              "length": 160,
               "thickness": 4
             }
           }
