@@ -4,7 +4,7 @@
 // that).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ICON_CHIP_COMPACT, ICON_CHIP_FLOOR, composeSlide, formatListNumber, listNumbers } from '../dist/composition.js';
+import { ICON_CHIP_COMPACT, ICON_CHIP_FLOOR, colorContrast, composeSlide, formatListNumber, groundChipColors, listNumbers } from '../dist/composition.js';
 import { resolveSlideContext, validate } from '../dist/index.js';
 import { gallery } from './support/catalog.mjs';
 
@@ -246,11 +246,17 @@ test('numbering per level: none leaves a level unnumbered, suffix none, color, a
   }
 });
 
-test('numbering: the level\'s color is the default of its chip\'s color (the digits\'); the chip\'s own color wins', () => {
-  const byLevel = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse' } } })));
+test('numbering: the level\'s color is the digits\' color on its chip where it reads 4.5:1 there; the chip\'s own color wins', () => {
+  const byLevel = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'light2', chip: { shape: 'ellipse' } } })));
   for (const entry of byLevel.text.listEntries) {
-    assert.equal(entry.numberChip.colors.glyph.ref, 'accent2');
-    assert.equal(entry.marker.paint.ref, 'accent2');
+    assert.equal(entry.numberChip.colors.glyph.ref, 'light2');
+    assert.equal(entry.marker.paint.ref, 'light2');
+  }
+  // #1626: accent2 reads 1.9:1 on the default primary chip: the digits take the scheme color that reads there.
+  const unread = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse' } } })));
+  for (const entry of unread.text.listEntries) {
+    assert.equal(entry.numberChip.colors.glyph.role, 'bg1');
+    assert.ok(colorContrast(entry.marker.paint.hex, entry.numberChip.colors.chip.hex) >= 4.5);
   }
   const own = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse', color: 'accent3' } } })));
   for (const entry of own.text.listEntries) assert.equal(entry.numberChip.colors.glyph.ref, 'accent3');
@@ -316,4 +322,59 @@ test('Markdown and YAML: the example deck with every FR-12 key reads back deep-e
   const { markdown } = toMarkdown(deck);
   assert.deepEqual(fromMarkdown(markdown, { catalogs: [gallery] }).presentation, deck);
   assert.deepEqual(fromYaml(toYaml(deck).yaml).presentation, deck);
+});
+
+// #1626: the default fill of a number chip and of a solid icon chip is measured against its ground (groundChipColors, core icons.ts).
+const SCHEMES = {
+  studio: { primary: '#046B56', light1: '#F8F5EF', dark1: '#29343C', accent2: '#579970' },
+  night: { primary: '#D2C829', light1: '#F2EEE7', dark1: '#1D1B18', accent2: '#8F8F4A' },
+};
+const resolverOf = scheme => reference => ({ light1: scheme.light1, dark1: scheme.dark1, accent1: scheme.primary, accent2: scheme.accent2 })[reference] ?? (/^#/.test(reference) ? reference : undefined);
+
+test('groundChipColors: the primary where it reads 3:1 on the ground, else the ground\'s text color; the digits at 4.5:1; never a literal', () => {
+  const { primary, light1, dark1 } = SCHEMES.studio, resolve = resolverOf(SCHEMES.studio);
+  // A slide on accent1 (light text): the primary would vanish; the chip takes the text color and the primary reads on it.
+  const onAccent = groundChipColors({ primary, text: light1, background: primary }, primary, undefined, resolve);
+  assert.deepEqual(onAccent.chip, { hex: light1, role: 'tx1' });
+  assert.deepEqual(onAccent.glyph, { hex: primary, role: 'primary' });
+  // light1: unchanged, the primary chip with the background's color on it.
+  const onLight = groundChipColors({ primary, text: dark1, background: light1 }, light1, undefined, resolve);
+  assert.deepEqual(onLight, { chip: { hex: primary, role: 'primary' }, glyph: { hex: light1, role: 'bg1' } });
+  // A card surface ground: a light card on the accent1 slide keeps the primary chip; a dark card under 3:1 takes the text color.
+  assert.equal(groundChipColors({ primary, text: light1, background: primary }, '#ECE6DA', undefined, resolve).chip.role, 'primary');
+  const onDarkCard = groundChipColors({ primary, text: light1, background: primary }, '#1B3948', undefined, resolve);
+  assert.equal(onDarkCard.chip.role, 'tx1');
+  // An explicit fill or color is never changed; a requested color under 4.5:1 is.
+  const own = groundChipColors({ primary, text: light1, background: primary }, primary, { fill: 'accent1', color: 'accent2' }, resolve);
+  assert.deepEqual(own, { chip: { hex: primary, role: 'ref', ref: 'accent1' }, glyph: { hex: SCHEMES.studio.accent2, role: 'ref', ref: 'accent2' } });
+  assert.equal(groundChipColors({ primary, text: light1, background: primary }, primary, undefined, resolve, 'accent2').glyph.role, 'primary');
+  // On accent2 (dark text) the primary reads 1.9:1: a dark1 chip, and the scheme's light (no role on that slide) for the digits.
+  const onAccent2 = groundChipColors({ primary, text: dark1, background: SCHEMES.studio.accent2 }, SCHEMES.studio.accent2, undefined, resolve);
+  assert.deepEqual(onAccent2, { chip: { hex: dark1, role: 'tx1' }, glyph: { hex: light1, role: 'ref', ref: 'light1' } });
+  for (const { chip, glyph } of [onAccent, onLight, onDarkCard, onAccent2]) for (const paint of [chip, glyph]) assert.ok(paint.role !== 'ref' || typeof paint.ref === 'string');
+});
+
+test('number chips on the studio and night themes: off-ground on accent1 and accent2, unchanged where the primary reads (studio light1, night dark1)', () => {
+  const numbering = [{ style: 'arabic', suffix: 'none', chip: { shape: 'roundRect' } }];
+  const background = color => color.startsWith('accent') ? { type: 'solid', color } : color;
+  const chipOn = (theme, color, chip = numbering) => {
+    const deck = { language: 'en', design: { theme }, slides: [{ title: 'Steps', design: { background: background(color) }, items: ['Plan', 'Write'], numbering: chip }] };
+    const context = resolveSlideContext(deck, 0, { catalogs: [gallery] });
+    const entry = listOf(composeSlide(context.slide, context.options)).text.listEntries[0];
+    return { ...entry.numberChip.colors, ground: context.options.roles.background, paint: entry.marker.paint };
+  };
+  for (const theme of ['studio', 'night']) for (const color of ['accent1', 'accent2']) {
+    const { chip, glyph, ground, paint } = chipOn(theme, color);
+    assert.equal(chip.role, 'tx1', `${theme} ${color}: the chip takes the slide's text color`);
+    assert.ok(colorContrast(chip.hex, ground) >= 3, `${theme} ${color}: the chip stands off its ground`);
+    assert.ok(colorContrast(glyph.hex, chip.hex) >= 4.5, `${theme} ${color}: the number reads on its chip`);
+    assert.equal(paint.hex, glyph.hex);
+  }
+  assert.deepEqual(chipOn('studio', 'light1').chip.role, 'primary');
+  assert.deepEqual(chipOn('night', 'dark1').chip.role, 'primary');
+  assert.equal(chipOn('studio', 'light1').glyph.role, 'bg1');
+  assert.equal(chipOn('night', 'dark1').glyph.role, 'bg1');
+  // An explicit fill is drawn as written, on any ground.
+  const own = chipOn('studio', 'accent1', [{ suffix: 'none', chip: { shape: 'roundRect', fill: 'accent1' } }]);
+  assert.equal(own.chip.ref, 'accent1');
 });

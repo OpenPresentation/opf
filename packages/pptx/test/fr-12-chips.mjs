@@ -95,4 +95,23 @@ const [found, join] = presentation.slides.slice(6);
 assert.deepEqual([found.icon, found.chip], ['lucide:map-pin', undefined], 'the chipless mark comes back without a chip');
 assert.deepEqual([join.icon, join.chip], ['lucide:users', deck.slides[7].chip], 'the mark comes back with its chip');
 checks += 10;
-console.log(`fr-12-chips passed: ${checks} checks (preset chips, no chip, styled bullets, numbering per level with number chips, grouped shape icons, slide marks with and without a chip, and the round trip).`);
+// #1626: a number chip's default fill on an accent ground (core groundChipColors) is the slide's text color as its scheme slot (tx1), the
+// digits the primary (accent1) or, where the primary does not read, the scheme's light (bg1 on that slide): never a literal. The import
+// gives the chip back as written, with no fill: the default is not written to the document.
+const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2'].map(color => ({title: `On ${color}`, design: {background: {type: 'solid', color}}, items: ['Plan', 'Write'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}}))};
+const groundBytes = await toPptx(grounds, {catalogs: [gallery]});
+const groundFiles = unzipSync(groundBytes), groundSlide = index => strFromU8(groundFiles[`ppt/slides/slide${index}.xml`]);
+for (const [index, digits] of [[1, 'accent1'], [2, 'bg1']]) {
+  const numberChips = named(groundSlide(index), /name="OPF number chip/);
+  assert.equal(numberChips.length, 2);
+  for (const chip of numberChips) {
+    assert.match(chip, /<a:solidFill><a:schemeClr val="tx1"\/><\/a:solidFill>/, `slide ${index}: the chip in the slide's text color, as tx1`);
+    assert.doesNotMatch(chip, /<a:srgbClr/, `slide ${index}: no literal color`);
+  }
+  assert.equal([...groundSlide(index).matchAll(new RegExp(`<a:buClr><a:schemeClr val="${digits}"/></a:buClr>[^]*?<a:buAutoNum type="arabicPlain"`, 'g'))].length, 2, `slide ${index}: the digits in ${digits}`);
+  checks += 4;
+}
+const groundImport = await fromPptx(groundBytes, {catalogs: [gallery]}), groundBack = groundImport.presentation ?? groundImport;
+for (const slide of groundBack.slides) assert.deepEqual(slide.numbering, {suffix: 'none', chip: {shape: 'roundRect'}}, 'the chip comes back as written, without its default fill');
+checks += 2;
+console.log(`fr-12-chips passed: ${checks} checks (preset chips, no chip, styled bullets, numbering per level with number chips, grouped shape icons, slide marks with and without a chip, the round trip, and ground-aware number chips).`);

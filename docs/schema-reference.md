@@ -1273,7 +1273,7 @@ _No named properties._
 | `style` | no | `ref:NumberingStyle` | Number style. Default arabic. |
 | `start` | no | `integer` | First number counted at this level. Default 1. Native PowerPoint accepts 1 to 32767. |
 | `suffix` | no | `enum:period \| paren \| paren-both \| none` | Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman o... |
-| `color` | no | `ref:ColorRef` | The number's color at this level, and the default color of the number on its `chip`. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
+| `color` | no | `ref:ColorRef` | The number's color at this level; on its `chip`, the number's color where it reads 4.5:1 on the chip. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
 | `chip` | no | `ref:NumberChip` | A chip behind the number (a badge), centered on a preset shape in the marker column: a NumberChip, not an IconChip. |
 
 
@@ -1281,13 +1281,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.
+- Purpose: A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary where that stands off the slide. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `shape` | no | `ref:ShapePreset` | The chip's preset geometry. Default ellipse. |
-| `fill` | no | `ref:ColorRef` | The chip's fill. Default: the primary, as a step badge. |
-| `color` | no | `ref:ColorRef` | The number's color on the chip. Default: the level's `color`, else the primary where it reads 3:1 on the fill, else the scheme color that reads best there (on the default fill, the scheme's light or dark color). |
+| `fill` | no | `ref:ColorRef` | The chip's fill, kept as written. Default: the primary where it reads 3:1 against the slide's ground, else the slide's text color. Measured against the slide's ground color, not a picture; on a picture without an over... |
+| `color` | no | `ref:ColorRef` | The number's color on the chip, kept as written. Default: the level's `color` where it reads 4.5:1 on the chip, else the primary where it does, else the scheme color that reads best there (the slide's background or te... |
 
 
 ### NumberingSpec
@@ -1947,8 +1947,8 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `shape` | no | `anyOf:ref:ShapePreset / const:"none"` | The chip's preset geometry, drawn in a square of `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the... |
-| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on a dark slide, on the emphasis surface and on an icon card. Ignored when `shape` is 'none'. |
-| `color` | no | `ref:ColorRef` | The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'), else the scheme color that reads best there. A shape's icon has no chip and take... |
+| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on the emphasis surface; on a dark slide and on an icon card the primary where it reads 3:1 against that ground (... |
+| `color` | no | `ref:ColorRef` | The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that re... |
 | `size` | no | `number` | The chip's side in reference pixels at a 720-pixel short edge. Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make... |
 
 

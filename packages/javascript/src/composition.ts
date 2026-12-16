@@ -120,8 +120,8 @@ import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure
 import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {ICON_VIEWBOX,chipColors,documentIcons,iconChipSpec,iconColors,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
-export {ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,iconChipSpec,iconColors,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
+import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
 export {DOT_LAYOUT_ENGINES,DOT_SHAPES,dotToMermaid,type DotIssue,type DotTranslation} from './diagram-dot.js';
@@ -1261,7 +1261,7 @@ export interface ComposeSlideOptions {
    * LH-02: the slide's resolved color roles the automatic scrim of a picture background reads (the text colors and the scrim's,
    * the slide background). `resolveSlideContext` passes them; without them the default scheme's roles for `darkBackground` apply.
    */
-  roles?: { text: string; textSecondary: string; primary: string; background: string };
+  roles?: { text: string; textSecondary: string; primary: string; background: string; /** FR-12 #1626: the fill of the slide's cards (the card neutral), the ground of an icon card's chip. */ card?: string };
   /**
    * LH-02: a host that can read a picture's pixels returns its luminance grid (WCAG relative luminance per cell, row order), and the
    * automatic scrim is then sized for the picture under the text instead of for any picture. Engines that draw the same slide must be
@@ -4682,8 +4682,11 @@ export interface ListFitOptions extends RichTextOptions {
   bulletStyle?:{character?:string;size?:number;color?:unknown};
   /** FR-12: an author's ColorRef as a paint (composeSlide resolves it with the slide's scheme); without it, marker colors are not drawn. */
   paint?:(reference:unknown)=>IconPaint|undefined;
-  /** FR-12: the chip and digit colors of a numbering level's `marker` (composeSlide: the solid chip of iconColors, the author's colors over it). */
-  numberChipColors?:(chip:NumberChip)=>{chip:IconPaint;glyph:IconPaint};
+  /**
+   * FR-12: the chip and digit colors of a numbering level's chip, `requested` the level's own `color` (composeSlide: groundChipColors on the
+   * slide's background, the chip's own fill and color as written).
+   */
+  numberChipColors?:(chip:NumberChip,requested?:unknown)=>{chip:IconPaint;glyph:IconPaint};
   /**
    * LH-133: the entries of a ruled list (`rows`) pair a question (`question`) or a term (`term`) with its answer or definition. A question's
    * column is LIST_ROWS_LABEL_SHARE of the width, the question wrapping in it (at most LIST_QUESTION_LINES lines, else the answer goes under
@@ -4794,7 +4797,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   };
   // FR-12: a number's paint (its level's color, else its chip's digit color) and its chip's side at `fontSize` (0 without one).
   const numberChipSide=(index:number,fontSize:number,width:number):number=>numbers?.[index]?.chip?Math.max(fontSize*NUMBER_CHIP,width+fontSize*NUMBER_CHIP_PAD):0;
-  const numberColors=(number:ListNumber|undefined)=>number?.chip&&options.numberChipColors?options.numberChipColors(number.chip.color===undefined&&number.color!==undefined?{...number.chip,color:number.color}:number.chip):undefined;
+  const numberColors=(number:ListNumber|undefined)=>number?.chip&&options.numberChipColors?options.numberChipColors(number.chip,number.color):undefined;
   const numberPaint=(number:ListNumber|undefined):IconPaint|undefined=>number?.chip?numberColors(number)?.glyph:number?.color!==undefined?options.paint?.(number.color):undefined;
   // FR-12: the chip behind a number: centered on the marker's column start (`start`, the end in a right-to-left entry) plus half its side,
   // and on the first line's capitals. Returns the chip and how far the marker moves in to center the digits on it.
@@ -7476,11 +7479,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const listBullet = bulletStyle ? { value: bulletStyle.type, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
   // FR-12: what fitList needs to style markers: the bullet's character, size and color, a resolver for an author's ColorRef, and a number
-  // chip's colors (the solid chip of iconColors, the primary with the scheme color that reads on it, under the author's fill and color).
+  // chip's colors (#1626: groundChipColors on the slide's background, under the chip's own fill and color; the level's color where it reads).
   const markerOptions = (): Pick<ListFitOptions, 'bulletStyle' | 'paint' | 'numberChipColors'> => ({
     ...(bulletStyle && (bulletStyle.character !== undefined || bulletStyle.size !== undefined || bulletStyle.color !== undefined) ? { bulletStyle: { ...(bulletStyle.character !== undefined ? { character: bulletStyle.character } : {}), ...(bulletStyle.size !== undefined ? { size: bulletStyle.size } : {}), ...(bulletStyle.color !== undefined ? { color: bulletStyle.color } : {}) } } : {}),
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
-    numberChipColors: (chip: NumberChip) => chipColors(iconColors(iconRoles, true), { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, iconRoles, colorOf),
+    numberChipColors: (chip: NumberChip, requested?: unknown) => groundChipColors(iconRoles, iconRoles.background, { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, colorOf, requested),
   });
   // LH-08: ruled rows. `design.listStyle: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
   // more first-level entries that each pair a short label (isLabelText) with a description is drawn as rows (the guarded rule `list-rows`),
@@ -13902,7 +13905,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const icons: ComposedIcon[] = [];
   const slideDark = options.darkBackground === true;
   // FR-12: `ground`, the color behind a chipless glyph (`chip.shape: none`): the emphasis surface's primary or the slide's background.
-  const addIcon = (path: string, owner: string, icon: ResolvedIcon, cx: number, cy: number, diameter: number, onSurface: boolean, ground?: string, own?: IconChipSpec) => {
+  // #1626: `card`, the chip sits on an icon card (the card neutral is its ground) rather than on the slide.
+  const cardGround = (iconRoles as { card?: string }).card ?? (iconRoles as Partial<ResolvedColorRoles>).neutrals?.card.hex;
+  const addIcon = (path: string, owner: string, icon: ResolvedIcon, cx: number, cy: number, diameter: number, onSurface: boolean, ground?: string, own?: IconChipSpec, card = false) => {
     const spec = own ?? chipAt(path), shape = spec?.shape, none = shape === 'none';
     // FR-12: a chipless glyph fills the chip's square; a picture icon always does.
     const side = icon.picture || none ? diameter : diameter * ICON_GLYPH, box = roundBox({ x: cx - side / 2, y: cy - side / 2, width: side, height: side }), unit = side / ICON_VIEWBOX;
@@ -13913,8 +13918,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const filled = drawn.paths.filter(part => part.fill !== 'none').map(part => part.d);
       if (filled.length) outline = filled.join(' ');
     }
-    const base = iconColors(iconRoles, onSurface ? !slideDark : slideDark);
-    const colors = chipColors(base, spec, iconRoles, colorOf, ground ?? (onSurface && !slideDark ? iconRoles.primary : iconRoles.background));
+    const solid = onSurface ? !slideDark : slideDark, base = iconColors(iconRoles, solid);
+    // #1626: a solid chip (the primary by default) on an icon card or straight on the slide is measured against that ground (groundChipColors):
+    // the primary where it reads 3:1 there, else the ground's text color. A chip on the emphasis surface and a light slide's tint keep LH-14's pair.
+    const seat = card ? cardGround ?? iconRoles.background : onSurface ? undefined : iconRoles.background;
+    const colors = solid && !none && seat !== undefined ? groundChipColors(iconRoles, seat, spec, colorOf)
+      : chipColors(base, spec, iconRoles, colorOf, ground ?? (onSurface && !slideDark ? iconRoles.primary : iconRoles.background));
     icons.push({ path, owner, reference: icon.reference, chip: { cx: round(cx), cy: round(cy), radius: round(diameter / 2), ...(shape !== undefined && (none || isPresetShape(shape)) && shape !== 'ellipse' ? { shape } : {}), ...(outline ? { path: outline } : {}) }, box,
       ...(icon.parts ? { parts: icon.parts.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * unit) } : {}) })) } : {}),
       ...(icon.picture ? { picture: icon.picture } : {}), colors });
@@ -13928,14 +13937,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-165: an icon card's chip is drawn with or without the rule `icons` (resolvedIcon), solid in the primary with the glyph in the color
       // that reads on it (iconColors' dark pair) on light and dark slides alike: a light tint would barely show on the card surface.
       const card = cardLists.has(item.path), icon = (card ? resolvedIcon : iconFor)(record(values[entry.index]).icon);
-      if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined);
+      if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card);
     }
   }
   for (const pending of pendingIcons) {
     const placed = pending.members.filter(item => items.includes(item));
     if (!placed.length) continue;
     const r = pending.diameter / 2, lift = pending.diameter * ICON_CHIP_GAP;
-    if (pending.card) { addIcon(pending.path, pending.owner, pending.icon, pending.card.cx, pending.card.cy, pending.diameter, !slideDark, iconRoles.background); continue; }
+    if (pending.card) { addIcon(pending.path, pending.owner, pending.icon, pending.card.cx, pending.card.cy, pending.diameter, !slideDark, iconRoles.background, undefined, true); continue; }
     if (pending.metric) {
       const item = placed[0]!, parts = (item.metricLayout?.parts ?? []).filter(part => part.visible && part.fit), area = parts.length ? parts.map(part => part.box) : [item.box];
       const left = Math.min(...area.map(box => box.x)), right = Math.max(...area.map(box => box.x + box.width)), top = Math.min(...area.map(box => box.y));

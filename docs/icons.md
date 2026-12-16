@@ -108,6 +108,12 @@ The chip is a light tint of the primary (its luminance times 20% plus 80%, Power
 on a dark slide or the emphasis surface the inverse, a primary chip with the glyph in the scheme color that reads best on it. A glyph
 under 3:1 against its chip takes the text color. Core computes the colors (`iconColors`); both engines draw core's.
 
+A solid chip on a dark slide or on an icon card, and a list's number chip (`numbering[].chip`), is measured against its ground (#1626,
+`groundChipColors`): its default fill is the primary where it reads 3:1 against the slide's background (or the card), else the ground's
+text color, so a chip on a background in the primary's own color does not vanish; its glyph or number is the primary where it reads 4.5:1
+on the chip, else the scheme color that reads best there. Every default is a scheme slot (the export writes `accent1`, `tx1` or `bg1`); an
+explicit `fill` or `color` is kept. The ground is a color: on a picture background without an overlay, set the chip's `fill`.
+
 ## Chips (FR-12)
 
 `chip` styles the chips of the icons under it ([IconChipStyle](schema-reference.md#iconchipstyle)): a preset `shape` (default

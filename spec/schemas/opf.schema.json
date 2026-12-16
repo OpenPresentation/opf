@@ -4569,7 +4569,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color at this level, and the default color of the number on its `chip`. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
+          "description": "The number's color at this level; on its `chip`, the number's color where it reads 4.5:1 on the chip. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
         },
         "chip": {
           "$ref": "#/$defs/NumberChip",
@@ -4580,7 +4580,7 @@
     "NumberChip": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.",
+      "description": "A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary where that stands off the slide. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.",
       "properties": {
         "shape": {
           "$ref": "#/$defs/ShapePreset",
@@ -4589,11 +4589,11 @@
         },
         "fill": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The chip's fill. Default: the primary, as a step badge."
+          "description": "The chip's fill, kept as written. Default: the primary where it reads 3:1 against the slide's ground, else the slide's text color. Measured against the slide's ground color, not a picture; on a picture without an overlay set the fill."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color on the chip. Default: the level's `color`, else the primary where it reads 3:1 on the fill, else the scheme color that reads best there (on the default fill, the scheme's light or dark color)."
+          "description": "The number's color on the chip, kept as written. Default: the level's `color` where it reads 4.5:1 on the chip, else the primary where it does, else the scheme color that reads best there (the slide's background or text, the scheme's light or dark)."
         }
       },
       "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }]
@@ -5960,11 +5960,11 @@
         },
         "fill": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on a dark slide, on the emphasis surface and on an icon card. Ignored when `shape` is 'none'."
+          "description": "The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on the emphasis surface; on a dark slide and on an icon card the primary where it reads 3:1 against that ground (the slide's background or the card), else the ground's text color. That default is measured against the ground's color, not a picture; on a picture without an overlay set the fill. Ignored when `shape` is 'none'."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'), else the scheme color that reads best there. A shape's icon has no chip and takes the shape's `iconColor`; a multicolor icon keeps its own colors."
+          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there. A shape's icon has no chip and takes the shape's `iconColor`; a multicolor icon keeps its own colors."
         },
         "size": {
           "type": "number",
