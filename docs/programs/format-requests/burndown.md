@@ -384,6 +384,7 @@ Progress log:
 
 - 2026-12-05: built in opf#1635 (in review). The five keys on runs and as block defaults, `design.tag` resolved per field with `fontSize` in points, the warnings `run-weight-bold`, `text-option-ignored` and `tag-size-raised`, the preview's `font-weight-substituted` and the export's `export-lossy`. The picture review's fixes (a light title writes `b="0"`, small capitals in PNG, a shape block's `a:spcBef`, the trailing letter spacing in the fit, the example in Raleway and Source Sans 3 with their Light, Medium and Semibold faces) and the schema review's (the rename to `fontWeight`, the tag size unit, letter spacing dropped on joined scripts and stacked text, `cap` and `spc` at every run site including table cells) are in. The chip waits for FR-12.
 - 2026-12-16: the letter spacing key is `letterSpacing` (definition `LetterSpacing`), renamed from the working name before merge with no alias and no `opf fix` rule (no release carried it); decided by Codex on the owner's delegation, "per the recommendations, with letterSpacing" ([decisions](decisions.md)). FR-13 lands through the title-keys pull request opf#1690.
+- 2026-12-16: opf#1635 is folded into the title keys PR opf#1690 (draft), which carries it whole: `design.tag` on the one order (slide, layout record, deck, theme) and its `chip` (F5), modeled on `NumberChip` (decisions, "Title keys").
 
 ## FR-14: a surface on any block, group or region (F1)
 
@@ -452,6 +453,8 @@ Acceptance:
 
 Progress log:
 
+- 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.opener` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
+
 ## FR-19: display titles keep their asked size (F3)
 
 A 109 pt title run drew at about 60 px in the study, because the heading box capped it. Covers and statements had to be text blocks for this reason.
@@ -466,6 +469,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: opf#1607 (`codex/fr-19-display-titles`) implements it, with the schema review applied (`opf/title-size-display-ignored`, `TextRun.fontSize` maximum 4000, "requested" wording) and the exported fixed-break title box sized to its lines. Follow-up, not in this item: the gap between a display title and its subtitle stays the role gap; let it grow with the title size, so a 96 pt cover title does not sit as close to its subtitle as a 54 pt one.
+- 2026-12-16: opf#1607 is folded into opf#1690 (draft): `design.titleSize` is `design.title.fontSize`, `display` is `design.opener.title.fontSize: 56.25`, `displayTitle` is `design.opener` (openers by the record's `opener: true`), `opf/title-size-display-ignored` is `opf/opener-style-ignored`.
 
 ## FR-20: chart colors as written (F8)
 
