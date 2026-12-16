@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "contentAlignment", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -87,7 +87,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 // Each option: patch, scope, one undo step, preview, and export.
 const cases = [
   { option: "title.align", value: "end", slide: 0, patch: { op: "add", path: "/design/title", value: { align: "end" } }, preview: true },
-  { option: "contentAlignment", value: "center", slide: 1, patch: { op: "add", path: "/design/contentAlignment", value: "center" } },
+  { option: "align", value: "center", slide: 1, patch: { op: "add", path: "/design/align", value: "center" } },
   // OPF 0.35: the title beside the body, in the start column; the list slide (automatic composition) draws it there.
   { option: "title.position", value: "start", slide: 1, patch: { op: "add", path: "/design/title", value: { position: "start" } }, preview: true },
   { option: "surface", value: "card", slide: 1, patch: { op: "add", path: "/design/surface", value: "card" }, preview: true },

@@ -75,7 +75,7 @@
     "title": {
       "align": "start"
     },
-    "contentAlignment": "start",
+    "align": "start",
     "footer": {
       "start": {
         "text": "{{organization.name}}"
@@ -455,7 +455,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -705,7 +705,7 @@
         }
       },
       "design": {
-        "contentAlignment": "center"
+        "align": "center"
       }
     },
     {
@@ -764,7 +764,7 @@
         }
       ],
       "design": {
-        "contentAlignment": "center"
+        "align": "center"
       }
     },
     {

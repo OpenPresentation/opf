@@ -16,8 +16,8 @@ const body = 'A paragraph of body text that is long enough to wrap onto a second
 const deck = {design: {fontScheme: 'roboto'}, slides: [
   {layout: 'statement', title: heading, design: {title: { align: 'end' }}},
   {layout: 'statement', title: heading, design: {title: { align: 'center' }}},
-  {title: 'Right-aligned body', design: {title: { align: 'end' }, contentAlignment: 'end'}, blocks: [{text: body}]},
-  {title: 'Centered body', design: {title: { align: 'center' }, contentAlignment: 'center'}, blocks: [{text: body}]},
+  {title: 'Right-aligned body', design: {title: { align: 'end' }, align: 'end'}, blocks: [{text: body}]},
+  {title: 'Centered body', design: {title: { align: 'center' }, align: 'center'}, blocks: [{text: body}]},
   {title: 'Start-aligned body', blocks: [{text: body}]},
 ]};
 const EMU = 9525;
@@ -101,8 +101,8 @@ for (const [index, factor] of [[0, 1], [1, .5]]) {
   const hebrew = 'פסקה של טקסט גוף שהיא ארוכה מספיק כדי לגלוש לשורה שנייה ושלישית בתוך תיבת הטקסט שלה, כך שכל שורה עוטפת מסתיימת ברווח.';
   const rtlDeck = {language: 'he', design: {fontScheme: 'roboto'}, slides: [
     {title: 'ימין', blocks: [{text: hebrew}]},
-    {title: 'מרכז', design: {contentAlignment: 'center'}, blocks: [{text: hebrew}]},
-    {title: 'שמאל', design: {contentAlignment: 'end'}, blocks: [{text: hebrew}]},
+    {title: 'מרכז', design: {align: 'center'}, blocks: [{text: hebrew}]},
+    {title: 'שמאל', design: {align: 'end'}, blocks: [{text: hebrew}]},
   ]};
   await fonts.ensure(rtlDeck);
   const rtlBound = resolvePresentation(rtlDeck, {fonts, catalogs: [gallery]}).slides;
@@ -133,8 +133,8 @@ for (const [index, factor] of [[0, 1], [1, .5]]) {
   const hebrew = 'פסקה של טקסט גוף שהיא ארוכה מספיק כדי לגלוש לשורה שנייה ושלישית בתוך תיבת הטקסט שלה, כך שכל שורה עוטפת מסתיימת ברווח.';
   const english = 'An English paragraph in a Hebrew deck, long enough to wrap onto a second and a third line inside its text box.';
   const decks = [
-    {language: 'en', design: {fontScheme: 'roboto'}, slides: ['end', 'center', 'start'].map(contentAlignment => ({title: 'Hebrew', design: {contentAlignment}, blocks: [{text: hebrew}]}))},
-    {language: 'he', design: {fontScheme: 'roboto'}, slides: [{title: 'אנגלית', design: {contentAlignment: 'end'}, blocks: [{text: english}]}]},
+    {language: 'en', design: {fontScheme: 'roboto'}, slides: ['end', 'center', 'start'].map(align => ({title: 'Hebrew', design: {align}, blocks: [{text: hebrew}]}))},
+    {language: 'he', design: {fontScheme: 'roboto'}, slides: [{title: 'אנגלית', design: {align: 'end'}, blocks: [{text: english}]}]},
   ];
   for (const [deckIndex, mixed] of decks.entries()) {
     await fonts.ensure(mixed);

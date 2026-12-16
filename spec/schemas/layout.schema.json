@@ -461,14 +461,14 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",
           "description": "As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule."
         },
-        "contentAlignment": {
+        "align": {
           "type": "string",
           "enum": [
             "start",
             "center",
             "end"
           ],
-          "description": "Horizontal alignment of the body regions. Logical, as design.contentAlignment of a deck: 'start' is the edge a paragraph starts on."
+          "description": "Horizontal alignment of the body text in the body regions (not the title). Logical, as design.align of a deck: 'start' is the edge a paragraph starts on."
         },
         "surface": {
           "type": "string",

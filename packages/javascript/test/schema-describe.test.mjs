@@ -52,8 +52,8 @@ describe("objects", () => {
     assert.equal(child(info, "theme").catalogKind, "themes");
     assert.equal(child(info, "colorScheme").catalogKind, "colorSchemes");
     assert.equal(child(info, "fontScheme").catalogKind, "fontSchemes");
-    assert.equal(child(info, "contentAlignment").hasEnum, true);
-    assert.equal(child(info, "contentAlignment").typeLabel, "enum");
+    assert.equal(child(info, "align").hasEnum, true);
+    assert.equal(child(info, "align").typeLabel, "enum");
     assert.equal(child(info, "title").typeLabel, "TitleStyle");
     assert.equal(child(info, "colorScheme").typeLabel, "choice");
   });
@@ -234,7 +234,7 @@ describe("maps and records", () => {
 });
 
 describe("unknown paths", () => {
-  for (const path of [["nope"], ["slides", 0, "nope"], ["slides", 0, "title", "deeper", "still"], "/design/nope/x", ["design", "contentAlignment", "x"]])
+  for (const path of [["nope"], ["slides", 0, "nope"], ["slides", 0, "title", "deeper", "still"], "/design/nope/x", ["design", "align", "x"]])
     test(`${JSON.stringify(path)} is not known and does not throw`, () => {
       const info = describeField(path);
       assert.equal(info.known, false);

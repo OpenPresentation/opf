@@ -340,7 +340,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -373,7 +373,7 @@
             "Openers and closers"
           ],
           "design": {
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "row",
           "regions": [
@@ -423,7 +423,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -459,7 +459,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "row",
@@ -497,7 +497,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
@@ -574,7 +574,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "row",
           "regions": [
@@ -761,7 +761,7 @@
             "Text"
           ],
           "design": {
-            "contentAlignment": "start",
+            "align": "start",
             "listStyle": "rows"
           },
           "direction": "row",
@@ -846,7 +846,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

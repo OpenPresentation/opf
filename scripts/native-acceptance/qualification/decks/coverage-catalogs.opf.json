@@ -272,7 +272,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -316,7 +316,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [

@@ -17,7 +17,7 @@ import {readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFor
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {paragraphDirection, paretoPlan} from '@openpresentation/opf/composition';
+import {paragraphDirection, paragraphDirectionAt, paretoPlan} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation} from './chart-fallback.js';
@@ -53,7 +53,7 @@ import {attachImageCalloutTags,importImageCallouts} from './image-callout-proven
 import {attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
-import {importNativeShape, importNativeConnectors, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeRole, shapeText} from './shape-import.js';
+import {importNativeShape, importNativeConnectors, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -1486,7 +1486,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     // Names may preserve an ordinary drawing after all provenance is stripped; they NEVER identify a semantic reference.
     const shapeKind = drawnShape&&(referenceDrawing||referenceOverlays.preserved.has(shape)||chartMarks.preserved.has(shape))?'overlay':drawnShape ? shapeRole(drawnShape, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) : 'text';
     if (shapeKind !== 'text') {
-      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, text: shapeText(readBody(index, {shapeLink: false}), diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`}))});
+      const shapeBody = readBody(index, {shapeLink: false});
+      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody)});
       roles.set(shapeKeys.get(shape), shapeKind === 'block' ? 'shape' : 'overlay');
       if (imported) items.push({...imported, sources: [`sp:${index}`]});
       continue;
@@ -3344,7 +3345,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else {
       // RR-34: a captioned item draws its media in item.box; the caption band follows as tagged text boxes linked to the media shape by name.
       const mediaNames = item.caption ? new Set([...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.tableHeaders.keys()]) : undefined;
-      await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.contentAlignment), direction: geometry.direction, tableGrowth: item.tableGrowth, tableRowHeight: item.tableRowHeight, tableHighlight: item.tableHighlight, metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
+      await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.align), direction: geometry.direction, tableGrowth: item.tableGrowth, tableRowHeight: item.tableRowHeight, tableHighlight: item.tableHighlight, metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
       if (item.caption) {
         const mediaName = item.field === 'video' ? `OPF media ${item.path} frame` : item.field === 'embed' ? embedName(item.path) : [...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.tableHeaders.keys()].find(name => !mediaNames.has(name));
         addCaption(slide, item, mediaName, itemContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: item.caption.path}));
@@ -3833,6 +3834,30 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   const fit = item.text, size = fit ? fit.fontSize * .75 : 18;
   const lineHeight = fit ? (fit.richLines?.[0]?.height ?? fit.lineHeight ?? fit.fontSize * 1.22) * .75 : undefined;
   const value = item.payload?.text, runs = [];
+  // FR-17: a shape's text is centered unless the shape or a run asks otherwise (`align`). Then every run carries its paragraph's alignment
+  // (PptxGenJS starts a paragraph where the alignment changes, so the runs of one paragraph must agree): the physical edge of the logical
+  // alignment, with rtl="1" for a right-to-left paragraph of a right-to-left deck. A shape with none of them is written as before.
+  const aligned = item.payload?.align !== undefined || (Array.isArray(value) && value.some(run => run && typeof run === 'object' && run.align !== undefined));
+  const paragraphAligns = [], paragraphStarts = [];
+  if (aligned) {
+    let offset = 0, open = true, taken = false;
+    for (const run of Array.isArray(value) ? value : [value ?? '']) {
+      const text = typeof run === 'string' ? run : run?.text ?? '', own = typeof run === 'object' ? run?.align : undefined;
+      text.split(/(\r\n|\r|\n)/).forEach((part, index) => {
+        if (index % 2 === 1) { open = true; taken = false; offset += part.length; return; }
+        if (open) { paragraphStarts.push(offset); paragraphAligns.push(undefined); open = false; taken = false; }
+        if (part.length && own !== undefined && !taken) { paragraphAligns[paragraphAligns.length - 1] = own; taken = true; }
+        offset += part.length;
+      });
+    }
+  }
+  const wholeText = Array.isArray(value) ? value.map(run => typeof run === 'string' ? run : run?.text ?? '').join('') : String(value ?? '');
+  const directionAt = aligned && item.text?.directions ? paragraphDirectionAt(wholeText, 'rtl') : undefined;
+  let paragraph = 0;
+  const alignOf = index => {
+    const logical = {start: 'left', center: 'center', end: 'right'}[paragraphAligns[index]] ?? item.alignment ?? 'center', rtl = directionAt?.(paragraphStarts[index] ?? 0) === 'rtl';
+    return {align: physicalAlignment(logical, rtl ? 'rtl' : 'ltr'), ...(rtl ? {rtlMode: true} : {})};
+  };
   const style = item.textStyle ?? {fontFamily: context.fonts.body, fontWeight: 400};
   const base = {...nativeFontOptions(style), ...eyebrowOptions(style, fit?.fontSize ?? 24), ...(shape.textBold ? {bold: true} : {}), fontSize: size, color: textHex};
   // FR-13: the shape's or overlay's paragraphSpacing (a multiple of the size) as space before every paragraph after the first; its
@@ -3855,8 +3880,10 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
       const own = {...base, ...runTypography(run, style, fit?.fontSize ?? 24), ...(run.bold !== undefined && run.fontWeight === undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
         ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
         ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
+        ...(aligned ? alignOf(Math.min(paragraph, Math.max(0, paragraphAligns.length - 1))) : {}),
         ...(index < lines.length - 1 ? {breakLine: true} : {}), ...(paragraphStart && paragraphGap ? {paraSpaceBefore: paragraphGap} : {})};
       paragraphStart = index < lines.length - 1;
+      if (index < lines.length - 1) paragraph += 1;
       // LH-11: a space core's line breaker never breaks at ("16 px") is written as a no-break space, so PowerPoint wraps the shape's text as the preview does.
       runs.push({text: bindNoBreak(line), options: own});
     });
@@ -3865,7 +3892,7 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   else if (Array.isArray(value)) value.forEach((run, index) => typeof run === 'string' ? push(run) : push(run?.text ?? '', run ?? {}, index));
   if (runs.length) assertXmlText(runs.map(run => run.text).join(''), `${item.path}.text`);
   const box = shape.box;
-  slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
+  slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: aligned ? alignOf(0).align : 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
     ...(lineHeight ? {lineSpacing: Math.round(lineHeight * 100) / 100} : {}), fit: 'none'});
   deck.shapeBlocks.set(name, {...shapeBlockRecord(shape, paint, palette), ...(shape.link ? (slideLinkNumber(shape.link, context) !== undefined ? {slide: slideLinkNumber(shape.link, context)} : /^slide:/.test(shape.link) ? {} : {link: shape.link}) : {})});
   return name;
@@ -4992,7 +5019,7 @@ function addRichFitLines(slide, fit, box, context, {value, path, alignment: logi
   for (const [index, line] of fit.richLines.entries()) {
     const runs = richFitLineRuns(line, context, fallback);
     // Logical alignment (RR-05): a right-to-left paragraph starts at the right edge; every wrapped line shares its paragraph's direction.
-    const placed = fit.placement?.lines[index], alignment = placed?.alignment ?? physicalAlignment(logicalAlignment, fit.directions?.[index]), factor = alignment === 'right' ? 1 : alignment === 'center' ? .5 : 0;
+    const placed = fit.placement?.lines[index], alignment = placed?.alignment ?? physicalAlignment(fit.alignments?.[index] ?? logicalAlignment, fit.directions?.[index]), factor = alignment === 'right' ? 1 : alignment === 'center' ? .5 : 0;
     // PowerPoint counts the whitespace at the end of a paragraph in its alignment, so a line whose whitespace hangs at a soft wrap is
     // anchored that much past its glyphs (core's placement does it for a placed line, RichTextLine.hang for one it did not place).
     // opf#1493: a left-to-right line is written without the whitespace that hangs at its soft wrap (which the tag keeps as the separator), so
@@ -5327,7 +5354,7 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     if (fit.sourceLines?.[index]?.boundary === 'hard') sourceLineIndex += 1;
     if (!line&&!config.heading&&!config.sourceText&&!config.timeline&&!config.quote&&!config.keepEmpty) continue;
     // Logical alignment (RR-05): a right-to-left line starts at the right edge; furniture and metrics pass physical alignments and report no line directions.
-    const placed=fit.placement?.lines[index],alignment=placed?.alignment??physicalAlignment(fit.placement?.alignment??config.align??context.contentAlignment??'left',fit.directions?.[index]),factor=alignment==='right'?1:alignment==='center'?.5:0;
+    const placed=fit.placement?.lines[index],alignment=placed?.alignment??physicalAlignment(fit.alignments?.[index]??fit.placement?.alignment??config.align??context.contentAlignment??'left',fit.directions?.[index]),factor=alignment==='right'?1:alignment==='center'?.5:0;
     const sourceLine=fit.sourceLines?.[index],boundary=sourceLine?{boundary:sourceLine.boundary,separator:String(text).slice(sourceLine.end,sourceLine.nextStart)}:{};
     const headingLine=(config.headingLines?.offset??0)+index,headingJoin=config.headingLines?.join&&index===fit.lines.length-1,headingBoundary=headingJoin?config.headingLines.join:boundary;
     // opf#1493: a left-to-right line of a text block or a heading is written without the whitespace that hangs at its soft wrap (droppedHang);

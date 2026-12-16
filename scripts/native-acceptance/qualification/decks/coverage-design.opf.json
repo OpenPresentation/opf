@@ -59,7 +59,7 @@
     "title": {
       "align": "start"
     },
-    "contentAlignment": "start",
+    "align": "start",
     "surface": "none",
     "watermark": {
       "text": "DRAFT",
@@ -379,7 +379,7 @@
         "title": {
           "align": "center"
         },
-        "contentAlignment": "center"
+        "align": "center"
       }
     },
     {
@@ -390,7 +390,7 @@
         "title": {
           "align": "end"
         },
-        "contentAlignment": "end",
+        "align": "end",
         "surface": "card"
       }
     },

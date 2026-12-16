@@ -397,7 +397,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -457,7 +457,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -544,7 +544,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -664,7 +664,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

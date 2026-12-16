@@ -70,7 +70,9 @@ export async function generatePrimaryFixtures({consumer,output,sourceIdentity,en
   const cases=[];let fonts;
   const measuredFonts=async()=>fonts??=await render.loadFonts({pack:'office',...(fontRouteNames?{scripts:source.previewScripts}:{})});
   for(const name of source.caseNames??PRIMARY_CASE_NAMES){
-    const deck={...source.base,...source.decks[name]},before=structuredClone(deck);
+    // The tracked inputs keep their measured bytes; a key a later release renamed (OPF 0.38's design.contentAlignment, now design.align)
+    // is read through the installed core's rename table, as the PowerPoint importer reads an old record.
+    const deck={...source.base,...(core.renameRecordKeys?core.renameRecordKeys(source.decks[name]):source.decks[name])},before=structuredClone(deck);
     const validation=core.validate(deck,{catalogs:[gallery],only:['format','references']});
     assert.ok(validation.valid,`${name}: ${JSON.stringify(validation.findings)}`);
     const input=`inputs/${name}.pptx`,sourcePath=`sources/${name}.opf.json`,actionPlan=`actions/${name}.json`;

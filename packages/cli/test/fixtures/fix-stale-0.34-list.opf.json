@@ -28,7 +28,7 @@
         "title": {
           "align": "center"
         },
-        "contentAlignment": "center"
+        "align": "center"
       }
     }
   ],

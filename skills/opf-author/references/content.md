@@ -64,7 +64,7 @@ Chart values are numbers. A string counts only in strict decimal syntax (`"12"`,
 
 A dataset or inline chart data column may also say what its cells hold and what it is for: `{"name":"Month","type":"date","role":"dimension"}` and `{"name":"Revenue","format":"$#,##0","type":"number","role":"measure","unit":"USD"}` (`type`: `text`, `number`, `date` or `boolean`; `role`: `dimension` or `measure`; `unit` is a label engines never print). A column that declares nothing stays a plain string. Nothing is drawn differently, except that a `date` category column is read as time and a `text` or `boolean` one never is; a cell of another kind than the type (`"12"` in a `number` column) is a `data-cell-type` warning, and `opf fix --audits` stores it in the declared type. A table's own column headers do not take these keys.
 
-The slide `tag` (the small line above the title) follows `design.title.align`, like the title, so a layout that centers its content does not center the tag over a start-aligned title; only a slide's own `design.contentAlignment` keeps it on the content, as on a cover.
+The slide `tag` (the small line above the title) follows `design.title.align`, like the title, so a layout that centers its content does not center the tag over a start-aligned title; only a slide's own `design.align` keeps it on the content, as on a cover.
 
 Keep numbers numeric where the schema permits them. Tables use `columns` and `rows`, not `headers` and `cells`. OPF slide content is not an `elements` array or arbitrary HTML. A block that names a cell of the slide grid is a content payload with `region`, for example `{"region":"start","text":"Context"}` in `blocks`.
 
@@ -158,6 +158,19 @@ An `image`, `chart`, `table`, `video` or `embed` payload takes a `caption` (a st
         { "image": "https://cdn.acme.com/images/adoption.png", "caption": { "text": "Figure 1. Adoption by year", "align": "center" } }
       ]
     }
+  ]
+}
+```
+
+## Text alignment
+
+Do not size a centered box to fake a start-aligned label. `align` (`start`, `center`, `end`) puts text on that edge (in a right-to-left deck `start` is the right edge), and the nearest one wins: a run's, then the block's, then its group's, then `design.align`. Put it on a text, quote, metric or shape block, on an overlay shape, or once on a group for all its blocks (a start-aligned card in a centered deck). A shape's text is centered unless the shape sets `align`; `padding` keeps the text off the shape's edge. A run's `align` aligns its own paragraph, so set it on the first run of the paragraph (a quote centered over an attribution at the end edge is two runs). A list keeps its bullets at the start edge: never put `align` on a list or bullets (an error); to center a few short lines, write them as a text block.
+
+```json
+{
+  "title": "The rollout runs in three steps",
+  "shapes": [
+    { "shape": "rightArrow", "x": 0.06, "y": 0.42, "width": 0.88, "height": 0.2, "align": "start", "padding": { "left": 32 }, "text": "Pilot, then regions, then everyone" }
   ]
 }
 ```

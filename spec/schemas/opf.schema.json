@@ -875,10 +875,11 @@
           "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. On an opener design.opener.subtitle comes first, as design.opener.title does for the title, and design.subtitle.fontSize does not reach it.",
           "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
-        "contentAlignment": {
+        "align": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.contentAlignment, then the engine default. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
+          "description": "Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group's (the innermost first), then this. Effective value of this key: the slide's design, then the slide's layout record's design.align, then the deck's design, then the theme's design.align, then the engine default: 'start' for text and quotes; a metric is centered, or start-aligned beside other blocks. A list keeps its bullets at the start edge, and a shape's text stays centered unless the shape sets 'align'. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets 'align'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. OPF 0.38 renamed it from contentAlignment.",
+          "examples": ["start", "center", "end"]
         },
         "surface": {
           "type": "string",
@@ -3038,6 +3039,12 @@
           "$ref": "#/$defs/ParagraphSpacing",
           "description": "Extra space before each paragraph of the shape's text after the first, as a multiple of the size."
         },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. A run's 'align' wins over it for its paragraph. It takes no design.align. Default center.",
+          "examples": ["start", "center", "end"]
+        },
         "anchor": {
           "type": "string",
           "enum": ["top", "middle", "bottom"],
@@ -3459,6 +3466,10 @@
       "description": "A paragraph spacing of blocks that hold 'text' (lineSpacing, paragraphSpacing): a text block or a shape block with text. A list keeps its own spacing.",
       "required": ["text"]
     },
+    "TextAlignBlockOption": {
+      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block (a 'shape' with no 'image', or a 'path'). A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
+      "anyOf": [{ "required": ["text"] }, { "required": ["quote"] }, { "required": ["metric"] }, { "required": ["blocks"] }, { "$ref": "#/$defs/ShapeBlockOption" }]
+    },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
@@ -3511,6 +3522,9 @@
       "additionalProperties": false,
       "$comment": "dependentSchemas states in the schema what the format check also reports with a located message: which options belong to which kind of block. packages/javascript/test/payload-option-parity.test.mjs keeps the two in step.",
       "dependentSchemas": {
+        "align": {
+          "$ref": "#/$defs/TextAlignBlockOption"
+        },
         "fit": {
           "$ref": "#/$defs/ImageBlockOption"
         },
@@ -3796,6 +3810,12 @@
           "type": "string",
           "enum": ["horizontal", "vertical", "both"],
           "description": "Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. The nearest 'align' wins: a run's 'align' wins over it for its paragraph, a block's wins over its groups' and over design.align, and a group's is the default for the text, quote and metric blocks inside it (an inner group's wins over an outer one's). On a slide, set design.align. A metric aligns its value, label and change together. A shape block's text is centered unless the shape itself sets 'align' (it takes no group's or design's), and is aligned inside its text rectangle less the 'padding'. A list and a block of bullets take no 'align' and keep their bullets at the start edge, also inside a group that sets one.",
+          "examples": ["start", "center", "end"]
         },
         "anchor": {
           "type": "string",
@@ -4821,6 +4841,12 @@
             "subscript": {
               "type": "boolean",
               "description": "Whether the run is rendered as subscript."
+            },
+            "align": {
+              "type": "string",
+              "enum": ["start", "center", "end"],
+              "description": "Horizontal alignment of the paragraph this run is in, for mixed alignment in one text (a quote centered over an attribution at the end edge). A paragraph is the text between two line breaks; it takes the 'align' of the first run in it that sets one, so set it on the first run of the paragraph; a different 'align' on a later run of the same paragraph is ignored (opf/run-align-conflict). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. Supported in the text of a text block, a shape block and an overlay shape; elsewhere (a list entry, a title or subtitle, a caption, a table cell, a quote) it is ignored (opf/run-align-ignored): set a quote's 'align' on the quote block, and a table cell's with style.align.",
+              "examples": ["start", "center", "end"]
             },
             "cite": {
               "oneOf": [

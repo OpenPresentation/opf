@@ -34,7 +34,7 @@ const source = {
   variables: {risk: '#C0392B'},
   assets: {'acme-logo': {src: logo, alt: 'Acme logo'}, unrelated: 'https://example.com/unused.png'},
   design: {theme: 'studio', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: {type: 'solid', color: '#FAFAFA'},
-    contentAlignment: 'center'},
+    align: 'center'},
   catalogs: {custom: {layouts: {'hero-title': layoutRecord, 'never-used': unused}}},
   slides: [
     {id: 'intro', beat: 'problem', layout: 'hero-title', title: 'Hello', subtitle: 'World', design: {title: { align: 'center' }, surface: 'none'}},
@@ -167,10 +167,10 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.deepEqual(deck.slides.map(slide => slide.layout), ['hero-title', 'cover', 'cover']);
   assert.equal(deck.slides[0].id, 'intro', 'Identity and beat do not depend on arrangement.');
   assert.equal(deck.slides[0].beat, 'problem');
-  assert.equal(deck.design.contentAlignment, undefined, 'Deck composition defaults need every slide unchanged.');
+  assert.equal(deck.design.align, undefined, 'Deck composition defaults need every slide unchanged.');
   assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [
     ['layout-reference-changed', 'slides.0.layout'], ['design-reference-changed', 'slides.0.design.title'],
-    ['design-reference-changed', 'slides.0.design.surface'], ['design-reference-changed', 'design.contentAlignment']]);
+    ['design-reference-changed', 'slides.0.design.surface'], ['design-reference-changed', 'design.align']]);
   assert.deepEqual(deck.catalogs, source.catalogs, 'Native template metadata preserves reachable embedded records after a geometry edit.');
 }
 
@@ -201,7 +201,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   });
   const {deck, provenance} = await read(duplicated);
   assert.deepEqual(deck.slides.map(slide => [slide.id, slide.layout]), [['intro', 'hero-title'], ['body', 'cover'], [undefined, 'cover'], [undefined, 'hero-title']]);
-  assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [['duplicate-slide-id', 'slides.3.id'], ['design-reference-changed', 'design.contentAlignment']]);
+  assert.deepEqual(provenance.map(issue => [issue.code, issue.path]), [['duplicate-slide-id', 'slides.3.id'], ['design-reference-changed', 'design.align']]);
 }
 
 // Stripped tags are an ordinary foreign deck; damaged or invalid ones fall back with a diagnostic.

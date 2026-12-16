@@ -10,7 +10,7 @@
     "title": {
       "rule": "above"
     },
-    "contentAlignment": "start"
+    "align": "start"
   },
   "direction": "column",
   "overflowRegion": "body",

@@ -10,7 +10,7 @@
     "title": {
       "rule": "above"
     },
-    "contentAlignment": "start",
+    "align": "start",
     "mirror": true,
     "variant": "brand"
   },

@@ -30,22 +30,21 @@ const OLD_SPELLING: Readonly<Record<string, { old: string; value?: (old: unknown
 
 /**
  * The keys only a deck written for OPF 0.37 or earlier carries under a `design`: the released flat title keys, and the 0.38 prototypes
- * that never shipped, and FR-14's contentBox (0.38: surface). contentAlignment joins them once FR-17 renames it (it is then no longer a
- * design key of this version). Not every key of renamed-keys.ts: a later version may bring one of those names back (FR-15's cell verticalAlign).
+ * that never shipped, FR-14's contentBox (0.38: surface) and FR-17's contentAlignment (0.38: align). Not every key of renamed-keys.ts: a
+ * later version may bring one of those names back (FR-15's cell verticalAlign).
  */
-const MARKER_DESIGN_KEYS: readonly string[] = Object.freeze(["titleAlignment", "titlePosition", "displayTitle", "titleSize", "titleRule", "contentBox"]);
+const MARKER_DESIGN_KEYS: readonly string[] = Object.freeze(["titleAlignment", "titlePosition", "displayTitle", "titleSize", "titleRule", "contentBox", "contentAlignment"]);
 /** FR-15 sets this when a layout region's anchor stops being a string: a string region anchor is then a 0.37 key. */
 const STRING_REGION_ANCHOR_REMOVED = false;
 
 /** Whether a document carries a key only OPF 0.37 or earlier wrote (the explicit lists above), so it was written for 0.37 or earlier. */
 export function legacyMarkers(document: unknown): boolean {
-  const renamedAlign = !(DESIGN_HINT_KEYS as readonly string[]).includes("contentAlignment");
   const walk = (value: unknown, segments: string[], depth: number): boolean => {
     if (depth > 48 || value === null || typeof value !== "object") return false;
     if (Array.isArray(value)) return value.some((item, index) => walk(item, [...segments, String(index)], depth + 1));
     for (const [key, child] of Object.entries(value)) {
       if (key === "extensions" || key === "datasets") continue;
-      if (segments.at(-1) === "design" && (MARKER_DESIGN_KEYS.includes(key) || (renamedAlign && key === "contentAlignment"))) return true;
+      if (segments.at(-1) === "design" && MARKER_DESIGN_KEYS.includes(key)) return true;
       // FR-13's working name of letterSpacing, on a run, a block default or design.tag.
       if (key === "tracking") return true;
       // A block's or group's 0.37 emphasis (FR-14: surface), always a boolean.

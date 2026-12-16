@@ -23,7 +23,7 @@ test('a lone paragraph that wraps keeps a reading measure of about 70 characters
 
 test('the measure follows the content alignment', () => {
   const body = (alignment) => {
-    const result = composeSlide({ title: 'Aligned', design: { contentAlignment: alignment }, blocks: [{ text: sentence + sentence }] }, { layout: layouts.text, fill: false });
+    const result = composeSlide({ title: 'Aligned', design: { align: alignment }, blocks: [{ text: sentence + sentence }] }, { layout: layouts.text, fill: false });
     return [textOf(result)[0], result.regions.find((region) => region.name === 'body').box];
   };
   const [centered, area] = body('center');

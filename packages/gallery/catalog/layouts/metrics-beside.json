@@ -7,7 +7,7 @@
     "Numbers"
   ],
   "design": {
-    "contentAlignment": "start"
+    "align": "start"
   },
   "direction": "row",
   "regions": [

@@ -146,7 +146,7 @@ describe('composition', () => {
   for (const [alignment, factor] of [['start', 1], ['center', .5], ['end', 0]]) {
     test(`a wrapped right-to-left paragraph aligned ${alignment} has every line's glyphs on one anchor, the whitespace on their left`, () => {
       for (const width of [1280, 1250, 1220, 1190, 1160]) {
-        const result = composeSlide({title: 'כותרת', text: hebrew, design: {contentAlignment: alignment}}, {textMeasurement: rtlMeasurement, direction: 'rtl', width, height: 720});
+        const result = composeSlide({title: 'כותרת', text: hebrew, design: {align: alignment}}, {textMeasurement: rtlMeasurement, direction: 'rtl', width, height: 720});
         const text = result.items.find(item => item.field === 'text'), placed = text.text.placement.lines;
         assert.ok(placed.length > 1 && placed.slice(0, -1).every(line => line.hang > 0), 'every wrapped line hangs a space');
         const anchors = placed.map(line => line.x + (line.hang ?? 0) + (line.width - (line.hang ?? 0)) * factor);

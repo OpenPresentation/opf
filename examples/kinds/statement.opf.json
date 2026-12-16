@@ -62,7 +62,7 @@
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",

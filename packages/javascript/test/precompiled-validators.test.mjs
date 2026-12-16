@@ -125,10 +125,10 @@ describe('the precompiled schema engine', () => {
 		// the chunk is 1,012,264 bytes (1,924,752 before).
 		// FR-14 raised the bound from 1.1 MB on 2026-12-16 (vetoable): after the merge with origin/main ffa628e64 the surface schema
 		// (SurfaceStyle, BoxPadding, the region surface and their checks) takes the chunk to 1,106,410 bytes, so the bound is its size plus 3%.
-		// The title keys (opf#1690) re-measured it on 2026-12-16 after the merge with origin/main bf894c8a7 (FR-14): the style objects
-		// design.title, design.subtitle and design.opener (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule, the tag chip) take it to
-		// 1,186,885 bytes, so the bound is that size plus 3%.
-		assert.ok(source.length < 1_222_492, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// The title keys (opf#1690) re-measured it on 2026-12-16 (vetoable) after the merge with origin/main a743b20b7 (FR-17): the style
+		// objects design.title, design.subtitle and design.opener (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule, the tag chip)
+		// with FR-17's align take it to 1,199,047 bytes, over main's bound, so the bound is that size plus 3%.
+		assert.ok(source.length < 1_235_019, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });

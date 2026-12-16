@@ -26,7 +26,8 @@ const slide = {
 };
 const migrated = upgradeTag(slide, 'slide');
 assert.equal(migrated.design.title?.align, 'start');
-assert.equal(migrated.design.contentAlignment, 'end');
+assert.equal(migrated.design.align, 'end', 'a 0.33 tag reads right as end, and 0.38 renamed contentAlignment to align');
+assert.equal(migrated.design.contentAlignment, undefined);
 assert.deepEqual(migrated.design.footer.start.text, [{text: literal, language: 'fr-FR'}]);
 assert.deepEqual(Object.keys(migrated.content.regions), ['start', 'end', 'center']);
 assert.deepEqual(migrated.content.regions.start.ext, arbitrary);
@@ -38,7 +39,11 @@ assert.deepEqual(slide.content.regions.left.ext, arbitrary, 'input is not mutate
 assert.deepEqual(migrated.extensions, arbitrary);
 
 const current = currentTag({...slide, overlays: [[0, {at: {block: 'target', edge: 'end', width: 1.01, height: 0.5}}]]});
-assert.equal(upgradeTag(current, 'slide'), current, 'current marker makes fractional 1.01 unambiguous');
+// A current tag is not migrated: only core's rename table applies (OPF 0.38 renamed design.contentAlignment to align, the value unchanged).
+const {contentAlignment: storedAlign, ...storedDesign} = current.design;
+assert.deepEqual(upgradeTag(current, 'slide'), {...current, design: {...storedDesign, align: storedAlign}}, 'current marker makes fractional 1.01 unambiguous');
+const {design: _design, ...unrenamed} = current;
+assert.equal(upgradeTag(unrenamed, 'slide'), unrenamed, 'a current tag with no renamed key is returned as it is');
 assert.equal(upgradeTag(current, 'slide').overlays[0][1].at.width, 1.01);
 const map = new Map([['a', {v: 1}]]);
 assert.deepEqual(currentTags(map).get('a'), {v: 1, vocabulary: 2});

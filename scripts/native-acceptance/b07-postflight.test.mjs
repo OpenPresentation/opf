@@ -310,7 +310,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const surfaceInputWorker=Buffer.from(surfaceInputState);assert.equal(surfaceInputWorker.length,93931);assert.equal(digest(surfaceInputWorker),'7e5f38cec98a9628fa357a97050820e6d65fb3ed7f5d5ed65a61905925e49acc');
   let surfaceInputInverse=surfaceInputState;for(const [prior,next]of [...surfaceInputEdits].reverse()){assert.equal(surfaceInputInverse.split(next).length-1,1);surfaceInputInverse=surfaceInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(surfaceInputInverse),wave1ThemeInputWorker,'Seventeenth-stage inverse preserves all sixteen immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),surfaceInputWorker);
+  // Stage18 (owner-approved: the standing 0.38.0 reseal yes, relayed by the lead on 2026-12-16: reseal the pinned reference fixture for FR-17, align)
+  // admits the align reference export, which differs from the stage-17 input only in the eleven ppt/tags/opfLayout*.xml parts of agenda-beside, closing, cover-split, cover, list-beside, metrics-beside, metrics, numbers, section-picture, section and statement, each only in its OPF_LAYOUT_V1 record hash (the tag stores the record's current key form: design.contentAlignment is now design.align); its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
+  const alignInputEdits=[
+  [
+    "if($SourceBytes -ne 137417 -or $SourceHash -cne '87bc80fd7d352be73a19e038a020e5e6338f21254f772a7ee5e3fad11942f255'",
+    "if($SourceBytes -ne 137416 -or $SourceHash -cne '25d40205d0b635f1e89fb92ceaece9db2467dc6adfd9317668e3148b17d1ac73'"
+  ]
+];
+  let alignInputState=surfaceInputState;for(const [prior,next]of alignInputEdits){assert.equal(alignInputState.split(prior).length-1,1);alignInputState=alignInputState.replace(prior,next);}
+  const alignInputWorker=Buffer.from(alignInputState);assert.equal(alignInputWorker.length,93931);assert.equal(digest(alignInputWorker),'7f9eed8c4b7030da7430af3b043e23a381539eaed93d836a7bd1c2397020f9ce');
+  let alignInputInverse=alignInputState;for(const [prior,next]of [...alignInputEdits].reverse()){assert.equal(alignInputInverse.split(next).length-1,1);alignInputInverse=alignInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(alignInputInverse),surfaceInputWorker,'Eighteenth-stage inverse preserves all seventeen immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),alignInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

@@ -28,10 +28,10 @@ how a slide draws (rename-layout from agenda-split, use-current-record, remove:c
 says so (changesDrawing), and the text report marks it "changes the drawing". By default only the checks that repair the
 document apply their fixes (format, references, policy, layout); --audits applies the audits' safe fixes too (accessibility,
 content), and without it the report lists them in audits. --written-for 0.37 says the deck was written for
-OPF 0.37 or earlier: the fix then keeps the deck's and theme's design values (contentAlignment, contentBox, imageFit, listBullet,
+OPF 0.37 or earlier: the fix then keeps the deck's and theme's design values (align, surface, imageFit, listBullet,
 listStyle, mirror, design.title.align and design.title.position) on the slides whose layout record sets the key itself (since 0.38 the
 record beats the deck), by writing them on the slide; each is one applied fix that changes the drawing. It does so without the flag when
-the deck carries a key only 0.37 wrote (titleAlignment, titlePosition, a title region's boolean rule); a deck written for 0.38 looks the
+the deck carries a key only 0.37 wrote (titleAlignment, titlePosition, contentAlignment, contentBox, a title region's boolean rule); a deck written for 0.38 looks the
 same as a 0.37 one otherwise, and opf validate reports each such value as opf/design-precedence. A fix that is not marked safe (such as a new text color) is never
 applied, and a fix you write
 yourself (set the language, write alt text) is never counted: its finding stays in the report, with its fixes, for you to

@@ -99,7 +99,7 @@ markdownFixes.push(
 export const jsonPhase3 = [
   ['J-FIX-030', 'R-FIX-02', 'move an unknown key into extensions', 'json', '{\n  "slides": [{"title": "a"}],\n  "foo": 1\n}', [WAIT, ['placeCaret', '"foo"', false], ['quickFix', 'Move into extensions']], { deck: { '/extensions/foo': 1 }, findings: { errors: 0 } }, N],
   ['J-FIX-031', 'R-FIX-02', 'convert a number to a string', 'json', '{"slides":[{"title":42}]}', [WAIT, ['placeCaret', '42', false], ['quickFix', 'Convert to string']], { deck: { '/slides/0/title': '42' } }, N],
-  ['J-FIX-032', 'R-FIX-02', 'a fix core ships as a patch is offered once, as the text edit', 'json', '{"slides":[{"title":"a"}],"design":{"contentAlignment":"middle"}}', [WAIT, ['placeCaret', '"middle"', false], M('.')], { live: '3 quick fixes' }, N],
+  ['J-FIX-032', 'R-FIX-02', 'a fix core ships as a patch is offered once, as the text edit', 'json', '{"slides":[{"title":"a"}],"design":{"align":"middle"}}', [WAIT, ['placeCaret', '"middle"', false], M('.')], { live: '3 quick fixes' }, N],
   ['J-DIA-070', 'R-DIAG-03', 'Details explain the rule of a row', 'json', '{"slides":[{"title":"a"}],"name":"a","name":"b"}', [['waitProblems', 2], ['clickDetails', 0]], { explain: { has: ['Checks:', 'Why:', 'Fix:'] } }, N],
   ['J-DIA-071', 'R-DIAG-03', 'the Details stay open while the panel is redrawn', 'json', '{"slides":[{"title":"a"}],"name":"a","name":"b"}', [['waitProblems', 2], ['clickDetails', 0], K('End')], { explain: { has: ['Checks:'] } }, N],
 ];

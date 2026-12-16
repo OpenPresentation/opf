@@ -12,7 +12,11 @@ import { renameRecordKeys } from "@openpresentation/opf";
 import { examples } from "@openpresentation/opf/examples";
 
 const root = new URL("./", import.meta.url);
-/** The frozen deck for an example file (`examples/gallery/<folder>/<slug>.opf.json`), or undefined when it has none. */
+/**
+ * The frozen deck for an example file (`examples/gallery/<folder>/<slug>.opf.json`), or undefined when it has none. The file stays as it was;
+ * the deck is read through core's rename table, as the PowerPoint importer reads an old record, so a key a later release renamed (OPF 0.38's
+ * design.contentAlignment, now design.align) keeps drawing as it did.
+ */
 export function frozenDeck(file) {
   const relative = file.replace(/^examples\//, "");
   if (!relative.startsWith("gallery/")) return undefined;

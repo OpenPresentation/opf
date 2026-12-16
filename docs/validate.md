@@ -244,6 +244,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
 | [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
+| [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
@@ -271,6 +272,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-format`](#opfvariable-format) | Format | error | structure | A variable cannot be formatted. |
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
+| [`opf/run-align-ignored`](#opfrun-align-ignored) | Format | warning | structure | A run sets align where no paragraph is aligned by a run. |
+| [`opf/run-align-conflict`](#opfrun-align-conflict) | Format | warning | structure | Two runs of one paragraph set different align values. |
 | [`opf/numbering-start-ignored`](#opfnumbering-start-ignored) | Format | warning | structure | A list entry sets `start` where nothing is numbered. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
@@ -456,6 +459,14 @@ Default severity: **error**. Cost: structure. An image option is on a payload th
 Default severity: **error**. Cost: structure. A typography option is on a payload that has no text.
 
 **Why.** `fontWeight`, `letterSpacing` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/align-unsupported-payload`
+
+Default severity: **error**. Cost: structure. An align option is on a block that has no text alignment.
+
+**Why.** `align` sets the horizontal alignment of the text of a text, quote, metric or shape block, and on a group it is the default for the group's blocks. A list and bullets keep their bullets at the start edge (they ignore an inherited align too), and a picture, chart, table or code block has no paragraph to align.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -676,6 +687,22 @@ Default severity: **error**. Cost: structure. A required template variable has n
 Default severity: **warning**. Cost: structure. A text run color is none of the documented forms.
 
 **Why.** Run colors are open strings so imported decks stay valid, but a value that is not a hex color, a color-scheme name or a `var:` reference falls back to the theme color.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/run-align-ignored`
+
+Default severity: **warning**. Cost: structure. A run sets align where no paragraph is aligned by a run.
+
+**Why.** A run's `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title or subtitle, a caption, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/run-align-conflict`
+
+Default severity: **warning**. Cost: structure. Two runs of one paragraph set different align values.
+
+**Why.** Alignment belongs to a paragraph, and the first run in it that sets `align` decides; a later run of the same paragraph with another value is ignored. Set it on the first run of the paragraph.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1177,7 +1204,7 @@ Default severity: **info**. Cost: composition. A slide sets its own `design.open
 
 Default severity: **info**. Cost: structure. A deck's or theme's design value does not reach some slides, because their layout record sets the key itself.
 
-**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's `contentAlignment`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `design.title.align` or `design.title.position` beats the deck's and the theme's. Until 0.37 the deck and the theme beat the record. A deck-wide value that does nothing on some slides is otherwise silent, so this names the key, the slides and their layouts, with the fix (not marked safe) that writes the deck's value on those slides. A deck written for OPF 0.37 or earlier keeps every such value with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote.
+**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's `align`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `design.title.align` or `design.title.position` beats the deck's and the theme's. Until 0.37 the deck and the theme beat the record. A deck-wide value that does nothing on some slides is otherwise silent, so this names the key, the slides and their layouts, with the fix (not marked safe) that writes the deck's value on those slides. A deck written for OPF 0.37 or earlier keeps every such value with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote.
 
 **Basis.** OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the value the slide's layout record gives against the deck's or theme's.
 

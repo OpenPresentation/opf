@@ -1165,7 +1165,7 @@ export function createDesignControls(container, options = {}) {
     enumField("opener.title.align", "Opener title alignment", ["start", "center", "end"], {}, "Slides on an opener layout (covers, sections, statements, closings); unset, the title alignment");
     sizeField("opener.title.fontSize", "Opener title size", "Slides on an opener layout (covers, sections, statements, closings); unset, the opener's own size");
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
-    enumField("contentAlignment", "Content alignment", ["start", "center", "end"], {});
+    enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
     enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
     enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");
   }
@@ -1325,7 +1325,7 @@ export function createDesignControls(container, options = {}) {
       if (/^https:\/\/[^\s/?#]/.test(address)) doc.defaultView?.open?.(address, "_blank", "noopener,noreferrer");
     }, { quiet: true, title: "Open the page in a new tab" });
     const embedBox = h("fieldset", { class: "opf-dc-fieldset", "data-role": "embed", hidden: true }, h("legend", {}, "Embed"), embedSrc.wrap, embedTitle.wrap, embedRatio.wrap, embedRatioNumber.wrap, embedPreview.wrap, embedOpen);
-    body.append(contentControls.nodes.arrange, contentControls.nodes.list, convert.wrap, contentControls.nodes.metrics, trend.wrap, metricData.node, metricGauge.node, iconHost, chartType.wrap, replace.wrap, contentControls.nodes.image, contentControls.nodes.surface, contentControls.nodes.regionSurface, embedBox, advanced);
+    body.append(contentControls.nodes.arrange, contentControls.nodes.list, contentControls.nodes.align, convert.wrap, contentControls.nodes.metrics, trend.wrap, metricData.node, metricGauge.node, iconHost, chartType.wrap, replace.wrap, contentControls.nodes.image, contentControls.nodes.surface, contentControls.nodes.regionSurface, embedBox, advanced);
     dynamic.selection = { details, convert, replace, chartType, trend, metricData, metricGauge, iconPicker, pathChip, advanced, embed: { box: embedBox, src: embedSrc, title: embedTitle, ratio: embedRatio, ratioNumber: embedRatioNumber, preview: embedPreview } };
   }
 

@@ -108,6 +108,10 @@ Five keys (FR-13) set the weight, letter spacing, capitals and spacing of text. 
 }
 ```
 
+## Paragraph alignment
+
+A run's `align` (`start`, `center` or `end`) aligns the paragraph it is in: the text between two line breaks. The first run in a paragraph that sets `align` decides for the whole paragraph; paragraphs without one follow the nearest `align` around them: the block's, then its group's, then `design.align`. It applies to the text of a text block, a shape block and an overlay shape. In a list entry, a title, a quote or a table cell it has no effect and is the warning `opf/run-align-ignored` (a quote is aligned with the quote block's own `align`, a table cell with `style.align`). Two runs of one paragraph that set different values are the warning `opf/run-align-conflict` at the later run, which is ignored: set `align` on the first run of the paragraph. In a right-to-left deck `start` is the right edge.
+
 ## Headless range editing
 
 Any agent or application can use the same immutable helpers, without a browser or AI service:

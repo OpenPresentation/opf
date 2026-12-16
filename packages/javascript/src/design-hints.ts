@@ -2,13 +2,13 @@ import { isTitleRule, type RulePosition } from './title-rule.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
-export const DESIGN_HINT_KEYS = ['contentAlignment', 'surface', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
+export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /**
  * The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. The style objects
  * (design.title, design.subtitle, design.tag and design.opener's title and subtitle) are theme keys too.
  */
-export const THEME_DESIGN_KEYS = ['contentAlignment', 'surface', 'imageFit', 'listBullet', 'listStyle'] as const;
+export const THEME_DESIGN_KEYS = ['align', 'surface', 'imageFit', 'listBullet', 'listStyle'] as const;
 /**
  * The design keys OPF 0.35 removed: `contentDirection` and `chartPrimary`. The engine composes the slide; a specific arrangement is the
  * slide's `composition` (mode, weights), or in a layout record a region's `flow`. A deck, slide, theme or layout `design` that still sets
@@ -119,7 +119,8 @@ export const isOpenerLayout = (layout: unknown): boolean => object(layout).opene
 
 /** The effective value of every shared design key, in the document's words. A key nobody sets is absent, so the engine default applies. */
 export interface DesignHints {
-  contentAlignment?: DesignAlignment;
+  /** OPF 0.38 (FR-17; renamed from contentAlignment): the default horizontal alignment of the body text, not the title. */
+  align?: DesignAlignment;
   /**
    * OPF 0.38 (renamed from contentBox): the surface of the body blocks, `card` (each body block on a card) or `none`. A block's or a layout
    * region's own `surface` replaces it there.
@@ -181,7 +182,7 @@ export interface ResolveDesignHintsOptions {
 
 const ALIGNMENTS = ['start', 'center', 'end'];
 const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' } = {
-  contentAlignment: ALIGNMENTS, surface: DESIGN_SURFACES, imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean',
+  align: ALIGNMENTS, surface: DESIGN_SURFACES, imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean',
 };
 const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 /** A value the schema allows for the key; anything else is skipped, so the next level answers. */

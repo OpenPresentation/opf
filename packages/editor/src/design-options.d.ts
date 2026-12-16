@@ -8,7 +8,7 @@ export type DesignOptionId =
   | "opener.title.fontSize"
   | "subtitle.align"
   | "subtitle.fontSize"
-  | "contentAlignment"
+  | "align"
   | "listBullet"
   | "surface"
   | "imageFit"

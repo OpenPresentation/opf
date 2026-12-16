@@ -12,7 +12,7 @@
     "title": {
       "align": "start"
     },
-    "contentAlignment": "start",
+    "align": "start",
     "surface": "none",
     "imageFit": "cover",
     "listBullet": "character"
@@ -30,7 +30,7 @@
       "title": "Carded Content Override",
       "design": {
         "surface": "card",
-        "contentAlignment": "center",
+        "align": "center",
         "title": {
           "align": "center"
         }

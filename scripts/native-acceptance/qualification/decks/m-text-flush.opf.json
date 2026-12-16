@@ -28,7 +28,7 @@
     "title": {
      "align": "end"
     },
-    "contentAlignment": "end"
+    "align": "end"
    },
    "blocks": [
     {
@@ -43,7 +43,7 @@
     "title": {
      "align": "center"
     },
-    "contentAlignment": "center"
+    "align": "center"
    },
    "blocks": [
     {
