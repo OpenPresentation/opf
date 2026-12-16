@@ -80,7 +80,8 @@ assert.deepEqual(labels('{"design": |}'), ['{}']);
 assert.deepEqual(labels('{"slides": |}'), ['[]']);
 assert.deepEqual(labels('{"slides": [|]}').slice(0, 2), ['{}', 'slide'].sort((a, b) => 0 * a.length * b.length) && ['{}', 'slide'], 'a slide entry: an object and the snippets');
 assert.ok(labels('{"slides": [{"layout": |}]}').includes('pillars'));
-assert.ok(labels('{"slides": [{"layout": |}]}').length >= 20 && labels('{"slides": [{"layout": |}]}').length <= 40);
+// Every layout of the registered catalog and nothing else: the count follows the catalog, not a constant.
+assert.deepEqual([...labels('{"slides": [{"layout": |}]}')].sort(), Object.keys(gallery.layouts).sort(), 'the layout ids of the catalog');
 assert.equal(labels('{"slides": [{"layout": |}]}')[0], 'cover', 'layouts in the order of their intents: openers first');
 assert.deepEqual(labels('{"catalogs": {"custom": {"layouts": {"mine": {"name": "Mine", "regions": [{"name": "title"}]}}}}, "slides": [{"layout": |}]}')[0], 'mine', 'records of the document come first');
 assert.ok(labels('{"audience": ["|"]}').includes('board'), 'a list of catalog ids');

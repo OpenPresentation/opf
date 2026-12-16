@@ -1,5 +1,5 @@
 // LH-130: the preview draws core's title rule (geometry.titleRule) above a cover's or section's title as one rectangle at core's box,
-// in the tag's color: the primary on a light slide, the text color where the primary is under 4.5:1 (a section on its accent variant).
+// in the tag's color: the primary on a light slide, the text color where the primary is under 4.5:1 (a section on its accent variant) or where the slide is dark (a cover on the brand variant, DD-05).
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
@@ -18,8 +18,8 @@ for (const [index, svg] of svgs.entries()) {
   const {box, path} = geometry.titleRule;
   assert.equal(attr(drawn[0], 'data-opf-title-rule'), path);
   for (const [name, value] of [['x', box.x], ['y', box.y], ['width', box.width], ['height', box.height]]) assert.ok(Math.abs(Number(attr(drawn[0], name)) - value) < .01, `${name}`);
-  // The tag's color: the primary on the white cover, the text color on the section's accent1 surface (the primary itself).
-  const expected = index === 0 ? design.colors.primary : design.colors.text;
+  // The tag's color: the text color on the cover's brand surface (DD-05) and on the section's accent1 surface (the primary itself).
+  const expected = design.colors.text;
   assert.equal(attr(drawn[0], 'fill').toUpperCase(), expected.toUpperCase(), `slide ${index + 1} fill`);
 }
 assert.ok(resolved.slides[2].geometry.titleRule === undefined && resolved.slides[0].geometry.titleRule && resolved.slides[1].geometry.titleRule);

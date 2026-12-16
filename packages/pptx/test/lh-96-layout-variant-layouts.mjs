@@ -1,4 +1,4 @@
-// LH-96: PowerPoint's own slide layouts for section, statement, quote and closing (the ones New Slide and Change Layout offer) carry the
+// LH-96 (and DD-05, the cover): PowerPoint's own slide layouts for section, statement, quote, closing and cover (the ones New Slide and Change Layout offer) carry the
 // variant of the layout record (LH-01): the color map as the layout's `p:clrMapOvr` and a bg1 background, so a slide added in PowerPoint
 // draws on the variant as an exported one does (section on accent1, statement and quote on the tone-relative surface, closing on the
 // brand). A fixed deck background beats the variant (LH-103), so those layouts stay as they were. The slides an export writes keep
@@ -9,14 +9,19 @@ import {gallery} from '@openpresentation/gallery';
 import {fromPptx, toPptx} from '../dist/index.js';
 import {clrMapOf} from './helpers/scheme-colors.mjs';
 
-const VARIANT_LAYOUTS = ['Section', 'Statement', 'Quote', 'Closing'];
+const VARIANT_LAYOUTS = ['Section', 'Statement', 'Quote', 'Closing', 'Cover'];
+// Every layout record of the catalog that names a variant (DD-09 added `cover-split` on the brand and `section-picture` on accent1):
+// its native layout carries that variant's map, like the five above; the slot its background takes follows the variant.
+const CATALOG_VARIANTS = Object.values(gallery.layouts).filter(record => record.design?.variant).map(record => [record.name, record.design.variant]);
+const VARIANT_BG1 = {brand: 'dk2', accent1: 'accent1', surface: 'lt2'};
 const deck = (design = {}, extra = {}) => ({
-  name: 'Layout variant layouts', language: 'en-US', ...extra, design: {theme: 'classic', ...design},
+  name: 'Layout variant layouts', language: 'en-US', ...extra, design: {theme: 'studio', ...design},
   slides: [
     {layout: 'section', title: 'Part two', subtitle: 'The evidence'},
     {layout: 'statement', title: 'Start small', text: 'Learn with two teams first.'},
     {layout: 'quote', title: 'In their words', quote: {text: 'We can see where help is needed.', source: 'Pilot lead'}},
     {layout: 'closing', title: 'Agree the start date', text: 'Name the pilot lead.'},
+    {layout: 'cover', title: 'Harbor review', subtitle: 'Annual meeting'},
     {layout: 'section', title: 'Own variant', design: {variant: 'light1'}},
     {layout: 'text', title: 'Content', text: 'A plain slide.', items: ['One', 'Two']},
   ],
@@ -36,7 +41,7 @@ const bg1Fill = '<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFil
 for (const extra of [{}, {language: 'ar'}]) {
   const {layout, slide, override, master, layouts} = await open(deck({}, extra));
   // 1. Each variant layout writes the map its slide writes, and the bg1 background that map turns into the variant's color.
-  const expected = {Section: 'accent1', Statement: 'lt2', Quote: 'lt2', Closing: 'dk2'};
+  const expected = {Section: 'accent1', Statement: 'lt2', Quote: 'lt2', Closing: 'dk2', Cover: 'dk2'};
   for (const [index, title] of VARIANT_LAYOUTS.entries()) {
     const xml = layout(title).xml, map = override(xml);
     assert.ok(map, `${title} carries a color map override`);
@@ -49,17 +54,22 @@ for (const extra of [{}, {language: 'ar'}]) {
   }
   assert.equal(override(layout('Section').xml).tx1, 'lt1');
   assert.equal(override(layout('Closing').xml).tx1, 'lt1');
+  assert.equal(override(layout('Cover').xml).tx1, 'lt1');
+  for (const [title, variant] of CATALOG_VARIANTS) {
+    assert.equal(override(layout(title).xml)?.bg1, VARIANT_BG1[variant], `${title} (${variant}) carries its variant's map`);
+    assert.ok(layout(title).xml.includes(bg1Fill), `${title} draws bg1`);
+  }
   // 2. Every other layout is as it was: the master's map and the style background.
   for (const {name, xml} of layouts) {
-    if (VARIANT_LAYOUTS.some(title => xml.includes(`<p:cSld name="${title}">`))) continue;
+    if (CATALOG_VARIANTS.some(([title]) => xml.includes(`<p:cSld name="${title}">`))) continue;
     assert.ok(xml.includes('<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'), `${name} keeps the master map`);
     assert.ok(!/<a:schemeClr val="tx1"\/><\/a:solidFill><a:latin/.test(xml), `${name} placeholders are untouched`);
   }
   assert.ok(layout('Text').xml.includes('<p:bgRef idx="1001">'));
   // 3. A slide on a variant layout that draws on the master's map states it (its own variant light1, equal to the deck's): left to
   // inherit, PowerPoint would draw it on the layout's accent.
-  assert.deepEqual(override(slide(4)), master, 'an own-variant slide states the master map');
-  assert.equal(override(slide(5)), undefined, 'a slide on a layout without a variant inherits the master');
+  assert.deepEqual(override(slide(5)), master, 'an own-variant slide states the master map');
+  assert.equal(override(slide(6)), undefined, 'a slide on a layout without a variant inherits the master');
 }
 
 // 4. A dark deck: surface and brand resolve against the dark master (dark2), the section stays on the accent.
@@ -67,7 +77,7 @@ for (const extra of [{}, {language: 'ar'}]) {
   const {layout, override, master} = await open(deck({variant: 'dark1'}));
   assert.equal(master.bg1, 'dk1');
   assert.equal(override(layout('Section').xml)?.bg1, 'accent1');
-  for (const title of ['Statement', 'Quote', 'Closing']) assert.equal(override(layout(title).xml)?.bg1, 'dk2', title);
+  for (const title of ['Statement', 'Quote', 'Closing', 'Cover']) assert.equal(override(layout(title).xml)?.bg1, 'dk2', title);
 }
 
 // 5. A fixed deck background (a hex color, LH-103) beats the variant: its layouts and slides carry no override.
@@ -83,7 +93,7 @@ for (const extra of [{}, {language: 'ar'}]) {
 
 // 6. A deck that uses none of the four layouts still offers them (Change Layout reaches every template), on the variant.
 {
-  const {layout, override} = await open({name: 'Plain', language: 'en-US', design: {theme: 'classic'}, slides: [{layout: 'text', title: 'Only text', text: 'Body'}]});
+  const {layout, override} = await open({name: 'Plain', language: 'en-US', design: {theme: 'studio'}, slides: [{layout: 'text', title: 'Only text', text: 'Body'}]});
   assert.equal(override(layout('Section').xml)?.bg1, 'accent1');
   assert.equal(override(layout('Closing').xml)?.bg1, 'dk2');
   assert.ok(layout('Text').xml.includes('<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'));

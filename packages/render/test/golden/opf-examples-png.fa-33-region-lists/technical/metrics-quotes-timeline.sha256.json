@@ -2,16 +2,16 @@
   "deck": "technical/metrics-quotes-timeline.opf.json",
   "entries": {
     "technical/metrics-quotes-timeline.opf.json#0": {
-      "sha256": "73d2ba2a5b6d34d4ef7f0721a04211913b69e76ab5de9fd18a6e131e7ac6f176",
-      "bytes": 6680
+      "sha256": "b8741d96f4da02c8036ef6c080d1ad6f760da3c074cd069d035d165a19c9a029",
+      "bytes": 6702
     },
     "technical/metrics-quotes-timeline.opf.json#1": {
-      "sha256": "79a4ca745f596f9a1c8f82b84d5cb0ea01f1139f5e39132e5673720051f0c7a9",
-      "bytes": 8113
+      "sha256": "ac5164c405668bd071723407255e296395370c73ccaa499422dfae1fe4dbc1be",
+      "bytes": 8180
     },
     "technical/metrics-quotes-timeline.opf.json#2": {
-      "sha256": "d3a55d60e289493a4d31a9b64f94b51f44b0b8ad7d49f6e55265438dc87c973d",
-      "bytes": 11280
+      "sha256": "6399feb24c9d617d8d9e9e903e1a3d6704679452981032bba7e9f2af17311bc7",
+      "bytes": 11242
     }
   }
 }

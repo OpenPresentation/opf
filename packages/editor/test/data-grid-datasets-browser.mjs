@@ -34,7 +34,7 @@ await writeFile(path.join(out, 'index.html'), '<!doctype html><html lang="en"><m
 
 const deck = {
   name: 'Grid',
-  design: { theme: 'minimal', fontScheme: 'aptos' },
+  design: { theme: 'night', fontScheme: 'aptos' },
   datasets: { revenue: { columns: ['Quarter', { name: 'Revenue', format: '$#,##0.0' }, 'Costs', 'Notes'], rows: [['Q1', 12.4, 5, 'a'], ['Q2', 18.1, 8, 'b'], ['Q3', 24, 9, 'c']] } },
   slides: [{ id: 's', title: 'Data', blocks: [
     { chart: { type: 'column', data: { dataset: 'revenue', fields: ['Quarter', 'Revenue', 'Costs'] } } },

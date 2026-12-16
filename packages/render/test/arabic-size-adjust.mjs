@@ -84,7 +84,7 @@ near(aliased.textMeasurement.measure(TEXT, 100, typesetting), aliased.textMeasur
 
 // 3. The script planner: runs carry the multiplier, with and without a measurement provider.
 // v0.35: an Arabic deck defaults to Times New Roman and Arial (arabic-default-fonts.mjs). These decks choose Arabic Typesetting for the
-// language, as a Language object may, so its complex-script slot is Arabic Typesetting and its Latin text stays in the default Aptos.
+// language, as a Language object may, so its complex-script slot is Arabic Typesetting and its Latin text stays in the default (Figtree since DD-07b; Aptos before).
 const TYPESET_AR = {bcp47: 'ar', fontScheme: 'arabic-typesetting'};
 const deck = (fontScheme, language, text = WORDS) => ({name: 'RR-38', language, ...(fontScheme ? {design: {fontScheme}} : {}), slides: [{id: 'a', title: text, text}]});
 const profileOf = document => resolveScriptFonts(document, {catalogs});
@@ -119,7 +119,8 @@ const style = {fontFamily: 'Aptos', fontWeight: 400, path: 'slides.0.text'};
 }
 {
   // Faces with no measured multiplier are untouched: an Arabic phrase in a Latin deck (the slot repeats Aptos), Hebrew in David.
-  const latinDeck = createScriptFonts(profileOf(deck(undefined, 'en-US')));
+  // The deck names Aptos (the engine default before DD-07b), the Latin family `style` measures.
+  const latinDeck = createScriptFonts(profileOf(deck({major: 'Aptos Display', minor: 'Aptos'}, 'en-US')));
   const [arabic] = latinDeck.plan(TEXT, style);
   assert.equal(arabic.sizeAdjust, undefined);
   assert.deepEqual(arabic.stack, ['Aptos', 'Noto Sans Arabic', 'Noto Naskh Arabic']);
@@ -132,7 +133,7 @@ const style = {fontFamily: 'Aptos', fontWeight: 400, path: 'slides.0.text'};
 
 // 4. The SVG: drawn size = composed size x multiplier, in the replacement's own face, measured or not. The control deck names the
 // replacement itself (font scheme noto-naskh-arabic, an English deck), so its composed sizes are the ones the multiplier scales.
-const fontSizes = svg => [...svg.matchAll(/<text\b[^>]*>/g)].map(match => match[0]).filter(tag => !/font-family="(?:Aptos|Intos)/.test(tag))
+const fontSizes = svg => [...svg.matchAll(/<text\b[^>]*>/g)].map(match => match[0]).filter(tag => !/font-family="(?:Aptos|Intos|Figtree)/.test(tag))
   .map(tag => ({size: Number(/font-size="([\d.]+)"/.exec(tag)[1]), family: /font-family="([^"]*)"/.exec(tag)[1], length: /textLength="([\d.]+)"/.exec(tag)?.[1]}));
 // Estimated layout: the same handle without its measurement (the faces still embed and rasterize).
 const estimatedFonts = {embeddedFonts: prepared.embeddedFonts, fontFiles: prepared.fontFiles, useBundledFonts: false};
@@ -166,7 +167,7 @@ const estimatedOptions = {fonts: estimatedFonts};
   for (const options of [{fonts: prepared}, estimatedOptions]) {
     const svg = toSvg(document, options)[0];
     const elements = [...svg.matchAll(/<(?:text|tspan)\b[^>]*font-family="([^"]*)"[^>]*font-size="([0-9.]+)"[^>]*>/g)].map(match => ({family: match[1], size: Number(match[2])}));
-    const arabic = elements.filter(item => item.family.startsWith('Noto Naskh Arabic')), latin = elements.filter(item => /^(?:Aptos|Intos)(?:,|$)/.test(item.family) && Math.abs(item.size - 54) > .5); // not the 54 px title (the lone body grows to display size, LH-48 and LH-09)
+    const arabic = elements.filter(item => item.family.startsWith('Noto Naskh Arabic')), latin = elements.filter(item => /^(?:Aptos|Intos|Figtree)(?:,|$)/.test(item.family) && Math.abs(item.size - 54) > .5); // not the 54 px title (the lone body grows to display size, LH-48 and LH-09)
     assert.ok(arabic.length >= 2 && latin.length >= 1, 'Arabic fragments and a Latin fragment are drawn');
     for (const item of arabic) near(item.size, adjustedFontSize(latin[0].size, ADJUST), 1e-9, 'Arabic fragment size against the Latin fragment size');
   }
@@ -190,7 +191,7 @@ const estimatedOptions = {fonts: estimatedFonts};
 {
   // Baselines: PowerPoint puts an Arabic Typesetting line's baseline ASCENT[0] em below the line top (ASCENT[1] with a Latin run), core one em. The
   // control deck names the replacement itself, so its baselines are core's. Estimated and measured previews both move the line up.
-  const baselines = svg => [...svg.matchAll(/<text\b[^>]*>/g)].map(match => match[0]).filter(tag => /font-family="Noto Naskh Arabic|font-family="(?:Aptos|Intos)/.test(tag))
+  const baselines = svg => [...svg.matchAll(/<text\b[^>]*>/g)].map(match => match[0]).filter(tag => /font-family="Noto Naskh Arabic|font-family="(?:Aptos|Intos|Figtree)/.test(tag))
     .map(tag => ({size: Number(/font-size="([0-9.]+)"/.exec(tag)[1]), y: Number(/ y="([0-9.]+)"/.exec(tag)[1]), family: /font-family="([^"]*)"/.exec(tag)[1]}));
   const estimated = estimatedOptions;
   const arabic = baselines(toSvg(deck(undefined, TYPESET_AR), estimated)[0]).filter(item => item.family.startsWith('Noto Naskh Arabic'));

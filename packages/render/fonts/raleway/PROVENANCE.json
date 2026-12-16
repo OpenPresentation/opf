@@ -13,6 +13,14 @@
   "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
   "faces": [
     {
+      "file": "Raleway-Light.ttf",
+      "family": "Raleway",
+      "weight": 300,
+      "italic": false,
+      "sha256": "02fdd3ead5a2927391ec2dfc2dcd3ab5b6fc6d33698e24c43b46cdcb88870c70",
+      "upstreamUrl": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-Light.ttf"
+    },
+    {
       "file": "Raleway-Regular.ttf",
       "family": "Raleway",
       "weight": 400,
@@ -27,6 +35,22 @@
       "italic": true,
       "sha256": "63f52b6d8e88afa43d94162147ff55846f28af630d834018de5cb7ccc75a8ee8",
       "upstreamUrl": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-Italic.ttf"
+    },
+    {
+      "file": "Raleway-Medium.ttf",
+      "family": "Raleway",
+      "weight": 500,
+      "italic": false,
+      "sha256": "e311be140124865a475c190fbae902656be51ca75f93b8441c76d72dbcb5e199",
+      "upstreamUrl": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-Medium.ttf"
+    },
+    {
+      "file": "Raleway-SemiBold.ttf",
+      "family": "Raleway",
+      "weight": 600,
+      "italic": false,
+      "sha256": "4c18babc02d0e1055675eb617e75fa921a2ed045f260b09e30cfa24be7ff900e",
+      "upstreamUrl": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-SemiBold.ttf"
     },
     {
       "file": "Raleway-Bold.ttf",

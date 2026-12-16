@@ -59,7 +59,7 @@ paths:
                   $schema: "https://openpresentation.org/schema/opf/v1"
                   name: Example
                   design:
-                    theme: minimal
+                    theme: night
                   slides:
                     - id: s1
                       layout: title

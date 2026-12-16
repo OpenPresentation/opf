@@ -207,7 +207,5 @@ export function chartDrawDiagnostics(chart: unknown, resolved: ResolvedChartData
  * theme color) when that does, else black or white ({@link textColorForFill}). The preview and the PPTX export both call it.
  */
 export function markLabelColor(fill: string, text: string, background?: string): string {
-  if ((colorContrast(text, fill) ?? 0) >= 4.5) return text;
-  if (background !== undefined && (colorContrast(background, fill) ?? 0) >= 4.5) return background;
-  return textColorForFill(fill, text);
+  return textColorForFill(fill, text, background);
 }

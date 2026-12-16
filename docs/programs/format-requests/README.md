@@ -23,6 +23,36 @@ supervisor decision on the owner's delegation, and built. The owner can overrule
 and the item that depends on it. Later on 2026-11-25 the owner answered most of the open questions on the review page himself; each row
 in decisions.md says who gave its answer.
 
+## 0.38.0: Report 1 of the decks study
+
+On 2026-12-03 the owner had 200 professionally designed decks studied. The study found that OPF 0.37.1 reaches almost every look, but
+39% of the 99 hand recreations reached theirs only by drawing free shapes at set coordinates. 0.38.0 adds the format items that let the
+common looks be said as constructs. The study's report is private and outside this repository; the item ids in parentheses (F1, F4 and
+so on) are the study's, and each row of [burndown.md](burndown.md) (FR-12 to FR-32) names its own.
+
+- Each item lands whole: schema, validator, both engines, PowerPoint export as native DrawingML and its importer half, the editor, docs,
+  an example, a changelog fragment and tests. The [definition of done](#definition-of-done) below applies unchanged.
+- A breaking rename (FR-14, FR-18, FR-24) has no alias and no deprecated spelling, and comes with an `opf fix` rewrite and every caller in
+  this repository updated together.
+- Default looks stay neutral. The themes of the [design defaults](../design-defaults/README.md) program decide them; this program adds
+  the keys. FR-19 and FR-20 change a default on purpose (title fitting, author chart colors) and are the two exceptions to the invariant
+  that a deck without the new keys draws as before.
+- The study's other items belong to other programs: title-less slides to the format audit, the layout records to layout harvest, the
+  importer and export items to shapes, and the importer and PowerPoint items to native testing, each a row in that program's burndown.
+  Engine items and validation items are ordinary issues and pull requests. Decisions: [decisions.md](decisions.md), "0.38.0".
+
+The 0.37.0 text on this page is kept as history.
+
+### 0.38.0 landing order
+
+| Order | Phase | Items |
+| --- | --- | --- |
+| 1 | 1, started together | FR-14 (F1), FR-13 (F5), FR-12 (F4) |
+| 2 | 1 | FR-18 (F6), FR-19 (F3): the design defaults program waits on F1, F3, F5 and F6 |
+| 3 | 1 | FR-15 (F11), FR-16 (F19), FR-17 (F2), FR-20 (F8), FR-21 (F25) |
+| 4 | 2 (0.39.0) | FR-22 (F9), FR-23 (F7), FR-24 (F10), FR-25 (F13), FR-26 (F20), FR-27 (F23), FR-28 (F22); spans and stagger of FR-15 |
+| 5 | 3 | FR-29 (F14), FR-30 (F12), FR-31 (F16), FR-32 (F21) |
+
 ## Landing order
 
 | Order | Group | Items |

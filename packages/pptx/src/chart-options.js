@@ -96,12 +96,13 @@ export function applyDataLabels(xml, info) {
       return applyDataLabels(group, {...info, kind: line ? 'line' : 'bar', palette, resolved: {...info.resolved, dataLabels}});
     });
   }
-  const {resolved, kind, palette, labelColor, font, textSize, pointCount, highlight} = info;
+  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight} = info;
   const labels = resolved.dataLabels;
   // Where the label sits on its mark: a bar or pie label placed inside the mark, and the labels of an area or a doughnut ring,
   // take the color that contrasts with the mark; every other label keeps the chart text color (as the preview does).
   const inside = kind === 'area' || kind === 'doughnut' || (['bar', 'pie', 'histogram', 'pareto', 'waterfall'].includes(kind) && INSIDE.has(labels.position));
-  const contrast = fill => String(textColorForFill(`#${fill}`, `#${labelColor}`)).replace(/^#/, '').toUpperCase();
+  // DD-01: the text color, else the slide's background color, else black or white (the preview's labelFill).
+  const contrast = fill => String(textColorForFill(`#${fill}`, `#${labelColor}`, background)).replace(/^#/, '').toUpperCase();
   const block = (color, {points = 0, leaderLines = false, fills} = {}) =>
     `<c:dLbls>${Array.from({length: points}, (_, index) => dLbl(index, inside ? contrast(fills?.[index] ?? palette[index % palette.length]) : labelColor, labels, {size: textSize, font})).join('')}` +
     `<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, textSize, font)}${labelFlags(labels, {leaderLines})}</c:dLbls>`;

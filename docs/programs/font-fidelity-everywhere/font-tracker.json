@@ -2,7 +2,7 @@
   "schema": "opf-font-tracker/v1",
   "asOf": "2026-10-02",
   "generatedBy": "scripts/build-font-tracker.mjs",
-  "description": "One record per font family: every font-policy family (169: the 153 the owner reviewed on 2026-09-29 plus the rows added since for Intos, the emoji and math faces and the script-font dependencies). Derived fields come from the policy, the measurement report, the pinned opf-render manifest and symbol-font snapshots, the pinned pptx.gallery card-font snapshot, the committed native PowerPoint comparison output and the committed parity results; next actions and evidence come from font-tracker.overrides.json. The summary's licensing block answers how many fonts there are, how many are open, how many need a replacement and how many have one.",
+  "description": "One record per font family: every font-policy family (172: the 153 the owner reviewed on 2026-09-29 plus the rows added since for Intos, the emoji and math faces and the script-font dependencies). Derived fields come from the policy, the measurement report, the pinned opf-render manifest and symbol-font snapshots, the pinned pptx.gallery card-font snapshot, the committed native PowerPoint comparison output and the committed parity results; next actions and evidence come from font-tracker.overrides.json. The summary's licensing block answers how many fonts there are, how many are open, how many need a replacement and how many have one.",
   "inputs": {
     "galleryPreviewFonts": {
       "file": "docs/programs/font-fidelity-everywhere/font-tracker.gallery-preview-fonts.json",
@@ -16,7 +16,7 @@
     "policy": {
       "file": "spec/reference/font-policy.json",
       "version": 1,
-      "families": 169
+      "families": 172
     },
     "measurementReport": {
       "file": "docs/programs/font-fidelity-everywhere/tracker-inputs/font-replacements-20260923/report.json",
@@ -27,13 +27,13 @@
     },
     "renderManifest": {
       "file": "docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json",
-      "repository": "OpenPresentation/opf-render",
-      "commit": "8738c6598a45d5d5f3d398bea6e776c58d201e2c",
-      "path": "src/font-manifest.js",
-      "capturedAt": "2026-10-10",
+      "repository": "OpenPresentation/opf",
+      "commit": "866e619752949a094aa88101b525fc840f6ec6a0",
+      "path": "packages/render/src/font-manifest.js",
+      "capturedAt": "2026-12-05",
       "manifestVersion": 1,
-      "packages": 66,
-      "faces": 197
+      "packages": 69,
+      "faces": 230
     },
     "parity": {
       "file": "docs/programs/font-fidelity-everywhere/gallery-support/parity/parity-results-2026-10-02-published-0.12.json",
@@ -496,13 +496,13 @@
   },
   "priorityFormula": "score = severity x (valuesOpen x hostFactor + 1). severity is the status severity, plus 0.5 for a visual Latin route whose measured maximum width delta exceeds 5%. valuesOpen counts parity values whose preview uses the family and whose fontResolution is not already pass (real face or metric replacement with the selected name kept). hostFactor is the share of applicable hosts without per-family verification, never below 0.25.",
   "summary": {
-    "records": 169,
-    "inPolicy": 169,
+    "records": 172,
+    "inPolicy": 172,
     "licensing": {
-      "totalFamilies": 169,
+      "totalFamilies": 172,
       "openDirectlyUsable": {
-        "total": 71,
-        "drawnAsItself": 67,
+        "total": 74,
+        "drawnAsItself": 70,
         "openAlias": 4,
         "notBundled": 0,
         "aliases": [
@@ -512,7 +512,7 @@
           "Source Sans Pro"
         ],
         "byLicense": {
-          "OFL-1.1": 71
+          "OFL-1.1": 74
         }
       },
       "needsReplacement": {
@@ -546,19 +546,19 @@
         },
         "replacementFaces": 50,
         "manifestPackagesByLicense": {
-          "OFL-1.1": 66
+          "OFL-1.1": 69
         },
         "manifestFacesByLicense": {
-          "OFL-1.1": 197
+          "OFL-1.1": 230
         },
-        "manifestPackages": 66,
-        "manifestFaces": 197
+        "manifestPackages": 69,
+        "manifestFaces": 230
       }
     },
     "byClass": {
       "proprietary-latin": 53,
       "proprietary-script": 42,
-      "open": 71,
+      "open": 74,
       "special": 3
     },
     "byStatus": {
@@ -569,13 +569,13 @@
       "code-table": 0,
       "visual-gap": 0,
       "script-gap": 25,
-      "baseline-needed": 1,
+      "baseline-needed": 4,
       "metric-measured": 0,
       "documented-visual": 65,
       "qualified": 78
     },
     "byPhase": {
-      "1": 1,
+      "1": 4,
       "2": 0,
       "3": 0,
       "4": 25,
@@ -584,35 +584,35 @@
     "hostVerification": {
       "node": {
         "verified": 145,
-        "unverified": 24,
+        "unverified": 27,
         "NA": 0
       },
       "browser": {
         "verified": 144,
-        "unverified": 25,
+        "unverified": 28,
         "NA": 0
       },
       "editor": {
         "verified": 145,
-        "unverified": 24,
+        "unverified": 27,
         "NA": 0
       },
       "galleryEditor": {
         "verified": 145,
-        "unverified": 24,
+        "unverified": 27,
         "NA": 0
       },
       "galleryCards": {
         "verified": 100,
         "unverified": 44,
-        "NA": 25
+        "NA": 28
       }
     },
     "nativeVerification": {
       "verified": 169,
       "partial": 0,
       "failed": 0,
-      "unverified": 0,
+      "unverified": 3,
       "NA": 0
     },
     "nativeVerifiedFamilies": [
@@ -789,7 +789,7 @@
     "nativePartialFamilies": [],
     "nativeFailedFamilies": [],
     "bundled": {
-      "yes": 169,
+      "yes": 172,
       "no": 0
     },
     "parityRerunNeeded": 7
@@ -1334,7 +1334,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 92
+        "rank": 95
       }
     },
     {
@@ -1364,9 +1364,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -1376,12 +1376,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -1669,7 +1669,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 68
+        "rank": 71
       }
     },
     {
@@ -2256,7 +2256,7 @@
         "valuesAffected": 704,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 93
+        "rank": 96
       }
     },
     {
@@ -2830,7 +2830,7 @@
         "valuesAffected": 704,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 94
+        "rank": 97
       }
     },
     {
@@ -3068,7 +3068,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 79
+        "rank": 82
       }
     },
     {
@@ -3406,7 +3406,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 95
+        "rank": 98
       }
     },
     {
@@ -3744,7 +3744,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 96
+        "rank": 99
       }
     },
     {
@@ -4357,7 +4357,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 97
+        "rank": 100
       }
     },
     {
@@ -4638,7 +4638,7 @@
         "valuesAffected": 3,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 98
+        "rank": 101
       }
     },
     {
@@ -4692,6 +4692,16 @@
             "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
           },
           {
+            "style": "500",
+            "file": "Montserrat_500Medium.ttf",
+            "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+          },
+          {
+            "style": "600",
+            "file": "Montserrat_600SemiBold.ttf",
+            "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+          },
+          {
             "style": "700",
             "file": "Montserrat_700Bold.ttf",
             "sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
@@ -4710,6 +4720,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i",
           "900"
@@ -4900,7 +4912,7 @@
         "valuesAffected": 3,
         "valuesOpen": 3,
         "hostFactor": 0.25,
-        "rank": 59
+        "rank": 62
       }
     },
     {
@@ -5174,7 +5186,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 80
+        "rank": 83
       }
     },
     {
@@ -5381,7 +5393,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 99
+        "rank": 102
       }
     },
     {
@@ -5603,7 +5615,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 100
+        "rank": 103
       }
     },
     {
@@ -6597,7 +6609,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 101
+        "rank": 104
       }
     },
     {
@@ -6817,7 +6829,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 102
+        "rank": 105
       }
     },
     {
@@ -6881,13 +6893,19 @@
             "style": "700i",
             "file": "PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          },
+          {
+            "style": "900",
+            "file": "PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         ],
         "stylesAvailable": [
           "400",
           "400i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -7856,7 +7874,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 103
+        "rank": 106
       }
     },
     {
@@ -8278,7 +8296,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 104
+        "rank": 107
       }
     },
     {
@@ -8529,7 +8547,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 81
+        "rank": 84
       }
     },
     {
@@ -9077,7 +9095,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 82
+        "rank": 85
       }
     },
     {
@@ -9123,6 +9141,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -9133,6 +9156,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -9141,13 +9174,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -9567,7 +9609,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 105
+        "rank": 108
       }
     },
     {
@@ -9621,6 +9663,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -9634,6 +9686,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -10732,6 +10786,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -10742,6 +10801,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -10750,13 +10819,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -11247,7 +11325,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 106
+        "rank": 109
       }
     },
     {
@@ -11462,7 +11540,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 107
+        "rank": 110
       }
     },
     {
@@ -12149,7 +12227,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 61
+        "rank": 64
       }
     },
     {
@@ -12213,13 +12291,19 @@
             "style": "700i",
             "file": "PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          },
+          {
+            "style": "900",
+            "file": "PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         ],
         "stylesAvailable": [
           "400",
           "400i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -12372,7 +12456,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 83
+        "rank": 86
       }
     },
     {
@@ -12706,6 +12790,159 @@
       }
     },
     {
+      "family": "DM Sans",
+      "class": "open",
+      "inPolicy": true,
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "selectedNamePreservedInPptx": true,
+      "pptxNameBasis": "Policy invariant: exporters write the selected family and never a replacement name; the parity typefaces and fontResolution checks read it back",
+      "previewRoute": {
+        "family": "DM Sans",
+        "tier": "real",
+        "kind": "self",
+        "alternates": [],
+        "alternatesBundled": {},
+        "disabledFeatures": [],
+        "decision": null,
+        "source": null,
+        "pendingBundle": null
+      },
+      "bundled": {
+        "yes": true,
+        "applies": "self",
+        "family": "DM Sans",
+        "pack": "open",
+        "packages": [
+          {
+            "name": "@expo-google-fonts/dm-sans",
+            "version": "0.4.2",
+            "pack": "open",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/dm-sans/v/0.4.2",
+            "vendored": "fonts/dm-sans",
+            "license": "OFL-1.1",
+            "reservedFontNames": []
+          }
+        ],
+        "faces": [
+          {
+            "style": "400",
+            "file": "DMSans_400Regular.ttf",
+            "sha256": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec"
+          },
+          {
+            "style": "400i",
+            "file": "DMSans_400Regular_Italic.ttf",
+            "sha256": "2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a"
+          },
+          {
+            "style": "500",
+            "file": "DMSans_500Medium.ttf",
+            "sha256": "568dafd2db3728534b42c064e63ed1ff45ec97739bc21e407123dfddcb2ad255"
+          },
+          {
+            "style": "600",
+            "file": "DMSans_600SemiBold.ttf",
+            "sha256": "b3ee9c6f271318066adae56c3033e6e4192f88f5d127cb507686d89a0a269168"
+          },
+          {
+            "style": "700",
+            "file": "DMSans_700Bold.ttf",
+            "sha256": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc"
+          },
+          {
+            "style": "700i",
+            "file": "DMSans_700Bold_Italic.ttf",
+            "sha256": "4fc78e9e6c6f77055d07cc5d382f449e764083019aae4246bd29df8a9ad7409d"
+          }
+        ],
+        "stylesAvailable": [
+          "400",
+          "400i",
+          "500",
+          "600",
+          "700",
+          "700i"
+        ]
+      },
+      "stylesRequired": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "replacementStylesRequired": null,
+      "stylesRequiredByRole": {},
+      "stylesMissing": [],
+      "stylesExplicitGaps": [],
+      "approximateStyles": [],
+      "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
+      "scripts": [
+        "Latin"
+      ],
+      "measurements": null,
+      "candidates": [],
+      "hostVerification": {
+        "node": "unverified",
+        "browser": "unverified",
+        "editor": "unverified",
+        "galleryEditor": "unverified",
+        "galleryCards": "NA"
+      },
+      "hostLoading": {
+        "node": "only when pack: 'office' is requested (loadOfficeFontRegistry adds the open pack unless includeOpenFonts is false)",
+        "browser": "lazy: the browser loader fetches hash-verified vendored faces on demand (opf-render#54)",
+        "editor": "lazy: the playground loads them on demand (opf-editor#42)",
+        "galleryEditor": "lazy: the font gate loads them on demand from the page's fonts/ directory (opf-editor 0.10.1, pptx-gallery#59: hash-pinned public/opf-editor/lazy-fonts.json, same-origin)",
+        "galleryCards": "no self-hosted card preview"
+      },
+      "nativeVerification": {
+        "status": "unverified",
+        "note": "No native PowerPoint check recorded for this family in docs/evidence."
+      },
+      "acceptance": {
+        "fixture": "pending",
+        "accepted": false,
+        "date": null,
+        "evidence": [],
+        "note": "Own fixture and acceptance record required; grouped work does not transfer acceptance."
+      },
+      "paritySignals": {
+        "source": "parity-results-2026-10-02-published-0.12.json",
+        "totalValues": 850,
+        "valuesAffected": 0,
+        "fontResolution": {
+          "pass": 0,
+          "near": 0,
+          "fail": 0
+        },
+        "statusAtRun": {},
+        "resolvedAtRun": [],
+        "pptxNamedValues": 0,
+        "byDimension": {},
+        "expectedStatusOnMain": "real",
+        "rerunNeeded": false
+      },
+      "phase": 1,
+      "status": "baseline-needed",
+      "statusReason": "bundled with required styles; fresh per-host verification outstanding",
+      "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/dm-sans@0.4.2 instances (no Reserved Font Name; googlefonts/dm-fonts Sans/OFL.txt). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        {
+          "label": "opf-render#50 (open families bundled)",
+          "url": "https://github.com/OpenPresentation/opf-render/pull/50"
+        }
+      ],
+      "priority": {
+        "score": 1,
+        "severity": 1,
+        "valuesAffected": 0,
+        "valuesOpen": 0,
+        "hostFactor": 1,
+        "rank": 54
+      }
+    },
+    {
       "family": "EB Garamond",
       "class": "open",
       "inPolicy": true,
@@ -12913,7 +13150,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 108
+        "rank": 111
       }
     },
     {
@@ -13530,7 +13767,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 69
+        "rank": 72
       }
     },
     {
@@ -13580,6 +13817,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -13593,6 +13840,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -13752,7 +14001,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 109
+        "rank": 112
       }
     },
     {
@@ -14006,7 +14255,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 54
+        "rank": 55
       }
     },
     {
@@ -14260,7 +14509,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 55
+        "rank": 56
       }
     },
     {
@@ -14877,7 +15126,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 62
+        "rank": 65
       }
     },
     {
@@ -15087,7 +15336,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 110
+        "rank": 113
       }
     },
     {
@@ -15376,7 +15625,7 @@
         "valuesAffected": 6,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 111
+        "rank": 114
       }
     },
     {
@@ -15422,6 +15671,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -15432,6 +15686,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -15440,13 +15704,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -15657,7 +15930,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 56
+        "rank": 57
       }
     },
     {
@@ -16005,7 +16278,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 70
+        "rank": 73
       }
     },
     {
@@ -17316,6 +17589,159 @@
       }
     },
     {
+      "family": "Inter",
+      "class": "open",
+      "inPolicy": true,
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "selectedNamePreservedInPptx": true,
+      "pptxNameBasis": "Policy invariant: exporters write the selected family and never a replacement name; the parity typefaces and fontResolution checks read it back",
+      "previewRoute": {
+        "family": "Inter",
+        "tier": "real",
+        "kind": "self",
+        "alternates": [],
+        "alternatesBundled": {},
+        "disabledFeatures": [],
+        "decision": null,
+        "source": null,
+        "pendingBundle": null
+      },
+      "bundled": {
+        "yes": true,
+        "applies": "self",
+        "family": "Inter",
+        "pack": "open",
+        "packages": [
+          {
+            "name": "@expo-google-fonts/inter",
+            "version": "0.4.2",
+            "pack": "open",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/inter/v/0.4.2",
+            "vendored": "fonts/inter",
+            "license": "OFL-1.1",
+            "reservedFontNames": []
+          }
+        ],
+        "faces": [
+          {
+            "style": "400",
+            "file": "Inter_400Regular.ttf",
+            "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50"
+          },
+          {
+            "style": "400i",
+            "file": "Inter_400Regular_Italic.ttf",
+            "sha256": "c8c09e4bd08de7b901b4561f16ce9bb1ab3ffa420cfaef9f2a40286e14300e75"
+          },
+          {
+            "style": "500",
+            "file": "Inter_500Medium.ttf",
+            "sha256": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5"
+          },
+          {
+            "style": "600",
+            "file": "Inter_600SemiBold.ttf",
+            "sha256": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841"
+          },
+          {
+            "style": "700",
+            "file": "Inter_700Bold.ttf",
+            "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e"
+          },
+          {
+            "style": "700i",
+            "file": "Inter_700Bold_Italic.ttf",
+            "sha256": "bcc655acbd25f44eed4894f3c65f836503476db411c540d8dd5b616ef60c1825"
+          }
+        ],
+        "stylesAvailable": [
+          "400",
+          "400i",
+          "500",
+          "600",
+          "700",
+          "700i"
+        ]
+      },
+      "stylesRequired": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "replacementStylesRequired": null,
+      "stylesRequiredByRole": {},
+      "stylesMissing": [],
+      "stylesExplicitGaps": [],
+      "approximateStyles": [],
+      "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
+      "scripts": [
+        "Latin"
+      ],
+      "measurements": null,
+      "candidates": [],
+      "hostVerification": {
+        "node": "unverified",
+        "browser": "unverified",
+        "editor": "unverified",
+        "galleryEditor": "unverified",
+        "galleryCards": "NA"
+      },
+      "hostLoading": {
+        "node": "only when pack: 'office' is requested (loadOfficeFontRegistry adds the open pack unless includeOpenFonts is false)",
+        "browser": "lazy: the browser loader fetches hash-verified vendored faces on demand (opf-render#54)",
+        "editor": "lazy: the playground loads them on demand (opf-editor#42)",
+        "galleryEditor": "lazy: the font gate loads them on demand from the page's fonts/ directory (opf-editor 0.10.1, pptx-gallery#59: hash-pinned public/opf-editor/lazy-fonts.json, same-origin)",
+        "galleryCards": "no self-hosted card preview"
+      },
+      "nativeVerification": {
+        "status": "unverified",
+        "note": "No native PowerPoint check recorded for this family in docs/evidence."
+      },
+      "acceptance": {
+        "fixture": "pending",
+        "accepted": false,
+        "date": null,
+        "evidence": [],
+        "note": "Own fixture and acceptance record required; grouped work does not transfer acceptance."
+      },
+      "paritySignals": {
+        "source": "parity-results-2026-10-02-published-0.12.json",
+        "totalValues": 850,
+        "valuesAffected": 0,
+        "fontResolution": {
+          "pass": 0,
+          "near": 0,
+          "fail": 0
+        },
+        "statusAtRun": {},
+        "resolvedAtRun": [],
+        "pptxNamedValues": 0,
+        "byDimension": {},
+        "expectedStatusOnMain": "real",
+        "rerunNeeded": false
+      },
+      "phase": 1,
+      "status": "baseline-needed",
+      "statusReason": "bundled with required styles; fresh per-host verification outstanding",
+      "nextAction": "Bundled (DD-03): 400, 500, 600, 700 and the 400 and 700 italics, @expo-google-fonts/inter@0.4.2 instances (rsms/inter v4.1 LICENSE.txt declares no Reserved Font Name). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        {
+          "label": "opf-render#50 (open families bundled)",
+          "url": "https://github.com/OpenPresentation/opf-render/pull/50"
+        }
+      ],
+      "priority": {
+        "score": 1,
+        "severity": 1,
+        "valuesAffected": 0,
+        "valuesOpen": 0,
+        "hostFactor": 1,
+        "rank": 58
+      }
+    },
+    {
       "family": "Intos",
       "class": "open",
       "inPolicy": true,
@@ -17542,7 +17968,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 112
+        "rank": 115
       }
     },
     {
@@ -17772,7 +18198,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 113
+        "rank": 116
       }
     },
     {
@@ -17998,7 +18424,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 114
+        "rank": 117
       }
     },
     {
@@ -18224,7 +18650,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 115
+        "rank": 118
       }
     },
     {
@@ -18566,7 +18992,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 63
+        "rank": 66
       }
     },
     {
@@ -19459,6 +19885,161 @@
       }
     },
     {
+      "family": "Lato",
+      "class": "open",
+      "inPolicy": true,
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "selectedNamePreservedInPptx": true,
+      "pptxNameBasis": "Policy invariant: exporters write the selected family and never a replacement name; the parity typefaces and fontResolution checks read it back",
+      "previewRoute": {
+        "family": "Lato",
+        "tier": "real",
+        "kind": "self",
+        "alternates": [],
+        "alternatesBundled": {},
+        "disabledFeatures": [],
+        "decision": null,
+        "source": null,
+        "pendingBundle": null
+      },
+      "bundled": {
+        "yes": true,
+        "applies": "self",
+        "family": "Lato",
+        "pack": "open",
+        "packages": [
+          {
+            "name": "lato",
+            "version": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+            "pack": "open",
+            "source": "https://github.com/google/fonts/tree/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato",
+            "vendored": "fonts/lato",
+            "license": "OFL-1.1",
+            "reservedFontNames": [
+              "Lato"
+            ]
+          }
+        ],
+        "faces": [
+          {
+            "style": "300",
+            "file": "Lato-Light.ttf",
+            "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08"
+          },
+          {
+            "style": "400",
+            "file": "Lato-Regular.ttf",
+            "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+          },
+          {
+            "style": "400i",
+            "file": "Lato-Italic.ttf",
+            "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786"
+          },
+          {
+            "style": "700",
+            "file": "Lato-Bold.ttf",
+            "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+          },
+          {
+            "style": "700i",
+            "file": "Lato-BoldItalic.ttf",
+            "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8"
+          },
+          {
+            "style": "900",
+            "file": "Lato-Black.ttf",
+            "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337"
+          }
+        ],
+        "stylesAvailable": [
+          "300",
+          "400",
+          "400i",
+          "700",
+          "700i",
+          "900"
+        ]
+      },
+      "stylesRequired": [
+        "400",
+        "400i",
+        "700",
+        "700i"
+      ],
+      "replacementStylesRequired": null,
+      "stylesRequiredByRole": {},
+      "stylesMissing": [],
+      "stylesExplicitGaps": [],
+      "approximateStyles": [],
+      "stylesBasis": "assumed: four styles for Latin faces, regular and bold for script faces",
+      "scripts": [
+        "Latin"
+      ],
+      "measurements": null,
+      "candidates": [],
+      "hostVerification": {
+        "node": "unverified",
+        "browser": "unverified",
+        "editor": "unverified",
+        "galleryEditor": "unverified",
+        "galleryCards": "NA"
+      },
+      "hostLoading": {
+        "node": "only when pack: 'office' is requested (loadOfficeFontRegistry adds the open pack unless includeOpenFonts is false)",
+        "browser": "lazy: the browser loader fetches hash-verified vendored faces on demand (opf-render#54)",
+        "editor": "lazy: the playground loads them on demand (opf-editor#42)",
+        "galleryEditor": "lazy: the font gate loads them on demand from the page's fonts/ directory (opf-editor 0.10.1, pptx-gallery#59: hash-pinned public/opf-editor/lazy-fonts.json, same-origin)",
+        "galleryCards": "no self-hosted card preview"
+      },
+      "nativeVerification": {
+        "status": "unverified",
+        "note": "No native PowerPoint check recorded for this family in docs/evidence."
+      },
+      "acceptance": {
+        "fixture": "pending",
+        "accepted": false,
+        "date": null,
+        "evidence": [],
+        "note": "Own fixture and acceptance record required; grouped work does not transfer acceptance."
+      },
+      "paritySignals": {
+        "source": "parity-results-2026-10-02-published-0.12.json",
+        "totalValues": 850,
+        "valuesAffected": 0,
+        "fontResolution": {
+          "pass": 0,
+          "near": 0,
+          "fail": 0
+        },
+        "statusAtRun": {},
+        "resolvedAtRun": [],
+        "pptxNamedValues": 0,
+        "byDimension": {},
+        "expectedStatusOnMain": "real",
+        "rerunNeeded": false
+      },
+      "phase": 1,
+      "status": "baseline-needed",
+      "statusReason": "bundled with required styles; fresh per-host verification outstanding",
+      "nextAction": "Bundled (DD-03): 300, 400, 700, 900 and the 400 and 700 italics, the unmodified google/fonts ofl/lato statics at 23e54b51ddff (Reserved Font Name \"Lato\"; that release has no 500 or 600). Every face paints as itself and distinctly in resvg. Remaining: per-host acceptance and a PowerPoint pass of the weight faces.",
+      "evidence": [
+        {
+          "label": "opf-render#50 (open families bundled)",
+          "url": "https://github.com/OpenPresentation/opf-render/pull/50"
+        }
+      ],
+      "priority": {
+        "score": 1,
+        "severity": 1,
+        "valuesAffected": 0,
+        "valuesOpen": 0,
+        "hostFactor": 1,
+        "rank": 59
+      }
+    },
+    {
       "family": "Leelawadee UI",
       "class": "proprietary-script",
       "inPolicy": true,
@@ -19911,7 +20492,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 116
+        "rank": 119
       }
     },
     {
@@ -20148,7 +20729,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 117
+        "rank": 120
       }
     },
     {
@@ -20385,7 +20966,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 118
+        "rank": 121
       }
     },
     {
@@ -20596,7 +21177,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 119
+        "rank": 122
       }
     },
     {
@@ -20797,7 +21378,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 120
+        "rank": 123
       }
     },
     {
@@ -21037,7 +21618,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 84
+        "rank": 87
       }
     },
     {
@@ -21091,6 +21672,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -21104,6 +21695,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -21301,7 +21894,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 71
+        "rank": 74
       }
     },
     {
@@ -21355,6 +21948,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -21368,6 +21971,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -21545,7 +22150,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 85
+        "rank": 88
       }
     },
     {
@@ -21951,9 +22556,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -21963,12 +22568,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -22802,7 +23407,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 121
+        "rank": 124
       }
     },
     {
@@ -23221,7 +23826,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 64
+        "rank": 67
       }
     },
     {
@@ -23457,7 +24062,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 86
+        "rank": 89
       }
     },
     {
@@ -23876,7 +24481,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 65
+        "rank": 68
       }
     },
     {
@@ -24218,7 +24823,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 72
+        "rank": 75
       }
     },
     {
@@ -24553,7 +25158,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 73
+        "rank": 76
       }
     },
     {
@@ -24603,6 +25208,16 @@
             "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
           },
           {
+            "style": "500",
+            "file": "Montserrat_500Medium.ttf",
+            "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+          },
+          {
+            "style": "600",
+            "file": "Montserrat_600SemiBold.ttf",
+            "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+          },
+          {
             "style": "700",
             "file": "Montserrat_700Bold.ttf",
             "sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
@@ -24621,6 +25236,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i",
           "900"
@@ -24777,7 +25394,7 @@
         "valuesAffected": 5,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 122
+        "rank": 125
       }
     },
     {
@@ -25422,9 +26039,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -25434,12 +26051,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -25761,9 +26378,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-color-emoji",
-            "version": "0.4.7",
+            "version": "0.4.8",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.7",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.8",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -25773,7 +26390,7 @@
           {
             "style": "400",
             "file": "400Regular/NotoColorEmoji_400Regular.ttf",
-            "sha256": "ad4a3478943b88660a194d1434793bc02c8007819f2d1e7da9ede289e78f9ca7"
+            "sha256": "d8c8a5e2eaecf93bf46be895640139d344ace174e2cdb6b0d988f7e83fd97844"
           }
         ],
         "stylesAvailable": [
@@ -25907,7 +26524,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 123
+        "rank": 126
       }
     },
     {
@@ -26060,7 +26677,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 57
+        "rank": 60
       }
     },
     {
@@ -26288,7 +26905,7 @@
         "valuesAffected": 2,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 124
+        "rank": 127
       }
     },
     {
@@ -26506,7 +27123,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 125
+        "rank": 128
       }
     },
     {
@@ -26750,7 +27367,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 126
+        "rank": 129
       }
     },
     {
@@ -26958,7 +27575,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 127
+        "rank": 130
       }
     },
     {
@@ -27176,7 +27793,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 128
+        "rank": 131
       }
     },
     {
@@ -27403,7 +28020,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 129
+        "rank": 132
       }
     },
     {
@@ -27433,9 +28050,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-devanagari",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-devanagari/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -27445,12 +28062,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansDevanagari_400Regular.ttf",
-            "sha256": "084a94d89eb54aafb93a056e15425c34fd859f6342875165d304837b3bcfc2d2"
+            "sha256": "30f20b135b2b7b8c370ea30dd8c88f5174c1209f0373534ad4c814717f375b9e"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansDevanagari_700Bold.ttf",
-            "sha256": "67f1ec9e2ac30b261090e32953b2df0adf6c942ab26ac47efb490fa7315bddab"
+            "sha256": "614d1bf087d082e88f0802a6259d96ec846351c0a6fb736294af01fadd09ebac"
           }
         ],
         "stylesAvailable": [
@@ -27632,7 +28249,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 130
+        "rank": 133
       }
     },
     {
@@ -27861,7 +28478,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 131
+        "rank": 134
       }
     },
     {
@@ -27891,9 +28508,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-georgian",
-            "version": "0.4.3",
+            "version": "0.4.4",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-georgian/v/0.4.3",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-georgian/v/0.4.4",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -27903,12 +28520,12 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansGeorgian_400Regular.ttf",
-            "sha256": "35b1dc2d78025505b6d4b7977960060fdb0a9a0dfb21c356fe8ca554172e8f00"
+            "sha256": "78783e9fe5330b28952ee2433340b3f0632974ba854fcbcf83efff1d9bad1574"
           },
           {
             "style": "700",
             "file": "700Bold/NotoSansGeorgian_700Bold.ttf",
-            "sha256": "4570253cfb7d734286d56ab3ecff6e4ef2cfe9d77c37dc9e739360da89dccc15"
+            "sha256": "13e854391de82fcc9eb994558233d61de1b7d615883fd5bf87aa61b611c74b94"
           }
         ],
         "stylesAvailable": [
@@ -28079,7 +28696,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 132
+        "rank": 135
       }
     },
     {
@@ -28304,7 +28921,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 133
+        "rank": 136
       }
     },
     {
@@ -28529,7 +29146,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 134
+        "rank": 137
       }
     },
     {
@@ -28756,7 +29373,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 135
+        "rank": 138
       }
     },
     {
@@ -28993,7 +29610,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 136
+        "rank": 139
       }
     },
     {
@@ -29218,7 +29835,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 137
+        "rank": 140
       }
     },
     {
@@ -29445,7 +30062,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 138
+        "rank": 141
       }
     },
     {
@@ -29685,7 +30302,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 139
+        "rank": 142
       }
     },
     {
@@ -29893,7 +30510,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 140
+        "rank": 143
       }
     },
     {
@@ -30118,7 +30735,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 141
+        "rank": 144
       }
     },
     {
@@ -30291,7 +30908,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 142
+        "rank": 145
       }
     },
     {
@@ -30321,9 +30938,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-sans-mongolian",
-            "version": "0.4.1",
+            "version": "0.4.2",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-mongolian/v/0.4.1",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-sans-mongolian/v/0.4.2",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -30333,7 +30950,7 @@
           {
             "style": "400",
             "file": "400Regular/NotoSansMongolian_400Regular.ttf",
-            "sha256": "7c0edce49dfc23a2f7b5697df7d73b0dad24c8bb751a1ea1a4b9b59fc849f481"
+            "sha256": "009317e64d43aae7daa08657d1dd0259c5f603faba1ee8f4b4d729b8c462864d"
           }
         ],
         "stylesAvailable": [
@@ -30501,7 +31118,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 143
+        "rank": 146
       }
     },
     {
@@ -30713,7 +31330,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 144
+        "rank": 147
       }
     },
     {
@@ -30938,7 +31555,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 145
+        "rank": 148
       }
     },
     {
@@ -31175,7 +31792,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 146
+        "rank": 149
       }
     },
     {
@@ -31383,7 +32000,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 147
+        "rank": 150
       }
     },
     {
@@ -31591,7 +32208,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 148
+        "rank": 151
       }
     },
     {
@@ -31816,7 +32433,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 149
+        "rank": 152
       }
     },
     {
@@ -32052,7 +32669,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 150
+        "rank": 153
       }
     },
     {
@@ -32277,7 +32894,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 151
+        "rank": 154
       }
     },
     {
@@ -32485,7 +33102,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 152
+        "rank": 155
       }
     },
     {
@@ -32714,7 +33331,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 153
+        "rank": 156
       }
     },
     {
@@ -32929,7 +33546,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 154
+        "rank": 157
       }
     },
     {
@@ -33137,7 +33754,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 155
+        "rank": 158
       }
     },
     {
@@ -33479,7 +34096,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 66
+        "rank": 69
       }
     },
     {
@@ -33710,7 +34327,7 @@
         "valuesAffected": 7,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 156
+        "rank": 159
       }
     },
     {
@@ -33988,7 +34605,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 58
+        "rank": 61
       }
     },
     {
@@ -34048,13 +34665,19 @@
             "style": "700i",
             "file": "PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          },
+          {
+            "style": "900",
+            "file": "PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         ],
         "stylesAvailable": [
           "400",
           "400i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -34210,7 +34833,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 157
+        "rank": 160
       }
     },
     {
@@ -34552,7 +35175,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 74
+        "rank": 77
       }
     },
     {
@@ -34752,7 +35375,7 @@
         "valuesAffected": 3,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 158
+        "rank": 161
       }
     },
     {
@@ -34984,7 +35607,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 159
+        "rank": 162
       }
     },
     {
@@ -35324,6 +35947,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "Raleway-Light.ttf",
+            "sha256": "02fdd3ead5a2927391ec2dfc2dcd3ab5b6fc6d33698e24c43b46cdcb88870c70"
+          },
+          {
             "style": "400",
             "file": "Raleway-Regular.ttf",
             "sha256": "cb70f8815eecd850263d54fa59286377b1d7362bec612e981155a00039d8b513"
@@ -35332,6 +35960,16 @@
             "style": "400i",
             "file": "Raleway-Italic.ttf",
             "sha256": "63f52b6d8e88afa43d94162147ff55846f28af630d834018de5cb7ccc75a8ee8"
+          },
+          {
+            "style": "500",
+            "file": "Raleway-Medium.ttf",
+            "sha256": "e311be140124865a475c190fbae902656be51ca75f93b8441c76d72dbcb5e199"
+          },
+          {
+            "style": "600",
+            "file": "Raleway-SemiBold.ttf",
+            "sha256": "4c18babc02d0e1055675eb617e75fa921a2ed045f260b09e30cfa24be7ff900e"
           },
           {
             "style": "700",
@@ -35345,8 +35983,11 @@
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -35491,7 +36132,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 160
+        "rank": 163
       }
     },
     {
@@ -35569,6 +36210,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -35579,7 +36225,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -35743,7 +36390,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 161
+        "rank": 164
       }
     },
     {
@@ -35951,7 +36598,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 162
+        "rank": 165
       }
     },
     {
@@ -36174,7 +36821,7 @@
         "valuesAffected": 3,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 163
+        "rank": 166
       }
     },
     {
@@ -36380,7 +37027,7 @@
         "valuesAffected": 848,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 164
+        "rank": 167
       }
     },
     {
@@ -37132,6 +37779,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -37142,6 +37794,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -37150,13 +37812,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37386,6 +38057,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -37396,6 +38072,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -37404,13 +38090,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37678,6 +38373,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -37688,7 +38388,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -37996,9 +38697,9 @@
         "packages": [
           {
             "name": "@expo-google-fonts/noto-color-emoji",
-            "version": "0.4.7",
+            "version": "0.4.8",
             "pack": "scripts",
-            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.7",
+            "source": "https://www.npmjs.com/package/@expo-google-fonts/noto-color-emoji/v/0.4.8",
             "vendored": null,
             "license": "OFL-1.1",
             "reservedFontNames": []
@@ -38008,7 +38709,7 @@
           {
             "style": "400",
             "file": "400Regular/NotoColorEmoji_400Regular.ttf",
-            "sha256": "ad4a3478943b88660a194d1434793bc02c8007819f2d1e7da9ede289e78f9ca7"
+            "sha256": "d8c8a5e2eaecf93bf46be895640139d344ace174e2cdb6b0d988f7e83fd97844"
           }
         ],
         "stylesAvailable": [
@@ -38266,7 +38967,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 87
+        "rank": 90
       }
     },
     {
@@ -38348,6 +39049,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -38358,7 +39064,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -38549,7 +39256,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 75
+        "rank": 78
       }
     },
     {
@@ -38631,6 +39338,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -38641,7 +39353,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -38949,6 +39662,11 @@
             "style": "700i",
             "file": "RedHatDisplay_700Bold_Italic.ttf",
             "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc"
+          },
+          {
+            "style": "900",
+            "file": "RedHatDisplay_900Black.ttf",
+            "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249"
           }
         ],
         "stylesAvailable": [
@@ -38959,7 +39677,8 @@
           "600",
           "600i",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -39147,7 +39866,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 76
+        "rank": 79
       }
     },
     {
@@ -40071,7 +40790,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 88
+        "rank": 91
       }
     },
     {
@@ -40441,7 +41160,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 77
+        "rank": 80
       }
     },
     {
@@ -40987,6 +41706,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -40997,6 +41721,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -41005,13 +41739,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -41169,7 +41912,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 165
+        "rank": 168
       }
     },
     {
@@ -41211,6 +41954,11 @@
         ],
         "faces": [
           {
+            "style": "300",
+            "file": "SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          },
+          {
             "style": "400",
             "file": "SourceSans3-Regular.ttf",
             "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f"
@@ -41221,6 +41969,16 @@
             "sha256": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4"
           },
           {
+            "style": "500",
+            "file": "SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          },
+          {
+            "style": "600",
+            "file": "SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          },
+          {
             "style": "700",
             "file": "SourceSans3-Bold.ttf",
             "sha256": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a"
@@ -41229,13 +41987,22 @@
             "style": "700i",
             "file": "SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          },
+          {
+            "style": "900",
+            "file": "SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         ],
         "stylesAvailable": [
+          "300",
           "400",
           "400i",
+          "500",
+          "600",
           "700",
-          "700i"
+          "700i",
+          "900"
         ]
       },
       "stylesRequired": [
@@ -41410,7 +42177,7 @@
         "valuesAffected": 1,
         "valuesOpen": 1,
         "hostFactor": 0.25,
-        "rank": 78
+        "rank": 81
       }
     },
     {
@@ -41589,7 +42356,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 166
+        "rank": 169
       }
     },
     {
@@ -42034,7 +42801,7 @@
         "valuesAffected": 3,
         "valuesOpen": 3,
         "hostFactor": 0.25,
-        "rank": 60
+        "rank": 63
       }
     },
     {
@@ -42412,7 +43179,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 89
+        "rank": 92
       }
     },
     {
@@ -42741,6 +43508,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -42754,6 +43531,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -42994,6 +43773,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -43007,6 +43796,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -43473,7 +44264,7 @@
         "valuesAffected": 1,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 167
+        "rank": 170
       }
     },
     {
@@ -43679,7 +44470,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 168
+        "rank": 171
       }
     },
     {
@@ -44075,6 +44866,16 @@
             "sha256": "9e77e88c4713c641faa7385d8c367a52542969fcb24022fc649c06422ad721f5"
           },
           {
+            "style": "500",
+            "file": "Figtree_500Medium.ttf",
+            "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4"
+          },
+          {
+            "style": "600",
+            "file": "Figtree_600SemiBold.ttf",
+            "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960"
+          },
+          {
             "style": "700",
             "file": "Figtree_700Bold.ttf",
             "sha256": "183bf1a8523731738c72be9aa8236453a21d6a3ed70bd8e5266723b212331dc4"
@@ -44088,6 +44889,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -44647,7 +45450,7 @@
         "valuesAffected": 2,
         "valuesOpen": 2,
         "hostFactor": 0.25,
-        "rank": 67
+        "rank": 70
       }
     },
     {
@@ -44701,6 +45504,16 @@
             "sha256": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
           },
           {
+            "style": "500",
+            "file": "Montserrat_500Medium.ttf",
+            "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+          },
+          {
+            "style": "600",
+            "file": "Montserrat_600SemiBold.ttf",
+            "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+          },
+          {
             "style": "700",
             "file": "Montserrat_700Bold.ttf",
             "sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
@@ -44719,6 +45532,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i",
           "900"
@@ -45613,7 +46428,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 90
+        "rank": 93
       }
     },
     {
@@ -45991,7 +46806,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 91
+        "rank": 94
       }
     },
     {
@@ -46041,6 +46856,16 @@
             "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada"
           },
           {
+            "style": "500",
+            "file": "WorkSans_500Medium.ttf",
+            "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b"
+          },
+          {
+            "style": "600",
+            "file": "WorkSans_600SemiBold.ttf",
+            "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1"
+          },
+          {
             "style": "700",
             "file": "WorkSans_700Bold.ttf",
             "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2"
@@ -46054,6 +46879,8 @@
         "stylesAvailable": [
           "400",
           "400i",
+          "500",
+          "600",
           "700",
           "700i"
         ]
@@ -46208,7 +47035,7 @@
         "valuesAffected": 0,
         "valuesOpen": 0,
         "hostFactor": 0.25,
-        "rank": 169
+        "rank": 172
       }
     },
     {

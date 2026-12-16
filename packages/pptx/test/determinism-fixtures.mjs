@@ -5,7 +5,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {observeLanguage} from '../dist/script-fonts.js';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');

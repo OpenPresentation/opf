@@ -61,7 +61,7 @@ for (const version of VERSIONS) {
       const { members } = loadWorkspace(tree);
       const peers = path.join(tree, 'packages/javascript/src/node/peers.ts');
       assert.deepEqual([...checkVersions(members), ...checkPeerRanges(members, existsSync(peers) ? readFileSync(peers, 'utf8') : null)], []);
-      for (const { dir, manifest } of members.filter(({ manifest }) => manifest.name.startsWith('@openpresentation/') && manifest.name !== '@openpresentation/integration')) {
+      for (const { dir, manifest } of members.filter(({ manifest }) => manifest.name.startsWith('@openpresentation/') && !manifest.private)) {
         assert.match(manifest.version, VERSION, dir);
         assert.equal(manifest.version, version, dir);
       }

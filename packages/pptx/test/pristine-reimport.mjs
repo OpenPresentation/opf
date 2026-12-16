@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 
-// RR-94: an unedited OPF export re-imports without a reflow diagnostic per tagged group, and an image authored from a relative
-// path or URL gets that source back instead of a base64 data: URI. An edited group (text, geometry) still reports.
+// RR-94: an unedited OPF export re-imports without a reflow diagnostic per tagged group, and an image authored from a URL gets that
+// source back instead of a base64 data: URI. I4: an image authored from a relative path imports as its embedded bytes (a data: URI),
+// because the path resolves only beside the source deck. An edited group (text, geometry) still reports.
 const enc = new TextEncoder(), dec = new TextDecoder();
 const options = {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'};
 const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP8z8Dwn4GBgYEJRGAQAAAFHwEBjUa2uAAAAABJRU5ErkJggg==', 'base64')); // a 2x2 PNG
@@ -68,14 +69,15 @@ const entries = await exportDeck(deck);
   assert.ok(!reflow(issues).some(issue => issue.code !== 'heading-import-reflow'), 'Only the unsigned groups report.');
 }
 
-// Images: the authored relative path or URL comes back while the picture bytes still match.
+// Images: the authored URL comes back while the picture bytes still match; a relative path imports as the picture's bytes (I4).
 const imageDeck = image => ({slides: [{title: 'Picture', blocks: [{region: 'start',image}, {region: 'center+end',text: 'Beside the picture.'}]}]});
 const withAssets = {imageResolver: src => (src.endsWith('.png') ? {data: png, mediaType: 'image/png'} : undefined)};
+const embedded = `data:image/png;base64,${Buffer.from(png).toString('base64')}`;
 for (const src of ['./pics/chart.png', 'pics/my chart.png', 'https://example.com/pics/chart.png']) {
   const imageEntries = await exportDeck(imageDeck(src), withAssets);
   const {issues, imported} = await read(imageEntries);
   assert.deepEqual(issues, [], `${src}: a pristine picture re-imports quietly.`);
-  assert.equal(imageOf(imported.slides[0]).src, src, `${src}: the authored source is restored.`);
+  assert.equal(imageOf(imported.slides[0]).src, src.startsWith('https:') ? src : embedded, `${src}: the URL is restored, a relative path imports as the picture's bytes.`);
   // Replacing the picture bytes (a different image dropped in PowerPoint) keeps the data: URI.
   const media = Object.keys(imageEntries).find(path => /^ppt\/media\/.*\.png$/.test(path));
   const replaced = {...imageEntries, [media]: Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64'))};

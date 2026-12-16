@@ -20,7 +20,7 @@ kind and then by id:
   "default": {
     "source": "https://www.pptx.gallery",
     "layouts": { "two-column": { "name": "Two column", "regions": [{ "name": "title" }, { "direction": "row", "regions": [{ "name": "first", "accepts": ["text"], "flow": "auto" }, { "name": "second", "accepts": ["text"], "flow": "auto" }] }] } },
-    "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+    "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
   },
   "acme": { "source": "pkg:@acme/opf-catalog", "layouts": { "hero": { "name": "Hero", "regions": [{ "name": "title" }, { "name": "media", "accepts": ["image"], "max": 1 }] } } },
   "custom": { "layouts": { "q4-special": { "name": "Q4 special", "regions": [{ "name": "title" }, { "name": "chart", "accepts": ["chart"], "max": 1 }] } } }
@@ -110,8 +110,10 @@ resolving again.
 | `catalogIndexes` | Each kind's `index.json` |
 | `catalogManifest` | A content hash per kind, and the pptx.gallery commit of the one-time 1.x snapshot (never re-synced: records have been authored in the gallery package since 2.0.0) |
 
-`@openpresentation/gallery/previews` exports the static HTML layout previews: `layoutPreviews`, `layoutPreviewIndex`,
-`layoutPreviewSlugs`, `getLayoutPreview` and `hasLayoutPreview`.
+`@openpresentation/gallery/previews` exports the static SVG layout previews: `layoutPreviews`, `layoutPreviewIndex`,
+`layoutPreviewSlugs`, `getLayoutPreview` and `hasLayoutPreview` for each layout's sample slide on the default theme, and
+`darkLayoutPreviews`, `darkLayoutPreviewIndex` and `getLayoutPreview(id, "dark")` for the same slide on the dark theme.
+`layoutPreviewSamples` names the photographs a preview embeds, with their license.
 
 The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 4` (exported from core).
 This package compatibility generation is separate from the layout schema URI: layout records retain
@@ -180,7 +182,9 @@ display metadata (`catalogDisplay`).
 When nothing names a theme, color scheme or font scheme, or a reference resolves nowhere, every engine draws with the
 same engine defaults: [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), exported as
 `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`. They are the drawing fields of
-the gallery's `minimal`, `cool-horizon` and `aptos` records, compiled into code.
+the gallery's default theme `studio` (its off-white `light1` background, widescreen size and variants), its `studio` color
+scheme and the `figtree` font scheme, compiled into code (DD-07b), so a deck that names no theme draws as one that names
+`studio`, with or without the gallery registered.
 
 ## Ownership
 
@@ -222,12 +226,36 @@ are never deprecated, because published core 0.25.0 depends on `^5.0.0`; the sha
 
 A theme record may list `variants`, an array of `{ "id", "name", "variant" }` whose `variant` is a value of `design.variant`
 (a background slot such as `"dark1"`, or `{ "background", "accents" }`; the same definition, `ColorVariant` in
-`opf.schema.json`, validates it). Gallery 4 gives `minimal`, `classic` and `bold` four each: `light`, `light-alt`, `dark`
-and `dark-alt`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
+`opf.schema.json`, validates it). The wave 1 themes (DD-07) give four each, named for their grounds: `studio` has `light`, `sand`, `accent` and
+`ink`; `night` has `dark`, `panel`, `light-break` and `light`; `gazette` has `light`, `cream`, `accent` and `moss`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
 the engines read only `design.variant`. Light and dark are therefore variants of every theme, and gallery 4 has no `dark`
-theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use a theme with a dark variant, for
-example `{ "theme": "classic", "variant": "dark1" }`, and `colorScheme: "boost"` with `fontScheme: "seaford"` for the old
-dark look.
+theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use the dark theme `night`, or a theme with
+a dark variant, for example `{ "theme": "studio", "variant": "dark2" }` (studio's ink).
+
+### Furniture is off; a theme has one mark (DD-06)
+
+No default sets page furniture. The engine draws no header, footer, slide number, section label, logo tile or watermark
+unless the deck's `design` names one, no theme, layout or font-scheme record adds one, and the starter and the gallery
+example decks set none (designed decks rarely repeat any of them: the design-defaults target T6 allows a page number on at
+most 0.12 of a deck's slides and a fixed eyebrow on at most 0.17). The furniture example is
+`examples/technical/header-footer-logo-set.opf.json`, which sets a header, a footer and a watermark itself.
+
+What recurs instead is one small mark per theme. Today every wave 1 theme has the same kind, because the only mark a
+record can ask for is the title region's `rule` of a layout record (LH-130): a short rule (80 by 5 px at a 720 px short
+edge) above the display title of a cover, a section, a statement, a closing and the other role layouts, never on a
+content slide and never together with a tag. The theme gives it its color:
+
+| Theme | Its one mark | Drawn as |
+| --- | --- | --- |
+| `studio` | A short sea-green rule above display titles | `accent1` on the off-white and sand grounds; the text color on the ink and sea-green grounds, where the accent is under 4.5:1 |
+| `night` | A short citron rule above display titles, the theme's "one accent used as a line" | `accent1` on charcoal and panel; `accent6` on the light break |
+| `gazette` | A short brick rule above display titles | `accent1` on paper and cream; the text color on the moss and brick grounds |
+
+A deck that needs more (a page number for a printed handout, a confidentiality line) sets `design.footer` itself; that
+is the deck's choice, not a theme default, and a deck with a footer on every slide is outside T6 unless the page number
+is its theme's one mark. A theme record has no key for furniture or for its mark, so a theme cannot yet choose another
+one (a hairline with a small page number would suit `gazette`, a rule under every content title `studio`): that needs the
+format item F6. Until then do not imitate a mark with an overlay or a per-slide patch (P0.10).
 
 ## Review checklist for records (design clichés)
 
@@ -239,9 +267,10 @@ LH-37. A reviewer applies this list to every new or changed theme, color scheme,
 4. **No centered body text.** Center only a statement or a number (`titleAlignment` / `contentAlignment: "center"` on those layouts); a cover, a section and a closing set their display title at the start edge, low on the slide (LH-130, LH-155). A layout whose body is a list, a table, a paragraph or code stays start-aligned, in a right-to-left deck too.
 5. **No emoji.** None in a record's names, descriptions, tags, sample content or previews, and none standing in for an icon or a bullet.
 6. **Not "cream, serif and terracotta" by default.** A scheme with a warm off-white `light1`/`light2` (hue 30-55, saturation 20% or more, lightness 88-97%) together with a terracotta accent (hue 8-28, saturation 35-75%, lightness 35-60%) and a theme that pairs it with a serif font scheme is the assistant-generated look. Offer it only with a reason, and never as a theme default.
-7. **No low-contrast tints.** Compute the WCAG contrast ratio of each pair:
+7. **No low-contrast tints.** Compute the WCAG contrast ratio of each pair (DD-01 restated the accent rules):
    - `dark1` on `light1` and `light1` on `dark1` at least 7:1, and `dark2` against `light1` at least 4.5:1 (it is a text and a background color);
-   - `accent1`, the lead and highlight color, at least 3:1 against both `light1` and `dark1`, because a variant draws on either and white text on it needs 4.5:1 to be body text;
+   - `accent1`, the lead, at least 4.5:1 on the content ground (`light1`, or `dark1` for a scheme made for a dark ground such as `night`), so it carries text and rules and light text reads on an `accent1` section ground;
+   - `accent2`, the lead's voice on the deep ground, at least 3:1 on `dark2`;
    - no accent under 1.5:1 against either `light1` or `dark1` (such a slot is invisible as a line, a marker or a bar; chart fills are adjusted to 3:1 by the engine, shapes and text are not);
    - `light2` visibly different from `light1` (at least 1.05:1), since it is the surface of cards and bands; an identical or near-identical `light2` makes a card disappear.
 
@@ -342,11 +371,12 @@ LH-36: `scripts/check-palette.mjs` reads every color-scheme record in `packages/
 | `contrast-base` | fails | `dark1` on `light1` reaches 7:1 (the body text pair) |
 | `contrast-surface` | fails | `dark2` as a background reaches 4.5:1 with `light1` text, `light2` with `dark1` text |
 | `accent-lightness` | fails | `accent1` and `accent2`, the pair that must be told apart, differ in OKLCH lightness by at least 0.08, not only in hue |
+| `pure-neutral` | fails | a slot is exactly `#000000` or `#FFFFFF` (DD-01, decision P0.6: default schemes use toned neutrals only) |
+| `contrast-band` | fails | the body pair `dark1`/`light1` lies inside 7-13:1 for a scheme drawn on `light1` and inside 11-15:1 for one drawn on `dark1` (`DARK_GROUND_SCHEMES` in the script: `night`) (DD-01, decision P0.6) |
 | `accent-close` | report | any accent 1 to 6 pair (other than a repeated color) within 0.05 in OKLCH lightness |
-| `pure-neutral` | report | `light1` is exactly `#FFFFFF` or `dark1` exactly `#000000`; guidance prefers toned neutrals, but many schemes use the pure values on purpose |
 | `red-green` | report | `accent1` and `accent2` are a red and a green (hue, chroma at least 0.08) within 0.1 in lightness: a color-blind risk |
 
-The failing rules guard readability, so they stop a merge; the report rules are guidance and print to stdout only (`--quiet` hides them; `--summary <file.md>` writes them as a markdown table for a PR). A scheme that already fails a rule and is not fixed in the pull request that adds the check is listed, with its reason, in `scripts/palette-known-failures.json`; the check fails when a new record fails and when a listed record no longer does (remove the entry then). Today three schemes are listed, all for `accent-lightness`: `deep-purple`, `luxury` and `pastel-red`. Fixing one is a gallery drawing change and is declared in its fragment.
+The failing rules guard readability, so they stop a merge; the report rules are guidance and print to stdout only (`--quiet` hides them; `--summary <file.md>` writes them as a markdown table for a PR). A scheme that already fails a rule and is not fixed in the pull request that adds the check is listed, with its reason, in `scripts/palette-known-failures.json`; the check fails when a new record fails and when a listed record no longer does (remove the entry then). Today none is listed: DD-01 reworked every scheme to the rules above. Fixing a listed scheme is a gallery drawing change and is declared in its fragment.
 
 ## Reconciliation status
 

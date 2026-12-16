@@ -372,6 +372,102 @@
           "owner": "ben"
         }
       }
+    },
+    {
+      "title": "A quote over a byline row",
+      "layout": "e7-quote-byline",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Good tools disappear into the work they make possible."
+          }
+        },
+        {
+          "region": "byline",
+          "composition": {
+            "mode": "row",
+            "weights": [
+              1,
+              3
+            ]
+          },
+          "blocks": [
+            {
+              "image": "asset:photo",
+              "fit": "cover",
+              "shape": "ellipse"
+            },
+            {
+              "text": "A workshop note"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A picture bled to the start edge",
+      "blocks": [
+        {
+          "image": "asset:photo",
+          "placement": {
+            "edge": "start",
+            "size": 0.45
+          },
+          "shape": "roundRect",
+          "adjust": {
+            "adj": 0.08
+          }
+        },
+        {
+          "text": "Every corner of this band lies on an edge of the slide, so the rounded picture is drawn square."
+        }
+      ]
     }
-  ]
+  ],
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "e7-quote-byline": {
+          "name": "A quote over a byline row",
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": 1,
+              "anchor": "middle",
+              "accepts": [
+                "quote"
+              ]
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "spacer",
+                  "size": 3,
+                  "empty": "keep"
+                },
+                {
+                  "name": "byline",
+                  "size": 1,
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
 }

@@ -141,7 +141,7 @@ test('opf/text-on-image notes the scrim, and says contrast cannot be guaranteed 
   assert.match(off.help, /overlay: false/);
   // The rule reads the slide's own tone: light text on a dark-toned picture.
   const [toned] = findings({ appearance: 'dark' });
-  assert.equal(toned.measured.textColor.toUpperCase(), '#FFFFFF');
+  assert.equal(toned.measured.textColor.toUpperCase(), '#F8F5EF', 'light1 of the engine default scheme (studio)');
 });
 
 test('a right-to-left slide is covered whole', () => {

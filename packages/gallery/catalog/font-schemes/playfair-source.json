@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "playfair-source",
+  "name": "Playfair Display and Source Sans 3",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Playfair Display",
+  "minor": "Source Sans 3",
+  "textSample": "Headlines with presence",
+  "type": "serif",
+  "summary": "A high-contrast serif heading over a plain humanist sans body.",
+  "description": "Playfair Display headings set the editorial tone, with Source Sans 3 carrying body text, lists and numbers in a quiet, legible sans. Playfair Display draws old-style figures in headings.",
+  "tags": [
+    "latin",
+    "serif-heading",
+    "sans-body",
+    "editorial"
+  ]
+}

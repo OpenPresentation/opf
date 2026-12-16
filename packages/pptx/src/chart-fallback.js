@@ -61,7 +61,7 @@ export function applyDoughnutRings(xml, series) {
  * preview draws a label inside a ring, and runs along the ring (core's rotation, the label's custom text angle). `fills(series)` gives
  * the slice fills of a series (hex, by row), `size` the text size in hundredths of a point.
  */
-export function applyRingLabels(xml, rings, {labels, fills, labelColor, size, font}) {
+export function applyRingLabels(xml, rings, {labels, fills, labelColor, background, size, font}) {
   if (!Array.isArray(rings) || rings.length < 2) return xml;
   const named = new Map(rings.map(ring => [ring.series, ring]));
   const face = escapeXml(font);
@@ -74,7 +74,7 @@ export function applyRingLabels(xml, rings, {labels, fills, labelColor, size, fo
       return ser.replace(new RegExp(`<c:dLbl><c:idx val="${ring.row}"/>[\\s\\S]*?</c:dLbl>`), point => point.replace('<c:showSerName val="0"/>', '<c:showSerName val="1"/>').replace(/<a:bodyPr\/>/, () => body));
     }
     const fill = fills(ring.series)?.[ring.row] ?? '000000';
-    const color = String(textColorForFill(`#${fill}`, `#${labelColor}`)).replace(/^#/, '').toUpperCase();
+    const color = String(textColorForFill(`#${fill}`, `#${labelColor}`, background)).replace(/^#/, '').toUpperCase();
     const text = `<c:txPr>${body}<a:lstStyle/><a:p><a:pPr><a:defRPr sz="${size}" b="0" i="0" u="none" strike="noStrike"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill>` +
       `<a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`;
     const hidden = '<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/>';

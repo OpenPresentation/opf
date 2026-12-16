@@ -50,7 +50,7 @@ for (const [text, rule] of [['a:\n\tb: 1\n', 'yaml/syntax'], ['name: "x\nslides:
 
 // ---- Markdown ---------------------------------------------------------------------------------------------------------------------------------
 assert.equal(apply('md', '---\nname: x\n\n# A\n', 'Insert ---'), '---\nname: x\n---\n\n# A\n');
-assert.equal(apply('md', '---\nname: x\ndesign:\n  theme: minimal\n\n# A\n', 'Insert ---'), '---\nname: x\ndesign:\n  theme: minimal\n---\n\n# A\n');
+assert.equal(apply('md', '---\nname: x\ndesign:\n  theme: night\n\n# A\n', 'Insert ---'), '---\nname: x\ndesign:\n  theme: night\n---\n\n# A\n');
 assert.equal(apply('md', '# A\n\n<!-- note\n', 'Insert -->'), '# A\n\n<!-- note -->\n');
 assert.equal(apply('md', '# A\n\n```js\nx\n', 'Insert closing fence'), '# A\n\n```js\nx\n```\n');
 assert.equal(apply('md', '# A\n\n~~~js\nx', 'Insert closing fence'), '# A\n\n~~~js\nx\n~~~\n');

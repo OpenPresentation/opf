@@ -146,10 +146,10 @@ test('MR-23f: --plan lists the build before the first check', () => {
 });
 
 // MR-11, MR-23: the seven packages of the monorepo and the private packages/integration; a change in one selects that package's tests.
-test('MR-11: PACKAGES lists the seven packages of the monorepo and the integration tests, each with its own directory, filter and script', () => {
-  assert.deepEqual(PACKAGES.map((pkg) => pkg.id), ['opf', 'cli', 'mcp', 'render', 'pptx', 'editor', 'gallery', 'integration']);
-  assert.deepEqual(PACKAGES.map((pkg) => pkg.dir), ['packages/javascript', 'packages/cli', 'packages/mcp', 'packages/render', 'packages/pptx', 'packages/editor', 'packages/gallery', 'packages/integration']);
-  assert.deepEqual(PACKAGES.map((pkg) => pkg.filter), ['@openpresentation/opf', '@openpresentation/cli', '@openpresentation/mcp', '@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-editor', '@openpresentation/gallery', '@openpresentation/integration']);
+test('MR-11: PACKAGES lists the seven packages of the monorepo, the integration tests and the photographs (DD-10), each with its own directory, filter and script', () => {
+  assert.deepEqual(PACKAGES.map((pkg) => pkg.id), ['opf', 'cli', 'mcp', 'render', 'pptx', 'editor', 'gallery', 'integration', 'photos']);
+  assert.deepEqual(PACKAGES.map((pkg) => pkg.dir), ['packages/javascript', 'packages/cli', 'packages/mcp', 'packages/render', 'packages/pptx', 'packages/editor', 'packages/gallery', 'packages/integration', 'packages/photos']);
+  assert.deepEqual(PACKAGES.map((pkg) => pkg.filter), ['@openpresentation/opf', '@openpresentation/cli', '@openpresentation/mcp', '@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-editor', '@openpresentation/gallery', '@openpresentation/integration', '@openpresentation/photos']);
   assert.equal(new Set(PACKAGES.map((pkg) => pkg.dir)).size, PACKAGES.length);
   for (const pkg of PACKAGES) assert.ok(['test', 'test:contract'].includes(pkg.script), `${pkg.id} runs a whole-package script`);
 });

@@ -11,7 +11,7 @@ const metrics = [
 ];
 export const metricsDeck = {
   metrics: {
-    name: 'Metrics', language: 'en-US', design: {theme: 'classic'}, datasets: {ops},
+    name: 'Metrics', language: 'en-US', design: {theme: 'studio'}, datasets: {ops},
     slides: [
       ...metrics.map((metric, index) => ({title: `Metric ${index + 1}`, metric})),
       {title: 'Scorecard', layout: 'scorecard', blocks: metrics.slice(0, 4).map(metric => ({metric}))},
@@ -19,7 +19,7 @@ export const metricsDeck = {
     ],
   },
   rtl: {
-    name: 'Metrics right to left', language: 'ar', design: {theme: 'classic'},
+    name: 'Metrics right to left', language: 'ar', design: {theme: 'studio'},
     slides: [{title: 'الإيرادات', metric: {label: 'الإيرادات', value: 1284300, delta: '+4%', trend: 'up'}}],
   },
 };

@@ -95,14 +95,14 @@ for (const [direction, text, language] of [['ltr', words.en, 'en-US'], ['rtl', w
   });
 
   test(`LH-164 (${direction}): a deliberately dark deck keeps its background`, () => {
-    for (const design of [{ background: 'dark1' }, { background: 'dark2' }, { background: { type: 'theme', slot: 'dark1' } }, { variant: 'dark1' }, { theme: 'minimal' }]) assert.equal(surface(deckOf([message], design, language), 0), undefined, JSON.stringify(design));
+    for (const design of [{ background: 'dark1' }, { background: 'dark2' }, { background: { type: 'theme', slot: 'dark1' } }, { variant: 'dark1' }, { theme: 'night' }]) assert.equal(surface(deckOf([message], design, language), 0), undefined, JSON.stringify(design));
     // The engine default (no theme, no background) is no choice of the deck's; a light theme and a light deck take it.
     assert.equal(surface(deckOf([message], undefined, language), 0)?.kind, 'display-message');
-    assert.equal(surface(deckOf([message], { theme: 'classic' }, language), 0)?.kind, 'display-message');
+    assert.equal(surface(deckOf([message], { theme: 'studio' }, language), 0)?.kind, 'display-message');
   });
 
   test(`LH-164 (${direction}): an accent too bright or too saturated to fill a slide keeps the plain surface`, () => {
-    const verdicts = { 'cool-horizon': true, 'forest-green': true, 'steel-blue': true, luxury: true, 'bold-red': true, 'deep-purple': true, boost: false, 'corporate-blue': false, vibes: false, 'burnt-orange': false, 'golden-yellow': false, 'pastel-red': false, 'slate-gray': false };
+    const verdicts = { 'cool-horizon': true, 'forest-green': true, 'steel-blue': true, luxury: true, 'bold-red': true, 'deep-purple': true, boost: true, 'corporate-blue': true, vibes: false, 'burnt-orange': true, 'golden-yellow': true, 'pastel-red': true, 'slate-gray': true, studio: true, gazette: true, night: false };
     for (const [colorScheme, takes] of Object.entries(verdicts)) assert.equal(surface(deckOf([message], { background: 'light1', colorScheme }, language), 0) !== undefined, takes, colorScheme);
   });
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "caslon-work",
+  "name": "Libre Caslon Text and Work Sans",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Libre Caslon Text",
+  "minor": "Work Sans",
+  "textSample": "Heritage meets clarity",
+  "type": "serif",
+  "summary": "A traditional Caslon heading over a grotesque-style sans body.",
+  "description": "Libre Caslon Text brings an eighteenth-century book face to headings, while Work Sans gives body text and figures a neutral, even texture. Libre Caslon Text draws old-style figures in headings.",
+  "tags": [
+    "latin",
+    "serif-heading",
+    "sans-body",
+    "traditional"
+  ]
+}

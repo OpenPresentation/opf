@@ -12,8 +12,8 @@ const one = set => { assert.equal(new Set(set).size, 1, `one fill: ${set}`); ret
 const slide = {id: 'intro', layout: 'title-slide', tag: 'Pitch Intro', title: 'New category, clear wedge', subtitle: 'Why now', items: ['Problem worth solving']};
 const white = {type: 'solid', color: '#FFFFFF'};
 const cases = [
-  // Catalog scheme: accent1 is 2874A6, text is black on the white light1 background.
-  {name: 'cool-horizon', design: {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white}, primary: '#2874A6', text: '#000000'},
+  // Catalog scheme: accent1 is 36567E, text is dark1 (293038) on a white background (DD-01 values).
+  {name: 'cool-horizon', design: {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white}, primary: '#36567E', text: '#293038'},
   // A scheme that names primary overrides accent1.
   {name: 'explicit primary', design: {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#AA0000', primary: '#0055AA'}, fontScheme: 'aptos', background: white}, primary: '#0055AA', text: '#111111'},
   // Dark background: the tag stays the primary colour, the text colour flips.
@@ -30,7 +30,7 @@ for (const {name, design, primary, text} of cases) {
 const wrapped = toSvg({design: {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white}, slides: [{...slide, tag: 'A long eyebrow label that needs more than one line to fit '.repeat(6)}]}, 1, {trace: true});
 const lines = fills(wrapped, 'slides.0.tag');
 assert.ok(lines.length > 1, 'tag wraps');
-assert.equal(one(lines).toUpperCase(), '#2874A6');
+assert.equal(one(lines).toUpperCase(), '#36567E');
 // FF-61: when the primary is under 4.5:1 (WCAG 2.x) against the slide background the tag draws in the slide text
 // colour; otherwise it keeps the primary. The same colour pairs, background-first, are pinned in opf-pptx
 // test/tag-colour.mjs: the eight distinct pairs of the ten corpus tags that were under 4.5:1 (core example corpus, FF-59; 9E9E9E on white occurs three times) and four that pass.

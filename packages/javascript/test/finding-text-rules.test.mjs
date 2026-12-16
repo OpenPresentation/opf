@@ -51,7 +51,7 @@ const GOLDEN = {
   "catalog-record": ["The embedded theme `custom` is invalid: `background` should be an object, but it is text (`light1`).", "write an object."],
   "layout-region-reserved": ["Region name `start` is reserved, so it can't name a body region of layout `mine`. Reserved names: title, subtitle, tag, auto, start, center, end, top, middle, bottom.", "rename it, for example `start-area`."],
   "unresolved-reference-layout": ["Layout `pilars` is not embedded or in a registered catalog, so the slide is laid out automatically.", "did you mean `pillars`?"],
-  "unresolved-reference-theme": ["Theme `minimall` is not embedded or in a registered catalog, so the engine default is used.", "did you mean `minimal`?"],
+  "unresolved-reference-theme": ["Theme `nightt` is not embedded or in a registered catalog, so the engine default is used.", "did you mean `night`?"],
   "catalog-record-not-in-source": ["`my-special` says it comes from https://www.pptx.gallery, but that catalog has no such record. It is treated as your own.", "move it to `catalogs.custom`, or use an id that the catalog publishes."],
   "unused-reference": ["Reference `a` is never cited.", "cite it from a text, bullet or list item (`cite: \"a\"`), or remove it."],
   "unused-dataset": ["Dataset `sales` is not used by any chart or table.", "point a chart or table at it with `dataset: \"sales\"`, or remove it."],
@@ -101,6 +101,8 @@ const GOLDEN = {
   "tight-spacing-gap": ["Two blocks on slide 1 are 0.08 in apart, closer than 0.25 in, so they read as one crowded block.", "raise `composition.gap`, use fewer blocks or nested groups, or split the slide."],
   "tight-spacing-margin": ["A block on slide 1 is 0.15 in from the slide edge, closer than 0.5 in.", "raise `composition.padding`, or place a picture meant to reach the edge with `placement`."],
   "layout-monotony": ["Slides 1 to 5 (5 in a row) all use layout `list`, so they look alike.", "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides."],
+  "background-monotony": ["Slides 1 to 8 (8 in a row) are drawn on one background tone, so the deck reads as one long page.", "give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint `design.variant`."],
+  "many-words": ["Slide 1 carries 49 words, more than 40; the audience reads it instead of listening.", "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide."],
   "chart-dual-axis": ["\"Margin\" is on a second value axis, so two scales share one plot and its crossings mean nothing.", "show the secondary series in a chart of its own beside this one, or drop `secondaryAxis` when the series share a unit."],
   "variable-group-omitted": ["A group on slide 1 is left out when `quote` has no value, with its pictures, cards and other text.", "give it a value to draw the group, or move what should always show out of the group."],
   "chart-pie-many-slices": ["This chart has 6 slices, more than 5; the small ones are hard to compare and to label.", "compare the parts with bars (`type: \"bar\"`), or group the smallest into one \"Other\" slice."],
@@ -113,11 +115,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 124 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 126 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 124);
+	assert.equal(RULE_IDS.length, 126);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

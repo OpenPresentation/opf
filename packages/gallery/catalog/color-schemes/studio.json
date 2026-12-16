@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "studio",
+  "name": "Studio",
+  "accent1": "#046B56",
+  "accent2": "#579970",
+  "accent3": "#2D535A",
+  "accent4": "#9B8970",
+  "accent5": "#5E6D76",
+  "accent6": "#7193A1",
+  "dark1": "#29343C",
+  "dark2": "#1B3948",
+  "followedHyperlink": "#2D535A",
+  "hyperlink": "#046B56",
+  "light1": "#F8F5EF",
+  "light2": "#ECE6DA",
+  "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+  "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+  "tags": [
+    "calm",
+    "neutral",
+    "professional",
+    "versatile",
+    "understated"
+  ]
+}

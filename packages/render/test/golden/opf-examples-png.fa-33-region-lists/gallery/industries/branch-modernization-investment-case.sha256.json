@@ -2,20 +2,20 @@
   "deck": "gallery/industries/branch-modernization-investment-case.opf.json",
   "entries": {
     "gallery/industries/branch-modernization-investment-case.opf.json#0": {
-      "sha256": "7decac25af8aad0870dd98b7d17e2dd9e6c7fc368883c1caea4a2a666c41deb7",
-      "bytes": 7278
+      "sha256": "4cafd7aa34d5c316b3acf65d5b2abc21e4390e4ed11b70307869e7214baa1cc4",
+      "bytes": 6933
     },
     "gallery/industries/branch-modernization-investment-case.opf.json#1": {
-      "sha256": "be85a1fa47aea86656fa6734e3eb82077f117567896b0cf73d1e286ed9cdf826",
-      "bytes": 11566
+      "sha256": "274409c258e2fd659d49ce8827a5ade106c21ead53f067bd77af89d5e414074b",
+      "bytes": 10882
     },
     "gallery/industries/branch-modernization-investment-case.opf.json#2": {
-      "sha256": "03c5963dcff3c63f6c809dbea7fae50f96240699f04fe44a88cb2203c2f52d2f",
-      "bytes": 4151
+      "sha256": "b30d47bf42c9b69fb6577626902c9d91edd84fef5baaa700179fbd9c8b8fd0fe",
+      "bytes": 4301
     },
     "gallery/industries/branch-modernization-investment-case.opf.json#3": {
-      "sha256": "e8df90f417d8430a1ad3e1874a04c1b0c5a31b5848ffd09181725d5770dc8d35",
-      "bytes": 8431
+      "sha256": "e502aebf5b45e9cbc92fef7df231d7a5a1e579609a57386e8bd511428196486d",
+      "bytes": 8084
     }
   }
 }

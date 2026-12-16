@@ -95,7 +95,8 @@ test('vertical alignment and padding use the full merged rectangle', () => {
     const cell = layoutTable(table, box, {textMeasurement: measurement}).rows[0].cells[0];
     const height = cell.fit.lines.length * cell.fit.lineHeight;
     const spare = cell.box.height - 12 - height;
-    assert.equal(cell.textBox.y, cell.box.y + 8 + spare * ({top: 0, middle: .5, bottom: 1}[anchor]));
+    // DD-23: even insets, 6 px top and bottom (TABLE_CELL_PADDING).
+    assert.equal(cell.textBox.y, cell.box.y + 6 + spare * ({top: 0, middle: .5, bottom: 1}[anchor]));
   }
   assert.equal(layoutTable({rows: [[{value: 'A', style: {padding: {left: 200, right: 200}}}]]}, {...box, width: 100}).overflow, true);
 });

@@ -10,7 +10,7 @@ A layout record (`https://openpresentation.org/schema/opf-layout/v2`) is an ordi
 and a deck's own layouts are records of this one schema; a custom layout is embedded under `catalogs.custom.layouts` (or
 a named catalog group) and referenced by id like any other. This page is the reference for what core implements.
 
-> The 38 built-in templates come from the matching `@openpresentation/gallery` package. Core and Gallery 5 use the region
+> The 44 built-in templates come from the matching `@openpresentation/gallery` package. Core and Gallery 5 use the region
 > lists documented below; Gallery 4 and earlier used a grid of area names (`areas`). Use coordinated core and Gallery
 > versions. V1 layout records, including `placeholders` and placeholder groups, remain unsupported; there are no aliases or
 > migration API.
@@ -235,6 +235,23 @@ a tall cell. A video draws in a 16:9 frame, the largest that fits its cell, plac
 `aspectRatio` or a circle stays centered, and `cover` and `stretch` fill the cell. `image-beside` and `logos` write
 `anchor: "middle"` on their media regions to keep their centered look.
 
+### Second treatments (DD-09)
+
+Six gallery records give a second way to draw a slide the catalog already had. They are records only and use the rules above:
+
+| Record | What it is | How the record says it |
+| --- | --- | --- |
+| `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: "middle"`, `rule: true`) and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
+| `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: "bottom"`, `rule: true`) and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
+| `agenda-beside` | A short numbered agenda on a plain side, a picture on the other | A row of a column split (size 3: `title` over a `numbered` `body`, middle-anchored) and a bled `media` region (size 2) |
+| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: "middle"`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `titlePosition: "start"` gives (two fifths) |
+| `metrics-beside` | The same start column beside two to four numbers, one under another | The same row with a `body` that accepts metrics and stacks them (`flow: "column"`) |
+| `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (`rule: true`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
+
+In the three picture records the picture region collapses on a slide without a picture and the text takes the whole slide. A row of
+three numbers does not fit a column of five eighths at the metric size without breaking a figure of five or more characters, which
+is why `metrics-beside` stacks its numbers; use `numbers` or `metrics` for a row.
+
 ### Validation
 
 The schema checks types, enums and ranges; an embedded record that fails it is `opf/catalog-record`. `validate` adds:
@@ -244,7 +261,7 @@ The schema checks types, enums and ranges; an embedded record that fails it is `
 | `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; splits nested more than three levels (the record's own list is level 1); regions that compile to a grid over 12 x 12. |
 | `opf/layout-region` | error | A name used twice; a reserved region name; a heading region with content rules; a `subtitle` without a `title`; a region that accepts no kind; an `overflowRegion` that is not a body region. |
 
-`composeSlide` refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record
+A size outside 0 to 100 (or `"auto"`) is reported by `opf/layout-template` at the exact path of the size (`/catalogs/custom/layouts/x/regions/1/size`), in place of the schema's union error one level up. `opf validate` reports every one of these as a finding and exits 1; `opf convert` and the renderer's `toSvg` refuse a document whose embedded layout record has one (`invalid-document` and `invalid-opf`, with the same findings) instead of failing in composition. `composeSlide` itself refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record
 and `layoutTemplateIssues(record)` lists the problems, both on `@openpresentation/opf/composition`.
 
 ### How a record becomes a grid
@@ -529,7 +546,9 @@ Short content steps up instead of sitting small at the top of an empty body, as 
 
 - **A lone block.** When a slide's whole body is one paragraph, list, quote, code panel, metric or table (the only block of
   an automatic slide, or a template slide's only block, with nothing below the grid), its region's cell reaches the foot of
-  the content box when every other region is empty, and the block takes the body. When it fills under half of that height
+  the content box when every other region is empty and no heading area lies below it, and the block takes the body. A record
+  that lists a region before its `title` region in a column (a picture above the title) keeps that region to its own size, so
+  the block never reaches over the title (E9). When it fills under half of that height
   at its role sizes it steps up: a paragraph or a list by the steps of the type scale above its size, a quote, code panel,
   metric or table by the scale's ratio on every role, to the largest step at which it fills at most 60% of the body and
   every part keeps the size it asks for. No role grows past its display size (`LONE_DISPLAY_SIZES`: text 43 px, a list 37,
@@ -705,4 +724,4 @@ reaches the slide edge as on a slide; `false` gives its cell inside the content 
 0.19 breaks layouts: there is no migration path. A layout id of the 0.18 default catalog that 0.19 does not have is an
 unknown layout like any other (`opf/unresolved-reference`: the slide composes automatically and a strict export fails).
 Six 0.18 ids are also 0.19 built-ins and resolve to them: `agenda`, `comparison`, `dashboard`, `faq`, `timeline` and
-`two-column`. The release notes list the 38 built-ins.
+`two-column`. The release notes list the built-ins (44 since DD-09).

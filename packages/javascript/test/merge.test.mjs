@@ -10,13 +10,13 @@ const slide = (id, title, extra = {}) => ({ id, title, ...extra });
 const deck = (slides, extra = {}) => ({ $schema: "https://openpresentation.org/schema/opf/v1", name: "Deck", slides, ...extra });
 const ids = document => document.slides.map(item => item.id);
 
-const base = () => deck([slide("a", "A", { notes: "na" }), slide("b", "B"), slide("c", "C"), slide("d", "D")], { design: { theme: "bold" }, description: "d" });
+const base = () => deck([slide("a", "A", { notes: "na" }), slide("b", "B"), slide("c", "C"), slide("d", "D")], { design: { theme: "studio" }, description: "d" });
 
 describe("clean merges", () => {
   test("changes to different places merge automatically from both sides", () => {
     const ours = base();
     ours.slides[0].title = "A by us";
-    ours.design = { theme: "bold", dimensions: "widescreen" };
+    ours.design = { theme: "studio", dimensions: "widescreen" };
     const theirs = base();
     theirs.slides[2].notes = "added by them";
     theirs.name = "Renamed by them";
@@ -26,7 +26,7 @@ describe("clean merges", () => {
     assert.deepEqual(result.conflicts, []);
     const expected = base();
     expected.slides[0].title = "A by us";
-    expected.design = { theme: "bold", dimensions: "widescreen" };
+    expected.design = { theme: "studio", dimensions: "widescreen" };
     expected.slides[2].notes = "added by them";
     expected.name = "Renamed by them";
     delete expected.description;
@@ -167,14 +167,14 @@ describe("conflicts", () => {
 
   test("never silently drops a side: every conflict carries both values", () => {
     const ours = base(), theirs = base();
-    ours.design = { theme: "minimal" };
+    ours.design = { theme: "night" };
     theirs.design = { theme: "editorial" };
     ours.slides[0].notes = "ours";
     theirs.slides.splice(0, 1);
     const result = merge(base(), ours, theirs);
     assert.deepEqual(result.conflicts.map(conflict => conflict.kind).sort(), ["modify-delete", "modify-modify"]);
     const design = result.conflicts.find(conflict => conflict.path === "/design/theme");
-    assert.deepEqual([design.base, design.ours, design.theirs], ["bold", "minimal", "editorial"]);
+    assert.deepEqual([design.base, design.ours, design.theirs], ["studio", "night", "editorial"]);
     const deleted = result.conflicts.find(conflict => conflict.kind === "modify-delete");
     assert.equal(deleted.deletedBy, "theirs");
     assert.equal(deleted.ours.notes, "ours");

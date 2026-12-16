@@ -1,0 +1,41 @@
+{
+  "deck": "generated/business-functions/contract-cycle-time-brief.opf.json",
+  "entries": {
+    "generated/business-functions/contract-cycle-time-brief.opf.json#0": {
+      "sha256": "64f121bec0008d4842688889832883036c646453b3b3b68ee763f691ff090703",
+      "bytes": 4916
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#1": {
+      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
+      "bytes": 6442
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#2": {
+      "sha256": "fb86a0b9aa566b8dc38d4ec2863d0cf1420e516da3a3b71481442c4ef63345b1",
+      "bytes": 6021
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#3": {
+      "sha256": "c92e89a2554eb3754a45dc9dad2ad5a060ea27e0a98fdb23c22a31282ab352f3",
+      "bytes": 8546
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#4": {
+      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
+      "bytes": 8987
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#5": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#6": {
+      "sha256": "d663bdab06d5a179472f9cc62e0f58ce42f336e579233b21578aa712b8cbe437",
+      "bytes": 10109
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#7": {
+      "sha256": "6fafea9fdb60c2d91764fdfb689bffc53dd87d726b344caf903ff10b9004be94",
+      "bytes": 10052
+    },
+    "generated/business-functions/contract-cycle-time-brief.opf.json#8": {
+      "sha256": "ed1dcbccd07e73cccd825a38d42fdabcb2187da48652db3bc279350573a819af",
+      "bytes": 5773
+    }
+  }
+}

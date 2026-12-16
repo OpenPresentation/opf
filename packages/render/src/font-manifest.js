@@ -641,6 +641,22 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "npmFile": "400Regular_Italic/Montserrat_400Regular_Italic.ttf"
         },
         {
+          "file": "Montserrat_500Medium.ttf",
+          "family": "Montserrat",
+          "weight": 500,
+          "italic": false,
+          "sha256": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2",
+          "npmFile": "500Medium/Montserrat_500Medium.ttf"
+        },
+        {
+          "file": "Montserrat_600SemiBold.ttf",
+          "family": "Montserrat",
+          "weight": 600,
+          "italic": false,
+          "sha256": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6",
+          "npmFile": "600SemiBold/Montserrat_600SemiBold.ttf"
+        },
+        {
           "file": "Montserrat_700Bold.ttf",
           "family": "Montserrat",
           "weight": 700,
@@ -946,6 +962,17 @@ export const BUNDLED_FONT_MANIFEST=freeze({
       "copyright": "Copyright 2010-2022 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.",
       "faces": [
         {
+          "file": "SourceSans3-Light.ttf",
+          "family": "Source Sans 3",
+          "weight": 300,
+          "italic": false,
+          "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Light.ttf",
+            "sha256": "fcc10d83a12844e7dc699b1bb85f65f0d1bb0179de216feb5d28f806500f7cef"
+          }
+        },
+        {
           "file": "SourceSans3-Regular.ttf",
           "family": "Source Sans 3",
           "weight": 400,
@@ -968,6 +995,28 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           }
         },
         {
+          "file": "SourceSans3-Medium.ttf",
+          "family": "Source Sans 3",
+          "weight": 500,
+          "italic": false,
+          "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Medium.ttf",
+            "sha256": "a7af35c1cab5dd0b29d742f86f2edfdf83fa7ec213643e765c5c51a2dc24edbc"
+          }
+        },
+        {
+          "file": "SourceSans3-Semibold.ttf",
+          "family": "Source Sans 3",
+          "weight": 600,
+          "italic": false,
+          "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Semibold.ttf",
+            "sha256": "a3f4f8dcf343a8f24dc61951de93f3ba1558b15cd250ba24af8a40e957081b7d"
+          }
+        },
+        {
           "file": "SourceSans3-Bold.ttf",
           "family": "Source Sans 3",
           "weight": 700,
@@ -987,6 +1036,17 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "upstreamFile": {
             "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-BoldIt.ttf",
             "sha256": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+          }
+        },
+        {
+          "file": "SourceSans3-Black.ttf",
+          "family": "Source Sans 3",
+          "weight": 900,
+          "italic": false,
+          "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa/TTF/SourceSans3-Black.ttf",
+            "sha256": "ac3a8e48c6076b8dd800bdd6e69f20321ee039fa81aeca57ca630afd6d514d07"
           }
         }
       ]
@@ -1069,6 +1129,14 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "italic": true,
           "sha256": "6af3f3c0ce2b4aa5cee332cc5f075e3cab7707ce02db8a4dc241ab8104cb21cc",
           "npmFile": "700Bold_Italic/RedHatDisplay_700Bold_Italic.ttf"
+        },
+        {
+          "file": "RedHatDisplay_900Black.ttf",
+          "family": "Red Hat Display",
+          "weight": 900,
+          "italic": false,
+          "sha256": "15d4ace0fec1655494444d972b55b9830191c272244e74f1665adafe9e1de249",
+          "npmFile": "900Black/RedHatDisplay_900Black.ttf"
         }
       ]
     },
@@ -1138,6 +1206,17 @@ export const BUNDLED_FONT_MANIFEST=freeze({
       "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
       "faces": [
         {
+          "file": "Raleway-Light.ttf",
+          "family": "Raleway",
+          "weight": 300,
+          "italic": false,
+          "sha256": "02fdd3ead5a2927391ec2dfc2dcd3ab5b6fc6d33698e24c43b46cdcb88870c70",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-Light.ttf",
+            "sha256": "02fdd3ead5a2927391ec2dfc2dcd3ab5b6fc6d33698e24c43b46cdcb88870c70"
+          }
+        },
+        {
           "file": "Raleway-Regular.ttf",
           "family": "Raleway",
           "weight": 400,
@@ -1157,6 +1236,28 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "upstreamFile": {
             "url": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-Italic.ttf",
             "sha256": "63f52b6d8e88afa43d94162147ff55846f28af630d834018de5cb7ccc75a8ee8"
+          }
+        },
+        {
+          "file": "Raleway-Medium.ttf",
+          "family": "Raleway",
+          "weight": 500,
+          "italic": false,
+          "sha256": "e311be140124865a475c190fbae902656be51ca75f93b8441c76d72dbcb5e199",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-Medium.ttf",
+            "sha256": "e311be140124865a475c190fbae902656be51ca75f93b8441c76d72dbcb5e199"
+          }
+        },
+        {
+          "file": "Raleway-SemiBold.ttf",
+          "family": "Raleway",
+          "weight": 600,
+          "italic": false,
+          "sha256": "4c18babc02d0e1055675eb617e75fa921a2ed045f260b09e30cfa24be7ff900e",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/googlefonts/Raleway/7e0be846a3097743b9bf442eb8e65bc1fd96c934/fonts/TTF/Raleway-SemiBold.ttf",
+            "sha256": "4c18babc02d0e1055675eb617e75fa921a2ed045f260b09e30cfa24be7ff900e"
           }
         },
         {
@@ -1241,6 +1342,17 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "upstreamFile": {
             "url": "https://raw.githubusercontent.com/clauseggers/Playfair/6e115d70ee7ff6ed887babf3829ccd1de65fd2bd/fonts/TTF/PlayfairDisplay-BoldItalic.ttf",
             "sha256": "bd3b48ca605438de4337d05ece1ecb9e4149a975d3207174f28e02098bbec3ff"
+          }
+        },
+        {
+          "file": "PlayfairDisplay-Black.ttf",
+          "family": "Playfair Display",
+          "weight": 900,
+          "italic": false,
+          "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/clauseggers/Playfair/6e115d70ee7ff6ed887babf3829ccd1de65fd2bd/fonts/TTF/PlayfairDisplay-Black.ttf",
+            "sha256": "03222aaa136ab405491318173ac21caf4c5d1da83e5dc16db25ebcbc1b770168"
           }
         }
       ]
@@ -1362,6 +1474,22 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "npmFile": "400Regular_Italic/Figtree_400Regular_Italic.ttf"
         },
         {
+          "file": "Figtree_500Medium.ttf",
+          "family": "Figtree",
+          "weight": 500,
+          "italic": false,
+          "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4",
+          "npmFile": "500Medium/Figtree_500Medium.ttf"
+        },
+        {
+          "file": "Figtree_600SemiBold.ttf",
+          "family": "Figtree",
+          "weight": 600,
+          "italic": false,
+          "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960",
+          "npmFile": "600SemiBold/Figtree_600SemiBold.ttf"
+        },
+        {
           "file": "Figtree_700Bold.ttf",
           "family": "Figtree",
           "weight": 700,
@@ -1409,6 +1537,22 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "italic": true,
           "sha256": "6b7f7002e0b0c8b261fe878658ef5551e3e59d9f6b609b04efb90dde1e2c1ada",
           "npmFile": "400Regular_Italic/WorkSans_400Regular_Italic.ttf"
+        },
+        {
+          "file": "WorkSans_500Medium.ttf",
+          "family": "Work Sans",
+          "weight": 500,
+          "italic": false,
+          "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b",
+          "npmFile": "500Medium/WorkSans_500Medium.ttf"
+        },
+        {
+          "file": "WorkSans_600SemiBold.ttf",
+          "family": "Work Sans",
+          "weight": 600,
+          "italic": false,
+          "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1",
+          "npmFile": "600SemiBold/WorkSans_600SemiBold.ttf"
         },
         {
           "file": "WorkSans_700Bold.ttf",
@@ -1615,6 +1759,219 @@ export const BUNDLED_FONT_MANIFEST=freeze({
           "italic": true,
           "sha256": "65fad0650e416aebb4a7f6893633907f0e10ea153974b0c69f9074b611c259c4",
           "npmFile": "700Bold_Italic/Bitter_700Bold_Italic.ttf"
+        }
+      ]
+    },
+    {
+      "name": "@expo-google-fonts/inter",
+      "vendored": "fonts/inter",
+      "version": "0.4.2",
+      "pack": "open",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/inter/v/0.4.2",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL.txt",
+      "licenseSha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "npmLicenseFile": "LICENSE_FONT",
+      "integrity": "sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==",
+      "reservedFontNames": [],
+      "upstream": "https://github.com/rsms/inter",
+      "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+      "faces": [
+        {
+          "file": "Inter_400Regular.ttf",
+          "family": "Inter",
+          "weight": 400,
+          "italic": false,
+          "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50",
+          "npmFile": "400Regular/Inter_400Regular.ttf"
+        },
+        {
+          "file": "Inter_400Regular_Italic.ttf",
+          "family": "Inter",
+          "weight": 400,
+          "italic": true,
+          "sha256": "c8c09e4bd08de7b901b4561f16ce9bb1ab3ffa420cfaef9f2a40286e14300e75",
+          "npmFile": "400Regular_Italic/Inter_400Regular_Italic.ttf"
+        },
+        {
+          "file": "Inter_500Medium.ttf",
+          "family": "Inter",
+          "weight": 500,
+          "italic": false,
+          "sha256": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5",
+          "npmFile": "500Medium/Inter_500Medium.ttf"
+        },
+        {
+          "file": "Inter_600SemiBold.ttf",
+          "family": "Inter",
+          "weight": 600,
+          "italic": false,
+          "sha256": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841",
+          "npmFile": "600SemiBold/Inter_600SemiBold.ttf"
+        },
+        {
+          "file": "Inter_700Bold.ttf",
+          "family": "Inter",
+          "weight": 700,
+          "italic": false,
+          "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e",
+          "npmFile": "700Bold/Inter_700Bold.ttf"
+        },
+        {
+          "file": "Inter_700Bold_Italic.ttf",
+          "family": "Inter",
+          "weight": 700,
+          "italic": true,
+          "sha256": "bcc655acbd25f44eed4894f3c65f836503476db411c540d8dd5b616ef60c1825",
+          "npmFile": "700Bold_Italic/Inter_700Bold_Italic.ttf"
+        }
+      ]
+    },
+    {
+      "name": "@expo-google-fonts/dm-sans",
+      "vendored": "fonts/dm-sans",
+      "version": "0.4.2",
+      "pack": "open",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/dm-sans/v/0.4.2",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL.txt",
+      "licenseSha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1",
+      "npmLicenseFile": "LICENSE_FONT",
+      "integrity": "sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA==",
+      "reservedFontNames": [],
+      "upstream": "https://github.com/googlefonts/dm-fonts",
+      "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)",
+      "faces": [
+        {
+          "file": "DMSans_400Regular.ttf",
+          "family": "DM Sans",
+          "weight": 400,
+          "italic": false,
+          "sha256": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec",
+          "npmFile": "400Regular/DMSans_400Regular.ttf"
+        },
+        {
+          "file": "DMSans_400Regular_Italic.ttf",
+          "family": "DM Sans",
+          "weight": 400,
+          "italic": true,
+          "sha256": "2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a",
+          "npmFile": "400Regular_Italic/DMSans_400Regular_Italic.ttf"
+        },
+        {
+          "file": "DMSans_500Medium.ttf",
+          "family": "DM Sans",
+          "weight": 500,
+          "italic": false,
+          "sha256": "568dafd2db3728534b42c064e63ed1ff45ec97739bc21e407123dfddcb2ad255",
+          "npmFile": "500Medium/DMSans_500Medium.ttf"
+        },
+        {
+          "file": "DMSans_600SemiBold.ttf",
+          "family": "DM Sans",
+          "weight": 600,
+          "italic": false,
+          "sha256": "b3ee9c6f271318066adae56c3033e6e4192f88f5d127cb507686d89a0a269168",
+          "npmFile": "600SemiBold/DMSans_600SemiBold.ttf"
+        },
+        {
+          "file": "DMSans_700Bold.ttf",
+          "family": "DM Sans",
+          "weight": 700,
+          "italic": false,
+          "sha256": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc",
+          "npmFile": "700Bold/DMSans_700Bold.ttf"
+        },
+        {
+          "file": "DMSans_700Bold_Italic.ttf",
+          "family": "DM Sans",
+          "weight": 700,
+          "italic": true,
+          "sha256": "4fc78e9e6c6f77055d07cc5d382f449e764083019aae4246bd29df8a9ad7409d",
+          "npmFile": "700Bold_Italic/DMSans_700Bold_Italic.ttf"
+        }
+      ]
+    },
+    {
+      "name": "lato",
+      "vendored": "fonts/lato",
+      "version": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+      "pack": "open",
+      "source": "https://github.com/google/fonts/tree/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL.txt",
+      "licenseSha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+      "reservedFontNames": [
+        "Lato"
+      ],
+      "upstream": "http://scripts.sil.org/OFL",
+      "copyright": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
+      "faces": [
+        {
+          "file": "Lato-Light.ttf",
+          "family": "Lato",
+          "weight": 300,
+          "italic": false,
+          "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Light.ttf",
+            "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08"
+          }
+        },
+        {
+          "file": "Lato-Regular.ttf",
+          "family": "Lato",
+          "weight": 400,
+          "italic": false,
+          "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Regular.ttf",
+            "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+          }
+        },
+        {
+          "file": "Lato-Italic.ttf",
+          "family": "Lato",
+          "weight": 400,
+          "italic": true,
+          "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Italic.ttf",
+            "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786"
+          }
+        },
+        {
+          "file": "Lato-Bold.ttf",
+          "family": "Lato",
+          "weight": 700,
+          "italic": false,
+          "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Bold.ttf",
+            "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+          }
+        },
+        {
+          "file": "Lato-BoldItalic.ttf",
+          "family": "Lato",
+          "weight": 700,
+          "italic": true,
+          "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-BoldItalic.ttf",
+            "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8"
+          }
+        },
+        {
+          "file": "Lato-Black.ttf",
+          "family": "Lato",
+          "weight": 900,
+          "italic": false,
+          "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Black.ttf",
+            "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337"
+          }
         }
       ]
     },

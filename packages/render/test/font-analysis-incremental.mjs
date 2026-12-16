@@ -6,7 +6,8 @@
 // This test holds the work to counts (no timing): each slide analyzed once, an edit of one slide analyzes one slide, a deck the same as before
 // analyzes none. And it holds the results to the 0.28.0 algorithms, which it carries as references, over every example deck.
 import assert from 'node:assert/strict';
-import { examples } from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import { catalogs } from './catalog-harness.mjs';
 import { resolvePresentation, toSvg } from '../dist/svg.js';
 import { pickFace } from '../dist/font-registry.js';
@@ -103,7 +104,7 @@ const count = big.slides.length;
   assert.equal(stats.slides, 2 * count + 2, 'a deck-level change analyzes every slide');
   // A deck with no variables draws the same with `variables: false`, `{}` or none (the editor's views pass all three); one that uses
   // them ({{slide.number}} in this footer) draws its tokens as written with `variables: false`.
-  const plain = { name: 'Plain', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ title: 'One', text: 'First.' }, { title: 'Two', items: ['A', 'B'] }] };
+  const plain = { name: 'Plain', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ title: 'One', text: 'First.' }, { title: 'Two', items: ['A', 'B'] }] };
   analysis.faces(plain, options, view);
   const known = stats.slides;
   analysis.faces(plain, { ...options, variables: false }, view);

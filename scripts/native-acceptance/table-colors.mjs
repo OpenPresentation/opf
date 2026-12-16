@@ -14,7 +14,8 @@ export function tableColorDocument(){
     ['#F8FAFC','#000000','#000000'],['#0F172A','#FFFFFF','#FFFFFF'],
     // RR-96 chooses the highest-contrast scheme role, not the preferred-white WCAG threshold.
     ['#777777','#000000','#000000'],['#767676','#000000','#000000'],
-    ['#FFFFFF80','#FFFFFF','#000000'],['#F8FAFC','#FFFFFF','#FFFFFF','#FFFFFF'],
+    // DD-23: a translucent white header now composites over the light soft header band, so its text is black.
+    ['#FFFFFF80','#000000','#000000'],['#F8FAFC','#FFFFFF','#FFFFFF','#FFFFFF'],
   ];
   const slides=[],expected=[];
   for(const [fill,header,body,explicit] of cases){

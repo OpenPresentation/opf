@@ -144,7 +144,7 @@ const sldSz = async (presentation) => {
   const original = editor.presentation;
   for (const { dimension, value, options } of cases) switchDimension(editor, dimension, value, options);
   assert.equal(editor.snapshot().undoDepth, cases.length);
-  await verify(editor.presentation, "all dimensions switched", ["Tenorite", "Tenorite Display"]);
+  await verify(editor.presentation, "all dimensions switched", ["Figtree"]);
   while (editor.canUndo) editor.undo();
   assert.deepEqual(editor.presentation, original);
   await verify(editor.presentation, "all dimensions undone", ["Aptos", "Aptos Display"]);

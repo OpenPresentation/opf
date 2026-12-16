@@ -31,7 +31,7 @@ const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d
 const BAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><script>alert(1)</script><path d="M4 12l5 5L20 6"/></svg>';
 const source = {
   name: 'Icons',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Why customers choose us' },
     { id: 'list', title: 'What you get', blocks: [{ items: ['Fast delivery', 'Safe payments', 'Friendly support'] }] },

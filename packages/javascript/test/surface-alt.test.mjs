@@ -1,6 +1,6 @@
 // FA-05 follow-up: the `surfaceAlt` role keeps banded table rows visible on light and dark slides.
 // Banded rows used `background`, which since FA-05 is the slide background; on a theme whose background is dark2
-// (minimal) that equals the dark `surface` of the plain rows, so the bands vanished.
+// (the former minimal; today night's panel variant) that equals the dark `surface` of the plain rows, so the bands vanished.
 import assert from 'node:assert/strict';
 import { gallery } from '@openpresentation/gallery';
 import { test } from 'node:test';
@@ -23,18 +23,18 @@ function assertBand(roles, label) {
   assert.ok(colorContrast(roles.text, roles.surfaceAlt) >= Math.min(4.5, base), `${label}: text keeps its contrast on the band`);
 }
 
-test('dark theme (minimal: dark2 background) and light theme (classic) keep the band distinct with readable text', () => {
-  const minimal = read('themes/minimal.json'), classic = read('themes/classic.json');
-  const minimalScheme = read(`color-schemes/${minimal.colorScheme}.json`);
-  const dark = resolveColorRoles(minimalScheme, { background: minimalScheme[minimal.background.slot] });
+test('a dark theme on a dark2 background (night: panel) and a light theme (studio) keep the band distinct with readable text', () => {
+  const night = read('themes/night.json'), studio = read('themes/studio.json');
+  const nightScheme = read(`color-schemes/${night.colorScheme}.json`);
+  const dark = resolveColorRoles(nightScheme, { background: nightScheme.dark2 });
   assert.equal(dark.dark, true);
   assert.equal(dark.background, dark.surface, 'the collision this fixes: the slide background is the dark surface');
-  assertBand(dark, 'minimal');
+  assertBand(dark, 'night panel');
   assert.ok(colorContrast(dark.text, dark.surfaceAlt) >= 4.5);
-  const classicScheme = read(`color-schemes/${classic.colorScheme}.json`);
-  const light = resolveColorRoles(classicScheme);
+  const studioScheme = read(`color-schemes/${studio.colorScheme}.json`);
+  const light = resolveColorRoles(studioScheme);
   assert.equal(light.dark, false);
-  assertBand(light, 'classic');
+  assertBand(light, 'studio');
   assert.ok(colorContrast(light.text, light.surfaceAlt) >= 4.5);
 });
 

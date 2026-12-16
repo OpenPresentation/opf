@@ -7,7 +7,7 @@ import * as opf from '@openpresentation/opf';
 import { DEFAULT_AGENT_GUIDE_URL, DEFAULT_SPEC_URL, HANDOFF_TARGETS, buildAgentHandoff } from '../src/agent-handoff.js';
 
 const deck = {
-  name: 'Handoff deck', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' },
+  name: 'Handoff deck', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'one', title: 'Revenue grew', text: 'Every region grew. Quote "this" and a back\\slash and é中文.' },
     { id: 'two', title: 'Next steps', items: ['Hire', 'Ship'], notes: 'Say it slowly.' },

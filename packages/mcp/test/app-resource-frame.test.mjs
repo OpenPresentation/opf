@@ -23,7 +23,12 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // opf#1516, 2026-11-26: build-time changes proven identical (the compact form of core's generated tables and of the gallery data and
 // font manifest in the viewer, three more derived validator errors) took main at a0421001c from 9,501,842 frame bytes (983,918 of
 // headroom) to 9,216,573 (1,269,187). The floor is 1,000,000 again, after 800,000 while the 0.37.0 format changes landed.
-const FRAME_HEADROOM_FLOOR=1_000_000;
+// 0.38.0 format changes, 2026-12-05 (vetoable, recorded in docs/programs/format-requests/decisions.md): main at 1559d1777
+// measures 9,426,538 frame bytes (1,059,222 of headroom), and the open format requests FR-12 to FR-21 each add schema,
+// validator and composition code (FR-13 alone about 60 KB). As while the 0.37.0 format changes landed, the floor is 800,000
+// until they are on main; before the 0.38.0 release the viewer is made smaller (the options above) and the floor goes back to
+// 1,000,000 (opf#1633).
+const FRAME_HEADROOM_FLOOR=800_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{
   const {bytes,headroom}=assertAppResourceFrame(DECK_APP_HTML);
   assert.ok(headroom>=FRAME_HEADROOM_FLOOR,`the viewer frame is ${bytes} bytes, ${headroom} bytes under the limit; the floor is ${FRAME_HEADROOM_FLOOR}`);

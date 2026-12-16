@@ -1,0 +1,63 @@
+{
+  "upstream": {
+    "package": "@expo-google-fonts/inter",
+    "version": "0.4.2",
+    "source": "https://www.npmjs.com/package/@expo-google-fonts/inter/v/0.4.2",
+    "integrity": "sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ=="
+  },
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseSha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+  "reservedFontNames": [],
+  "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+  "faces": [
+    {
+      "file": "Inter_400Regular.ttf",
+      "family": "Inter",
+      "weight": 400,
+      "italic": false,
+      "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50",
+      "npmFile": "400Regular/Inter_400Regular.ttf"
+    },
+    {
+      "file": "Inter_400Regular_Italic.ttf",
+      "family": "Inter",
+      "weight": 400,
+      "italic": true,
+      "sha256": "c8c09e4bd08de7b901b4561f16ce9bb1ab3ffa420cfaef9f2a40286e14300e75",
+      "npmFile": "400Regular_Italic/Inter_400Regular_Italic.ttf"
+    },
+    {
+      "file": "Inter_500Medium.ttf",
+      "family": "Inter",
+      "weight": 500,
+      "italic": false,
+      "sha256": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5",
+      "npmFile": "500Medium/Inter_500Medium.ttf"
+    },
+    {
+      "file": "Inter_600SemiBold.ttf",
+      "family": "Inter",
+      "weight": 600,
+      "italic": false,
+      "sha256": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841",
+      "npmFile": "600SemiBold/Inter_600SemiBold.ttf"
+    },
+    {
+      "file": "Inter_700Bold.ttf",
+      "family": "Inter",
+      "weight": 700,
+      "italic": false,
+      "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e",
+      "npmFile": "700Bold/Inter_700Bold.ttf"
+    },
+    {
+      "file": "Inter_700Bold_Italic.ttf",
+      "family": "Inter",
+      "weight": 700,
+      "italic": true,
+      "sha256": "bcc655acbd25f44eed4894f3c65f836503476db411c540d8dd5b616ef60c1825",
+      "npmFile": "700Bold_Italic/Inter_700Bold_Italic.ttf"
+    }
+  ]
+}

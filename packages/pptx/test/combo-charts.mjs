@@ -44,7 +44,9 @@ const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(
   assert.doesNotMatch(lines[0], /invertIfNegative/, 'no bar-only element in the line series');
   assert.doesNotMatch(bar, /<c:dPt>/, 'one colour for the one column series');
   // Series colours run on across the groups (palette 0, then 1), and c:idx/c:order follow the plan.
-  const colour = body => /<c:ser>[\s\S]*?<c:spPr>\s*<a:solidFill>\s*<a:srgbClr val="([0-9A-F]{6})"/.exec(body)?.[1];
+  // A literal or a scheme accent (DD-07b: on the default light ground the accents keep their scheme colors).
+  const colour = body => /<c:ser>[\s\S]*?<c:spPr>\s*<a:solidFill>\s*<a:(?:srgbClr|schemeClr) val="(\w+)"/.exec(body)?.[1];
+  assert.ok(colour(bar) && colour(lines[0]), 'both groups carry a series colour');
   assert.notEqual(colour(bar), colour(lines[0]), 'the line takes the next palette colour');
   assert.deepEqual([...xml.matchAll(/<c:order val="(\d+)"\/>/g)].map(match => match[1]), ['0', '1']);
   // Axes: the line group plots against the second value axis and the second (deleted) category axis.

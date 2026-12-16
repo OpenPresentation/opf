@@ -61,7 +61,7 @@ function previewMarkers(svg) {
 
 // ---- the deck: every style, suffix, start, nesting, wide marker, restart and a neighbour block ---------------------------
 const lines = ['Define the goal', 'Pick the owner', 'Ship it'];
-const deck = {design: {theme: 'classic', fontScheme: 'roboto'}, slides: [
+const deck = {design: {theme: 'studio', fontScheme: 'roboto'}, slides: [
   {title: 'Styles', blocks: [{items: lines, numbering: 'arabic'}, {items: lines, numbering: 'roman-upper'}, {items: lines, numbering: 'alpha-lower'}]},
   {title: 'Suffix and start', items: ['Review', 'Collect', 'Resolve', 'Publish'], numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}},
   {title: 'Per level', items: ['Freeze', {text: 'Migrate', level: 1}, {text: 'Verify', level: 1}, {text: 'Sample', level: 2}, 'Switch', {text: 'Watch', level: 1}, 'Retire'],

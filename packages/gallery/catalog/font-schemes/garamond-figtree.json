@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "garamond-figtree",
+  "name": "EB Garamond and Figtree",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "EB Garamond",
+  "minor": "Figtree",
+  "textSample": "Measured and refined",
+  "type": "serif",
+  "summary": "A classical Garamond heading over a clean geometric sans body.",
+  "description": "EB Garamond headings recall printed books and journals, with Figtree body text keeping slides light and current.",
+  "tags": [
+    "latin",
+    "serif-heading",
+    "sans-body",
+    "classical"
+  ]
+}

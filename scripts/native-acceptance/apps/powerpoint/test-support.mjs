@@ -62,7 +62,7 @@ const msg = (text) => ({ status: 'failed', seconds: 0.1, message: text });
 
 /**
  * The fake exec. files: { "<input file name>": spec } with spec { slides?, openError?, hang?: "open" | "render",
- * exportFail?: [index], probeFail?: [index], closeError?, notApplicable?: { caseId: why }, writeInput?, excel? }.
+ * resampleFail?: [index], probeFail?: [index], closeError?, notApplicable?: { caseId: why }, writeInput?, excel? }.
  * spec.copyInput: the copies are the input's bytes (a real PowerPoint file for the round trip); spec.picture: the picture bytes.
  * Options: defaults (the spec of a file not named in files), running (names tasklist reports), installed (false: no App Paths), refuseInScript (names powerpoint.ps1 finds
  * running), crash (the script dies with this stderr and writes nothing), keepOpen (Presentations.Count stays 1),
@@ -127,17 +127,16 @@ export function fakeExec({ files = {}, running = [], installed = true, refuseInS
       raw.resave = { status: 'done', seconds: 0.3, path: 'resaved.pptx' };
       mkdirSync(path.join(file.dir, 'slides'), { recursive: true });
       const height = Math.round((plan.width * 540) / 960);
-      raw.render = { status: 'done', seconds: 0.5, pixelSize: [plan.width, height] };
+      raw.render = { status: 'done', seconds: 0.5, pixelSize: [plan.width, height], method: 'SaveCopyAs ppSaveAsPNG, resampled', savedPixelSize: [2933, 1650] };
       const failed = [];
-      for (const slide of raw.slides) {
-        if (spec.hang === 'render' && slide.index === 2) {
-          hung = true;
-          stopped = `PowerPoint did not answer Ppt-Export within ${plan.timeouts.slide} s`;
-          raw.render.status = 'timeout';
-          raw.render.message = `slide 2: ${stopped}; the run stopped without ending PowerPoint: a POWERPNT.EXE process may be left for the supervisor to look at`;
-          break;
-        }
-        if ((spec.exportFail ?? []).includes(slide.index)) failed.push(`slide ${slide.index}: Slide.Export failed`);
+      // One SaveCopyAs ppSaveAsPNG for the whole file: a hang leaves every slide without a picture.
+      if (spec.hang === 'render') {
+        hung = true;
+        stopped = `PowerPoint did not answer Ppt-Render within ${plan.timeouts.slide * raw.slides.length} s`;
+        raw.render = { status: 'timeout', seconds: plan.timeouts.slide * raw.slides.length, pixelSize: [plan.width, height], method: raw.render.method, message: `${stopped}; the run stopped without ending PowerPoint: a POWERPNT.EXE process may be left for the supervisor to look at` };
+      }
+      for (const slide of hung ? [] : raw.slides) {
+        if ((spec.resampleFail ?? []).includes(slide.index)) failed.push(`slide ${slide.index}: the picture PowerPoint wrote could not be resampled: Out of memory.`);
         else {
           const name = `slides/slide-${String(slide.index).padStart(3, '0')}.png`;
           writeFileSync(path.join(file.dir, name), spec.picture ?? PNG);

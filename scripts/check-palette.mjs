@@ -7,9 +7,12 @@
 //   contrast-surface  dark2 as a background reaches 4.5:1 with light1 text, light2 with dark1 text
 //   accent-lightness  accent1 and accent2 (the pair that must be told apart) differ in OKLCH lightness by
 //                     at least 0.08, not only in hue
+//   pure-neutral      DD-01 (decision P0.6): no slot is exactly #000000 or #FFFFFF (toned neutrals only)
+//   contrast-band     DD-01 (decision P0.6): the body pair, dark1 and light1, stays inside 7-13:1 for a scheme drawn
+//                     on light1 and inside 11-15:1 for one drawn on dark1 (DARK_GROUND_SCHEMES), so body text is soft
+//                     and never under WCAG AA
 // Reports only (guidance, not a rule: many schemes use these on purpose):
 //   accent-close      any accent 1 to 6 pair within 0.05 of each other in lightness
-//   pure-neutral      light1 is exactly #FFFFFF or dark1 exactly #000000 (guidance prefers toned neutrals)
 //   red-green         accent1 and accent2 are a red and a green of similar lightness (colour-blind risk)
 // A scheme that fails today and cannot change in the pull request that adds the check is listed in
 // scripts/palette-known-failures.json with the rule and the reason; a stale entry fails too.
@@ -28,10 +31,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_DIR = path.join(root, "packages/gallery/catalog/color-schemes");
 export const KNOWN_FAILURES = path.join(root, "scripts/palette-known-failures.json");
 
-export const THRESHOLDS = { base: 7, surface: 4.5, accentSpread: 0.08, accentClose: 0.05, redGreenLightness: 0.1 };
-const FAILING = new Set(["contrast-base", "contrast-surface", "accent-lightness"]);
+export const THRESHOLDS = { base: 7, surface: 4.5, accentSpread: 0.08, accentClose: 0.05, redGreenLightness: 0.1, bodyLight: [7, 13], bodyDark: [11, 15] };
+const FAILING = new Set(["contrast-base", "contrast-surface", "accent-lightness", "pure-neutral", "contrast-band"]);
+
+/** The gallery schemes whose theme draws content on dark1 (light1 is their text): their body band is THRESHOLDS.bodyDark. */
+export const DARK_GROUND_SCHEMES = new Set(["night"]);
 
 const SLOTS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2"];
+const LINK_SLOTS = ["hyperlink", "followedHyperlink"];
 
 export function parseHex(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? ""));
@@ -105,10 +112,11 @@ export function checkScheme(record) {
       if (record[`accent${i}`].toUpperCase() !== record[`accent${j}`].toUpperCase() && Math.abs(lightness[`accent${i}`] - lightness[`accent${j}`]) < THRESHOLDS.accentClose) close.push(`accent${i}/accent${j}`);
   if (close.length) add("accent-close", `accent pairs within ${THRESHOLDS.accentClose} in lightness: ${close.join(", ")}`);
 
-  const pure = [];
-  if (record.light1.toUpperCase() === "#FFFFFF") pure.push("light1 is pure white");
-  if (record.dark1.toUpperCase() === "#000000") pure.push("dark1 is pure black");
-  if (pure.length) add("pure-neutral", pure.join(", "));
+  const pure = [...SLOTS, ...LINK_SLOTS].filter((slot) => ["#000000", "#FFFFFF"].includes(String(record[slot] ?? "").toUpperCase()));
+  if (pure.length) add("pure-neutral", pure.map((slot) => `${slot} is pure ${record[slot].toUpperCase() === "#FFFFFF" ? "white" : "black"}`).join(", "));
+  const dark = DARK_GROUND_SCHEMES.has(record.id);
+  const [low, high] = dark ? THRESHOLDS.bodyDark : THRESHOLDS.bodyLight;
+  if (base < low || base > high) add("contrast-band", `${dark ? "light1 on dark1" : "dark1 on light1"} is ${fmt(base)}:1 (needs ${low} to ${high}:1 on a ${dark ? "dark" : "light"} ground)`);
 
   const a = oklch(record.accent1);
   const b = oklch(record.accent2);

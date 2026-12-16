@@ -5,6 +5,7 @@ import { toSvg, resolvePresentation } from '@openpresentation/opf-render';
 import {checkTypefaces, fromPptx, toPptx} from '../dist/index.js';
 import {relationshipPath, shownFurnitureParts} from './helpers/master-furniture.mjs';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
+import {gallery} from '@openpresentation/gallery';
 
 // Spec-gap closure A (P2): the design fields that used to change nothing export natively.
 // - the primary organization's logo on cover and section slides: one native picture `OPF logo` at core's geometry.logo box
@@ -267,7 +268,9 @@ let checked = 0;
     {tag: 'Eyebrow', title: 'Accent check', text: 'Body copy.'},
     {title: 'Quote', quote: {text: 'Design is how it works.', attribution: 'Someone'}},
   ]};
-  const {entries, bytes} = await open(deck);
+  // The aptos scheme resolves from the registered gallery (DD-07b: an unresolved scheme falls back to the engine default, Figtree).
+  const catalogs = [gallery];
+  const {entries, bytes} = await open(deck, {catalogs});
   const families = (xml, name) => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => shape.includes(name))
     .flatMap(shape => [...shape.matchAll(/<a:latin typeface="([^"]*)"/g)].map(match => match[1]));
   const first = slideXml(entries, 0), second = slideXml(entries, 1);
@@ -289,10 +292,10 @@ let checked = 0;
   const imported = await fromPptx(bytes);
   assert.deepEqual(imported.design.fontScheme, {id: 'aptos', accent: accent});
   // Without an accent role nothing changes.
-  const plain = await open({design: {fontScheme: 'aptos'}, slides: deck.slides});
+  const plain = await open({design: {fontScheme: 'aptos'}, slides: deck.slides}, {catalogs});
   assert.ok(!/Georgia/.test(slideXml(plain.entries, 0)) && !/Georgia/.test(slideXml(plain.entries, 1)));
   // The preview draws the same families.
-  const svg = toSvg(deck, 1, {trace: true});
+  const svg = toSvg(deck, 1, {trace: true, catalogs});
   const tag = [...svg.matchAll(/<text\b([^>]*)>/g)].map(match => match[1]).filter(attrs => attrs.includes('data-opf-path="slides.0.tag"')).map(attrs => attr(` ${attrs}`, 'font-family'));
   assert.ok(tag.length && tag.every(family => family.startsWith(accent)), 'preview tag family');
   checked++;

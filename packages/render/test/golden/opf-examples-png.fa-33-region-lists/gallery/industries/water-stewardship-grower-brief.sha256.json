@@ -2,44 +2,44 @@
   "deck": "gallery/industries/water-stewardship-grower-brief.opf.json",
   "entries": {
     "gallery/industries/water-stewardship-grower-brief.opf.json#0": {
-      "sha256": "9fb98db41c7749487c7c74e3bc9304e3b83a1b350b46918ad3656023a104aad4",
-      "bytes": 10048
+      "sha256": "a8c5d73ab860021f6b61a9763b358a92a0a8884fd9f6cbe9e5ed597d2bab8386",
+      "bytes": 8429
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#1": {
-      "sha256": "a87c50868b7a71c6d6d507d83b13fd2bba82f80c787c51169f22b975a947aa32",
-      "bytes": 17038
+      "sha256": "45fd9f2be85ef348bad125253fcfc59db21eb9bf127eaccac2eb59179e33d632",
+      "bytes": 14504
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#2": {
-      "sha256": "3bad7707622371cec0ce2d0c955de20d22ce90ac16ff830cb8ceb84ed0e6a0bc",
-      "bytes": 8332
+      "sha256": "0aac6d1a8cb9734b955158bccfa94070d4e3b0568d623aceae7819f1eb6f3d1e",
+      "bytes": 6645
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#3": {
-      "sha256": "8047d0d201ffd6ae8ea23a8e5bfb649e18726dde149513acc707ded289a81d66",
-      "bytes": 12009
+      "sha256": "a12aa519cc4dbeb0595f43dc1b71cc53f2169c1e7a995dad78aaf29b0d49b72a",
+      "bytes": 11076
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#4": {
-      "sha256": "e60ce8a86cbc791ff0db7101d59ca32bfb690f61aa45dc9bad831c4d699545f7",
-      "bytes": 19334
+      "sha256": "cdca7d54d5cac82bde43547824dbf9ecf373db9f5055d465c7b307bd10946930",
+      "bytes": 18803
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#5": {
-      "sha256": "16b44782c3af81f0e0651c81238cac5f1eb279379591c90961f54c0a2ed46e7b",
-      "bytes": 23671
+      "sha256": "c4132eb4206b619131e2499747b0dd428e59aa4ffc81cfc9851aed48dd3b0c6c",
+      "bytes": 21421
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#6": {
-      "sha256": "507a3fbdeb95d572d8b17e46728015d3acfd3fb04fc379feccb11d015db986f1",
-      "bytes": 19649
+      "sha256": "138136858808046416afbfd81bab6c2d6d7e681c8c9c4403266b67f0a07e58bf",
+      "bytes": 18768
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#7": {
-      "sha256": "f55c035bbafa6f78d5f0f36449418a33a67a6df6977052b7554336d82171f0f0",
-      "bytes": 5021
+      "sha256": "ccd439c81f27f34da7099983b9993fcc4605945a66360bf441764792b7aba7ce",
+      "bytes": 4263
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#8": {
-      "sha256": "e4cece2b3d4d541bc767c70d8fb6c13bf5862968f68d13db91e7a5ad152441ea",
-      "bytes": 8000
+      "sha256": "3c64563966fab4c2c7c109c2b966eb844eb857cc652980f2cdaba4feb11f5013",
+      "bytes": 6685
     },
     "gallery/industries/water-stewardship-grower-brief.opf.json#9": {
-      "sha256": "2460cd7aec78ffc2ae379e4a108a1b77ab2b41d53becb4cff721682161eb263f",
-      "bytes": 17092
+      "sha256": "ef6722bbdf402cd51ef0acd5f337dd1e7f3d29435216ac5602e8eb360c572458",
+      "bytes": 14693
     }
   }
 }
