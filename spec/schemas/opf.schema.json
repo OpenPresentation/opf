@@ -88,7 +88,7 @@
         "executive",
         "Biology Students and Wildlife Enthusiasts",
         ["executive"],
-        ["board", "c-suite"],
+        ["board", "investor"],
         { "id": "executive", "attentionBudgetMinutes": 20 },
         ["Series B investors", "acme:board"],
         [
@@ -526,7 +526,7 @@
         "direction": {
           "type": "string",
           "enum": ["ltr", "rtl"],
-          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings and of a shape's padding."
+          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, the 'start' and 'end' of a composition's padding, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings and of a shape's padding."
         },
         "script": {
           "type": "string",
@@ -769,8 +769,8 @@
       "properties": {
         "theme": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Theme for the deck: a themes reference, a bare id ('minimal') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
-          "examples": ["minimal", "classic", "bold", "acme:brand"]
+          "description": "Theme for the deck: a themes reference, a bare id ('studio') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
+          "examples": ["studio", "night", "gazette", "acme:brand"]
         },
         "colorScheme": {
           "oneOf": [
@@ -915,7 +915,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
-          "examples": ["cool-horizon", "boost", "burnt-orange", "ocean-depth", "corporate-blue"]
+          "examples": ["studio", "night", "gazette", "cool-horizon", "corporate-blue"]
         },
         "accent1": {
           "$ref": "#/$defs/HexColor",
@@ -1022,7 +1022,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme.",
-          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "modern-sans", "classic-serif"]
+          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "figtree", "lora-figtree"]
         },
         "major": {
           "type": "string",
@@ -3277,6 +3277,18 @@
           "description": "Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color (the text color where that is under 4.5:1 on the background) and, where its script has case, in capitals with 0.08 em of letter spacing (PowerPoint: cap=all and spc on the authored text). Use a string for plain text or TextRun[] for inline rich text (a colored word, bold, a link, a citation or footnote marker); the heading keeps its size and fitting rules either way, and run colors resolve like body text.",
           "examples": ["Intro", "Confidential", "Appendix"]
         },
+        "icon": {
+          "anyOf": [
+            { "$ref": "#/$defs/IconReference" },
+            {
+              "type": "string",
+              "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$",
+              "description": "An organization's SVG logo, its onLight or onDark file chosen for the slide's background: 'var:organization.logo.icon', 'var:organization.<id>.logo.icon'."
+            }
+          ],
+          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'). It has no chip. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
+          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark"]
+        },
         "text": {
           "oneOf": [
             { "type": "string" },
@@ -3405,12 +3417,54 @@
       "required": ["image"]
     },
     "ImageOrShapeBlockOption": {
-      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
+      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity, size): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
+    },
+    "BlockSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The size of an image or shape block in its cell, when it should be smaller than the cell. Give each side one way: 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Both sides: the box is the block's frame, unless the block sets aspectRatio. One side: the other follows the block's proportions (its aspectRatio, a round picture's, a shape preset's, or a contained picture's own when its file is embedded). A picture with none of these (a file by path or URL, or a cover fit) keeps the cell's other side. The block is centered across its cell and sits at its region's 'anchor' down it (default 'top'). A pixel size that does not fit the cell is drawn at the largest size that fits (opf/block-size-clamped). Not with placement or portrait.",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's width as a fraction of its cell's width, up to 1. For a width in pixels use 'widthPx'; not both."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's height as a fraction of its cell's height, up to 1. For a height in pixels use 'heightPx'; not both."
+        },
+        "widthPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's width in reference pixels at a 720-pixel short edge, whatever size its cell has. Instead of 'width'."
+        },
+        "heightPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's height in reference pixels at a 720-pixel short edge. Instead of 'height'."
+        }
+      },
+      "allOf": [
+        { "not": { "required": ["width", "widthPx"] } },
+        { "not": { "required": ["height", "heightPx"] } }
+      ],
+      "examples": [
+        { "widthPx": 150 },
+        { "width": 0.6 },
+        { "widthPx": 320, "heightPx": 180 },
+        { "height": 0.5 }
+      ]
     },
     "ContentPayload": {
       "type": "object",
@@ -3447,6 +3501,12 @@
         },
         "opacity": {
           "$ref": "#/$defs/ImageOrShapeBlockOption"
+        },
+        "size": {
+          "allOf": [
+            { "$ref": "#/$defs/ImageOrShapeBlockOption" },
+            { "not": { "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }] } }
+          ]
         },
         "fill": {
           "$ref": "#/$defs/ShapeBlockOption"
@@ -3644,6 +3704,11 @@
           "exclusiveMinimum": 0,
           "maximum": 10,
           "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest centered box with this ratio inside the block's region, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
+        },
+        "size": {
+          "$ref": "#/$defs/BlockSize",
+          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize.",
+          "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
         },
         "shape": {
           "$ref": "#/$defs/ShapePreset",
@@ -5721,6 +5786,39 @@
       },
       "description": "Text insets in reference pixels. Defaults: top 8, right 10, bottom 4, left 10."
     },
+    "CompositionPadding": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "top": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset above. On a slide it places the headings, and half of it sets where the header band sits."
+        },
+        "bottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset below. On a slide it ends the body, and half of it sets where the footer band sits."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck starts on: the left in a left-to-right deck, the right in a right-to-left one. On a slide it bounds the headings, the body and the header and footer zones."
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one."
+        }
+      },
+      "description": "One inset per side, as a fraction of the container short edge (TableCellPadding and ShapePadding are reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.",
+      "examples": [{ "top": 0.05, "start": 0.07, "bottom": 0.06, "end": 0.07 }, { "top": 0.05, "bottom": 0 }]
+    },
     "TableCellBorder": {
       "$ref": "#/$defs/Line",
       "description": "One explicit cell border: a Line, or 'none' to remove this edge. Defaults: the table's rule color (the scheme's border neutral), 1 reference pixel and 'solid'."
@@ -5781,7 +5879,7 @@
         {
           "default": {
             "source": "https://www.pptx.gallery",
-            "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+            "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
           },
           "acme": {
             "source": "pkg:@acme/opf-catalog",
@@ -5833,14 +5931,15 @@
         },
         "iconSets": {
           "$ref": "#/$defs/CatalogRecords",
-          "description": "Icon-set records keyed by set id, each with the fields of https://openpresentation.org/schema/opf-icon-set/v1, holding only the icons the document uses (no licenseText or tags). Referenced from an icon as \"<set>:<name>\"."
+          "description": "Icon-set records keyed by set id, each with the fields of https://openpresentation.org/schema/opf-icon-set/v1, holding only the icons the document uses (no licenseText or tags). Referenced from an icon as \"<set>:<name>\". The set ids `var` and `asset` are reserved.",
+          "propertyNames": { "not": { "enum": ["var", "asset"] } }
         }
       }
     },
     "IconReference": {
       "type": "string",
-      "pattern": "^(?:[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\./|\\.\\./)\\S+)$",
-      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the accent and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid.",
+      "pattern": "^(?:(?!(?:var|asset):)[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\./|\\.\\./)\\S+)$",
+      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid. The set ids `var` and `asset` are reserved.",
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
     "Icons": {
@@ -5870,7 +5969,7 @@
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "A content reference: a bare id ('two-column') or 'name:id' ('acme:hero'), where the prefix names a group of 'catalogs'. URLs and 'pkg:' strings are not references; a named catalog group replaces them. See Catalogs for the resolution order.",
-      "examples": ["two-column", "acme:hero", "default:minimal", "custom:q4-special"]
+      "examples": ["two-column", "acme:hero", "default:studio", "custom:q4-special"]
     },
     "LanguageTag": {
       "type": "string",
@@ -5881,7 +5980,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
       "properties": {
         "mode": {
           "type": "string",
@@ -5906,10 +6005,18 @@
           "description": "Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333."
         },
         "padding": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 0.2 },
+            { "$ref": "#/$defs/CompositionPadding" }
+          ],
+          "description": "Inset as a fraction of the container short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08 on a slide, 0 inside a group.",
+          "examples": [0.08, { "top": 0.05, "bottom": 0 }]
+        },
+        "headingGap": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group."
+          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a slide and in a layout record's composition. Where it moves nothing it is reported as opf/heading-gap-ignored: in a group, beside a title set at the start (design.titlePosition 'start'), on a slide without a tag, title or subtitle or without a body, and on a layout whose heading rows also hold other regions or that has no title region."
         },
         "weights": {
           "type": "array",

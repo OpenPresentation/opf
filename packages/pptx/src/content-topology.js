@@ -1,5 +1,5 @@
 import {sourceRunStyles, validateSourceRunStyles, restoreSourceRunStyles} from './source-run-styles.js';
-import {gridCells, isGridCell} from '@openpresentation/opf/composition';
+import {BLOCK_SIZE_KEY, gridCells, isGridCell} from '@openpresentation/opf/composition';
 // Content topology (spec-gap closure P1): the structure of a slide's content
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
 //
@@ -22,10 +22,11 @@ import {gridCells, isGridCell} from '@openpresentation/opf/composition';
 //            | {form: 'regions', regions: {[key]: Node}}   // 0.34 and earlier: key = a slide key that named a cell (`top:start`);
 //                                                             // import rebuilds it as blocks whose `region` names the cell (OPF 0.35)
 //   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, surf?, blocks: Node[]}
-//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, surf?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
+//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, surf?, bullets?, box?, lines?, wrap?, size?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   surf = the block's or group's authored `surface` (FR-14, OPF 0.38: a preset name or a SurfaceStyle), restored onto it; a 0.37 file's
 //          `emph` (its `emphasis`, LH-06) is read as the surface it became (true `emphasis`, false `none`)
+//   size = a shape leaf's authored size (FR-21, the payload key BLOCK_SIZE_KEY), restored onto it; a picture's size is in its OPF_IMAGE_V1 tag
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
 //   bullets = true when the authored list block used the `bullets` key (import names every list `items`), also under `type: 'text'`
@@ -321,6 +322,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (box) leaf.box = box;
     if (block.bullets !== undefined && block.items === undefined && ['list', 'text'].includes(kind)) leaf.bullets = true;
     if ((kind === 'list' || leaf.bullets) && block.columns !== undefined) leaf.columns = block.columns;
+    if (kind === 'shape' && validSize(block[BLOCK_SIZE_KEY])) leaf.size = clone(block[BLOCK_SIZE_KEY]);
     if (kind === 'text') { const styles = sourceRunStyles(block.text); if (styles) leaf.sourceStyles = styles; }
     if (kind === 'text' && wrapped.has(`${path}.text`)) Object.assign(leaf, wrapped.get(`${path}.text`));
     return leaf;
@@ -507,6 +509,9 @@ export function validateListRuns(value) {
 // ---------------------------------------------------------------------------
 // Import: validation
 
+// FR-21: a block size as the schema writes it (one to four positive numbers; fractions at most 1, pixels at most 1280).
+const SIZE_LIMITS = Object.freeze({width: 1, height: 1, widthPx: 1280, heightPx: 1280});
+const validSize = value => object(value) && Object.keys(value).length > 0 && Object.entries(value).every(([key, number]) => Object.hasOwn(SIZE_LIMITS, key) && typeof number === 'number' && Number.isFinite(number) && number > 0 && number <= SIZE_LIMITS[key]);
 const validBox = value => value === undefined || (Array.isArray(value) && value.length === 4 && value.every(number => typeof number === 'number' && Number.isFinite(number) && Math.abs(number) < 1e7));
 const validId = value => value === undefined || (typeof value === 'string' && value.length <= MAX_ID_LENGTH);
 const validLines = value => value === undefined || (Number.isSafeInteger(value) && value >= 2 && value <= MAX_WRAPPED_LINES);
@@ -558,6 +563,7 @@ export function validateTopology(value) {
     if (item.bullets !== undefined && (item.bullets !== true || !['list', 'text'].includes(item.k))) throw Error('Invalid bullets flag.');
     if (item.sourceStyles !== undefined) validateSourceRunStyles(item.sourceStyles);
     if (!validWrapOf(item)) throw Error('Invalid wrapped line record.');
+    if (item.size !== undefined && (item.k !== 'shape' || !validSize(item.size))) throw Error('Invalid shape size.');
   };
   switch (value.form) {
     case 'root': {
@@ -691,6 +697,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     const leafSurface = surfaceOf(leaf.node);
     if (leafSurface !== undefined) payload.surface = leafSurface;
     if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
+    if (leaf.node.size !== undefined && (typeof payload.shape === 'string' || payload.path !== undefined) && payload.image === undefined) payload[BLOCK_SIZE_KEY] = clone(leaf.node.size);
     return payload;
   };
   const build = item => {

@@ -593,10 +593,12 @@ describe("the bundled sources", () => {
 		// translations and embed are documented there) with FR-06, 14,616 over the limit above. The table color scale, bands with the bullet
 		// chart, the gauge and the key renames each document a new part of the format too, so the limit comes back to the 3% headroom,
 		// rounded up to 1,000 bytes: 1,542,000.
-		// Reviewed for the surfaces (FR-14) on 2026-12-12 (vetoable): 1,552,305 exact bytes on the branch merged with origin/main db89201c8
-		// (main alone: 1,540,968), 10,305 over the limit above: the surface keys and their rules (schema-reference.md, validate.md,
-		// dynamic-composition.md and the layout pages). The limit comes back to the 3% headroom, rounded up to 1,000 bytes: 1,599,000.
-		assert.ok(bytes < 1_599_000, `${bytes} bytes of documentation`);
+		// Reviewed for FR-21 (#1613, sized blocks at their region's anchor) on 2026-12-16 (vetoable, release operator): 1,547,581 exact bytes on the branch head ff5f7f792 (CI), over 1,542,000;
+		// main already sits within 0.21% of that limit. FR-21 (#1613, sized blocks at their region's anchor) documents a new part of the format, so the limit comes back to the 3% headroom over
+		// the head's bytes, rounded up to 1,000 bytes: 1,595,000.
+		// Reviewed for the surfaces (FR-14) on 2026-12-16 after the merge with origin/main 255147cec: 1,566,521 exact bytes, under the limit
+		// above, which stays (FR-14's earlier raise to 1,599,000 is dropped).
+		assert.ok(bytes < 1_595_000, `${bytes} bytes of documentation`);
 	});
 });
 

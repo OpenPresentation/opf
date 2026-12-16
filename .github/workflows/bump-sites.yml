@@ -13,6 +13,8 @@ name: Bump sites
 #          --opf opf`, scripts/opf-bump.mjs of the site: its pins, its lockfile, every file it generates from the release, and the
 #          checks of its own CI that read them, so the pull request needs no human edit to be green), the branch bot/opf-vX.Y.Z and the
 #          pull request. A patch bump (the same major and minor) is labeled `auto-merge`, a minor or major bump `needs-review` (D19).
+#          A site can report a generated preview failure after preparing the release files. The repair PR is labeled
+#          `needs-review`, including for patch releases.
 #          An existing open branch is updated through normal merges, closed heads are refused, a branch that conflicts with the
 #          regenerated files is left unchanged and the bump goes to a fresh bot/opf-vX.Y.Z-2 (then -3, ...), and an older open bump
 #          pull request is closed as superseded. Release facts
@@ -209,6 +211,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           LABEL: ${{ steps.bump.outputs.label }}
           KIND: ${{ steps.bump.outputs.kind }}
+          NEEDS_REVIEW: ${{ steps.bump.outputs.needs_review }}
           BUMP_SITE: ${{ github.workspace }}/opf/scripts/bump-site.mjs
         run: |
           set -euo pipefail
@@ -264,11 +267,19 @@ jobs:
           # Recheck just before pushing; neither a folded head nor a concurrent non-fast-forward update may be overwritten.
           closed="$(gh pr list --repo "$SITE" --head "$branch" --state all --limit 100 --json state --jq '[.[] | select(.state != "OPEN")] | length')"
           [ "$closed" = 0 ] || { echo '::error::Bump head closed during preparation; nothing is pushed.'; exit 1; }
+          if [ "$NEEDS_REVIEW" = true ]; then
+            gh label create needs-review --repo "$SITE" --force --color D93F0B --description "OPF package bump that requires review before merge" >/dev/null
+            prior="$(gh pr list --repo "$SITE" --head "$branch" --state open --json number --jq '.[0].number // empty')"
+            # Protect an existing automatic bump before publishing its incomplete replacement head.
+            if [ -n "$prior" ]; then
+              gh pr edit "$prior" --repo "$SITE" --add-label needs-review --remove-label auto-merge
+            fi
+          fi
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "HEAD:refs/heads/$branch"
           # END history-preserving publication
           # The labels must exist before a pull request can carry them.
           gh label create auto-merge --repo "$SITE" --force --color 0E8A16 --description "A patch bump of the OPF packages: merged once the site's checks and Native Preview pass" >/dev/null
-          gh label create needs-review --repo "$SITE" --force --color D93F0B --description "A minor or major bump of the OPF packages: review it, then merge by hand" >/dev/null
+          gh label create needs-review --repo "$SITE" --force --color D93F0B --description "OPF package bump that requires review before merge" >/dev/null
           number="$(gh pr list --repo "$SITE" --head "$branch" --state open --json number --jq '.[0].number // empty')"
           if [ -n "$number" ]; then
             gh pr edit "$number" --repo "$SITE" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label "$LABEL" --remove-label "$other"

@@ -15,6 +15,7 @@ import { build } from "esbuild";
 import { assertAppResourceFrame } from "./app-resource-frame.mjs";
 import { minifyAppCss } from "./app-css.mjs";
 import { compactDataPlugin } from "./app-data.mjs";
+import { packedDataPlugin } from "./app-packed.mjs";
 import { assertSameProgram, cheaperQuotes } from "./app-quotes.mjs";
 
 const require = createRequire(import.meta.url);
@@ -59,13 +60,15 @@ const zodEnglishOnly = {
 	},
 };
 
-// The gallery's records and the renderer's font manifest as compact expressions instead of JSON text (app-data.mjs): the same
+// The gallery's records and the renderer's font manifest packed instead of JSON text (app-data.mjs, app-packed.mjs): the same
 // values, fewer frame bytes.
 const dataModules = {};
+// Core's generated tables as packed JSON (app-packed.mjs): the same values, unpacked when the module loads.
+const packedSections = {};
 
 const profile = process.env.OPF_MCP_APP_PROFILE;
 const bundle = await build({
-	plugins: [zodEnglishOnly, compactDataPlugin(dataModules)],
+	plugins: [zodEnglishOnly, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
 	metafile: true,
 	// A path, not URL.pathname, which on Windows is "/C:/..." and does not resolve.
 	entryPoints: [fileURLToPath(new URL("app/main.ts", here))],
@@ -85,6 +88,7 @@ const bundle = await build({
 	// tsup's chunks of core are imported bare for their order only; they are pure, so dropping the bare import changes nothing.
 	logOverride: { "ignored-bare-import": "silent" },
 });
+for (const [name, count] of Object.entries(packedSections)) if (count !== 1) throw new Error(`build-app: core's ${name} tables were packed ${count} times, not once; review app-packed.mjs.`);
 for (const [name, count] of Object.entries(dataModules)) if (count !== 1) throw new Error(`build-app: the ${name} module was rewritten ${count} times, not once; review app-data.mjs.`);
 if (zodLocaleIndexes === 0) throw new Error("build-app: zod's locale index (zod/v4/locales/index.js) was not in the bundle, so the English-only rule no longer applies. Review the rule.");
 const otherLocales = Object.keys(bundle.metafile.inputs).filter((input) => /[\\/]zod[\\/]v4[\\/]locales[\\/](?!en\.js$|index\.js$)[^\\/]+$/.test(input));
