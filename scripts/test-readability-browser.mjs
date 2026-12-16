@@ -16,6 +16,10 @@ const pptxRequire=installed?require:createRequire(new URL('../packages/pptx/pack
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false}),array=v=>v===undefined?[]:Array.isArray(v)?v:[v];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),fonts=await loadFonts(),{registry}=fonts;
 const rich=['Visible ',{text:'small requested run',fontSize:9,bold:true},' and x',{text:'2',superscript:true}];
+// E3 (#1606): a fontSize written on a run in a table cell is the author's size, not raised to the selected floor (the floor
+// diagnoses text that does not fit; it does not rewrite written runs). The run keeps at least its written size and draws at
+// one size in the preview and in PPTX; every other glyph honors the selected floor. Fixture 3 is the table whose cell holds the 9 pt run of `rich`.
+const WRITTEN_PT=9,TABLE_FIXTURE=3,writtenInCell=(fixture,text)=>fixture===TABLE_FIXTURE&&text==='small requested run';
 const fixtures=[{text:'Short plain text retains its words.'},{text:rich},{items:[{text:'First idea',description:'Supporting detail.'},{text:'Second idea',description:[{text:'Small request',fontSize:9,italic:true}]}]},{table:{columns:['Item','Value'],rows:[['Plain cell',rich],['Second row','Readable data']]}}];
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:process.platform==='win32'&&!process.env.CI?'msedge':undefined}),results=[],errors=[],requests=[];
@@ -33,10 +37,11 @@ try {
     return text?[{text,path:node.closest('[data-opf-path]')?.getAttribute('data-opf-path'),size:parseFloat(getComputedStyle(node).fontSize),family:getComputedStyle(node).fontFamily}]:[];
    });
   },svg);
-  assert.ok(glyphs.length>2);for(const glyph of glyphs)assert.ok(glyph.size+1e-4>=floor,JSON.stringify({measured,width,height,floor,fixture,glyph}));
+  const cellPx=[],cellPt=[];assert.ok(glyphs.length>2);for(const glyph of glyphs){const info=JSON.stringify({measured,width,height,floor,fixture,glyph});if(writtenInCell(fixture,glyph.text)){assert.ok(glyph.size+1e-4>=WRITTEN_PT*4/3,info);cellPx.push(glyph.size);}else assert.ok(glyph.size+1e-4>=floor,info);}
   const bytes=await toPptx(deck,options),files=unzipSync(bytes),xml=parser.parse(new TextDecoder().decode(files['ppt/slides/slide1.xml'])),native=[];
   const visit=node=>{if(!node||typeof node!=='object')return;for(const run of array(node['a:r'])){if(String(run['a:t']??''))native.push({text:String(run['a:t']),points:Number(run['a:rPr']?.sz)/100});}for(const [key,value]of Object.entries(node))if(key!=='a:r')for(const child of array(value))visit(child);};visit(xml);
-  assert.ok(native.length>2);for(const run of native)assert.ok(Number.isFinite(run.points)&&run.points+.005>=floor*.75,JSON.stringify({measured,width,height,floor,fixture,run}));
+  assert.ok(native.length>2);for(const run of native){const info=JSON.stringify({measured,width,height,floor,fixture,run});assert.ok(Number.isFinite(run.points),info);if(writtenInCell(fixture,run.text)){assert.ok(run.points+.005>=WRITTEN_PT,info);cellPt.push(run.points);}else assert.ok(run.points+.005>=floor*.75,info);}
+  assert.deepEqual(cellPt.map(points=>Math.round(points*4/3*10)),cellPx.map(px=>Math.round(px*10)),'the written table run draws at one size in the preview and in PPTX');
   results.push({measured,width,height,floor,fixture,glyphs,native,svgSha256:hash(svg),pptxSha256:hash(bytes)});
   if(measured&&floor===32&&(fixture===1||fixture===3)){const name=`${fixture===1?'rich':'table'}-${width}`;await writeFile(path.join(output,`${name}.svg`),svg);await page.screenshot({path:path.join(output,`${name}.png`)});}
  }
