@@ -36,6 +36,8 @@
     },
     {
       "id": "accent-bullets",
+      "icon": "lucide:leaf",
+      "chip": { "shape": "ellipse", "fill": { "color": "accent2", "lighten": 0.8 }, "color": "accent2", "size": 56 },
       "title": "Before the spring season",
       "design": {
         "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }

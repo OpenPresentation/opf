@@ -1,7 +1,7 @@
 ---
 type: added
 packages: [opf, render, pptx, editor, mcp]
-native: [technical/icon-chips-and-markers#1, technical/icon-chips-and-markers#2, technical/icon-chips-and-markers#3, technical/icon-chips-and-markers#4, technical/icon-chips-and-markers#5]
+native: [coverage-lists#19, technical/icon-chips-and-markers#1, technical/icon-chips-and-markers#2, technical/icon-chips-and-markers#3, technical/icon-chips-and-markers#4, technical/icon-chips-and-markers#5]
 ---
 FR-12: icon chips, number chips, icons on shapes, styled bullets and numbering per level.
     - Icon chips. `design.chip` on the theme, the deck, a layout record or a slide is the default of every icon chip on a slide, field by field in the order slide, layout record, deck, theme. `chip` on a list, a group, a list entry or a metric styles the icons under it, the nearest level winning field by field. A chip is `shape` (a preset, or `none` for the glyph alone), `fill`, `color` and `size`, or `"none"`, short for `{ "shape": "none" }`. A `chip` on an entry or a metric needs its `icon`. PowerPoint gets the preset (`a:prstGeom`), and import gives every chip back.
