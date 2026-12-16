@@ -4,20 +4,20 @@
     "browser": 715422,
     "composition": 347479,
     "convert": 613731,
-    "data": 22140,
-    "deck": 636022,
+    "data": 23183,
+    "deck": 655157,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
     "diff": 6237,
     "font-policy": 17383,
     "format": 80208,
     "ids": 596169,
-    "markdown": 631991,
+    "markdown": 651066,
     "pagination": 599477,
     "patch": 593870,
     "precompiled": 223356,
     "schema": 109207,
-    "schema-engine-ajv": 146885,
+    "schema-engine-ajv": 151868,
     "schema-engine-precompiled": 223387,
     "schemas": 104721,
     "shape-catalog": 3784,
@@ -29,7 +29,7 @@
     "symbol-font-encodings": 26562,
     "types": 21,
     "validator": 593379,
-    "yaml": 615621
+    "yaml": 634570
   },
   "measured": {
     "browser": {
