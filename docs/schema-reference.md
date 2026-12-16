@@ -1273,7 +1273,7 @@ _No named properties._
 | `style` | no | `ref:NumberingStyle` | Number style. Default arabic. |
 | `start` | no | `integer` | First number counted at this level. Default 1. Native PowerPoint accepts 1 to 32767. |
 | `suffix` | no | `enum:period \| paren \| paren-both \| none` | Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman o... |
-| `color` | no | `ref:ColorRef` | The number's color at this level; on its `chip`, the number's color where it reads 4.5:1 on the chip. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
+| `color` | no | `ref:ColorRef` | The number's color at this level, and the default color of the number on its `chip`, drawn as written. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
 | `chip` | no | `ref:NumberChip` | A chip behind the number (a badge), centered on a preset shape in the marker column: a NumberChip, not an IconChip. |
 
 
@@ -1287,7 +1287,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `shape` | no | `ref:ShapePreset` | The chip's preset geometry. Default ellipse. |
 | `fill` | no | `ref:ColorRef` | The chip's fill, kept as written. Default: the primary where it reads 3:1 against the slide's ground, else the slide's text color. Measured against the slide's ground color, not a picture; on a picture without an over... |
-| `color` | no | `ref:ColorRef` | The number's color on the chip, kept as written. Default: the level's `color` where it reads 4.5:1 on the chip, else the primary where it does, else the scheme color that reads best there (the slide's background or te... |
+| `color` | no | `ref:ColorRef` | The number's color on the chip, kept as written. Default: the level's `color` as written, else the primary where it reads 4.5:1 on the chip, else the scheme color that reads best there (the slide's background or text,... |
 
 
 ### NumberingSpec

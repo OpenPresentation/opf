@@ -4569,7 +4569,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color at this level; on its `chip`, the number's color where it reads 4.5:1 on the chip. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
+          "description": "The number's color at this level, and the default color of the number on its `chip`, drawn as written. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
         },
         "chip": {
           "$ref": "#/$defs/NumberChip",
@@ -4593,7 +4593,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color on the chip, kept as written. Default: the level's `color` where it reads 4.5:1 on the chip, else the primary where it does, else the scheme color that reads best there (the slide's background or text, the scheme's light or dark)."
+          "description": "The number's color on the chip, kept as written. Default: the level's `color` as written, else the primary where it reads 4.5:1 on the chip, else the scheme color that reads best there (the slide's background or text, the scheme's light or dark)."
         }
       },
       "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }]

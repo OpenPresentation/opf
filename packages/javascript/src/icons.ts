@@ -856,13 +856,12 @@ export const CHIP_TEXT_MIN_CONTRAST = 4.5;
  * FR-12 #1626: the colors of a solid chip whose default fill is the primary (a number chip, an icon chip drawn solid), measured against the
  * ground it sits on (`ground`: the slide's background color, or the fill of the card it sits in). The default fill is the primary where it
  * reads ICON_MIN_CONTRAST (3:1) against the ground, else the ground's text color (the slide's text, or the scheme's light or dark where it
- * reads better there). The number or glyph is `requested` (a numbering level's `color`) where it reads CHIP_TEXT_MIN_CONTRAST (4.5:1) on
- * the chip, else the primary where it does, else the scheme color that reads best on the chip (the slide's background or text, the
- * scheme's light or dark). Every default is a scheme role or slot (`resolve('light1')` and `resolve('dark1')` give the scheme's light and
- * dark; without them only the slide's roles are candidates), never a literal; the chip's own `fill` and `color` are kept as written. The
+ * reads better there). The number or glyph is the primary where it reads CHIP_TEXT_MIN_CONTRAST (4.5:1) on the chip, else the scheme
+ * color that reads best on the chip (the slide's background or text, the scheme's light or dark). Every default is a scheme role or slot (`resolve('light1')` and `resolve('dark1')` give the scheme's light and
+ * dark; without them only the slide's roles are candidates), never a literal; the chip's own `fill` and `color` (a number chip's `color` defaults to its level's `color`) are kept as written, at any contrast. The
  * ground is a color: a picture is not measured, so a chip on a picture without an overlay needs its own fill.
  */
-export function groundChipColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, ground: string | undefined, chip: IconChipSpec | undefined, resolve: (reference: unknown) => string | undefined, requested?: unknown): { chip: IconPaint; glyph: IconPaint } {
+export function groundChipColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, ground: string | undefined, chip: IconChipSpec | undefined, resolve: (reference: unknown) => string | undefined): { chip: IconPaint; glyph: IconPaint } {
   const own = (reference: unknown): IconPaint | undefined => { if (reference === undefined) return undefined; const hex = normalizeHexColor(resolve(reference)); return hex ? { hex, role: 'ref', ref: reference } : undefined; };
   const contrast = (a: string, b: string) => colorContrast(a, b) ?? 0;
   // The candidate that reads best on `on`; the earlier one wins a tie, so the slide's own roles come before the scheme's slots.
@@ -874,8 +873,6 @@ export function groundChipColors(roles: Pick<ResolvedColorRoles, 'primary' | 'te
   const fill = own(chip?.fill) ?? (contrast(primary.hex, back) >= ICON_MIN_CONTRAST ? primary : best([text, ...scheme], back));
   const color = own(chip?.color);
   if (color) return { chip: fill, glyph: color };
-  const wanted = own(requested);
-  if (wanted && contrast(wanted.hex, fill.hex) >= CHIP_TEXT_MIN_CONTRAST) return { chip: fill, glyph: wanted };
   if (contrast(primary.hex, fill.hex) >= CHIP_TEXT_MIN_CONTRAST) return { chip: fill, glyph: primary };
   return { chip: fill, glyph: best([background, text, ...scheme], fill.hex) };
 }

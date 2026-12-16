@@ -4683,10 +4683,10 @@ export interface ListFitOptions extends RichTextOptions {
   /** FR-12: an author's ColorRef as a paint (composeSlide resolves it with the slide's scheme); without it, marker colors are not drawn. */
   paint?:(reference:unknown)=>IconPaint|undefined;
   /**
-   * FR-12: the chip and digit colors of a numbering level's chip, `requested` the level's own `color` (composeSlide: groundChipColors on the
-   * slide's background, the chip's own fill and color as written).
+   * FR-12: the chip and digit colors of a numbering level's chip (composeSlide: groundChipColors on the slide's background, the chip's own
+   * fill and color as written; the level's `color` is the chip's `color` where the chip sets none).
    */
-  numberChipColors?:(chip:NumberChip,requested?:unknown)=>{chip:IconPaint;glyph:IconPaint};
+  numberChipColors?:(chip:NumberChip)=>{chip:IconPaint;glyph:IconPaint};
   /**
    * LH-133: the entries of a ruled list (`rows`) pair a question (`question`) or a term (`term`) with its answer or definition. A question's
    * column is LIST_ROWS_LABEL_SHARE of the width, the question wrapping in it (at most LIST_QUESTION_LINES lines, else the answer goes under
@@ -4797,7 +4797,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   };
   // FR-12: a number's paint (its level's color, else its chip's digit color) and its chip's side at `fontSize` (0 without one).
   const numberChipSide=(index:number,fontSize:number,width:number):number=>numbers?.[index]?.chip?Math.max(fontSize*NUMBER_CHIP,width+fontSize*NUMBER_CHIP_PAD):0;
-  const numberColors=(number:ListNumber|undefined)=>number?.chip&&options.numberChipColors?options.numberChipColors(number.chip,number.color):undefined;
+  const numberColors=(number:ListNumber|undefined)=>number?.chip&&options.numberChipColors?options.numberChipColors(number.chip.color===undefined&&number.color!==undefined?{...number.chip,color:number.color}:number.chip):undefined;
   const numberPaint=(number:ListNumber|undefined):IconPaint|undefined=>number?.chip?numberColors(number)?.glyph:number?.color!==undefined?options.paint?.(number.color):undefined;
   // FR-12: the chip behind a number: centered on the marker's column start (`start`, the end in a right-to-left entry) plus half its side,
   // and on the first line's capitals. Returns the chip and how far the marker moves in to center the digits on it.
@@ -7479,11 +7479,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const listBullet = bulletStyle ? { value: bulletStyle.type, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
   // FR-12: what fitList needs to style markers: the bullet's character, size and color, a resolver for an author's ColorRef, and a number
-  // chip's colors (#1626: groundChipColors on the slide's background, under the chip's own fill and color; the level's color where it reads).
+  // chip's colors (#1626: groundChipColors on the slide's background, under the chip's own fill and color, the level's color as the chip's).
   const markerOptions = (): Pick<ListFitOptions, 'bulletStyle' | 'paint' | 'numberChipColors'> => ({
     ...(bulletStyle && (bulletStyle.character !== undefined || bulletStyle.size !== undefined || bulletStyle.color !== undefined) ? { bulletStyle: { ...(bulletStyle.character !== undefined ? { character: bulletStyle.character } : {}), ...(bulletStyle.size !== undefined ? { size: bulletStyle.size } : {}), ...(bulletStyle.color !== undefined ? { color: bulletStyle.color } : {}) } } : {}),
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
-    numberChipColors: (chip: NumberChip, requested?: unknown) => groundChipColors(iconRoles, iconRoles.background, { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, colorOf, requested),
+    numberChipColors: (chip: NumberChip) => groundChipColors(iconRoles, iconRoles.background, { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, colorOf),
   });
   // LH-08: ruled rows. `design.listStyle: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
   // more first-level entries that each pair a short label (isLabelText) with a description is drawn as rows (the guarded rule `list-rows`),

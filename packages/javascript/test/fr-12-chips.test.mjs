@@ -246,17 +246,11 @@ test('numbering per level: none leaves a level unnumbered, suffix none, color, a
   }
 });
 
-test('numbering: the level\'s color is the digits\' color on its chip where it reads 4.5:1 there; the chip\'s own color wins', () => {
-  const byLevel = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'light2', chip: { shape: 'ellipse' } } })));
+test('numbering: the level\'s color is the default of its chip\'s color (the digits\'); the chip\'s own color wins', () => {
+  const byLevel = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse' } } })));
   for (const entry of byLevel.text.listEntries) {
-    assert.equal(entry.numberChip.colors.glyph.ref, 'light2');
-    assert.equal(entry.marker.paint.ref, 'light2');
-  }
-  // #1626: accent2 reads 1.9:1 on the default primary chip: the digits take the scheme color that reads there.
-  const unread = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse' } } })));
-  for (const entry of unread.text.listEntries) {
-    assert.equal(entry.numberChip.colors.glyph.role, 'bg1');
-    assert.ok(colorContrast(entry.marker.paint.hex, entry.numberChip.colors.chip.hex) >= 4.5);
+    assert.equal(entry.numberChip.colors.glyph.ref, 'accent2');
+    assert.equal(entry.marker.paint.ref, 'accent2');
   }
   const own = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse', color: 'accent3' } } })));
   for (const entry of own.text.listEntries) assert.equal(entry.numberChip.colors.glyph.ref, 'accent3');
@@ -344,10 +338,9 @@ test('groundChipColors: the primary where it reads 3:1 on the ground, else the g
   assert.equal(groundChipColors({ primary, text: light1, background: primary }, '#ECE6DA', undefined, resolve).chip.role, 'primary');
   const onDarkCard = groundChipColors({ primary, text: light1, background: primary }, '#1B3948', undefined, resolve);
   assert.equal(onDarkCard.chip.role, 'tx1');
-  // An explicit fill or color is never changed; a requested color under 4.5:1 is.
+  // An explicit fill or color is never changed, at any contrast.
   const own = groundChipColors({ primary, text: light1, background: primary }, primary, { fill: 'accent1', color: 'accent2' }, resolve);
   assert.deepEqual(own, { chip: { hex: primary, role: 'ref', ref: 'accent1' }, glyph: { hex: SCHEMES.studio.accent2, role: 'ref', ref: 'accent2' } });
-  assert.equal(groundChipColors({ primary, text: light1, background: primary }, primary, undefined, resolve, 'accent2').glyph.role, 'primary');
   // On accent2 (dark text) the primary reads 1.9:1: a dark1 chip, and the scheme's light (no role on that slide) for the digits.
   const onAccent2 = groundChipColors({ primary, text: dark1, background: SCHEMES.studio.accent2 }, SCHEMES.studio.accent2, undefined, resolve);
   assert.deepEqual(onAccent2, { chip: { hex: dark1, role: 'tx1' }, glyph: { hex: light1, role: 'ref', ref: 'light1' } });
