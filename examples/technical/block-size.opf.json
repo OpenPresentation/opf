@@ -6,7 +6,7 @@
   "slides": [
     {
       "title": "Where we count",
-      "design": { "contentAlignment": "center" },
+      "design": { "align": "center" },
       "blocks": [
         {
           "composition": { "mode": "column" },
@@ -26,7 +26,7 @@
     },
     {
       "title": "Three steps to a survey",
-      "design": { "contentAlignment": "center" },
+      "design": { "align": "center" },
       "blocks": [
         {
           "composition": { "mode": "column" },
