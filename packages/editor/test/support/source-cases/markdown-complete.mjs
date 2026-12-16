@@ -130,7 +130,7 @@ export const markdownPairs = [
 ];
 
 export const markdownDiagnostics = [
-  ['M-DIA-020', 'R-DIAG-04', 'a finding in the front matter is at its YAML value, with line and column', 'md', '---\nname: x\ndesign:\n  align: middle\n---\n# A\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 19 }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
+  ['M-DIA-020', 'R-DIAG-04', 'a finding in the front matter is at its YAML value, with line and column', 'md', '---\nname: x\ndesign:\n  align: middle\n---\n# A\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 10 }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
   ['M-DIA-021', 'R-DIAG-04', 'an unresolved layout is at the value in the options comment', 'md', '# A\n<!-- slide: layout=nope -->\n', [['waitProblems', 1]], { squiggles: [{ text: 'nope' }], findings: { rows: [{ line: 2, col: 20 }] } }, { notify: true }],
   ['M-DIA-022', 'R-DIAG-05', 'F8 selects the value in the options comment', 'md', '# A\n<!-- slide: layout=nope -->\n', [['waitProblems', 1], K('F8')], { text: '# A\n<!-- slide: layout=⟦nope⟧ -->\n' }, { notify: true }],
 ];
