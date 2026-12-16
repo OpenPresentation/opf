@@ -59,10 +59,12 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     const table = expected.slides[slideIndex].blocks[0].table;
     for (const cell of [...table.columns, ...table.rows.flat()]) {
       assert.equal(cell.style.align, 'left');
-      cell.style.align = 'start'; projectedCells++;
-      // FR-15: the cell's one-direction anchor names its direction.
+      projectedCells++;
+      // FR-15: 0.37's style.anchor (right after align) is the current verticalAlign.
       assert.equal(cell.style.anchor, 'top');
-      cell.style.anchor = {y: 'top'};
+      assert.equal('verticalAlign' in cell.style, false);
+      const {anchor, ...style} = cell.style;
+      cell.style = Object.fromEntries([...Object.entries(style).map(([key, value]) => [key, key === 'align' ? 'start' : value]), ['verticalAlign', anchor]]);
     }
   }
   assert.equal(projectedCells, 12);
@@ -72,8 +74,10 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
   for (const slideIndex of [11, 12]) {
     const table = inverse.slides[slideIndex].blocks[0].table;
     for (const cell of [...table.columns, ...table.rows.flat()]) {
-      assert.equal(cell.style.align, 'start'); cell.style.align = 'left';
-      assert.deepEqual(cell.style.anchor, {y: 'top'}); cell.style.anchor = 'top';
+      assert.equal(cell.style.align, 'start');
+      assert.equal(cell.style.verticalAlign, 'top'); assert.equal('anchor' in cell.style, false);
+      const {verticalAlign, ...style} = cell.style;
+      cell.style = Object.fromEntries(Object.entries(style).flatMap(([key, value]) => key === 'align' ? [['align', 'left'], ['anchor', verticalAlign]] : [[key, value]]));
     }
   }
   assert.deepEqual(inverse, slotFills(before[index].document), 'Inverse proves exactly13 typed changes, preserving physical sides and literals');

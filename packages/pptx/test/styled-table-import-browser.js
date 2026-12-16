@@ -33,7 +33,7 @@ try {
  const table=deck.slides[0].table??deck.slides[0].blocks?.find(block=>block.table)?.table;
  check(table.rows[0][0].rowSpan===2&&table.rows[1][0]===null,'Vertical anchor and covered slot');
  check(table.rows[2][0].colSpan===3&&table.rows[2][1]===null&&table.rows[2][2]===null,'Horizontal anchor and covered slots');
- check(table.rows[0][0].style.anchor?.y==='middle','Native vertical alignment');
+ check(table.rows[0][0].style.verticalAlign==='middle'&&!('anchor' in table.rows[0][0].style),'Native vertical alignment');
  check(table.rows[2][0].style.borders.top.dash==='dash','Native dashed border');
  document.querySelector('main').innerHTML=toSvg(deck, 1,{trace:true});
  const tableBlock=deck.slides[0].blocks?.findIndex(block=>block.table)??-1;
