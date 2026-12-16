@@ -5,8 +5,8 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx} from './helpers/default-catalog.mjs';
 
 // DD-47 (opf#1702): a slide of one text and one picture with no layout bleeds the picture to the slide edge (LH-80's track). A picture
-// with a surface of its own (FR-14) or a size of its own (FR-21) keeps out of the track, so the export draws it as written: its card or
-// surface shape behind it, the picture inside, and neither at the slide edge.
+// on a surface of its own (FR-14) keeps the track's half unbled: the export draws its card or surface shape in the end half, hugging the
+// picture, and the text beside it as on the bled slide. A size of its own (FR-21) keeps the picture out of the track.
 const fonts = await loadFonts();
 const photo = `data:image/png;base64,${readFileSync(new URL('../../../examples/technical/assets/context-photo.png', import.meta.url)).toString('base64')}`;
 const picture = (own) => ({image: {src: photo, alt: 'A lighthouse on a rocky point'}, ...own});
@@ -36,6 +36,15 @@ for (const [index, name] of [[2, 'OPF card slides.1.blocks.1.image'], [3, 'OPF s
   assert.ok(surface, `${name} in ${names.join(', ')}`);
   assert.ok(image && !bled(image) && inside(image, surface), JSON.stringify({image, surface}));
   assert.ok(names.indexOf(name) < names.findIndex(isPicture), 'the surface is behind the picture');
+}
+// Slides 2 and 3 keep the track's half: the surface is in the end half, hugs the picture (the same inset on both sides) and the text has
+// the width it has beside the bled picture of slide 1.
+const textWidth = (index) => [...frames(index)].find(([name]) => /^OPF text slides\.\d+\.blocks\.0\.text line 0$/.test(name))[1].cx;
+for (const [index, name] of [[2, 'OPF card slides.1.blocks.1.image'], [3, 'OPF shape slides.2.blocks.1.surface']]) {
+  const surface = frames(index).get(name), image = pictureFrame(index);
+  assert.ok(surface.x >= SLIDE_WIDTH / 2 && surface.x + surface.cx < SLIDE_WIDTH, JSON.stringify(surface));
+  assert.ok(Math.abs(image.x - surface.x - (surface.x + surface.cx - image.x - image.cx)) <= 9525, JSON.stringify({image, surface}));
+  assert.equal(textWidth(index), textWidth(1), 'the text beside the half is set as beside the bled picture');
 }
 
 // Slides 4 and 5: the picture keeps its size, 0.3 of the body's width (on slide 5 within its card's inset).
