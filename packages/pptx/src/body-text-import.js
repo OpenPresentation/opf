@@ -184,7 +184,9 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
           message: 'The current Body font family, point size or fill could not be fully resolved from its explicit styles and unambiguous layout/master cascade; current text was retained.'});
         if (current) runs.push(Object.keys(style).length ? {text:current,...style} : current);
       }
-      return {text:runs.map(run => typeof run === 'string' ? run : run.text).join(''), richText:value(runs), ...membership, ...(fit.scale !== 1 ? {nativeFontScale: fit.scale} : {})};
+      // FR-17: the paragraph's own alignment (a:pPr algn) and direction, for a shape's `align` (shape-import.js shapeAlignments).
+      const own = nodes(content, 'a:pPr')[0]?.[':@'], algn = typeof own?.algn === 'string' ? own.algn : undefined;
+      return {text:runs.map(run => typeof run === 'string' ? run : run.text).join(''), richText:value(runs), ...membership, ...(algn ? {algn, ...(own.rtl === '1' ? {rtl: true} : {})} : {}), ...(fit.scale !== 1 ? {nativeFontScale: fit.scale} : {})};
     });
   };
 }

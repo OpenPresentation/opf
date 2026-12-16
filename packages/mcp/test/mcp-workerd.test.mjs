@@ -90,7 +90,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,339,000; main already sits within 0.07% of that ceiling. The growth is FR-21 (#1613, sized blocks at their region's anchor)'s own engine code, so the ceiling comes back to the 3%
 	// headroom over the head's bytes, rounded up to 1,000 bytes: 1,381,000. The unminified and minified ceilings are unchanged.
 	// FR-14 (above) fits under it on 2026-12-16 (1,358,111 gzip bytes), so it stays.
-	assert.ok(compressed < 1_381_000, `${compressed} gzip bytes`);
+	// FR-12 (icon chips, numbering per level, ground-aware chip colors), measured on 2026-12-16 (vetoable) after the merge with origin/main
+	// a743b20b7 (FR-17): 8,195,641 unminified / 5,247,879 minified / 1,386,723 gzip bytes on the branch (no MCP source changed). Only the
+	// gzip size is over main's ceiling, so only it comes back to 3% above the branch, rounded up to 1,000 bytes: 1,429,000.
+	assert.ok(compressed < 1_429_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {

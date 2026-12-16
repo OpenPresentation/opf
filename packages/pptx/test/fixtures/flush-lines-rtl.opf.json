@@ -40,7 +40,7 @@
    ],
    "notes": "M16 slide 4. Arabic centered. Lines centered on one axis.",
    "design": {
-    "contentAlignment": "center"
+    "align": "center"
    },
    "language": "ar"
   },
@@ -55,12 +55,12 @@
    "notes": "M16 slide 5. Hebrew, right to left, end alignment (left). Look at the left edge: the glyphs of every line start on one edge.",
    "language": "he",
    "design": {
-    "contentAlignment": "end"
+    "align": "end"
    }
   },
   {
    "design": {
-    "contentAlignment": "end"
+    "align": "end"
    },
    "title": "M16 Hebrew with Latin words in an English deck, right-aligned",
    "blocks": [
@@ -79,7 +79,7 @@
    ],
    "notes": "M16 slide 7. Mixed left-to-right paragraph holding Hebrew and Arabic phrases, centered.",
    "design": {
-    "contentAlignment": "center"
+    "align": "center"
    }
   }
  ],

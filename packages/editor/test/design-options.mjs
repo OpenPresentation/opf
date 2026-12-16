@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["titleAlignment", "titlePosition", "contentAlignment", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
+    ["titleAlignment", "titlePosition", "align", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // A property that references a definition (FR-12: ListBullet, a type or a styling object) offers the values of its string branch.
@@ -75,7 +75,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 // Each option: patch, scope, one undo step, preview, and export.
 const cases = [
   { option: "titleAlignment", value: "end", slide: 0, patch: { op: "add", path: "/design/titleAlignment", value: "end" }, preview: true },
-  { option: "contentAlignment", value: "center", slide: 1, patch: { op: "add", path: "/design/contentAlignment", value: "center" } },
+  { option: "align", value: "center", slide: 1, patch: { op: "add", path: "/design/align", value: "center" } },
   // OPF 0.35: the title beside the body, in the start column; the list slide (automatic composition) draws it there.
   { option: "titlePosition", value: "start", slide: 1, patch: { op: "add", path: "/design/titlePosition", value: "start" }, preview: true },
   { option: "surface", value: "card", slide: 1, patch: { op: "add", path: "/design/surface", value: "card" }, preview: true },

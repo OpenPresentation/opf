@@ -15,6 +15,7 @@ import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cell
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
 import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
+import { resolveSlideDirection } from "./script-fonts.js";
 
 /** The most "Change to ..." fixes one enum finding carries. */
 const MAX_CHANGES = 5;
@@ -204,6 +205,18 @@ export function renamedKeyRepair(finding: Finding, document: unknown, options?: 
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const segments = segmentsOf(finding.path);
+  // FR-17: a slide takes align in its design; the slide's root keys hold no align (no move into extensions either).
+  if (validation.keyword === "additionalProperties" && segments.length === 3 && segments[0] === "slides" && segments[2] === "align" && /^\d+$/u.test(segments[1] ?? "")) {
+    const value = readAt(document, segments);
+    const shown = typeof value === "string" ? value : "center";
+    return {
+      help: `A slide takes align in its design: "design": { "align": "${shown}" }.`,
+      message: '"align" is not a slide key; a slide takes align in its design.',
+      dropSuggestions: true,
+      exclusive: true,
+      fixes: [],
+    };
+  }
   if (validation.keyword === "additionalProperties") {
     const rename = renamedKeyAt(segments);
     if (!rename) return undefined;
@@ -221,6 +234,22 @@ export function renamedKeyRepair(finding: Finding, document: unknown, options?: 
       : [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }];
     const fixes = both || value === undefined ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}${rename.value ? ` (${JSON.stringify(value)})` : ""}`, operations, true)];
     return { help, message: renamedKeyMessage(rename, both), dropSuggestions: true, exclusive: true, fixes };
+  }
+  // FR-17: align is logical (start, center, end). "left" and "right" are physical: in left-to-right text left is start and right is end,
+  // so the fix writes that (safe); in a right-to-left slide they swap, and the fix (not safe) writes the other one for the author to confirm.
+  if (validation.keyword === "enum" && segments.at(-1) === "align" && Array.isArray((validation.params as { allowedValues?: unknown }).allowedValues) && ((validation.params as { allowedValues: unknown[] }).allowedValues).includes("start")) {
+    const old = readAt(document, segments);
+    if (old !== "left" && old !== "right") return { help: `align takes the edge a paragraph starts on ("start"), "center" or the opposite edge ("end").`, fixes: [], message: `${typeof old === "string" ? `"${old}"` : "This"} is not an align value: use "start", "center" or "end".` };
+    const logical = old === "left" ? "start" : "end";
+    const slideIndex = segments[0] === "slides" && /^\d+$/u.test(segments[1] ?? "") ? Number(segments[1]) : undefined;
+    const ltr = resolveSlideDirection(document, slideIndex) === "ltr";
+    const written = ltr ? logical : logical === "start" ? "end" : "start";
+    return {
+      help: `align is logical: "start" is the edge a paragraph starts on and "end" the opposite edge, so "${old}" is "${logical}" in left-to-right text${ltr ? "; the fix writes it and the slide draws the same." : `. This slide reads right to left, where "${old}" is "${written}"; the fix writes "${written}" for you to confirm.`}`,
+      message: `"${old}" is not an align value: use "${logical}" (${old} in left-to-right text).`,
+      exclusive: true,
+      fixes: [patch("logical-align", `Write ${written}`, [{ op: "replace", path: finding.path, value: written }], ltr)],
+    };
   }
   if (validation.keyword === "enum" && segments.at(-1) === "scriptGroup") {
     const old = readAt(document, segments), long = renamedScriptGroupValue(old);
@@ -282,7 +311,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   }
   // An embedded record copied before OPF 0.34 (a host's stale copy of a built-in layout) can still say left or right, which 0.34 renamed.
   const alignment = segments.at(-1);
-  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && segments.at(-2) === "design" && (alignment === "titleAlignment" || alignment === "contentAlignment")) {
+  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && segments.at(-2) === "design" && (alignment === "titleAlignment" || alignment === "align")) {
     const value = readAt(document, segments), next = value === "left" ? "start" : value === "right" ? "end" : undefined;
     if (next === undefined) return undefined;
     return { help: `OPF 0.34 renamed the alignment "${String(value)}" to "${next}" (the start and end of the reading direction; the left and right edges of a left-to-right deck).`, fixes: [patch(`change-to:${next}`, `Change to ${next}`, [{ op: "replace", path: finding.path, value: next }], true)] };

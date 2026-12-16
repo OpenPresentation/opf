@@ -31,8 +31,8 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	const doc = readFileSync(new URL('../../../docs/validate.md', import.meta.url), 'utf8');
 	// OPF 0.19 (RR-79) added the template rules (layout-template, layout-region) and the binding warnings (region-unknown,
 	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped, and FR-20 chart-color-unresolved.
-	// FR-21 added block-size-clamped; FR-16 added heading-gap-ignored; FR-14 added surface-ignored; FR-12 added chip-unsupported-payload, chip-unused and icon-chip-adapted.
-	assert.equal(validationRules.length, 133);
+	// FR-21 added block-size-clamped; FR-16 added heading-gap-ignored; FR-14 added surface-ignored; FR-17 added align-unsupported-payload, run-align-ignored and run-align-conflict; FR-12 added chip-unsupported-payload, chip-unused and icon-chip-adapted.
+	assert.equal(validationRules.length, 136);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);

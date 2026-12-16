@@ -8,7 +8,7 @@
   ],
   "design": {
     "titleAlignment": "start",
-    "contentAlignment": "start",
+    "align": "start",
     "listStyle": "rows"
   },
   "direction": "row",

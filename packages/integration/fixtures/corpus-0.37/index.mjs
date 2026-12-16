@@ -6,15 +6,20 @@
 // is private. Do not regenerate or edit the decks; a deck that must change is a new fixture.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { renameRecordKeys } from "@openpresentation/opf";
 import { examples } from "@openpresentation/opf/examples";
 
 const root = new URL("./", import.meta.url);
-/** The frozen deck for an example file (`examples/gallery/<folder>/<slug>.opf.json`), or undefined when it has none. */
+/**
+ * The frozen deck for an example file (`examples/gallery/<folder>/<slug>.opf.json`), or undefined when it has none. The file stays as it was;
+ * the deck is read through core's rename table, as the PowerPoint importer reads an old record, so a key a later release renamed (OPF 0.38's
+ * design.contentAlignment, now design.align) keeps drawing as it did.
+ */
 export function frozenDeck(file) {
   const relative = file.replace(/^examples\//, "");
   if (!relative.startsWith("gallery/")) return undefined;
   const path = fileURLToPath(new URL(relative, root));
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
+  return existsSync(path) ? renameRecordKeys(JSON.parse(readFileSync(path, "utf8"))) : undefined;
 }
 
 /** Core's examples in their own shape and order, the generated gallery decks in their frozen 0.37 form. */

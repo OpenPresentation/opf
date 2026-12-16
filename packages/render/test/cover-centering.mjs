@@ -18,7 +18,7 @@ const headings = items => items.filter(item => ['tag', 'title', 'subtitle'].incl
 const deck = {design: {fontScheme: 'roboto', header: {start: {text: 'Header'}}, footer: {end: {text: '{{slide.number}}'}}}, slides: [
   {layout: 'title-subtitle', tag: 'Kickoff', title: 'Cover slide title', subtitle: 'A supporting line'},
   {layout: 'title', title: 'A cover title that is long enough to wrap onto a second line when drawn at the cover size'},
-  {layout: 'title-subtitle', title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', contentAlignment: 'center'}},
+  {layout: 'title-subtitle', title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', align: 'center'}},
   {layout: 'text-1x', title: 'Content title', text: 'Body text stays below the title.'},
 ]};
 const resolved = resolvePresentation(deck);

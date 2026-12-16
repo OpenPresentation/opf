@@ -54,10 +54,10 @@ describe("unknown property suggestions", () => {
 describe("the help of an unknown property names the nearest declared one", () => {
   const help = (document) => additional(document)[0].help;
   test("a one-letter slip in a design key", () => {
-    const [found] = additional({ slides: [{ title: "a" }], design: { contentAligment: "start" } });
-    assert.deepEqual(names(found), ["contentAlignment"]);
-    assert.match(found.help, /Did you mean "contentAlignment"\?/);
-    assert.equal(found.fixes?.[0]?.id, "rename-to:contentAlignment");
+    const [found] = additional({ slides: [{ title: "a" }], design: { titleAligment: "start" } });
+    assert.deepEqual(names(found), ["titleAlignment"]);
+    assert.match(found.help, /Did you mean "titleAlignment"\?/);
+    assert.equal(found.fixes?.[0]?.id, "rename-to:titleAlignment");
   });
   test("every near name in the object a person might slip in says it", () => {
     assert.match(help({ slides: [{ title: "a", tilte: "b" }] }), /Did you mean "title"\?/);

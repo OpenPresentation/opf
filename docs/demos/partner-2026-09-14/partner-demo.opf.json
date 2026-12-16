@@ -239,7 +239,7 @@
           ],
           "design": {
             "titleAlignment": "center",
-            "contentAlignment": "center"
+            "align": "center"
           }
         }
       }
