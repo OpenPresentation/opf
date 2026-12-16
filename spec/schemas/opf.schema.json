@@ -862,7 +862,7 @@
         },
         "title": {
           "$ref": "#/$defs/TitleStyle",
-          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. On an opener (a slide whose layout record says opener: true) each level's design.opener.title field comes before its design.title field, except fontSize: design.title.fontSize never reaches an opener, whose size is design.opener.title.fontSize or the engine's own. Its other fields (fontWeight, color, letterSpacing, caps, align, rule) reach an opener unless design.opener.title sets them on the same level or a nearer one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. On an opener (a slide whose layout record says opener: true) each level's design.opener.title field comes before its design.title field, except fontSize: design.title.fontSize never reaches an opener, whose size is design.opener.title.fontSize or the engine's own. Its other fields (fontWeight, color, letterSpacing, caps, align, rule) reach an opener unless design.opener.title sets them on the same level or a nearer one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
           "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
         "opener": {
@@ -872,7 +872,7 @@
         },
         "subtitle": {
           "$ref": "#/$defs/SubtitleStyle",
-          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. On an opener design.opener.subtitle comes first, as design.opener.title does for the title, and design.subtitle.fontSize does not reach it.",
+          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. On an opener design.opener.subtitle comes first, as design.opener.title does for the title, and design.subtitle.fontSize does not reach it.",
           "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
         "contentAlignment": {
@@ -4807,7 +4807,7 @@
     "OpenerTitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener). Its fields repeat TitleStyle's without position; a change to one is made to both.",
+      "description": "The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener).",
       "properties": {
         "fontSize": {
           "oneOf": [

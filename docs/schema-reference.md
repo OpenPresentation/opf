@@ -1374,7 +1374,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener). Its fields repeat TitleStyle's without position; a change to one is made to both.
+- Purpose: The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |

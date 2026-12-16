@@ -4,6 +4,7 @@
 // other fields flow (OPENER_FLOW_FIELDS). FR-18's title rule is a field of the style objects. The released flat keys titleAlignment and
 // titlePosition, and the 0.37 title region's boolean rule, are gone: `opf fix` moves them, and running it twice changes nothing more.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
 import { composeSlide, isOpenerLayout, OPENER_FLOW_FIELDS, OPENER_OWN_FIELDS, resolveDesignHints, TAG_CHIP_INSET, TITLE_POSITIONS } from '../dist/composition.js';
@@ -603,4 +604,10 @@ test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect 
     });
   }
   assert.equal(cases, 21 * ids.length);
+});
+
+test('OpenerTitleStyle keeps the keys of TitleStyle apart from position', () => {
+  const schema = JSON.parse(readFileSync(new URL('../../../spec/schemas/opf.schema.json', import.meta.url), 'utf8'));
+  const keys = (name) => Object.keys(schema.$defs[name].properties).sort();
+  assert.deepEqual(keys('OpenerTitleStyle'), keys('TitleStyle').filter((key) => key !== 'position'));
 });
