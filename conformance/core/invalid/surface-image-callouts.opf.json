@@ -1,0 +1,29 @@
+{
+  "slides": [
+    {
+      "title": "Harbor",
+      "blocks": [
+        {
+          "surface": {
+            "image": {
+              "src": "https://example.com/harbor.png",
+              "alt": "Harbor at dawn",
+              "callouts": [
+                {
+                  "text": "Pier",
+                  "x": 0.4,
+                  "y": 0.6
+                }
+              ]
+            },
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.5
+            }
+          },
+          "text": "Shipping lanes"
+        }
+      ]
+    }
+  ]
+}

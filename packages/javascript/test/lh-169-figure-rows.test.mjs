@@ -111,8 +111,8 @@ test('LH-170: the note after a row of metrics is the band; a long one stays text
   assert.equal(compose({ layout: 'metrics', title: 'Pilot outcomes', blocks: [...metrics, { text: paragraph }] }).emphasis, undefined);
   // One metric is no row of figures: its note stays text.
   assert.equal(compose({ layout: 'metrics', title: 'Pilot outcomes', blocks: [metrics[0], { text: 'Test with two teams for six weeks, then measure task completion and time before deciding what to scale.' }] }).emphasis, undefined);
-  // An author's `emphasis: false` keeps the note as text.
-  assert.equal(compose({ layout: 'metrics', title: 'Pilot outcomes', blocks: [...metrics, { text: 'Test with two teams for six weeks.', emphasis: false }] }).emphasis, undefined);
+  // An author's `surface: 'none'` keeps the note as text.
+  assert.equal(compose({ layout: 'metrics', title: 'Pilot outcomes', blocks: [...metrics, { text: 'Test with two teams for six weeks.', surface: 'none' }] }).emphasis, undefined);
   // n17: a before and after pair keeps its featured card; the verdict under it stays text (one surface a slide).
   const pair = compose({ layout: 'comparison', title: 'Contract turnaround, before and after e-signature', blocks: [
     { region: 'first', composition: { mode: 'column' }, blocks: [{ text: [{ text: 'Before', bold: true }] }, { metric: { value: '11 days', label: 'From quote to signed contract', description: 'Printed, signed and scanned by hand' } }] },

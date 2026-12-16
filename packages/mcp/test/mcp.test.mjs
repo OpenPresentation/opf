@@ -596,6 +596,9 @@ describe("the bundled sources", () => {
 		// Reviewed for FR-21 (#1613, sized blocks at their region's anchor) on 2026-12-16 (vetoable, release operator): 1,547,581 exact bytes on the branch head ff5f7f792 (CI), over 1,542,000;
 		// main already sits within 0.21% of that limit. FR-21 (#1613, sized blocks at their region's anchor) documents a new part of the format, so the limit comes back to the 3% headroom over
 		// the head's bytes, rounded up to 1,000 bytes: 1,595,000.
+		// Reviewed for the surfaces (FR-14) on 2026-12-16 after the merge with origin/main 255147cec: 1,566,521 exact bytes, under the limit
+		// above, which stays (FR-14's earlier raise to 1,599,000 is dropped).
+		// Re-checked after the merge with origin/main ffa628e64 (FR-20): 1,575,336 exact bytes, under the limit, which stays.
 		assert.ok(bytes < 1_595_000, `${bytes} bytes of documentation`);
 	});
 });

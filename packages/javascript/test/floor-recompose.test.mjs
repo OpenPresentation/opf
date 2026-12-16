@@ -99,7 +99,7 @@ test('a long agenda beside its title is composed as the automatic grid, larger a
 });
 
 test('the recomposition keeps the layout record\'s design and composition', () => {
-  const record = { ...agendaBeside, design: { ...agendaBeside.design, contentBox: true, contentAlignment: 'center' }, composition: { padding: 0.06 } };
+  const record = { ...agendaBeside, design: { ...agendaBeside.design, surface: 'card', contentAlignment: 'center' }, composition: { padding: 0.06 } };
   const result = composeSlide(agenda(3), { layout: record });
   assert.ok(result.recomposed);
   const body = result.items.filter((item) => !HEADINGS.has(item.field));

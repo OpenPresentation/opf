@@ -18,7 +18,7 @@ const raster='data:image/png;base64,iVBORw0KGgo=';
 assert.match(toSvg({design:{background:{type:'image',src:raster},watermark:{src:raster,opacity:.12}},slides:[{}]}, 1),/xMidYMid slice/);
 console.log('Design preview: header/footer zones, inheritance suppression, angles, opacity, patterns, image background and watermark passed.');
 
-assert.match(toSvg({design:{titleAlignment:'end',contentAlignment:'center',contentBox:true},slides:[{title:'Right',text:'Center'}]}, 1),/text-anchor="end"/);
+assert.match(toSvg({design:{titleAlignment:'end',contentAlignment:'center',surface:'card'},slides:[{title:'Right',text:'Center'}]}, 1),/text-anchor="end"/);
 
 // Titles follow design.titleAlignment only (unset: left, as core composition
 // places them, RR-93a: and the tag, which sits over the title; WI-2: and the subtitle in the title area); body text follows contentAlignment; a slide's own contentAlignment keeps the tag and subtitle on the content. Default

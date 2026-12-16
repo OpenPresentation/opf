@@ -1,8 +1,8 @@
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
-export const DESIGN_HINT_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
+export const DESIGN_HINT_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'surface', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /** The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. */
-export const THEME_DESIGN_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle'] as const;
+export const THEME_DESIGN_KEYS = ['titleAlignment', 'titlePosition', 'contentAlignment', 'surface', 'imageFit', 'listBullet', 'listStyle'] as const;
 /**
  * The design keys OPF 0.35 removed: `contentDirection` and `chartPrimary`. The engine composes the slide; a specific arrangement is the
  * slide's `composition` (mode, weights), or in a layout record a region's `flow`. A deck, slide, theme or layout `design` that still sets
@@ -19,6 +19,10 @@ export type DesignHintSource = 'slide' | 'deck' | 'theme' | 'layout';
 export type DesignTitlePosition = 'top' | 'start';
 /** The values of design.titlePosition. */
 export const TITLE_POSITIONS = ['top', 'start'] as const;
+
+/** The values of design.surface (OPF 0.38): every body block on a card, or on the slide. */
+export const DESIGN_SURFACES = ['card', 'none'] as const;
+export type DesignSurface = typeof DESIGN_SURFACES[number];
 
 /** A design alignment as a document writes it: logical, so `start` is the left edge of a left-to-right deck and the right edge of a right-to-left one. */
 export type DesignAlignment = 'start' | 'center' | 'end';
@@ -38,7 +42,11 @@ export interface DesignHints {
    */
   titlePosition?: DesignTitlePosition;
   contentAlignment?: DesignAlignment;
-  contentBox?: boolean;
+  /**
+   * OPF 0.38 (renamed from contentBox): the surface of the body blocks, `card` (each body block on a card) or `none`. A block's or a layout
+   * region's own `surface` replaces it there.
+   */
+  surface?: DesignSurface;
   imageFit?: 'cover' | 'contain' | 'stretch' | 'auto';
   listBullet?: 'character' | 'image' | 'none';
   /** LH-08: how list entries are arranged: stacked (`stack`) or as ruled rows (`rows`). Absent: automatic (rows for a list of short labels with descriptions). */
@@ -72,7 +80,7 @@ export interface ResolveDesignHintsOptions {
 
 const ALIGNMENTS = ['start', 'center', 'end'];
 const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' } = {
-  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, contentBox: 'boolean', imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean',
+  titleAlignment: ALIGNMENTS, titlePosition: TITLE_POSITIONS, contentAlignment: ALIGNMENTS, surface: DESIGN_SURFACES, imageFit: ['cover', 'contain', 'stretch', 'auto'], listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: 'boolean',
 };
 const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 /** A value the schema allows for the key; anything else is skipped, so the next level answers. */

@@ -5,7 +5,7 @@ export type DesignOptionId =
   | "titlePosition"
   | "contentAlignment"
   | "listBullet"
-  | "contentBox"
+  | "surface"
   | "imageFit"
   | "accentFont"
   | "logo"
@@ -176,3 +176,14 @@ export declare function headerFooterState(presentation: unknown, which: "header"
 export declare function hasResolvableLogo(presentation: unknown, slideIndex: number, options?: { shape?: LogoShape }): boolean;
 /** Settings that need content the document does not have: a logo (a zone image or `design.logo` that names a logo no organization has, picture bullets), the organization's social profiles, or a value a zone's `text` asks for (`{{organization.name}}` without an organization, `{{slide.section}}` on a slide without a section). */
 export declare function designWarnings(presentation: unknown, slideIndex?: number): DesignWarning[];
+/** FR-14: the surface presets a control offers (OPF 0.38 `surface`); a SurfaceStyle object is authored in the source. */
+export declare const SURFACE_PRESETS: readonly ["card", "emphasis", "none"];
+export type SurfacePreset = (typeof SURFACE_PRESETS)[number];
+/** The dotted path of a layout region in the deck's own copy of the slide's layout record, or undefined (no layout, a package's record, no such region). */
+export declare function regionSurfacePath(presentation: unknown, slideIndex: number, region: string): string | undefined;
+/** The `surface` a block, group or region at `path` sets (a preset name or a SurfaceStyle object), or undefined. */
+export declare function getSurface(presentation: unknown, path: string | readonly string[]): SurfacePreset | Record<string, unknown> | undefined;
+/** The patch that sets the surface of the block, group or region at `path` (a preset or a SurfaceStyle object), or removes it (`null`). */
+export declare function prepareSurface(presentation: unknown, path: string | readonly string[], value: SurfacePreset | Record<string, unknown> | null): PreparedDesignOption;
+/** Set or clear a block's, group's or region's surface as a single undoable transaction. */
+export declare function setSurface(editor: EditorSession, path: string | readonly string[], value: SurfacePreset | Record<string, unknown> | null, options?: { meta?: Record<string, unknown> }): DesignOptionChange;
