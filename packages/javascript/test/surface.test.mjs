@@ -250,7 +250,7 @@ describe('contrast check', () => {
   });
   test('chart colors on a surface are judged against its fill', () => {
     const chart = { type: 'bar', data: { columns: ['Region', 'Sales'], rows: [['North', 4], ['South', 6]] }, colors: ['dark2'] };
-    const colors = (surface) => validate({ name: 'Chart', design: { colorScheme: SCHEME, background: { type: 'solid', color: '#FFFFFF' } }, slides: [pair({ ...(surface ? { surface } : {}), chart })] }, { only: ['accessibility'] }).findings.filter((finding) => finding.ruleId === 'opf/chart-colors-adjusted');
+    const colors = (surface) => validate({ name: 'Chart', design: { colorScheme: SCHEME, background: { type: 'solid', color: '#FFFFFF' } }, slides: [pair({ ...(surface ? { surface } : {}), chart })] }, { only: ['accessibility'] }).findings.filter((finding) => finding.ruleId === 'opf/chart-color-contrast');
     assert.deepEqual(colors(undefined), [], 'dark2 stands off the white slide');
     assert.ok(colors({ fill: 'dark1' }).length > 0, 'dark2 on a dark1 surface is reported');
   });
