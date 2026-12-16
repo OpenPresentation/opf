@@ -2,20 +2,20 @@
   "deck": "technical/gauges.opf.json",
   "entries": {
     "technical/gauges.opf.json#0": {
-      "sha256": "02a3cfb820997b683914d569a5dd456c18ba98ae6f78f604f7c6a23e01dfb110",
-      "bytes": 7411
+      "sha256": "5dffbbec2e3ee8db1ba92d8abede9f27deb06d2726bb57453632f82643962800",
+      "bytes": 7412
     },
     "technical/gauges.opf.json#1": {
-      "sha256": "861e7ceb404097887afc79370510ef2bce1b721e1b2e3888f9ff632aadeb165e",
+      "sha256": "266f70920bc704d5fbacca0e618c687159795f31c5ff0ada546d5d63c6dd9183",
       "bytes": 8360
     },
     "technical/gauges.opf.json#2": {
-      "sha256": "f9331605bcc76c5faf7b866e8fbab5a0300a29bbb6c22e5066ac571c029bfdfb",
+      "sha256": "2d64ec452627f9a079dd27da75addea7a9e0f2e938e0a20dec7586724648f200",
       "bytes": 9146
     },
     "technical/gauges.opf.json#3": {
-      "sha256": "4e615823fbc32a547d3938b2131bcd65c1d2a33902b11577e5b3d2832b81189a",
-      "bytes": 10990
+      "sha256": "d44bd4141d3503779931f373cd061e081a520ed4a98125edcc7ea7435690ed39",
+      "bytes": 11127
     }
   }
 }

@@ -6,32 +6,32 @@
       "bytes": 5371
     },
     "generated/industries/claims-triage-operating-model.opf.json#1": {
-      "sha256": "a50b0e73bd6f593524eb543c55b0be48f3c15e27f5f17ffeef1367116b055d17",
-      "bytes": 6733
+      "sha256": "4dc8f8f5cc03dd45599eae636d5a3c3fdc1b69f2ce8bc3b86774def4605731f8",
+      "bytes": 6602
     },
     "generated/industries/claims-triage-operating-model.opf.json#2": {
-      "sha256": "533f8c51146710b5a8312ce657a6716a7a8330e0c2c163ada47b2b188cb5a72d",
-      "bytes": 8727
+      "sha256": "f0baf264693ae3f7e39b8c1619e7ee937b96d604a7ddbcd83b6351a7d24d9552",
+      "bytes": 8588
     },
     "generated/industries/claims-triage-operating-model.opf.json#3": {
       "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
       "bytes": 2830
     },
     "generated/industries/claims-triage-operating-model.opf.json#4": {
-      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
-      "bytes": 12423
+      "sha256": "8c790caf9cbbf14eac8aa7e16eddc8f32a16f55daa768ac53089e0beeb6ba99a",
+      "bytes": 12407
     },
     "generated/industries/claims-triage-operating-model.opf.json#5": {
-      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
-      "bytes": 7028
+      "sha256": "be89e5aaa556db56d852677473cb6f0ba5c90820a175999f3dcd1fbabc6f86b4",
+      "bytes": 7309
     },
     "generated/industries/claims-triage-operating-model.opf.json#6": {
       "sha256": "4a947be349d5cca12524c89e33d10232059c5cb5495910d3aea25ba5983a2b0a",
       "bytes": 9858
     },
     "generated/industries/claims-triage-operating-model.opf.json#7": {
-      "sha256": "711c37be6787317dd3d05ee25586c188e3487f0e39dbbdf9521c72cbf582c0f6",
-      "bytes": 6051
+      "sha256": "e113aa9a1a4b43fc97b2885cfa16229867b2c5fa1c31d4858975adae3dfc65cb",
+      "bytes": 6077
     }
   }
 }

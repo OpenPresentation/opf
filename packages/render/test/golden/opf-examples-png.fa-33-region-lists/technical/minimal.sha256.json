@@ -6,12 +6,12 @@
       "bytes": 2907
     },
     "technical/minimal.opf.json#1": {
-      "sha256": "1ed721afa2a481b831e2c9faf9a319df0ad3d03f631611fa3cab1995855f4ea1",
-      "bytes": 5646
+      "sha256": "88ff9f98ad7389e3cd6104ce85d59be8571f8c3f0a436816df5c089480fed4a8",
+      "bytes": 5723
     },
     "technical/minimal.opf.json#2": {
-      "sha256": "fc462728295cca01b34bee69e26ac6ee34928e9bbba87fa7870a1c1753436f02",
-      "bytes": 5898
+      "sha256": "43ee30b4fc024afe565315e670bcab664aec2edbf7cdb1d45974211bf946bb48",
+      "bytes": 5791
     }
   }
 }

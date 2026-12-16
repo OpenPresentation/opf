@@ -6,16 +6,16 @@
       "bytes": 5381
     },
     "gallery/industries/managed-detection-market-update.opf.json#1": {
-      "sha256": "896f0e3acf171466438654f5abc5d39cf55451084acf1a6bdc190a6bb5e2993e",
-      "bytes": 9343
+      "sha256": "fd649fc0d86fe653b09cc4be6eeb4a274b1b8e86832b27c3b66782303a4c4d9f",
+      "bytes": 8776
     },
     "gallery/industries/managed-detection-market-update.opf.json#2": {
-      "sha256": "134980aa97ec74368ec7e4ba95ed666382dd0ef9db2de50008fd2aaac0ed3c24",
-      "bytes": 4429
+      "sha256": "78df4a328a0750154ac14b25ab7cb2b24df886d5d9b23aceda1afd01c4b45dad",
+      "bytes": 4477
     },
     "gallery/industries/managed-detection-market-update.opf.json#3": {
-      "sha256": "aa2ed0f52cd336ef3e9b4a5675d897115070530247fb5a5966d2588416e66f7e",
-      "bytes": 5026
+      "sha256": "5f59a767e4a5fcec33e1c7bcfe1fc486db8b3c039c6e646d9cb22c97dedb975c",
+      "bytes": 5098
     }
   }
 }

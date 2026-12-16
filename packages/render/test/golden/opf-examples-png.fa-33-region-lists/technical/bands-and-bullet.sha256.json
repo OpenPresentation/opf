@@ -2,20 +2,20 @@
   "deck": "technical/bands-and-bullet.opf.json",
   "entries": {
     "technical/bands-and-bullet.opf.json#0": {
-      "sha256": "6423f6c524ab6fb419306d02d81980d91f83b1fde0444d27c8bbbdcb62e60bb9",
-      "bytes": 6871
+      "sha256": "cf3bad771dc0d12e9941fcd7e8a0d4da78340deb46a79b61efaaaa29aa8b0647",
+      "bytes": 6842
     },
     "technical/bands-and-bullet.opf.json#1": {
-      "sha256": "49a110c4b40666820f391a8f7dcef8fc3b43ef04494a36dbf5f1e4d947dc9998",
-      "bytes": 7222
+      "sha256": "df94301440a9f30a69fee2c80adec9da49d0384318ed5cdbb88faf8bd5dca452",
+      "bytes": 7118
     },
     "technical/bands-and-bullet.opf.json#2": {
-      "sha256": "debb7039bcb85b08f10198d96f5dcb3dcc0cea54823146cf33382c621759183c",
-      "bytes": 7842
+      "sha256": "1210624be525220bbc4c53efd72f1a81457ac0e3012caee8e4f7a24b513876ec",
+      "bytes": 7924
     },
     "technical/bands-and-bullet.opf.json#3": {
-      "sha256": "2151ee7826a7b9eb5c7f57f384caa848711c89bcd87f1a6b4dbefa89da3bc9df",
-      "bytes": 6573
+      "sha256": "575352370b8ff0403c4cee5c7cc17cfd945e3e7b4c3578a400abaf86b6e91da7",
+      "bytes": 6570
     }
   }
 }

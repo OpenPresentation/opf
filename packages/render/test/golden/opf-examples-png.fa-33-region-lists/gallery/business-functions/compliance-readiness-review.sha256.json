@@ -6,20 +6,20 @@
       "bytes": 6013
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#1": {
-      "sha256": "a3328044895491c29c1d62fa266abbb3840201c5ce16a77019e424754ade4281",
-      "bytes": 10882
+      "sha256": "844b4ffa2014fde0efc3fad7e73b257abeab6cf4b8acc204623394fac5fcb0ea",
+      "bytes": 10723
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#2": {
-      "sha256": "75ac49ee46683f0e6e6c8d6c0427a0046e0ea98184242b2ec84dbd5ed00754d8",
-      "bytes": 4832
+      "sha256": "0e0378e7fc96c47b982d963b8a8d8668088635d065984478b951e0ff7df4f230",
+      "bytes": 4823
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#3": {
-      "sha256": "2a086b02f0c5e07fa62809c4abfc109584de6c1b3fef5d31b5ed62561329592f",
-      "bytes": 8065
+      "sha256": "41493c4422d2d4f27564e396fb74ba78790df8e879d2b9dc68ac5967208c97ac",
+      "bytes": 8219
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#4": {
-      "sha256": "9103e69be6bebf6bfdc3a2d4db1d6cb65fb9cda5109c3f07af32087a34e75f6c",
-      "bytes": 12736
+      "sha256": "6b78aa11ed09945dabe71df4363e342051840f7bfb192a4a9741dc40d8df8bb5",
+      "bytes": 12692
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#5": {
       "sha256": "abd829f3dfa78f985189910fb55496ea68384329b34cccbb95effeadea300170",
@@ -30,16 +30,16 @@
       "bytes": 10077
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#7": {
-      "sha256": "76b0893bcdeb6e153ae76958879eaeb7d89243e7d7ca5498a6a0315992b2574e",
-      "bytes": 14784
+      "sha256": "440ab45c3e30b06e4ebed0667d0fe7e045f1f713b63b9b3266fa6dceb8c01c70",
+      "bytes": 14789
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#8": {
-      "sha256": "2ec5408d829843ed4beeafa8f8370e8fe3aa0a10aac8604b6a8cd5beb7e8d605",
-      "bytes": 5453
+      "sha256": "5d2e98bc67826e0ef7178f0b9ed04e49ec90f59e4670b1cef397dac3ff278135",
+      "bytes": 5403
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#9": {
-      "sha256": "cd269537c5cc46a7f6f4e2b5925bf3222138706438d18b7c159abe8163e0f2ad",
-      "bytes": 11155
+      "sha256": "0ba2b9c9a0aca3e4aa230b01a55fdfd89cf82aa665a422c433854916c0c4c486",
+      "bytes": 11161
     }
   }
 }

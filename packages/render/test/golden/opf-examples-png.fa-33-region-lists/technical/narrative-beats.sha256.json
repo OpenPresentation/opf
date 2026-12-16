@@ -2,12 +2,12 @@
   "deck": "technical/narrative-beats.opf.json",
   "entries": {
     "technical/narrative-beats.opf.json#0": {
-      "sha256": "021bfd4cc683fb64882bb26c4773abf565b153202f650953495dd569a36f4d29",
-      "bytes": 7090
+      "sha256": "287c4897b66e4169454d4189e1d471aa59a33abc3b540d538a7b6835b08ed49b",
+      "bytes": 7154
     },
     "technical/narrative-beats.opf.json#1": {
-      "sha256": "b80fb73668dd951219828aff0add4e44909a0298c8c723b03b86989cb3eaf0f3",
-      "bytes": 8121
+      "sha256": "1f6cc1b0de9a6db4158bfd2810449deb1d1b90b242ede5052f35eb35b80684a0",
+      "bytes": 7607
     }
   }
 }
