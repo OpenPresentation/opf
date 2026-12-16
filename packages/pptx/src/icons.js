@@ -5,6 +5,7 @@
 //   glyph    a monochrome icon: core's placed path commands (M, L, C, Z) as one custom geometry (a:custGeom) per part, in core's glyph
 //            color: filled, or stroked at the part's width with its caps and joins and no fill, or both. Editable in PowerPoint.
 //   picture  a multicolor SVG icon: an SVG picture over its PNG fallback, as pictures are, contained in the chip's square, with no chip
+//   mark     FR-16: a slide's heading mark (`slides.N.icon`, icon.mark) has no chip: its glyph or picture fills its box
 //
 // The chip and the glyph name their color by its theme slot where the deck theme holds it (`a:schemeClr val="accent1"` with core's
 // lumMod and lumOff for the chip's tint), so the icon recolors with the theme in PowerPoint; a literal sRGB otherwise. Every shape carries
@@ -66,9 +67,11 @@ export async function addIcons(slide, icons, context, tags, addPicture) {
       continue;
     }
     const chip = iconShapeName(icon.path, 'chip'), glyph = iconColor(icon.colors.glyph, context);
-    slide.addShape('ellipse', {x: (icon.chip.cx - icon.chip.radius) / 96, y: (icon.chip.cy - icon.chip.radius) / 96, w: 2 * icon.chip.radius / 96, h: 2 * icon.chip.radius / 96,
-      fill: {color: iconColor(icon.colors.chip, context)}, line: {type: 'none'}, objectName: chip});
-    tags.set(chip, {...record, role: 'chip'});
+    if (!icon.mark) {
+      slide.addShape('ellipse', {x: (icon.chip.cx - icon.chip.radius) / 96, y: (icon.chip.cy - icon.chip.radius) / 96, w: 2 * icon.chip.radius / 96, h: 2 * icon.chip.radius / 96,
+        fill: {color: iconColor(icon.colors.chip, context)}, line: {type: 'none'}, objectName: chip});
+      tags.set(chip, {...record, role: 'chip'});
+    }
     for (const [index, part] of (icon.parts ?? []).entries()) {
       const name = iconShapeName(icon.path, `glyph ${index}`);
       // The geometry spans the glyph's square (the 24-unit icon box), so a straight-line icon never has an empty side.
