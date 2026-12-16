@@ -11,7 +11,7 @@ import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
 import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
-import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
+import { deckDesign, deckPositionOverrides, deckPositionTitle, flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
@@ -258,7 +258,11 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   const flat = segments.at(-1) ?? "";
   if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(FLAT_TITLE_KEYS, flat) && readAt(document, segments) !== undefined) {
     const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
-    return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
+    // A deck's titlePosition also keeps its 0.37 drawing on the slides whose layout record sets another position (deckPositionOverrides);
+    // a slide whose layout does not resolve is left alone and named in the title, and the fix then may change how that slide draws.
+    const deck = deckDesign(segments, flat), open = deck ? deckPositionOverrides(document, value, options).unresolved.length > 0 : false;
+    const title = deck ? deckPositionTitle(document, value, options) : `Move to design.${target.object}.${target.field}`;
+    return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", title, flatTitleKeyOperations(document, segments, options), true, open)] };
   }
   // OPF 0.38: a title region's boolean rule (0.37) moves into its record's design.title.rule ("above" for true).
   const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;

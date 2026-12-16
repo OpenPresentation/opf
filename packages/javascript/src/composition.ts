@@ -6496,8 +6496,8 @@ function guardedRules(input: unknown, options: ComposeSlideOptions): SlideCompos
 // covers (the union of every text's extent, joined where texts sit side by side). Pictures, charts and other drawings do not count.
 // LH-148: `breaks`, the words of each line of a title or subtitle, so growTemplate can tell where a grown heading breaks. LH-130:
 // `even`, whether a title's lines read as one balanced block (evenLines).
-function textExtent(result: SlideComposition): { sizes: Map<string, number>; lines: Map<string, number>; breaks: Map<string, string>; even: Map<string, boolean>; covered: number; top: number; bottom: number } {
-  const sizes = new Map<string, number>(), lines = new Map<string, number>(), breaks = new Map<string, string>(), even = new Map<string, boolean>(), extents: [number, number][] = [];
+function textExtent(result: SlideComposition, sizedFree = false): { sizes: Map<string, number>; lines: Map<string, number>; breaks: Map<string, string>; even: Map<string, boolean>; covered: number; top: number; bottom: number } {
+  const sizes = new Map<string, number>(), lines = new Map<string, number>(), breaks = new Map<string, string>(), even = new Map<string, boolean>(), extents: [number, number][] = [], sized = new Set<number>();
   const lineCount = (fit: TextFit | RichTextFit) => 'richLines' in fit ? (fit as RichTextFit).richLines.length : fit.lines.length;
   const lineWords = (fit: TextFit | RichTextFit) => ('richLines' in fit ? (fit as RichTextFit).richLines.map(line => line.fragments.map(fragment => fragment.kind === 'tab' ? ' ' : fragment.text).join('')) : fit.lines).map(line => line.trim().replace(/\s+/gu, ' ')).join('\n');
   const textHeight = (fit: TextFit | RichTextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
@@ -6514,12 +6514,15 @@ function textExtent(result: SlideComposition): { sizes: Map<string, number>; lin
       lines.set(key, (lines.get(key) ?? 0) + lineCount(item.text));
       if (item.field === 'title' || item.field === 'subtitle') breaks.set(key, lineWords(item.text));
       if (item.field === 'title') even.set(key, evenLines(item.text, lineWords(item.text).split('\n')));
+      // OPF 0.38 (title keys): with sizedFree, a heading the author sized (FR-19's requestedSize) is left out of the share the text covers:
+      // its size is the author's, so it never holds an auto subtitle or tag below the size the slide gives them (growTemplate).
       extents.push([item.box.y, item.box.y + Math.min(item.box.height, textHeight(item.text))]);
+      if (sizedFree && item.requestedSize) sized.add(extents.length - 1);
     }
   }
   let covered = 0, reach = -Infinity;
-  for (const [from, to] of extents.sort((a, b) => a[0] - b[0])) { if (to > reach) { covered += to - Math.max(from, reach); reach = to; } }
-  return { sizes, lines, breaks, even, covered, top: Math.min(...extents.map(entry => entry[0])), bottom: reach };
+  for (const [from, to] of extents.filter((_, index) => !sized.has(index)).sort((a, b) => a[0] - b[0])) { if (to > reach) { covered += to - Math.max(from, reach); reach = to; } }
+  return { sizes, lines, breaks, even, covered, top: Math.min(...extents.map(entry => entry[0])), bottom: Math.max(...extents.map(entry => entry[1])) };
 }
 /** LH-130: the shortest line of a display title that wraps is at least this share of its longest (Claude Design's two-line covers). */
 const EVEN_LINE_SHARE = .5;
@@ -6644,7 +6647,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
   const scale = Math.min(result.width, result.height) / 720, floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale), before = trackQuality(result, options);
   // The frame the text fills: the content box; on a slide with no layout record, whose content box is what the headings leave, the
   // slide inside its padding down to the content box's foot (where the automatic composition centers a cover).
-  const start = textExtent(result), frameBottom = result.contentBox.y + result.contentBox.height;
+  const start = textExtent(result, true), frameBottom = result.contentBox.y + result.contentBox.height;
   const frameTop = result.regions ? result.contentBox.y : Math.min(result.contentBox.y, compositionInsets(result.composition.padding, Math.min(result.width, result.height), .08).top), height = frameBottom - frameTop;
   if (height <= 0 || start.covered >= LONE_TARGET * height) return undefined;
   let best = result, bestText = start, bestExtra: Record<symbol, number> = {};
@@ -6661,7 +6664,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
     if (arrangement(grown) !== arrangement(result) || grown.emphasis?.path !== result.emphasis?.path || grown.emphasis?.shape !== result.emphasis?.shape || pictureReading(grown) !== pictureReading(result)) return false;
     // Paragraphs and lists that shared one size keep one size (LH-43): a long one that fits only a step lower holds the others there.
     if (proseSizes(result).size <= 1 && proseSizes(grown).size > 1) return false;
-    const text = textExtent(grown);
+    const text = textExtent(grown, true);
     const kept = [...bestText.sizes].every(([key, size]) => (text.sizes.get(key) ?? 0) >= size - FONT_GRID_EPSILON), larger = [...text.sizes].some(([key, size]) => size > (bestText.sizes.get(key) ?? Infinity) + FONT_GRID_EPSILON);
     // No heading takes more lines than at its role size, except LH-130's display title: a title that is the slide's message and fits one
     // line at its role size may grow onto a second line, as Claude Design sets a long cover title in two lines at display size, when the

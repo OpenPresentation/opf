@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "displayTitle.align", "displayTitle.fontSize", "subtitle.align", "subtitle.fontSize", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -199,7 +199,7 @@ for (const entry of cases) {
   assert.throws(() => setDesignOption(editor, "title.position", "left"), (error) => error.code === "invalid-design-value");
 }
 
-// FR-19, OPF 0.38 title.fontSize and displayTitle.fontSize: auto or points, per deck or slide; one field of its object is written, and
+// FR-19, OPF 0.38 title.fontSize and opener.title.fontSize: auto or points, per deck or slide; one field of its object is written, and
 // bad values are refused.
 {
   const editor = session();
@@ -213,11 +213,12 @@ for (const entry of cases) {
   assert.deepEqual(editor.get("slides.2.design.title"), { fontSize: 40, align: "center" });
   setDesignOption(editor, "title.align", null, { slideIndex: 2 });
   assert.deepEqual(editor.get("slides.2.design.title"), { fontSize: 40 });
-  setDesignOption(editor, "displayTitle.fontSize", 60);
-  assert.deepEqual(getDesignOption(editor.presentation, "displayTitle.fontSize", { slideIndex: 1 }), { value: 60, scope: "deck", inherited: true });
+  setDesignOption(editor, "opener.title.fontSize", 60);
+  assert.deepEqual(editor.get("design.opener"), { title: { fontSize: 60 } });
+  assert.deepEqual(getDesignOption(editor.presentation, "opener.title.fontSize", { slideIndex: 1 }), { value: 60, scope: "deck", inherited: true });
   setDesignOption(editor, "title.fontSize", null, { slideIndex: 2 });
   assert.equal(editor.get("slides.2.design.title"), undefined, "removing the last field removes the object");
-  assert.equal(svg(editor.presentation, 2), data, "displayTitle keeps a slide with a body at its automatic title");
+  assert.equal(svg(editor.presentation, 2), data, "design.opener keeps a slide on a supporting layout at its automatic title");
   for (const bad of ["large", "display", 0, -4, 4001, "60"]) assert.throws(() => setDesignOption(editor, "title.fontSize", bad), (error) => error.code === "invalid-design-value", String(bad));
 }
 

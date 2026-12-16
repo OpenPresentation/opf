@@ -577,9 +577,9 @@ insertZoneLogo(editor, "header", "start");                                 // th
 
 | Option | Writes | Values |
 | --- | --- | --- |
-| `title.align`, `displayTitle.align`, `subtitle.align`, `contentAlignment` | `design.title.align`, `design.displayTitle.align`, `design.subtitle.align`, `design.contentAlignment` | `start`, `center`, `end` |
+| `title.align`, `opener.title.align`, `subtitle.align`, `contentAlignment` | `design.title.align`, `design.opener.title.align`, `design.subtitle.align`, `design.contentAlignment` | `start`, `center`, `end` |
 | `title.position` | `design.title.position` | `top`, `start` |
-| `title.fontSize`, `displayTitle.fontSize`, `subtitle.fontSize` | `design.title.fontSize` and the others | `auto`, or points up to 4000 |
+| `title.fontSize`, `opener.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.opener.title.fontSize` (slides on an opener layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
 | `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `contentBox` | `design.contentBox` | `true`, `false` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |

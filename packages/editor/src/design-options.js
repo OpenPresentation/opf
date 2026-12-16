@@ -60,7 +60,7 @@ function checkZoneField(key, value) {
 const ENUMS = Object.freeze({
   "title.align": ["start", "center", "end"],
   "title.position": ["top", "start"],
-  "displayTitle.align": ["start", "center", "end"],
+  "opener.title.align": ["start", "center", "end"],
   "subtitle.align": ["start", "center", "end"],
   contentAlignment: ["start", "center", "end"],
   listBullet: ["character", "image", "none"],
@@ -74,8 +74,9 @@ const TITLE_SIZE_MAX = 4000;
 /**
  * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (a style object's
  * `fontSize`: a keyword of `values` or a number of points up to `max`),
- * OPF 0.38: an option whose id has a dot (`title.align`) is one field of a style object (design.title, design.displayTitle for an opener's
- * title, design.subtitle); setting it writes only that field, and removing the last field removes the object.
+ * OPF 0.38: an option whose id has a dot (`title.align`, `opener.title.fontSize`) is one field of a style object (design.title,
+ * design.subtitle, design.opener.title for the title of a slide whose layout record is an opener); setting it writes only that field,
+ * and removing the last field removes each object it empties.
  * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
@@ -83,8 +84,8 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "title.align", label: "Title alignment", type: "enum", values: ENUMS["title.align"], scopes: ["deck", "slide"], path: "design.title.align" },
   { id: "title.position", label: "Title position", type: "enum", values: ENUMS["title.position"], scopes: ["deck", "slide"], path: "design.title.position" },
   { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
-  { id: "displayTitle.align", label: "Opener title alignment", type: "enum", values: ENUMS["displayTitle.align"], scopes: ["deck", "slide"], path: "design.displayTitle.align" },
-  { id: "displayTitle.fontSize", label: "Opener title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.displayTitle.fontSize" },
+  { id: "opener.title.align", label: "Opener title alignment", type: "enum", values: ENUMS["opener.title.align"], scopes: ["deck", "slide"], path: "design.opener.title.align" },
+  { id: "opener.title.fontSize", label: "Opener title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.opener.title.fontSize" },
   { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
   { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "contentAlignment", label: "Content alignment", type: "enum", values: ENUMS.contentAlignment, scopes: ["deck", "slide"], path: "design.contentAlignment" },
@@ -240,14 +241,32 @@ const designValue = (design, key) => fieldPath(key).reduce((value, segment) => (
 function shadowed(presentation, keys) {
   return (presentation.slides ?? []).flatMap((slide, index) => (keys.some((key) => designValue(slide?.design, key) !== undefined) ? [index] : []));
 }
-/** OPF 0.38: the entries that set or clear one field of a style object: the whole object, with the field changed (null when it empties). */
+/** OPF 0.38: the object at `segments` with its last segment set to `value` (removed for null); each object it empties is dropped. */
+function withField(object, segments, value) {
+  const next = isObject(object) ? { ...object } : {};
+  const [head, ...rest] = segments;
+  const child = rest.length ? withField(next[head], rest, value) : value;
+  if (child === null || child === undefined) delete next[head];
+  else next[head] = child;
+  return Object.keys(next).length ? next : undefined;
+}
+/** OPF 0.38: the entries that set or clear one field of a style object: the whole top object, with the field changed (null when it empties). */
 function styleEntries(presentation, base, option, value) {
-  const [owner, field] = fieldPath(option);
+  const [owner, ...rest] = fieldPath(option);
   const current = ownDesign(presentation, base)[owner];
-  const next = isObject(current) ? { ...current } : {};
-  if (value === null) delete next[field];
-  else next[field] = value;
-  return { [owner]: Object.keys(next).length ? next : isObject(current) ? null : undefined };
+  const next = withField(current, rest, value);
+  return { [owner]: next ?? (isObject(current) ? null : undefined) };
+}
+/** The path under a slide's design that removes one style field: the field, or the outermost object that holds only it. */
+function removalPath(design, key) {
+  const segments = fieldPath(key);
+  let cut = segments.length;
+  for (let index = segments.length - 1; index >= 1; index--) {
+    const parent = designValue(design, segments.slice(0, index).join("."));
+    if (isObject(parent) && Object.keys(parent).length === 1) cut = index;
+    else break;
+  }
+  return segments.slice(0, cut);
 }
 
 function finish(presentation, patches, extra) {
@@ -365,10 +384,8 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
       for (const index of shadowedSlides)
         for (const key of keys)
           if (designValue(presentation.slides[index].design, key) !== undefined) {
-            // A style object's field: the field, or the object when it is the object's only field.
-            const [owner] = fieldPath(key), object = presentation.slides[index].design[owner];
-            const path = key.includes(".") && Object.keys(object).length > 1 ? ["slides", String(index), "design", ...fieldPath(key)] : ["slides", String(index), "design", owner];
-            patches.push({ op: "remove", path: opfPathToJsonPointer(key.includes(".") ? path : ["slides", String(index), "design", key]) });
+            // A style object's field: the field, or the outermost object it is the only field of.
+            patches.push({ op: "remove", path: opfPathToJsonPointer(["slides", String(index), "design", ...removalPath(presentation.slides[index].design, key)]) });
           }
       shadowedSlides = [];
     }

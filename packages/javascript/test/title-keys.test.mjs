@@ -266,3 +266,105 @@ test('opf/opener-style-ignored: a slide sets design.opener but its layout is no 
   assert.equal(finding.path, '/slides/0/design/opener');
   assert.deepEqual(findings(deck([{ layout: 'cover', title: 'Annual review', design: { opener: { title: { fontSize: 60 } } } }])), []);
 });
+
+test("an auto subtitle keeps its size while the slide has room: a 72 pt opener title does not set it smaller (Fable's case)", () => {
+  const long = 'Our regional teams grew revenue in every market this year';
+  const sub = 'Annual review, fiscal year 2026';
+  for (const id of ['cover', 'section', 'cover-split', 'statement', 'closing']) {
+    const plain = subtitle(compose({ layout: id, title: long, subtitle: sub }));
+    const sized = compose({ layout: id, title: long, subtitle: sub }, { presentation: { design: { opener: { title: { fontSize: 72 } } } } });
+    assert.equal(title(sized).requestedSize.drawn, 72, id);
+    // The build drew it at 21 pt here, smaller than the 24 pt a requested subtitle got under the same title.
+    assert.equal(subtitle(sized).text.fontSize, plain.text.fontSize, id);
+    assert.ok(subtitle(sized).text.fontSize * 0.75 >= 24, `${id}: ${subtitle(sized).text.fontSize * 0.75} pt`);
+    const requested = subtitle(compose({ layout: id, title: long, subtitle: sub }, { presentation: { design: { opener: { title: { fontSize: 72 }, subtitle: { fontSize: 24 } } } } }));
+    assert.ok(subtitle(sized).text.fontSize >= requested.text.fontSize, id);
+  }
+});
+
+test('without room an auto subtitle grows only as far as the slide holds it, and never sets the title smaller', () => {
+  const long = 'Our regional teams grew revenue in every market this year and will grow again next year in every region we serve across the world';
+  const sub = 'What we shipped, what we learned, where we grew and where we fell short, and the plan for the year ahead in every region we serve';
+  const presentation = { design: { opener: { title: { fontSize: 72 } } } };
+  for (const id of ['cover', 'statement']) {
+    const result = compose({ layout: id, title: long, subtitle: sub }, { presentation });
+    const alone = compose({ layout: id, title: long }, { presentation });
+    const item = subtitle(result);
+    assert.equal(title(result).requestedSize.drawn, title(alone).requestedSize.drawn, id);
+    assert.ok(item.box.y + item.box.height <= result.contentBox.y + result.contentBox.height + 1, id);
+    const roomy = subtitle(compose({ layout: id, title: 'Growth', subtitle: sub }, { presentation }));
+    assert.ok(item.text.fontSize <= roomy.text.fontSize, `${id}: ${item.text.fontSize} vs ${roomy.text.fontSize}`);
+  }
+});
+
+test("opf fix keeps a 0.37 deck titlePosition top on matrix, cycle and vertical-process: a slide override where the record says start", () => {
+  const slides = [
+    { layout: 'matrix', title: 'Where we play', items: ['Grow', 'Hold', 'Fix', 'Exit'] },
+    { layout: 'cycle', title: 'How we plan', items: ['Plan', 'Build', 'Ship', 'Learn'] },
+    { layout: 'vertical-process', title: 'How we hire', items: ['Screen', 'Interview', 'Offer'] },
+    { layout: 'matrix', title: 'Kept', items: ['A', 'B'], design: { titlePosition: 'start' } },
+    { layout: 'cycle', title: 'Kept too', items: ['A', 'B'], design: { title: { position: 'start', align: 'center' } } },
+    { layout: 'text', title: 'No position on the record', items: ['North'] },
+    { title: 'No layout', items: ['North'] },
+    { layout: 'vertical-process', title: 'Has a design', items: ['A', 'B'], design: { contentAlignment: 'center' } },
+  ];
+  const before = deck(slides, { design: { titlePosition: 'top' } });
+  const once = fix(before, { catalogs: [gallery] });
+  assert.deepEqual(once.document.design, { title: { position: 'top' } });
+  for (const index of [0, 1, 2]) assert.deepEqual(once.document.slides[index].design, { title: { position: 'top' } }, `slide ${index}`);
+  // A slide's own override is kept (the flat one moves into its design.title), and nothing is written where the record sets nothing.
+  assert.deepEqual(once.document.slides[3].design, { title: { position: 'start' } });
+  assert.deepEqual(once.document.slides[4].design, { title: { position: 'start', align: 'center' } });
+  assert.equal(once.document.slides[5].design, undefined);
+  assert.equal(once.document.slides[6].design, undefined);
+  assert.deepEqual(once.document.slides[7].design, { contentAlignment: 'center', title: { position: 'top' } });
+  assert.equal(once.report.schemaValid, true, JSON.stringify(once.findings.slice(0, 3)));
+  const deckFix = once.applied.find((entry) => entry.path === '/design/titlePosition');
+  assert.match(deckFix.title, /keep it on 4 slides/);
+  assert.equal(deckFix.changesDrawing, false);
+  // Each slide draws as it did in 0.37: the title on top.
+  for (const index of [0, 1, 2, 7]) assert.equal(resolveDesignHints({ presentation: once.document, slide: once.document.slides[index], layout: gallery.layouts[once.document.slides[index].layout], slideIndex: index }).title.position, 'top', `slide ${index}`);
+  // A second run changes nothing.
+  const twice = fix(once.document, { catalogs: [gallery] });
+  assert.deepEqual(twice.document, once.document);
+  assert.deepEqual(twice.applied, []);
+  // A deck start on the same slides needs no override: those records already say start.
+  const start = fix(deck(slides.slice(0, 3), { design: { titlePosition: 'start' } }), { catalogs: [gallery] });
+  for (const slide of start.document.slides) assert.equal(slide.design, undefined);
+});
+
+test('opf fix: a deck start on a custom layout whose record says top gets the override; an embedded 0.37 record with a flat titlePosition counts', () => {
+  const before = deck([
+    { layout: 'custom:stacked', title: 'Revenue', items: ['North'] },
+    { layout: 'custom:beside', title: 'Costs', items: ['Rent'] },
+    { layout: 'custom:plain', title: 'Plain', items: ['Rent'] },
+  ], {
+    design: { titlePosition: 'start' },
+    catalogs: { custom: { layouts: {
+      stacked: { name: 'Stacked', design: { title: { position: 'top' } }, regions: [{ name: 'title' }, { name: 'body' }] },
+      beside: { name: 'Beside', design: { titlePosition: 'top' }, regions: [{ name: 'title' }, { name: 'body' }] },
+      plain: { name: 'Plain', regions: [{ name: 'title' }, { name: 'body' }] },
+    } } },
+  });
+  const once = fix(before, { catalogs: [gallery] });
+  assert.deepEqual(once.document.slides[0].design, { title: { position: 'start' } });
+  assert.deepEqual(once.document.slides[1].design, { title: { position: 'start' } });
+  assert.equal(once.document.slides[2].design, undefined);
+  assert.deepEqual(once.document.catalogs.custom.layouts.beside.design, { title: { position: 'top' } });
+  assert.equal(once.report.schemaValid, true, JSON.stringify(once.findings.slice(0, 3)));
+  assert.deepEqual(fix(once.document, { catalogs: [gallery] }).document, once.document);
+});
+
+test('opf fix: a slide whose layout does not resolve is left alone, and the fix names it with the JSON to add', () => {
+  const before = deck([
+    { layout: 'acme:grid', title: 'Revenue', items: ['North'] },
+    { layout: 'matrix', title: 'Where we play', items: ['Grow', 'Hold'] },
+  ], { design: { titlePosition: 'top' }, catalogs: { acme: { source: 'https://example.com/acme' } } });
+  const once = fix(before, { catalogs: [gallery] });
+  assert.equal(once.document.slides[0].design, undefined);
+  assert.deepEqual(once.document.slides[1].design, { title: { position: 'top' } });
+  const deckFix = once.applied.find((entry) => entry.path === '/design/titlePosition');
+  assert.match(deckFix.title, /slide 1 \(layout "acme:grid" does not resolve: if it sets another position, add "design": \{"title": \{"position": "top"\}\} to \/slides\/0\)/);
+  assert.equal(deckFix.changesDrawing, true);
+  assert.deepEqual(fix(once.document, { catalogs: [gallery] }).applied, []);
+});
