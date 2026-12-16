@@ -29,4 +29,7 @@ describe('chart colors on an FR-14 block surface', () => {
 		for (const entry of near) assert.doesNotMatch(entry.message, /#ECE6DA/);
 		assert.match(near[0].message, /#29343C/);
 	});
+	test('the same colors under colorContrast "adjust" on the one dark surface are not reported: the engines shade them to 3:1 against its solid fill', () => {
+		assert.deepEqual(found(deck(['#333E46', '#3B464E', '#434E56', '#4B565E'], 'adjust')), []);
+	});
 });
