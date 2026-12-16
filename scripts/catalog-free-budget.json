@@ -24,11 +24,11 @@
     "shape-engine-eager": 39085,
     "shape-engine-lazy": 141,
     "shape-geometry": 36548,
-    "source": 237376,
+    "source": 245371,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 574761,
+    "validator": 592793,
     "yaml": 615621
   },
   "measured": {
