@@ -31,8 +31,8 @@ export interface LiveEmbeds {
 }
 
 /**
- * Put a sandboxed frame (`sandbox`, `referrerpolicy="no-referrer"`, `loading="lazy"`, no `allow`) over each embed of `svg` that the host
- * allows. The static form stays under it until the frame loads. A click on a live frame never changes the slide; Tab enters a frame
- * only after a click on it.
+ * Put a sandboxed frame (`sandbox`, `referrerpolicy="no-referrer"`, `loading="eager"`, no `allow`) over each embed of `svg` that the host
+ * allows. The frame starts loading after placement, at opacity 0 until it loads, so the static form stays visible underneath.
+ * A click on a live frame never changes the slide; Tab enters a frame only after a click on it.
  */
 export declare function mountLiveEmbeds(options: MountLiveEmbedsOptions): LiveEmbeds;

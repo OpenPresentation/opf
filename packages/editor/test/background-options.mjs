@@ -21,7 +21,7 @@ import {
 const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=";
 const deck = () => ({
   name: "Background fixture",
-  design: { theme: "minimal", fontScheme: "aptos", colorScheme: "cool-horizon" },
+  design: { theme: "night", fontScheme: "aptos", colorScheme: "cool-horizon" },
   assets: { photo: PIXEL },
   slides: [
     { id: "a", title: "Cover", subtitle: "Backgrounds" },
@@ -45,7 +45,7 @@ assert.ok(COLOR_NAMES.includes("hyperlink") && COLOR_NAMES.includes("followedHyp
 
 // Each form: the patch, one undo step, a valid document, a preview that changes where the renderer draws it, and an export.
 const forms = [
-  { name: "theme slot", spec: { type: "theme", slot: "dark1" }, stored: "dark1", draws: true },
+  { name: "theme slot", spec: { type: "theme", slot: "light1" }, stored: "light1", draws: true },
   { name: "hex shorthand", spec: "#1f2937", stored: "#1F2937", draws: true },
   { name: "solid with a scheme color", spec: { type: "solid", color: "accent2" }, stored: { type: "solid", color: "accent2" }, draws: true },
   { name: "solid with opacity", spec: { type: "solid", color: "#336699", opacity: 0.5 }, stored: { type: "solid", color: "#336699", opacity: 0.5 }, draws: true },

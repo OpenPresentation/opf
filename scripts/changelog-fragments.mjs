@@ -45,7 +45,7 @@ export function touchesExport(fragment) {
 export const DRAWING_KINDS = ['layouts', 'themes', 'colorSchemes', 'fontSchemes', 'narratives', 'audiences', 'purposes', 'tones', 'chartTypes', 'languages', 'socialPlatforms'];
 const DRAWING_ENTRY = /^([A-Za-z]+):([A-Za-z0-9][A-Za-z0-9._-]*)$/;
 
-// Splits a flow list such as `["layouts:hero", "themes:minimal"]` or `[a, b]` into its entries (quotes optional).
+// Splits a flow list such as `["layouts:hero", "themes:night"]` or `[a, b]` into its entries (quotes optional).
 function flowList(text) {
   const list = /^\[(.*)\]$/.exec(text);
   if (!list) return null;
@@ -92,7 +92,7 @@ export function parseFragment(name, text, config = DEFAULT_CONFIG) {
   let drawing = [];
   if ('drawing' in meta) {
     const entries = flowList(meta.drawing);
-    if (!entries) fail('drawing must be a list such as ["layouts:hero", "themes:minimal"]');
+    if (!entries) fail('drawing must be a list such as ["layouts:hero", "themes:night"]');
     if (!entries.length) fail('drawing is empty; drop the line when no existing record changes');
     if (!packages.includes('gallery')) fail('drawing belongs to a gallery change: add gallery to "packages"');
     for (const entry of entries) {

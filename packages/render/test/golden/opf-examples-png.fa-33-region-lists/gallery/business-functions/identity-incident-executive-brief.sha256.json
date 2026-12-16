@@ -2,28 +2,28 @@
   "deck": "gallery/business-functions/identity-incident-executive-brief.opf.json",
   "entries": {
     "gallery/business-functions/identity-incident-executive-brief.opf.json#0": {
-      "sha256": "8f08aa04c1b68fe5cd6097fde35b1178190d80c82fb6b653de9e38d0059b4f90",
-      "bytes": 5767
+      "sha256": "22b9eef178b3f48cd8eaf88c674880da84a924c0c90ae2a2cd690af14c56c879",
+      "bytes": 4514
     },
     "gallery/business-functions/identity-incident-executive-brief.opf.json#1": {
-      "sha256": "fc7c13424778f8b6a31441c1d56c08d94795eee58b387961c20f0bcbe20c85c6",
-      "bytes": 8826
+      "sha256": "6d109979c3bd716f080776de56464e193506601b00ae73e81a0d000ba2f2d0a9",
+      "bytes": 8209
     },
     "gallery/business-functions/identity-incident-executive-brief.opf.json#2": {
-      "sha256": "8e9132eb8932619c9575e89b2f2bfaaf3fe80f95cbdb6d5fb8a7fb4da60bc3d0",
-      "bytes": 4307
+      "sha256": "044b058d2170626351dbdc43141d3eed8bf9db4954af2a971b9eda75225fca76",
+      "bytes": 3644
     },
     "gallery/business-functions/identity-incident-executive-brief.opf.json#3": {
-      "sha256": "cab98615b12282027e91aefa03d0a409085aad42a4889252afc6937799339ced",
-      "bytes": 6243
+      "sha256": "157d03c4e0cd393dd47a3b1268fe044acaa32fee362b4c93a39d012701da4df9",
+      "bytes": 5475
     },
     "gallery/business-functions/identity-incident-executive-brief.opf.json#4": {
-      "sha256": "1c6dcb6443617cc2c5acf24462f4acba89a2f85d111fea6ad2b447f8f2fb8844",
-      "bytes": 9211
+      "sha256": "53c891c03ed2d11cc2ce7473403511e2e1794c85e3bf9bbdd0e9dcd960a9be4d",
+      "bytes": 9336
     },
     "gallery/business-functions/identity-incident-executive-brief.opf.json#5": {
-      "sha256": "c641a06c37959d46e2df58f712406cf341f8e88d953e66c61775c4c9369acb81",
-      "bytes": 7320
+      "sha256": "ceb9a989e88a94aeeead88e4e02cbfbe9190551cbbf3f9fcf9ae10025110183d",
+      "bytes": 6352
     }
   }
 }

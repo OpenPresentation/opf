@@ -125,7 +125,7 @@ import {fromYaml, toYaml} from '@openpresentation/opf/yaml';
 import {applyPatch} from '@openpresentation/opf/patch';
 const catalogs = [gallery];
 const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Bundle probe', language: 'en-US',
-  design: {theme: 'classic', colorScheme: 'cool-horizon', fontScheme: 'roboto'},
+  design: {theme: 'studio', colorScheme: 'cool-horizon', fontScheme: 'roboto'},
   slides: [
     {title: 'Cover', subtitle: 'Probe'},
     {layout: 'two-column', title: 'Two columns', blocks: [{region: 'first', text: 'Left'}, {region: 'second', items: ['One', 'Two']}]},

@@ -1,10 +1,21 @@
 // FR-07, part 3 (supervisor's addition 1): a metric without a gauge draws and exports byte for byte as before the gauge. The digests below are
 // the PowerPoint export (with the default catalog and without one) and the SVG preview of helpers/metrics-deck.mjs as 572449431 (the base of
 // the gauge, before it) wrote them; the gauge's change was measured to leave every one equal. A later change that moves these bytes on
-// purpose re-pins them in that change and says why.
+// purpose re-pins them in that change and says why. DD-01 re-pinned the four digests drawn with the gallery registered (its color schemes
+// changed); the two without a catalog, which draw the engine default colors, are unchanged.
 // DD-05 re-pinned the two `.pptx` digests made with the default catalog (metrics, rtl): the Cover slide layout part now carries the brand
 // variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
-// the SVGs, which draw no cover, are unchanged.
+// the SVGs, which draw no cover, are unchanged. With both DD-01 and DD-05, the two `.pptx` digests made with the default catalog are
+// the ones pinned below.
+// DD-09 re-pinned the same two `.pptx` digests (owner's yes to resealing, 2026-12-04): the gallery gained six layout records (list-beside,
+// metrics-beside, cover-split, section-picture, agenda-beside, numbers), and an export with a catalog registered writes every layout of the
+// catalog as a native slide layout (RR-81), so six more slideLayout and opfLayout tag parts are written and the later ones renumber. The
+// export with those six records removed from the gallery reproduces the previous digests byte for byte (metrics 63e06919..., rtl
+// 16b1ce67...); the exports without a catalog and the SVGs are unchanged.
+// DD-07 re-pinned all six again: the gallery retired the `classic` theme, so helpers/metrics-deck.mjs names `studio` (its own colors and
+// fonts with the gallery registered; without a catalog the theme id is still part of the exported document, so those bytes move too).
+// DD-07b re-pinned the two `.pptx-default` digests (the exports without a catalog): `studio` resolves nowhere there, so they draw on the
+// engine defaults, which are studio's drawing fields now. The four drawn with the gallery registered are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -13,12 +24,12 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'c0db8fb9547524b2ade1c6f3f8a899eea5b64062b5a09b913d011d5c4b4465ec',
-  'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
-  'metrics.svg': 'b2b42cdb10862b6518de8a3be5d964c9b6285d871d857419d6f15a9da2025697',
-  'rtl.pptx': '9ace24a7095df7ec6824e0ef06e08a76860c07a6f43ef45eab6b50699262eb9e',
-  'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
-  'rtl.svg': 'a860f70e82de5812d16c9eabd8ae2fa8e390558578c6763d0315161b3b35375f',
+  'metrics.pptx': 'd06908dc24c987d813e78b359c7a0fc99205e653df85659490428857e628d251',
+  'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
+  'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
+  'rtl.pptx': 'ef09f78d6a97aa3dbd94b4d38624a043793fdd0e1166875abcae285802be5962',
+  'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
+  'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

@@ -1,0 +1,248 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: diagram",
+  "description": "Slide-kind gallery for diagram: three diagrams drawn from one list each: four quadrants, a loop and a pyramid. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "quadrants",
+      "layout": "matrix",
+      "title": "Four kinds of customer",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Regulars at the counter",
+            "Visitors at the counter",
+            "Cafes on standing order",
+            "Offices that order once"
+          ]
+        }
+      ],
+      "notes": "Treatment 1 of 3: four parts of a whole as quadrants beside the title (matrix)."
+    },
+    {
+      "id": "loop",
+      "layout": "cycle",
+      "title": "The roasting week",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Order green coffee",
+            "Roast on Tuesday",
+            "Rest two days",
+            "Deliver on Friday"
+          ]
+        }
+      ],
+      "notes": "Treatment 2 of 3: steps that repeat, as a loop beside the title (cycle)."
+    },
+    {
+      "id": "levels",
+      "layout": "pyramid",
+      "title": "What a good cup rests on",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "The cup",
+            "The roast",
+            "The green coffee",
+            "The farm"
+          ]
+        }
+      ],
+      "notes": "Treatment 3 of 3: levels that build on each other, the first at the top (pyramid)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "matrix": {
+          "name": "Matrix",
+          "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "matrix"
+            }
+          ],
+          "description": "Show four parts that together make a whole, or the four cases of two choices, as a 2 x 2 matrix. Write four short list entries, in the order top left, top right, bottom left, bottom right; another count is drawn as a grid of cards.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/matrix.svg"
+          }
+        },
+        "cycle": {
+          "name": "Cycle",
+          "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "cycle"
+            }
+          ],
+          "description": "Show 2 to 8 steps that repeat, where the last leads back to the first (a review loop, a product lifecycle, a feedback cycle). Write one short list entry per step, in order; the first is drawn at the top and the rest clockwise, with an arrow from each to the next.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cycle.svg"
+          }
+        },
+        "pyramid": {
+          "name": "Pyramid",
+          "summary": "Levels that build on each other, as a pyramid, the first at the top.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "pyramid"
+            }
+          ],
+          "description": "Show a hierarchy of 1 to 8 levels, from the narrow top (the peak, the few, the goal) to the broad base (the foundation, the many). Write one short list entry per level, the top level first.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pyramid.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

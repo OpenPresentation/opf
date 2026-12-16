@@ -7,7 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { TARGETS_FILE, clusterColors, contrast, decodePng, evaluate, expandPattern, isNumeric, main, measureDeck, measureOf, parsePaint, pathBox, readSvg, relLum, rnd, roundHalfEven } from "./defaults-metrics.mjs";
+import { TARGETS_FILE, chartTextRuns, clusterColors, contrast, decodePng, evaluate, expandPattern, isNumeric, main, measureDeck, measureOf, parsePaint, pathBox, pureBlackChartMisses, readSvg, relLum, rnd, roundHalfEven } from "./defaults-metrics.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = path.join(root, "scripts", "fixtures", "defaults-metrics", "deck.opf.json");
@@ -61,6 +61,19 @@ test("reading the drawn SVG: runs, shapes, pictures and their boxes", () => {
   assert.deepEqual(drawn.images[0].box, { x0: 0, y0: 0, x1: 640, y1: 720 }, "a picture is cut to its clip path");
   assert.deepEqual(pathBox("M 10 10 L 50 10 L 50 40 Z"), { x0: 10, y0: 10, x1: 50, y1: 40 });
   assert.deepEqual(pathBox("m 0 0 h 10 v 5 h -10 z"), { x0: 0, y0: 0, x1: 10, y1: 5 });
+});
+
+test("pure-black-chart-text reads the text inside a traced chart's group only", () => {
+  const svg = '<svg><text fill="#000000">Title</text><g data-opf-chart="column" data-opf-path="slides.0.chart"><g><text fill="#29343c">Q1</text></g><text fill="#000000">12</text></g><text fill="#000000">Footer</text></svg>';
+  assert.deepEqual(chartTextRuns(svg).map((run) => run.fill), ["#29343C", "#000000"]);
+  assert.deepEqual(chartTextRuns('<svg><g><text fill="#000000">x</text></g></svg>'), []);
+  // A black axis label on a light ground where the scheme's text reads is a miss; a black label inside a mark that no scheme color reads on
+  // is not (b); nothing is a miss when the slide's own text color is pure black (a, the engine-default scheme).
+  const chart = '<svg><g data-opf-chart="column"><rect data-opf-path="c.rows.0.1" fill="#599B72"/><text data-opf-path="c.rows.0.1" fill="#000000">9</text><text data-opf-path="c.rows.0.0" fill="#000000">Q1</text></g></svg>';
+  const runs = chartTextRuns(chart);
+  assert.deepEqual(runs.map((run) => run.mark), ["#599B72", null]);
+  assert.deepEqual(pureBlackChartMisses(runs, { text: "#29343C", background: "#F8F5EF", ground: "#F8F5EF" }).map((run) => run.path), ["c.rows.0.0"]);
+  assert.deepEqual(pureBlackChartMisses(runs, { text: "#000000", background: "#FFFFFF", ground: "#FFFFFF" }), []);
 });
 
 test("decoding a PNG", () => {
@@ -145,7 +158,8 @@ test("the targets file: owner-gated, one entry per measure, the blocking item na
   assert.deepEqual(targets.themes.gazette.ranges.dark_share, [0.02, 0.32]);
   const showcase = targets.decks.find((d) => d.kind === "showcase");
   assert.equal(showcase.gate, "enforce");
-  assert.ok(Array.isArray(expandPattern(showcase.pattern)), "the showcase pattern expands (to nothing until DD-11 adds a deck)");
+  assert.ok(Array.isArray(expandPattern(showcase.pattern)), "the showcase pattern expands");
+  assert.deepEqual(expandPattern(showcase.pattern), ["gazette", "night", "studio"].map((theme) => `examples/showcase/${theme}/${theme}.opf.json`), "DD-11: one showcase deck per wave 1 theme; a file beside the theme folders (README.md) is not a folder to read");
   assert.deepEqual(expandPattern("examples/no-such-folder/*/*.opf.json"), []);
 });
 
@@ -183,4 +197,15 @@ test("the fixture deck measures what its design says", async () => {
   assert.equal(dm.type.cover_title_words, 2);
   assert.equal(dm.rhythm.page_number_recurrence, 0, "no furniture");
   assert.equal(measured.theme, null);
+});
+
+test("a deck that names a theme without embedding its records is measured in that theme's faces", async () => {
+  // DD-11: night (Red Hat Display) and gazette (Lora) select faces the default scheme does not; the font loader needs the catalogs to
+  // prepare them, or drawing fails with "the selected face is not prepared".
+  for (const theme of ["night", "gazette"]) {
+    const measured = await measureDeck({ $schema: "https://openpresentation.org/schema/opf/v1", name: "Theme faces", design: { theme }, slides: [{ layout: "title-content", title: "A title in the theme's heading face", text: "A sentence in the theme's body face." }, { layout: "title-content", title: "A second slide", text: "With a second sentence." }] });
+    assert.equal(measured.theme, theme);
+    assert.equal(measured.slides.length, 2);
+    assert.equal(measured.findings, 0);
+  }
 });

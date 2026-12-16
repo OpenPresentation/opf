@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {resolvePresentation, toPng, toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 const root=fileURLToPath(new URL('../',import.meta.url)),[previousDir,currentDir,output]=process.argv.slice(2).map(value=>path.resolve(value));
 assert.ok(previousDir&&currentDir&&output,'Pass previous/current corpus and new output directories.');

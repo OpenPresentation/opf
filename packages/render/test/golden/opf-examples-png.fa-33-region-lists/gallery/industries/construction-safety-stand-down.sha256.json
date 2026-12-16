@@ -2,44 +2,44 @@
   "deck": "gallery/industries/construction-safety-stand-down.opf.json",
   "entries": {
     "gallery/industries/construction-safety-stand-down.opf.json#0": {
-      "sha256": "efd50fc493beb4b4718f3655511f09163b50773d9ed671afa11c4f0a91a9e103",
-      "bytes": 9138
+      "sha256": "1152393aec040aca376faebb969a2e263e06fb4d676aea3c383dd30a7dd60464",
+      "bytes": 7355
     },
     "gallery/industries/construction-safety-stand-down.opf.json#1": {
-      "sha256": "b2f52fdaca9c70f8f5106039263561050d51090570292a2eabcf8c9218b90e17",
-      "bytes": 13495
+      "sha256": "a84af8f4221f88567b7244f4f0ddf6f9c810920d6ff3be37b82968dbd25090c9",
+      "bytes": 10754
     },
     "gallery/industries/construction-safety-stand-down.opf.json#2": {
-      "sha256": "340b01a0339499b01c1056dddb2ea22cf1592c4646c47ef47ea7dc474e209e48",
-      "bytes": 12231
+      "sha256": "3f0dd98a76862d8d5a6920868f71a0543fe0c44ed785e4e841a696cc32dcbcdd",
+      "bytes": 10380
     },
     "gallery/industries/construction-safety-stand-down.opf.json#3": {
-      "sha256": "d932e2dcf5a847efb4f62120477aa3b27a16ced8d24880856594b53198d288dd",
-      "bytes": 10404
+      "sha256": "ad33029623883b2d0ee6d9194ea023df02a4d335f439ba0e546a8c7bde58a725",
+      "bytes": 9047
     },
     "gallery/industries/construction-safety-stand-down.opf.json#4": {
-      "sha256": "eae2169ca48cd91d33f2bb69dae34842c0760d2441a4e3fcfb4a339b317f7c8a",
-      "bytes": 15899
+      "sha256": "873c91a106820a875ef97c091ce3178302aafe48134b7ec70322c3e9be5998c2",
+      "bytes": 13669
     },
     "gallery/industries/construction-safety-stand-down.opf.json#5": {
-      "sha256": "062f4a8b8945d7b80df0f458635e5309793e28f47c9d15eb5379c58a3ec04243",
-      "bytes": 19311
+      "sha256": "46125790f8ec61077f33eb39c20f8210b6e47ee881b2d6bd39951b39e8adc354",
+      "bytes": 17557
     },
     "gallery/industries/construction-safety-stand-down.opf.json#6": {
-      "sha256": "a019b2490d4158d216b669fcdfc5a7e1a8903cd3fd03d5c4c54ddbce3705963f",
-      "bytes": 11496
+      "sha256": "19ffbd023a11f7f386c6afc0428517d1b93e5afd9050a55793e610287659cdfd",
+      "bytes": 9527
     },
     "gallery/industries/construction-safety-stand-down.opf.json#7": {
-      "sha256": "df0fc58895e569f537274224e55e312c06e427a7f3fb25ea93ba167b0121f82b",
-      "bytes": 4269
+      "sha256": "da8ab8a42fda4fc909ec410758e76585d70b15a8a74ecec0c93dc96ab16cd77d",
+      "bytes": 3356
     },
     "gallery/industries/construction-safety-stand-down.opf.json#8": {
-      "sha256": "b992028250e267d2fd40af8d455df3eb557d5d50f088bfc669a1dd9c9a631e47",
-      "bytes": 8140
+      "sha256": "09c76377cf09dd980d061bb5848a0e4bc7d37e2e51e868e9b1f1fd5147981b35",
+      "bytes": 6977
     },
     "gallery/industries/construction-safety-stand-down.opf.json#9": {
-      "sha256": "17ad61706a8e709039fe3ced3662cf14e131a64dd83ff981b184ad2cfdb5a91e",
-      "bytes": 14072
+      "sha256": "8d2cc8e28c8765c0ffd1c378dcb72cd6bb2f95b4f21737f5296e0662d976061e",
+      "bytes": 12516
     }
   }
 }

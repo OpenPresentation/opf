@@ -8,19 +8,19 @@ import {defaultCatalog, toPptx, fromPptx} from './helpers/default-catalog.mjs';
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const fixed = {seed: 1, timestamp: '2026-01-01T00:00:00Z', provenance: false};
 const catalog = {...defaultCatalog, themes: {...defaultCatalog.themes,
-  authored: {...defaultCatalog.themes.classic, name: 'Author & "Studio"'}}};
-const embeddedTheme = {...defaultCatalog.themes.classic, name: 'Embedded Studio'};
+  authored: {...defaultCatalog.themes.studio, name: 'Author & "Studio"'}}};
+const embeddedTheme = {...defaultCatalog.themes.studio, name: 'Embedded Studio'};
 const cases = [
   {label: 'default', deck: {name: 'Authored deck name', slides: [{title: 'Default'}]}, theme: 'pptx.gallery', masters: 1},
-  {label: 'named theme', deck: {design: {theme: 'classic'}, slides: [{layout: 'cover', title: 'Cover'}]}, theme: defaultCatalog.themes.classic.name, masters: 1},
+  {label: 'named theme', deck: {design: {theme: 'studio'}, slides: [{layout: 'cover', title: 'Cover'}]}, theme: defaultCatalog.themes.studio.name, masters: 1},
   {label: 'authored theme', deck: {design: {theme: 'authored'}, slides: [{layout: 'text', title: 'Text', text: 'Body'}]}, theme: catalog.themes.authored.name, masters: 1},
   {label: 'embedded theme', deck: {design: {theme: 'embedded'}, catalogs: {default: {source: defaultCatalog.source, themes: {embedded: embeddedTheme}}}, slides: [{layout: 'text', title: 'Embedded', text: 'Body'}]}, theme: embeddedTheme.name, masters: 1, importCatalog: {...catalog, themes: {...catalog.themes, embedded: embeddedTheme}}},
-  {label: 'script profiles and custom layouts', deck: {language: 'ja', design: {theme: 'classic', header: {start: {text: 'Shared header'}}},
+  {label: 'script profiles and custom layouts', deck: {language: 'ja', design: {theme: 'studio', header: {start: {text: 'Shared header'}}},
     catalogs: {custom: {layouts: {studio: {name: 'Studio & Notes', direction: 'column', regions: [{name: 'title'}, {name: 'body', accepts: ['text']}]}}}},
     slides: [{layout: 'text', title: '日本語', text: 'ひらがな'},
       {layout: 'studio', title: '日本語', text: 'カタカナ', design: {fontScheme: 'ms-mincho'}},
       {layout: 'studio', title: 'No header', text: 'Body', design: {fontScheme: 'ms-mincho', header: false}}]},
-    theme: defaultCatalog.themes.classic.name, masters: 2},
+    theme: defaultCatalog.themes.studio.name, masters: 2},
 ];
 cases.push({...cases.at(-1), label: 'default theme and script profiles',
   deck: {...cases.at(-1).deck, design: {header: {start: {text: 'Shared header'}}}}, theme: 'pptx.gallery'});

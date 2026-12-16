@@ -13,7 +13,7 @@ const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/
 const deck = {
   name: 'Growth review',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [{ id: 'growth', title: 'Where the growth came from', blocks: [
     { id: 'lead', text: 'Enterprise led the growth, and mid-market held steady through the third quarter.' },
     { id: 'pair', composition: { mode: 'row' }, blocks: [{ id: 'left', text: 'Enterprise +38%' }, { id: 'right', text: 'Mid-market +4%' }] },

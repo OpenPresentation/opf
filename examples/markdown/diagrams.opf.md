@@ -3,7 +3,7 @@ name: Diagrams in Markdown
 description: A deck written in the OPF Markdown dialect with Mermaid diagrams.
 language: en-US
 design:
-  theme: classic
+  theme: studio
   colorScheme: forest-green
   fontScheme: aptos
 ---

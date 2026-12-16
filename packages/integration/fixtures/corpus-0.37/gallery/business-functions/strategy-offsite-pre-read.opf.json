@@ -1,0 +1,1131 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Strategy Offsite Pre-Read",
+  "description": "Strategy Offsite Pre-Read is a fictional OPF example for corporate strategy teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "strategy-offsite-pre-read",
+  "language": "en-GB",
+  "audience": [
+    "engineering-team",
+    {
+      "id": "investor",
+      "attentionBudgetMinutes": 19,
+      "technicalFluency": "medium",
+      "decisionPower": "advisory",
+      "recommendedNarratives": [
+        "star-method"
+      ],
+      "recommendedTones": [
+        "conversational"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "decide",
+    "outcome": "Focus leadership debate on the few choices that matter",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "conversational",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "strategy-offsite-pre-read-arc",
+  "design": {
+    "theme": "gazette",
+    "colorScheme": {
+      "id": "luxury",
+      "primary": "#036247",
+      "secondary": "#8C4107",
+      "accent": "#AB1036",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "garamond",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "16:9",
+    "background": {
+      "type": "gradient",
+      "gradient": {
+        "angle": 35,
+        "stops": [
+          {
+            "color": "#E6F2EE",
+            "position": 0
+          },
+          {
+            "color": "#F0EAFB",
+            "position": 1
+          }
+        ]
+      },
+      "opacity": 0.94
+    },
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "contain",
+    "listBullet": "image"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Corporate strategy",
+      "title": "Strategy Offsite Pre-Read",
+      "subtitle": "Northstar Studio Corporate strategy",
+      "notes": "Open by naming the decision: Focus leadership debate on the few choices that matter."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Northstar Studio should focus the next cycle on ",
+        {
+          "text": "focus leadership debate on the few choices that matter",
+          "bold": true,
+          "color": "#036247"
+        },
+        " while making the operating tradeoffs clear to corporate strategy stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "funnel",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current"
+          ],
+          "rows": [
+            [
+              "Q1",
+              15
+            ],
+            [
+              "Q2",
+              19
+            ],
+            [
+              "Q3",
+              22
+            ],
+            [
+              "Q4",
+              26
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Corporate strategy",
+            "Program lead",
+            "Watch",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "At risk",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "On track",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Corporate strategy execution path",
+        "description": "Major milestones for Northstar Studio.",
+        "events": [
+          {
+            "when": "Jun",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Jul",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Aug",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Sep",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s38-regions",
+      "section": "Operating model",
+      "title": "Operating Model",
+      "blocks": [
+        {
+          "region": "top:start",
+          "metric": {
+            "value": "42 pts",
+            "label": "Primary signal",
+            "description": "Focus leadership debate on the few choices that matter",
+            "trend": "flat"
+          }
+        },
+        {
+          "region": "top:center+end",
+          "text": [
+            "Northstar Studio should focus the next cycle on ",
+            {
+              "text": "focus leadership debate on the few choices that matter",
+              "bold": true,
+              "color": "#036247"
+            },
+            " while making the operating tradeoffs clear to corporate strategy stakeholders."
+          ]
+        },
+        {
+          "region": "middle+bottom:start",
+          "quote": {
+            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
+            "attribution": "Corporate strategy working group",
+            "source": "Stakeholder interview"
+          }
+        },
+        {
+          "region": "middle+bottom:center+end",
+          "table": {
+            "columns": [
+              "Workstream",
+              "Owner",
+              "Status",
+              "Decision"
+            ],
+            "rows": [
+              [
+                "Corporate strategy",
+                "Program lead",
+                "Watch",
+                "Continue"
+              ],
+              [
+                "Data and reporting",
+                "Analytics",
+                "At risk",
+                "Tighten metric definitions"
+              ],
+              [
+                "Field adoption",
+                "Operations",
+                "On track",
+                "Add weekly office hours"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
+    },
+    {
+      "id": "s38-blocks",
+      "section": "Evidence",
+      "layout": "chart-beside",
+      "title": "Evidence Pack",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-area",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Current",
+                "Baseline"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  24,
+                  21
+                ],
+                [
+                  "Q2",
+                  28,
+                  23
+                ],
+                [
+                  "Q3",
+                  31,
+                  25
+                ],
+                [
+                  "Q4",
+                  35,
+                  27
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "quote": {
+            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
+            "attribution": "Program sponsor",
+            "source": "Planning interview"
+          }
+        },
+        {
+          "metric": {
+            "value": 31,
+            "unit": "%",
+            "delta": "+6 pts",
+            "trend": "up",
+            "label": "Illustrative result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s38-video",
+      "section": "Context",
+      "layout": "image-beside",
+      "title": "Demo Moment",
+      "type": "video",
+      "video": {
+        "src": "asset:demo-video",
+        "title": "Corporate strategy walkthrough",
+        "description": "Short clip demonstrating the proposed corporate strategy workflow."
+      }
+    },
+    {
+      "id": "s38-code",
+      "section": "Appendix",
+      "layout": "code",
+      "title": "Decision Rule",
+      "code": {
+        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
+        "language": "ts",
+        "filename": "strategy-offsite-pre-read-rule.ts"
+      },
+      "hidden": false
+    },
+    {
+      "id": "s10",
+      "section": "Close",
+      "layout": "list",
+      "title": "Decision and Follow Through",
+      "items": [
+        [
+          "Commit to ",
+          {
+            "text": "focus leadership debate on the few choices that matter",
+            "bold": true
+          }
+        ],
+        {
+          "text": "Name the sponsor and operating owner.",
+          "description": "Keep one person accountable for momentum."
+        },
+        {
+          "text": "Publish the progress rhythm.",
+          "description": "Use the same metric definitions every week."
+        },
+        {
+          "text": "Return with proof.",
+          "description": "Bring customer, employee, resident, or learner evidence into the next review."
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "northstar-studio",
+    "name": "Northstar Studio",
+    "legalName": "Northstar Studio, Inc.",
+    "logo": "asset:brand-logo",
+    "domain": "northstar-studio.example",
+    "email": "hello@northstar-studio.example",
+    "phone": "+15551000037",
+    "tagline": "Focus leadership debate on the few choices that matter",
+    "role": "primary",
+    "socials": {
+      "tiktok": "@northstar-studio",
+      "bluesky": "https://bluesky.example/northstar-studio"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Priya Raman",
+    "title": "Director of Strategy",
+    "organization": "northstar-studio",
+    "bio": "Leads corporate strategy planning for Northstar Studio.",
+    "socials": {
+      "tiktok": "@northstar-studio-speaker"
+    }
+  },
+  "author": "OPF Example Generator",
+  "takeaway": "Focus leadership debate on the few choices that matter",
+  "duration": 20,
+  "tags": [
+    "business-functions",
+    "corporate-strategy",
+    "decide",
+    "conversational",
+    "dense"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEAUlEQVR42u3dsWobSxSAYfdbbKlGauxOoD5t3sGQToVwvQiDF9d6C6fY0oUeQr0gQg+Rwk+wRSqFCetwuWAuez3HUjLfB6cXaPZnpZVmrq4AAAAAAAAAAAAAAAAAAAAAAADgz1W3zXXdNpu6bXZ12xxHzqFum23dNsvo19l31bLvqm3fVYe+q44jZ9d31abvqmvvOPAav/u6bU6ZZl+3zSIgfIu+q/Z9V50yzb13HsQvZ/xe53vdNrOM8Zv1XfU9Y/xEEMTv18feU9A8Zwzgc0D8XsfHYSg0gJvAAKaZZojfNDB+aTZWApQZwF1wAG8zBPA2OIA7KwHKDOAxOIB3GQJ4FxzAo5UAAiiAgAAK4Jnej8n8oZ7Mv9WT+Y96Mj8Z8wfPj2EtPwigAP5X+G6GxeLCMX/jpLV9I4AC+FYAxc/89REUQAF862OvC8SUMA8CKIDu/oy7QAEUwCGAHniYYh6MCKAA/juALgxTzAigALoDNO4ABVAAfQdofAcogJ4CuzCMp8BnCeAhOICrDAFcBQfw4HeAxpT5O8BtcAA/Zwjg5+AAbv0TxJgy/wmyDIzfS67X2XfVS2AAlxfzfvgvsPFf4A+P4D4ogOuMAVwHxW9/BZQrHWA0nOGRM35PuV9n31VPmeOXzhhZWAEggrN0hkeOj7057/zeuBPM8XE4nTEy884D/wzhNG1jn36+MnJWOR54jHwwshp+IjNm0vb6U+80AAAAAAAAAAAAAAAA/189mX+qJ/PHejL/Wk/mnSlivg7v+SdXACXH74sYFD9fXAmUeucnAKZzJ0iJAXx04ZthHl0RlBZA3/mZ398JuiIoLYAufPN7XBG4AzTuAPl4abPQYdPQsRuNps1JP2xD1LT56rAJ69iNW9Nmr9MLC6DvAI3vAM8cvtmwTfx7t5pP29WvA8O3Hrbdf+/W/Wn7/9mFBNBTYOMp8BnjtxgOCMp54NBTQPyeMh/clA6CWlxIBP0O0Pgd4JkCuA86cnKdMX7roKM7L+ZYTP8E8U8QPj5+y8ADx18yBvAl8AD3pZUAZQZwGxjAU44HI8MDj1PgbK0EKDOAh+AArjIEcBUcwIOVAGUG8BgcwLsMAbwLDuDRSgABFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBC4wgLvgAN5mCOBtcAB3VgKUGcBNcADfff5GOsMjOIAbKwHKDOB1YPyec73O4QyPqABeWwlQbgTvA+KXzhjJduhQOsBoOMMjd/zurQAQwZwRTGeMZD9sKB1glM7wED8g6uPwZngwchw5h2F7/fDzNdIZHmkb+7STc3qCO3J26Ts/H3sBAAAAAAAAAAAAAAAAAAAAAAAAyOQnxLIE2YFEoSgAAAAASUVORK5CYII=",
+      "alt": "Northstar Studio logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/northstar-studio-demo.mp4",
+      "title": "Corporate strategy walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/strategy-offsite-pre-read.csv",
+      "mediaType": "text/csv",
+      "title": "Strategy Offsite Pre-Read data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "business-functions",
+      "density": "dense",
+      "scenario": "strategy-offsite-pre-read",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "narratives": {
+        "strategy-offsite-pre-read-arc": {
+          "name": "Corporate Strategy Decision Arc",
+          "summary": "A custom arc for Northstar Studio.",
+          "description": "Strategy Offsite Pre-Read uses a compact evidence-to-decision arc for Northstar Studio.",
+          "beats": [
+            {
+              "id": "context",
+              "name": "Context",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "evidence",
+              "name": "Evidence",
+              "type": "chart",
+              "layout": "chart"
+            },
+            {
+              "id": "decision",
+              "name": "Decision",
+              "type": "list",
+              "layout": "list"
+            }
+          ]
+        }
+      },
+      "themes": {
+        "northstar-studio-theme": {
+          "name": "Northstar Studio Working Theme",
+          "colorScheme": "luxury",
+          "fontScheme": "nirmala-ui",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "tags": [
+            "corporate-strategy",
+            "example"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "northstar-studio-signal": {
+          "name": "Northstar Studio Signal Palette",
+          "accent1": "#047857",
+          "accent2": "#B45309",
+          "accent3": "#BE123C",
+          "accent4": "#6D28D9",
+          "accent5": "#0369A1",
+          "accent6": "#334155",
+          "dark1": "#0F172A",
+          "dark2": "#334155",
+          "light1": "#FFFFFF",
+          "light2": "#F8FAFC",
+          "hyperlink": "#2563EB",
+          "followedHyperlink": "#7C3AED"
+        }
+      }
+    },
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "audiences": {
+        "engineering-team": {
+          "name": "Engineering Team",
+          "summary": "Practitioners building the system; they want depth, mechanism, and tradeoffs.",
+          "description": "Engineers tune out generalities and tune in to specifics. Show benchmarks with conditions, architecture diagrams with constraints, and tradeoffs you actually considered. Internal jargon is fine — assume the room shares it. Leave room for questions; engineering audiences engage best when they can poke at the proposal.",
+          "seniority": "ic",
+          "technicalFluency": "high",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 45,
+          "recommendedNarratives": [
+            "status-update",
+            "challenge-resolution",
+            "innovation",
+            "weekly-progress"
+          ],
+          "recommendedTones": [
+            "technical",
+            "casual",
+            "conversational"
+          ],
+          "tags": [
+            "internal",
+            "engineering",
+            "practitioner"
+          ]
+        },
+        "investor": {
+          "name": "Investor",
+          "summary": "Angel investors, VCs, or institutional investors evaluating financial viability, market opportunity, and team.",
+          "description": "Angel, venture, and institutional investors judging financial viability, market opportunity, and the team. Lead with traction, size the market (TAM, SAM, SOM), make the moat and differentiation explicit, and show financial projections with their assumptions stated. Moderate chart density; 12-20 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "decision-maker",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "heros-journey",
+            "problem-solution"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "authoritative",
+            "inspirational"
+          ],
+          "tags": [
+            "external",
+            "capital",
+            "fundraising"
+          ]
+        }
+      },
+      "purposes": {
+        "decide": {
+          "name": "Drive a Decision",
+          "summary": "Frame options, evidence, tradeoffs, and a recommendation so the audience can choose.",
+          "description": "Use when the deck exists to get a yes/no, select among options, approve a recommendation, or resolve ambiguity. Lead with the decision needed and make the ask explicit.",
+          "outcome": "The audience makes or authorizes a clear decision.",
+          "successCriteria": [
+            "Decision owner understands the options",
+            "Recommendation and tradeoffs are explicit",
+            "The final ask is concrete"
+          ],
+          "recommendedNarratives": [
+            "scqa",
+            "board-meeting",
+            "project-proposal"
+          ],
+          "recommendedTones": [
+            "formal",
+            "authoritative",
+            "persuasive"
+          ],
+          "tags": [
+            "decision",
+            "recommendation",
+            "approval"
+          ]
+        }
+      },
+      "tones": {
+        "conversational": {
+          "name": "Conversational",
+          "summary": "Direct, dialog-style voice for podcasts, fireside chats, and small-group reviews.",
+          "description": "Sound like one half of a real conversation. Ask questions on the slide and answer them; keep paragraphs short; lean into examples over abstractions. Useful when the deck is meant to support a discussion rather than to lecture.",
+          "voiceCues": [
+            "Ask a question on the slide, then answer it on the next.",
+            "Use second person — speak to the room, not at it.",
+            "Lean on stories and concrete examples over abstract framing.",
+            "Keep each idea to one short paragraph; let the dialog do the rest."
+          ],
+          "avoid": [
+            "Lecture-style monologue across many bullets.",
+            "Hedge-laden academic phrasing.",
+            "Stuffing slides — leave room for the discussion.",
+            "Inside-baseball references the room may not share."
+          ],
+          "samplePhrases": [
+            "Why now? Two things changed in the last six months.",
+            "Here's the part that surprised us — and what we did about it.",
+            "If you take one thing from this section, take this."
+          ],
+          "recommendedNarratives": [
+            "focus",
+            "company-intro",
+            "weekly-progress",
+            "performance-review"
+          ],
+          "tags": [
+            "dialog",
+            "podcast",
+            "discussion"
+          ]
+        }
+      },
+      "themes": {
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "luxury": {
+          "name": "Luxury",
+          "accent1": "#7B661D",
+          "accent2": "#D1724D",
+          "accent3": "#922138",
+          "accent4": "#649492",
+          "accent5": "#2C584E",
+          "accent6": "#72909E",
+          "dark1": "#322E29",
+          "dark2": "#203B35",
+          "followedHyperlink": "#922138",
+          "hyperlink": "#7B661D",
+          "light1": "#F9F6F2",
+          "light2": "#EEE8DF",
+          "summary": "Muted metallic and deep tones for premium, high-stakes decks.",
+          "description": "A restrained luxury palette with gold, terracotta, dark green, and blue-gray support for premium narratives.",
+          "tags": [
+            "luxury",
+            "premium",
+            "sophisticated",
+            "grounded",
+            "exclusive"
+          ]
+        },
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "garamond": {
+          "name": "Garamond",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Garamond",
+          "minor": "Garamond",
+          "textSample": "Timeless book feel",
+          "type": "serif",
+          "description": "Garamond is a serif OPF font scheme for Latin presentations, using Garamond for both headings and body text."
+        },
+        "nirmala-ui": {
+          "name": "Nirmala UI",
+          "app": "powerpoint",
+          "scriptGroup": "complexScript",
+          "languages": [
+            "hi",
+            "mr",
+            "ne",
+            "bn",
+            "ctg",
+            "gu",
+            "kn",
+            "ml",
+            "or",
+            "pa-Guru",
+            "ta",
+            "te"
+          ],
+          "major": "Nirmala UI",
+          "minor": "Nirmala UI",
+          "textSample": "यह निर्मला यूआई फ़ॉन्ट में लिखा गया है",
+          "type": "sans-serif",
+          "description": "Nirmala UI is the default OPF font scheme for Hindi, Marathi, Nepali, Bengali, Chittagonian, Gujarati, Kannada, Malayalam, Odia, Punjabi (Gurmukhi), Tamil and Telugu presentations, using Nirmala UI for both headings and body text. It ships with Windows and draws these scripts at about the size of the Latin text beside them."
+        },
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "image-beside": {
+          "name": "Image beside",
+          "summary": "A picture or video beside text.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "media",
+                  "accepts": [
+                    "image",
+                    "video",
+                    "diagram"
+                  ],
+                  "role": "media",
+                  "max": 1,
+                  "anchor": "middle"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "group"
+                  ],
+                  "flow": "auto",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
+          },
+          "design": {
+            "imageFit": "contain"
+          }
+        },
+        "code": {
+          "name": "Code",
+          "summary": "Source code with the explanation beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "code"
+                  ],
+                  "flow": "column"
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

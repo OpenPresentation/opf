@@ -34,7 +34,7 @@ const decks = {
   minimal: {slides: [{title: 'Hello'}]},
   content: {slides: [{title: 'Hello', text: 'Body'}, {title: 'Two', text: 'More'}]},
   filename: {filename: 'deck.pptx', slides: [{title: 'Named by its file'}]},
-  'theme only': {name: 'Theme', design: {theme: 'minimal'}, slides: [{title: 'Hello', text: 'x'}]},
+  'theme only': {name: 'Theme', design: {theme: 'night'}, slides: [{title: 'Hello', text: 'x'}]},
   'font scheme only': {name: 'Fonts', design: {fontScheme: 'arial'}, slides: [{title: 'Hello'}]},
   'every default stated': {$schema: SCHEMA, name: 'Stated', language: 'en-US', design: {colorScheme: 'ocean', dimensions: {widthInches: 10, heightInches: 7.5}}, slides: [{title: 'Hello'}]},
   'another language': {language: 'fr-FR', slides: [{title: 'Bonjour', text: 'Texte'}]},

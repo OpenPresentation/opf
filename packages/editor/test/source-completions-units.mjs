@@ -322,7 +322,7 @@ for (const snippet of keySnippetsFor([])) {
 }
 assert.deepEqual(snippetJson(keySnippetsFor([])[0]).fields, [{ index: 1, text: '', choice: true }, { index: 2, text: '', choice: true }, { index: 3, text: '', choice: true }], 'design: each stop is a choice of a catalog');
 {
-  const deck = { slides: [{ title: 'a' }], organization: { id: 'acme', name: 'Acme Inc.' }, speaker: { id: 'alice', name: 'Name' }, design: { theme: 'minimal', colorScheme: 'boost', fontScheme: 'aptos' } };
+  const deck = { slides: [{ title: 'a' }], organization: { id: 'acme', name: 'Acme Inc.' }, speaker: { id: 'alice', name: 'Name' }, design: { theme: 'night', colorScheme: 'boost', fontScheme: 'aptos' } };
   assert.deepEqual(validate(deck, { catalogs }).findings.filter((finding) => finding.severity === 'error'), [], 'the values of the snippets make a valid deck');
 }
 for (const snippet of KEY_SNIPPETS) assert.ok(snippet.key && snippet.where === 'deck-key' && !SNIPPETS.includes(snippet), `${snippet.prefix}: a key snippet, not an item of the list`);
@@ -342,9 +342,9 @@ const at = (doc, options) => { const { text, at: position } = caret(doc); return
 {
   const list = at('audience: [board,\n  |]');
   assert.deepEqual([list.mode, list.path], ['item', ['audience', 1]], 'a continued flow list: the second entry');
-  const map = at('design: {theme: minimal,\n  |}');
+  const map = at('design: {theme: night,\n  |}');
   assert.deepEqual([map.mode, map.path, [...map.existing]], ['key', ['design'], ['theme']]);
-  const value = at('design: {theme: minimal,\n  titleAlignment: |}');
+  const value = at('design: {theme: night,\n  titleAlignment: |}');
   assert.deepEqual([value.mode, value.path, value.key], ['value', ['design', 'titleAlignment'], 'titleAlignment']);
   const three = at('audience: [board,\n  customer,\n  |]');
   assert.deepEqual(three.path, ['audience', 2]);

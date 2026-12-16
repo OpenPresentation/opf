@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Layout sampler",
   "language": "en",
-  "description": "All 38 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
+  "description": "All 44 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
   "design": {
     "background": "light1",
     "footer": {
@@ -1445,6 +1445,148 @@
         }
       ],
       "id": "layout-venn"
+    },
+    {
+      "layout": "cover-split",
+      "title": "Six weeks. Two teams. One decision.",
+      "subtitle": "Pilot review for the steering group",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YWE3ZTYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZmUwZjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDYyIFE0MCA0MCA4MCA1OCBUMTYwIDUwIFYxMDAgSDAgWiIgZmlsbD0iIzNmOGE1NSIvPjxwYXRoIGQ9Ik0wIDc4IFE1MCA2NCAxMDAgNzYgVDE2MCA3MiBWMTAwIEgwIFoiIGZpbGw9IiMyZjZiNDIiLz48L3N2Zz4=",
+            "alt": "Illustrative landscape with two green ridges"
+          }
+        }
+      ],
+      "id": "layout-cover-split"
+    },
+    {
+      "layout": "section-picture",
+      "title": "Where the pilot ran",
+      "subtitle": "Part 3: the field teams",
+      "blocks": [
+        {
+          "region": "media",
+          "image": {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YWE3ZTYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZmUwZjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDYyIFE0MCA0MCA4MCA1OCBUMTYwIDUwIFYxMDAgSDAgWiIgZmlsbD0iIzNmOGE1NSIvPjxwYXRoIGQ9Ik0wIDc4IFE1MCA2NCAxMDAgNzYgVDE2MCA3MiBWMTAwIEgwIFoiIGZpbGw9IiMyZjZiNDIiLz48L3N2Zz4=",
+            "alt": "Illustrative landscape with two green ridges"
+          }
+        }
+      ],
+      "id": "layout-section-picture"
+    },
+    {
+      "layout": "agenda-beside",
+      "title": "Today",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Define the problem",
+            "Review the pilot evidence",
+            "Agree the next decision"
+          ]
+        },
+        {
+          "region": "media",
+          "image": {
+            "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YWE3ZTYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZmUwZjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0wIDYyIFE0MCA0MCA4MCA1OCBUMTYwIDUwIFYxMDAgSDAgWiIgZmlsbD0iIzNmOGE1NSIvPjxwYXRoIGQ9Ik0wIDc4IFE1MCA2NCAxMDAgNzYgVDE2MCA3MiBWMTAwIEgwIFoiIGZpbGw9IiMyZjZiNDIiLz48L3N2Zz4=",
+            "alt": "Illustrative landscape with two green ridges"
+          }
+        }
+      ],
+      "id": "layout-agenda-beside"
+    },
+    {
+      "layout": "list-beside",
+      "title": "What the pilot taught us",
+      "subtitle": "Three findings to carry into the next round.",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Start with a baseline",
+              "description": "One week of measurement made every later result comparable."
+            },
+            {
+              "text": "Review every week",
+              "description": "Short reviews caught two workflow problems early."
+            },
+            {
+              "text": "Name one owner",
+              "description": "Each decision moved faster with a single accountable lead."
+            }
+          ]
+        }
+      ],
+      "id": "layout-list-beside"
+    },
+    {
+      "layout": "metrics-beside",
+      "title": "What the pilot showed",
+      "subtitle": "Three measures over six weeks.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": 52,
+            "label": "Trial participants",
+            "description": "Illustrative six-week pilot"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "84%",
+            "label": "Task completion",
+            "description": "Up from 68% at baseline"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "6.2",
+            "unit": "min",
+            "label": "Median task time",
+            "description": "Down from 9.4 min"
+          }
+        }
+      ],
+      "id": "layout-metrics-beside"
+    },
+    {
+      "layout": "numbers",
+      "title": "The pilot in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": 52,
+            "label": "Trial participants",
+            "description": "Illustrative six-week pilot"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "84%",
+            "label": "Task completion",
+            "description": "Up from 68% at baseline"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "6.2",
+            "unit": "min",
+            "label": "Median task time",
+            "description": "Down from 9.4 min"
+          }
+        }
+      ],
+      "id": "layout-numbers"
     }
   ],
   "catalogs": {
@@ -1459,7 +1601,8 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "contentAlignment": "start",
+            "variant": "brand"
           },
           "direction": "row",
           "regions": [
@@ -2807,6 +2950,232 @@
           "description": "Show 1 to 8 steps that follow one another from top to bottom, each a box with an arrow to the next, beside the title. Write one short list entry per step, in order.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/vertical-process.svg"
+          }
+        },
+        "cover-split": {
+          "name": "Cover split",
+          "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover",
+            "mirror": true,
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 5,
+              "anchor": "middle",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "size": 4,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
+          }
+        },
+        "section-picture": {
+          "name": "Section picture",
+          "summary": "A divider between parts with a picture beside the section title.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover",
+            "variant": "accent1"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
+          }
+        },
+        "agenda-beside": {
+          "name": "Agenda beside",
+          "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "cover"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "direction": "column",
+              "size": 3,
+              "regions": [
+                {
+                  "name": "title"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "list",
+                    "text"
+                  ],
+                  "flow": "column",
+                  "arrangement": "numbered",
+                  "anchor": "middle"
+                }
+              ]
+            },
+            {
+              "name": "media",
+              "size": 2,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "List the parts of a talk beside a picture that fills its side of the slide to the edges. Keep the agenda to one short list; a long agenda reads better on the agenda layout, which flows into columns.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda-beside.svg"
+          }
+        },
+        "list-beside": {
+          "name": "List beside",
+          "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "listStyle": "rows"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list-beside.svg"
+          }
+        },
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
           }
         }
       }

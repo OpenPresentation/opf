@@ -13,7 +13,7 @@ const {document, expected} = tableColorDocument(), before = structuredClone(docu
 assert.equal(expected[3].fill, '#767676');
 assert.equal(expected[3].cells[0].runs[0].color, '#000000');
 assert.equal(expected[2].cells[0].runs[0].color, '#000000');
-assert.equal(expected[4].cells[0].runs[0].color, '#FFFFFF');
+assert.equal(expected[4].cells[0].runs[0].color, '#000000'); // DD-23: the translucent white header sits over the light soft band
 assert.equal(expected[5].explicit, '#FFFFFF');
 assert.equal(expected[5].cells[0].runs[0].color, '#FFFFFF');
 const parts = unzipSync(await toPptx(document));

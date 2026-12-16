@@ -17,7 +17,7 @@ const TABLE = "slides.0.blocks.3.table";
 const deck = () => ({
   name: "Metric data",
   language: "en-US",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   datasets: {
     arr: {
       title: "ARR by month",

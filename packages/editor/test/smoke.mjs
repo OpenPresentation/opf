@@ -15,7 +15,7 @@ import { gallery as defaultCatalog } from "@openpresentation/gallery";
 const presentation = {
   name: "Editor smoke",
   design: {
-    theme: "minimal"
+    theme: "night"
   },
   slides: [
     {
@@ -56,12 +56,12 @@ assert.equal(editor.redo()?.presentation.slides[0].title, "Edited title");
 
 const themeOptions = getCatalogOptions("themes", { editor });
 assert.deepEqual(getCatalogOptions("themes"), [], "no catalog registered: nothing to offer");
-assert.ok(themeOptions.some((option) => option.id === "classic"));
-const themeChange = editor.setCatalog("design.theme", "themes", "classic");
+assert.ok(themeOptions.some((option) => option.id === "studio"));
+const themeChange = editor.setCatalog("design.theme", "themes", "studio");
 assert.deepEqual(themeChange.patches, [
-  { op: "replace", path: "/design/theme", value: "classic" }
+  { op: "replace", path: "/design/theme", value: "studio" }
 ]);
-assert.equal(editor.get("design.theme"), "classic");
+assert.equal(editor.get("design.theme"), "studio");
 assert.throws(
   () => editor.setCatalog("design.theme", "themes", "made-up-theme"),
   (error) => error instanceof OPFEditorError && error.code === "unknown-catalog-id"

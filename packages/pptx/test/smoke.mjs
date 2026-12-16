@@ -94,7 +94,8 @@ assert.deepEqual((imported.slides[2].table ?? imported.slides[2].blocks?.[0]?.ta
 const observed = await fromPptx(await toPptx(deck, {provenance: false}));
 const observedTable = observed.slides[2].table ?? observed.slides[2].blocks?.[0]?.table;
 assert.deepEqual(observedTable.columns.map(cell => cell.value.map(run => run.text).join('')), ["Field", "Value"]);
-assert.ok(observedTable.columns.every(cell => cell.value[0].bold === true && cell.value[0].color === 'light1'), 'Native header formatting and theme references are imported without authored provenance');
+// DD-23: the header sits on the soft band, so its text is the deck's text color (dark1 here), still a theme reference.
+assert.ok(observedTable.columns.every(cell => cell.value[0].bold === true && cell.value[0].color === 'dark1'), 'Native header formatting and theme references are imported without authored provenance');
 
 const roundTrip = await toPptx(imported);
 const roundTripEntries = unzipSync(roundTrip);

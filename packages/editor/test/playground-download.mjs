@@ -99,7 +99,7 @@ try {
 
   // ---- The deck: its own filename, a hidden slide, text that must come back out of the PDF -------------------------------------------------------
   const deck = {
-    name: 'Download deck', filename: 'q3-review.pptx', design: { theme: 'classic', fontScheme: 'roboto' },
+    name: 'Download deck', filename: 'q3-review.pptx', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [
       { id: 'one', title: 'Revenue grew in every region', text: 'The enterprise segment led the quarter.' },
       { id: 'two', title: 'Hidden backup slide', text: 'Not for the room.', hidden: true },

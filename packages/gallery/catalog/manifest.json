@@ -28,11 +28,11 @@
     },
     "color-schemes": {
       "mode": "mirror",
-      "records": 14,
-      "contentSha256": "ad2cf417a0cf6d2badca436c116c492c705f776d8f5de021f7d10c8085216450",
+      "records": 16,
+      "contentSha256": "90cfeb3d3a6d23a496805dc12dde94f0570b832109693ba39cfa1221dbe5747f",
       "gallery": {
-        "records": 14,
-        "contentSha256": "ad2cf417a0cf6d2badca436c116c492c705f776d8f5de021f7d10c8085216450"
+        "records": 16,
+        "contentSha256": "90cfeb3d3a6d23a496805dc12dde94f0570b832109693ba39cfa1221dbe5747f"
       }
     },
     "font-schemes": {
@@ -64,11 +64,11 @@
     },
     "layouts": {
       "mode": "mirror",
-      "records": 38,
-      "contentSha256": "0a3fdd23cc00197ab1555822c55566fcc6185a727d86da0635c982f063842095",
+      "records": 44,
+      "contentSha256": "9f2cd34f44d8f766d59c410aaecf46b07ad93f516f2e59dfc77ac260c8df6793",
       "gallery": {
-        "records": 38,
-        "contentSha256": "0a3fdd23cc00197ab1555822c55566fcc6185a727d86da0635c982f063842095"
+        "records": 44,
+        "contentSha256": "9f2cd34f44d8f766d59c410aaecf46b07ad93f516f2e59dfc77ac260c8df6793"
       }
     },
     "narratives": {
@@ -101,10 +101,10 @@
     "themes": {
       "mode": "mirror",
       "records": 3,
-      "contentSha256": "85e3ea03a8ad179ebf243b17f52fd76053238dac3d161299cf45797a3c8c9730",
+      "contentSha256": "9f4ac99b8c378b4d7061afc1084b5a1cd27e645ee3bdc35e6ee2a0fd6a39476e",
       "gallery": {
         "records": 3,
-        "contentSha256": "85e3ea03a8ad179ebf243b17f52fd76053238dac3d161299cf45797a3c8c9730"
+        "contentSha256": "9f4ac99b8c378b4d7061afc1084b5a1cd27e645ee3bdc35e6ee2a0fd6a39476e"
       }
     },
     "tones": {

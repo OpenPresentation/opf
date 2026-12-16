@@ -104,7 +104,7 @@ const thai = 'ภาษาไทยเป็นภาษาที่มีวร
 const inline = (slot, family) => ({major: 'Arial', minor: 'Arial', [slot]: {major: family, minor: family}});
 
 // 1. The opf-pptx#168 repro: Thai, slide 1 Angsana New, slide 2 DilleniaUPC.
-const repro = {name: 'Per-slide script font', language: 'th', design: {theme: 'classic', dimensions: 'widescreen'}, slides: [
+const repro = {name: 'Per-slide script font', language: 'th', design: {theme: 'studio', dimensions: 'widescreen'}, slides: [
   {id: 'one', title: 'รายงานสรุปผล', design: {fontScheme: 'angsana-new'}, blocks: [{text: thai}]},
   {id: 'two', title: 'รายงานสรุปผล', design: {fontScheme: 'dilleniaupc'}, blocks: [{text: thai}]},
 ]};
@@ -116,7 +116,7 @@ const repro = {name: 'Per-slide script font', language: 'th', design: {theme: 'c
   assert.equal(fontGroup(result.xml, chains[1].theme, 'majorFont').script('Thai'), 'DilleniaUPC', 'repro: slide 2 theme Thai entry');
   // Only the script slots differ between the two themes (and the theme name, as PowerPoint names a second master's theme).
   const strip = theme => result.xml[theme].replace(/<a:(?:ea|cs) typeface="[^"]*"\/>|<a:font script="Thai" typeface="[^"]*"\/>/g, '');
-  assert.equal(strip(chains[1].theme), strip(chains[0].theme).replace(/name="Classic"/, 'name="1_Classic"'), 'repro: themes differ only in their script fonts');
+  assert.equal(strip(chains[1].theme), strip(chains[0].theme).replace(/name="Studio"/, 'name="1_Studio"'), 'repro: themes differ only in their script fonts');
   assert.deepEqual(result.diagnostics.filter(diagnostic => /script|language/.test(diagnostic.code)), [], 'repro: no script diagnostics');
   assert.deepEqual(checkTypefaces(result.bytes, {families: ['Angsana New', 'DilleniaUPC', 'Tenorite', 'Tenorite Display'],
     themeScripts: {major: {cs: 'Angsana New'}, minor: {cs: 'Angsana New'}}, themeScriptsByPart: {[chains[1].theme]: {major: {cs: 'DilleniaUPC'}, minor: {cs: 'DilleniaUPC'}}}}).violations, [], 'repro: the package names only the chosen fonts');
@@ -165,7 +165,7 @@ const mixed = {name: 'Mixed', language: 'ja', design: {colorScheme: 'cool-horizo
 // 4. One profile: one master, one layout, the presentation theme and the notes theme (the 976-deck corpus is byte-identical).
 for (const [label, presentation] of [
   // v0.35: the Thai default is Leelawadee UI, so the scheme that gives the same profile as the language is leelawadee-ui.
-  ['same profile through the language', {name: 'Same', language: 'th', design: {theme: 'classic'}, slides: [{title: thai, design: {fontScheme: 'leelawadee-ui'}}, {title: thai}]}],
+  ['same profile through the language', {name: 'Same', language: 'th', design: {theme: 'studio'}, slides: [{title: thai, design: {fontScheme: 'leelawadee-ui'}}, {title: thai}]}],
   ['Latin-only per-slide schemes', {name: 'Latin', slides: [{title: 'One', design: {fontScheme: 'georgia'}}, {title: 'Two', design: {fontScheme: 'arial'}}]}],
   ['later slide selects nothing', {name: 'Nothing', slides: [{title: '日本語', design: {fontScheme: inline('eastAsian', 'Meiryo')}}, {title: 'Two'}]}],
   ['one slide', {name: 'One', language: 'ja', slides: [{title: '日本語', design: {fontScheme: 'ms-mincho'}, notes: 'メモ'}]}],

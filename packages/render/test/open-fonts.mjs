@@ -4,7 +4,8 @@
 // FF-43 adds the open replacement families the policy routes to (Barlow, Anton, Figtree, Work Sans, EB Garamond, Archivo Narrow,
 // Libre Caslon Text, and Bitter for Rockwell) and completes Red Hat Display (300 to 700 with italics, including 600) and Red Hat Text (italics).
 // DD-03 adds upright weight faces from the same pins: Figtree, Montserrat and Work Sans 500 and 600, Raleway 300, 500 and 600, Source Sans 3
-// 300, 500, 600 and 900, Red Hat Display 900 and Playfair Display 900.
+// 300, 500, 600 and 900, Red Hat Display 900 and Playfair Display 900; then Inter and DM Sans (400, 500, 600, 700, italics of 400 and 700;
+// npm statics, no Reserved Font Name) and Lato (300, 400, 700, 900, italics of 400 and 700; unmodified google/fonts files, it reserves "Lato").
 //   - Bitter reserves the name "Bitter Pro". OFL only stops a MODIFIED font from carrying its Reserved Font Name in its name, so the
 //     instanced statics (family and files named "Bitter") are allowed (test/font-licenses.mjs implements the name-contains rule).
 //   - Libre Caslon Text has no bold italic: upstream's static releases and the Google Fonts instances stop at Regular, Italic and Bold.
@@ -38,8 +39,8 @@ const STYLES = {'Anton': [[400, false]], 'Libre Caslon Text': [[400, false], [40
 const open = BUNDLED_FONT_MANIFEST.packages.filter(item => item.pack === 'open');
 
 // Manifest: vendored, pinned, license read from the shipped notice, Reserved Font Names recorded.
-assert.equal(open.length, 20);
-assert.equal(open.reduce((total, item) => total + item.faces.length, 0), 93);
+assert.equal(open.length, 23);
+assert.equal(open.reduce((total, item) => total + item.faces.length, 0), 111);
 assert.ok(rootPackage.files.includes('fonts'), 'the published package includes the vendored fonts');
 for (const item of open) {
   assert.ok(/^fonts\/[a-z0-9-]+$/.test(item.vendored), item.vendored);
@@ -108,8 +109,12 @@ const strict = (await loadFonts({pack: 'office'})).registry;
 const selected = new Set(SCHEME_FAMILIES);
 for (const record of Object.values(defaultCatalog.fontSchemes)) for (const family of [record.major, record.minor]) if (fontPolicyFor(family)?.licenseClass === 'open' && !/^Noto /.test(family)) selected.add(family);
 for (const family of SCHEME_FAMILIES) assert.ok(selected.has(family) || family === 'Source Sans Pro', `${family} is selected by a font scheme`);
-const NEW_FAMILIES = ['Barlow', 'Anton', 'Figtree', 'Work Sans', 'EB Garamond', 'Archivo Narrow', 'Libre Caslon Text', 'Bitter', 'Raleway', 'Playfair Display'];
+const NEW_FAMILIES = ['Barlow', 'Anton', 'Figtree', 'Work Sans', 'EB Garamond', 'Archivo Narrow', 'Libre Caslon Text', 'Bitter', 'Raleway', 'Playfair Display', 'Inter', 'DM Sans', 'Lato'];
 assert.deepEqual(byName('@expo-google-fonts/bitter').reservedFontNames, ['Bitter Pro']);
+assert.deepEqual(byName('@expo-google-fonts/inter').reservedFontNames, [], 'rsms/inter v4.1 reserves no font name');
+assert.deepEqual(byName('@expo-google-fonts/dm-sans').reservedFontNames, []);
+assert.deepEqual(byName('lato').reservedFontNames, ['Lato']);
+assert.ok(byName('lato').faces.every(face => face.upstreamFile?.url.startsWith(`https://raw.githubusercontent.com/google/fonts/${byName('lato').version}/ofl/lato/`) && face.upstreamFile.sha256 === face.sha256), 'Lato: byte-identical to the pinned google/fonts statics');
 for (const family of new Set([...selected, 'Source Sans 3', 'Red Hat Display', 'Red Hat Text', ...NEW_FAMILIES])) {
   assert.equal(fontPolicyFor(family).licenseClass, 'open', family);
   for (const fontWeight of [400, 700]) for (const italic of [false, true]) {
@@ -180,9 +185,9 @@ assert.throws(() => without.resolveFont({fontFamily: 'Source Sans Pro', fontWeig
 assert.equal(strict.embeddedFonts.length, 33);
 assert.ok(strict.embeddedFonts.every(font => font.embed === undefined));
 const defaults = await loadFonts({pack: 'office'});
-assert.equal(defaults.embeddedFonts.length, 146, 'loadFonts supplies every face (126 office, base, open and Intos faces, plus the four Noto Sans fallback faces); the SVG picks the ones its text uses');
-assert.equal(defaults.embeddedFonts.filter(font => font.embed === 'used').length, 93 + 16 + 4, 'the 93 open faces, the 16 Intos faces and the 4 Noto Sans fallback faces');
-assert.equal(defaults.fontFiles.length, 146);
+assert.equal(defaults.embeddedFonts.length, 164, 'loadFonts supplies every face (144 office, base, open and Intos faces, plus the four Noto Sans fallback faces); the SVG picks the ones its text uses');
+assert.equal(defaults.embeddedFonts.filter(font => font.embed === 'used').length, 111 + 16 + 4, 'the 111 open faces, the 16 Intos faces and the 4 Noto Sans fallback faces');
+assert.equal(defaults.fontFiles.length, 164);
 assert.equal((await loadFonts({pack: 'base'})).embeddedFonts.length, 9);
 const schemeDocument = family => ({
   design: {fontScheme: 'x-open'},

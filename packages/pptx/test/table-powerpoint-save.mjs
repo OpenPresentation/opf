@@ -50,7 +50,8 @@ const saved = saveAs(exported);
 {
   const xml = strFromU8(unzipSync(saved)['ppt/slides/slide1.xml']);
   assert.notEqual(xml, strFromU8(unzipSync(exported)['ppt/slides/slide1.xml']), 'the transform changes the slide');
-  assert.ok(!/<a:tcPr[^>]*\banchor=/.test(xml), 'the save dropped anchor="t" from every a:tcPr');
+  // DD-23: the export anchors every cell in the middle (anchor="ctr"), which the save keeps; it drops only the default anchor="t".
+  assert.ok(!/<a:tcPr[^>]*\banchor="t"/.test(xml) && /<a:tcPr[^>]*\banchor="ctr"/.test(xml), 'the save kept anchor="ctr" and wrote no anchor="t"');
   assert.ok(/<a16:colId\b/.test(xml) && /<a16:rowId\b/.test(xml) && /<a:pPr marL="0" indent="0" algn="l"/.test(xml), 'the save added the identity extensions and reordered a:pPr');
 }
 const diagnostics = [];
@@ -64,7 +65,8 @@ checks += 5;
   const edited = edit(saved, (name, xml) => name !== 'ppt/slides/slide1.xml' ? xml : xml.replace(/<a:tcPr\b[^>]*>[\s\S]*?<\/a:tcPr>/g, properties => {
     if (!first) return properties;
     first = false;
-    return properties.replace(/<a:solidFill><a:schemeClr val="accent1"\/><\/a:solidFill>(?![\s\S]*<a:solidFill>)/, '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>');
+    // DD-23: the header's fill is the soft band, an sRGB literal (core tableHeaderColor).
+    return properties.replace(/<a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>(?![\s\S]*<a:solidFill>)/, '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>');
   }));
   const diagnostics = [];
   const result = await read(edited, diagnostics);
@@ -134,7 +136,13 @@ checks += 5;
   for (const name of ['docProps/core.xml', 'docProps/app.xml']) assert.ok(!/micha|grimm/i.test(strFromU8(parts[name])), `${name} names no person`);
   assert.ok(!/<a:tcPr[^>]*\banchor=/.test(strFromU8(parts['ppt/slides/slide1.xml'])), 'the real save dropped anchor="t" from every a:tcPr');
   const source = {slides: [{title: 'Plain table', blocks: [{table: {columns: ['A', 'B'], rows: [[1, 2], [3, 4]]}}]}]};
-  assert.deepEqual(await read(fixture), source, 'a real PowerPoint save imports deep-equal to its source');
-  checks += 4;
+  // I1 (decks study): this file comes from an exporter that wrote the default (light) master color map whatever the deck's variant;
+  // the master's map imports as the deck variant. Since DD-07b studio's light1 is the default ground, so that map is the implied one and
+  // the saved file imports with no variant, as a current export of the same deck does (below).
+  assert.match(strFromU8(parts['ppt/slideMasters/slideMaster1.xml']), /<p:clrMap bg1="lt1" tx1="dk1"/, 'the older export wrote the default map');
+  assert.deepEqual(await read(fixture), source, 'a real PowerPoint save imports deep-equal to its source (its master map is the default one)');
+  const current = await toPptx(source);
+  assert.deepEqual(await read(current), source, 'a current export of the same deck imports deep-equal to its source');
+  checks += 6;
 }
 console.log(`PowerPoint-saved tables import plain (${checks} checks).`);

@@ -10,7 +10,7 @@
     }
   },
   "design": {
-    "theme": "classic"
+    "theme": "studio"
   },
   "slides": [
     {
@@ -118,7 +118,9 @@
           "image": "asset:hero",
           "fit": "cover",
           "shape": "roundRect",
-          "adjust": { "adj": 0.05 },
+          "adjust": {
+            "adj": 0.05
+          },
           "stroke": {
             "color": "accent5",
             "width": 1
@@ -207,7 +209,9 @@
           "fit": "cover",
           "aspectRatio": 0.5,
           "shape": "roundRect",
-          "adjust": { "adj": 0.12 },
+          "adjust": {
+            "adj": 0.12
+          },
           "stroke": {
             "color": "dark1",
             "width": 12
@@ -266,55 +270,101 @@
     "default": {
       "source": "https://www.pptx.gallery",
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
-          "dimensions": "widescreen"
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
         }
       },
       "colorSchemes": {
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#2874A6",
-          "accent2": "#1B4F72",
-          "accent3": "#5499C7",
-          "accent4": "#7BDBB2",
-          "accent5": "#3AC67A",
-          "accent6": "#24A89E",
-          "dark1": "#000000",
-          "dark2": "#011842",
-          "followedHyperlink": "#551A8B",
-          "hyperlink": "#0000EE",
-          "light1": "#FFFFFF",
-          "light2": "#F0F0F0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [
-            "professional",
-            "trustworthy",
             "calm",
-            "technical",
-            "versatile"
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
           ]
         }
       },
       "fontSchemes": {
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
+        "figtree": {
+          "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
         }
       }
     }

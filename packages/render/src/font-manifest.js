@@ -1763,6 +1763,219 @@ export const BUNDLED_FONT_MANIFEST=freeze({
       ]
     },
     {
+      "name": "@expo-google-fonts/inter",
+      "vendored": "fonts/inter",
+      "version": "0.4.2",
+      "pack": "open",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/inter/v/0.4.2",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL.txt",
+      "licenseSha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "npmLicenseFile": "LICENSE_FONT",
+      "integrity": "sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==",
+      "reservedFontNames": [],
+      "upstream": "https://github.com/rsms/inter",
+      "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+      "faces": [
+        {
+          "file": "Inter_400Regular.ttf",
+          "family": "Inter",
+          "weight": 400,
+          "italic": false,
+          "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50",
+          "npmFile": "400Regular/Inter_400Regular.ttf"
+        },
+        {
+          "file": "Inter_400Regular_Italic.ttf",
+          "family": "Inter",
+          "weight": 400,
+          "italic": true,
+          "sha256": "c8c09e4bd08de7b901b4561f16ce9bb1ab3ffa420cfaef9f2a40286e14300e75",
+          "npmFile": "400Regular_Italic/Inter_400Regular_Italic.ttf"
+        },
+        {
+          "file": "Inter_500Medium.ttf",
+          "family": "Inter",
+          "weight": 500,
+          "italic": false,
+          "sha256": "f1738576525e86db1d5cf63a6c1b56e0a7e2a2898b499ac93db95f2e7a9f9cd5",
+          "npmFile": "500Medium/Inter_500Medium.ttf"
+        },
+        {
+          "file": "Inter_600SemiBold.ttf",
+          "family": "Inter",
+          "weight": 600,
+          "italic": false,
+          "sha256": "f30e9d2574c3bec5144347ff965f9841c8f06857f0b7383000f8c9489a161841",
+          "npmFile": "600SemiBold/Inter_600SemiBold.ttf"
+        },
+        {
+          "file": "Inter_700Bold.ttf",
+          "family": "Inter",
+          "weight": 700,
+          "italic": false,
+          "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e",
+          "npmFile": "700Bold/Inter_700Bold.ttf"
+        },
+        {
+          "file": "Inter_700Bold_Italic.ttf",
+          "family": "Inter",
+          "weight": 700,
+          "italic": true,
+          "sha256": "bcc655acbd25f44eed4894f3c65f836503476db411c540d8dd5b616ef60c1825",
+          "npmFile": "700Bold_Italic/Inter_700Bold_Italic.ttf"
+        }
+      ]
+    },
+    {
+      "name": "@expo-google-fonts/dm-sans",
+      "vendored": "fonts/dm-sans",
+      "version": "0.4.2",
+      "pack": "open",
+      "source": "https://www.npmjs.com/package/@expo-google-fonts/dm-sans/v/0.4.2",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL.txt",
+      "licenseSha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1",
+      "npmLicenseFile": "LICENSE_FONT",
+      "integrity": "sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA==",
+      "reservedFontNames": [],
+      "upstream": "https://github.com/googlefonts/dm-fonts",
+      "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)",
+      "faces": [
+        {
+          "file": "DMSans_400Regular.ttf",
+          "family": "DM Sans",
+          "weight": 400,
+          "italic": false,
+          "sha256": "20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec",
+          "npmFile": "400Regular/DMSans_400Regular.ttf"
+        },
+        {
+          "file": "DMSans_400Regular_Italic.ttf",
+          "family": "DM Sans",
+          "weight": 400,
+          "italic": true,
+          "sha256": "2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a",
+          "npmFile": "400Regular_Italic/DMSans_400Regular_Italic.ttf"
+        },
+        {
+          "file": "DMSans_500Medium.ttf",
+          "family": "DM Sans",
+          "weight": 500,
+          "italic": false,
+          "sha256": "568dafd2db3728534b42c064e63ed1ff45ec97739bc21e407123dfddcb2ad255",
+          "npmFile": "500Medium/DMSans_500Medium.ttf"
+        },
+        {
+          "file": "DMSans_600SemiBold.ttf",
+          "family": "DM Sans",
+          "weight": 600,
+          "italic": false,
+          "sha256": "b3ee9c6f271318066adae56c3033e6e4192f88f5d127cb507686d89a0a269168",
+          "npmFile": "600SemiBold/DMSans_600SemiBold.ttf"
+        },
+        {
+          "file": "DMSans_700Bold.ttf",
+          "family": "DM Sans",
+          "weight": 700,
+          "italic": false,
+          "sha256": "3764a2ce62fa95596c3315c1a0ca379e7cf827ed397c97fc036925b9b20b74dc",
+          "npmFile": "700Bold/DMSans_700Bold.ttf"
+        },
+        {
+          "file": "DMSans_700Bold_Italic.ttf",
+          "family": "DM Sans",
+          "weight": 700,
+          "italic": true,
+          "sha256": "4fc78e9e6c6f77055d07cc5d382f449e764083019aae4246bd29df8a9ad7409d",
+          "npmFile": "700Bold_Italic/DMSans_700Bold_Italic.ttf"
+        }
+      ]
+    },
+    {
+      "name": "lato",
+      "vendored": "fonts/lato",
+      "version": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a",
+      "pack": "open",
+      "source": "https://github.com/google/fonts/tree/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL.txt",
+      "licenseSha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+      "reservedFontNames": [
+        "Lato"
+      ],
+      "upstream": "http://scripts.sil.org/OFL",
+      "copyright": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
+      "faces": [
+        {
+          "file": "Lato-Light.ttf",
+          "family": "Lato",
+          "weight": 300,
+          "italic": false,
+          "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Light.ttf",
+            "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08"
+          }
+        },
+        {
+          "file": "Lato-Regular.ttf",
+          "family": "Lato",
+          "weight": 400,
+          "italic": false,
+          "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Regular.ttf",
+            "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+          }
+        },
+        {
+          "file": "Lato-Italic.ttf",
+          "family": "Lato",
+          "weight": 400,
+          "italic": true,
+          "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Italic.ttf",
+            "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786"
+          }
+        },
+        {
+          "file": "Lato-Bold.ttf",
+          "family": "Lato",
+          "weight": 700,
+          "italic": false,
+          "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Bold.ttf",
+            "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+          }
+        },
+        {
+          "file": "Lato-BoldItalic.ttf",
+          "family": "Lato",
+          "weight": 700,
+          "italic": true,
+          "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-BoldItalic.ttf",
+            "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8"
+          }
+        },
+        {
+          "file": "Lato-Black.ttf",
+          "family": "Lato",
+          "weight": 900,
+          "italic": false,
+          "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337",
+          "upstreamFile": {
+            "url": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Black.ttf",
+            "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337"
+          }
+        }
+      ]
+    },
+    {
       "name": "@expo-google-fonts/noto-sans-jp",
       "version": "0.4.4",
       "pack": "scripts",

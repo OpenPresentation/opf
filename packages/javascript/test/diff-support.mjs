@@ -59,7 +59,7 @@ export function mutate(deck, seed, { strip = false } = {}) {
     else if (kind === 2) slides.splice(rand(slides.length + 1), 0, { id: `added-${seed}-${step}`, title: `Added ${seed}-${step}`, text: `Body ${step}` });
     else if (kind === 3 && slides.length > 2) { const [moved] = slides.splice(index, 1); slides.splice(rand(slides.length + 1), 0, moved); }
     else if (kind === 4) next.name = `${next.name} (${seed}-${step})`;
-    else if (kind === 5) next.design = { ...(next.design ?? {}), theme: step % 2 ? "minimal" : "bold" };
+    else if (kind === 5) next.design = { ...(next.design ?? {}), theme: step % 2 ? "night" : "studio" };
     else if (kind === 6) slides[index].notes = `Notes ${seed}-${step}`;
     else if (kind === 7 && slides.length > 1) { const other = rand(slides.length); [slides[index], slides[other]] = [slides[other], slides[index]]; }
   }

@@ -1,315 +1,207 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Customer QBR Renewal Deck",
-  "description": "Customer QBR Renewal Deck is a fictional OPF example for qbr teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "customer-qbr-renewal-deck",
-  "language": "en-CA",
+  "description": "A fictional 9-slide deck for Apex Support Cloud (QBR) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "board",
-    {
-      "id": "executive",
-      "attentionBudgetMinutes": 28,
-      "technicalFluency": "high",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "rags-to-riches"
-      ],
-      "recommendedTones": [
-        "persuasive"
-      ]
-    }
+    "board"
   ],
-  "purpose": {
-    "id": "decide",
-    "outcome": "Prove realized value and align on next-quarter expansion",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "persuasive",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "rags-to-riches",
-  "design": {
-    "theme": "classic",
-    "colorScheme": {
-      "id": "steel-blue",
-      "primary": "#0B6258",
-      "secondary": "#0F172A",
-      "accent": "#1B49CB",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "times-new-roman",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "letter",
-    "background": "#F8FAFC",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character",
-    "watermark": {
-      "src": "asset:watermark",
-      "opacity": 0.06
-    },
-    "header": {
-      "start": {
-        "text": "{{slide.section}}"
-      },
-      "end": {
-        "image": "asset:brand-icon"
-      }
-    },
-    "footer": {
-      "start": {
-        "text": "{{organization.name}}"
-      },
-      "center": {
-        "text": "Internal planning draft"
-      },
-      "end": {
-        "text": "{{slide.number}}"
-      }
-    }
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "QBR",
-      "title": "Customer QBR Renewal Deck",
-      "subtitle": "Apex Support Cloud QBR",
-      "notes": "Open by naming the decision: Prove realized value and align on next-quarter expansion."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Apex Support Cloud should focus the next cycle on ",
-        {
-          "text": "prove realized value and align on next-quarter expansion",
-          "bold": true,
-          "color": "#0B6258"
-        },
-        " while making the operating tradeoffs clear to qbr stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "100pct-stacked-bar",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              26,
-              23
-            ],
-            [
-              "Q2",
-              30,
-              25
-            ],
-            [
-              "Q3",
-              33,
-              27
-            ],
-            [
-              "Q4",
-              37,
-              29
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "QBR",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "QBR execution path",
-        "description": "Major milestones for Apex Support Cloud.",
-        "events": [
-          {
-            "when": "Sep",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Oct",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "May",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jun",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for prove realized value and align on next-quarter expansion.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "decide",
+  "tone": "persuasive",
   "organization": {
     "id": "apex-support-cloud",
     "name": "Apex Support Cloud",
-    "legalName": "Apex Support Cloud, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "apex-support-cloud.example",
-    "email": "hello@apex-support-cloud.example",
-    "phone": "+15551000082",
-    "tagline": "Prove realized value and align on next-quarter expansion",
-    "role": "primary",
-    "socials": {
-      "github": "@apex-support-cloud",
-      "mastodon": "https://mastodon.example/apex-support-cloud"
-    }
+    "domain": "apex-support-cloud.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "apex-support-cloud",
-    "bio": "Leads qbr planning for Apex Support Cloud.",
-    "socials": {
-      "github": "@apex-support-cloud-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Prove realized value and align on next-quarter expansion",
-  "duration": 15,
-  "tags": [
-    "presentation-types",
-    "qbr",
-    "decide",
-    "persuasive",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEU0lEQVR42u3dsUocWxjA8VgOKbbcRm+RdAsWVjdt4HuDEewUFh9AAoJp7ay1SZCUFnaBSbt9IOILpDKg5SmsUm0Y2MgliTeoe3aOzu8H3wPszpk/szOzM8+eAQAAAAAAAAAAAAAA8AQ1dTVu6mrS1NV1U1fTjHPR1NVxU1drvnWg6/A9b+rqU+bo3TY7tgDQZQC7it/P2bIVgK5+9k47nsumrpZsDWDRAZwUEMB2NmwNYNEBvC4kgAcP+RwpYjNFnKaIsxRxfseZpIj9FPHCioB+BXBayBzdM3yrKeJzipjOad5YFSCAxQcwRaykiG9zjJ8IggA+mgCeZIjfz/FzGASwzACmiOWM8Wtn3+oAASw1gOuZAzixOkAASw3gduYAnlsdIIACCAigAHZjMBztDoajL4Ph6PtgOJoa84jn+2wt7wqgAP4tfC9ni8WOY57itGv7pQAK4G0BFD/z5CMogAJ4289eO4jpw+wKoAA6+jOOAgVQAGcBdMHD9ObCiAAK4K8BtGOY3owACqAjQOMIUAAF0DlA4xygALoKbMcwrgIL4C0BHGcO4Jn7AI1xH2CpAXydOYCn/glijH+ClPxA1KuMAdz0X2Bj/Be45ADuZIrfZ4/JgB54Ai9Fejfn+LXvGFm1MkAAFzmH9/0MsyPBefwcbt8xsmJVQH8CeFFIAN8+9LPMLoyMZ7fI3GXax+svWw3QvwAeFxLAf20NYNEBXCsgfh9tCaCrCO50GL+vTV39YysAXUZwq6mry0Uf+YkfUEoEl5q62mjq6qC9LSXTHLYXPJzzAwAAAAAA6LHBcPRqMBztDYaj94Ph6IPpxbyfbfNX9gD6HL8NMej9bNgTFiRFLKWIjRRxkCKOMs1hinibItwG8/cjPwEwHxwJLiZ+WyniMvNTln+djynCjdB/DuCeHd/MZs8ekTd+OwsO33/nqwj+MYDO+Zmbc4L2iHzxW+swfjdHgrbEbwG045ubsUfkC+BxAQGcOifoCNA4AuwigBeFBPDBD0Rt6up1U1fjpq627zjrTV0tFxZA5wCNc4ALCOC0kDl8QPjax3ldzeHpNCdNXa0UEkBXgY2rwD0K4NE94/duzo/o+tbU1WohEXQfoHEfoAD+75FfjucUFvNaTP8E8U8QBPC2AF5lfFjrptUBAlhkAGcXPHI+rfrU6gABLDWA48wBPLM6QABLDeB25gCeWx0ggAIICKAAAgIogIAACiAggAIICKAAAgIogIAACiAggAIICKAAAgIogIAA3iuA65kDOLE6QABLDeBy5gDuWx0ggCU/EPUkYwBfWB0ggCUHcGX2Do95x++NlQEC+BheirTavsND/ID7BPC6kAAePORztO/waB9j3z7Jub2Ce8eZtOf8/OyF/gVwUkgAvf4PWHgAxwXE7zJFLNkaQBcR/NRxALdsBaCrAD7vMII7tgBQys/hyQIujFykiOMUseZbBwAAAAAAAAAAAAAAAOi7H7JhmU6G6UOTAAAAAElFTkSuQmCC",
-      "alt": "Apex Support Cloud logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-icon": {
-      "src": "data:image/png;base64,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",
-      "alt": "Apex Support Cloud icon",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/apex-support-cloud-demo.mp4",
-      "title": "QBR walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/customer-qbr-renewal-deck.csv",
-      "mediaType": "text/csv",
-      "title": "Customer QBR Renewal Deck data"
-    },
-    "watermark": {
-      "src": "data:image/png;base64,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",
-      "alt": "Apex Support Cloud watermark",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Customer QBR Renewal Deck",
+      "subtitle": "Apex Support Cloud, first-quarter readout",
+      "notes": "Open by naming the decision: prove realized value and align on next-quarter expansion."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "What we will cover",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "What we measured",
+              "description": "The pilot in numbers."
+            },
+            {
+              "text": "What changes",
+              "description": "Three moves and their sequence."
+            },
+            {
+              "text": "What happens next",
+              "description": "The first step."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "The job in one line: prove realized value and align on next-quarter expansion."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "Three numbers from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "1.8x",
+            "label": "Return on phase one"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "4",
+            "label": "Open risks",
+            "description": "Down from 11"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "40%",
+            "label": "Shorter cycle time",
+            "description": "Against last year"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart",
+      "title": "Every site got faster",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Site",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "North",
+                  16,
+                  12
+                ],
+                [
+                  "Harbor",
+                  14,
+                  11
+                ],
+                [
+                  "Central",
+                  19,
+                  10
+                ],
+                [
+                  "Valley",
+                  13,
+                  10
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "After"
+              ]
+            },
+            "alt": "Bars for four sites, days per case before and after the change. Every site is lower after; Central falls the most."
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "What changes",
+      "subtitle": "Part two: three changes"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "vertical-process",
+      "title": "How a site joins",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Nominate a lead",
+            "Train the team",
+            "Start the routine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Fund the pilot, then decide",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "The first review is six weeks after approval.\nhello@apex-support-cloud.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "presentation-types",
-      "density": "medium",
       "scenario": "customer-qbr-renewal-deck",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -317,86 +209,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "rags-to-riches": {
-          "name": "Rags to Riches",
-          "summary": "Underdog journey from initial failure to eventual success. Pulls on resilience, grit, and perseverance — useful for founder stories, brand stories, and any deck where the audience needs to feel the cost behind the win.",
-          "audienceFit": [
-            "general-audience",
-            "customers",
-            "press",
-            "candidates"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "storytelling",
-            "founder",
-            "brand",
-            "inspirational"
-          ],
-          "beats": [
-            {
-              "id": "origin",
-              "name": "Origin",
-              "description": "Start at the bottom. Describe the humble beginning, the constraint, the moment before anything had been built. Concrete details — a place, a year, a feeling — earn the audience's investment in what follows.",
-              "instructions": "Humble beginning",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "inspiration",
-              "name": "Inspiration",
-              "description": "Show the moment the protagonist found their calling. A conversation, a customer, a problem they couldn't unsee. The inspiration is the engine that pushes the rest of the story uphill.",
-              "instructions": "Discover true calling",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "opportunity",
-              "name": "Opportunity",
-              "description": "Reveal the chance the protagonist took. Why this and not something safer? Make the choice visible — opportunities only count when there was something else they passed up to grab them.",
-              "instructions": "Spot golden chance",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "adversity",
-              "name": "Adversity",
-              "description": "Walk through the hardest stretch. Concrete failures, near-misses, moments of doubt. Resist the temptation to skip past the pain — the audience trusts the win more when the loss was real.",
-              "instructions": "Face hardest struggles",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "overcoming",
-              "name": "Overcoming",
-              "description": "Show how the obstacles got beaten. What changed, what was learned, what hard call was made. The transition from 'rags' to 'riches' should feel earned, not granted.",
-              "instructions": "Surmount tough obstacles",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "impactful-change",
-              "name": "Impactful Change",
-              "description": "Describe the moment the world tipped. The customer who said yes, the product that broke through, the metric that turned. One concrete transformation lands harder than a montage.",
-              "instructions": "Alter the status quo",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "lasting-legacy",
-              "name": "Lasting Legacy",
-              "description": "Close on what the journey means for those who come next. The lesson, the people changed, the work that endures. Leave the audience with a takeaway that outlives the story.",
-              "layout": "closing",
-              "instructions": "Create enduring effect",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "board": {
           "name": "Board of Directors",
@@ -422,28 +234,6 @@
             "governance",
             "oversight",
             "leadership"
-          ]
-        },
-        "executive": {
-          "name": "Executive",
-          "summary": "C-suite and senior leadership focused on strategic decisions, ROI, and big-picture outcomes. Highly time-constrained.",
-          "description": "C-suite and senior leaders deciding on strategy, ROI, and big-picture outcomes with very little time. Lead with the conclusion and keep to one insight per slide; set the key numbers in bold type and use as few bullet points as possible. Keep chart density low and the deck to 10-15 slides at most.",
-          "seniority": "c-suite",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "pyramid-principle",
-            "situation-complication-resolution"
-          ],
-          "recommendedTones": [
-            "formal",
-            "authoritative",
-            "persuasive"
-          ],
-          "tags": [
-            "leadership",
-            "decision-making"
           ]
         }
       },
@@ -512,132 +302,64 @@
         }
       },
       "themes": {
-        "classic": {
-          "name": "Classic",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
-          "colorScheme": "cool-horizon",
-          "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-          "fontScheme": "tenorite",
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Light",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "light-alt",
-              "name": "Light alt",
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
               "variant": {
                 "background": "light1",
                 "accents": [
                   "accent6",
-                  "accent5",
                   "accent4",
-                  "accent1",
+                  "accent2",
                   "accent3",
-                  "accent2"
-                ]
-              }
-            },
-            {
-              "id": "dark",
-              "name": "Dark",
-              "variant": "dark1"
-            },
-            {
-              "id": "dark-alt",
-              "name": "Dark alt",
-              "variant": {
-                "background": "dark1",
-                "accents": [
-                  "accent6",
                   "accent5",
-                  "accent4",
-                  "accent1",
-                  "accent3",
-                  "accent2"
+                  "accent1"
                 ]
               }
             }
-          ]
-        }
-      },
-      "colorSchemes": {
-        "steel-blue": {
-          "name": "Steel Blue",
-          "accent1": "#4A66AC",
-          "accent2": "#629DD1",
-          "accent3": "#297FD5",
-          "accent4": "#7F8FA9",
-          "accent5": "#5AA2AE",
-          "accent6": "#9D90A0",
-          "dark1": "#000000",
-          "dark2": "#182238",
-          "followedHyperlink": "#3EBBF0",
-          "hyperlink": "#9454C3",
-          "light1": "#FFFFFF",
-          "light2": "#EAEDF6",
-          "summary": "Cool steel blues for credible, data-forward presentations.",
-          "description": "A steel-blue palette that combines credibility, precision, and calm. Useful for analysis-heavy decks.",
+          ],
           "tags": [
-            "calm",
-            "precise",
-            "measured",
-            "professional",
-            "analytical"
-          ]
-        },
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#2874A6",
-          "accent2": "#1B4F72",
-          "accent3": "#5499C7",
-          "accent4": "#7BDBB2",
-          "accent5": "#3AC67A",
-          "accent6": "#24A89E",
-          "dark1": "#000000",
-          "dark2": "#011842",
-          "followedHyperlink": "#551A8B",
-          "hyperlink": "#0000EE",
-          "light1": "#FFFFFF",
-          "light2": "#F0F0F0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
-          "tags": [
-            "professional",
-            "trustworthy",
-            "calm",
+            "dark",
             "technical",
-            "versatile"
+            "product"
           ]
-        }
-      },
-      "fontSchemes": {
-        "times-new-roman": {
-          "name": "Times New Roman",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Times New Roman",
-          "minor": "Times New Roman",
-          "textSample": "Classic newspaper look",
-          "type": "serif",
-          "description": "Times New Roman is a serif OPF font scheme for Latin presentations, using Times New Roman for both headings and body text."
-        },
-        "tenorite": {
-          "name": "Tenorite",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
-          "textSample": "Rounded modern tone",
-          "type": "sans-serif",
-          "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
         }
       },
       "layouts": {
@@ -675,11 +397,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -689,18 +411,85 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
           }
         },
         "chart": {
@@ -738,100 +527,43 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
           "direction": "column",
           "regions": [
             {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
-            }
-          ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
-          }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
-          "tags": [
-            "Text"
-          ],
-          "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
@@ -839,16 +571,153 @@
             {
               "name": "body",
               "accepts": [
-                "list",
                 "text",
+                "list",
+                "metric",
+                "image",
                 "group"
               ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "vertical-process": {
+          "name": "Vertical process",
+          "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "vertical-process"
+            }
+          ],
+          "description": "Show 1 to 8 steps that follow one another from top to bottom, each a box with an arrow to the next, beside the title. Write one short list entry per step, in order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/vertical-process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

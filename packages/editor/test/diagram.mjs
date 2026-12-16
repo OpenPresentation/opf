@@ -24,7 +24,7 @@ import { sampleBlock } from "../dist/layout-samples.js";
 const FLOW = "flowchart LR\n  Plan --> Build --> Ship";
 const deck = () => ({
   name: "Diagrams",
-  design: { theme: "classic", fontScheme: "roboto" },
+  design: { theme: "studio", fontScheme: "roboto" },
   slides: [
     { id: "one", title: "Process", diagram: FLOW },
     { id: "two", title: "Blocks", blocks: [{ text: "Intro" }, { diagram: { source: "sequenceDiagram\n  Ana->>Bo: Hello", alt: "Ana greets Bo" } }] },

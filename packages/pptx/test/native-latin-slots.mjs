@@ -11,24 +11,26 @@ import {createNativeLatinSlots} from '../dist/native-latin-slots.js';
 import {nativeLanguageReadView,nativeLatinParagraphFingerprint} from '../dist/native-language-provenance.js';
 // RR-105 (opf#1293): a run's theme font references read as its slide theme's families (the shape XML stays as written).
 import {themeOf,themeReferences} from './helpers/theme-fonts.mjs';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
+// DD-07b: the decks name the Aptos scheme (the default these native checks were written on); studio's Figtree is the default now.
 const decode=s=>s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const read=async(source,options={})=>{const diagnostics=[],bytes=await toPptx(source,{...options,onDiagnostic:d=>diagnostics.push(d)}),zip=unzipSync(new Uint8Array(bytes));const shapes=Object.entries(zip).filter(([p])=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).flatMap(([path,b])=>{const refs=themeReferences(zip,themeOf(zip,path)),face=value=>value===undefined?undefined:refs[value]??value;return[...strFromU8(b).matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(m=>({path,name:/<p:cNvPr\b[^>]*name="([^"]*)"/.exec(m[0])?.[1],xml:m[0],runs:[...m[0].matchAll(/<a:r>([\s\S]*?)<a:t>([\s\S]*?)<\/a:t><\/a:r>/g)].map(r=>({text:decode(r[2]),properties:r[1],latin:face(/<a:latin\b[^>]*typeface="([^"]*)"/.exec(r[1])?.[1]),cs:face(/<a:cs\b[^>]*typeface="([^"]*)"/.exec(r[1])?.[1])}))}));});return{bytes,zip,shapes,diagnostics,imported:await fromPptx(bytes)};};
-const source={language:'ar-SA',slides:[{title:'لغة عربية صريحة',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'}]],numbering:'arabic'}]};
+const source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'لغة عربية صريحة',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'}]],numbering:'arabic'}]};
 const equalSlots=runs=>{assert(runs.length);for(const run of runs){assert.equal(run.cs,run.latin,run.text);assert.match(run.properties,/lang="ar-SA"/);assert.match(run.properties,/altLang="en-US"/);}};
 test('original05 ASCII source without renderer',async()=>{
  const result=await read(source);equalSlots(result.shapes.flatMap(s=>s.runs).filter(r=>/Bonjour|^1$/.test(r.text)));assert.deepEqual(result.imported,source);assert(!result.diagnostics.some(d=>d.code==='native-latin-slot-unavailable'));});
 test('wrapped explicit rich Latin family',async()=>{
- const rich={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'Bonjour 1 '.repeat(18),language:'ar-SA',fontFamily:'Georgia',fontSize:24}]]}]};
+ const rich={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'Bonjour 1 '.repeat(18),language:'ar-SA',fontFamily:'Georgia',fontSize:24}]]}]};
  const result=await read(rich);const shapes=result.shapes.filter(s=>s.name?.startsWith('OPF list'));assert(shapes.length>1,'source is genuinely wrapped');equalSlots(shapes.flatMap(s=>s.runs));assert(shapes.flatMap(s=>s.runs).every(r=>r.latin==='Georgia'));assert.deepEqual(result.imported,rich);});
 test('final safe Latin mapping',async()=>{
  const result=await read(source,{typefaces:'safe'});const runs=result.shapes.flatMap(s=>s.runs).filter(r=>/Bonjour/.test(r.text));equalSlots(runs);assert(runs.every(r=>r.latin==='Arial'),'copy FINAL safe Latin, not pre-safe Aptos');
- const rich={slides:[{title:'Title',text:[{text:'Bonjour 1',language:'ar-SA',fontFamily:'Roboto'}]}]},mapped=await read(rich,{typefaces:'safe'}),chosen=mapped.shapes.flatMap(s=>s.runs).filter(r=>/Bonjour/.test(r.text));equalSlots(chosen);assert(chosen.every(r=>r.latin==='Arial'));assert.deepEqual(mapped.imported,rich,'Safe native family mapping retains the explicitly chosen source family');
+ const rich={design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'Title',text:[{text:'Bonjour 1',language:'ar-SA',fontFamily:'Roboto'}]}]},mapped=await read(rich,{typefaces:'safe'}),chosen=mapped.shapes.flatMap(s=>s.runs).filter(r=>/Bonjour/.test(r.text));equalSlots(chosen);assert(chosen.every(r=>r.latin==='Arial'));assert.deepEqual(mapped.imported,rich,'Safe native family mapping retains the explicitly chosen source family');
 });
 test('mixed source preserves Arabic-context digits and semantic source',async()=>{
- const mixed={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA'}]]}]};
+ const mixed={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA'}]]}]};
  const result=await read(mixed),runs=result.shapes.filter(s=>s.name?.startsWith('OPF list')).flatMap(s=>s.runs);equalSlots(runs.filter(r=>/[A-Za-z]/.test(r.text)));for(const run of runs.filter(r=>/[\u0600-\u06ff]/.test(r.text)))assert.notEqual(run.cs,run.latin,'Arabic and its contextual digits retain the script face');assert.deepEqual(result.imported,mixed);});
 test('native body rich faces',async()=>{
- const rich={slides:[{title:'Title',text:[{text:'Bonjour 1\nWelcome 2 ',language:'ar-SA',fontFamily:'Georgia'},{text:'Hello 2',language:'ar-SA',fontFamily:'Times New Roman'}]}]};
+ const rich={design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'Title',text:[{text:'Bonjour 1\nWelcome 2 ',language:'ar-SA',fontFamily:'Georgia'},{text:'Hello 2',language:'ar-SA',fontFamily:'Times New Roman'}]}]};
  const {loadFonts,BUNDLED_FONT_MANIFEST}=await import('@openpresentation/opf-render/fonts-node');
  // The native wrap-slack/default paragraph measures Aptos even though visible runs all override it.
  // Supply that one genuine extra dependency through the public API; automatic native preparation is tracked OPEN separately.
@@ -44,7 +46,7 @@ test('native body rich faces',async()=>{
   // The ordinary native-body reader retains current explicit false styles and
   // paragraph boundaries. It never recovers original authoring boundaries.
   // The archived 863/66d baseline comparison has this same exact document.
-  const expected={slides:[{title:'Title',text:[
+  const expected={design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'Title',text:[
    {text:'Bonjour 1',bold:false,italic:false,underline:false,fontFamily:'Georgia',language:'ar-SA'},
    {text:'\n',fontFamily:'Georgia'},
    {text:'Welcome 2 ',bold:false,italic:false,underline:false,fontFamily:'Georgia',language:'ar-SA'},
@@ -64,7 +66,7 @@ test('native body rich faces',async()=>{
  }finally{fonts.dispose?.();}
 });
 test('foreign language and symbol controls',async()=>{
- const foreign={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'Bonjour 1',language:'fr-FR'}],[{text:'ABC 1',language:'ar-SA',fontFamily:'Symbol'}],[{text:'العربية 1',language:'ar-SA'}]]}]};
+ const foreign={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'Bonjour 1',language:'fr-FR'}],[{text:'ABC 1',language:'ar-SA',fontFamily:'Symbol'}],[{text:'العربية 1',language:'ar-SA'}]]}]};
  const runs=(await read(foreign)).shapes.flatMap(s=>s.runs);assert(!runs.find(r=>r.text==='Bonjour 1')?.cs);assert.equal(runs.find(r=>r.text==='ABC 1')?.cs,'Arial');assert.equal(runs.find(r=>r.text==='العربية 1')?.cs,'Arial');});
 test('exact current-text binding',async()=>{
  const diagnostics=[],profile={script:'Arab',scriptRole:'complexScript'},slots=createNativeLatinSlots({},()=>profile,d=>diagnostics.push(d));
@@ -75,12 +77,12 @@ test('exact current-text binding',async()=>{
 });
 
 test('two authored identical mixed runs keep two source boundaries',async()=>{
- const run={text:'العربية 1 Bonjour 2 ',language:'ar-SA',bold:true,color:'#123456'},source={language:'ar-SA',slides:[{title:'عنوان',items:[[run,{...run}]]}]};
+ const run={text:'العربية 1 Bonjour 2 ',language:'ar-SA',bold:true,color:'#123456'},source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[run,{...run}]]}]};
  const result=await read(source);assert.deepEqual(result.imported,source);const body=result.shapes.find(shape=>shape.name?.startsWith('OPF list'));assert(body.runs.length>2);assert(Object.values(result.zip).some(bytes=>strFromU8(bytes).includes('OPF_NATIVE_LANGUAGE_V1')));
 });
 
 test('source-span ownership rejects edits, foreign, reordered and tampered groups',async()=>{
- const run={text:'العربية 1 Bonjour 2 ',language:'ar-SA'},source={language:'ar-SA',slides:[{title:'عنوان',items:[[run,{...run}]]}]},original=await read(source);
+ const run={text:'العربية 1 Bonjour 2 ',language:'ar-SA'},source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[run,{...run}]]}]},original=await read(source);
  const slidePath='ppt/slides/slide1.xml',slide=strFromU8(original.zip[slidePath]);
  const body=original.shapes.find(shape=>shape.name?.startsWith('OPF list')),paragraph=[...body.xml.matchAll(/<a:p>[\s\S]*?<\/a:p>/g)][0][0],native=[...paragraph.matchAll(/<a:r>[\s\S]*?<\/a:r>/g)].map(m=>m[0]);assert.equal(native.length,4);
  const tagPath=Object.keys(original.zip).find(path=>/^ppt\/tags\//.test(path)&&strFromU8(original.zip[path]).includes('OPF_NATIVE_LANGUAGE_V1'));assert(tagPath);
@@ -99,24 +101,24 @@ test('source-span ownership rejects edits, foreign, reordered and tampered group
 
 test('measured real fonts keep source language, styles and boundaries',async()=>{
  const {loadFonts}=await import('@openpresentation/opf-render/fonts-node');
- const mixed={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA',fontFamily:'Georgia'}]]}]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:mixed});
+ const mixed={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA',fontFamily:'Georgia'}]]}]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:mixed});
  try{const result=await read(mixed,{fonts});equalSlots(result.shapes.flatMap(s=>s.runs).filter(r=>/[A-Za-z]/.test(r.text)));assert.deepEqual(result.imported,mixed);}finally{fonts.dispose?.();}
 });
 
 test('unmeasured mixed public export never loads optional renderer or font packs',()=>{
- const mixed={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA'}]]}]};
+ const mixed={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA'}]]}]};
  const program=`import assert from 'node:assert/strict';import{registerHooks}from'node:module';let attempts=0;registerHooks({resolve(specifier,context,next){if(specifier.startsWith('@openpresentation/opf-render')||specifier.startsWith('@openpresentation/fonts-')){attempts++;throw Object.assign(new Error('Optional renderer/font package unavailable'),{code:'ERR_MODULE_NOT_FOUND'});}return next(specifier,context);}});const{toPptx,fromPptx}=await import(${JSON.stringify(new URL('../dist/index.js',import.meta.url).href)});const source=${JSON.stringify(mixed)};assert.deepEqual(await fromPptx(await toPptx(source)),source);assert.equal(attempts,0);console.log(JSON.stringify({rendererOrFontAttempts:attempts}));`;
  const child=spawnSync(process.execPath,['--input-type=module','-e',program],{encoding:'utf8',timeout:30000,windowsHide:true});assert.equal(child.status,0,child.stderr);assert.equal(JSON.parse(child.stdout.trim()).rendererOrFontAttempts,0);
 });
 test('one native member attribute reorder preserves source boundaries',async()=>{
- const source={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA'}]]}]},result=await read(source),path='ppt/slides/slide1.xml';let changed=0;
+ const source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3',language:'ar-SA'}]]}]},result=await read(source),path='ppt/slides/slide1.xml';let changed=0;
  const entries={...result.zip,[path]:strToU8(strFromU8(result.zip[path]).replace(/<p:sp>[\s\S]*?<\/p:sp>/g,shape=>!shape.includes('OPF list')?shape:shape.replace(/<a:rPr lang="ar-SA" altLang="en-US"/,()=>{changed++;return'<a:rPr altLang="en-US" lang="ar-SA"';})))};
  assert.equal(changed,1,'Exactly one member has syntax-only reordered attributes');assert.deepEqual(await fromPptx(zipSync(entries)),source);
 });
 
 test('inherited mixed rich source retains pre-CS native chunking',async()=>{
- const source={language:'ar-SA',slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3'}]]}]},result=await read(source);
- assert.deepEqual(result.imported,{language:'ar-SA',slides:[{title:'عنوان',items:[['العربية 1 ','Bonjour 2',' العربية 3']]}]},'Preserve the pre-existing proofing adapter chunks without adding a CS-only space run');
+ const source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[[{text:'العربية 1 Bonjour 2 العربية 3'}]]}]},result=await read(source);
+ assert.deepEqual(result.imported,{language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[['العربية 1 ','Bonjour 2',' العربية 3']]}]},'Preserve the pre-existing proofing adapter chunks without adding a CS-only space run');
 });
 
 test('source-span metadata total budget retains all current glyph text',()=>{

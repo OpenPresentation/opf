@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "list-beside",
+  "name": "List beside",
+  "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+  "tags": [
+    "Text"
+  ],
+  "design": {
+    "titleAlignment": "start",
+    "contentAlignment": "start",
+    "listStyle": "rows"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "size": 3,
+      "anchor": "middle"
+    },
+    {
+      "name": "body",
+      "size": 5,
+      "accepts": [
+        "list",
+        "text",
+        "group"
+      ],
+      "flow": "column",
+      "anchor": "middle"
+    }
+  ],
+  "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/list-beside.svg"
+  }
+}

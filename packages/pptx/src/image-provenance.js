@@ -2,6 +2,7 @@ import {XMLParser} from 'fast-xml-parser';
 import {normalizeCrop, withoutSvgBlip} from './svg-image.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentTags, upgradeTag} from './legacy-tags.js';
+import {geometryXml} from './shape-blocks.js';
 
 // FA-23 (OPF 0.15): image blocks and image backgrounds as native pictures.
 //
@@ -34,16 +35,15 @@ export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adj
 export const BACKGROUND_IMAGE_KEYS = Object.freeze(['alt', 'fit', 'focus', 'opacity', 'recolor', 'overlay']);
 
 /**
- * RR-94: the authored `src` an image block records so a re-import can give it back instead of a data: URI: a relative path
- * (no scheme, not absolute, no `..` segment) or an http(s) URL, as authored. Anything else (a data: URI, an `asset:` reference,
- * a file: URL, an absolute or parent-relative path, which could name any file of the machine that re-exports it) is not recorded.
+ * RR-94: the authored `src` an image block records so a re-import can give it back instead of a data: URI: an http(s) URL, as
+ * authored. I4 (decks study): a relative path is not recorded, and one an earlier export recorded is not given back, because it
+ * resolves only beside the source deck; a picture authored from a path imports as its embedded bytes, as a picture PowerPoint
+ * created does. Anything else (a data: URI, an `asset:` reference, a file: URL, an absolute path) is not recorded either.
  */
 export function recordableImageSource(value) {
   const src = typeof value === 'string' ? value : object(value) && typeof value.src === 'string' ? value.src : undefined;
   if (src === undefined || src.length === 0 || src.length > 2048 || /[\u0000-\u001f\u007f]/.test(src)) return undefined;
-  if (/^https?:\/\/[^/\s]+/i.test(src)) return src;
-  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(src) || /^[\\/]/.test(src) || src.split(/[\\/]/).includes('..')) return undefined;
-  return src;
+  return /^https?:\/\/[^/\s]+/i.test(src) ? src : undefined;
 }
 
 export const imageName = number => `OPF image ${number}`;
@@ -53,7 +53,9 @@ export const backgroundOverlayName = slide => `OPF background overlay ${slide}`;
 
 // DrawingML for the shared treatment: preset geometry (core guide values), a centered solid line, and blip
 // recolor/alpha effects applied in that order.
-const presetXml = shape => `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
+// E7: a mask no preset draws (core's `custom`, a bled rounded picture squared at the slide's edge) is a:custGeom of its outline in `frame`
+// (slide pixels), which PowerPoint scales to the picture's frame.
+const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, paths: [{d: shape.path, fill: 'norm', stroke: true}]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
 const colorXml = ({hex, alpha}, extraAlpha = 1) => {
   const value = Math.round(alpha * extraAlpha * 100000);
   return `<a:srgbClr val="${hex}">${value < 100000 ? `<a:alpha val="${value}"/>` : ''}</a:srgbClr>`;
@@ -172,7 +174,7 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       if (image.fit === 'tile') picture = picture.replace(/<a:stretch>[\s\S]*?<\/a:stretch>|<a:stretch\/>/, `<a:tile tx="0" ty="0" sx="${srcRectValue((metadata.dpiX ?? 96) / 96)}" sy="${srcRectValue((metadata.dpiY ?? 96) / 96)}" flip="none" algn="tl"/>`);
       const effects = image.effects;
       if (effects) {
-        picture = picture.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, presetXml(effects.shape) + (effects.fillXml ?? '') + (effects.strokeXml ?? ''));
+        picture = picture.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, presetXml(effects.shape, {x: image.box.x * 96, y: image.box.y * 96, width: image.box.w * 96, height: image.box.h * 96}) + (effects.fillXml ?? '') + (effects.strokeXml ?? ''));
         const blip = blipEffects(effects);
         if (blip) picture = picture.replace(/<a:blip\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:blip>)/, (_, attributes, inner = '') => `<a:blip${attributes}>${blip}${inner}</a:blip>`);
       }
@@ -192,7 +194,7 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       const overlay = overlays.get(name);
       if (!overlay) return shape;
       const emu = value => Math.round(value / 96 * EMUS_PER_INCH);
-      shape = shape.replace(/<p:spPr>[\s\S]*?<\/p:spPr>/, `<p:spPr><a:xfrm><a:off x="${emu(overlay.box.x)}" y="${emu(overlay.box.y)}"/><a:ext cx="${emu(overlay.box.width)}" cy="${emu(overlay.box.height)}"/></a:xfrm>${presetXml(overlay.shape)}<a:solidFill>${colorXml(overlay, overlay.opacity)}</a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>`);
+      shape = shape.replace(/<p:spPr>[\s\S]*?<\/p:spPr>/, `<p:spPr><a:xfrm><a:off x="${emu(overlay.box.x)}" y="${emu(overlay.box.y)}"/><a:ext cx="${emu(overlay.box.width)}" cy="${emu(overlay.box.height)}"/></a:xfrm>${presetXml(overlay.shape, overlay.box)}<a:solidFill>${colorXml(overlay, overlay.opacity)}</a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>`);
       shape = finish(part, shape);
       const node = parser.parse(shape)['p:sp'];
       overlayManifests.set(name, {v: 1, slide: overlay.slide, owner: overlay.owner, overlay: overlay.overlay, properties: node['p:spPr']});

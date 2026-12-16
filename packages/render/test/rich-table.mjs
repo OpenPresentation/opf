@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {toPng, toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 const table={columns:[['Normal ',{text:'bold',bold:true}]],rows:[[['A ',{text:'red',color:'#AA0000',bold:true}]],[[{text:'link',link:'https://example.com',italic:true}]], [[]]]};
-const svg=toSvg({design:{theme:'classic',fontScheme:'roboto'},slides:[{table}]}, 1,{trace:true});
+const svg=toSvg({design:{theme:'studio',fontScheme:'roboto'},slides:[{table}]}, 1,{trace:true});
 assert.ok(/<tspan(?=[^>]*fill="#AA0000")(?=[^>]*font-weight="700")[^>]*>red<\/tspan>/.test(svg));
 assert.match(svg,/data-opf-path="slides\.0\.table\.rows\.0\.0"/);
 assert.match(svg,/data-opf-rich-text="true"/);

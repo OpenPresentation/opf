@@ -1136,6 +1136,18 @@
       "note": "Looped Thai design previewed with loopless Noto Sans Thai. Width measurement covers Latin text only. Windows: Thai Supplemental Fonts FOD."
     },
     {
+      "family": "DM Sans",
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "availability": [],
+      "embeddableByOpf": true,
+      "replacement": null,
+      "sources": [
+        "https://github.com/googlefonts/dm-fonts/blob/4412393b7d2de9fe7a92064c2dce9b5af5d7fd26/Sans/OFL.txt",
+        "https://www.npmjs.com/package/@expo-google-fonts/dm-sans"
+      ]
+    },
+    {
       "family": "EB Garamond",
       "licenseClass": "open",
       "license": "OFL-1.1",
@@ -1587,6 +1599,18 @@
       ]
     },
     {
+      "family": "Inter",
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "availability": [],
+      "embeddableByOpf": true,
+      "replacement": null,
+      "sources": [
+        "https://github.com/rsms/inter/blob/v4.1/LICENSE.txt",
+        "https://www.npmjs.com/package/@expo-google-fonts/inter"
+      ]
+    },
+    {
       "family": "Intos",
       "licenseClass": "open",
       "license": "OFL-1.1",
@@ -1729,6 +1753,19 @@
         "https://support.apple.com/en-us/122869"
       ],
       "note": "Script replacement; widths not measured. Windows: Tamil Supplemental Fonts FOD."
+    },
+    {
+      "family": "Lato",
+      "licenseClass": "open",
+      "license": "OFL-1.1",
+      "availability": [],
+      "embeddableByOpf": true,
+      "replacement": null,
+      "sources": [
+        "https://github.com/google/fonts/blob/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/OFL.txt",
+        "https://www.latofonts.com/"
+      ],
+      "note": "Reserved Font Name \"Lato\": bundled as the unmodified google/fonts files."
     },
     {
       "family": "Leelawadee UI",

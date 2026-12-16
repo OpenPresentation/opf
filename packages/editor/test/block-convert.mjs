@@ -9,7 +9,7 @@ import { switchDimension } from "../dist/switches.js";
 
 const deck = () => ({
   name: "Conversion fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [
     {
       id: "blocks",

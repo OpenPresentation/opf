@@ -32,6 +32,8 @@ const fetchLocal = async (url) => {
 };
 const newFonts = (extra = {}) => browserFonts.loadFonts({ faces: eager.map((face) => ({ ...face })), ...extra, document: domDocument, fetch: fetchLocal, substitutionPolicy: "visual", fallbackFamily: "Roboto", lazyFontsBaseUrl: "https://fonts.example/", scriptBaseUrl: "https://fonts.example/scripts/" });
 const names = (files) => files.map((file) => file.split("/").pop()).sort();
+// The engine default font scheme is figtree (DD-07b): its regular body and bold heading faces.
+const DEFAULT_FACES = ["Figtree_400Regular.ttf", "Figtree_700Bold.ttf"];
 
 // A font scheme only the host's catalogs have: Lora, a vendored open family, under the host's own id. OPF 0.15: the host registers a
 // Catalog[]; the first is the host default, so the bare id resolves in it.
@@ -40,8 +42,8 @@ const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, sli
 {
   const fonts = await newFonts();
   const gate = fontGate(fonts);
-  // Without the catalogs the scheme id is unknown: core falls back to the engine default (Aptos) and the gate reports the faces it draws.
-  assert.deepEqual(names(gate.pending(hostDeck)), ["Intos-Regular.ttf", "IntosDisplay-Bold.ttf"].sort(), "an unknown scheme id falls back to the default scheme's two faces");
+  // Without the catalogs the scheme id is unknown: core falls back to the engine default (DD-07b: Figtree, studio's scheme) and the gate reports the faces it draws.
+  assert.deepEqual(names(gate.pending(hostDeck)), DEFAULT_FACES, "an unknown scheme id falls back to the default scheme's two faces");
   // With them the deck draws Lora: its regular and bold faces.
   assert.deepEqual(names(gate.pending(hostDeck, { catalogs })), ["Lora-Bold.ttf", "Lora-Regular.ttf"], "the catalog-only scheme resolves and needs its two faces");
   await gate.ensure(hostDeck, { renderOptions: { catalogs } });
@@ -75,7 +77,7 @@ const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, sli
   const fonts = await newFonts();
   const gate = fontGate(fonts);
   const unknownLayout = { name: "Unknown layout", slides: [{ layout: "no-such-layout", title: "Quarterly review", items: ["Revenue grew in every region."] }] };
-  assert.deepEqual(names(gate.pending(unknownLayout)), ["Intos-Regular.ttf", "IntosDisplay-Bold.ttf"].sort());
+  assert.deepEqual(names(gate.pending(unknownLayout)), DEFAULT_FACES);
   await gate.ensure(unknownLayout);
   assert.deepEqual(gate.pending(unknownLayout), []);
   fonts.dispose();
