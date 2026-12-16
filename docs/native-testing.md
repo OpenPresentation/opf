@@ -118,6 +118,10 @@ Each slide gets one class:
 
 The file-level findings follow the same idea: an `open` that was not `done`, an import-warning line no record explains, a failed
 import of the application's copy, and object outcome counts that differ from the baseline.
+A new import warning becomes known only through a known-differences record (`known/<app>.json`), never through a baseline: a
+summary carries for each file only the warning lines already classified as known (`reviewedWarnings`), so committing a run
+as the next baseline leaves its new warnings new. A visible slide that is `not-compared` blocks the run (exit 2, no
+summary); only a hidden slide may stay without a comparison.
 
 `new` means "look here". It never means that every other slide is unchanged. The classify step
 ([core/classify/README.md](../scripts/native-acceptance/core/classify/README.md), "What the rule cannot see") does not see:
