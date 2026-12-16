@@ -3,6 +3,8 @@
 // no clock. The deck is not checked here: `validate` (or `opf fill`, which runs the format and references check) does that.
 import { OPFDataImportError, parseTabularData } from "./data.js";
 import { type ResolveVariablesOptions, type VariableDiagnostic, resolveVariables } from "./variables.js";
+import { visitContentPayloads, visitPayloadItems } from "./content-walk.js";
+import { rewriteSlideLinks } from "./slide-links.js";
 import { updateMetricLiterals } from "./metric-literals.js";
 
 /**
@@ -104,27 +106,90 @@ export function fill(template: unknown, data?: string | FillRecord | readonly Fi
 	};
 }
 
-/** The slides of several filled decks in one deck: the first deck gives every deck-level field, a repeated slide id gets the record number appended, and assets merge (first one wins). */
+/** A collision starts with the record suffix, then skips names already used. */
+function nameForRecord(id: string, record: number, taken: (key: string) => boolean): string {
+	if (!taken(id)) return id;
+	const base = `${id}-${record}`;
+	let next = base;
+	for (let suffix = 2; taken(next); suffix++) next = `${base}-${suffix}`;
+	return next;
+}
+
+/** The first deck supplies shared fields; later records bring distinct datasets and a self-consistent set of slides. */
 function combine(decks: FilledDeck[]): Record<string, unknown> {
 	const first = decks[0] as FilledDeck;
 	const seen = new Set<string>();
 	const slides: unknown[] = [];
 	const assets: Record<string, unknown> = {};
+	const datasets = new Map<string, unknown>();
+	const variants = new Map<string, Map<string, string>>();
 	for (const deck of decks) {
-		for (const slide of Array.isArray(deck.presentation.slides) ? deck.presentation.slides : []) {
-			if (isRecord(slide) && typeof slide.id === "string") {
-				let id = slide.id;
-				if (seen.has(id)) {
-					id = `${slide.id}-${deck.index}`;
-					for (let suffix = 2; seen.has(id); suffix++) id = `${slide.id}-${deck.index}-${suffix}`;
-				}
-				seen.add(id);
-				slides.push(id === slide.id ? slide : { ...slide, id });
-			} else slides.push(slide);
+		const datasetIds = new Map<string, string>();
+		if (isRecord(deck.presentation.datasets)) {
+			for (const [id, dataset] of Object.entries(deck.presentation.datasets)) {
+				const signature = JSON.stringify(dataset);
+				const known = variants.get(id) ?? new Map<string, string>();
+				const next = known.get(signature) ?? nameForRecord(id, deck.index, (key) => datasets.has(key));
+				known.set(signature, next);
+				variants.set(id, known);
+				datasets.set(next, dataset);
+				datasetIds.set(id, next);
+			}
 		}
+		const recordSlides = Array.isArray(deck.presentation.slides) ? structuredClone(deck.presentation.slides) : [];
+		const slideIds = new Map<string, string>();
+		for (const slide of recordSlides) {
+			if (!isRecord(slide)) continue;
+			const local = new Map<string, string>();
+			const claim = (node: unknown): void => {
+				if (!isRecord(node) || typeof node.id !== "string") return;
+				const old = node.id;
+				const next = nameForRecord(old, deck.index, (key) => seen.has(key));
+				seen.add(next);
+				local.set(old, next);
+				node.id = next;
+			};
+			const oldSlide = slide.id;
+			claim(slide);
+			if (typeof oldSlide === "string" && typeof slide.id === "string") slideIds.set(oldSlide, slide.id);
+			const claimPayload = (payload: Record<string, unknown>, path: string): void => {
+				claim(payload);
+				visitPayloadItems(payload, path, (_kind, entry) => claim(entry));
+			};
+			visitPayloadItems(slide, "", (_kind, entry) => claim(entry));
+			visitContentPayloads(slide, "", claimPayload);
+			if (Array.isArray(slide.shapes)) {
+				for (const shape of slide.shapes) claim(shape);
+				const follow = (node: unknown, key: string): void => {
+					if (isRecord(node) && typeof node[key] === "string") node[key] = local.get(node[key]) ?? node[key];
+				};
+				for (const shape of slide.shapes) if (isRecord(shape)) {
+					follow(shape.at, "block");
+					follow(shape.connector, "from");
+					follow(shape.connector, "to");
+				}
+			}
+		}
+		const rewriteDataset = (value: unknown): void => {
+			if (!isRecord(value) || typeof value.dataset !== "string") return;
+			const next = datasetIds.get(value.dataset);
+			if (next !== undefined) value.dataset = next;
+		};
+		const rewritePayload = (payload: Record<string, unknown>): void => {
+			if (isRecord(payload.chart)) rewriteDataset(payload.chart.data);
+			if (isRecord(payload.metric)) rewriteDataset(payload.metric.data);
+			rewriteDataset(payload.table);
+		};
+		for (const slide of recordSlides) {
+			if (!isRecord(slide)) continue;
+			rewriteSlideLinks(slide, (id) => slideIds.get(id) ?? id);
+			rewritePayload(slide);
+			visitContentPayloads(slide, "", rewritePayload);
+		}
+		for (const slide of recordSlides) slides.push(slide);
 		if (isRecord(deck.presentation.assets)) for (const [key, value] of Object.entries(deck.presentation.assets)) if (!Object.hasOwn(assets, key)) assets[key] = value;
 	}
-	return { ...first.presentation, ...(Object.keys(assets).length ? { assets } : {}), slides };
+	return { ...first.presentation, ...(Object.keys(assets).length ? { assets } : {}), ...(datasets.size ? { datasets: Object.fromEntries(datasets) } : {}), slides };
 }
 
 /** Warnings and errors across decks, one entry per code, variable and path, with the records it hit. */
