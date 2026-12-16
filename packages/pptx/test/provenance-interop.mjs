@@ -111,6 +111,29 @@ try {
   assert.deepEqual(current.organization, {id: 'acme', name: 'Acme', logo: png});
   assert.deepEqual(current.slides.map(item => item.section), ['Intro', 'Intro']);
   assert.equal(current.slides[1].blocks[0].type, 'group');
+  // The known interop limit of design.align, pinned so a change to it shows. The document tag stores the current name align, not the
+  // 0.37 name contentAlignment that 0.11.6 knows: decisions.md (format-requests, FR-17), row "The name stored in PowerPoint files"
+  // (Coordinator, 2026-12-16, on the owner's rule of 2026-11-25: no compatibility layer for older importers). 0.11.6 therefore
+  // reports the unknown key and drops the whole document tag: the deck-level fields it stores (tone, purpose, organization, the
+  // font scheme) are not restored, while the slides keep their native text. This build restores everything.
+  {
+    const aligned = {name: 'Aligned', tone: 'formal', purpose: 'inform', organization: {id: 'acme', name: 'Acme'}, design: {fontScheme: 'arial', align: 'center'},
+      slides: [{title: 'One', blocks: [{type: 'text', text: 'Body'}]}]};
+    const exported = await toPptx(aligned, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
+    const stored = JSON.parse(Buffer.from(dec.decode(unzipSync(exported)['ppt/tags/opfDocument.xml']).match(/\bval="([^"]+)"/)[1], 'hex').toString('utf8'));
+    assert.deepEqual(stored.design, {fontScheme: 'arial', align: 'center'}, 'the document tag stores the current name align in its design');
+    const reports = [];
+    const older = await published.fromPptx(exported, {onDiagnostic: issue => reports.push(issue)});
+    assert.deepEqual(provenanceIssues(reports).map(({code, path, message}) => ({code, path, message})),
+      [{code: 'invalid-document-provenance', path: '', message: 'Unknown design field align. Ordinary import keeps the values observed in the PPTX.'}],
+      '0.11.6 reports design.align as an unknown design field, once');
+    assert.equal(older.tone, undefined, '0.11.6 drops the document tag: tone'); assert.equal(older.purpose, undefined, 'purpose');
+    assert.equal(older.organization, undefined, 'organization'); assert.equal(older.design.fontScheme, undefined, 'the font scheme');
+    assert.equal(older.design.align, undefined); assert.equal(older.design.contentAlignment, undefined);
+    assert.equal(older.name, 'Aligned'); assert.ok(JSON.stringify(older.slides[0]).includes('One') && JSON.stringify(older.slides[0]).includes('Body'), 'the slide keeps its native text');
+    const newer = await fromPptx(exported);
+    assert.deepEqual(newer.design, {fontScheme: 'arial', align: 'center'}); assert.equal(newer.tone, 'formal'); assert.deepEqual(newer.organization, {id: 'acme', name: 'Acme'});
+  }
   // Spec-gap P2: a design-fields export (cover logo, footer logo, picture bullets). FA-07 (0.14) made FontScheme roles
   // family strings, which importers before 0.14 do not read, so the scheme carries no role override here (design-fields.mjs
   // round-trips role overrides with this build). The current logical start/end furniture vocabulary is breaking:
