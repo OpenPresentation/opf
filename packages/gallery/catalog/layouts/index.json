@@ -3,7 +3,7 @@
   "kind": "layouts",
   "version": "1",
   "description": "The built-in slide layouts of OPF 0.19: 44 region-list templates (opf-layout/v2) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
-  "contentSha256": "9d52dc866e5cdf8827b10bb0e2a629782ebe33cc81360b8c576c217c417f131e",
+  "contentSha256": "b234ce6c3eda7337038ce3489ee49004fdbd3f0d33770ff33527ef40fed946db",
   "records": [
     {
       "id": "cover",

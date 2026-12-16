@@ -373,7 +373,8 @@
             "Openers and closers"
           ],
           "design": {
-            "align": "start"
+            "align": "start",
+            "imageFit": "cover"
           },
           "direction": "row",
           "regions": [
