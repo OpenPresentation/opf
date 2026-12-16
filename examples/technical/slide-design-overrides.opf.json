@@ -11,7 +11,7 @@
     "background": "light1",
     "titleAlignment": "start",
     "contentAlignment": "start",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character"
   },
@@ -27,7 +27,7 @@
     {
       "title": "Carded Content Override",
       "design": {
-        "contentBox": true,
+        "surface": "card",
         "contentAlignment": "center",
         "titleAlignment": "center"
       },

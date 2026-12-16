@@ -98,6 +98,11 @@ export interface LayoutRegion {
   /** FR-15 (anchor): `anchor.x`, where a picture shown whole or a video sits side to side; absent: the middle. */
   anchorX?: RegionAnchorX;
   empty: 'collapse' | 'keep';
+  /**
+   * FR-14: the region's own surface (opf.schema.json Surface), drawn over its whole cell behind its content: a preset (`card`, `emphasis`,
+   * `none`) or a SurfaceStyle object. Absent: the design's cards decide. A bled region has none.
+   */
+  surface?: unknown;
 }
 
 /** One named area of the compiled grid: its top-left cell and its span, in logical (left-to-right) columns. */
@@ -211,6 +216,7 @@ export function layoutRegion(name: string, value: unknown, inherited?: Inherited
     anchor: anchorY(entry.anchor) ?? inherited?.y ?? 'top',
     ...(anchorX(entry.anchor) ?? inherited?.x ? { anchorX: (anchorX(entry.anchor) ?? inherited?.x)! } : {}),
     empty: entry.empty === 'keep' ? 'keep' : 'collapse',
+    ...(entry.bleed !== true && (['card', 'emphasis', 'none'].includes(entry.surface as string) || (entry.surface !== null && typeof entry.surface === 'object' && !Array.isArray(entry.surface))) ? { surface: entry.surface } : {}),
   };
 }
 

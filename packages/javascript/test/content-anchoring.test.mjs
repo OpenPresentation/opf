@@ -70,7 +70,7 @@ test('six metrics share value and label baselines within two grid rows despite u
 });
 test('explicit readability floor and card insets remain respected by anchored quote and metric fits',()=>{
  for(const flow of ['column','grid']){
-  const result=compose('middle',[{quote},{metric:{value:52,label:'Trial users'}}],flow,{minFontSizePx:24,contentBox:true});
+  const result=compose('middle',[{quote},{metric:{value:52,label:'Trial users'}}],flow,{minFontSizePx:24,surface:'card'});
   assert.equal(result.diagnostics.length,0);
   for(const item of result.items){const internal=item.quoteLayout??item.metricLayout;assert.ok(internal.parts.every(p=>p.fit.fontSize>=24));assert.ok(internal.bounds.y+internal.bounds.height<=item.box.y+item.box.height+.01);assert.ok(item.box.y>=item.frameBox.y);assert.ok(item.box.y+item.box.height<=item.frameBox.y+item.frameBox.height+.01);}
  }

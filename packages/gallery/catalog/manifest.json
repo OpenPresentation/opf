@@ -65,10 +65,10 @@
     "layouts": {
       "mode": "mirror",
       "records": 44,
-      "contentSha256": "5e10cb6a9d22d76a49291e8a06d4ccff0fe45c53293a929ca21279764de9be3e",
+      "contentSha256": "48fe3b85040d172e539d11b9671ee26b4fc68dafc0b623383701719708a3b2e0",
       "gallery": {
         "records": 44,
-        "contentSha256": "5e10cb6a9d22d76a49291e8a06d4ccff0fe45c53293a929ca21279764de9be3e"
+        "contentSha256": "48fe3b85040d172e539d11b9671ee26b4fc68dafc0b623383701719708a3b2e0"
       }
     },
     "narratives": {

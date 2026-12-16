@@ -42,14 +42,14 @@ for (const [name, deck, expected] of cases) {
 }
 
 // The geometry the preview draws from is the same one every engine reads.
-const bound = resolvePresentation(deckOf(layout({ titleAlignment: 'center', contentAlignment: 'center', contentBox: true, imageFit: 'cover', listBullet: 'character' }))).slides[0];
-assert.deepEqual({ ...bound.geometry.design.sources }, { titleAlignment: 'layout', contentAlignment: 'layout', contentBox: 'layout', imageFit: 'layout', listBullet: 'layout' });
+const bound = resolvePresentation(deckOf(layout({ titleAlignment: 'center', contentAlignment: 'center', surface: 'card', imageFit: 'cover', listBullet: 'character' }))).slides[0];
+assert.deepEqual({ ...bound.geometry.design.sources }, { titleAlignment: 'layout', contentAlignment: 'layout', surface: 'layout', imageFit: 'layout', listBullet: 'layout' });
 
-// contentBox: the layout asks for cards; the deck's false removes them and the slide's true adds them back.
+// surface: the layout asks for cards; the deck's none removes them and the slide's card adds them back.
 const cards = (deck) => [...toSvg(deck, 1, { trace: true }).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length;
-assert.equal(cards(deckOf(layout({ contentBox: true }))), 1, 'layout contentBox draws a card');
-assert.equal(cards(deckOf(layout({ contentBox: true }), {}, { contentBox: false })), 0, 'deck contentBox false removes it');
-assert.equal(cards(deckOf(layout({ contentBox: false }), { design: { contentBox: true } })), 1, 'slide contentBox true adds it');
+assert.equal(cards(deckOf(layout({ surface: 'card' }))), 1, 'layout surface card draws a card');
+assert.equal(cards(deckOf(layout({ surface: 'card' }), {}, { surface: 'none' })), 0, 'deck surface none removes it');
+assert.equal(cards(deckOf(layout({ surface: 'none' }), { design: { surface: 'card' } })), 1, 'slide surface card adds it');
 assert.equal(cards(deckOf(layout({}))), 0, 'engine default draws no card');
 
 // imageFit (FA-22): cover covers the frame, contain shows the whole image, stretch fills it.
@@ -71,4 +71,4 @@ assert.equal(bullets(listDeck({ listBullet: 'image' })), 2, 'layout picture bull
 assert.equal(bullets(listDeck({ listBullet: 'image' }, { listBullet: 'character' })), 0, 'deck character over layout image');
 assert.equal(bullets(listDeck({})), 0, 'engine default draws glyph markers');
 
-console.log(`Layout design applied: ${checked} text fields at the layout, deck or slide alignment; contentBox, imageFit and listBullet follow the same merge.`);
+console.log(`Layout design applied: ${checked} text fields at the layout, deck or slide alignment; surface, imageFit and listBullet follow the same merge.`);

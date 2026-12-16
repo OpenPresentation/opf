@@ -91,7 +91,7 @@ test('LH-135: only a set of 2 to 5 labeled tiers is drawn as cards', () => {
 });
 
 test('LH-135: a tier with emphasis keeps LH-06 surface; the other tiers stay cards', () => {
-  const marked = [tiers[0], { ...tiers[1], emphasis: true }, tiers[2]];
+  const marked = [tiers[0], { ...tiers[1], surface: 'emphasis' }, tiers[2]];
   const result = composeSlide({ title: 'Plans', blocks: inRegions(marked) }, { layout: layouts['three-column'] });
   assert.ok(result.emphasis, 'one emphasis surface');
   assert.ok(result.items.filter((item) => item.path.startsWith('slides.0.blocks.1.')).every((item) => item.emphasis));

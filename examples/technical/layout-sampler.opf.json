@@ -1853,7 +1853,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": {
@@ -1920,7 +1920,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": {
@@ -2005,7 +2005,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",
@@ -2040,7 +2040,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -2103,7 +2103,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -2181,7 +2181,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false,
+            "surface": "none",
             "listBullet": "none"
           },
           "direction": "column",
@@ -2252,7 +2252,7 @@
             "Numbers"
           ],
           "design": {
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": {
@@ -2652,7 +2652,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -2691,7 +2691,7 @@
           ],
           "design": {
             "listBullet": "none",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": {

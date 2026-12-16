@@ -395,6 +395,8 @@ Acceptance:
 
 Progress log:
 
+- 2026-12-05: opf#1622 (branch `codex/fr-14-surface`) has the key, the rename with `opf fix`, the contrast check, the PowerPoint export and import and the editor control. The schema review of 2026-12-05 is answered with its recommendations (decisions.md, "0.38.0", FR-14): `"none"` is no surface at every level, honest contrast on translucent, gradient and picture surfaces, `opf/surface-ignored`, `preset: "card"`, logical `BoxPadding`, region emphasis counted, chart colors on the surface. Q1 and Q7 wait for the owner's pictures; the merge waits for the owner and the reseal of the reference route (stage 18, behind FR-18).
+
 ## FR-15: block anchor, alignment and distribution (F11)
 
 Content centered beside a picture, entries spread over the height, and tracks shared across a row of groups were all done by measuring and padding.

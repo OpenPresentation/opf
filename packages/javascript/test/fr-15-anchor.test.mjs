@@ -169,7 +169,7 @@ test('validate warns where a key has no effect and names the key that would work
 });
 
 test('stretch makes a card the height of the row where its siblings hug their text, at the type size the row has without it', () => {
-  const row = (y) => ({ title: 'Cards', design: { contentBox: true }, composition: { mode: 'row', ...(y ? { anchor: { y } } : {}) }, blocks: [{ text: 'Ten seats, shared folders, chat support and a named contact for the first month.' }, { text: 'Two seats.' }] });
+  const row = (y) => ({ title: 'Cards', design: { surface: 'card' }, composition: { mode: 'row', ...(y ? { anchor: { y } } : {}) }, blocks: [{ text: 'Ten seats, shared folders, chat support and a named contact for the first month.' }, { text: 'Two seats.' }] });
   const stretched = (slide) => ({ ...slide, blocks: [slide.blocks[0], { ...slide.blocks[1], anchor: { y: 'stretch' } }] });
   const hugging = compose(row('top')), placed = compose(stretched(row('top')));
   const frame = (result, index) => item(result, `slides.0.blocks.${index}.text`).frameBox;
@@ -181,7 +181,7 @@ test('stretch makes a card the height of the row where its siblings hug their te
 
 test('in a grid of cards, anchor y moves the cards and keeps the type size the grid has without it (FR-15 defect: the text grew)', () => {
   const notes = [{ text: 'Open at six.' }, { text: 'The rye sells out before nine on most days, so we now bake two rounds.' }, { text: 'Closed on Mondays.' }, { text: 'Cash and cards.' }];
-  const grid = (y) => ({ title: 'Good to know', design: { contentBox: true }, composition: { mode: 'grid', columns: 2, ...(y ? { anchor: { y } } : {}) }, blocks: notes });
+  const grid = (y) => ({ title: 'Good to know', design: { surface: 'card' }, composition: { mode: 'grid', columns: 2, ...(y ? { anchor: { y } } : {}) }, blocks: notes });
   const base = sizes(compose(grid()));
   for (const y of ['top', 'middle', 'bottom', 'stretch']) assert.equal(sizes(compose(grid(y))), base, `grid anchor y ${y}`);
   const top = item(compose(grid('top')), 'slides.0.blocks.0.text').box.y, bottom = item(compose(grid('bottom')), 'slides.0.blocks.0.text').box.y;
@@ -311,7 +311,7 @@ test('an equal 2x3 grid anchored top starts at the body top; a dense 3x3 grid th
   const frames = (result) => [...new Map(result.items.filter((entry) => entry.frameBox).map((entry) => [JSON.stringify(entry.frameBox), entry.frameBox])).values()];
   const span = (result) => { const boxes = frames(result); return [Math.min(...boxes.map((box) => box.y)), Math.max(...boxes.map((box) => box.y + box.height))]; };
   const sizes = (result) => [...new Set(result.items.filter((entry) => entry.field === 'text' && entry.text).map((entry) => entry.text.fontSize))];
-  const grid = (title, texts, y) => compose({ title, design: { contentBox: true }, composition: { mode: 'grid', columns: 3, ...(y ? { anchor: { y } } : {}) }, blocks: texts.map((text) => ({ text })) });
+  const grid = (title, texts, y) => compose({ title, design: { surface: 'card' }, composition: { mode: 'grid', columns: 3, ...(y ? { anchor: { y } } : {}) }, blocks: texts.map((text) => ({ text })) });
   const equal = ['Beds', 'Water', 'Tools', 'Compost', 'Seeds', 'Paths'].map((name) => `${name}: ask at the shed on Saturdays.`);
   const loose = grid('Ask at the shed', equal), top = grid('Ask at the shed', equal, 'top');
   assert.equal(frames(top).length, 6);

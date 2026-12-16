@@ -177,7 +177,7 @@
         {
           "type": "group",
           "icon": "lucide:chart-bar",
-          "emphasis": true,
+          "surface": "emphasis",
           "blocks": [
             {
               "type": "chart",
@@ -335,7 +335,7 @@
         {
           "region": "second",
           "id": "after",
-          "emphasis": true,
+          "surface": "emphasis",
           "items": [
             "One owner",
             "Same-day answer"
@@ -377,7 +377,7 @@
       "id": "padding-sides",
       "title": "Cards that run to the foot of the slide",
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "composition": {
         "padding": {
@@ -516,7 +516,7 @@
       "id": "block-stretch",
       "title": "Two cards hug their text, one stretched to the row",
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "composition": {
         "mode": "row",

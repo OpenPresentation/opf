@@ -14,7 +14,7 @@
     "dimensions": "16:10",
     "background": "light1",
     "titleAlignment": "start",
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "contain",
     "listBullet": "character"
   },
