@@ -846,6 +846,28 @@ function labWithLightness(l: number, a: number, b: number): string {
   return hexOfChannels(linear.map(channel => fromLinear(Math.max(0, Math.min(1, channel)))));
 }
 
+/**
+ * DD-41: `color` moved along the CIE L* axis to the nearest lightness whose relative luminance is at least `luminance` (`side` 'above') or
+ * at most it ('below'), checked on the rounded hex: its CIELAB hue kept and its chroma as high as sRGB allows at that lightness (clamped to
+ * the gamut, not scaled), so a vivid color lightened far loses chroma. The color itself when it already is there; undefined when it is not
+ * an opaque color.
+ */
+export function shadeToLuminance(color: string, luminance: number, side: 'above' | 'below'): string | undefined {
+  const channels = opaqueChannels(color);
+  if (!channels) return undefined;
+  const meets = (hex: string) => { const value = (colorContrast(hex, '#000000') ?? 1) * .05 - .05; return side === 'above' ? value >= luminance : value <= luminance; };
+  const start = hexOfChannels(channels);
+  if (meets(start)) return start;
+  const [l, a, b] = labOf(channels);
+  for (let step = 1; step <= 400; step++) {
+    const target = side === 'above' ? l + step / 4 : l - step / 4;
+    if (target < 0 || target > 100) break;
+    const candidate = labWithLightness(target, a, b);
+    if (meets(candidate)) return candidate;
+  }
+  return side === 'above' ? '#FFFFFF' : '#000000';
+}
+
 /** CIE76 difference of two opaque #RRGGBB colors (0 when either is not opaque). */
 function labDifference(a: Lab, b: Lab): number { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
 
