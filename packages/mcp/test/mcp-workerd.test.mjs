@@ -70,9 +70,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
 	// The unminified and minified ceilings still hold, 0.27% and 0.63% above the branch.
 	// FR-10 (above) sets it to 1,339,000.
-	// FR-20 (chart colors as written, opf#1627), measured on 2026-12-16 (vetoable): the chart color keys, the contrast rule's backdrop
-	// and the unresolved-color rule bring the lean Worker to 1,340,639 gzip bytes on the branch (no MCP source changed); main sits just
-	// under the old ceiling. It comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,381,000.
+	// FR-21 (#1613, sized blocks at their region's anchor), measured on 2026-12-16 (vetoable, release operator): CI on the branch head ff5f7f792 measures 1,340,113 gzip bytes, over
+	// 1,339,000; main already sits within 0.07% of that ceiling. The growth is FR-21 (#1613, sized blocks at their region's anchor)'s own engine code, so the ceiling comes back to the 3%
+	// headroom over the head's bytes, rounded up to 1,000 bytes: 1,381,000. The unminified and minified ceilings are unchanged.
 	assert.ok(compressed < 1_381_000, `${compressed} gzip bytes`);
 });
 

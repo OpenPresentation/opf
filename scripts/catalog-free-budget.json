@@ -1,56 +1,56 @@
 {
-  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-10 (2026-11-25, vetoable): each entry that draws dates (it bundles furniture-fields.ts) carries the date-name table (src/date-name-data.ts, the month and weekday names and the long date pattern of 88 languages, read from ICU 78.3 / CLDR 48.0 by scripts/build-date-names.mjs; 36,431 source bytes, 12,664 gzipped alone) and its lookup. Its limit was raised by the table's measured gzip cost in that entry, not by a general headroom: browser +14004, composition +14134, convert +14019, deck +13971, ids +13883, markdown +13987, pagination +14239, patch +13977, validator +14007, yaml +14067. An entry that does not format dates does not carry the table. DD-01 (2026-12-05): composition carries the scheme-color fallback for chart text (textColorForFill tries the scheme primary, text and background colors before black or white) and the gauge band spacing; its entry was re-measured and given the usual 3% headroom. E3 (2026-12-04): composition +400 for the written-size text fit of shapes, overlays and table cells and the like-sibling rule (measured +364 gzipped over the earlier budget). FR-20 (2026-12-05): data, format and schema carry the chart color keys (colorBy, colorContrast, the highlight colors) and the quoted literals of number formats; every entry was re-measured and given the usual 3% headroom. FR-20 review (2026-12-05): chart-color-unresolved, the chart color backdrop through the DD-26 sources and the number format quote repair, re-measured.",
+  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-10 (2026-11-25, vetoable): each entry that draws dates (it bundles furniture-fields.ts) carries the date-name table (src/date-name-data.ts, the month and weekday names and the long date pattern of 88 languages, read from ICU 78.3 / CLDR 48.0 by scripts/build-date-names.mjs; 36,431 source bytes, 12,664 gzipped alone) and its lookup. Its limit was raised by the table's measured gzip cost in that entry, not by a general headroom: browser +14004, composition +14134, convert +14019, deck +13971, ids +13883, markdown +13987, pagination +14239, patch +13977, validator +14007, yaml +14067. An entry that does not format dates does not carry the table. DD-01 (2026-12-05): composition carries the scheme-color fallback for chart text (textColorForFill tries the scheme primary, text and background colors before black or white) and the gauge band spacing; its entry was re-measured and given the usual 3% headroom. E3 (2026-12-04): composition +400 for the written-size text fit of shapes, overlays and table cells and the like-sibling rule (measured +364 gzipped over the earlier budget). FR-20 (2026-12-05): data, format and schema carry the chart color keys (colorBy, colorContrast, the highlight colors) and the quoted literals of number formats; every entry was re-measured and given the usual 3% headroom. FR-20 review (2026-12-05): chart-color-unresolved, the chart color backdrop through the DD-26 sources and the number format quote repair, re-measured. FR-21 (2026-12-04): composition and schema carry the block size (the BlockSize schema, its reading and placement, the size checks); both were re-measured and given the usual 3% headroom. FR-20 merged with FR-21 (2026-12-16): every entry re-measured with --update and given the usual 3% headroom.",
   "entries": {
-    "browser": 721939,
-    "composition": 349611,
-    "convert": 606598,
+    "browser": 729173,
+    "composition": 352243,
+    "convert": 612366,
     "data": 23183,
-    "deck": 644461,
+    "deck": 650149,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
-    "format": 80268,
-    "ids": 589417,
-    "markdown": 640383,
-    "pagination": 592340,
-    "patch": 586956,
-    "precompiled": 221982,
-    "schema": 108902,
-    "schema-engine-ajv": 149373,
-    "schema-engine-precompiled": 222010,
-    "schemas": 104025,
+    "format": 80346,
+    "ids": 594951,
+    "markdown": 646070,
+    "pagination": 598043,
+    "patch": 592438,
+    "precompiled": 222095,
+    "schema": 109023,
+    "schema-engine-ajv": 149490,
+    "schema-engine-precompiled": 222121,
+    "schemas": 104144,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
     "shape-geometry": 36545,
-    "source": 241880,
+    "source": 244561,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 586577,
-    "yaml": 623963
+    "validator": 592042,
+    "yaml": 629621
   },
   "measured": {
     "browser": {
-      "minified": 2147617,
-      "gzip": 700911
+      "minified": 2167734,
+      "gzip": 707934
     },
     "composition": {
-      "minified": 951842,
-      "gzip": 339428
+      "minified": 959577,
+      "gzip": 341983
     },
     "convert": {
-      "minified": 1784162,
-      "gzip": 588930
+      "minified": 1800300,
+      "gzip": 594530
     },
     "data": {
       "minified": 66856,
       "gzip": 22507
     },
     "deck": {
-      "minified": 1901159,
-      "gzip": 625690
+      "minified": 1917301,
+      "gzip": 631212
     },
     "diagram-engine-eager": {
       "minified": 759883,
@@ -65,60 +65,60 @@
       "gzip": 6068
     },
     "docs": {
-      "minified": 2204236,
-      "gzip": 740257
+      "minified": 1798410,
+      "gzip": 596974
     },
     "examples": {
-      "minified": 5666611,
-      "gzip": 2959243
+      "minified": 1990082,
+      "gzip": 398841
     },
     "font-policy": {
       "minified": 61014,
       "gzip": 15817
     },
     "format": {
-      "minified": 275451,
-      "gzip": 77930
+      "minified": 275604,
+      "gzip": 78005
     },
     "ids": {
-      "minified": 1736373,
-      "gzip": 572249
+      "minified": 1752515,
+      "gzip": 577622
     },
     "markdown": {
-      "minified": 1889578,
-      "gzip": 621731
+      "minified": 1905712,
+      "gzip": 627252
     },
     "pagination": {
-      "minified": 1743766,
-      "gzip": 575087
+      "minified": 1759901,
+      "gzip": 580624
     },
     "patch": {
-      "minified": 1731634,
-      "gzip": 569860
+      "minified": 1747776,
+      "gzip": 575182
     },
     "precompiled": {
-      "minified": 1419939,
-      "gzip": 215516
+      "minified": 1420143,
+      "gzip": 215626
     },
     "repo-readme": {
-      "minified": 20316,
-      "gzip": 7348
+      "minified": 19039,
+      "gzip": 6837
     },
     "schema": {
-      "minified": 383643,
-      "gzip": 105730
+      "minified": 383847,
+      "gzip": 105847
     },
     "schema-engine-ajv": {
-      "minified": 520383,
-      "gzip": 145022
+      "minified": 520587,
+      "gzip": 145135
     },
     "schema-engine-precompiled": {
-      "minified": 1419986,
-      "gzip": 215543
+      "minified": 1420190,
+      "gzip": 215651
     },
     "schemas": {
-      "minified": 371689,
-      "gzip": 100995
+      "minified": 371893,
+      "gzip": 101110
     },
     "shape-catalog": {
       "minified": 12018,
@@ -137,8 +137,8 @@
       "gzip": 35480
     },
     "source": {
-      "minified": 791025,
-      "gzip": 234834
+      "minified": 798992,
+      "gzip": 237437
     },
     "spec-files": {
       "minified": 5164,
@@ -153,12 +153,12 @@
       "gzip": 20
     },
     "validator": {
-      "minified": 1729401,
-      "gzip": 569492
+      "minified": 1745543,
+      "gzip": 574798
     },
     "yaml": {
-      "minified": 1843533,
-      "gzip": 605789
+      "minified": 1859673,
+      "gzip": 611282
     }
   }
 }
