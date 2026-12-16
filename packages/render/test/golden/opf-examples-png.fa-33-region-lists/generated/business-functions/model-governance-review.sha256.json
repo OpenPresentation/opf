@@ -1,0 +1,53 @@
+{
+  "deck": "generated/business-functions/model-governance-review.opf.json",
+  "entries": {
+    "generated/business-functions/model-governance-review.opf.json#0": {
+      "sha256": "0b3e469fafd5940d98f497480d63267fa43c1409bf21f96b468901c06c635a11",
+      "bytes": 4966
+    },
+    "generated/business-functions/model-governance-review.opf.json#1": {
+      "sha256": "92d0053a91792dbf97718f200c94c486ec7618206ce3cc47675e3fcdf0f43a7b",
+      "bytes": 7234
+    },
+    "generated/business-functions/model-governance-review.opf.json#2": {
+      "sha256": "07de78af113c436675299ef14864ad335827110e9962852737f548380e49d923",
+      "bytes": 6025
+    },
+    "generated/business-functions/model-governance-review.opf.json#3": {
+      "sha256": "a5fe3546c44eb98783f91c8dfadda4cbef22b094c4b9a55fee249ada9436073d",
+      "bytes": 7466
+    },
+    "generated/business-functions/model-governance-review.opf.json#4": {
+      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
+      "bytes": 6787
+    },
+    "generated/business-functions/model-governance-review.opf.json#5": {
+      "sha256": "1828ecee925daeecde0dd9e88c5056c694d7be8792fad803643526d845a863cd",
+      "bytes": 10473
+    },
+    "generated/business-functions/model-governance-review.opf.json#6": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/business-functions/model-governance-review.opf.json#7": {
+      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
+      "bytes": 11752
+    },
+    "generated/business-functions/model-governance-review.opf.json#8": {
+      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
+      "bytes": 7705
+    },
+    "generated/business-functions/model-governance-review.opf.json#9": {
+      "sha256": "364506a0bdf14b8d7e046365678b40cb46f5a0ab1cf984959c9a46d255736ea8",
+      "bytes": 7858
+    },
+    "generated/business-functions/model-governance-review.opf.json#10": {
+      "sha256": "8cada8e8f81f3e58050795d9f275c2f4645d8f95d0023e349353d27e0ab2111e",
+      "bytes": 9157
+    },
+    "generated/business-functions/model-governance-review.opf.json#11": {
+      "sha256": "8b90a325d7c4480027cdee815a1162f6d9a075782c64824e9ab8bdd26d8a2442",
+      "bytes": 5939
+    }
+  }
+}

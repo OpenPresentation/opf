@@ -1,0 +1,53 @@
+{
+  "deck": "generated/business-functions/identity-incident-executive-brief.opf.json",
+  "entries": {
+    "generated/business-functions/identity-incident-executive-brief.opf.json#0": {
+      "sha256": "d026b3c7885beb79ca1a8529728373fc393ae8458bfba8621d22ef1edf0c0177",
+      "bytes": 5506
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#1": {
+      "sha256": "32e69b2fcb626013efc5ff827008661ef95bf1f3270183b8e8478d38ddd2b260",
+      "bytes": 7186
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#2": {
+      "sha256": "7819f9018caa426f51f85a030d605b4ffdae8b62aac67e7740f4571446ffe2a9",
+      "bytes": 8278
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#3": {
+      "sha256": "39d19dd8b0aca0105b825d885322b18642371ec94ef2a941e5dc6639b3bdbed5",
+      "bytes": 9762
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#4": {
+      "sha256": "a4dac43e2b5a77bdb0b50bf0f1c8252cb62a201f82c1ccb06244ee927c174d75",
+      "bytes": 11752
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#5": {
+      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
+      "bytes": 3228
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#6": {
+      "sha256": "7ef8a23e7c7a083aa37add02220b71c17a56e4cd3926dddfa6e0525c78536c20",
+      "bytes": 11522
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#7": {
+      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
+      "bytes": 8010
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#8": {
+      "sha256": "fc8dd3fa617104bf6f547961dd090662642c98cff1d9f5397bfb2620d516cccf",
+      "bytes": 7919
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#9": {
+      "sha256": "9fc8767245e62e71f4d2ad589036112718ff62c08e28c7ca7720311b862584da",
+      "bytes": 6077
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#10": {
+      "sha256": "20688b1730b54a8aa1e2c36f664fd02ac91b556f25d6cc6409ec94a44cd2f4cd",
+      "bytes": 5646
+    },
+    "generated/business-functions/identity-incident-executive-brief.opf.json#11": {
+      "sha256": "1e73324d78e51f127752b58a0f263de46de37e72fabdd9be9d42536511dd900f",
+      "bytes": 6353
+    }
+  }
+}

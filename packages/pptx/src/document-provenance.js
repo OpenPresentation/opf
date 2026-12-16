@@ -289,6 +289,26 @@ function withResolvedRelationships(node, rels, entries) {
   }));
 }
 
+// I6 (decks study): a PowerPoint save drops a picture crop's zero edges (a:srcRect l="0" t="0" ...), and the element when no edge is
+// left. The background evidence is also compared with the export's forms rebuilt from such a copy, never stored: 'edges' gives every
+// a:srcRect its missing edges as 0, and a stretched picture fill without one an a:srcRect with four zero edges (a back picture's crop,
+// src/image-provenance.js, always writes all four); 'element' gives a stretched picture fill without an a:srcRect the empty one the
+// slide background fill writes for an uncropped picture (src/background.js). Both are the identity on the export's own forms. The
+// whitespace the export writes inside a back picture (p:pic) cannot be rebuilt, so a saved back picture still reads as changed.
+const CROP_EDGES = ['l', 't', 'r', 'b'];
+function withCropEdges(node, form) {
+  if (Array.isArray(node)) return node.map(item => withCropEdges(item, form));
+  if (!object(node)) return node;
+  const out = Object.fromEntries(Object.entries(node).map(([key, value]) => {
+    if (key === 'a:srcRect' && form === 'edges' && object(value)) return [key, {...Object.fromEntries(CROP_EDGES.map(edge => [edge, '0'])), ...value}];
+    if (/^(?:[ap]:)?blipFill$/.test(key) && object(value) && value['a:stretch'] !== undefined && value['a:srcRect'] === undefined) {
+      return [key, {...withCropEdges(value, form), 'a:srcRect': form === 'edges' ? Object.fromEntries(CROP_EDGES.map(edge => [edge, '0'])) : ''}];
+    }
+    return [key, withCropEdges(value, form)];
+  }));
+  return out;
+}
+
 function box(xfrm, frame) {
   if (!object(xfrm)) return 'inherit';
   const off = xfrm['a:off'], ext = xfrm['a:ext'];
@@ -346,7 +366,8 @@ function nativeListIdentity(entries, path) {
   return hash(canonical(array(tree?.['p:sp']).filter(node => /^OPF list /.test(node?.['p:nvSpPr']?.['p:cNvPr']?.name ?? '')).map(node => [node['p:nvSpPr']['p:cNvPr'].name, box(node?.['p:spPr']?.['a:xfrm'])])));
 }
 
-function nativeSlide(entries, path, includeRunStyles = true) {
+// `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores.
+function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
   const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
@@ -356,10 +377,12 @@ function nativeSlide(entries, path, includeRunStyles = true) {
   const backgroundObjects = [...named(tree?.['p:pic'], 'p:nvPicPr').map(node => ({spPr: node['p:spPr'], blipFill: node['p:blipFill']})),
     ...named(tree?.['p:sp'], 'p:nvSpPr').map(node => ({spPr: node['p:spPr']}))];
   const background = backgroundObjects.length ? {bg: cSld?.['p:bg'] ?? null, objects: backgroundObjects} : cSld?.['p:bg'] ?? null;
+  const backgroundHash = form => hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(background), form) : withoutExtensions(background), rels, entries)));
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
-    background: hash(canonical(withResolvedRelationships(withoutExtensions(background), rels, entries))),
+    background: backgroundHash(),
+    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element')]} : {}),
     style: hash(styleSignature(withoutExtensions(tree ?? null)))
   };
 }
@@ -1196,7 +1219,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       const found = readTag(entries, root?.['p:cSld']?.['p:custDataLst'], rels, SLIDE_TAG);
       if (found.missing) return null;
       // A legacy record walked its cells in the order of its own (left/right) keys: import rebuilds them in that order (rebuildContent).
-      return {record: remapMedia(validateSlide(found.value), entries), native: nativeSlide(entries, path), regionOrder: legacyRegionOrder(found.value)};
+      return {record: remapMedia(validateSlide(found.value), entries), native: nativeSlide(entries, path, true, {saved: true}), regionOrder: legacyRegionOrder(found.value)};
     } catch (error) {
       report({code: 'invalid-document-provenance', path: `slides.${index}`, message: `${error.message} This slide keeps the values observed in the PPTX.`});
       return null;
@@ -1414,7 +1437,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       const value = restorable(`slides.${index}.design.${key}`, recordDesign[key]);
       if (value !== undefined) group(`slides.${index}.design.${key}`, [set(at('design', key), value)]);
     }
-    const backgroundMatch = record.native.background === observed.background;
+    const backgroundMatch = record.native.background === observed.background || array(observed.savedBackgrounds).includes(record.native.background);
     if (recordDesign.background !== undefined) {
       if (!backgroundMatch) { changed(`slides.${index}.design.background`, `The slide background changed since export, so slides.${index}.design.background ${label(recordDesign.background)} was not restored; the slide keeps its observed background.`); continue; }
       const value = restorable(`slides.${index}.design.background`, recordDesign.background);

@@ -1,0 +1,1114 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Water Stewardship Grower Brief",
+  "description": "Water Stewardship Grower Brief is a fictional OPF example for agriculture teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "water-stewardship-grower-brief",
+  "language": "en-AU",
+  "audience": [
+    "general-public",
+    {
+      "id": "media",
+      "attentionBudgetMinutes": 25,
+      "technicalFluency": "mixed",
+      "decisionPower": "advisory",
+      "recommendedNarratives": [
+        "company-intro"
+      ],
+      "recommendedTones": [
+        "authoritative"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "report",
+    "outcome": "Align growers on irrigation telemetry and drought response",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "authoritative",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "water-stewardship-grower-brief-arc",
+  "design": {
+    "theme": "night",
+    "colorScheme": {
+      "id": "forest-green",
+      "primary": "#545556",
+      "secondary": "#545659",
+      "accent": "#784D05",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "calibri",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "16:9",
+    "background": {
+      "type": "pattern",
+      "pattern": {
+        "preset": "wdUpDiag",
+        "foregroundColor": "#CBD5E1",
+        "backgroundColor": "#FFFFFF"
+      },
+      "opacity": 0.18
+    },
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "contain",
+    "listBullet": "image"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Agriculture",
+      "title": "Water Stewardship Grower Brief",
+      "subtitle": "Sunfield Cooperative Agriculture",
+      "notes": "Open by naming the decision: Align growers on irrigation telemetry and drought response."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Sunfield Cooperative should focus the next cycle on ",
+        {
+          "text": "align growers on irrigation telemetry and drought response",
+          "bold": true,
+          "color": "#545556"
+        },
+        " while making the operating tradeoffs clear to agriculture stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "combo",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              19,
+              16
+            ],
+            [
+              "Q2",
+              23,
+              18
+            ],
+            [
+              "Q3",
+              26,
+              20
+            ],
+            [
+              "Q4",
+              30,
+              22
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Agriculture",
+            "Program lead",
+            "Watch",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "At risk",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "On track",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Agriculture execution path",
+        "description": "Major milestones for Sunfield Cooperative.",
+        "events": [
+          {
+            "when": "Jun",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Jul",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Aug",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Sep",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8-regions",
+      "section": "Operating model",
+      "title": "Operating Model",
+      "blocks": [
+        {
+          "region": "top:start",
+          "metric": {
+            "value": "31%",
+            "label": "Primary signal",
+            "description": "Align growers on irrigation telemetry and drought response",
+            "trend": "flat"
+          }
+        },
+        {
+          "region": "top:center+end",
+          "text": [
+            "Sunfield Cooperative should focus the next cycle on ",
+            {
+              "text": "align growers on irrigation telemetry and drought response",
+              "bold": true,
+              "color": "#545556"
+            },
+            " while making the operating tradeoffs clear to agriculture stakeholders."
+          ]
+        },
+        {
+          "region": "middle+bottom:start",
+          "quote": {
+            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
+            "attribution": "Agriculture working group",
+            "source": "Stakeholder interview"
+          }
+        },
+        {
+          "region": "middle+bottom:center+end",
+          "table": {
+            "columns": [
+              "Workstream",
+              "Owner",
+              "Status",
+              "Decision"
+            ],
+            "rows": [
+              [
+                "Agriculture",
+                "Program lead",
+                "Watch",
+                "Continue"
+              ],
+              [
+                "Data and reporting",
+                "Analytics",
+                "At risk",
+                "Tighten metric definitions"
+              ],
+              [
+                "Field adoption",
+                "Operations",
+                "On track",
+                "Add weekly office hours"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
+    },
+    {
+      "id": "s8-blocks",
+      "section": "Evidence",
+      "layout": "chart-beside",
+      "title": "Evidence Pack",
+      "blocks": [
+        {
+          "chart": {
+            "type": "radar",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Current",
+                "Baseline"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  28,
+                  25
+                ],
+                [
+                  "Q2",
+                  32,
+                  27
+                ],
+                [
+                  "Q3",
+                  35,
+                  29
+                ],
+                [
+                  "Q4",
+                  39,
+                  31
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "quote": {
+            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
+            "attribution": "Program sponsor",
+            "source": "Planning interview"
+          }
+        },
+        {
+          "metric": {
+            "value": "$4.8M",
+            "delta": "+$0.3M",
+            "trend": "up",
+            "label": "Illustrative result"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-video",
+      "section": "Context",
+      "layout": "image-beside",
+      "title": "Demo Moment",
+      "type": "video",
+      "video": {
+        "src": "asset:demo-video",
+        "title": "Agriculture walkthrough",
+        "description": "Short clip demonstrating the proposed agriculture workflow."
+      }
+    },
+    {
+      "id": "s8-code",
+      "section": "Appendix",
+      "layout": "code",
+      "title": "Decision Rule",
+      "code": {
+        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
+        "language": "ts",
+        "filename": "water-stewardship-grower-brief-rule.ts"
+      },
+      "hidden": false
+    },
+    {
+      "id": "s10",
+      "section": "Close",
+      "layout": "list",
+      "title": "Decision and Follow Through",
+      "items": [
+        [
+          "Commit to ",
+          {
+            "text": "align growers on irrigation telemetry and drought response",
+            "bold": true
+          }
+        ],
+        {
+          "text": "Name the sponsor and operating owner.",
+          "description": "Keep one person accountable for momentum."
+        },
+        {
+          "text": "Publish the progress rhythm.",
+          "description": "Use the same metric definitions every week."
+        },
+        {
+          "text": "Return with proof.",
+          "description": "Bring customer, employee, resident, or learner evidence into the next review."
+        }
+      ]
+    }
+  ],
+  "organization": [
+    {
+      "id": "sunfield-cooperative",
+      "name": "Sunfield Cooperative",
+      "logo": "asset:brand-logo",
+      "domain": "sunfield-cooperative.example",
+      "email": "hello@sunfield-cooperative.example",
+      "tagline": "Align growers on irrigation telemetry and drought response",
+      "role": "primary",
+      "socials": {
+        "tiktok": "@sunfield-cooperative"
+      }
+    },
+    {
+      "id": "sunfield-cooperative-partner",
+      "name": "Agriculture Partner Office",
+      "role": "partner",
+      "domain": "partner-sunfield-cooperative.example"
+    }
+  ],
+  "speaker": {
+    "id": "speaker",
+    "name": "Priya Raman",
+    "title": "Director of Strategy",
+    "organization": "sunfield-cooperative",
+    "bio": "Leads agriculture planning for Sunfield Cooperative.",
+    "socials": {
+      "tiktok": "@sunfield-cooperative-speaker"
+    }
+  },
+  "author": "OPF Example Generator",
+  "takeaway": "Align growers on irrigation telemetry and drought response",
+  "duration": 15,
+  "tags": [
+    "industries",
+    "agriculture",
+    "report",
+    "authoritative",
+    "dense"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPUlEQVR42u3dvWobWRiAYas+xSnVJC42nSCFKrvdewioi0CkHsSCB7tNp1puNogpU2znwq36hQ25gVRaUC5ATJFKGy2zhg1YsRzPzMnoeeCrLZgzL/PvkxMAAAAAAAAAAAAAAAA6KObZJObZMubZJubZtsZZxTxbxDwbHvobyyIMyyIsyiKsyiJsa5xNWYTl178zsTKg2+ELMc9ua47efTM9IH7TmqN339yWRQhWCnQzgG3F778ZPyB+45bidxdBKwW6edq7bXnWMc96e+LXK4uwbjmAW6fD0L0ALhMI4G5GewI4SiB+u1laMdCtAG4SCeBsTwBniQRwY8VAtwK4TWSu9wTwOpEAbq0YEEABBARQAAEBFEBAAAUQEEABBARQAAEBFMDHbaP+4CL2B3/F/uBL7A+2xvzE86VayxcCKIDfC9+LarHYcUwXZ7e2XwigAN4XQPEznY+gAArgfae9dhBzDHMhgALo6M84ChRAAawC6IaHOZobIwIogN8G0I5hjmYEUAAdARpHgAIogK4BGtcABdBdYDuGcRdYAD0HaIyjPwH0Jogx3gQRQO8CG+NdYAH0NRhAAAUQ+JkDON8TwLkAAnUEcJVIAK/2BPAqkQCurBjoVgAXiQTwbE8AzxIJ4MKKgW4FcJhA/G6+9zvLItwkEMChFQPdi+C0xfh9inl2+oAAnpZF+NRi/KZWCnQ3guOYZ+umj/weEr9vItj0keC6LMLYCoHuR7AX82wU82y2eyylppnvbnjsu+b3gBCeVTdG5tUjMnXMrCzCqCxCz8oAAAAAAAB4YrE/OI/9wWXsD97F/qAwRzHvqm1+bg/gmOM3EoOjn5E9gf+HIc/Oqkdp5jU+rjOrHgnqtRS/czu/qcaRIP+G77R6eLrJh7V3D4ePWwjgpR3fVHNp7xe/0+q1ubZe2Zs2HEDX/MzdNUEFEMCbBD7aMGwwgHZ8czcK4JpfCp/sWjQYQEeAxhFgCsoiPCuL8KoswpsDZ1IW4dcnCOBVIgFcNRhA1wCNa4Ath+95WYT3T/BFlc8/8jmp6m5vEp/udxfYuAt8HPF7WRbh7yf+tNTvjwzg9bEF8MRzgMZzgK0G8M9UPix6rAE88SaIN0FoJX6va/zA6GcBBFIO4B81f2X5oBsjAgg0GcAPNQdwIoBAqgH8WHMA3wggIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKIDAowK4rDmArwQQSDWAb2sO4DMBBFIN4C81xu/9ob9HAIGmI/hbDfHb/Y+R5wIIHFsEd/9j5OVjfocAAm2eDr+tbox8PHA+VJ/Xf/0jvyHm2SyRAG6sCKBRMc9GiQRwaWsATQewF/NsnUAAJ7YG0EYExy3H79ZWANqM4LSt+MU8C7YA0HYEhzHPFl9PR1d13/DYXfNz2gsAAAAAAAAAAAAAAABQt38A3wSBFOkGvwkAAAAASUVORK5CYII=",
+      "alt": "Sunfield Cooperative logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/sunfield-cooperative-demo.mp4",
+      "title": "Agriculture walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/water-stewardship-grower-brief.csv",
+      "mediaType": "text/csv",
+      "title": "Water Stewardship Grower Brief data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "industries",
+      "density": "dense",
+      "scenario": "water-stewardship-grower-brief",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "narratives": {
+        "water-stewardship-grower-brief-arc": {
+          "name": "Agriculture Decision Arc",
+          "summary": "A custom arc for Sunfield Cooperative.",
+          "description": "Water Stewardship Grower Brief uses a compact evidence-to-decision arc for Sunfield Cooperative.",
+          "beats": [
+            {
+              "id": "context",
+              "name": "Context",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "evidence",
+              "name": "Evidence",
+              "type": "chart",
+              "layout": "chart"
+            },
+            {
+              "id": "decision",
+              "name": "Decision",
+              "type": "list",
+              "layout": "list"
+            }
+          ]
+        }
+      },
+      "themes": {
+        "sunfield-cooperative-theme": {
+          "name": "Sunfield Cooperative Working Theme",
+          "colorScheme": "forest-green",
+          "fontScheme": "calibri",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "tags": [
+            "agriculture",
+            "example"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "sunfield-cooperative-signal": {
+          "name": "Sunfield Cooperative Signal Palette",
+          "accent1": "#F8FAFC",
+          "accent2": "#E2E8F0",
+          "accent3": "#F59E0B",
+          "accent4": "#14B8A6",
+          "accent5": "#0F172A",
+          "accent6": "#1D4ED8",
+          "dark1": "#0F172A",
+          "dark2": "#334155",
+          "light1": "#FFFFFF",
+          "light2": "#F8FAFC",
+          "hyperlink": "#2563EB",
+          "followedHyperlink": "#7C3AED"
+        }
+      }
+    },
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "audiences": {
+        "general-public": {
+          "name": "General Public",
+          "summary": "Mixed non-expert audience with no assumed domain knowledge.",
+          "description": "A mixed audience of non-experts with no assumed domain knowledge. Prefer analogies to data, use only simple charts, set large text for accessibility, and structure the talk as a story. Keep chart density low; 10-15 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "low",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "heros-journey",
+            "problem-solution"
+          ],
+          "recommendedTones": [
+            "conversational",
+            "casual",
+            "inspirational"
+          ],
+          "tags": [
+            "public",
+            "education",
+            "accessible"
+          ]
+        },
+        "media": {
+          "name": "Media & Press",
+          "summary": "Journalists, analysts, and media professionals seeking newsworthy insights and quotable statistics.",
+          "description": "Journalists, analysts, and media professionals looking for newsworthy insight and quotable statistics. Make headline numbers prominent, attribute every figure clearly, design for print, and add embargo notes when needed. Moderate chart density; 8-12 slides in press-kit format.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 20,
+          "recommendedNarratives": [
+            "what-so-what-now-what",
+            "pyramid-principle"
+          ],
+          "recommendedTones": [
+            "authoritative",
+            "formal"
+          ],
+          "tags": [
+            "external",
+            "press",
+            "analyst"
+          ]
+        }
+      },
+      "purposes": {
+        "report": {
+          "name": "Report",
+          "summary": "Summarize performance, progress, or findings with enough context to interpret results.",
+          "description": "Use for business reviews, project updates, research summaries, and recurring operating cadences. Prioritize the metric, the movement, the reason, and the implication.",
+          "outcome": "The audience understands what happened, why it happened, and what it means.",
+          "successCriteria": [
+            "Key metrics are easy to scan",
+            "Variance and drivers are explained",
+            "Implications are explicit"
+          ],
+          "recommendedNarratives": [
+            "qbr",
+            "business-review",
+            "status-update",
+            "survey-analysis"
+          ],
+          "recommendedTones": [
+            "formal",
+            "technical"
+          ],
+          "tags": [
+            "performance",
+            "progress",
+            "findings"
+          ]
+        }
+      },
+      "tones": {
+        "authoritative": {
+          "name": "Authoritative",
+          "summary": "Expert, declarative voice for category-defining and analyst-style decks.",
+          "description": "Adopt the perspective of someone who's seen the full landscape and is willing to call it. Use plain declaratives — strong claims with the receipts to back them. Step back from internal-only context and frame in terms the wider industry would recognize.",
+          "voiceCues": [
+            "Use declarative sentences; trust the reader to follow.",
+            "Frame in industry-wide terms, not company-internal language.",
+            "Cite outside sources — analysts, benchmarks, public peers.",
+            "Take a position; avoid 'on the other hand' symmetry without a verdict."
+          ],
+          "avoid": [
+            "Hedging ('we believe', 'in our view') unless deliberately contrasting.",
+            "Internal jargon and unexplained acronyms.",
+            "First-person plural overload — speak for the work, not the team.",
+            "Tentative phrasing that softens strong claims."
+          ],
+          "samplePhrases": [
+            "Agent latency is the bottleneck of the next AI cycle.",
+            "Three categories will absorb 80% of enterprise budget; we're built for the second.",
+            "The benchmarks are public; the gap holds across every comparable workload."
+          ],
+          "recommendedNarratives": [
+            "strategic-narrative",
+            "pitch-deck",
+            "conference-talk",
+            "marketing-strategy"
+          ],
+          "tags": [
+            "industry",
+            "category",
+            "analyst"
+          ]
+        }
+      },
+      "themes": {
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
+            },
+            {
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "forest-green": {
+          "name": "Forest Green",
+          "accent1": "#396E4A",
+          "accent2": "#4B96A1",
+          "accent3": "#2A5444",
+          "accent4": "#809470",
+          "accent5": "#646C40",
+          "accent6": "#9A8D6B",
+          "dark1": "#2A312C",
+          "dark2": "#223C2A",
+          "followedHyperlink": "#2A5444",
+          "hyperlink": "#396E4A",
+          "light1": "#F4F8F5",
+          "light2": "#E3EDE6",
+          "summary": "Organic green palette for growth, health, and sustainability stories.",
+          "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
+          "tags": [
+            "organic",
+            "healthy",
+            "sustainable",
+            "fresh",
+            "balanced"
+          ]
+        },
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "calibri": {
+          "name": "Calibri",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Calibri",
+          "minor": "Calibri",
+          "textSample": "Smooth professional look",
+          "type": "sans-serif",
+          "description": "Calibri is a sans serif OPF font scheme for Latin presentations, using Calibri for both headings and body text."
+        },
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "image-beside": {
+          "name": "Image beside",
+          "summary": "A picture or video beside text.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "media",
+                  "accepts": [
+                    "image",
+                    "video",
+                    "diagram"
+                  ],
+                  "role": "media",
+                  "max": 1,
+                  "anchor": "middle"
+                },
+                {
+                  "name": "body",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "group"
+                  ],
+                  "flow": "auto",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
+          },
+          "design": {
+            "imageFit": "contain"
+          }
+        },
+        "code": {
+          "name": "Code",
+          "summary": "Source code with the explanation beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "code"
+                  ],
+                  "flow": "column"
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

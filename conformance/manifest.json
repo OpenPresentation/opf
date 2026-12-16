@@ -157,6 +157,14 @@
       "basis": "opf.schema.json#/$defs/TextRun/properties/link; docs/validate.md, rule opf/slide-link-unknown"
     },
     {
+      "id": "core.valid.image-placement-cell",
+      "file": "core/valid/image-placement-cell.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A picture placed on the start edge names the start cell of the slide's grid; a list in the other cells composes beside its band.",
+      "basis": "opf.schema.json#/$defs/ImagePlacement; docs/validate.md, rule opf/image-placement-invalid"
+    },
+    {
       "id": "core.valid.chart-bands-bullet",
       "file": "core/valid/chart-bands-bullet.opf.json",
       "levels": ["reader", "writer"],
@@ -195,6 +203,22 @@
       "expect": { "valid": true },
       "description": "A row that anchors its blocks in the middle of their cells and lines up its cards on shared tracks, a group that spreads its blocks over its height, and a block anchored at the foot of its cell.",
       "basis": "opf.schema.json#/$defs/Anchor"
+    },
+    {
+      "id": "core.valid.block-size",
+      "file": "core/valid/block-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A round picture 150 reference pixels across in a column, an arrow at 0.6 of its cell's width, and a shape with a fraction width and a pixel height.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.valid.block-size-both-sides",
+      "file": "core/valid/block-size-both-sides.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Two shapes sized on both sides, in pixels and as fractions: the box is each shape's frame.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
     },
     {
       "id": "core.valid.dataset-referenced",
@@ -371,6 +395,30 @@
       "expect": { "valid": true },
       "description": "A chart reference line takes any preset dash pattern a shape outline takes.",
       "basis": "opf.schema.json#/$defs/Line/anyOf/1/properties/dash"
+    },
+    {
+      "id": "core.valid.composition-padding-sides",
+      "file": "core/valid/composition-padding-sides.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition padding with one inset per side, top, bottom and the logical start and end (a side at 0 lets the body reach that edge; an omitted side keeps the default), and a heading gap.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.valid.slide-heading-mark",
+      "file": "core/valid/slide-heading-mark.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A slide's icon: the mark at the top of its heading group, from the deck's icons or an icon set.",
+      "basis": "opf.schema.json#/$defs/Slide/properties/icon"
+    },
+    {
+      "id": "core.valid.layout-record-three-levels",
+      "file": "core/valid/layout-record-three-levels.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A custom layout record the document embeds, with regions nested three levels deep (the record's own list is level 1).",
+      "basis": "layout.schema.json; docs/layout-templates.md, rule opf/layout-template"
     },
     {
       "id": "core.invalid.json-trailing-comma",
@@ -661,6 +709,14 @@
       "basis": "docs/validate.md, rule opf/slide-link-unknown"
     },
     {
+      "id": "core.invalid.image-placement-cell-off-edge",
+      "file": "core/invalid/image-placement-cell-off-edge.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/placement/edge" },
+      "description": "A picture placed on the start edge names the end cell, which does not lie along that edge.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
+    },
+    {
       "id": "core.invalid.chart-bullet-target-unknown",
       "file": "core/invalid/chart-bullet-target-unknown.opf.json",
       "levels": ["reader"],
@@ -675,6 +731,46 @@
       "expect": { "valid": false, "errorAt": "/slides/0/chart/bands" },
       "description": "A chart has an empty band list (one to six bands).",
       "basis": "opf.schema.json#/$defs/Chart/properties/bands"
+    },
+    {
+      "id": "core.invalid.chart-color-by-unknown",
+      "file": "core/invalid/chart-color-by-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorBy" },
+      "description": "A chart colors by a value colorBy does not have (series or category).",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorBy"
+    },
+    {
+      "id": "core.invalid.chart-color-contrast-unknown",
+      "file": "core/invalid/chart-color-contrast-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorContrast" },
+      "description": "A chart asks for a colorContrast that is neither as-written nor adjust.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorContrast"
+    },
+    {
+      "id": "core.invalid.chart-highlight-color-not-color",
+      "file": "core/invalid/chart-highlight-color-not-color.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight/color" },
+      "description": "A chart highlight color is a number, not a ColorRef.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight/properties/color"
+    },
+    {
+      "id": "core.invalid.chart-highlight-colors-only",
+      "file": "core/invalid/chart-highlight-colors-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight" },
+      "description": "A chart highlight carries colors but names no series and no category.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight"
+    },
+    {
+      "id": "core.invalid.number-format-unclosed-quote",
+      "file": "core/invalid/number-format-unclosed-quote.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/data/columns/1/format" },
+      "description": "A number format opens a quote it never closes.",
+      "basis": "opf.schema.json#/$defs/NumberFormat (number-format-invalid)"
     },
     {
       "id": "core.invalid.metric-gauge-max-missing",
@@ -755,6 +851,62 @@
       "expect": { "valid": false, "errorAt": "/slides/0/embed" },
       "description": "An embed object with no address.",
       "basis": "opf.schema.json#/$defs/EmbedPayload"
+    },
+    {
+      "id": "core.invalid.block-size-both-ways",
+      "file": "core/invalid/block-size-both-ways.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size gives the width both as a fraction of the cell and in pixels.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-empty",
+      "file": "core/invalid/block-size-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size with no side: a size gives at least one.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-on-text",
+      "file": "core/invalid/block-size-on-text.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A text block takes a size, which only image and shape blocks take.",
+      "basis": "opf.schema.json#/$defs/ContentPayload (dependentSchemas size: ImageOrShapeBlockOption)"
+    },
+    {
+      "id": "core.invalid.block-size-over-one",
+      "file": "core/invalid/block-size-over-one.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size asks for 1.5 of the cell: a fraction is at most 1.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-pixels-over",
+      "file": "core/invalid/block-size-pixels-over.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size/widthPx" },
+      "description": "A size asks for 1500 reference pixels: a pixel side is at most 1280.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-placed",
+      "file": "core/invalid/block-size-placed.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A picture placed at a slide edge takes a size: its band is its frame.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
+    },
+    {
+      "id": "core.invalid.block-size-portrait",
+      "file": "core/invalid/block-size-portrait.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/blocks/0/size" },
+      "description": "A person's portrait in a team takes a size: the person's card sizes it.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
     },
     {
       "id": "core.invalid.dataset-unknown",
@@ -939,6 +1091,62 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.composition-padding-unknown-side",
+      "file": "core/invalid/composition-padding-unknown-side.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/padding" },
+      "description": "Composition padding sides are top, bottom, start and end; a physical side such as `left` is not one.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.invalid.composition-heading-gap-too-large",
+      "file": "core/invalid/composition-heading-gap-too-large.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/headingGap" },
+      "description": "A composition's heading gap is a share of the slide's shorter side from 0 to 0.2.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/headingGap/maximum"
+    },
+    {
+      "id": "core.invalid.icon-var-reference",
+      "file": "core/invalid/icon-var-reference.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "description": "An icon `var:organization` is not an icon of a set named `var`: the set ids `var` and `asset` are reserved, and only a slide's icon takes an organization logo (`var:organization.logo.icon`).",
+      "basis": "opf.schema.json#/$defs/IconReference"
+    },
+    {
+      "id": "core.invalid.icon-set-reserved-id",
+      "file": "core/invalid/icon-set-reserved-id.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/iconSets" },
+      "description": "An embedded icon set cannot take the reserved set id `var` (nor `asset`).",
+      "basis": "opf.schema.json#/$defs/CatalogGroup/properties/iconSets/propertyNames"
+    },
+    {
+      "id": "core.invalid.layout-record-reserved-region-name",
+      "file": "core/invalid/layout-record-reserved-region-name.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/reserved/regions/1/name" },
+      "description": "A custom layout record names a body region `top`, one of the reserved region names (title, subtitle, tag, auto, start, center, end, top, middle, bottom).",
+      "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-region"
+    },
+    {
+      "id": "core.invalid.layout-record-size-out-of-range",
+      "file": "core/invalid/layout-record-size-out-of-range.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/wide/regions/1/size" },
+      "description": "A custom layout record gives a region the size 150; a size is a number above 0 and up to 100, or `auto`.",
+      "basis": "layout.schema.json#/$defs/RegionSize; docs/validate.md, rule opf/layout-template"
+    },
+    {
+      "id": "core.invalid.layout-record-nesting-too-deep",
+      "file": "core/invalid/layout-record-nesting-too-deep.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/deep/regions/1/regions/0/regions/0/regions" },
+      "description": "A custom layout record nests regions four levels deep; the limit is three (the record's own list is level 1).",
+      "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-template"
     }
   ]
 }

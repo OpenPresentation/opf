@@ -125,7 +125,7 @@ test('an overlay covers the whole picture, or a band along one edge', () => {
 test('the string shorthand: image sources are cover images, theme slots and hex colours keep their meaning, other strings are invalid', () => {
   for (const [shorthand, valid, picture] of [['asset:x', true, true], ['./x.jpg', true, true], ['../x.jpg', true, true], ['https://cdn.acme.com/x.jpg', true, true], ['data:image/png;base64,AAAA', true, true],
     ['light1', true, false], ['#ffffff', true, false], ['x.jpg', false, false], ['http://cdn.acme.com/x.jpg', false, false], ['/abs/x.jpg', false, false]]) {
-    const document = deck({ title: 'T', design: { background: shorthand } }, { theme: 'minimal' });
+    const document = deck({ title: 'T', design: { background: shorthand } }, { theme: 'night' });
     const report = check(document);
     assert.equal(report.valid, valid, `${shorthand}: ${JSON.stringify(errorsOf(report).map((e) => e.message))}`);
     const composed = composeSlide(document.slides[0]).backgroundImage;
@@ -152,7 +152,7 @@ test('the flat image background validates; the 0.14 image wrapper and unknown ke
 
 test('text over a picture background: contrast is certain only with a strong full-frame overlay, never with an edge band (the minimal theme draws dark text, so the scrim is light)', async () => {
   const { validate } = await import('../dist/index.js');
-  const rules = (background) => validate(deck({ title: 'Quarterly results' }, { theme: 'minimal', background }), { only: ['accessibility'] }).findings.map((f) => f.ruleId);
+  const rules = (background) => validate(deck({ title: 'Quarterly results' }, { theme: 'night', background }), { only: ['accessibility'] }).findings.map((f) => f.ruleId);
   assert.ok(rules({ type: 'image', src: wide }).includes('opf/text-on-image'));
   assert.ok(!rules({ type: 'image', src: wide, overlay: { color: '#FFFFFF', opacity: 0.85 } }).includes('opf/text-on-image'));
   assert.ok(rules({ type: 'image', src: wide, overlay: { color: '#FFFFFF', opacity: 0.85, edge: 'bottom' } }).includes('opf/text-on-image'));

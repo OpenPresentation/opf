@@ -6,7 +6,8 @@
 // from the vendored packages' own UPSTREAM.json records, so the check follows a vendor change and this file names none.
 import assert from 'node:assert/strict';
 import {readdir, readFile} from 'node:fs/promises';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../dist/index.js';
 

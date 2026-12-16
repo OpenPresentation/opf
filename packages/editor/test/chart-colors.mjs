@@ -11,7 +11,7 @@ const C = "slides.0.blocks.0.chart";
 const data = { columns: ["Quarter", "North", "South"], rows: [["Q1", 10, 5], ["Q2", 20, 8], ["Q3", 15, 12]] };
 const deck = (type = "column", chart = {}) => ({
   name: "Chart colors fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [{ id: "chart", title: "Chart", blocks: [{ chart: { type, data, ...chart } }, { text: "Notes" }] }],
 });
 const session = (type, chart) => createEditorSession(deck(type, chart), { rejectInvalid: true });

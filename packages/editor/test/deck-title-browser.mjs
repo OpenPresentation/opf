@@ -43,7 +43,7 @@ async function openPage(contextOptions = {}) {
     window.mount = (extra = {}, options = {}, hook) => {
       window.title?.destroy();
       const { createEditorSession, createDeckTitle, gallery } = window.opfTitle;
-      const deck = { language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Alpha' }], ...extra };
+      const deck = { language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Alpha' }], ...extra };
       window.session = createEditorSession(deck, { rejectInvalid: true, catalogs: [gallery] });
       window.session.subscribe((event) => window.log.events.push({ type: event.type, source: event.meta?.source, patches: event.patches }));
       window.log = { rename: [], error: [], events: [], before: 0 };

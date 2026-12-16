@@ -12,7 +12,7 @@ import { chartColumnRoles } from "../dist/grid-model.js";
 const C = "slides.0.chart";
 const deck = (chart = {}) => ({
   name: "Bands fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [{ id: "kpis", title: "KPIs", chart: { type: "column", alt: "KPIs.", data: { columns: ["KPI", { name: "Actual", format: "0%" }, { name: "Target", format: "0%" }], rows: [["Win rate", 0.31, 0.35], ["Retention", 0.92, 0.9]] }, ...chart } }],
 });
 const session = (chart) => createEditorSession(deck(chart), { rejectInvalid: true });

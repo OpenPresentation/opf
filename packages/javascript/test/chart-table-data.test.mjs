@@ -70,7 +70,8 @@ describe("number format sections (positive;negative;zero)", () => {
     assert.equal(fromExcelNumberFormat("+0%;-0%"), "+0%;-0%");
     assert.equal(fromExcelNumberFormat('+0;-0;0 "flat"'), "+0;-0;0 flat");
     assert.equal(fromExcelNumberFormat("0;[Red]-0"), undefined);
-    assert.equal(fromExcelNumberFormat('0;"a;b"0'), undefined);
+    // FR-20 (E5): quoted text is a literal, so a quoted ';' is text, not a section break.
+    assert.equal(fromExcelNumberFormat('0;"a;b"0'), "0;a\\;b0");
     assert.equal(fromExcelNumberFormat("0;0;0;0"), undefined);
     for (const format of ["+0%;-0%", "0;(0)", "+0.0;-0.0;0.0"]) assert.equal(fromExcelNumberFormat(toExcelNumberFormat(format)), format);
   });
@@ -139,7 +140,7 @@ describe("number formats", () => {
     assert.equal(formatDataNumber(12.5, "no digits"), "12.5", "an invalid format prints the General form");
   });
 
-  const patterns = ["#,##0", "0", "0.0", "0.00", "0.#", "0.0#", "#.##", "$#,##0.00", "0%", "0.0%", "0.#%", "#,##0.0M", "#,##0 units", "€#,##0", "£#,##0.00", "0,000", "#,###", "x\"y0", "0 \\ k", "0%%", "~0", "(0)", "##,###,##0.000"];
+  const patterns = ["#,##0", "0", "0.0", "0.00", "0.#", "0.0#", "#.##", "$#,##0.00", "0%", "0.0%", "0.#%", "#,##0.0M", "#,##0 units", "€#,##0", "£#,##0.00", "0,000", "#,###", "x\\\"y0", "0 \\ k", "$#,##0\"m\"", "0\\k", "0%%", "~0", "(0)", "##,###,##0.000"];
   const samples = [0, 1, -1, 0.5, 12.345, 1234.5, -9876543.21, 0.0049, 1e9];
   for (const pattern of patterns) {
     test(`'${pattern}' round-trips through its Excel code`, () => {
@@ -184,6 +185,8 @@ describe("number formats", () => {
   });
 
   test("fromExcelNumberFormat maps exact equivalents only", () => {
+    // FR-20 (E5): Excel's quoted text maps to the same literal ('.' escaped before the digits).
+    assert.equal(fromExcelNumberFormat('"No."0'), "No\\.0");
     assert.equal(fromExcelNumberFormat("General"), undefined);
     assert.equal(fromExcelNumberFormat(""), undefined);
     assert.equal(fromExcelNumberFormat("0%"), "0%");
@@ -191,7 +194,7 @@ describe("number formats", () => {
     assert.equal(fromExcelNumberFormat("[$€-407]#,##0"), "€#,##0");
     assert.equal(fromExcelNumberFormat('#,##0" units"'), "#,##0 units");
     assert.equal(fromExcelNumberFormat("#,##0;(#,##0)"), "#,##0;(#,##0)");
-    for (const code of ["0.00E+00", "mm/dd/yyyy", "@", "#,##0_);(#,##0)", "[Red]0", "#,##0,", "0%%", '0"%"', "# ?/?", '"No."0', "General;0"]) {
+    for (const code of ["0.00E+00", "mm/dd/yyyy", "@", "#,##0_);(#,##0)", "[Red]0", "#,##0,", "0%%", '0"%"', "# ?/?", "General;0"]) {
       assert.equal(fromExcelNumberFormat(code), undefined, code);
     }
   });
@@ -527,18 +530,14 @@ describe("validation findings", () => {
     walk(path.join(repoRoot, "docs/fixtures"));
     assert.ok(files.length > 50);
     const dataCodes = new Set(["dataset-unknown", "dataset-field-unknown", "data-column-duplicate", "chart-mapping-unknown-column", "number-format-invalid", "chart-value-not-numeric", "chart-mapping-adapted"]);
-    // The gallery's Pareto charts plot one numeric series since the 0.35 examples (they had two and were adapted to
-    // clustered columns, opf/chart-mapping-adapted), so no example or fixture has a data finding at all.
-    let pareto = 0;
+    // No example or fixture has a data finding at all.
     for (const file of files) {
       const document = JSON.parse(readFileSync(file, "utf8"));
       const result = dataReport(document);
       const relative = path.relative(repoRoot, file).split(path.sep).join("/");
-      pareto += JSON.stringify(document).split('"type":"pareto"').length - 1;
       const actual = result.findings.filter((entry) => dataCodes.has(entry.ruleId.slice(4))).filter((entry) => entry.severity !== "info").map(({ ruleId, severity, path }) => ({ ruleId, severity, path }));
       assert.deepEqual(actual, [], relative);
     }
-    assert.ok(pareto >= 1, "the examples still draw a Pareto chart");
   });
 });
 

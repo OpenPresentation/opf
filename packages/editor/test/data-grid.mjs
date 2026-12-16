@@ -16,7 +16,7 @@ const C = "slides.0.blocks.0.chart";
 const T = "slides.0.blocks.1.table";
 const deck = () => ({
   name: "Data grid fixture",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   slides: [
     {
       id: "data",

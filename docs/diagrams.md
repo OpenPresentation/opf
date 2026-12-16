@@ -356,11 +356,11 @@ The same slide, with the same source, in four designs from the default catalog:
 }
 ```
 
-| `classic`, `forest-green`, `aptos` | `bold`, `deep-purple`, `montserrat` |
+| `gazette`, `forest-green`, `aptos` | `studio`, `deep-purple`, `montserrat` |
 | --- | --- |
-| ![The flowchart on a white slide with pale green nodes.](images/diagrams/style-classic.svg) | ![The flowchart on a white slide with pale purple nodes and the Montserrat font.](images/diagrams/style-bold.svg) |
-| **`minimal`, `burnt-orange`, `georgia`** | **`classic`, `steel-blue`, `open-sans`, slide `design.variant: "dark1"`** |
-| ![The flowchart on a dark brown slide with orange-brown nodes and a serif font.](images/diagrams/style-minimal.svg) | ![The flowchart on a black slide with dark nodes, light labels and the Open Sans font.](images/diagrams/style-dark.svg) |
+| ![The flowchart on a white slide with pale green nodes.](images/diagrams/style-gazette.svg) | ![The flowchart on a white slide with pale purple nodes and the Montserrat font.](images/diagrams/style-studio.svg) |
+| **`night`, `burnt-orange`, `georgia`** | **`gazette`, `steel-blue`, `open-sans`, slide `design.variant: "dark1"`** |
+| ![The flowchart on a dark brown slide with orange-brown nodes and a serif font.](images/diagrams/style-night.svg) | ![The flowchart on a black slide with dark nodes, light labels and the Open Sans font.](images/diagrams/style-dark.svg) |
 
 Every image in this guide is the renderer's own SVG output for the source above it, drawn by `scripts/build-diagram-doc-images.mjs` (`pnpm check:diagram-doc-images` keeps them current).
 
@@ -459,7 +459,7 @@ The shapes are built from pele's laid-out drawing, the same geometry the preview
 - **Fills and lines** keep their colors, opacity, gradients, widths, dashes, caps and joins.
 - Everything is one group named `OPF diagram N`, with the diagram's `alt` as its description.
 
-A diagram family is written as shapes only after PowerPoint's drawing of it has been compared with the preview, source by source. Every family below passed: in PowerPoint 365 for Windows, with an example source per family (the ones in this guide where it has one) and a harder one (more nodes, long labels, right to left where the family has a direction), each slide rendered through PowerPoint and compared with the preview pixel by pixel and by eye, in five designs: the engine default (a dark slide in Aptos), a light theme, a serif font scheme (Georgia), a deck in Segoe UI, and a Japanese deck in Yu Gothic for the families that take labels (flowchart, sequence, mind map, timeline, kanban). In every design the shapes, lines and fills match the preview to antialiasing and every label sits where the preview puts it; what differs is the glyphs where the preview draws a font with a stand-in (see below).
+A diagram family is written as shapes only after PowerPoint's drawing of it has been compared with the preview, source by source. Every family below passed: in PowerPoint 365 for Windows, with an example source per family (the ones in this guide where it has one) and a harder one (more nodes, long labels, right to left where the family has a direction), each slide rendered through PowerPoint and compared with the preview pixel by pixel and by eye, in five designs: the engine default of the time (a dark slide in Aptos), a light theme, a serif font scheme (Georgia), a deck in Segoe UI, and a Japanese deck in Yu Gothic for the families that take labels (flowchart, sequence, mind map, timeline, kanban). In every design the shapes, lines and fills match the preview to antialiasing and every label sits where the preview puts it; what differs is the glyphs where the preview draws a font with a stand-in (see below).
 
 | Family | Written as shapes | Family | Written as shapes |
 | --- | --- | --- | --- |

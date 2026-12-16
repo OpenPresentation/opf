@@ -12,6 +12,7 @@ import {catalogs, defaultCatalog} from './catalog-harness.mjs';
 import {BUNDLED_FONT_MANIFEST, loadFonts} from '../dist/fonts-node.js';
 import {createFontRegistry} from '../dist/font-registry.js';
 import {loadFonts as loadBrowserFonts, lazyFontEntries, lazyFontList, lazyFontsFor, presentationFamilies} from '../dist/fonts-browser.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -55,7 +56,8 @@ assert.equal(grown.resolveFont({fontFamily: 'Intos', fontWeight: 700}).resolvedW
 assert.deepEqual(grown.addFaces([]), [], 'an empty batch is a no-op');
 
 // ---- which faces a document needs ----
-const deckWith = scheme => ({name: `Lazy ${scheme ?? 'default'}`, ...(scheme ? {design: {fontScheme: scheme}} : {}), slides: [{id: 'a', title: 'Quarterly review', text: 'Revenue grew.'}]});
+// No scheme means the Aptos scheme, named since DD-07b made studio's Figtree the engine default.
+const deckWith = scheme => ({name: `Lazy ${scheme ?? 'aptos'}`, design: {fontScheme: scheme ?? APTOS_FONT_SCHEME}, slides: [{id: 'a', title: 'Quarterly review', text: 'Revenue grew.'}]});
 const held = registry => family => registry.describeFaces().some(face => face.family.toLowerCase() === family.toLowerCase());
 const needFor = (registryNow, deck) => lazyFontsFor(presentationFamilies(deck, {catalogs}), {lazy: office.lazyFonts, hasFamily: held(registryNow)});
 const eagerOnly = () => createFontRegistry(eager, {substitutionPolicy: 'visual'});

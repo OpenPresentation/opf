@@ -70,8 +70,8 @@ describe('script classes', () => {
     const resolved = resolveScriptFonts({slides: [{title: 'Default'}]});
     assert.equal(resolved.lang, 'en-US');
     assert.equal(resolved.languageSource, 'default');
-    assert.deepEqual(resolved.heading, same('Aptos Display'));
-    assert.deepEqual(resolved.body, same('Aptos'));
+    assert.deepEqual(resolved.heading, same('Figtree'));
+    assert.deepEqual(resolved.body, same('Figtree'));
     const french = resolveScriptFonts({slides: []}, {defaultLanguage: 'fr'});
     assert.equal(french.lang, 'fr-FR');
     assert.equal(resolveScriptFonts({slides: []}, {defaultLanguage: 'und'}).lang, 'en-US');
@@ -456,9 +456,9 @@ describe('precedence', () => {
 
   test('the shared engine default font scheme applies only when no slide, deck or theme scheme is named', () => {
     const customTheme = {slides: [{title: 'Custom theme'}], design: {theme: 'custom'}, catalogs: {custom: {themes: {custom: {name: 'Custom'}}}}};
-    assert.deepEqual(resolveScriptFonts(customTheme).heading, same('Aptos Display'), 'the shared default applies');
-    assert.equal(resolveScriptFonts(customTheme).body.latin, 'Aptos');
-    assert.equal(resolveScriptFonts(customTheme, {defaultFontScheme: 'roboto'}).body.latin, 'Aptos', 'there is no per-call default option');
+    assert.deepEqual(resolveScriptFonts(customTheme).heading, same('Figtree'), 'the shared default applies');
+    assert.equal(resolveScriptFonts(customTheme).body.latin, 'Figtree');
+    assert.equal(resolveScriptFonts(customTheme, {defaultFontScheme: 'roboto'}).body.latin, 'Figtree', 'there is no per-call default option');
     assert.equal(resolveScriptFonts({slides: [], design: {theme: 'custom'}, catalogs: {custom: {themes: {custom: {name: 'Custom', fontScheme: 'roboto'}}}}}).body.latin, 'Roboto');
     assert.equal(resolveScriptFonts(deck('english')).body.latin, 'Carlito');
   });

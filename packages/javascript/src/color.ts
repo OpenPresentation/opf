@@ -412,6 +412,34 @@ function mixTowardsBackground(slot: string, slotHex: string, backgroundHex: stri
 /** Shares of the text color (tx1) mixed into the background (bg1) for the neutrals, PowerPoint's chart-style values. */
 export const NEUTRAL_SHARES = { border: .2, gridline: .15, axisLine: .25, chartText: .65, codeComment: .65 } as const;
 
+/**
+ * DD-28: on a dark ground the default hairlines (the border neutral of rules, ruled list rows and table lines; chart gridlines and axis
+ * lines) are the text color laid over the ground at these shares, written as the opaque mix: a cool tint of the text (about 25% white over
+ * navy). tx1 at a lightness share keeps tx1's own hue and saturation, so a warm off-white text turned a brown line on a dark slide.
+ */
+export const DARK_HAIRLINE_SHARES = { border: .25, gridline: .18, axisLine: .3 } as const;
+/** DD-28: the default hairlines that take {@link DARK_HAIRLINE_SHARES} on a dark ground. */
+export type HairlineKind = keyof typeof DARK_HAIRLINE_SHARES;
+
+/**
+ * DD-28: the default hairline of `kind` drawn on `ground` (an item's card, a chart's backdrop) of a slide or surface whose roles are `roles`.
+ * On the roles' own background it is the neutral (`roles.neutrals[kind]`, which a dark slide already gives as the tint). On another ground
+ * that is dark by {@link isDarkColor} it is the text that reads on that ground ({@link readableSchemeColor}) laid over it at
+ * {@link DARK_HAIRLINE_SHARES}, opaque. On another light ground it stays the neutral. The preview and the PPTX export both call it, so a
+ * line has one color in both; a color the deck sets explicitly never comes here.
+ */
+export function hairlineColor(kind: HairlineKind, ground: string | null | undefined, roles: Pick<ResolvedColorRoles, 'neutrals' | 'text' | 'background'>): string {
+  const neutral = roles.neutrals[kind].hex, back = normalizeHexColor(ground ?? undefined);
+  if (!back || back === normalizeHexColor(roles.background) || !isDarkColor(back)) return neutral;
+  return darkHairline(kind, back, readableSchemeColor(back, roles).hex) ?? neutral;
+}
+
+/** DD-28: `text` laid over the dark `ground` at the share of `kind`, opaque #RRGGBB; undefined for an unreadable color. */
+function darkHairline(kind: HairlineKind, ground: string, text: string): string | undefined {
+  const back = opaqueChannels(normalizeHexColor(ground) ?? ground), front = opaqueChannels(normalizeHexColor(text) ?? text);
+  return back && front ? mixChannels(back, front, DARK_HAIRLINE_SHARES[kind]) : undefined;
+}
+
 /** LH-54: the share of the text color (light1 on a dark slide) a dark card starts from, mixed into the background. */
 export const CARD_SURFACE_MIX = 0.07;
 /** LH-54: the contrast a mixed dark card reaches against the background, stepping the mix up from {@link CARD_SURFACE_MIX} (Claude Design's #0B2A5C on #011842 is 1.25:1). */
@@ -436,11 +464,14 @@ export const CODE_PANEL_LIFT = 0.06;
  * gets light lines and a change of variant or background style in PowerPoint recolors them.
  */
 export interface SchemeNeutrals {
-  /** Quiet structural rules, card borders and table borders: tx1 at {@link NEUTRAL_SHARES}.border over bg1. */
+  /**
+   * Quiet structural rules, card borders and table borders: tx1 at {@link NEUTRAL_SHARES}.border over bg1. DD-28: on a dark slide tx1 laid
+   * over bg1 at {@link DARK_HAIRLINE_SHARES}.border (25%), an opaque literal (no slot transform), as `gridline` and `axisLine` are there.
+   */
   border: SchemeColor;
-  /** Chart gridlines: tx1 at 15%. */
+  /** Chart gridlines: tx1 at 15% (DD-28: on a dark slide tx1 laid over bg1 at 18%). */
   gridline: SchemeColor;
-  /** Chart axis lines: tx1 at 25%. */
+  /** Chart axis lines: tx1 at 25% (DD-28: on a dark slide tx1 laid over bg1 at 30%). */
   axisLine: SchemeColor;
   /** Chart axis labels and legend text where the chart does not use the slide text color: tx1 at 65%. */
   chartText: SchemeColor;
@@ -572,7 +603,12 @@ function schemeNeutrals(colors: { bg1: string; bg1Slot: string; tx1: string; bg2
   const opaque = (value: string) => normalizeHexColor(value) ?? value;
   const [back, front, second, secondText] = [opaque(bg1), opaque(tx1), opaque(bg2), opaque(tx2)];
   const share = (amount: number) => mixTowardsBackground('tx1', front, back, amount);
-  const border = share(NEUTRAL_SHARES.border);
+  // DD-28: a dark slide's hairlines are tx1 laid over the background (an opaque literal: no luminance transform of a slot gives the mix).
+  const hairline = (kind: HairlineKind): SchemeColor => {
+    const tint = dark ? darkHairline(kind, back, front) : undefined;
+    return tint ? { slot: 'tx1', hex: tint } : share(NEUTRAL_SHARES[kind]);
+  };
+  const border = hairline('border');
   // A luminance transform of bg1 is bg1's only while the background is the slot's color; over a literal background it stays literal.
   const ofBackground = (lumMod: number, lumOff = 0): SchemeColor => {
     const hex = applyLuminance(back, lumMod, lumOff);
@@ -617,8 +653,8 @@ function schemeNeutrals(colors: { bg1: string; bg1Slot: string; tx1: string; bg2
   }
   return {
     border,
-    gridline: share(NEUTRAL_SHARES.gridline),
-    axisLine: share(NEUTRAL_SHARES.axisLine),
+    gridline: hairline('gridline'),
+    axisLine: hairline('axisLine'),
     chartText: share(NEUTRAL_SHARES.chartText),
     outline: { slot: 'bg1', hex: back },
     trendNeutral: { slot: 'tx2', hex: secondText },
@@ -838,6 +874,12 @@ export interface ChartPaletteOptions {
    * Ordinary data then reads in soft colors and the full-strength color is left for emphasis (Few). An authored color is never softened.
    */
   soften?: boolean;
+  /**
+   * FR-20: draw the series `legible` does not list (the authored `chart.colors` entries) exactly as written, whatever their contrast against
+   * `fill` (the chart's `colorContrast: as-written`, the default); the series from the scheme are placed around them. Without it an authored
+   * color is drawn lighter or darker until it reaches 3:1 (`colorContrast: adjust`, OPF 0.37's behavior). Needs `legible`.
+   */
+  asWritten?: boolean;
 }
 
 /** Series colors for a chart drawn on `fill`: the palette in order, each color adjusted for contrast
@@ -880,13 +922,15 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const darkFill = opaqueFill && isDarkColor(fill), surface = normalizeHexColor(fill)!;
   const legibleAt = (index: number) => darkFill && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   const floorOf = (index: number) => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3;
+  // FR-20: an authored color is kept as written (colorContrast: as-written).
+  const writtenAt = (index: number) => options.asWritten === true && options.legible !== undefined && options.legible[index] !== true;
   // Series 1 is lifted first and kept; the other series are placed around it.
   if (legibleAt(0)) palette = [legible(normalizeHexColor(palette[0])!, surface, CHART_DARK_SERIES_MIN_CONTRAST), ...palette.slice(1)];
   // LH-55: series 2 keeps a lightness step of 20 from series 1 when both are the scheme's, so the first two series never read as one blue.
   const leadPair = legibleAt(0) && legibleAt(1);
   const isLeadPair = (a: number, b: number) => leadPair && Math.min(a, b) === 0 && Math.max(a, b) === 1;
   const preferredLab = palette.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
-  const adjusted = palette.map((color, index) => legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
+  const adjusted = palette.map((color, index) => writtenAt(index) ? color : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
   const adjustedLab = adjusted.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
   // Colors the surface keeps stay put; only the ones it moves are placed again (and series 2 when it sits too close to series 1).
   const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && adjusted[index] === color
@@ -1084,7 +1128,7 @@ export function softenChartPalette(fill: string, palette: readonly string[], opt
  * drawn at full strength: the PPTX export writes a softened scheme accent as `<a:schemeClr val="accentN"><a:lumMod/><a:lumOff/></a:schemeClr>`.
  */
 export function chartSoftColors(fill: string, palette: readonly string[], options: ChartPaletteOptions = {}): (ChartSoftColor | undefined)[] {
-  const placed = chartPaletteForFill(fill, palette, { legible: options.legible });
+  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}) });
   const dark = colorContrast(fill, fill) !== undefined && isDarkColor(fill);
   const legibleAt = (index: number) => dark && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   return softTransforms(fill, placed, { legible: options.legible, floor: index => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3, lead: legibleAt(0) && legibleAt(1) });
@@ -1158,20 +1202,52 @@ export interface ChartColorContext {
 }
 
 /**
- * The opaque #RRGGBB color of each `chart.colors` entry (a hex color, a color-scheme slot or role, or a `var:<id>` variable), in
- * order; undefined for an entry that is not a string or cannot be resolved (an unknown variable, a name that is not a color). Alpha is
- * dropped. `colors` that is not an array resolves to an empty list.
+ * The #RRGGBB color of each `chart.colors` entry (a hex color, a color-scheme slot or role, or a `var:<id>` variable), in order;
+ * undefined for an entry that is not a string or cannot be resolved (an unknown variable, a name that is not a color). FR-20 (E5): an
+ * alpha byte is kept (#RRGGBBAA): '#FFFFFF00' is an invisible series, which no surface adjustment touches (a color with alpha has no
+ * contrast of its own). `colors` that is not an array resolves to an empty list.
  */
 export function resolveChartColors(colors: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): (string | undefined)[] {
   if (!Array.isArray(colors)) return [];
   return colors.map(entry => {
     // SH-02: the lighter or darker form of a ColorRef resolves its base and applies its transform.
     const transform = colorTransform(entry);
-    if (transform) { const base = resolveChartColors([transform.color], colorScheme, context)[0]; return base === undefined ? undefined : normalizeHexColor(applyColorTransform(base, transform)); }
+    if (transform) { const base = resolveChartColors([transform.color], colorScheme, context)[0]; return base === undefined ? undefined : keepAlpha(applyColorTransform(base, transform)); }
     if (typeof entry !== 'string') return undefined;
+    // A literal with alpha keeps it (resolveColorRef reads a literal as opaque).
+    if (/^#[0-9a-f]{8}$/i.test(entry.trim())) return entry.trim().toUpperCase();
     const resolved = resolveColorRef(entry.trim(), { colorScheme, roles: context.roles, variables: context.variables, fallback: '' });
-    return normalizeHexColor(resolved);
+    return keepAlpha(resolved);
   });
+}
+
+/**
+ * FR-20 (E5): how many bars of a funnel take their own `chart.colors` entry: the number of entries when there are two or more (bar i
+ * takes entry i; the bars past the last entry keep the first color, the funnel's one color), else 0 (every bar in the first color, as
+ * without colors). Both engines read it.
+ */
+export function funnelPointColorCount(chart: unknown): number {
+  const colors = chart !== null && typeof chart === 'object' ? (chart as { colors?: unknown }).colors : undefined;
+  return Array.isArray(colors) && colors.length > 1 ? colors.length : 0;
+}
+
+/**
+ * FR-20: whether a chart draws its authored colors (`chart.colors`, `highlight.color`) as written (`colorContrast: as-written`, the
+ * default): true unless `colorContrast` is `adjust`, which draws such a color lighter or darker until it has 3:1 against the background.
+ */
+export function chartColorsAsWritten(chart: unknown): boolean {
+  return !(chart !== null && typeof chart === 'object' && (chart as { colorContrast?: unknown }).colorContrast === 'adjust');
+}
+
+/**
+ * FR-20: a chart's authored highlight colors, resolved like `chart.colors` entries (#RRGGBB; undefined for one that is absent or does not
+ * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}.
+ */
+export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; adjust: boolean } {
+  const highlight = chart !== null && typeof chart === 'object' ? (chart as { highlight?: unknown }).highlight : undefined;
+  const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
+  const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
+  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
 }
 
 // --------------------------------------------------------------- chart highlight (FA-14)
@@ -1315,10 +1391,18 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  * Pure arithmetic on opaque colors: the preview and the PPTX export both call it with the chart panel, the primary and the label
  * color, so they draw and write the same two colors. An unresolved color is replaced by white (surface), the surface's own
  * best contrast partner (text) or black (primary).
+ *
+ * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB, or #RRGGBBAA with alpha, which is kept as
+ * a `chart.colors` entry keeps it). An authored accent is returned as written unless `adjust` (the chart's `colorContrast: adjust`) asks
+ * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written.
  */
-export function chartHighlightColors(surface: string, primary: string, text: string): { accent: string; muted: string } {
+export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
-  const accent = chartColorForFill(fill, normalizeHexColor(primary) ?? '#000000');
+  const asWritten = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{8}$/i.test(value.trim()) ? value.trim().toUpperCase() : normalizeHexColor(value));
+  const written = asWritten(authored.color);
+  const accent = written && (!authored.adjust || written.length === 9) ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
+  const mutedWritten = asWritten(authored.mutedColor);
+  if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
   const from = opaqueChannels(fill)!, to = opaqueChannels(ink)!;
   let muted = mixChannels(from, to, CHART_HIGHLIGHT_MUTED_MIX);

@@ -3,7 +3,8 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import sharp from 'sharp';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {toSvg, toPng} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 import {renderSvgDeck as renderBefore} from '../artifacts/readability-before-runtime/dist/index.js';
 const before=path.resolve(process.argv[2]??'artifacts/source-whitespace-golden-after'),after=path.resolve(process.argv[3]??'artifacts/readability-golden-after'),out=path.resolve(process.argv[4]??'artifacts/readability-corpus-review');

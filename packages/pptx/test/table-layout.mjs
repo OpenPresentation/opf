@@ -30,7 +30,7 @@ for (const align of ['start', 'center', 'end']) {
         [null],
       ],
     };
-    const deck = { design: { fontScheme, theme: 'classic', contentAlignment: align, dimensions: {widthInches: 1280 * scale / 96, heightInches: 720 * scale / 96} }, slides: [{
+    const deck = { design: { fontScheme, theme: 'studio', contentAlignment: align, dimensions: {widthInches: 1280 * scale / 96, heightInches: 720 * scale / 96} }, slides: [{
       title: 'Measured table', composition: { mode: 'row', weights: [1, 4], minFontSizePx: 14 },
       blocks: [{ composition: { mode: 'column', minFontSizePx: 8 }, blocks: [{ table }] }, { text: 'Supporting context' }],
     }] };

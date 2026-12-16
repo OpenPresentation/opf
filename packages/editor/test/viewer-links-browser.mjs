@@ -14,7 +14,7 @@ const ev = (fn, arg) => page.evaluate(fn, arg);
 const fixture = () => ({
   name: 'Links fixture',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     {
       id: 'agenda',

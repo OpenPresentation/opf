@@ -3,26 +3,8 @@
   "kind": "themes",
   "version": "1",
   "description": "Catalog of themes available in the openpresentation.org catalog. Each entry is a lightweight summary; full theme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "22763f328084a2b3a983a072d50cc255b7dbe764c3ea444709c33c8573b3427f",
+  "contentSha256": "9f4ac99b8c378b4d7061afc1084b5a1cd27e645ee3bdc35e6ee2a0fd6a39476e",
   "records": [
-    {
-      "id": "minimal",
-      "name": "Minimal",
-      "description": "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations.",
-      "file": "minimal.json"
-    },
-    {
-      "id": "classic",
-      "name": "Classic",
-      "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
-      "file": "classic.json"
-    },
-    {
-      "id": "bold",
-      "name": "Bold",
-      "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
-      "file": "bold.json"
-    },
     {
       "id": "studio",
       "name": "Studio",

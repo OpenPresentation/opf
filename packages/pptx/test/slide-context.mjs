@@ -74,7 +74,7 @@ assert.ok(strFromU8(estimated['ppt/slides/slide1.xml']).includes(`typeface="${re
   ]);
   // The fallbacks are the engine defaults (minimal's drawing fields, cool-horizon's slots): the second slide is the same as in a
   // deck that names those records.
-  const named = await toPptx({...deck, design: {theme: 'minimal', colorScheme: 'cool-horizon'}});
+  const named = await toPptx({...deck, design: {theme: 'night', colorScheme: 'cool-horizon'}});
   const slide = value => strFromU8(unzipSync(value)['ppt/slides/slide2.xml']);
   assert.equal(slide(bytes), slide(named), 'unknown theme and colour scheme export as the engine defaults');
 }

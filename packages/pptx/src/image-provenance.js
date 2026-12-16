@@ -2,6 +2,8 @@ import {XMLParser} from 'fast-xml-parser';
 import {normalizeCrop, withoutSvgBlip} from './svg-image.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentTags, upgradeTag} from './legacy-tags.js';
+import {BLOCK_SIZE_KEY} from '@openpresentation/opf/composition';
+import {geometryXml} from './shape-blocks.js';
 
 // FA-23 (OPF 0.15): image blocks and image backgrounds as native pictures.
 //
@@ -28,8 +30,8 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 export const canonical = value => JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().filter(key => !(key === '#text' && typeof item[key] === 'string' && !item[key].trim())).map(key => [key, item[key]])) : item);
 
-/** An image block's own fields (everything but its type, asset, id, caption and extensions). */
-export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adjust', 'stroke', 'opacity', 'recolor', 'overlay', 'aspectRatio', 'placement', 'portrait']);
+/** An image block's own fields (everything but its type, asset, id, caption and extensions). FR-21's size is one: an unchanged picture reads back with it. */
+export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adjust', 'stroke', 'opacity', 'recolor', 'overlay', 'aspectRatio', 'placement', 'portrait', BLOCK_SIZE_KEY]);
 /** An image background's own fields besides its source. */
 export const BACKGROUND_IMAGE_KEYS = Object.freeze(['alt', 'fit', 'focus', 'opacity', 'recolor', 'overlay']);
 
@@ -52,7 +54,9 @@ export const backgroundOverlayName = slide => `OPF background overlay ${slide}`;
 
 // DrawingML for the shared treatment: preset geometry (core guide values), a centered solid line, and blip
 // recolor/alpha effects applied in that order.
-const presetXml = shape => `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
+// E7: a mask no preset draws (core's `custom`, a bled rounded picture squared at the slide's edge) is a:custGeom of its outline in `frame`
+// (slide pixels), which PowerPoint scales to the picture's frame.
+const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, paths: [{d: shape.path, fill: 'norm', stroke: true}]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
 const colorXml = ({hex, alpha}, extraAlpha = 1) => {
   const value = Math.round(alpha * extraAlpha * 100000);
   return `<a:srgbClr val="${hex}">${value < 100000 ? `<a:alpha val="${value}"/>` : ''}</a:srgbClr>`;
@@ -171,7 +175,7 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       if (image.fit === 'tile') picture = picture.replace(/<a:stretch>[\s\S]*?<\/a:stretch>|<a:stretch\/>/, `<a:tile tx="0" ty="0" sx="${srcRectValue((metadata.dpiX ?? 96) / 96)}" sy="${srcRectValue((metadata.dpiY ?? 96) / 96)}" flip="none" algn="tl"/>`);
       const effects = image.effects;
       if (effects) {
-        picture = picture.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, presetXml(effects.shape) + (effects.fillXml ?? '') + (effects.strokeXml ?? ''));
+        picture = picture.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, presetXml(effects.shape, {x: image.box.x * 96, y: image.box.y * 96, width: image.box.w * 96, height: image.box.h * 96}) + (effects.fillXml ?? '') + (effects.strokeXml ?? ''));
         const blip = blipEffects(effects);
         if (blip) picture = picture.replace(/<a:blip\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:blip>)/, (_, attributes, inner = '') => `<a:blip${attributes}>${blip}${inner}</a:blip>`);
       }
@@ -191,7 +195,7 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       const overlay = overlays.get(name);
       if (!overlay) return shape;
       const emu = value => Math.round(value / 96 * EMUS_PER_INCH);
-      shape = shape.replace(/<p:spPr>[\s\S]*?<\/p:spPr>/, `<p:spPr><a:xfrm><a:off x="${emu(overlay.box.x)}" y="${emu(overlay.box.y)}"/><a:ext cx="${emu(overlay.box.width)}" cy="${emu(overlay.box.height)}"/></a:xfrm>${presetXml(overlay.shape)}<a:solidFill>${colorXml(overlay, overlay.opacity)}</a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>`);
+      shape = shape.replace(/<p:spPr>[\s\S]*?<\/p:spPr>/, `<p:spPr><a:xfrm><a:off x="${emu(overlay.box.x)}" y="${emu(overlay.box.y)}"/><a:ext cx="${emu(overlay.box.width)}" cy="${emu(overlay.box.height)}"/></a:xfrm>${presetXml(overlay.shape, overlay.box)}<a:solidFill>${colorXml(overlay, overlay.opacity)}</a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>`);
       shape = finish(part, shape);
       const node = parser.parse(shape)['p:sp'];
       overlayManifests.set(name, {v: 1, slide: overlay.slide, owner: overlay.owner, overlay: overlay.overlay, properties: node['p:spPr']});

@@ -30,7 +30,7 @@ checked++;
 
 const slide = { title: 'Quarterly operating review', text: 'Revenue grew in every region.' };
 const layoutId = Object.keys(defaultCatalog.layouts).find(id => id === 'two-column') ?? Object.keys(defaultCatalog.layouts)[0];
-const deck = { name: 'Catalogs', design: { theme: 'classic' }, slides: [{ ...slide, layout: layoutId }] };
+const deck = { name: 'Catalogs', design: { theme: 'studio' }, slides: [{ ...slide, layout: layoutId }] };
 
 // Without catalogs the references resolve nowhere: one unresolved-reference each, engine defaults, automatic composition.
 {
@@ -38,7 +38,7 @@ const deck = { name: 'Catalogs', design: { theme: 'classic' }, slides: [{ ...sli
   const svg = toSvg(deck, 1, { onDiagnostic: entry => diagnostics.push(entry) });
   assert.ok(svg.startsWith('<svg'));
   const unresolved = diagnostics.filter(entry => entry.code === 'unresolved-reference');
-  assert.deepEqual(unresolved.map(entry => [entry.kind, entry.reference]).sort(), [['layouts', layoutId], ['themes', 'classic']]);
+  assert.deepEqual(unresolved.map(entry => [entry.kind, entry.reference]).sort(), [['layouts', layoutId], ['themes', 'studio']]);
   assert.equal(resolvePresentation(deck).slides[0].layout, undefined);
   checked++;
 }
@@ -77,7 +77,7 @@ const deck = { name: 'Catalogs', design: { theme: 'classic' }, slides: [{ ...sli
 // Strict references: the render fails with the references instead of falling back.
 {
   assert.throws(() => toSvg(deck, 1, { strictReferences: true }), error => error instanceof OPFRenderError && error.code === 'unresolved-reference'
-    && error.details.diagnostics.some(entry => entry.reference === 'classic'));
+    && error.details.diagnostics.some(entry => entry.reference === 'studio'));
   assert.ok(toSvg(deck, 1, { strictReferences: true, catalogs: [defaultCatalog] }).startsWith('<svg'));
   checked++;
 }

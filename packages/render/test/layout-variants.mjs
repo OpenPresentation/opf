@@ -11,7 +11,7 @@ const attrs = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)
 const backgroundOf = (svg) => [...svg.matchAll(/<rect\b([^>]*?)\/?>/g)].map(([, a]) => attrs(a)).find((rect) => (rect['data-opf-path'] ?? '').endsWith('.design.background') || rect.width === '1280' && rect.height === '720').fill.toUpperCase();
 const titleFills = (svg) => [...svg.matchAll(/<text\b([^>]*data-opf-path="slides\.\d+\.title"[^>]*)>/g)].map(([, a]) => attrs(a).fill.toUpperCase());
 const titleFill = (svg) => titleFills(svg)[0];
-const scheme = defaultCatalog.colorSchemes['cool-horizon'];
+const schemeOf = (design) => defaultCatalog.colorSchemes[defaultCatalog.themes[design.theme].colorScheme];
 const slides = [
   {layout: 'section', title: 'Part two', subtitle: 'The evidence'},
   {layout: 'statement', title: 'Start small', text: 'Learn with two teams first.'},
@@ -22,17 +22,17 @@ const slides = [
 ];
 // [deck design, the slots slides 1 to 6 draw on]
 const cases = [
-  [{theme: 'classic'}, ['accent1', 'light2', 'light2', 'dark2', 'light1', 'light1']],
-  [{theme: 'classic', background: 'light1'}, ['accent1', 'light2', 'light2', 'dark2', 'light1', 'light1']],
-  [{theme: 'classic', variant: 'dark1'}, ['accent1', 'dark2', 'dark2', 'dark2', 'light1', 'dark1']],
-  [{theme: 'classic', variant: 'dark1', background: 'light1'}, ['accent1', 'dark2', 'dark2', 'dark2', 'light1', 'dark1']],
-  [{theme: 'minimal'}, ['accent1', 'dark1', 'dark1', 'dark1', 'light1', 'dark2']],
+  [{theme: 'studio'}, ['accent1', 'light2', 'light2', 'dark2', 'light1', 'light1']],
+  [{theme: 'studio', background: 'light1'}, ['accent1', 'light2', 'light2', 'dark2', 'light1', 'light1']],
+  [{theme: 'studio', variant: 'dark1'}, ['accent1', 'dark2', 'dark2', 'dark2', 'light1', 'dark1']],
+  [{theme: 'studio', variant: 'dark1', background: 'light1'}, ['accent1', 'dark2', 'dark2', 'dark2', 'light1', 'dark1']],
+  [{theme: 'night'}, ['accent1', 'dark2', 'dark2', 'dark2', 'light1', 'dark1']],
 ];
 for (const [design, slots] of cases) {
   for (const language of ['en-US', 'ar']) {
     const svgs = toSvg({name: 'Layout variants', language, design, slides}, {trace: true, catalogs: [defaultCatalog]});
     const label = `${JSON.stringify(design)} ${language}`;
-    slots.forEach((slot, index) => assert.equal(backgroundOf(svgs[index]), scheme[slot].toUpperCase(), `${label}: slide ${index + 1} on ${slot}`));
+    slots.forEach((slot, index) => assert.equal(backgroundOf(svgs[index]), schemeOf(design)[slot].toUpperCase(), `${label}: slide ${index + 1} on ${slot}`));
     svgs.forEach((svg, index) => assert.ok(colorContrast(titleFill(svg), backgroundOf(svg)) >= 4.5, `${label}: slide ${index + 1} title ${titleFill(svg)} on ${backgroundOf(svg)}`));
   }
 }
@@ -41,7 +41,7 @@ for (const [design, slots] of cases) {
 {
   const sampler = JSON.parse(readFileSync(new URL('../../../examples/technical/layout-sampler.opf.json', import.meta.url), 'utf8'));
   delete sampler.catalogs;
-  for (const [design, language] of [[{variant: 'dark1'}, 'en'], [{variant: 'dark1', background: undefined}, 'en'], [{theme: 'minimal', background: undefined}, 'ar'], [{variant: 'dark1'}, 'ar']]) {
+  for (const [design, language] of [[{variant: 'dark1'}, 'en'], [{variant: 'dark1', background: undefined}, 'en'], [{theme: 'night', background: undefined}, 'ar'], [{variant: 'dark1'}, 'ar']]) {
     const deck = {...sampler, language, design: {...sampler.design, ...design}};
     const svgs = toSvg(deck, {trace: true, catalogs: [defaultCatalog]});
     assert.equal(svgs.filter((svg) => titleFills(svg).length).length, deck.slides.filter((slide) => slide.title).length, 'every titled slide is checked');

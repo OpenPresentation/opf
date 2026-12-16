@@ -226,7 +226,11 @@ describe("the deck view", () => {
 		assert.equal(empty.structuredContent.name, "Untitled deck");
 		assert.equal(empty.structuredContent.example, null);
 		assert.ok(empty.structuredContent.examples.length > 5 && empty.structuredContent.examples.every((item) => typeof item.slug === "string"));
-		assert.match(empty.content[0].text, /^Prepared a starter deck "Untitled deck" \(2 slides\)\./);
+		assert.match(empty.content[0].text, /^Prepared a starter deck "Untitled deck" \(7 slides\)\./);
+		// DD-08: core's starter, the deck opf create writes: seven slides on studio that name a layout each and no design.
+		assert.deepEqual(empty.structuredContent.document.slides.map((slide) => slide.id), ["cover", "agenda", "idea", "numbers", "chart", "statement", "closing"]);
+		assert.deepEqual(empty.structuredContent.document.design, { theme: "studio" });
+		assert.equal(empty.structuredContent.document.slides[0].title, "Your title in two to five words");
 		const checked = await client.callTool({ name: "validate_deck", arguments: { document: empty.structuredContent.document, failOn: "warning" } });
 		assert.equal(checked.structuredContent.ok, true, `the starter deck is clean: ${JSON.stringify(checked.structuredContent.findings)}`);
 		const titled = await client.callTool({ name: "open_editor", arguments: { title: "Board update" } });

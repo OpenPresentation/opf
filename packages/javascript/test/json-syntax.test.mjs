@@ -50,7 +50,7 @@ describe("the owner's case: a key with no value, followed by the next key", () =
   });
   test("says what is missing and what could come, from the schema", () => {
     assert.equal(problems[0].message, "`design` needs a value.");
-    assert.match(problems[0].next, /an object such as \{ "theme": "minimal" \}/);
+    assert.match(problems[0].next, /an object such as \{ "theme": "studio" \}/);
     assert.doesNotMatch(problems[0].next, /Ctrl\+Space/, "outside an editor there is no key chord");
     assert.match(analyzeJsonSyntax(text, { editor: true })[0].next, /Ctrl\+Space/, "the editor's hint names the chord");
     assert.doesNotMatch(problems[0].next, /^Next:/);
@@ -143,7 +143,7 @@ describe("commas", () => {
     assert.equal(apply(text, fixOf(problem, "Insert comma")), '{"slides": [1, 2]}');
   });
   test("missing after an object value names the property, not its contents", () => {
-    const text = '{"design": {"theme": "minimal"}\n "slides": []}';
+    const text = '{"design": {"theme": "night"}\n "slides": []}';
     const [problem] = analyzeJsonSyntax(text);
     assert.equal(problem.code, "missing-comma");
     assert.match(problem.message, /after `"design": \{…\}` \(line 1\)/);
@@ -517,7 +517,7 @@ describe("agreement with JSON.parse", () => {
   };
   const pick = (items) => items[Math.floor(random() * items.length)];
   const documents = [
-    JSON.stringify({ name: "x", design: { theme: "minimal", titleAlignment: "start" }, slides: [{ title: "a", items: ["one", "two"] }, { title: "b", chart: { type: "column", data: [[1, 2], [3, 4]] } }] }, null, 2),
+    JSON.stringify({ name: "x", design: { theme: "night", titleAlignment: "start" }, slides: [{ title: "a", items: ["one", "two"] }, { title: "b", chart: { type: "column", data: [[1, 2], [3, 4]] } }] }, null, 2),
     '{"a":1,"b":[true,false,null],"c":{"d":"e\\n\\u00e9"}}',
     '{\r\n  "slides": [\r\n    {"title": "T", "text": "Line"}\r\n  ]\r\n}\r\n',
   ];
@@ -578,7 +578,7 @@ describe("validate(text) reports the same causes", () => {
     assert.equal(found.ruleId, "opf/json-syntax");
     assert.equal(found.severity, "error");
     assert.equal(found.message, "`design` needs a value.");
-    assert.match(found.help, /an object such as \{ "theme": "minimal" \}/);
+    assert.match(found.help, /an object such as \{ "theme": "studio" \}/);
     assert.deepEqual(found.location, { offset: 19, length: 9, line: 3, column: 3 });
   });
   test("a text with syntax errors reports only syntax findings, whatever else is wrong", () => {

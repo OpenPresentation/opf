@@ -165,7 +165,7 @@ export function translatePathData(d: string, dx: number, dy: number): string {
 
 /** A frame mask or a shape's outline as one SVG path in slide coordinates: the preset's paths that take the fill, joined. */
 export interface ShapeOutline {
-  /** The DrawingML preset (an image mask always names one). */
+  /** The DrawingML preset (an image mask names one, or `custom` for an outline no preset draws: edgeSquaredMask). */
   preset: string;
   /** DrawingML avLst guide values (1/100000 and 60000ths), for `a:prstGeom/a:avLst`. */
   adjust: Record<string, number>;
@@ -191,6 +191,26 @@ export function presetMask(preset: unknown, box: Box, adjust?: Record<string, nu
 }
 
 const pathNumber = (value: number) => String(round(value));
+/**
+ * E7: a picture's roundRect mask at `box` with the corners squared on every side of the frame that reaches the edge of `canvas` (within
+ * half a pixel), so a bled picture is square where it bleeds and keeps its rounded corners inside the slide. The rounded corners left
+ * take a preset when one draws them (round2SameRect for the top or the bottom pair, rect for none); any other set is `custom`, which
+ * the export writes as a:custGeom of `path`. Any other mask, a frame inside the slide, or no canvas returns `mask`.
+ */
+export function edgeSquaredMask(mask: ShapeOutline & { kind: string }, box: Box, canvas?: { width: number; height: number }): ShapeOutline & { kind: string } {
+  const adj = mask.adjust.adj ?? 0, radius = Math.min(box.width, box.height) * adj / 100000;
+  if (!canvas || mask.preset !== 'roundRect' || !(radius > 0)) return mask;
+  const near = 0.5, { x, y, width: w, height: h } = box, r = x + w, b = y + h, n = pathNumber;
+  const left = x <= near, top = y <= near, right = r >= canvas.width - near, bottom = b >= canvas.height - near;
+  if (!left && !top && !right && !bottom) return mask;
+  const tl = !top && !left, tr = !top && !right, br = !bottom && !right, bl = !bottom && !left, arc = (ex: number, ey: number) => `A${n(radius)} ${n(radius)} 0 0 1 ${n(ex)} ${n(ey)}`;
+  // Absolute M, L and A only, the commands the export's custom geometry reads.
+  const to = (px: number, py: number) => `L${n(px)} ${n(py)}`;
+  const path = `M${n(x)} ${n(tl ? y + radius : y)}${tl ? arc(x + radius, y) : ''}${to(tr ? r - radius : r, y)}${tr ? arc(r, y + radius) : ''}${to(r, br ? b - radius : b)}${br ? arc(r - radius, b) : ''}${to(bl ? x + radius : x, b)}${bl ? arc(x, b - radius) : ''}Z`;
+  const preset = !tl && !tr && !br && !bl ? 'rect' : tl && tr && !br && !bl ? 'round2SameRect' : !tl && !tr && br && bl ? 'round2SameRect' : 'custom';
+  const adjust: Record<string, number> = preset === 'round2SameRect' ? (tl ? { adj1: adj, adj2: 0 } : { adj1: 0, adj2: adj }) : {};
+  return { kind: preset, preset, adjust, path };
+}
 /**
  * The four built-in masks (FA-22): the ECMA-376 formulas of rect, roundRect (circular corners of adj times the shorter side), ellipse and
  * hexagon (adj and vf), with their DrawingML guide values: roundRect and hexagon write every guide, as PowerPoint and 0.14 do.

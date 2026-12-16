@@ -5,7 +5,7 @@
 // and when it does not apply it is shown disabled (aria-disabled, so it stays focusable) with the reason as its tooltip
 // and accessible description. Each commits one undoable change through the session. Nothing here owns document state:
 // `sync` re-reads the session after every change, Undo and Redo included.
-import { cellBlocks } from "@openpresentation/opf/composition";
+import { BLOCK_SIZE_KEY, cellBlocks } from "@openpresentation/opf/composition";
 import { BLOCK_KIND_LABELS, blockConversionTargets, convertBlock, metricGroupForSelection } from "./block-convert.js";
 import {
   listItemIndexForSelection,
@@ -53,7 +53,7 @@ export const IMAGE_DESTINATIONS = Object.freeze([
 const cellsOfSlide = (slide) => cellBlocks(slide)?.map((entry) => entry.cell) ?? [];
 const DESIGN_IMAGE_LABELS = { background: "background image", watermark: "watermark" };
 // An image block's own framing fields (FA-22) do not stop it being "a block that holds only an image".
-const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", "fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"]);
+const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", "fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
 const messageOf = (error) => error?.issues?.[0]?.message ?? error?.message ?? String(error);
 const lossText = (prepared) => (prepared.loss?.length ? `Not carried over: ${prepared.loss.join(", ")}.` : "");
 const SVG = "http://www.w3.org/2000/svg";

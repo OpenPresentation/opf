@@ -23,7 +23,7 @@ test("the default catalogs are the gallery package's catalog and its icon sets (
   assert.deepEqual(Object.keys(icons.iconSets), ["lucide", "tabler"]);
   assert.ok(Object.isFrozen(icons) && Object.isFrozen(icons.iconSets));
   for (const id of Object.keys(icons.iconSets)) assert.deepEqual(await icons.iconSets[id]({ icons: ["check"] }), await fresh.iconSets[id]({ icons: ["check"] }), id);
-  const deck = { name: "t", design: { theme: "minimal" }, slides: [{ layout: "two-column", title: "A" }] };
+  const deck = { name: "t", design: { theme: "night" }, slides: [{ layout: "two-column", title: "A" }] };
   const unresolved = (report) => report.findings.filter((finding) => finding.ruleId === "opf/unresolved-reference");
   assert.deepEqual(unresolved(validate(deck, { only: ["references"] })), [], "validate registers the gallery when catalogs is omitted");
   assert.equal(unresolved(validate(deck, { only: ["references"], catalogs: [] })).length, 2, "an explicit empty list registers none");

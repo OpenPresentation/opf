@@ -141,13 +141,13 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
 // Themes: the default lets the theme's own schemes apply so fonts follow; bundle:false changes only the reference.
 {
   const editor = session();
-  const plain = switchDimension(editor, "themes", "classic", { bundle: false });
-  assert.deepEqual(plain.patches, [{ op: "replace", path: "/design/theme", value: "classic" }]);
+  const plain = switchDimension(editor, "themes", "studio", { bundle: false });
+  assert.deepEqual(plain.patches, [{ op: "replace", path: "/design/theme", value: "studio" }]);
   // The deck's explicit font scheme still wins, so the fonts did not change.
   assert.deepEqual(measuredFamilies(editor.presentation, 0), ["Aptos", "Aptos Display"]);
   editor.undo();
-  switchDimension(editor, "themes", "classic");
-  assert.deepEqual(measuredFamilies(editor.presentation, 0), ["Tenorite", "Tenorite Display"]);
+  switchDimension(editor, "themes", "studio");
+  assert.deepEqual(measuredFamilies(editor.presentation, 0), ["Figtree"]);
 }
 
 // Gallery records: an item's own record is added inline in the same undoable transaction.
@@ -214,12 +214,12 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
 // Backgrounds accept the schema's shorthand strings as well as objects.
 {
   const editor = session();
-  for (const shorthand of ["dark1", "light2", "#ffff00"]) {
+  for (const shorthand of ["dark2", "light2", "#ffff00"]) {
     const change = switchDimension(editor, "backgrounds", shorthand);
     assert.deepEqual(change.patches, [{ op: change.patches[0].op, path: "/design/background", value: shorthand }]);
     assert.equal(editor.get("design.background"), shorthand);
     assert.equal(editor.validation.valid, true);
-    assert.notEqual(svg(editor.presentation, 0), svg(baseDeck(), 0));
+    assert.notEqual(svg(editor.presentation, 1), svg(baseDeck(), 1), `${shorthand}: the content slide draws it`);
   }
   const scoped = switchDimension(editor, "backgrounds", "#00ff00", { slideIndex: 1 });
   assert.deepEqual(scoped.patches, [{ op: "add", path: "/slides/1/design", value: { background: "#00ff00" } }]);
@@ -342,19 +342,19 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
   custom.undo();
   assert.deepEqual(custom.get("design.dimensions"), { preset: "a4", widthInches: 12 });
   // A theme's own size is what a document without design.dimensions has; the switch makes the choice explicit.
-  const themed = session({ ...baseDeck(), design: { theme: "minimal" } });
+  const themed = session({ ...baseDeck(), design: { theme: "night" } });
   assert.deepEqual(currentSwitchValue(themed.presentation, "slide-sizes", { catalogs }), { value: "widescreen", scope: "deck" });
   // A slide's design cannot set dimensions (FA-07): the deck switch is never shadowed, and a slide scope is refused.
   const deck = session();
   assert.deepEqual(switchDimension(deck, "slide-sizes", "4:3").shadowed, []);
   assert.throws(() => switchDimension(deck, "slide-sizes", "16:10", { slideIndex: 1 }), (error) => error.code === "deck-scope-only");
   // A slide-scope theme switch writes no dimensions into the slide's design (the deck's size stays the one size).
-  const slideTheme = switchDimension(session(), "themes", "classic", { slideIndex: 1 });
+  const slideTheme = switchDimension(session(), "themes", "studio", { slideIndex: 1 });
   assert.equal(slideTheme.patches.some((patch) => /dimensions/.test(patch.path) || (patch.value && typeof patch.value === "object" && "dimensions" in patch.value)), false);
   // A deck theme switch brings the theme's own size (the deck's override is removed) and is a separate step from a slide-size switch.
   const bundle = session();
   switchDimension(bundle, "slide-sizes", "4:3");
-  switchDimension(bundle, "themes", "classic");
+  switchDimension(bundle, "themes", "studio");
   assert.equal(bundle.get("design.dimensions"), undefined);
   assert.deepEqual(currentSwitchValue(bundle.presentation, "slide-sizes", { catalogs }), { value: "widescreen", scope: "deck" });
   assert.equal(bundle.snapshot().undoDepth, 2);

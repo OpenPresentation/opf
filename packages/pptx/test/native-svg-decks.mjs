@@ -78,7 +78,7 @@ const slides = [
 ];
 
 function deckFor(options = {}) {
-  return {name: 'RR-10 SVG pictures', organization: {id: 'acme', name: 'Acme', logo: uri(logoWide)}, design: {theme: 'classic', background: light}, slides: slides.map(({id: _id, check: _check, ...slide}) => slide), ...options};
+  return {name: 'RR-10 SVG pictures', organization: {id: 'acme', name: 'Acme', logo: uri(logoWide)}, design: {theme: 'studio', background: light}, slides: slides.map(({id: _id, check: _check, ...slide}) => slide), ...options};
 }
 
 // What each exported slide holds, read from the package.
@@ -131,7 +131,7 @@ async function generate(output) {
 
   // 3. The effects probe: effects not confirmed on SVG pictures (opacity, grayscale and border are: they are native above). The
   // exporter writes these as PNG only; here the SVG extension is added so PowerPoint shows whether it honours the effect.
-  const effectDeck = {name: 'RR-10 SVG effect probe', design: {theme: 'classic', background: light}, slides: [
+  const effectDeck = {name: 'RR-10 SVG effect probe', design: {theme: 'studio', background: light}, slides: [
     {title: 'Image block, duotone', blocks: [{type: 'image', image: uri(logoWide), placement: {edge: 'end'}, recolor: {dark: '#102030', light: '#f0e0d0'}}, {type: 'text', text: 'a:duotone on an SVG blip.'}]},
     {title: 'Image block, circle mask', blocks: [{type: 'image', image: uri(logoWide), placement: {edge: 'end'}, shape: 'ellipse'}, {type: 'text', text: 'prstGeom ellipse on a wide SVG picture.'}]},
     {title: 'Image block, rounded mask', blocks: [{type: 'image', image: uri(diagram), placement: {edge: 'end'}, shape: 'roundRect', adjust: { adj: 0.12 }}, {type: 'text', text: 'roundRect on a wide SVG picture.'}]},

@@ -28,7 +28,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 
 const source = {
   name: 'Shapes',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'empty', title: 'Insert here' },
     { id: 'arrow', title: 'Adjust', blocks: [{ shape: 'chevron', text: 'Plan' }] },

@@ -8,7 +8,7 @@ const {toSvg}=await import(pathToFileURL(require.resolve('@openpresentation/opf-
 const {loadFonts}=await import(pathToFileURL(require.resolve('@openpresentation/opf-render/fonts-node')));
 import {portableShowcase,assertShowcaseSvg} from './showcase-contract.mjs';
 test('showcase preserves authored content and embeds its actual Roboto context',async()=>{
- const authored={design:{theme:'classic',fontScheme:'roboto'},slides:[{title:'One format. Open tools.',text:['Write plain JSON. ',{text:'Keep every word editable.',bold:true}]}]};
+ const authored={design:{theme:'studio',fontScheme:'roboto'},slides:[{title:'One format. Open tools.',text:['Write plain JSON. ',{text:'Keep every word editable.',bold:true}]}]};
  const before=structuredClone(authored),fonts=await loadFonts({pack:'base'});
  assert.throws(()=>assertShowcaseSvg(toSvg(authored,1,{fonts})),/authored Roboto|No local font face/);
  const portable=portableShowcase(authored,embed);assert.deepEqual(authored,before);const content=structuredClone(portable);delete content.catalogs;assert.deepEqual(content,authored);

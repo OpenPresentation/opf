@@ -33,12 +33,12 @@ const at = (source, diagnostic) => source.slice(diagnostic.location.offset, diag
 
 describe("deck structure", () => {
   test("front matter is the deck, --- separates slides, # and ## are title and subtitle", () => {
-    const result = convert("---\nname: Demo\nlanguage: en-US\ndesign:\n  theme: classic\nvariables:\n  risk: \"#B42318\"\n---\n\n# One\n\n## First\n\nHello\n\n---\n\n# Two\n");
+    const result = convert("---\nname: Demo\nlanguage: en-US\ndesign:\n  theme: studio\nvariables:\n  risk: \"#B42318\"\n---\n\n# One\n\n## First\n\nHello\n\n---\n\n# Two\n");
     assert.equal(result.valid, true);
     assert.deepEqual(result.presentation, {
       name: "Demo",
       language: "en-US",
-      design: { theme: "classic" },
+      design: { theme: "studio" },
       variables: { risk: "#B42318" },
       slides: [{ title: "One", subtitle: "First", text: "Hello" }, { title: "Two" }],
     });
@@ -374,7 +374,7 @@ describe("OPF to Markdown", () => {
 
   test("what the dialect cannot express natively is embedded as YAML and survives", () => {
     const deck = {
-      design: { theme: "classic" },
+      design: { theme: "studio" },
       slides: [
         { title: "T", design: { background: "light2" }, composition: { mode: "grid" }, blocks: [{ blocks: [{ text: "a" }, { text: "b" }] }, { table: { rows: [[{ value: "x", style: { fill: "#EEEEEE" } }]] } }] },
         { text: "x", extensions: { owner: "ops" } },
@@ -565,7 +565,9 @@ describe("round trips", () => {
     // What Markdown cannot write is embedded as YAML and reported with its reason, never dropped. Which reasons occur depends on
     // the decks in the corpus, so they are not pinned here: adding an example must not fail this test.
     // A floor that catches a converter regression, with room for hand-styled example decks (whose styled titles are embedded).
-    assert.ok(nativeSlides / total > 0.8, `${nativeSlides} of ${total} slides are plain Markdown`);
+    // DD-13: the gallery decks highlight a chart series on every chart slide and name an icon on every card slide, and neither has
+    // a Markdown form yet (both are embedded as YAML with a reason), so about a third of the corpus slides are embedded.
+    assert.ok(nativeSlides / total > 0.6, `${nativeSlides} of ${total} slides are plain Markdown`);
   });
 
   test("for slides with nothing embedded the round trip returns the same slide, apart from shorthand collapsed to one form", () => {
