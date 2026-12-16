@@ -585,7 +585,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: the slide's gap. On a layout whose heading rows also hold other regions, or with no title region, it moves nothing (opf/heading-gap-ignored). See the OPF document schema's Composition.headingGap."
+          "description": "The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: 0.05, or the slide's gap where 0.05 would set any text smaller (a value given here is kept exactly). On a layout whose heading rows also hold other regions, or with no title region, it moves nothing (opf/heading-gap-ignored). See the OPF document schema's Composition.headingGap."
         },
         "minFontSizePx": {
           "type": "number",

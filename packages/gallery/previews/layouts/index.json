@@ -26,7 +26,7 @@
     {
       "id": "agenda",
       "file": "agenda.svg",
-      "bytes": 2553
+      "bytes": 2533
     },
     {
       "id": "agenda-beside",
@@ -46,12 +46,12 @@
     {
       "id": "text",
       "file": "text.svg",
-      "bytes": 4656
+      "bytes": 4650
     },
     {
       "id": "list",
       "file": "list.svg",
-      "bytes": 6178
+      "bytes": 7452
     },
     {
       "id": "list-beside",
@@ -86,7 +86,7 @@
     {
       "id": "process",
       "file": "process.svg",
-      "bytes": 3679
+      "bytes": 3629
     },
     {
       "id": "timeline",
@@ -121,7 +121,7 @@
     {
       "id": "chevrons",
       "file": "chevrons.svg",
-      "bytes": 2288
+      "bytes": 2286
     },
     {
       "id": "vertical-process",
@@ -136,7 +136,7 @@
     {
       "id": "hierarchy",
       "file": "hierarchy.svg",
-      "bytes": 4340
+      "bytes": 4337
     },
     {
       "id": "venn",
@@ -166,7 +166,7 @@
     {
       "id": "image",
       "file": "image.svg",
-      "bytes": 43198
+      "bytes": 43192
     },
     {
       "id": "image-beside",
@@ -176,12 +176,12 @@
     {
       "id": "gallery",
       "file": "gallery.svg",
-      "bytes": 60673
+      "bytes": 60667
     },
     {
       "id": "chart",
       "file": "chart.svg",
-      "bytes": 5484
+      "bytes": 5485
     },
     {
       "id": "chart-beside",

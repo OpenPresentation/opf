@@ -86,7 +86,8 @@ describe('tracks', () => {
     const title = result.headingAreas[0].box;
     const heading = result.items.find((item) => item.field === 'title');
     assert.ok(near(title.height, heading.box.height, 1e-6), 'the auto title row is as tall as the title');
-    assert.ok(near(chart.y, title.y + title.height + gap, 1e-6));
+    // FR-16: the body rows start the automatic heading gap under the heading rows: 36 px where it costs no type size.
+    assert.ok(near(chart.y, title.y + title.height + 720 * 0.05, 1e-6));
   });
 
   test('an auto row whose areas are all empty has no height and no gap', () => {

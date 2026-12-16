@@ -423,6 +423,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: opf#1611 on `codex/fr-16-heading`: the three keys in core, the preview, the PowerPoint export and import and the editor, the example `technical/heading-placement` and conformance cases. The schema review (approve with changes) is applied: logical padding sides, `opf/heading-gap-ignored`, the number 0 as a choice, the organization's logo as the mark, a shorter `slide.icon` description. The picture review is applied: the mark's space measured to the cap height of the next heading, slide 5's cards 0.03 above the edge, the example SVG cropped to its artwork. The merge waits for the owner.
+- 2026-12-16: `codex/fr-16-heading-gap-default`: the automatic heading gap prefers 36 px and falls back to 24 before any type step or arrangement design change (decisions.md, Codex on the owner's delegation); an explicit headingGap stays exact. The survey of every example, gallery layout preview and qualification slide found no type drop, no new finding and no page count change (`C:/opf-work/038/heading-gap/survey.md`).
 
 ## FR-17: horizontal text alignment (F2)
 

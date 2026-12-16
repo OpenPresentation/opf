@@ -6045,8 +6045,44 @@ export function composeSlide(input: unknown, options: ComposeSlideOptions = {}):
   rewritePaths(result, cells.path, authoredObjects(input));
   return result;
 }
+/**
+ * FR-16: the automatic space between the heading group and the body under it (no `composition.headingGap`), in reference pixels of the
+ * 1280 x 720 frame. It is preferred; HEADING_GAP's trial falls back to the slide's gap when this one would cost any text a size.
+ */
+const HEADING_GAP_PX = 36;
+/**
+ * FR-16: the automatic heading gap of one composition: `false` composes with the slide's gap (the fallback), anything else with
+ * HEADING_GAP_PX; a `{ used }` probe records whether the wider gap moved a body, so a slide it moves nothing on is composed once.
+ */
+const HEADING_GAP = Symbol('opf.headingGap');
+/**
+ * FR-16: whether the composition with the preferred heading gap holds against the one with the slide's gap: it costs no text a size
+ * (headings, body, the parts of quotes, metrics, code and timelines, table cells), no arrangement its design (a pyramid that fits
+ * PowerPoint's Basic Pyramid at the gap does not become OPF's stepped pyramid for 12 px) and adds no finding (overflow, an unplaced
+ * block, a small cell), so it paginates no differently.
+ */
+function wideGapHolds(wide: SlideComposition, narrow: SlideComposition, options: ComposeSlideOptions): boolean {
+  if (overflowCount(wide) > overflowCount(narrow)) return false;
+  const designs = new Map((narrow.arrangements ?? []).map(entry => [entry.path, entry.design]));
+  if ((wide.arrangements ?? []).length !== designs.size || wide.arrangements?.some(entry => designs.get(entry.path) !== entry.design)) return false;
+  const before = drawnSizes(narrow), after = drawnSizes(wide);
+  if ([...before].some(([key, size]) => (after.get(key) ?? 0) < size - FONT_GRID_EPSILON) || shrinks(wide, narrow, options)) return false;
+  const findings = new Set(narrow.diagnostics.map(entry => `${entry.code}\u0000${entry.path}`));
+  return wide.diagnostics.every(entry => findings.has(`${entry.code}\u0000${entry.path}`));
+}
 function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if (options.textMeasurement) options = { ...options, textMeasurement: memoizedMeasurement(options.textMeasurement) };
+  // FR-16: the automatic heading gap prefers HEADING_GAP_PX and gives the extra space back before any text steps down: the slide is
+  // composed with it, and, when it moved the body, with the slide's gap too; the wider gap is kept when it costs nothing (wideGapHolds).
+  // The empty layout of a PowerPoint slide layout (LAYOUT_MASTER) has nothing to fit and takes the preferred gap.
+  if ((options as Record<symbol, unknown>)[HEADING_GAP] === undefined) {
+    // Made by a call: the bundler folds `used.used` of a plain literal to `false`, as it cannot see composeLayout set it.
+    const used = Object.seal({ used: false });
+    const wide = composeGrid(input, { ...options, [HEADING_GAP]: used } as ComposeSlideOptions);
+    if (!used.used || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true) return wide;
+    const narrow = composeGrid(input, { ...options, [HEADING_GAP]: false } as ComposeSlideOptions);
+    return wideGapHolds(wide, narrow, options) ? wide : narrow;
+  }
   const probe = (options as Record<symbol, unknown>)[TIGHT_DISPLAY] !== undefined || options.fill === false ? undefined : { differs: false };
   if (probe) tightProbes.push(probe);
   let normal: SlideComposition;
@@ -7291,10 +7327,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   assertComposition(composition);
   // FR-16: the slide's four insets (`composition.padding`, one number for every side or one per side), in canvas pixels.
   const pad = compositionInsets(composition.padding, Math.min(width, height), 0.08, rtl);
-  // FR-16: the authored space between the heading group and the body, in canvas pixels; undefined keeps the gap.
-  const headingGap = composition.headingGap !== undefined ? composition.headingGap * Math.min(width, height) : undefined;
   // LH-10: the retained-type reading-measure trial may spend half the default gap on extra lines. An authored gap stays exact.
   const gap = (composition.gap ?? 1 / 30) * Math.min(width, height) * ((options as Record<symbol, unknown>)[PROSE_COMPACT] === true && composition.gap === undefined ? .5 : 1);
+  // FR-16: the authored space between the heading group and the body, in canvas pixels, kept exactly. Without one the space is
+  // HEADING_GAP_PX (never less than the gap), or the gap itself in HEADING_GAP's fallback composition; `headingProbe` records that
+  // the wider gap moved a body.
+  const authoredHeadingGap = composition.headingGap !== undefined ? composition.headingGap * Math.min(width, height) : undefined;
+  const headingTrial = (options as Record<symbol, unknown>)[HEADING_GAP], headingProbe = typeof headingTrial === 'object' && headingTrial !== null ? headingTrial as { used: boolean } : undefined;
+  const headingGap = authoredHeadingGap ?? (headingTrial === false ? undefined : Math.max(gap, HEADING_GAP_PX * scale));
+  const automaticGapUsed = () => { if (authoredHeadingGap === undefined && headingProbe && headingGap! > gap + 1e-6) headingProbe.used = true; };
   const minSize = snapFontSizeUp((composition.minFontSizePx ?? 16) * scale);
   const rasterPadding=(options.textRasterPadding??1)*scale;
   if(!Number.isFinite(rasterPadding)||rasterPadding<0)throw new RangeError('Text raster padding must be finite and nonnegative.');
@@ -8016,7 +8057,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
       if (shift && groupMarks.has(headingItems)) groupMarks.get(headingItems)!.y += shift;
       y = last.box.y + last.box.height + gap;
-      if (headingGap !== undefined) headingGapIgnored = 'this slide has no body (it is drawn as a cover), so nothing stands under its headings';
+      if (authoredHeadingGap !== undefined) headingGapIgnored = 'this slide has no body (it is drawn as a cover), so nothing stands under its headings';
     } else if (besideTitle) {
       // Centered down the column; a group taller than the column is not moved. The body starts at the top of the column.
       const last = headingItems[headingItems.length - 1]!;
@@ -8028,13 +8069,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (shift && groupMarks.has(headingItems)) groupMarks.get(headingItems)!.y += shift;
       y = besideTitle.y;
     } else if (headingGap !== undefined) {
-      // FR-16: composition.headingGap is the space between the headings and the body under them (the gap otherwise: half after the last
-      // heading, half here).
+      // FR-16: composition.headingGap, or the automatic heading gap, is the space between the headings and the body under them (the
+      // gap in HEADING_GAP's fallback: half after the last heading, half here).
       const last = headingItems[headingItems.length - 1]!;
       y = last.box.y + last.box.height + headingGap;
+      automaticGapUsed();
     } else y += gap * 0.5;
     headingMark = groupMarks.get(headingItems);
-  } else if (!useTemplate && headingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
+  } else if (!useTemplate && authoredHeadingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
   // LH-116: a track under full-width headings starts at the body top and still bleeds to its side and the foot.
   for (const entry of underHeadings) entry.region = { ...entry.region, y: round(y), height: Math.max(scale, entry.region.y + entry.region.height - round(y)) };
   // Placed images follow the headings and precede the flowed body. A caption sits inside the band (inside the slide
@@ -11282,8 +11324,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
       return { size, need, ...(size === 'auto' && !heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body' };
     });
-    // FR-16: composition.headingGap replaces the gap between the heading rows on top (rows that hold only the title and subtitle areas)
-    // and the first body row: the body rows take `headingExtra` less height and sit that much lower. 0 without a headingGap.
+    // FR-16: composition.headingGap, or the automatic heading gap, replaces the gap between the heading rows on top (rows that hold only
+    // the title and subtitle areas) and the first body row: the body rows take `headingExtra` less height and sit that much lower. 0 in
+    // HEADING_GAP's fallback.
     const headingRows = Math.max(0, ...[...rects].filter(([name]) => name === 'title' || name === 'subtitle').map(([, rect]) => rect.row + rect.rowSpan));
     const headingApplies = headingGap !== undefined && headingRows > 0 && headingRows < collapsed.grid.length && rects.has('title') && titleFields.length > 0
       && collapsed.grid.slice(0, headingRows).every(row => row.every(name => name === 'title' || name === 'subtitle' || name === '.'));
@@ -11315,8 +11358,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-16: the body rows under heading rows that drew start `headingExtra` lower (headingGap in place of the gap).
     const headingDrawn = heights.slice(0, headingRows).some(size => size > 0) && heights.slice(headingRows).some(size => size > 0);
     const headingShift = headingExtra !== 0 && headingDrawn ? headingExtra : 0;
+    if (headingShift) automaticGapUsed();
     if (headingShift) for (let row = headingRows; row < rowY.length; row++) rowY[row] = rowY[row]! + headingShift;
-    if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart) {
+    if (authoredHeadingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart) {
       const shared = [...new Set(collapsed.grid.slice(0, headingRows).flat().filter(name => name !== 'title' && name !== 'subtitle' && name !== '.'))];
       headingGapIgnored = !titleFields.length ? 'this slide has no tag, title or subtitle, so there is no heading group to set the body under'
         : !rects.has('title') ? 'the layout has no title region, so its regions are not set under a heading group'
