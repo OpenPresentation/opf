@@ -60,7 +60,7 @@ const zodEnglishOnly = {
 	},
 };
 
-// The gallery's records and the renderer's font manifest as compact expressions instead of JSON text (app-data.mjs): the same
+// The gallery's records and the renderer's font manifest packed instead of JSON text (app-data.mjs, app-packed.mjs): the same
 // values, fewer frame bytes.
 const dataModules = {};
 // Core's generated tables as packed JSON (app-packed.mjs): the same values, unpacked when the module loads.

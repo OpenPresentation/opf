@@ -1,5 +1,6 @@
-// The viewer's packed tables (scripts/app-packed.mjs, opf#1633): core's generated tables are written in the viewer as packed
-// JSON (raw DEFLATE, base64) and unpacked by app/unpack.js when their modules load. Each public value the viewer reads is the same as the shipped package's: deeply and strictly equal, frozen
+// The viewer's packed tables (scripts/app-packed.mjs, opf#1633): core's generated tables, the gallery's records and the
+// renderer's font manifest are written in the viewer as packed JSON (raw DEFLATE, base64) and unpacked by app/unpack.js when
+// their modules load. Each public value the viewer reads is the same as the shipped package's: deeply and strictly equal, frozen
 // the same way, and sharing what it shared (schemas.presentation is presentation); only the packed statements change.
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
