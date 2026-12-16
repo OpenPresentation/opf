@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { colorContrast, composeSlide, emphasisSurface, EMPHASIS_SURFACE_MIN_CONTRAST, EMPHASIS_TEXT_MIN_CONTRAST, layoutMetric, METRIC_TILE_VALUE_SHARE, resolveColorRoles } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
-// LH-06: one emphasis surface per slide, authored (`emphasis: true` on a block or group) or automatic (a short last text after longer
+// LH-06: one emphasis surface per slide, authored (`surface: 'emphasis'` on a block or group) or automatic (a short last text after longer
 // blocks as a foot band, one of 30 characters or fewer after a lone long text as a pill), colored from the scheme's own slots.
 // LH-68: a metric in a `metrics: "tile"` region (the gallery scorecard) is laid out from its whole card.
 const { layouts } = gallery;
@@ -13,7 +13,7 @@ const surfaceItems = (result) => result.items.filter((item) => item.emphasis);
 const inside = (box, outer) => box.x >= outer.x - 0.01 && box.y >= outer.y - 0.01 && box.x + box.width <= outer.x + outer.width + 0.01 && box.y + box.height <= outer.y + outer.height + 0.01;
 
 test('LH-06: an authored emphasis draws one card around its block, the first one per slide', () => {
-  const slide = { title: 'Decision', blocks: [{ text: long('Easton') }, { text: long('Tandem'), emphasis: true }, { text: 'Name the pilot lead.', emphasis: true }] };
+  const slide = { title: 'Decision', blocks: [{ text: long('Easton') }, { text: long('Tandem'), surface: 'emphasis' }, { text: 'Name the pilot lead.', surface: 'emphasis' }] };
   for (const layout of [undefined, layouts.pillars, layouts['three-column']]) {
     const result = composeSlide(slide, layout ? { layout } : {});
     assert.equal(result.emphasis?.path, 'slides.0.blocks.1');
@@ -30,7 +30,7 @@ test('LH-06: an authored emphasis draws one card around its block, the first one
 });
 
 test('LH-06: an emphasized group is one surface; its children take no card of their own', () => {
-  const slide = { title: 'Decision', blocks: [{ text: long('Easton') }, { emphasis: true, blocks: [{ metric: { value: '42%', label: 'Adoption' } }, { text: 'Up from 30% in the pilot.' }] }] };
+  const slide = { title: 'Decision', blocks: [{ text: long('Easton') }, { surface: 'emphasis', blocks: [{ metric: { value: '42%', label: 'Adoption' } }, { text: 'Up from 30% in the pilot.' }] }] };
   const result = composeSlide(slide, { layout: layouts.pillars });
   assert.equal(result.emphasis.path, 'slides.0.blocks.1');
   const items = surfaceItems(result);
@@ -57,10 +57,10 @@ test('LH-06: a short last text after longer blocks is a band at the foot of the 
   }
 });
 
-test('LH-06: the automatic rules stay off for a short earlier text, emphasis: false and a lone block', () => {
+test('LH-06: the automatic rules stay off for a short earlier text, surface "none" and a lone block', () => {
   const short = 'Decide with the evidence.';
   assert.equal(composeSlide({ title: 'T', blocks: [{ text: long('A') }, { text: 'The deck-level language can be a catalog id.' }, { text: short }] }).emphasis, undefined);
-  assert.equal(composeSlide({ title: 'T', blocks: [{ text: long('A') }, { text: short, emphasis: false }] }).emphasis, undefined);
+  assert.equal(composeSlide({ title: 'T', blocks: [{ text: long('A') }, { text: short, surface: 'none' }] }).emphasis, undefined);
   assert.equal(composeSlide({ title: 'T', blocks: [{ text: short }] }).emphasis, undefined);
   assert.equal(composeSlide({ title: 'T', blocks: [{ text: long('A') }, { bullets: ['One', 'Two'] }] }).emphasis, undefined);
 });
@@ -146,7 +146,7 @@ test('LH-68: the scorecard draws its metrics as tiles that fill their cards, one
 
 test('LH-06, LH-68: no rule costs a block its size; the pill follows its text', () => {
   const sizes = (result) => new Map(result.items.filter((item) => item.text && !['title', 'subtitle', 'tag'].includes(item.field)).map((item) => [item.path, item.text.fontSize]));
-  const without = (slide) => ({ ...slide, blocks: slide.blocks.map((block, index) => (index === slide.blocks.length - 1 ? { ...block, emphasis: false } : block)) });
+  const without = (slide) => ({ ...slide, blocks: slide.blocks.map((block, index) => (index === slide.blocks.length - 1 ? { ...block, surface: 'none' } : block)) });
   // The pill sits one gap under the long text's last line, in the text's column, at the size the short text has without it.
   const pillSlide = { title: 'Decision options', blocks: [{ text: long('North Metro') }, { text: 'Signal' }] };
   for (const layout of [undefined, layouts.hero, layouts['two-column'], layouts.closing]) for (const direction of ['ltr', 'rtl']) {

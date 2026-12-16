@@ -49,7 +49,7 @@ test('LH-193: a long text, two texts, an unweighted row and a styled text keep t
   for (const size of sizes([chart, { blocks: [{ text: short }, { text: long }] }])) assert.ok(size <= 32 + 1e-6, `two texts: ${size}`);
   const row = compose({ title: 'Revenue', composition: { mode: 'row' }, blocks: [chart, { text: short }] });
   assert.ok(textOf(row).text.fontSize <= 32 + 1e-6, `unweighted: ${textOf(row).text.fontSize}`);
-  const emphasized = compose({ ...base, blocks: [chart, { blocks: [{ text: short }], emphasis: true }] });
+  const emphasized = compose({ ...base, blocks: [chart, { blocks: [{ text: short }], surface: 'emphasis' }] });
   assert.ok(textOf(emphasized).text.fontSize <= 32 + 1e-6, `emphasis: ${textOf(emphasized).text.fontSize}`);
 });
 

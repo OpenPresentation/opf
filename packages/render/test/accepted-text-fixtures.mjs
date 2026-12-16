@@ -8,7 +8,7 @@ export function acceptedTextFixtures() {
       {text:'A raised ',superscript:true},{text:'note',fontSize:20,underline:true,color:'#174485'},' stays editable. '],
   ]) {
     const id=`${dimensions.widthInches>10?'wide':'portrait'}-${contentBox?'card':'plain'}-${alignment}-${Array.isArray(text)?'rich':'scalar'}`;
-    cases.push({id,deck:{design:{contentBox,dimensions,titleAlignment:alignment,contentAlignment:alignment,
+    cases.push({id,deck:{design:{surface:contentBox?'card':'none',dimensions,titleAlignment:alignment,contentAlignment:alignment,
       // FF-31: choose Carlito itself so the accepted-text browser gate compares one exact open face.
       fontScheme:{heading: 'Carlito',body: 'Carlito'}},
       slides:[{tag:'Source',title:'A measured title that wraps when space is narrow',subtitle:'Supporting text',composition:{mode:'column',minFontSizePx:24},text}]}});

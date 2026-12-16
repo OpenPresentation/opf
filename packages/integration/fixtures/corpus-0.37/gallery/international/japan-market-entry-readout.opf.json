@@ -18,7 +18,7 @@
     },
     "background": "light1",
     "titleAlignment": "start",
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "cover",
     "listBullet": "character"
   },
