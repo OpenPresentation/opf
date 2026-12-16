@@ -264,7 +264,7 @@ Four gallery records place the headings where designed decks often put them. The
 | `chart-under-title` | The title over the chart's column only, with the takeaway in a column of its own beside both | A row of a column split (size 3: `title` over a `body` that holds one chart or diagram) and an `aside` (size 2, `supporting`, `flow: "column"`, `anchor: "middle"`), the regions of `chart-beside` |
 
 `section-centered` is the one display layout that centers its title: the break itself is the message, as on a statement.
-`cover`, `cover-top` and `cover-middle` differ only in the anchor of the heading group, so a deck can move its cover's headings
+`cover`, `cover-top` and `cover-middle` differ only in the `anchor` of the `title` region, so a deck can move its cover's headings
 without changing anything else; without a picture the title takes the whole slide in each. `chart-under-title` gives the
 supporting column the full height of the slide, where `chart-beside` sets it under a title that spans both columns.
 

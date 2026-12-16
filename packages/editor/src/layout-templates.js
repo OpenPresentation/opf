@@ -102,7 +102,7 @@ export function layoutFromRegions({ id, name, summary, direction = "column", anc
       if (split) {
         if (!LAYOUT_DIRECTIONS.includes(entry.direction)) throw fail("layout-direction", "Choose row or column for each split.");
         if (entry.anchor !== undefined && !LAYOUT_ANCHORS.includes(entry.anchor)) throw fail("layout-anchor", "Choose top, middle or bottom for the anchor.");
-        if (depth >= LAYOUT_MAX_DEPTH) throw fail("layout-depth", `Regions nest at most ${LAYOUT_MAX_DEPTH} levels deep.`);
+        if (depth >= LAYOUT_MAX_DEPTH) throw fail("layout-depth", `Region lists nest at most ${LAYOUT_MAX_DEPTH} levels (the record's own list is level 1).`);
         return { direction: entry.direction, ...size, ...(entry.anchor ? { anchor: entry.anchor } : {}), regions: walk(entry.regions, entry.direction, depth + 1) };
       }
       if (typeof entry.name !== "string" || !NAME.test(entry.name)) throw fail("layout-area", `Invalid region name: ${entry.name}.`);

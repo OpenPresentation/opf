@@ -29,7 +29,7 @@
       "bleed": true
     }
   ],
-  "description": "Open a presentation with its subject in the middle of the slide, at the start edge. Add a picture when it helps establish the context; it fills the other side to the slide's edges.",
+  "description": "Open a presentation with its title and subtitle halfway down the slide, at the start edge. Add a picture when it helps establish the context; it fills the other side to the slide's edges. For a wider title beside a picture on the mirrored side, use `cover-split`.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-middle.svg"
   }
