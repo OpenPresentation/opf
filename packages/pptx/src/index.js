@@ -3343,7 +3343,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
   }
   for (const item of entry.items) {
     if (item.field === 'shape') {
-      const name = addShapeItem(slide, item, slideIndex, slideContext, context);
+      const name = await addShapeItem(slide, item, slideIndex, slideContext, context);
       context.surfaceTags.set(name, {v: 1, path, role: item.path.endsWith('.scrim') ? 'scrim' : 'frame'});
       continue;
     }
