@@ -1,6 +1,6 @@
 // FR-15: where blocks sit, as one key `anchor` with two named directions ({ x: start|center|end|stretch, y: top|middle|bottom|stretch }) on
 // a composition, a block and a group; `distribute: between`; shared tracks across sibling groups (Composition.tracks). Without the keys
-// nothing moves. `opf fix` rewrites the forms the anchor replaced (a one-direction anchor string, place, distribute start/center/end).
+// nothing moves. `opf fix` rewrites the released one-direction anchor string and the other direction's middle word (y center, x middle).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
@@ -196,34 +196,36 @@ test('a lone text anchored up or down keeps its display size (FR-15 defect: dist
   }
 });
 
-test('opf fix rewrites the forms anchor replaced, across or along the container, and offers both directions where the engine picks the mode', () => {
+test('opf fix rewrites the released one-direction anchor and the other direction\'s middle word; the draft keys get no rewrite', () => {
   const deck = { name: 'Old', slides: [
-    { title: 'Row', composition: { mode: 'row', place: 'end' }, blocks: [{ text: 'a' }, { text: 'b', place: 'start' }] },
-    { title: 'Column', composition: { mode: 'column', distribute: 'center', place: 'end' }, blocks: [{ shape: 'rect', text: 'hi', anchor: 'bottom' }, { table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } }] },
-    { title: 'Marks', composition: { mode: 'column' }, blocks: [{ shape: 'ellipse', aspectRatio: 1, place: 'end' }, { text: 'A caption.' }] },
-    { title: 'Auto', composition: { place: 'center' }, blocks: [{ text: 'a' }, { text: 'b' }] },
+    { title: 'Shapes and cells', blocks: [{ shape: 'rect', text: 'hi', anchor: 'bottom' }, { table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } }] },
+    { title: 'Synonyms', composition: { mode: 'row', anchor: { y: 'center' } }, blocks: [{ text: 'a', anchor: { x: 'middle' } }, { text: 'b' }] },
+    { title: 'Draft keys', composition: { mode: 'row', place: 'end' }, blocks: [{ text: 'a' }, { text: 'b' }] },
   ] };
   const result = fix(deck), slides = result.document.slides;
-  assert.deepEqual(slides[0].composition, { mode: 'row', anchor: { y: 'bottom' } });
-  assert.deepEqual(slides[0].blocks[1], { text: 'b', anchor: { y: 'top' } });
-  assert.deepEqual(slides[1].composition, { mode: 'column', anchor: { x: 'end', y: 'middle' } });
-  assert.deepEqual(slides[1].blocks[0].anchor, { y: 'bottom' });
-  assert.deepEqual(slides[1].blocks[1].table.rows[0][0].style.anchor, { y: 'top' });
-  // A shape's own anchor places its text, so its place moves into a group around it.
-  assert.deepEqual(slides[2].blocks[0], { composition: { anchor: { x: 'end' } }, blocks: [{ shape: 'ellipse', aspectRatio: 1 }] });
-  // No mode: both directions are offered, neither is applied.
-  assert.deepEqual(slides[3].composition, { place: 'center' });
-  const offered = result.findings.find((finding) => finding.path === '/slides/3/composition/place');
-  assert.deepEqual(offered.fixes.map((entry) => [entry.id, entry.safe]), [['use-anchor-y', false], ['use-anchor-x', false]]);
-  assert.deepEqual(validate(result.document).findings.filter((finding) => finding.severity === 'error').map((finding) => finding.path), ['/slides/3/composition/place']);
+  assert.deepEqual(slides[0].blocks[0].anchor, { y: 'bottom' });
+  assert.deepEqual(slides[0].blocks[1].table.rows[0][0].style.anchor, { y: 'top' });
+  // y center is middle, x middle is center: safe, applied.
+  assert.deepEqual(slides[1].composition.anchor, { y: 'middle' });
+  assert.deepEqual(slides[1].blocks[0].anchor, { x: 'center' });
+  const synonym = validate(deck).findings.find((finding) => finding.path === '/slides/1/composition/anchor/y');
+  assert.deepEqual(synonym.fixes.map((entry) => [entry.id, entry.safe]), [['change-to:middle', true]]);
+  // place and distribute start, center and end never shipped: no rewrite, the schema error stays.
+  assert.deepEqual(slides[2].composition, { mode: 'row', place: 'end' });
+  const draft = result.findings.find((finding) => finding.path === '/slides/2/composition/place');
+  assert.ok(!draft.fixes?.some((entry) => /anchor/.test(entry.id)));
+  assert.deepEqual(validate(result.document).findings.filter((finding) => finding.severity === 'error').map((finding) => finding.path), ['/slides/2/composition/place']);
 });
 
-test('the fixed forms draw as the old ones did: the same boxes for a row place, a column distribute and a shape place', () => {
-  const pairs = [
-    [{ composition: { mode: 'row', anchor: { y: 'middle' } }, blocks: [portrait, { items: list }] }, { composition: { mode: 'row', anchor: { y: 'middle' } }, blocks: [portrait, { items: list }] }],
-  ];
-  for (const [a, b] of pairs) assert.deepEqual(compose({ title: 'Same', ...a }).items.map((entry) => entry.box), compose({ title: 'Same', ...b }).items.map((entry) => entry.box));
-  const wrapped = compose({ title: 'Marks', composition: { mode: 'column' }, blocks: [{ composition: { anchor: { x: 'end' } }, blocks: [circle] }, { text: 'A caption.' }] });
-  const mark = item(wrapped, 'slides.0.blocks.0.blocks.0.shape').box;
-  assert.ok(near(mark.x + mark.width, wrapped.contentBox.x + wrapped.contentBox.width), 'the wrapped shape sits at the end of its line');
+test('a chart with its own anchor y is reported (it fills its cell); anchor.x names the block it is on', () => {
+  const findings = (slide) => validate({ slides: [{ title: 'Keys', ...slide }] }).findings.filter((finding) => finding.ruleId === 'opf/anchor-ignored').map((finding) => [finding.path, finding.message.split(':')[0]]);
+  const chart = { chart: { type: 'column', alt: 'Loaves', data: { columns: ['Week', 'Loaves'], rows: [['1', 14], ['2', 10]] } } };
+  assert.deepEqual(findings({ composition: { mode: 'row' }, blocks: [{ text: 'Fewer each week.' }, { ...chart, anchor: { x: 'end', y: 'bottom' } }] }), [
+    ['/slides/0/blocks/1/anchor/x', 'anchor.x has no effect on a chart'],
+    ['/slides/0/blocks/1/anchor/y', 'anchor.y has no effect on a chart'],
+  ]);
+  assert.deepEqual(findings({ composition: { mode: 'row' }, blocks: [{ text: 'Prices.' }, { table: { columns: ['Loaf', 'Price'], rows: [['Plain', '$4']] }, anchor: { x: 'end', y: 'bottom' } }] }), [
+    ['/slides/0/blocks/1/anchor/x', 'anchor.x has no effect on a table'],
+  ], 'a table moves down, so only x is reported');
+  assert.deepEqual(findings({ composition: { mode: 'row' }, blocks: [{ text: 'Fewer each week.' }, { ...chart, anchor: { y: 'stretch' } }] }), [], 'stretch is what a chart does');
 });

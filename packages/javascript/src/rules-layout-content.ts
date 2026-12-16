@@ -19,7 +19,7 @@ const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
 // layout); geometry adds these during an enabled layout audit but must not trigger one, so they are not in the check's also list.
 const IGNORED_KEY_RULES = { 'anchor-ignored': ruleInfo('opf/anchor-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
 const IGNORED_KEY_HELP = {
-	'anchor-ignored': "Remove the anchor, or give the block a cell of its own: side to side only a picture or shape of fixed proportions moves (text keeps the whole width; its alignment lines up its lines), and in a layout region with several blocks the region's anchor places them.",
+	'anchor-ignored': "Remove the anchor, or give the block a cell of its own: side to side only a picture or shape of fixed proportions moves (text, a list, a table, a chart and a group keep the whole width; text's alignment lines up its lines), up and down a block that takes the whole height of its cell (a chart) has no room to move, and in a layout region with several blocks the region's anchor places them.",
 	'distribute-ignored': "Give the column's blocks room (fewer or shorter blocks, no chart, video or covering picture in the column), or remove distribute.",
 	'tracks-ignored': 'Set mode row on the container and give each group two or more blocks, or remove tracks.',
 } as const;

@@ -404,7 +404,7 @@ Acceptance:
 - `composition.place: stretch | start | center | end` (cross axis: up and down in a row, a grid or a pinned cell; side to side in a column) and `composition.distribute: start | center | end | between` (main axis: down a column, across a row) on a slide or group `Composition`; not on a layout's composition, and not inherited by nested groups.
 - `place: stretch | start | center | end` on a block or group overrides its container's `place` in its own cell, and places the only block of a layout region instead of the region's anchor; `composition.tracks: shared` lines up the n-th blocks of sibling groups side by side in a row.
 - One axis per key for now; `place` never changes the slide's type size (text, lists and metrics keep the size they have without it).
-- `validate` warns where a key has no effect (`opf/place-ignored`, `opf/distribute-ignored`, `opf/tracks-ignored`), each naming the key that would work.
+- `validate` warns where a key has no effect (`opf/anchor-ignored`, `opf/distribute-ignored`, `opf/tracks-ignored`), each naming the key that would work.
 - Geometry only: no PowerPoint change; the importer needs none.
 - Phase 2 (0.39.0, same item): grid `span: { columns, rows }` and `composition.stagger`.
 

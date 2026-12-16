@@ -9099,6 +9099,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     ignoredKeys.add(at);
     diagnostics.push({ code, path: at, message });
   };
+  /** FR-15: what a block is, in the words of a finding: "a table", "a chart", "a group". */
+  const blockNoun = (node: { field?: string; children?: unknown }): string => {
+    if (node.children) return 'a group';
+    const nouns: Record<string, string> = { text: 'text', items: 'a list', bullets: 'a list', table: 'a table', chart: 'a chart', metric: 'a metric', quote: 'a quote', code: 'code', timeline: 'a timeline', diagram: 'a diagram', embed: 'an embed' };
+    return nouns[node.field ?? ''] ?? `a ${node.field ?? 'block'}`;
+  };
+  const texty = (node: { field?: string; children?: unknown }): boolean => !node.children && ['text', 'items', 'bullets', 'quote', 'code'].includes(node.field ?? '');
+  /** FR-15: anchor.x on a block that keeps the whole width of its cell. */
+  const ignoredX = (node: { field?: string; children?: unknown }): string => `anchor.x has no effect on ${blockNoun(node)}: it keeps the whole width of its cell, and only a picture or shape of fixed proportions moves side to side.${texty(node) ? ' To line up text in its box, set its alignment.' : ''}`;
   /** The path of the block a pending node comes from: a group's own, else its host's (a leaf's path ends in its field). */
   const blockPathOf = (node: { path: string; hostPath?: string; children?: unknown }): string => node.children ? node.path : node.hostPath ?? node.path.slice(0, node.path.lastIndexOf('.'));
   // opf#1412 (A2): on a slide whose cells all run the body's full height (`start` beside `center+end`, columns only), a block sits in the
@@ -9441,9 +9450,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // Only an anchor that places something leaves the automatic placement: any y (stretch fills the cell), and x on a picture or shape
       // of fixed proportions. An x alone that moves nothing (stretch, or text, which keeps its width) places the block as without it.
       const movesX = ownX !== undefined && ownX !== 'stretch' && !!fixedAspect(node), movesY = ownY !== undefined;
-      if (recorded && !movesX && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !(movesY) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, "anchor.x has no effect on text or a group: it keeps the whole width of its cell, and only a picture or shape of fixed proportions moves side to side. To line up text in its box, set its alignment.");
+      if (recorded && !movesX && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !(movesY) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
       if (movesX || movesY) {
-        if (recorded && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, "anchor.x has no effect on text or a group: it keeps the whole width of its cell, and only a picture or shape of fixed proportions moves side to side. To line up text in its box, set its alignment.");
+        if (recorded && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
+        // A block that takes the height it is given (a chart, a diagram) fills its cell: its own y top, middle or bottom places nothing.
+        if (recorded && node.anchor?.y !== undefined && node.anchor.y !== 'stretch' && !node.children && !fixedAspect(node) && placedNeed(node, placed.width, settings, hasCards && !insideTier) === undefined)
+          ignoredKey('anchor-ignored', `${blockPathOf(node)}.anchor.y`, `anchor.y has no effect on ${blockNoun(node)}: it takes the whole height of its cell, so there is no room to move it up or down. To give it less height, use the container's weights, or remove anchor.y.`);
         placeAcross(node, placed, settings, ownX, placeOfY(ownY));
         const block = items.slice(first), down = movesY;
         for (const item of block) { placedItems.add(item); if (node.region) cellOfItem.set(item, placed); if (down) PLACED_CELLS.set(item, { cell: placed, block }); }

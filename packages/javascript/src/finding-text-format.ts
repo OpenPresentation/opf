@@ -523,7 +523,12 @@ const anchorIgnored: RuleText = (finding) => {
   const which = params(finding).case;
   if (which === "shape-x") return { message: `${code("anchor.x")} has no effect on a shape block: a shape's anchor places its text, which spans the shape's width.`, next: `set the container's ${code("composition.anchor")} to place the shape in its cell, or remove ${code("anchor.x")}.` };
   if (which === "shape-stretch") return { message: `${code("anchor.y: stretch")} has no effect on a shape block: a shape's anchor places its text at the top, middle or bottom.`, next: `write top, middle or bottom, or remove it.` };
-  return { message: `${code("anchor")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`, next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("anchor")}.` };
+  if (which === "placement") return { message: `${code("anchor")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`, next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("anchor")}.` };
+  // Found by composition (anchor.x on a block that keeps its cell's width, anchor.y on one that fills its height, a block that shares a
+  // region): the message names the block, its first sentence says what is ignored and the rest what to do.
+  const [first, ...rest] = finding.message.split(/(?<=\.) /u);
+  const next = rest.join(" ");
+  return { message: first!, next: next ? `${next[0]!.toLowerCase()}${next.slice(1)}` : `remove the anchor, or give the block a cell of its own.` };
 };
 const distributeIgnored: RuleText = (finding) => params(finding).case === "weights"
   ? { message: `${code("distribute")} has no effect in a column with ${code("weights")}: the weights set the heights.`, next: `remove ${code("weights")} to let ${code("distribute")} place the height left over, or remove ${code("distribute")}.` }
