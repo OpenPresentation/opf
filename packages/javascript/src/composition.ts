@@ -4210,7 +4210,8 @@ export function layoutCode(value:string|CodeContent,box:LayoutBox,options:CodeLa
   if (diagnostics.length&&options.overflow==='error') throw new OPFCompositionError(diagnostics);
   // The panel a code body needs: the insets around the metadata and the source lines (the whole cell when the layout failed).
   const bottom=body.fit&&!body.fit.overflow&&!options.fill?body.box.y+body.box.height+18:box.y+box.height;
-  const bounds={x:box.x,y:box.y,width:box.width,height:Math.min(box.height,Math.max(bottom-box.y,0))};
+  // A filling panel is its box: its height is the box's, not (y + height) - y, which can differ in the last bit (502.91999999999996).
+  const bounds={x:box.x,y:box.y,width:box.width,height:options.fill?box.height:Math.min(box.height,Math.max(bottom-box.y,0))};
   // LH-40: a part with no room is set at the floor in what the panel leaves; it overflows, and its finding above stands.
   if (options.floorFallback) for (const part of parts) if (!part.fit) {
     const room=floorRoom(part.box,usable(inner)?inner:box);
@@ -6099,7 +6100,8 @@ function sameArrangement(wide: SlideComposition, narrow: SlideComposition): bool
  * FR-16: whether the composition with the preferred heading gap holds against the one with the slide's gap: it costs no text a size
  * (headings, body, the parts of quotes, metrics, code and timelines, table cells), no arrangement its design (a pyramid that fits
  * PowerPoint's Basic Pyramid at the gap does not become OPF's stepped pyramid for 12 px), keeps the body's arrangement (sameArrangement)
- * and adds no finding (overflow, an unplaced block, a small cell), so it paginates no differently. A picture or chart track keeps its kind.
+ * and adds no finding (overflow, an unplaced block, a small cell), so it paginates no differently. A picture or chart track keeps its kind
+ * and a layout keeps the regions it draws.
  */
 function wideGapHolds(wide: SlideComposition, narrow: SlideComposition, options: ComposeSlideOptions): boolean {
   if (overflowCount(wide) > overflowCount(narrow)) return false;
@@ -6109,6 +6111,9 @@ function wideGapHolds(wide: SlideComposition, narrow: SlideComposition, options:
   const designs = new Map((narrow.arrangements ?? []).map(entry => [entry.path, `${entry.design}\u0000${entry.instead ?? ''}`]));
   if ((wide.arrangements ?? []).length !== designs.size || wide.arrangements?.some(entry => designs.get(entry.path) !== `${entry.design}\u0000${entry.instead ?? ''}`)) return false;
   if (wide.track?.kind !== narrow.track?.kind) return false;
+  // The layout's regions stay the regions it draws (a long list that leaves the template at the gap does not take it at 36 px).
+  const regions = (result: SlideComposition) => (result.regions ?? []).map(region => `${region.name}${region.collapsed ? ' collapsed' : ''}`).join('\u0000');
+  if (regions(wide) !== regions(narrow)) return false;
   const before = drawnSizes(narrow), after = drawnSizes(wide);
   if ([...before].some(([key, size]) => (after.get(key) ?? 0) < size - FONT_GRID_EPSILON) || shrinks(wide, narrow, options)) return false;
   const findings = new Set(narrow.diagnostics.map(entry => `${entry.code}\u0000${entry.path}`));
@@ -9955,9 +9960,6 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const chart = node.field === 'chart' ? composeChart(node, box, settings) : undefined;
     const diagram = node.field === 'diagram' ? composeDiagram(node, box, settings, anchor) : undefined;
     if (caption && diagram && !diagram.issue) settleCaption(caption, diagram.box, anchor);
-    // A panel whose height is its code's: the panel box takes the rounded height, so the code's bounds take it too (502.92, not
-    // 502.91999999999996 under the 36 px heading gap, FR-16).
-    if (codeLayout && !codeLayout.overflow && Math.abs(codeLayout.bounds.height - round(codeLayout.bounds.height)) < 1e-6) codeLayout = { ...codeLayout, bounds: { ...codeLayout.bounds, height: round(codeLayout.bounds.height) } };
     items.push({ path: node.path, field: node.field, type: node.type, value: node.value, payload: node.payload, box:codeLayout&&!codeLayout.overflow?{...acceptedBox(box),height:Math.min(acceptedBox(box).height,round(codeLayout.bounds.height))}:internal?acceptedBox(box):box, ...(image ? {image} : {}), ...(chart ? {chart} : {}), ...(diagram ? {diagram} : {}),
       ...(frameBox && !emphasized ? {frameBox} : {}),
       text, ...(node.field === 'text' && text && 'richLines' in text && runInOf(node.value) ? {runs: runInOf(node.value)!} : {}), textStyle: body?.style ?? styleFor(node.field,node.path), composition: settings, alignment: tile || (metricLayout && metricStarts(node)) ? 'left' : alignment, ...(quoteLayout?{quoteLayout}:{}), ...(codeLayout?{codeLayout}:{}), ...(metricLayout?{metricLayout}:{}), ...(node.metricRecord?{metricRecord:node.metricRecord}:{}), ...(timelineLayout?{timelineLayout}:{}),
