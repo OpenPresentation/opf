@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
-const record = (anchor, regions) => ({ id: 'cards', name: 'Cards', design: { contentBox: true }, direction: 'column', anchor, regions: [{ name: 'title' }, ...regions] });
+const record = (anchor, regions) => ({ id: 'cards', name: 'Cards', design: { surface: 'card' }, direction: 'column', anchor, regions: [{ name: 'title' }, ...regions] });
 const grid = (anchor) => record(anchor, [{ name: 'body', accepts: ['text', 'list', 'metric', 'image', 'group'], role: 'primary', flow: 'grid' }]);
 const columns = (anchor) => record(anchor, [{ direction: 'row', regions: ['first', 'second', 'third'].map((name) => ({ name, accepts: ['text', 'list'], role: 'primary', max: 1 })) }]);
 const cards = (result) => result.items.filter((item) => item.frameBox);

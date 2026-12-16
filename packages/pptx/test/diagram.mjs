@@ -62,7 +62,7 @@ const luminance = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)
 const deck = {design, slides: [
   {title: 'Light', design: {variant: 'light1'}, diagram: FLOW},
   {title: 'Dark', design: {variant: 'dark1'}, diagram: FLOW},
-  {title: 'Blocks', design: {variant: 'light1', contentBox: true}, composition: {mode: 'row'}, blocks: [{type: 'text', text: 'Left copy'}, {type: 'diagram', diagram: STEPS, caption: 'Figure 1'}]},
+  {title: 'Blocks', design: {variant: 'light1', surface: 'card'}, composition: {mode: 'row'}, blocks: [{type: 'text', text: 'Left copy'}, {type: 'diagram', diagram: STEPS, caption: 'Figure 1'}]},
 ]};
 const exported = await open(deck);
 const previews = await toSvg(deck);

@@ -10,7 +10,7 @@ const OLD = {
   closing: { id: 'closing', design: { titleAlignment: 'center', contentAlignment: 'center' }, direction: 'column', regions: [{ name: 'title', size: 1 }, { name: 'details', size: 'auto', accepts: ['text', 'list', 'image'], role: 'supporting', flow: 'auto' }] },
   statement: { id: 'statement', design: { titleAlignment: 'center', contentAlignment: 'center' }, direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'message', accepts: ['text', 'quote', 'metric'], role: 'primary', max: 1 }] },
   quote: { id: 'quote', direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'quotes', accepts: ['quote', 'group'], role: 'primary', flow: 'grid' }] },
-  comparison: { id: 'comparison', design: { contentBox: false }, direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'first', accepts: ['text', 'list', 'metric', 'image', 'chart', 'table', 'group'], role: 'primary', max: 1 }, { name: 'second', accepts: ['text', 'list', 'metric', 'image', 'chart', 'table', 'group'], role: 'primary', max: 1 }] }, { name: 'verdict', size: 'auto', accepts: ['text'], role: 'supporting', max: 1 }] },
+  comparison: { id: 'comparison', design: { surface: 'none' }, direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'first', accepts: ['text', 'list', 'metric', 'image', 'chart', 'table', 'group'], role: 'primary', max: 1 }, { name: 'second', accepts: ['text', 'list', 'metric', 'image', 'chart', 'table', 'group'], role: 'primary', max: 1 }] }, { name: 'verdict', size: 'auto', accepts: ['text'], role: 'supporting', max: 1 }] },
 };
 const compose = (layout, slide) => composeSlide(slide, { width: 1280, height: 720, layout: typeof layout === 'string' ? gallery.layouts[layout] : layout });
 const field = (result, name) => result.items.find((item) => item.field === name);
@@ -82,8 +82,8 @@ test('quote centres the title and the quotation as one group', () => {
 });
 
 test('comparison puts the verdict right under the options, with the title on top', () => {
-  const slide = { title: 'Choose the smallest useful test', subtitle: SUB, blocks: [{ text: 'Option A: focused pilot\nTwo teams, six weeks.' }, { text: 'Option B: broad rollout\nAll teams, three months.' }, { text: 'Recommendation: establish the evidence with Option A.', emphasis: false }] };
-  // LH-170: the verdict would be the foot band; `emphasis: false` keeps it in the record's aside region, whose place this test reads.
+  const slide = { title: 'Choose the smallest useful test', subtitle: SUB, blocks: [{ text: 'Option A: focused pilot\nTwo teams, six weeks.' }, { text: 'Option B: broad rollout\nAll teams, three months.' }, { text: 'Recommendation: establish the evidence with Option A.', surface: 'none' }] };
+  // LH-170: the verdict would be the foot band; `surface: 'none'` keeps it in the record's aside region, whose place this test reads.
   const result = compose('comparison', slide), before = compose(OLD.comparison, slide);
   const [first, second, verdict] = result.items.filter((item) => item.field === 'text');
   assert.equal(first.box.y, second.box.y);

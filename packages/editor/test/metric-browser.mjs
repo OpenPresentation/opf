@@ -60,7 +60,7 @@ try {
   };
   for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(const alignment of ['start','center','end']){const side={start:'left',center:'center',end:'right'}[alignment];
     const metric={value:42,unit:'ms',label:'Left\tRight  ',description:'Exact\r\n\r\ncontext',delta:0,trend:'flat'};
-    const deck={design:{fontScheme:'roboto',...(cards?{contentBox:true}:{}),contentAlignment:alignment,dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{metric}]};
+    const deck={design:{fontScheme:'roboto',...(cards?{surface:'card'}:{}),contentAlignment:alignment,dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{metric}]};
     await page.evaluate(args=>mountMetric(args),{deck,faces});
     const geometry=await page.evaluate(()=>editor.composeSlide(0,{fonts}).items[0].metricLayout);
     assert.equal(await page.evaluate(()=>Boolean(editor.composeSlide(0,{fonts}).items[0].frameBox)),cards);

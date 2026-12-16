@@ -142,7 +142,7 @@ export function resolveSlideContext(presentation: unknown, index: number, option
       darkBackground: roles.dark,
       ...(surface ? { messageSurface: surface, resolveRunColor: (reference: unknown) => resolveColorRef(reference, { colorScheme, roles, variables: rec(deck.variables), fallback: '' }) || undefined } : {}),
       // LH-02: the colors the automatic scrim of a picture background is sized for.
-      roles: { text: roles.text, textSecondary: roles.textSecondary, primary: roles.primary, background: roles.background },
+      roles: { text: roles.text, textSecondary: roles.textSecondary, primary: roles.primary, background: roles.background, neutrals: roles.neutrals },
       ...(theme.background !== undefined ? { themeBackground: theme.background } : {}),
       // OPF 0.19: a theme may carry the shared design keys (between the deck's design and the layout record's).
       ...(theme.design !== undefined && rec(theme.design) === theme.design ? { themeDesign: theme.design } : {}),

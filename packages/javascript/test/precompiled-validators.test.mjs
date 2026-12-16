@@ -123,7 +123,9 @@ describe('the precompiled schema engine', () => {
 		// RR-111 lowered the bound from 2 MB: each error is built by a helper instead of an object literal at every site, with the
 		// values a helper can take from the schema left out and the constant strings shared (scripts/validators-codegen.mjs, opfError);
 		// the chunk is 1,012,264 bytes (1,924,752 before).
-		assert.ok(source.length < 1_100_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// FR-14 raised the bound from 1.1 MB on 2026-12-16 (vetoable): after the merge with origin/main ffa628e64 the surface schema
+		// (SurfaceStyle, BoxPadding, the region surface and their checks) takes the chunk to 1,106,410 bytes, so the bound is its size plus 3%.
+		assert.ok(source.length < 1_139_603, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });

@@ -251,7 +251,7 @@ describe('FR-20: the rule says what is drawn', () => {
 		const onSlide = { name: 'Colors', language: 'en-US', design: { variant: 'light1' }, slides: [{ title: 'T', chart: { type: 'column', alt: 'Loans.', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, colors: [color, '#1F2933'] } }] };
 		assert.equal(found(onSlide).length, 0);
 		// design.contentBox draws the body in a card (frameBox).
-		const inCard = { ...onSlide, design: { variant: 'light1', contentBox: true } };
+		const inCard = { ...onSlide, design: { variant: 'light1', surface: 'card' } };
 		const card = found(inCard);
 		assert.deepEqual(card.map((entry) => entry.path), ['/slides/0/chart/colors/0']);
 		assert.match(card[0].message, /the card the chart sits in \(#[0-9A-F]{6}\)/);

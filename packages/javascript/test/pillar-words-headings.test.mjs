@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
-const record = { id: 'pillars', name: 'Pillars', design: { contentBox: true, listBullet: 'none' }, direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'body', accepts: ['text', 'list', 'metric', 'image', 'group'], flow: 'grid' }] };
+const record = { id: 'pillars', name: 'Pillars', design: { surface: 'card', listBullet: 'none' }, direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'body', accepts: ['text', 'list', 'metric', 'image', 'group'], flow: 'grid' }] };
 const compose = (entries) => composeSlide({ title: 'Three conditions', blocks: entries.map((entry) => ({ items: [entry] })) }, { width: 1280, height: 720, layout: record });
 
 test('P3: one-word headings without descriptions are display words, as one-word headings with descriptions are', () => {
