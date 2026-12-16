@@ -621,3 +621,23 @@ test('OpenerTitleStyle keeps the keys of TitleStyle apart from position', () => 
   const keys = (name) => Object.keys(schema.$defs[name].properties).sort();
   assert.deepEqual(keys('OpenerTitleStyle'), keys('TitleStyle').filter((key) => key !== 'position'));
 });
+
+// The four gallery layouts that carried contentBox: false since RR-20 (surface: "none" after FR-14) set no surface now. In the single
+// order a record's value would block the deck, so the records drop it: a deck's design.surface "card" reaches their body blocks, as the
+// deck's contentBox: true did in 0.37, and with no surface anywhere they draw without cards, as before.
+test('comparison, process, faq and dashboard take the deck\'s cards and draw none without them', () => {
+  const slides = {
+    comparison: { title: 'Rent or buy the new tooling', blocks: [{ region: 'first', text: 'Renting costs less this year and keeps the old process as a fallback.' }, { region: 'second', text: 'Buying pays back in three years and ends the yearly renewals.' }] },
+    process: { title: 'How a request moves', blocks: [{ text: 'Intake' }, { text: 'Review' }, { text: 'Approval' }, { text: 'Delivery' }] },
+    faq: { title: 'Common questions', blocks: [{ text: 'Who owns the pilot? The operations team, for two quarters.' }, { text: 'What does it cost? Less than the current contract in year one.' }, { text: 'When do we decide? At the third-quarter review.' }, { text: 'Who is affected? Only the two pilot offices.' }] },
+    dashboard: { title: 'Quarter at a glance', blocks: [{ region: 'lead', metric: { value: '42', label: 'New accounts' } }, { region: 'lead', metric: { value: '7%', label: 'Churn' } }, { region: 'body', table: { columns: ['Region', 'Sales'], rows: [['North', '120'], ['South', '95']] } }] },
+  };
+  for (const [id, slide] of Object.entries(slides)) {
+    assert.equal(gallery.layouts[id].design?.surface, undefined, id);
+    const cards = (presentation) => compose({ layout: id, ...slide }, { presentation }).items.filter((item) => item.path.startsWith('slides.0.blocks.')).map((item) => Boolean(item.frameBox));
+    const carded = cards({ design: { surface: 'card' } });
+    assert.equal(carded.length, slide.blocks.length, id);
+    assert.ok(carded.every(Boolean), `${id}: every body block is on a card`);
+    assert.ok(!cards({}).some(Boolean), `${id}: no cards without a surface`);
+  }
+});
