@@ -1,7 +1,7 @@
 import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 
-import { qualifyBranch } from "./branch-schema.js";
+import { original, qualifyBranch } from "./branch-schema.js";
 import { installedSchemaEngine, type SchemaEngine } from "./schema-engine.js";
 import { schemas, type SchemaName } from "./schemas.js";
 
@@ -13,6 +13,26 @@ import { schemas, type SchemaName } from "./schemas.js";
  */
 let ajv: Ajv2020 | undefined;
 const branches = new WeakMap<object, ValidateFunction>();
+let owners: WeakMap<object, string> | undefined;
+
+/**
+ * The $id of the schema each branch object was written in. A union reached through a reference into another schema (a layout
+ * record's design.listBullet is opf.schema.json's ListBullet) holds local references of that schema, so its branches are qualified
+ * with that schema's $id, not the document's (FR-12); scripts/validators-codegen.mjs qualifies them the same way.
+ */
+function ownerOf(branch: object): string | undefined {
+	if (!owners) {
+		const table = new WeakMap<object, string>();
+		const walk = (node: unknown, id: string): void => {
+			if (!node || typeof node !== "object" || table.has(node)) return;
+			table.set(node, id);
+			for (const child of Object.values(node)) walk(child, id);
+		};
+		for (const schema of Object.values(schemas)) walk(schema, schema.$id as string);
+		owners = table;
+	}
+	return owners.get(branch);
+}
 
 function getAjv(): Ajv2020 {
 	if (ajv) return ajv;
@@ -34,7 +54,7 @@ const engine: SchemaEngine = {
 	branch(branch: object, rootId: string) {
 		let validate = branches.get(branch);
 		if (!validate) {
-			validate = getAjv().compile(qualifyBranch(branch, rootId) as object);
+			validate = getAjv().compile(qualifyBranch(branch, ownerOf(original(branch) as object) ?? rootId) as object);
 			branches.set(branch, validate);
 		}
 		return validate;
