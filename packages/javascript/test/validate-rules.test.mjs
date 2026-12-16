@@ -31,7 +31,7 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	const doc = readFileSync(new URL('../../../docs/validate.md', import.meta.url), 'utf8');
 	// OPF 0.19 (RR-79) added the template rules (layout-template, layout-region) and the binding warnings (region-unknown,
 	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped.
-	assert.equal(validationRules.length, 124);
+	assert.equal(validationRules.length, 126);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);
@@ -47,15 +47,16 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 		assert.equal(findValidationRule(info.id), info);
 	}
 	// RR-89 added opf/chart-colors-adjusted (an objective accessibility rule). The objective rules are the 21 that remain (20 here, plus opf/variable-unfilled, which is a format rule) and FA-02's
-	// opf/unused-beat and FA-29's opf/language-tag; the four taste rules are gone. The rest of these categories are the engine's data, highlight, variable
+	// opf/unused-beat and FA-29's opf/language-tag; the four taste rules are gone. DD-27 added two info findings on a deck's rhythm
+	// (opf/background-monotony, opf/many-words), measured against 200 designed decks. The rest of these categories are the engine's data, highlight, variable
 	// and narrative warnings.
 	const engineWarnings = ['opf/arrangement-adapted', 'opf/chart-option-adapted', 'opf/chart-value-not-numeric', 'opf/data-cell-type', 'opf/chart-mapping-adapted', 'opf/chart-highlight-adapted', 'opf/chart-series-dropped', 'opf/table-color-scale-no-data', 'opf/table-color-scale-range', 'opf/chart-bands-order', 'opf/chart-bands-unsupported', 'opf/metric-gauge-range', 'opf/metric-gauge-value', 'opf/metric-data-stale', 'opf/metric-data-aggregate', 'opf/metric-data-empty', 'opf/metric-data-delta', 'opf/metric-unit-repeated', 'opf/embed-credentials', 'opf/datasource-credentials', 'opf/dataset-stale', 'opf/code-highlight-out-of-range', 'opf/code-highlight-range-reversed', 'opf/variable-builtin-missing', 'opf/variable-group-omitted', 'opf/duration-outside-narrative', 'opf/narrative-duration-range'];
-	assert.equal(validationRules.filter((info) => ['accessibility', 'layout', 'content'].includes(info.category) && !engineWarnings.includes(info.id)).length, 39);
+	assert.equal(validationRules.filter((info) => ['accessibility', 'layout', 'content'].includes(info.category) && !engineWarnings.includes(info.id)).length, 41);
 	assert.equal(findValidationRule('variable-unfilled').category, 'format');
 	for (const gone of ['font-family-count', 'slide-word-count', 'title-position', 'small-cell', 'unfilled-variable', 'invalid-document', 'catalog-reference', 'deprecated-catalog-id', 'catalog-source'])
 		assert.equal(findValidationRule(gone), undefined, gone);
 	// Only the composition-cost rules build layouts.
-	assert.deepEqual(validationRules.filter((info) => info.cost === 'composition').map((info) => info.name).sort(), ['arrangement-adapted', 'centered-body', 'chart-label-collision', 'furniture-wraps', 'icon-dropped', 'image-resolution', 'layout-failed', 'layout-unplaced', 'min-font-size', 'reading-order', 'region-full', 'region-kind', 'region-unknown', 'shape-off-slide', 'text-contrast', 'text-on-image', 'text-overflow', 'text-shrunk', 'tight-spacing', 'timeline-period-short', 'unresolved-content', 'variable-overflow']);
+	assert.deepEqual(validationRules.filter((info) => info.cost === 'composition').map((info) => info.name).sort(), ['arrangement-adapted', 'background-monotony', 'centered-body', 'chart-label-collision', 'furniture-wraps', 'icon-dropped', 'image-resolution', 'layout-failed', 'layout-unplaced', 'min-font-size', 'reading-order', 'region-full', 'region-kind', 'region-unknown', 'shape-off-slide', 'text-contrast', 'text-on-image', 'text-overflow', 'text-shrunk', 'tight-spacing', 'timeline-period-short', 'unresolved-content', 'variable-overflow']);
 });
 
 test('docs/validate.md carries the current generated rule reference', () => {
@@ -148,7 +149,8 @@ test('opf/text-contrast: large text needs 3:1, normal text 4.5:1', () => {
 
 test('opf/text-contrast: a dark gradient behind default text, and a gradient that is fine', () => {
 	const gradient = (a, b) => ({ background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: a, position: 0 }, { color: b, position: 1 }] } } });
-	const bad = only(deck([{ title: 'Gradient', text: 'Body' }], { design: gradient('#000000', '#10103A') }), 'text-contrast');
+	// Black default text (the engine default's dark1 before DD-07b), so the two elements share one ratio and are reported as one.
+	const bad = only(deck([{ title: 'Gradient', text: 'Body' }], { design: { ...gradient('#000000', '#10103A'), colorScheme: { dark1: '#000000' } } }), 'text-contrast');
 	assert.equal(bad.length, 1);
 	assert.match(bad[0].message, /more text element/);
 	assert.equal(bad[0].measured.alsoAffected, 1);

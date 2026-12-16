@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "night",
+  "name": "Night",
+  "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+  "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+  "colorScheme": "night",
+  "fontScheme": "redhat",
+  "background": {
+    "type": "theme",
+    "slot": "dark1"
+  },
+  "dimensions": "widescreen",
+  "variants": [
+    {
+      "id": "dark",
+      "name": "Charcoal",
+      "variant": "dark1"
+    },
+    {
+      "id": "panel",
+      "name": "Panel",
+      "variant": "dark2"
+    },
+    {
+      "id": "light-break",
+      "name": "Light break",
+      "variant": {
+        "background": "light2",
+        "accents": [
+          "accent6",
+          "accent4",
+          "accent2",
+          "accent3",
+          "accent5",
+          "accent1"
+        ]
+      }
+    },
+    {
+      "id": "light",
+      "name": "Off-white",
+      "variant": {
+        "background": "light1",
+        "accents": [
+          "accent6",
+          "accent4",
+          "accent2",
+          "accent3",
+          "accent5",
+          "accent1"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "dark",
+    "technical",
+    "product"
+  ]
+}

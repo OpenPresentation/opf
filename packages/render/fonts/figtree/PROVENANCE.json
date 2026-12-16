@@ -28,6 +28,22 @@
       "npmFile": "400Regular_Italic/Figtree_400Regular_Italic.ttf"
     },
     {
+      "file": "Figtree_500Medium.ttf",
+      "family": "Figtree",
+      "weight": 500,
+      "italic": false,
+      "sha256": "1d82a420848199557947ec2c42235fd7874a47fa8b03fde0313a1b2f0f5386c4",
+      "npmFile": "500Medium/Figtree_500Medium.ttf"
+    },
+    {
+      "file": "Figtree_600SemiBold.ttf",
+      "family": "Figtree",
+      "weight": 600,
+      "italic": false,
+      "sha256": "1b76aae525b51758fc0c9c5096f33d90831657d3ad2fe3c34fb7e666d76f8960",
+      "npmFile": "600SemiBold/Figtree_600SemiBold.ttf"
+    },
+    {
       "file": "Figtree_700Bold.ttf",
       "family": "Figtree",
       "weight": 700,

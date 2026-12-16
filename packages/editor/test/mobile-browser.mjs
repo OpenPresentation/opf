@@ -16,7 +16,7 @@ const devices = [
 ];
 const source = {
   name: 'Mobile fixture',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   assets: {},
   slides: [
     { id: 'one', title: 'Acme grows', text: 'Tap this text to edit it on a phone.', notes: 'Mention Acme.' },

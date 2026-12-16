@@ -38,7 +38,9 @@ for (const bodyText of [undefined, 'native']) {
 // rr-105-native-title-wrap.mjs.)
 const sampler = read('../../../examples/technical/layout-sampler.opf.json');
 {
-  const {titles} = await exported(sampler, 0);
+  // DD-44: the sampler's own cover title ("A smaller pilot. A clearer decision.") now breaks between its sentences and reaches its size at
+  // the body pitch, so it no longer takes the display pitch and tracking (LH-189: only where they buy a step). This title still does.
+  const {titles} = await exported({...sampler, slides: [{...sampler.slides[0], title: 'The pilot pays back in one quarter'}]}, 0);
   const written = titles.flatMap(title => runs(title).filter(item => item.sz));
   assert.ok(written.length >= 2, 'both lines written');
   for (const run of written) assert.equal(Number(run.spc), Math.round(-0.015 * run.sz), 'every line keeps the display tracking');

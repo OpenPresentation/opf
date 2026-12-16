@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "gazette",
+  "name": "Gazette",
+  "accent1": "#A04436",
+  "accent2": "#AE7F3A",
+  "accent3": "#695340",
+  "accent4": "#7C8B6D",
+  "accent5": "#875F48",
+  "accent6": "#A28169",
+  "dark1": "#44372E",
+  "dark2": "#283721",
+  "followedHyperlink": "#695340",
+  "hyperlink": "#A04436",
+  "light1": "#F6EFE2",
+  "light2": "#EDE0C8",
+  "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+  "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+  "tags": [
+    "editorial",
+    "warm",
+    "classic",
+    "narrative",
+    "print"
+  ]
+}

@@ -4,13 +4,15 @@ import assert from 'node:assert/strict';
 import {unzipSync, strFromU8} from 'fflate';
 import {resolveSlideContext} from '@openpresentation/opf';
 import {composeSlide} from '@openpresentation/opf/composition';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {catalogs, fromPptx, toPptx} from './helpers/default-catalog.mjs';
 import {slideTemplate} from '../src/template-layouts.js';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 import {resolvePresentation} from '@openpresentation/opf-render/svg';
 import {nativeTitleWrapBox, nativeWrapWidths, WRAP_MARGIN} from '../src/native-body.js';
+import {onAptos} from './helpers/former-default.mjs';
 
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const measurement = fonts.textMeasurement, EMU = 9525;
@@ -25,7 +27,10 @@ const eligible = item => item.field === 'title' && typeof item.value === 'string
   && !item.text.sourceLines?.some(line => line.boundary === 'hard' || line.segments?.some(segment => segment.kind === 'tab'));
 const checked = [], fallbacks = [];
 let unsafeBefore = 0;
-for (const {file, deck} of examples) {
+// DD-07b: the example decks that name no font scheme are composed on the Aptos scheme (onAptos), the default the PowerPoint witnesses
+// below were measured on; studio's Figtree, the default now, breaks their lines differently.
+for (const {file, deck: example} of examples) {
+  const deck = onAptos(example);
   if (needsScripts(deck.slides)) await fonts.ensure(deck);
   for (const index of deck.slides.keys()) {
     const {context, geometry} = compose(deck, index);

@@ -28,6 +28,22 @@
       "npmFile": "400Regular_Italic/WorkSans_400Regular_Italic.ttf"
     },
     {
+      "file": "WorkSans_500Medium.ttf",
+      "family": "Work Sans",
+      "weight": 500,
+      "italic": false,
+      "sha256": "557428ab4c90aded98ea1ee5b3a10bcdc90d2d8cfed5fd7bb572e669d05d392b",
+      "npmFile": "500Medium/WorkSans_500Medium.ttf"
+    },
+    {
+      "file": "WorkSans_600SemiBold.ttf",
+      "family": "Work Sans",
+      "weight": 600,
+      "italic": false,
+      "sha256": "9220892ffd913cdb1b4cd874009557b2b1330f14366d363ec99393f5c50e08e1",
+      "npmFile": "600SemiBold/WorkSans_600SemiBold.ttf"
+    },
+    {
       "file": "WorkSans_700Bold.ttf",
       "family": "Work Sans",
       "weight": 700,

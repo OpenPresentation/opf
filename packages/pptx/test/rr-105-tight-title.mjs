@@ -10,9 +10,12 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const sampler = JSON.parse(readFileSync(new URL('../../../examples/technical/layout-sampler.opf.json', import.meta.url), 'utf8'));
+// DD-44: the Roboto title was "A smaller pilot. A clearer decision.", which took the tight pitch only because its normal composition
+// stopped a step lower. It now breaks between its sentences and reaches 48.75 pt at the body pitch, so the tight pitch buys it no step
+// (LH-189) and it is no tight title. This one reaches 56.25 pt only with the display tracking (its first line is 572 px of 570 at 75 px).
 // Probe 3: line 2 below the pitch by this many px at 960 at the size in points (spcPct = 1.0 em / 1.2 em).
 const RESIDUAL = {Roboto: 1.24 / 48.75, 'Arial Black': .49 / 40.5, 'Aptos Display': 1.25 / 48.75, Montserrat: 1 / 40};
-const CASES = [['Impact', 'The pilot pays back in one quarter'], ['Bookman Old Style', 'A smaller pilot. Pilot plan.'], ['Roboto', 'A smaller pilot. A clearer decision.'],
+const CASES = [['Impact', 'The pilot pays back in one quarter'], ['Bookman Old Style', 'A smaller pilot. Pilot plan.'], ['Roboto', 'One smaller pilot with two teams'],
   ['Arial Black', 'A clearer plan for the harbor'], ['Aptos Display', 'A smaller pilot. A clearer decision.'], ['Montserrat', 'A smaller pilot hamburg quay']];
 const deck = {...sampler, slides: [...CASES, ['Georgia', 'Quarterly growth in every region']].map(([face, title], index) => ({...sampler.slides[0], id: `tight-${index + 1}`, title,
   design: {...sampler.slides[0].design, fontScheme: {major: face, minor: 'Aptos'}}}))};

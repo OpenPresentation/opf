@@ -71,7 +71,7 @@ try {
   await ev(() => { window.sourceEvents = []; window.ed.on('source', (event) => window.sourceEvents.push(event.status.kind)); });
   await page.locator('.opf-source .cm-content').click();
   await page.keyboard.press('Control+End');
-  await ev(() => window.ed.sourcePane.editor.api.replace(0, window.ed.sourcePane.editor.api.getValue().length, JSON.stringify({ name: 'Typed', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Typed title' }] })));
+  await ev(() => window.ed.sourcePane.editor.api.replace(0, window.ed.sourcePane.editor.api.getValue().length, JSON.stringify({ name: 'Typed', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Typed title' }] })));
   await ev(() => window.ed.sourcePane.whenIdle());
   await page.waitForFunction(() => window.ed.getDocument().name === 'Typed', undefined, { timeout: 15000 });
   assert.ok((await ev(() => window.sourceEvents)).includes('valid'), 'the source verdict is emitted');
@@ -83,14 +83,14 @@ try {
   assert.equal(await page.locator('.opf-export-trigger').count(), 1);
   assert.equal(await ev(() => window.ed.present()), false, 'present refuses an invalid source');
   assert.equal(await page.locator('[data-opf-action=undo]').isDisabled(), true);
-  await ev(() => window.ed.sourcePane.editor.api.replace(0, window.ed.sourcePane.editor.api.getValue().length, JSON.stringify({ name: 'Typed again', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Typed title' }] })));
+  await ev(() => window.ed.sourcePane.editor.api.replace(0, window.ed.sourcePane.editor.api.getValue().length, JSON.stringify({ name: 'Typed again', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'only', title: 'Typed title' }] })));
   await ev(() => window.ed.sourcePane.getText());
   assert.equal(await ev(() => window.ed.inSync), true);
   assert.equal(await page.locator('.opf-ws-canvas').getAttribute('inert'), null);
   mark('the source verdict is reported; text that is not a deck locks the slide, Present and Undo until it is fixed');
 
   // ---- views, slides, present, focus -------------------------------------------------------------------------------------------------------
-  await ev(() => window.ed.setDocument({ name: 'Views', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [1, 2, 3, 4].map((n) => ({ id: `v${n}`, title: `View ${n}`, text: `Body ${n}` })) }));
+  await ev(() => window.ed.setDocument({ name: 'Views', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [1, 2, 3, 4].map((n) => ({ id: `v${n}`, title: `View ${n}`, text: `Body ${n}` })) }));
   await settle();
   await page.waitForFunction(() => document.querySelectorAll('.opf-thumbs-item').length === 4, undefined, { timeout: 15000 });
   await ev(() => { window.viewEvents = []; window.slideEvents = []; window.ed.on('view', (e) => window.viewEvents.push(e.view)); window.ed.on('slide', (e) => window.slideEvents.push(e.index)); });
@@ -146,9 +146,9 @@ try {
   mark('undo() and redo() go through the session');
 
   // setDocument: valid, invalid
-  assert.equal(await ev(() => window.ed.setDocument({ name: 'Second', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Alpha' }] }, { text: '{"name":"Second","design":{"theme":"classic","fontScheme":"roboto"},"slides":[{"id":"a","title":"Alpha"}]}', name: 'second' })), true);
+  assert.equal(await ev(() => window.ed.setDocument({ name: 'Second', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Alpha' }] }, { text: '{"name":"Second","design":{"theme":"studio","fontScheme":"roboto"},"slides":[{"id":"a","title":"Alpha"}]}', name: 'second' })), true);
   assert.equal(await ev(() => window.ed.getDocument().name), 'Second');
-  assert.equal(await ev(() => window.ed.readSource().text), '{"name":"Second","design":{"theme":"classic","fontScheme":"roboto"},"slides":[{"id":"a","title":"Alpha"}]}', 'the pane keeps the text as written');
+  assert.equal(await ev(() => window.ed.readSource().text), '{"name":"Second","design":{"theme":"studio","fontScheme":"roboto"},"slides":[{"id":"a","title":"Alpha"}]}', 'the pane keeps the text as written');
   assert.equal(await ev(() => window.ed.getName()), 'second');
   assert.equal(await ev(() => window.ed.setDocument({ slides: 'nope' }, { text: '{"slides":"nope"}' })), false, 'a document the session refuses is a draft in the pane');
   assert.equal(await ev(() => window.ed.readSource().draft), true);
@@ -161,7 +161,7 @@ try {
     const editor = window.opfWs.createOpfEditor(window.makeHost('raw-host'), { document: d, layout: 'source', ...window.base() });
     await editor.ready;
     const out = {};
-    const yamlText = '# kept comment\nname: From YAML\ndesign:\n  theme: classic\n  fontScheme: roboto\nslides:\n  - id: y\n    title: Yaml slide\n';
+    const yamlText = '# kept comment\nname: From YAML\ndesign:\n  theme: studio\n  fontScheme: roboto\nslides:\n  - id: y\n    title: Yaml slide\n';
     out.yaml = { applied: editor.setSourceText(yamlText, { format: 'yaml', name: 'raw' }), name: editor.getDocument().name, text: editor.readSource().text === yamlText, format: editor.readSource().format, file: editor.getName(), inSync: editor.inSync };
     const broken = '{\n  "name": "Broken",\n  "slides": [\n';
     out.broken = { applied: editor.setSourceText(broken, { format: 'json' }), name: editor.getDocument().name, text: editor.readSource().text === broken, draft: editor.readSource().draft, format: editor.readSource().format, inSync: editor.inSync, problems: editor.sourcePane.getProblems().length > 0 };
@@ -311,7 +311,7 @@ try {
   // document as JSON text keeps the author's spelling; session adopts an existing session.
   const text = await ev(async () => {
     const host = window.makeHost();
-    const written = '{\n    "name":   "Spelled",\n    "design": {"theme":"classic","fontScheme":"roboto"},\n    "slides": [ {"id":"x","title":"X"} ]\n}';
+    const written = '{\n    "name":   "Spelled",\n    "design": {"theme":"studio","fontScheme":"roboto"},\n    "slides": [ {"id":"x","title":"X"} ]\n}';
     const editor = window.opfWs.createOpfEditor(host, { document: written, ...window.base() });
     await editor.ready;
     const shown = editor.readSource().text;
@@ -360,7 +360,7 @@ try {
     const calls = [];
     const pixel = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>');
     const host = window.makeHost();
-    const editor = window.opfWs.createOpfEditor(host, { document: { name: 'Img', design: { theme: 'classic', fontScheme: 'roboto' }, assets: { logo: { src: 'host-store://logo-1', alt: 'Logo' } }, slides: [{ id: 'i', title: 'Image', blocks: [{ image: { src: 'asset:logo', alt: 'Logo' } }] }] }, ...window.base(), imageResolver: (src, context) => { calls.push([src, context.path]); return src && src.startsWith('host-store://') ? pixel : undefined; } });
+    const editor = window.opfWs.createOpfEditor(host, { document: { name: 'Img', design: { theme: 'studio', fontScheme: 'roboto' }, assets: { logo: { src: 'host-store://logo-1', alt: 'Logo' } }, slides: [{ id: 'i', title: 'Image', blocks: [{ image: { src: 'asset:logo', alt: 'Logo' } }] }] }, ...window.base(), imageResolver: (src, context) => { calls.push([src, context.path]); return src && src.startsWith('host-store://') ? pixel : undefined; } });
     await editor.ready;
     await new Promise((done) => setTimeout(done, 400));
     const hrefs = [...host.querySelectorAll('.opf-canvas image')].map((node) => node.getAttribute('href') ?? node.getAttribute('xlink:href'));
@@ -420,7 +420,7 @@ try {
     const host = window.makeHost();
     const editor = window.opfWs.createOpfEditor(host, { document: d, ...window.base(), source: { worker: () => { calls += 1; throw new Error('no worker here'); } }, onError: (error) => reports.push(error.message) });
     await editor.ready;
-    editor.sourcePane.editor.api.replace(0, editor.sourcePane.editor.api.getValue().length, JSON.stringify({ name: 'W', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'w', title: 'W' }] }));
+    editor.sourcePane.editor.api.replace(0, editor.sourcePane.editor.api.getValue().length, JSON.stringify({ name: 'W', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'w', title: 'W' }] }));
     await editor.sourcePane.whenIdle();
     const name = editor.getDocument().name;
     const stats = editor.sourcePane.checkerStats();
@@ -440,7 +440,7 @@ try {
     out.canvas = { source: !!host.querySelector('.opf-source'), canvas: !!host.querySelector('.opf-canvas svg'), thumbs: host.querySelectorAll('.opf-thumbs-item').length, bar: !!host.querySelector('.opf-ws-bar'), undo: !!host.querySelector('[data-opf-action=undo]'), export: !!host.querySelector('.opf-export'), views: editor.views };
     editor.destroy();
     ({ host, editor } = await make({ layout: 'source' }));
-    out.source = { source: !!host.querySelector('.opf-source'), canvas: !!host.querySelector('.opf-canvas'), canvasHandle: editor.canvas === undefined, doc: editor.getDocument().slides.length, typed: editor.setDocument({ name: 'N', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'q', title: 'Q' }] }) };
+    out.source = { source: !!host.querySelector('.opf-source'), canvas: !!host.querySelector('.opf-canvas'), canvasHandle: editor.canvas === undefined, doc: editor.getDocument().slides.length, typed: editor.setDocument({ name: 'N', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'q', title: 'Q' }] }) };
     // Only the source pane is built: no slide stage, no status column, and the pane fills the editor.
     out.sourceShell = {
       built: [...host.querySelectorAll('[data-opf-slot]')].map((node) => node.dataset.opfSlot),

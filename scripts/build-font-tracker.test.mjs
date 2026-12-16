@@ -57,8 +57,9 @@ test("the reviewed families split into the owner's four classes", () => {
   // 153 policy families and 7 shipped dependencies were reviewed; opf#166 added the four Intos rows and FF-45 the four emoji and math faces
   // (Noto Color Emoji, Noto Emoji, STIX Two Math, Noto Sans Math).
   assert.equal(committed.summary.records, policy.families.length + overrides.extras.length);
-  // 0.35 added one policy family, Leelawadee UI (the Thai and Khmer default).
-  assert.equal(committed.summary.records - INTOS.length - FF45_FACES.length, 161, "the owner's 160 reviewed families and Leelawadee UI, plus the Intos and FF-45 rows");
+  // 0.35 added one policy family, Leelawadee UI (the Thai and Khmer default); DD-03 added three open families bundled as themselves
+  // (DM Sans, Inter, Lato).
+  assert.equal(committed.summary.records - INTOS.length - FF45_FACES.length, 164, "the owner's 160 reviewed families, Leelawadee UI and the three DD-03 families, plus the Intos and FF-45 rows");
   for (const name of INTOS) assert.equal(committed.records.find((record) => record.family === name)?.class, "open", name);
   // The seven shipped script-font dependencies (Noto Sans Arabic, Lao, Myanmar, Sinhala, Syriac, Thaana, Noto Serif Tibetan) got policy rows in RR-17 (FF-44).
   assert.equal(overrides.extras.length, 0);
@@ -122,7 +123,7 @@ test("records agree with the policy table and the pinned manifest", () => {
   }
   const snapshot = read(overrides.manifestSnapshot);
   assert.match(snapshot.source.commit, /^[0-9a-f]{40}$/);
-  assert.equal(snapshot.source.repository, "OpenPresentation/opf-render");
+  assert.equal(snapshot.source.repository, "OpenPresentation/opf");
   assert.equal(committed.inputs.renderManifest.commit, snapshot.source.commit);
 });
 
@@ -494,8 +495,8 @@ test("the summary answers the owner's four questions from the records", () => {
   assert.equal(found.metricCompatible + found.visualLookAlike + found.scriptFace + found.specialPath, found.total);
   assert.equal(found.total + l.noRoute.total, l.needsReplacement.total);
   assert.deepEqual([found.metricCompatible, found.visualLookAlike, found.scriptFace, found.specialPath], [9, 44, 42, 3]);
-  assert.deepEqual(l.openDirectlyUsable.byLicense, { "OFL-1.1": 71 });
-  assert.equal(l.openDirectlyUsable.drawnAsItself, 67);
+  assert.deepEqual(l.openDirectlyUsable.byLicense, { "OFL-1.1": 74 });
+  assert.equal(l.openDirectlyUsable.drawnAsItself, 70);
   assert.equal(l.openDirectlyUsable.openAlias, 4);
   assert.equal(l.noRoute.total, 0);
   // Every bundled face is under a license the policy allows; the replacement routes use only OFL-1.1.
@@ -505,7 +506,7 @@ test("the summary answers the owner's four questions from the records", () => {
   assert.equal(Object.values(l.bundledFaceLicenses.replacementRecordsByLicense).reduce((sum, count) => sum + count, 0), found.total);
   const md = renderMarkdown(committed);
   const top = md.slice(0, md.indexOf("## Summary"));
-  assert.match(top, /How many fonts do we have\? \| 169 \|/);
+  assert.match(top, /How many fonts do we have\? \| 172 \|/);
   assert.match(top, /\| 98 \| 9 metric-compatible, 44 visual look-alike \(Latin\), 42 script face, 3 special path/);
   assert.doesNotMatch(md, /pptx\.gallery shows|support badge/i);
 });
@@ -585,8 +586,8 @@ test("native verification comes from committed comparison output, and only for f
   // FF-46 (2026-10-02): every deck of the 0.12.0 native run passes, and every family of that date is named by one, so those records are
   // verified by name read-back. Leelawadee UI joined the policy with the 0.35 script defaults and was recorded as not yet verified (the
   // owner's decision of 2026-11-23) until its own native run, opf#1399: ff-46-leelawadee-native-2026-11-24 names it and passes, and the
-  // owner agreed on 2026-11-25 to record it. Every family is natively verified again.
-  const NOT_YET_NATIVE = [];
+  // owner agreed on 2026-11-25 to record it. DD-03 bundled DM Sans, Inter and Lato; no native run names them yet.
+  const NOT_YET_NATIVE = ["DM Sans", "Inter", "Lato"];
   assert.deepEqual([...verified].sort(), committed.records.map((item) => item.family).filter((family) => !NOT_YET_NATIVE.includes(family)).sort());
   assert.deepEqual(committed.records.filter((item) => item.nativeVerification.status === "unverified").map((item) => item.family), NOT_YET_NATIVE);
   assert.deepEqual(committed.summary.nativeVerification, { verified: committed.records.length - NOT_YET_NATIVE.length, partial: 0, failed: 0, unverified: NOT_YET_NATIVE.length, NA: 0 });
@@ -826,7 +827,10 @@ test("an open script, emoji or math family is qualified only with a passing fixt
   assert.deepEqual(rules.hosts.filter((host) => evidence.hosts[host].families["Noto Emoji"]), ["node", "editor", "galleryEditor"]);
   assert.match(emoji.hostFixtureFindings.browser.reason, /1\.0000? em|1\.000 em/);
   assert.equal(committed.records.find((rec) => rec.family === "Noto Color Emoji").status, "qualified");
-  assert.equal(committed.summary.byStatus["baseline-needed"], open.filter((rec) => rec.status === "baseline-needed").length, "no other family is baseline-needed");
+  // DD-03's three Latin families wait for their own host fixtures and acceptance record.
+  const DD03_PENDING = ["DM Sans", "Inter", "Lato"];
+  assert.deepEqual(committed.records.filter((rec) => isLatinOnly(rec) && rec.status === "baseline-needed").map((rec) => rec.family).sort(), DD03_PENDING);
+  assert.equal(committed.summary.byStatus["baseline-needed"], open.filter((rec) => rec.status === "baseline-needed").length + DD03_PENDING.length, "no other family is baseline-needed");
 });
 
 test("the script host fixtures name the same families in every host, every one of them in the scripts pack, and none is also a Latin fixture", () => {

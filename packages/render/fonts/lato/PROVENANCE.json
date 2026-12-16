@@ -1,0 +1,63 @@
+{
+  "upstream": {
+    "source": "https://github.com/google/fonts/tree/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato",
+    "commit": "23e54b51ddffbc7713c583748e3bd86f62b1fa4a"
+  },
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "licenseSha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+  "reservedFontNames": [
+    "Lato"
+  ],
+  "copyright": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
+  "faces": [
+    {
+      "file": "Lato-Light.ttf",
+      "family": "Lato",
+      "weight": 300,
+      "italic": false,
+      "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08",
+      "upstreamUrl": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Light.ttf"
+    },
+    {
+      "file": "Lato-Regular.ttf",
+      "family": "Lato",
+      "weight": 400,
+      "italic": false,
+      "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+      "upstreamUrl": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Regular.ttf"
+    },
+    {
+      "file": "Lato-Italic.ttf",
+      "family": "Lato",
+      "weight": 400,
+      "italic": true,
+      "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786",
+      "upstreamUrl": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Italic.ttf"
+    },
+    {
+      "file": "Lato-Bold.ttf",
+      "family": "Lato",
+      "weight": 700,
+      "italic": false,
+      "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
+      "upstreamUrl": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Bold.ttf"
+    },
+    {
+      "file": "Lato-BoldItalic.ttf",
+      "family": "Lato",
+      "weight": 700,
+      "italic": true,
+      "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8",
+      "upstreamUrl": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-BoldItalic.ttf"
+    },
+    {
+      "file": "Lato-Black.ttf",
+      "family": "Lato",
+      "weight": 900,
+      "italic": false,
+      "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337",
+      "upstreamUrl": "https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/Lato-Black.ttf"
+    }
+  ]
+}

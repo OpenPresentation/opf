@@ -191,7 +191,7 @@ try {
 const source = {
   name: 'Present fixture',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'a', title: 'Alpha', text: 'First words' },
     { id: 'b', title: 'Beta', text: 'Second words', hidden: true },
@@ -280,7 +280,7 @@ try {
     await page.setInputFiles('#opf-file', { name, mimeType: 'application/octet-stream', buffer: Buffer.from(text) });
     await page.waitForFunction(() => /\d+ slides?/.test(document.querySelector('#import-summary').textContent) || document.querySelector('#import-error').textContent !== '', undefined, { timeout: 30000 });
   };
-  const yaml = 'name: From YAML\nlanguage: en-US\ndesign:\n  theme: classic\n  fontScheme: roboto\nslides:\n  - title: Yaml one\n    text: Read as YAML\n  - title: Yaml two\n';
+  const yaml = 'name: From YAML\nlanguage: en-US\ndesign:\n  theme: studio\n  fontScheme: roboto\nslides:\n  - title: Yaml one\n    text: Read as YAML\n  - title: Yaml two\n';
   await upload('plan.opf.yaml', yaml);
   assert.equal(await page.locator('#import-error').textContent(), '');
   assert.match(await page.locator('#import-summary').textContent(), /2 slides/);
@@ -293,7 +293,7 @@ try {
   assert.deepEqual((await doc()).slides.map((slide) => slide.title), ['Yaml one', 'Yaml two'], 'a .yaml file opens');
   await page.locator('#add-opf').click();
   await page.locator('#import-tab-file').click();
-  await upload('talk.md', '---\nname: From Markdown\nlanguage: en-US\ndesign:\n  theme: classic\n  fontScheme: roboto\n---\n\n# Markdown one\n\nRead as Markdown.\n\n---\n\n# Markdown two\n\n---\n\n# Markdown three\n');
+  await upload('talk.md', '---\nname: From Markdown\nlanguage: en-US\ndesign:\n  theme: studio\n  fontScheme: roboto\n---\n\n# Markdown one\n\nRead as Markdown.\n\n---\n\n# Markdown two\n\n---\n\n# Markdown three\n');
   assert.match(await page.locator('#import-summary').textContent(), /3 slides/);
   await page.locator('#import-action').selectOption('replace');
   await page.waitForFunction(() => !document.querySelector('#import-apply').disabled);

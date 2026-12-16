@@ -19,8 +19,8 @@ const { page, errors, browser } = app;
 const ev = (fn, arg) => page.evaluate(fn, arg);
 
 const json = (value) => JSON.stringify(value);
-const yamlText = ['name: YAML deck', 'language: en-US', 'design:', '  theme: classic', '  fontScheme: roboto', 'slides:', '  - id: y1', '    title: From YAML', '  - id: y2', '    title: Second YAML slide', ''].join('\n');
-const markdownText = ['---', 'name: Markdown deck', 'language: en-US', 'design:', '  theme: classic', '  fontScheme: roboto', '---', '', '# From Markdown', '', '---', '', '# Second Markdown slide', ''].join('\n');
+const yamlText = ['name: YAML deck', 'language: en-US', 'design:', '  theme: studio', '  fontScheme: roboto', 'slides:', '  - id: y1', '    title: From YAML', '  - id: y2', '    title: Second YAML slide', ''].join('\n');
+const markdownText = ['---', 'name: Markdown deck', 'language: en-US', 'design:', '  theme: studio', '  fontScheme: roboto', '---', '', '# From Markdown', '', '---', '', '# Second Markdown slide', ''].join('\n');
 const inline = (type, text, attrs = '') => `<opf-editor ${attrs}><script type="${type}">${text.replace(/<\/script/g, '<\\/script')}</script></opf-editor>`;
 
 try {
@@ -57,7 +57,7 @@ try {
   assert.deepEqual(before.exports, ['OPF_EDITOR_EVENTS', 'defineOpfEditorElement', 'opfEventType']);
   const defined = await ev(async () => {
     // A tag in the page before the class exists is upgraded by the definition.
-    window.mount(`<opf-editor id="early" layout="canvas"><script type="application/json">${JSON.stringify({ name: 'Early', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'e1', title: 'Early slide' }] })}</script></opf-editor>`);
+    window.mount(`<opf-editor id="early" layout="canvas"><script type="application/json">${JSON.stringify({ name: 'Early', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'e1', title: 'Early slide' }] })}</script></opf-editor>`);
     const first = window.opfEl.defineOpfEditorElement('opf-editor', { fonts: window.fonts, catalogs: [window.opfWs.gallery] });
     const again = window.opfEl.defineOpfEditorElement();
     const other = window.opfEl.defineOpfEditorElement('opf-editor-two', { fonts: window.fonts, catalogs: [window.opfWs.gallery] });
@@ -81,7 +81,7 @@ try {
   const early = await ev(async () => {
 
     window.clear();
-    const fresh = window.mount(`<opf-editor id="json" layout="canvas"><script type="application/json">${JSON.stringify({ name: 'Inline JSON', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Beta' }] })}</script></opf-editor>`);
+    const fresh = window.mount(`<opf-editor id="json" layout="canvas"><script type="application/json">${JSON.stringify({ name: 'Inline JSON', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Beta' }] })}</script></opf-editor>`);
     const handle = await fresh.ready;
     return {
       sameHandle: handle === fresh.editor, state: fresh.dataset.opfState, name: fresh.document.name, slides: fresh.document.slides.length,
@@ -240,14 +240,14 @@ try {
     const el = document.createElement('opf-editor');
     el.setAttribute('layout', 'full');
     el.innerHTML = `<script type="application/json">${text}</script>`;
-    el.document = { name: 'From property', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'p1', title: 'P one' }] };
+    el.document = { name: 'From property', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'p1', title: 'P one' }] };
     const out = { beforeMount: el.document.name, editorBefore: el.editor };
     document.querySelector('#stage').append(el);
     await el.ready;
     out.mounted = el.document.name;
     // After mount: an object opens as one undoable change and fires opf-change; text is read by its format.
     window.log.length = 0;
-    el.document = { name: 'Second', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'q1', title: 'Q one' }, { id: 'q2', title: 'Q two' }] };
+    el.document = { name: 'Second', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'q1', title: 'Q one' }, { id: 'q2', title: 'Q two' }] };
     await window.tick(60);
     out.second = [el.document.name, el.document.slides.length, window.log.some((entry) => entry.type === 'opf-change')];
     el.editor.undo();

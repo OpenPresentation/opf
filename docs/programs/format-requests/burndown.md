@@ -17,6 +17,29 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-09 | CR 14: limits on a variable's value | [Below](#fr-09-limits-on-a-variables-value-cr-14) | done |
 | FR-10 | CR 15: translations and localized date names | [Below](#fr-10-translations-and-localized-date-names-cr-15) | done |
 | FR-11 | What a validator says about a key it does not know | [Below](#fr-11-what-a-validator-says-about-a-key-it-does-not-know) | done |
+| FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | in-progress |
+| FR-13 | F5: Typography keys (tracking, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
+| FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
+| FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `place`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
+| FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | todo |
+| FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | todo |
+| FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
+| FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | in-progress |
+| FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | todo |
+| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | todo |
+| FR-22 | F9: Chart axes, gridlines, data labels and chart title. Phase 2 (0.39.0) | [Below](#fr-22-chart-axes-gridlines-data-labels-and-chart-title-f9) | todo |
+| FR-23 | F7: Metric value color, label place, ring and bar gauges. Phase 2 (0.39.0) | [Below](#fr-23-metric-value-color-label-place-and-gauges-f7) | todo |
+| FR-24 | F10: Pictures on the overlay layer and per-side picture inset (breaking: `inset` boolean to number or object). Phase 2 (0.39.0) | [Below](#fr-24-pictures-on-the-overlay-layer-and-per-side-inset-f10) | todo |
+| FR-25 | F13: Tables: table style, column widths, row height, icon cells, featured column. Phase 2 (0.39.0) | [Below](#fr-25-tables-style-widths-row-height-icon-cells-featured-column-f13) | todo |
+| FR-26 | F20: Deck-level decoration (shapes on every slide, written on the slide master). Phase 2 (0.39.0) | [Below](#fr-26-deck-level-decoration-f20) | todo |
+| FR-27 | F23: Pictogram chart. Phase 2 (0.39.0) | [Below](#fr-27-pictogram-chart-f23) | todo |
+| FR-28 | F22: Series style: dash, outline-only and translucent fills, stacked combo, emphasized doughnut slice. Phase 2 (0.39.0) | [Below](#fr-28-series-style-f22) | todo |
+| FR-29 | F14: Overlay anchors: corners, outset, clip to a block, table cells, a picture's drawn frame. Phase 3 | `OverlayAnchor.edge` gains the four corners; `at.outset`, `at.clip` and `at.cell` anchor, offset, clip and attach to table cells. | todo |
+| FR-30 | F12: Bubble chart, labeled scatter with quadrant lines, radial bar chart. Phase 3 | `type: bubble` with `mapping.size`, `type: radial-bar`, scatter labels and quadrant lines. | todo |
+| FR-31 | F16: Quote marks, frame and attribution mark. Phase 3 | `quote.marks`, `quote.frame`, `quote.mark` and `quote.attributionPlacement`. | todo |
+| FR-32 | F21: Chart annotations between two points (bracket, change label). Phase 3 | An annotation anchored to two chart points draws a bracket and a change label, native in PowerPoint. | todo |
+
+FR-12 to FR-32 are the items of 0.38.0, from Report 1 of the decks study (private, outside this repository); the letter and number before each item (F4, F5 ...) is the study's. Phase 1 is 0.38.0 and phases 2 and 3 are 0.39.0 and later. Their order of landing is in the README, "0.38.0: Report 1 of the decks study". The status of a phase 2 or 3 item is `todo` until its phase starts.
 
 Order of landing: FR-01 to FR-03 (ids), FR-04 to FR-07 (data), FR-08 (embed), FR-09 and FR-10 (variables). The tracks do not depend on
 each other, so an item lands when it is ready and each later branch merges `main` first; FR-09 was the first to land. Nothing is cut
@@ -328,3 +351,204 @@ Progress log:
   version comes from core's own package version at build time, so a release needs no edit. One sealed editor fixture
   (`source-read-text.golden.json`) was regenerated with its generator on the owner's word; it stores the version as `{{version}}`,
   so a version bump does not move it.
+
+## FR-12: markers and icon chips (F4)
+
+Lists, groups and shapes cannot say a chipless, larger or differently colored icon, a colored bullet, or a numbered first level over bulleted sub-items, so the study's recreations pasted icon path data into free shapes. One `chip` definition and a richer bullet and numbering vocabulary say all of it.
+
+Acceptance:
+
+- `chip: { shape: ShapePreset | none, fill, color, size }` (size in reference px) on a list or group as the default and on `items[]` as an override, beside `icon`; colors are `ColorRef`.
+- `icon` on overlay shapes and shape blocks, centered in the text rectangle or before the text.
+- `design.listBullet` takes an object form `{ type, character, color, size }`; the string forms stay.
+- `Numbering` gains `marker` (a chip behind the digit), `color`, `suffix: none` and a level entry `none`, so a numbered first level can sit over bulleted sub-items.
+- The eyebrow's `chip` (F5) lands here, with `design.tag` of FR-13.
+- PowerPoint: chips are an `ellipse` or another preset plus a glyph shape; bullet color `a:buClr`, size `a:buSzPct`, numbering `a:buAutoNum` per level; the importer reads them back.
+
+Progress log:
+
+## FR-13: typography keys and the eyebrow style (F5)
+
+Tracked capitals, light and semibold weights and loose or tight leading are the commonest typographic asks of the study. The keys go on runs and as block defaults, and the eyebrow gets a style.
+
+Acceptance:
+
+- On `TextRun` and as block defaults: `weight` (100 to 900), `tracking` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
+- `design.tag: { weight, color, tracking, caps, size }` styles the eyebrow; its `chip` comes with FR-12.
+- `weight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
+- PowerPoint: `spc`, `cap`, `a:lnSpc`, `a:spcBef`; a weight other than regular or bold is written as the face name (for example "Roboto Light"); the importer reads them back.
+- Neutral by default: a deck without the keys draws exactly as before; the themes of the design defaults program decide any default look.
+
+Progress log:
+
+## FR-14: a surface on any block, group or region (F1)
+
+Cards, tinted tiles and text over a picture were drawn as back-layer overlays and spacer regions. A `surface` on any block, group or layout region says it, and text colors and the contrast check follow it.
+
+Acceptance:
+
+- `surface` on a content block (leaf or group) and on a layout `Region`: the shape-block vocabulary (`shape`, `adjust`, `fill`, `stroke`, `opacity`, `shadow`), `padding`, `variant` (a scheme slot, so text colors follow) and `image` (an `ImagePayload` with `fit`, `focus`, `overlay`); the string presets `card`, `emphasis`, `none`.
+- Breaking, no aliases: `emphasis: true` becomes `surface: emphasis` and `design.contentBox: true` becomes `design.surface: card`; `opf fix` rewrites them and every caller in the repository moves together; the fragment names both removed keys the way `pnpm run check:breaking` prints them.
+- The contrast check reads the surface (with V1, which lands as an ordinary issue).
+- PowerPoint: a shape or picture behind the group, as card groups are written today; the importer reads card groups back as surfaces, which also ends most `import/content-card-reflow` findings.
+- The editor gets one surface control on block, group and region.
+
+Progress log:
+
+## FR-15: block anchor, alignment and distribution (F11)
+
+Content centered beside a picture, entries spread over the height, and tracks shared across a row of groups were all done by measuring and padding.
+
+Acceptance:
+
+- `composition.align: stretch | start | center | end` (cross axis) and `composition.distribute: start | center | end | between` (main axis) on a slide, group or layout `Composition`.
+- `place: start | center | end` on a block overrides them in its own cell; `composition.tracks: shared` lines up the rows of sibling groups.
+- Geometry only: no PowerPoint change; the importer needs none.
+- Phase 2 (0.39.0, same item): grid `span: { columns, rows }` and `composition.stagger`.
+
+Progress log:
+
+## FR-16: heading placement (F19)
+
+One padding value for all sides cannot match the margins designs use, and the heading cannot be set apart from the body. The default inset itself is a design question for the owner, decided from before and after sheets.
+
+Acceptance:
+
+- `composition.padding` takes `{ top, right, bottom, left }` (the shape `ShapePadding` and `TableCellPadding` use) beside a number; zero on a side lets composed tiles run to the edge.
+- `composition.headingGap` (a fraction, like `gap`) sets the space between the heading group and the body.
+- `icon` on a slide draws a mark (icon, logo SVG or `asset:` picture) at the top of the heading group, before the tag, with FR-12's `chip`.
+- Not breaking (padding gains a form). The default inset stays as it is unless the owner decides otherwise from the sheets.
+- PowerPoint: geometry needs no change; the mark is a picture or a glyph shape.
+
+Progress log:
+
+## FR-17: horizontal text alignment (F2)
+
+The most repeated workaround of the study was measuring each line and sizing a centered box so that it reads start-aligned.
+
+Acceptance:
+
+- `align: start | center | end` (the values of `TableCellStyle.align` and `Caption.align`) on content blocks and `OverlayShape`; on a text paragraph for mixed alignment in one shape.
+- PowerPoint: `a:pPr algn`; the importer reads it back.
+- A deck without the key draws exactly as before.
+
+Progress log:
+
+## FR-18: rules under the heading and between blocks (F6)
+
+A rule under a title or between blocks was drawn as a line shape at a measured position. Today `HeadingRegion.rule` is a boolean meaning above.
+
+Acceptance:
+
+- `HeadingRegion.rule: above | below | none | { position, width, color, gap }` and the same as `design.titleRule`; `rule: above | below` on a block draws a hairline in the gap before or after it.
+- Breaking, no alias: the boolean becomes the enum (`true` is `above`); `opf fix` rewrites layout records, decks, examples and docs; the fragment names the changed definition the way `pnpm run check:breaking` prints it.
+- PowerPoint: a native line shape; the importer reads it back.
+
+Progress log:
+
+## FR-19: display titles keep their asked size (F3)
+
+A 109 pt title run drew at about 60 px in the study, because the heading box capped it. Covers and statements had to be text blocks for this reason.
+
+Acceptance:
+
+- A run `fontSize` on `Slide.title` is honored: the heading box grows to hold it on as many lines as the words take, the body composes in the rest, and the fit shrinks only when the slide cannot hold it (reported by `opf/text-shrunk`).
+- `design.titleSize: auto | display | <points>` for decks and themes.
+- A behavior change of title fitting, not a rename: decks that set a run size on a title draw differently. Goldens move only through the `golden.yml` workflow; stop and report any that move.
+- The design defaults program waits on this item.
+
+Progress log:
+
+## FR-20: chart colors as written (F8)
+
+The engine darkened pale author colors until muddy, replaced one author color two ways in sibling charts, and the export computed against another background than the preview.
+
+Acceptance:
+
+- Default change: colors written in `chart.colors` or `highlight.color` are drawn as written; `opf/chart-colors-adjusted` stays a warning that names the contrast; colors the engine picks still meet 3:1; `chart.colorContrast: adjust` asks for today's behavior.
+- The export computes against the same background as the preview, and against the surface the chart sits on (FR-14).
+- `colorBy: series | category` (written as `c:varyColors` and `c:dPt`); `highlight.color` and `highlight.mutedColor`.
+- The importer reads `c:dPt` and colors back (the chart color part of NT's import item).
+
+Progress log:
+
+## FR-21: a size on picture and shape blocks (F25)
+
+Small pictures in groups were steered with group padding at its maximum or with spacer shape blocks.
+
+Acceptance:
+
+- `size: { width, height, widthPx, heightPx }` on picture and shape blocks (the names `OverlayAnchor` uses): fractions of the cell or reference px; composition keeps the rest of the cell and places the block by `place` (FR-15).
+- PowerPoint: geometry only; the importer needs no change.
+
+Progress log:
+
+## FR-22: chart axes, gridlines, data labels and chart title (F9)
+
+`chart.axes.value` and `chart.axes.category` (`min`, `max`, `step`, `labels`, `line`, `gridlines`, `labelSize`), `chart.title`, `chart.textColor`, outside doughnut labels with `content`, `separator` and `sizes`, a badge label frame, `smooth`, `markers`, `holeSize`, `firstSliceAngle`, `gapWidth`, `barRadius`.
+
+Acceptance:
+
+- Native `c:scaling`, `c:majorGridlines`, `c:title`; the axis scale the preview chose is written (NT's shape text size and axis scale item); the importer reads them back.
+
+Progress log:
+
+## FR-23: metric value color, label place and gauges (F7)
+
+`metric.color`, `metric.labelPosition: below | above`, `metric.divider`, and `metric.gauge.shape: arc | ring | bar` with `thickness` and `track`.
+
+Acceptance:
+
+- A ring is the preset the half gauge already uses; a bar is rectangle shapes; the importer reads them back.
+
+Progress log:
+
+## FR-24: pictures on the overlay layer and per-side inset (F10)
+
+`image` on `OverlayShape` (front or back layer, placed by fractions or `at`, with the overlay shape as the mask), and `ImagePlacement.inset` as a number or `{ top, right, bottom, left }`.
+
+Acceptance:
+
+- Breaking, no alias: `inset: true` becomes a number; `opf fix` rewrites it; native `p:pic` with a preset geometry; a free `p:pic` imports as an overlay picture.
+
+Progress log:
+
+## FR-25: tables: style, widths, row height, icon cells, featured column (F13)
+
+`table.style: { header, body, banded }`, `columns[].width`, `rowHeight`, `cellSpacing`, a cell value `{ icon }`, `table.featured`, and paragraphs with their own alignment in a cell.
+
+Acceptance:
+
+- Native `a:gridCol w` and `a:tr h`; icon cells are a picture kept with the table in a group; a real table style where PowerPoint has one.
+
+Progress log:
+
+## FR-26: deck-level decoration (F20)
+
+`design.decoration: [OverlayShape]` on a deck, theme or layout, drawn behind every slide's content, turned off by a slide's empty list; footer items take `height` and a backing `chip`.
+
+Acceptance:
+
+- Shapes in the slide master or layout `p:spTree`, native and editable once; master shapes import back as decoration, not dropped.
+
+Progress log:
+
+## FR-27: pictogram chart (F23)
+
+`metric.pictogram: { icon, count, columns }` for one value and `chart.type: pictogram` for several rows.
+
+Acceptance:
+
+- A group of glyph shapes in PowerPoint (the data lives only in OPF); the importer reads the group back.
+
+Progress log:
+
+## FR-28: series style (F22)
+
+`chart.series: [{ name, dash, fill, stroke, opacity, from }]`, `chart.columnGrouping: stacked` on a combo chart, and an emphasized slice.
+
+Acceptance:
+
+- Native `a:prstDash`, `a:noFill`, alpha and per-point `c:dPt`; a slice with a larger radius has no DrawingML element and is drawn or left out.
+
+Progress log:

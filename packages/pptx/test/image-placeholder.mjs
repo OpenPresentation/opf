@@ -106,7 +106,8 @@ for (const options of [{}, {fonts}]) {
     const panel = panels[index];
     // The panel is the preview's dashed rect; its group carries the accessible name (the preview's <g> aria-label).
     assert.equal(panel.fill, hex(item.panel.fill), `${item.path}: panel fill`);
-    assert.equal(panel.fillRole, 'bg1', `${item.path}: the panel is the slide background role`);
+    // The surface role of the default light1 ground (DD-07b: studio's) is light2, which the slide's map writes as bg2.
+    assert.equal(panel.fillRole, 'bg2', `${item.path}: the panel is the slide surface role`);
     assert.equal(panel.stroke, hex(item.panel.stroke), `${item.path}: panel line`);
     assert.equal(panel.dash, 'dash', `${item.path}: 4 3 dashes are PowerPoint's dash`);
     assert.equal(panel.strokeWidth, String(Math.round(+item.panel['stroke-width'] * PX_PT * 12700)), `${item.path}: panel line width`);

@@ -2,44 +2,44 @@
   "deck": "gallery/business-functions/strategy-offsite-pre-read.opf.json",
   "entries": {
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#0": {
-      "sha256": "f848ed57fd1fa9d266ce900bfffc99a8a9f1481de59384e704335647c3b8847f",
-      "bytes": 17842
+      "sha256": "bd6fc894c72d08ea34db1294afac9d213158d7db1a749f99ac2b60eef0b09102",
+      "bytes": 16514
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#1": {
-      "sha256": "598775b63f7a2c44f7166fbb68ea04848e1db71f9be8f44b35555657948f455f",
-      "bytes": 24889
+      "sha256": "7f1b49cbdabfbdba7afe5dad7918d630aafa2d3180e011fb24c78f72da93c22a",
+      "bytes": 23161
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#2": {
-      "sha256": "520aa42000dd581408d8dae4be889180362e921da951f2089ef9f256c9c3d679",
-      "bytes": 9998
+      "sha256": "4f262da9a1460253c4d288cd35549cc90859e5ca003182ce66221f00038dad84",
+      "bytes": 8799
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#3": {
-      "sha256": "526b1d4fc2d01a1349421da86a090c6b4dccd1d5475a117261df5515d01bb244",
-      "bytes": 17282
+      "sha256": "254a0688f35c007e19b1955abb1dd87a38aff0158271dd8614cf6f9a5eb8a247",
+      "bytes": 19140
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#4": {
-      "sha256": "1b7115c6c69b95ff53120196f19cc8241957f83cc93c82421cb6aef260116002",
-      "bytes": 27578
+      "sha256": "d251c80e56f1acbdad88e2fcfd765e20fea287b8a1c38d684f7c8f0a43551a07",
+      "bytes": 27411
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#5": {
-      "sha256": "114487e06608b820d10116ceef3164cac10b96b3759b0d943f1e9d7c6fb45b4b",
-      "bytes": 28016
+      "sha256": "bea7586d0ef4b97b7eb012ea09be0a4584dcf56e5d9e41828f57bd696076cb9f",
+      "bytes": 28373
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#6": {
-      "sha256": "f311d4e37aa58cf786fa97c825af9f36c056f91e5e0f152eb2247ffb24b428f2",
-      "bytes": 21553
+      "sha256": "02be4bed40298c3cb5c497ef6c1dafd219808f96d88f21e25a194371ae6feacd",
+      "bytes": 20333
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#7": {
-      "sha256": "b470bc627cc2cccb6835e7f73ef6a063f64d23c0593a459bfcbf841db4b6cf99",
-      "bytes": 9705
+      "sha256": "d04601eb390265d9b6ffa3fa88337bd982b78fb4ea9f30cb583ad909935352b3",
+      "bytes": 8316
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#8": {
-      "sha256": "1d19d4bc69044bc52729722e53507df374ed08dc55873b50bbd7a5acf369ef51",
-      "bytes": 13223
+      "sha256": "4d6ce38a11f269c29aeaef80d28c86f7e20bc325c76656d99809bdb1658a8f1a",
+      "bytes": 12349
     },
     "gallery/business-functions/strategy-offsite-pre-read.opf.json#9": {
-      "sha256": "8c88afcebc4a78fb410397551c703539907dfed57c32ceabbf71ae62baf0fb58",
-      "bytes": 24382
+      "sha256": "270d6cb415bf240c1e885853e53d294d7218078158fb3881a8f9b3593c617ca7",
+      "bytes": 22421
     }
   }
 }

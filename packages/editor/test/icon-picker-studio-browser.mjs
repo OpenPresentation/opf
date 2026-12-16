@@ -12,7 +12,7 @@ const BAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><foreig
 const deck = {
   name: 'Growth review',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [{ id: 'growth', title: 'Where the growth came from', blocks: [
     { id: 'lead', text: 'Enterprise led the growth, and mid-market held steady through the third quarter.' },
     { id: 'pair', composition: { mode: 'row' }, blocks: [{ id: 'left', text: 'Enterprise +38%' }, { id: 'right', text: 'Mid-market +4%' }] },

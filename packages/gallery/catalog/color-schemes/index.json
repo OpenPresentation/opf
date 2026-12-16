@@ -3,13 +3,8 @@
   "kind": "color-schemes",
   "version": "1",
   "description": "Catalog of color schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full color-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "ad2cf417a0cf6d2badca436c116c492c705f776d8f5de021f7d10c8085216450",
+  "contentSha256": "90cfeb3d3a6d23a496805dc12dde94f0570b832109693ba39cfa1221dbe5747f",
   "records": [
-    {
-      "id": "black-and-white",
-      "name": "Black & White",
-      "file": "black-and-white.json"
-    },
     {
       "id": "bold-red",
       "name": "Bold Red",
@@ -46,6 +41,11 @@
       "file": "forest-green.json"
     },
     {
+      "id": "gazette",
+      "name": "Gazette",
+      "file": "gazette.json"
+    },
+    {
       "id": "golden-yellow",
       "name": "Golden Yellow",
       "file": "golden-yellow.json"
@@ -54,6 +54,11 @@
       "id": "luxury",
       "name": "Luxury",
       "file": "luxury.json"
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "file": "night.json"
     },
     {
       "id": "pastel-red",
@@ -69,6 +74,11 @@
       "id": "steel-blue",
       "name": "Steel Blue",
       "file": "steel-blue.json"
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "file": "studio.json"
     },
     {
       "id": "vibes",

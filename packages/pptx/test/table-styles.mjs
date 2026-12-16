@@ -54,7 +54,8 @@ assert.equal(run(themed.table.columns[0]).bold,true);
 assert.equal(run(themed.table.rows[0][1]).italic,true);
 assert.equal(run(themed.table.rows[1][1]).italic,false);
 assert.equal(run(themed.table.rows[2][1]).italic,true);
-assert.equal(run(themed.table.rows[0][1]).fontFamily,'Aptos');
+// A theme font reads as the theme's family: the fixture deck names no theme, so the engine default's (DD-07b: Figtree for both roles).
+assert.equal(run(themed.table.rows[0][1]).fontFamily,'Figtree');
 assert.match(toSvg(themed.deck, 1),/#D0D0D0/i);
 assert.deepEqual(allRows(themed.table).map(r=>r.map(text)),Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>`${r},${c}`)));
 const repeated=await fromPptx(await toPptx(themed.deck));
@@ -79,7 +80,7 @@ const explicit=await fixture({properties:'',definition:part('wholeTbl',tx('<a:fo
 assert.deepEqual(run(explicit.table.rows[0][0]),{text:'0,0',bold:false,italic:false,fontFamily:'Arial',color:'#CC0000'});
 assert.equal(run(explicit.table.rows[0][1]).fontFamily,'Georgia');
 const placeholder=await fixture({properties:'',definition:part('wholeTbl',tx('<a:fontRef idx="major"><a:srgbClr val="2468AC"><a:alpha val="50000"/></a:srgbClr></a:fontRef><a:schemeClr val="phClr"><a:alphaMod val="50000"/></a:schemeClr>'))});
-assert.equal(run(placeholder.table.rows[0][0]).color,'#2468AC40');assert.equal(run(placeholder.table.rows[0][0]).fontFamily,'Aptos Display');
+assert.equal(run(placeholder.table.rows[0][0]).color,'#2468AC40');assert.equal(run(placeholder.table.rows[0][0]).fontFamily,'Figtree');
 const removeDirectCellStyle=entries=>{const p='ppt/slides/slide1.xml';entries[p]=encoder.encode(decoder.decode(entries[p]).replace(/<a:tcPr\b[^>]*>[\s\S]*?<\/a:tcPr>/g,'<a:tcPr/>'));};
 const decoration=await fixture({properties:'',definition:part('wholeTbl',tx(rgb('123456'))+'<a:tcStyle><a:fill><a:solidFill><a:srgbClr val="CCCCCC"/></a:solidFill></a:fill></a:tcStyle>'),modify:removeDirectCellStyle});
 assert.equal(run(decoration.table.rows[0][0]).color,'#123456');assert.deepEqual(decoration.diagnostics,[]);

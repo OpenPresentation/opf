@@ -27,7 +27,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=';
 const source = {
   name: 'Review panel',
-  design: { theme: 'classic', fontScheme: 'roboto', background: { type: 'solid', color: '#FFFFFF' } },
+  design: { theme: 'studio', fontScheme: 'roboto', background: { type: 'solid', color: '#FFFFFF' } },
   assets: { hero: { src: PIXEL } },
   slides: [
     { id: 'contrast', title: 'Revenue grew', text: [{ text: 'Faint note', color: '#CCCCCC' }, ' and a normal ending.'] },
@@ -255,7 +255,7 @@ try {
 
   // --- a clean deck -------------------------------------------------------------------------------------------
   await page.evaluate(() => document.querySelector('#open-json').click());
-  await page.locator('#json').fill(JSON.stringify({ name: 'Clean', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' }, slides: [{ id: 'one', title: 'Clear title', text: 'A readable slide.' }] }));
+  await page.locator('#json').fill(JSON.stringify({ name: 'Clean', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ id: 'one', title: 'Clear title', text: 'A readable slide.' }] }));
   await page.waitForFunction(() => !document.querySelector('#apply-json').disabled && !document.querySelector('#json-error').textContent);
   await button('Apply changes').click();
   await settle();

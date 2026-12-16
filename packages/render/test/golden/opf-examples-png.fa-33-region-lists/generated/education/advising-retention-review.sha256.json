@@ -1,0 +1,37 @@
+{
+  "deck": "generated/education/advising-retention-review.opf.json",
+  "entries": {
+    "generated/education/advising-retention-review.opf.json#0": {
+      "sha256": "85a511cc21986c903d24b525214299c3534a280d6061427550bb89a7bed9f32b",
+      "bytes": 5108
+    },
+    "generated/education/advising-retention-review.opf.json#1": {
+      "sha256": "d2a0793e758f192f34e22c2ae75fef5fe9a0d712bfb63a3d7b04dc9e918dbaee",
+      "bytes": 5908
+    },
+    "generated/education/advising-retention-review.opf.json#2": {
+      "sha256": "440e529cc547bfa37cb2b6c6181f35b9b0603293d6243b6d842bff8ac3897467",
+      "bytes": 7375
+    },
+    "generated/education/advising-retention-review.opf.json#3": {
+      "sha256": "2745f19332dc2bd1b04013522e6d3d11f2834d9414994279c337e57f2db1f445",
+      "bytes": 5641
+    },
+    "generated/education/advising-retention-review.opf.json#4": {
+      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
+      "bytes": 4043
+    },
+    "generated/education/advising-retention-review.opf.json#5": {
+      "sha256": "7fd3645d8d126c4e75930e125a5c6d098a7519130902afcf36f9eeb3864a2024",
+      "bytes": 9783
+    },
+    "generated/education/advising-retention-review.opf.json#6": {
+      "sha256": "30cfe371be0e763e587fc081737f499a4de0877058c2a3065b426a3e696a769c",
+      "bytes": 6983
+    },
+    "generated/education/advising-retention-review.opf.json#7": {
+      "sha256": "172b5666aebdd2eae89f9c1cb0d663eb4859253f91f7a69e8e3ea93183bf73fe",
+      "bytes": 6418
+    }
+  }
+}

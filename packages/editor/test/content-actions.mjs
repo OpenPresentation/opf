@@ -27,7 +27,7 @@ const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAw
 const long = "Keep every word, space, and emoji.\n".repeat(100);
 const deck = () => ({
   name: "Content actions",
-  design: { theme: "minimal", fontScheme: "aptos" },
+  design: { theme: "night", fontScheme: "aptos" },
   assets: { photo: PIXEL },
   slides: [
     { id: "list", title: "List", blocks: [{ id: "outline", items: ["Plan", "Build", { text: "Ship", description: "June" }, "Review"] }, { id: "note", text: "Note" }] },

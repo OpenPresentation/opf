@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "anton-work",
+  "name": "Anton and Work Sans",
+  "scriptGroup": "latin",
+  "languages": [],
+  "major": "Anton",
+  "minor": "Work Sans",
+  "textSample": "Big, loud, short",
+  "type": "sans-serif",
+  "summary": "A heavy condensed display heading over a neutral sans body.",
+  "description": "Anton is a tall, heavy headline face for short titles and big numbers; Work Sans carries the body at ordinary weight.",
+  "tags": [
+    "latin",
+    "condensed",
+    "display",
+    "heavy",
+    "sans-body"
+  ]
+}

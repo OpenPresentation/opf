@@ -28,7 +28,7 @@ const PIXEL_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42m
 const source = {
   template: true,
   name: 'Quarterly review for {{client}}',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   speaker: { id: 'ada', name: 'Ada Lovelace', title: 'CTO' },
   variables: {
     client: { type: 'text', label: 'Client name', example: 'Acme Corp' },

@@ -2,16 +2,16 @@
   "deck": "technical/chart-colors.opf.json",
   "entries": {
     "technical/chart-colors.opf.json#0": {
-      "sha256": "277be62ed8cf4d44661192b4dbf3acabf2175bfd27881b0a057a2cf5da150fc3",
-      "bytes": 8585
+      "sha256": "e3235e7c5bff1de2dc33163e5334ab6499ce19111330800a190df970bb6d8c5e",
+      "bytes": 8526
     },
     "technical/chart-colors.opf.json#1": {
-      "sha256": "5e059d0e1421deb673c3c8dc3ef55d8bf1b3bfd2b9475f47e9adec7d4213aa31",
-      "bytes": 9699
+      "sha256": "c0a16ba43957687322557e7909b2d867772e99c7428f89e4816fd36f2022349a",
+      "bytes": 9656
     },
     "technical/chart-colors.opf.json#2": {
-      "sha256": "b8a77b403a90b7c52b0798d00736f787038541807d781b4f9bff14afcbf0a702",
-      "bytes": 4799
+      "sha256": "68a784de36eba49f28e26ca329e5a3a80c3e79b89468939809401a7756842805",
+      "bytes": 5273
     }
   }
 }

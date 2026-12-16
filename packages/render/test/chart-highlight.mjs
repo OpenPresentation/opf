@@ -8,7 +8,8 @@ import { CHART_TYPES } from '../src/charts.js';
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const data = { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q2', 20, 8], ['Q3', 15, 12], ['Q4', 22, 9]] };
-const scheme = { id: 'cool-horizon', primary: '#C0392B' };
+// DD-01: a red bright enough for 3:1 on cool-horizon's dark2 slide, so the highlight accent is the primary itself.
+const scheme = { id: 'cool-horizon', primary: '#E5533D' };
 // LH-03: `dataLabels: false` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is what
 // is tested; a chart that asks for its own labels keeps them.
 const deck = (chart, design = { colorScheme: scheme }) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
@@ -30,7 +31,9 @@ const backdropOf = (document) => { const design = resolvePresentation(document).
 const surface = backdropOf(deck({}));
 assert.match(surface, /^#[0-9A-Fa-f]{6}$/, 'the slide background');
 assert.doesNotMatch(toSvg(deck({}), 1, { trace: true }), /<rect[^>]*data-opf-path="slides\.0\.chart"[^>]*>/, 'no chart panel');
-const expected = chartHighlightColors(surface, '#C0392B', textColorForFill(surface, '#0F172A'));
+// The muted color mixes toward the slide's text color: the scheme's light1 on this dark2 slide (DD-01: no longer pure white).
+const slideText = resolvePresentation(deck({})).slides[0].design.colors.text;
+const expected = chartHighlightColors(surface, '#E5533D', slideText);
 
 // FR-07: a bullet chart highlights by category, as a bar chart.
 const HIGHLIGHTABLE = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'bullet']);
@@ -49,7 +52,7 @@ for (const id of Object.keys(CHART_TYPES)) {
   assert.deepEqual([...new Set(colorsOf(svg, /\.data\.rows\.\d\.2$/))], [expected.muted], 'South bars are muted');
   assert.equal(colorsOf(svg, /\.data\.columns\.1$/)[0], expected.accent, 'the North legend key is the accent');
   assert.equal(colorsOf(svg, /\.data\.columns\.2$/)[0], expected.muted, 'the South legend key is muted');
-  assert.equal(expected.accent, '#C0392B', 'the accent is the deck primary when it has the contrast');
+  assert.equal(expected.accent, '#E5533D', 'the accent is the deck primary when it has the contrast');
   assert.notEqual(svg, plainFor({}), 'a highlight changes the colours');
   // Geometry is untouched: strip every fill and the two renderings are the same.
   const geometry = (text) => text.replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill=""');
@@ -85,8 +88,8 @@ for (const id of Object.keys(CHART_TYPES)) {
   const svg = render({ highlight: { series: ['North'] }, dataLabels: { position: 'center' } });
   const labels = [...svg.matchAll(/<g\b([^>]*data-opf-source-text="true"[^>]*)>([\s\S]*?)<\/g>/g)].map(([, attrs, body]) => ({ path: attributesOf(attrs)['data-opf-path'], fill: /<text\b[^>]*fill="([^"]+)"/.exec(body)?.[1] }));
   const label = (path) => labels.find((entry) => entry.path === path)?.fill;
-  assert.equal(label('slides.0.chart.data.rows.1.2'), textColorForFill(expected.muted, textColorForFill(surface, '#0F172A')).toUpperCase().replace(/^#/, '#'), 'the label inside a muted bar contrasts with it');
-  assert.equal(label('slides.0.chart.data.rows.1.1')?.toLowerCase(), textColorForFill(expected.accent, textColorForFill(surface, '#0F172A')).toLowerCase(), 'the label inside an accent bar contrasts with it');
+  assert.equal(label('slides.0.chart.data.rows.1.2'), textColorForFill(expected.muted, slideText).toUpperCase().replace(/^#/, '#'), 'the label inside a muted bar contrasts with it');
+  assert.equal(label('slides.0.chart.data.rows.1.1')?.toLowerCase(), textColorForFill(expected.accent, slideText).toLowerCase(), 'the label inside an accent bar contrasts with it');
 }
 
 // 6. Line: series highlight (lines keep series order, as PowerPoint draws them); a category highlight marks its points even without markers.

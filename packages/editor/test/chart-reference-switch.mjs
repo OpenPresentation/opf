@@ -7,7 +7,7 @@ import { switchDimension } from "../dist/switches.js";
 
 const C = "slides.0.blocks.0.chart";
 const data = { columns: ["Quarter", "Revenue", { name: "Margin", format: "0%" }], rows: [["Q1", 12, 0.31], ["Q2", 18, 0.34], ["Q3", 21, 0.36]] };
-const deck = (chart) => ({ name: "Reference fixture", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "chart", title: "Revenue", blocks: [{ chart: { data, ...chart } }] }] });
+const deck = (chart) => ({ name: "Reference fixture", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "chart", title: "Revenue", blocks: [{ chart: { data, ...chart } }] }] });
 const session = (chart) => createEditorSession(deck(chart), { rejectInvalid: true });
 const errorsOf = (presentation) => validate(presentation, { only: ["format"] }).findings.filter((finding) => finding.severity === "error");
 const at = { slideIndex: 0, path: "slides.0.blocks.0" };

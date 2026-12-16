@@ -8,6 +8,7 @@
   },
   "design": {
     "dimensions": "16:9",
+    "fontScheme": "aptos",
     "footer": {
       "end": {
         "text": "{{slide.number}} / {{deck.slideCount}}"
@@ -15,8 +16,7 @@
       "start": {
         "text": "{{organization.name}}"
       }
-    },
-    "theme": "minimal"
+    }
   },
   "slides": [
     {

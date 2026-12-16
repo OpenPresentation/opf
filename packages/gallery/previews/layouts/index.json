@@ -1,197 +1,227 @@
 {
   "$schema": "https://openpresentation.org/schema/opf-layout-preview-index/v1",
   "version": "2",
-  "description": "One SVG preview per layout of the catalog, keyed by the layout id, in catalog order: an authored illustrative slide (scripts/editorial-previews.mjs) drawn by the @openpresentation/opf-render this package pins, with an explicit light background and the engine's remaining design defaults. Each preview is a self-contained <svg> element with a 16:9 viewBox; scale it to any thumbnail. Written by scripts/render-previews.mjs; never edit by hand.",
+  "description": "One SVG preview per layout of the catalog, keyed by the layout id, in catalog order: the layout's sample slide (scripts/editorial-previews.mjs) on the studio theme (light), drawn by the @openpresentation/opf-render this package pins with nothing set but the theme and the layout. The content is invented: Brindle Coast Path Trust: the 2026 season (an invented organization; every place, person and number is invented). ../layouts-dark/ holds the same samples on the dark theme, and ../samples.json names the photographs each sample shows. Each preview is a self-contained <svg> element with a 16:9 viewBox; scale it to any thumbnail. Written by scripts/render-previews.mjs; never edit by hand.",
   "records": [
     {
       "id": "cover",
       "file": "cover.svg",
-      "bytes": 1997
+      "bytes": 24566
+    },
+    {
+      "id": "cover-split",
+      "file": "cover-split.svg",
+      "bytes": 43805
     },
     {
       "id": "section",
       "file": "section.svg",
-      "bytes": 1035
+      "bytes": 983
+    },
+    {
+      "id": "section-picture",
+      "file": "section-picture.svg",
+      "bytes": 9906
     },
     {
       "id": "agenda",
       "file": "agenda.svg",
-      "bytes": 2532
+      "bytes": 2553
+    },
+    {
+      "id": "agenda-beside",
+      "file": "agenda-beside.svg",
+      "bytes": 44800
     },
     {
       "id": "statement",
       "file": "statement.svg",
-      "bytes": 1260
+      "bytes": 1657
     },
     {
       "id": "closing",
       "file": "closing.svg",
-      "bytes": 1499
+      "bytes": 1597
     },
     {
       "id": "text",
       "file": "text.svg",
-      "bytes": 4090
+      "bytes": 4656
     },
     {
       "id": "list",
       "file": "list.svg",
-      "bytes": 5943
+      "bytes": 6178
+    },
+    {
+      "id": "list-beside",
+      "file": "list-beside.svg",
+      "bytes": 2659
     },
     {
       "id": "quote",
       "file": "quote.svg",
-      "bytes": 1415
+      "bytes": 1621
     },
     {
       "id": "two-column",
       "file": "two-column.svg",
-      "bytes": 2631
+      "bytes": 2249
     },
     {
       "id": "three-column",
       "file": "three-column.svg",
-      "bytes": 5085
+      "bytes": 3328
     },
     {
       "id": "pillars",
       "file": "pillars.svg",
-      "bytes": 5907
+      "bytes": 6010
     },
     {
       "id": "comparison",
       "file": "comparison.svg",
-      "bytes": 4006
+      "bytes": 2539
     },
     {
       "id": "process",
       "file": "process.svg",
-      "bytes": 6166
+      "bytes": 3679
     },
     {
       "id": "timeline",
       "file": "timeline.svg",
-      "bytes": 3598
+      "bytes": 4181
     },
     {
       "id": "faq",
       "file": "faq.svg",
-      "bytes": 3694
+      "bytes": 2465
     },
     {
       "id": "pyramid",
       "file": "pyramid.svg",
-      "bytes": 2681
+      "bytes": 2130
     },
     {
       "id": "inverted-pyramid",
       "file": "inverted-pyramid.svg",
-      "bytes": 2672
+      "bytes": 2161
     },
     {
       "id": "matrix",
       "file": "matrix.svg",
-      "bytes": 3979
+      "bytes": 3102
     },
     {
       "id": "cycle",
       "file": "cycle.svg",
-      "bytes": 3729
+      "bytes": 2723
     },
     {
       "id": "chevrons",
       "file": "chevrons.svg",
-      "bytes": 2794
+      "bytes": 2288
     },
     {
       "id": "vertical-process",
       "file": "vertical-process.svg",
-      "bytes": 2685
+      "bytes": 2347
     },
     {
       "id": "org-chart",
       "file": "org-chart.svg",
-      "bytes": 2575
+      "bytes": 2679
     },
     {
       "id": "hierarchy",
       "file": "hierarchy.svg",
-      "bytes": 5001
+      "bytes": 4340
     },
     {
       "id": "venn",
       "file": "venn.svg",
-      "bytes": 2790
+      "bytes": 1986
     },
     {
       "id": "metrics",
       "file": "metrics.svg",
-      "bytes": 3888
+      "bytes": 3375
+    },
+    {
+      "id": "metrics-beside",
+      "file": "metrics-beside.svg",
+      "bytes": 4130
+    },
+    {
+      "id": "numbers",
+      "file": "numbers.svg",
+      "bytes": 3745
     },
     {
       "id": "scorecard",
       "file": "scorecard.svg",
-      "bytes": 3819
+      "bytes": 3413
     },
     {
       "id": "image",
       "file": "image.svg",
-      "bytes": 1512
+      "bytes": 43198
     },
     {
       "id": "image-beside",
       "file": "image-beside.svg",
-      "bytes": 2524
+      "bytes": 33943
     },
     {
       "id": "gallery",
       "file": "gallery.svg",
-      "bytes": 3033
+      "bytes": 60673
     },
     {
       "id": "chart",
       "file": "chart.svg",
-      "bytes": 5817
+      "bytes": 5484
     },
     {
       "id": "chart-beside",
       "file": "chart-beside.svg",
-      "bytes": 6130
+      "bytes": 4454
     },
     {
       "id": "table",
       "file": "table.svg",
-      "bytes": 6389
+      "bytes": 8178
     },
     {
       "id": "table-beside",
       "file": "table-beside.svg",
-      "bytes": 7236
+      "bytes": 6264
     },
     {
       "id": "code",
       "file": "code.svg",
-      "bytes": 3165
+      "bytes": 3516
     },
     {
       "id": "hero",
       "file": "hero.svg",
-      "bytes": 3680
+      "bytes": 30241
     },
     {
       "id": "dashboard",
       "file": "dashboard.svg",
-      "bytes": 9799
+      "bytes": 10740
     },
     {
       "id": "team",
       "file": "team.svg",
-      "bytes": 6180
+      "bytes": 3353
     },
     {
       "id": "logos",
       "file": "logos.svg",
-      "bytes": 2293
+      "bytes": 2277
     }
   ]
 }

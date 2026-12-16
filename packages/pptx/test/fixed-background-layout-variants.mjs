@@ -51,7 +51,7 @@ const PICTURE = '#14202E';
 for (const [name, background, color] of [['dark picture', {type: 'image', src: png(PICTURE), appearance: 'dark'}, PICTURE], ['dark hex', '#7A1F3D', '#7A1F3D'], ['light hex', '#FAF7F0', '#FAF7F0']]) {
   for (const language of ['en-US', 'ar']) {
     const label = `${name} ${language}`;
-    const {slide, background: bg, runs} = await open({name: 'Fixed background', language, design: {theme: 'classic', background}, slides});
+    const {slide, background: bg, runs} = await open({name: 'Fixed background', language, design: {theme: 'studio', background}, slides});
     const plain = bg(4);
     assert.match(plain, name.endsWith('picture') ? /<a:blipFill\b/ : new RegExp(`<a:srgbClr val="${color.slice(1)}"`), `${label}: the plain slide draws the deck background`);
     for (const index of [0, 1, 2, 3]) {
@@ -66,7 +66,7 @@ for (const [name, background, color] of [['dark picture', {type: 'image', src: p
 
 // A scheme-based deck background (a role name) still takes the layout's variant: the section writes its accent1 override.
 {
-  const {slide} = await open({name: 'Scheme background', language: 'en-US', design: {theme: 'classic', background: {type: 'solid', color: 'background'}}, slides});
+  const {slide} = await open({name: 'Scheme background', language: 'en-US', design: {theme: 'studio', background: {type: 'solid', color: 'background'}}, slides});
   assert.match(slide(0), /<a:overrideClrMapping[^>]*bg1="accent1"/);
   assert.match(slide(3), /<a:overrideClrMapping[^>]*bg1="dk2"/);
 }

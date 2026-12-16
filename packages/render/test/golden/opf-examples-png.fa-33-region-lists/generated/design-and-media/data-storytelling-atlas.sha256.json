@@ -1,0 +1,53 @@
+{
+  "deck": "generated/design-and-media/data-storytelling-atlas.opf.json",
+  "entries": {
+    "generated/design-and-media/data-storytelling-atlas.opf.json#0": {
+      "sha256": "4d1958bffb0dd39ee3765f82836dd9265107b24e03b4d11909cdcf537a8d01ff",
+      "bytes": 4847
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#1": {
+      "sha256": "92d0053a91792dbf97718f200c94c486ec7618206ce3cc47675e3fcdf0f43a7b",
+      "bytes": 7234
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#2": {
+      "sha256": "2cb2f334ca6d8bc06fcdffea32dac8b0f13ea18f0fc7d82b4385a2c0ee27d3f3",
+      "bytes": 6700
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#3": {
+      "sha256": "b67796d9abcad29617535f23a8e5a128ec70465be0d147d65b5e84ddb1c3cf4f",
+      "bytes": 7526
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#4": {
+      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
+      "bytes": 6787
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#5": {
+      "sha256": "181b2513270c1f56064e2ce97185239f0a390c367f5a6694b9da7294c7ba97e3",
+      "bytes": 8123
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#6": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#7": {
+      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
+      "bytes": 11752
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#8": {
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#9": {
+      "sha256": "364506a0bdf14b8d7e046365678b40cb46f5a0ab1cf984959c9a46d255736ea8",
+      "bytes": 7858
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#10": {
+      "sha256": "8cada8e8f81f3e58050795d9f275c2f4645d8f95d0023e349353d27e0ab2111e",
+      "bytes": 9157
+    },
+    "generated/design-and-media/data-storytelling-atlas.opf.json#11": {
+      "sha256": "a8a10a99e18261b7432820dafd9a659ea280206cc122f730f9960b24c770df57",
+      "bytes": 5886
+    }
+  }
+}

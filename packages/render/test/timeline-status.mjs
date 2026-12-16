@@ -36,7 +36,7 @@ const germanWords = ['Abgeschlossen', 'Aktuell', 'Geplant'];
 assert.deepEqual(timelineStatusWordsFor('de-DE'), Object.fromEntries(['done', 'current', 'planned'].map((status, index) => [status, germanWords[index]])));
 
 // All three states.
-for (const language of ['en-US', 'de-DE']) for (const design of [{}, { theme: 'classic', variant: 'dark1' }]) {
+for (const language of ['en-US', 'de-DE']) for (const design of [{}, { theme: 'studio', variant: 'dark1' }]) {
   const deck = { ...deckOf(['done', 'current', 'planned'], design), language }, svg = toSvg(deck, 1, options);
   const bound = resolvePresentation(deck, options).slides[0];
   const layout = bound.geometry.items.find(item => item.field === 'timeline').timelineLayout;

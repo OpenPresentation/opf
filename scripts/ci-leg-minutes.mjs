@@ -24,6 +24,7 @@ export const LEG_FIXED_SECONDS = 70;
 /**
  * Minutes of the legs the weights do not plan, as run 43550563504 (push to main at 280f07a76, every package at full) measured them.
  * `lint (docs)` is the estimate of docs/programs/monorepo/ci-design.md.
+ * `photos` (DD-10: the package tests and check:picture-licenses, about 20 s locally) is an estimate until a run measures it.
  */
 export const UNSHARDED_MINUTES = Object.freeze({
   "lint (static)": 1.6,
@@ -43,6 +44,8 @@ export const UNSHARDED_MINUTES = Object.freeze({
   goldens: 1.7,
   "gallery-gates": 1.2,
   "pack-shape": 0.9,
+  "defaults-metrics": 1.0,
+  photos: 0.5,
 });
 
 const memo = new Map();

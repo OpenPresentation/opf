@@ -490,7 +490,7 @@ function withoutComment(text) {
 }
 
 /**
- * A caret on a line inside a flow collection that began on an earlier line (`tags: [a,` / `  b, |]`, `{theme: minimal,` / `  |}`): the lines from
+ * A caret on a line inside a flow collection that began on an earlier line (`tags: [a,` / `  b, |]`, `{theme: night,` / `  |}`): the lines from
  * the opening one to the caret are read as one text, so the containers open at the caret and the keys and items before it are known as on one line.
  */
 function flowContinuation({ text, lines, number, line, position, column, explicit, prefix, exclude, open }) {

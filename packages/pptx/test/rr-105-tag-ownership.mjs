@@ -31,12 +31,15 @@ test('retained Office inputs and saved archives are exact immutable fixtures',as
  const receipt=JSON.parse(await read('receipt.json'));
  for(const[name,record]of Object.entries(receipt.files)){const bytes=await read(name);assert.equal(bytes.length,record.bytes,name);assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,name);}
 });
+// The archives were exported on the then-default navy ground; since DD-07b (studio's light1 is the default) their master map imports as
+// the stated variant dark2.
+const onFormerGround=source=>({...source,design:{...source.design,variant:'dark2'}});
 test('actual saved11 retains authored deck base, scalar title and explicit French list language',async()=>{
- for(const phase of ['input','saved'])assert.deepEqual(await importDeck(await read('11-'+phase+'.pptx')),source11,phase+' exact source');
+ for(const phase of ['input','saved'])assert.deepEqual(await importDeck(await read('11-'+phase+'.pptx')),onFormerGround(source11),phase+' exact source');
 });
 test('actual old07 scalar split remains strict observed import before and after native save',async()=>{
  const expected=JSON.parse(await read('07-source.json'));expected.slides[0].items=[['البند: ','Release 1 remains available']];
- for(const phase of ['input','saved'])assert.deepEqual(await importDeck(await read('07-'+phase+'.pptx')),expected,phase+' old archives have no scalar-intent proof');
+ for(const phase of ['input','saved'])assert.deepEqual(await importDeck(await read('07-'+phase+'.pptx')),onFormerGround(expected),phase+' old archives have no scalar-intent proof');
 });
 test('renaming every OPF tag part and relationship preserves explicit body and list languages',async()=>{
  const text=source11.slides[0].items[0];

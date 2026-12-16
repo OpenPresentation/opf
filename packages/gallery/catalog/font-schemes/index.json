@@ -3,7 +3,7 @@
   "kind": "font-schemes",
   "version": "1",
   "description": "Catalog of font schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full font-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "1fd9b91f34d6965f285b0e573b4015dc91b8fa7fecaff7366558a77dcd1b8ef4",
+  "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f",
   "records": [
     {
       "id": "consolas",
@@ -469,6 +469,71 @@
       "id": "segoe-ui-regular",
       "name": "Segoe UI Regular",
       "file": "segoe-ui-regular.json"
+    },
+    {
+      "id": "playfair-source",
+      "name": "Playfair Display and Source Sans 3",
+      "file": "playfair-source.json"
+    },
+    {
+      "id": "lora-figtree",
+      "name": "Lora and Figtree",
+      "file": "lora-figtree.json"
+    },
+    {
+      "id": "garamond-figtree",
+      "name": "EB Garamond and Figtree",
+      "file": "garamond-figtree.json"
+    },
+    {
+      "id": "bitter-roboto",
+      "name": "Bitter and Roboto",
+      "file": "bitter-roboto.json"
+    },
+    {
+      "id": "caslon-work",
+      "name": "Libre Caslon Text and Work Sans",
+      "file": "caslon-work.json"
+    },
+    {
+      "id": "montserrat-source",
+      "name": "Montserrat and Source Sans 3",
+      "file": "montserrat-source.json"
+    },
+    {
+      "id": "bebas-source",
+      "name": "Bebas Neue and Source Sans 3",
+      "file": "bebas-source.json"
+    },
+    {
+      "id": "anton-work",
+      "name": "Anton and Work Sans",
+      "file": "anton-work.json"
+    },
+    {
+      "id": "redhat",
+      "name": "Red Hat Display and Red Hat Text",
+      "file": "redhat.json"
+    },
+    {
+      "id": "raleway-source",
+      "name": "Raleway and Source Sans 3",
+      "file": "raleway-source.json"
+    },
+    {
+      "id": "poppins-opensans",
+      "name": "Poppins and Open Sans",
+      "file": "poppins-opensans.json"
+    },
+    {
+      "id": "figtree",
+      "name": "Figtree",
+      "file": "figtree.json"
+    },
+    {
+      "id": "source-sans",
+      "name": "Source Sans 3",
+      "file": "source-sans.json"
     }
   ]
 }

@@ -19,7 +19,7 @@ const fonts = await browserFonts.loadFonts({
 const deck = {
   name: 'Quarterly review',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'intro', title: 'Revenue grew 34% this quarter', subtitle: 'Every region beat its plan', composition: { mode: 'row', weights: [3, 2] }, blocks: [
       { id: 'story', text: 'Enterprise led the growth, and the new self-serve plan brought in a third of the new accounts.' },

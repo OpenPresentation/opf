@@ -13,7 +13,7 @@ import {
 
 const deck = () => ({
   name: "Slide management",
-  design: { theme: "classic", fontScheme: "roboto" },
+  design: { theme: "studio", fontScheme: "roboto" },
   slides: [
     { id: "a", title: "A", text: "Alpha", section: "Intro" },
     { id: "b", title: "B", text: "Beta", section: "Intro" },

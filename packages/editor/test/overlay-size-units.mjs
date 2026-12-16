@@ -5,7 +5,7 @@ import { validate } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
 import { setOverlayFrame, prepareOverlayDetach } from "../dist/shape-overlays.js";
 
-const deck = (shapes) => ({ name: "Overlay fixture", design: { theme: "minimal", fontScheme: "aptos" }, slides: [{ id: "s", title: "Launch plan", blocks: [{ id: "note", text: "Three regions go live in March." }], shapes }] });
+const deck = (shapes) => ({ name: "Overlay fixture", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "s", title: "Launch plan", blocks: [{ id: "note", text: "Three regions go live in March." }], shapes }] });
 const session = (shapes) => createEditorSession(deck(shapes), { rejectInvalid: true });
 const errorsOf = (presentation) => validate(presentation, { only: ["format"] }).findings.filter((finding) => finding.severity === "error");
 const S = "slides.0.shapes.0";

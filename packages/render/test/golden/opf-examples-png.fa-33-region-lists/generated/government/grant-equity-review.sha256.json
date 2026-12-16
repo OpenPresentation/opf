@@ -1,0 +1,37 @@
+{
+  "deck": "generated/government/grant-equity-review.opf.json",
+  "entries": {
+    "generated/government/grant-equity-review.opf.json#0": {
+      "sha256": "306aa5ba7f5928bdd5f2af6473de12c96c4bc0897f8e3b78405c5a19f7eb5a08",
+      "bytes": 4623
+    },
+    "generated/government/grant-equity-review.opf.json#1": {
+      "sha256": "7081a1520e8636a50bca6e82b49a88ce238f821857469723157994fdd16f4dbc",
+      "bytes": 7724
+    },
+    "generated/government/grant-equity-review.opf.json#2": {
+      "sha256": "533f8c51146710b5a8312ce657a6716a7a8330e0c2c163ada47b2b188cb5a72d",
+      "bytes": 8727
+    },
+    "generated/government/grant-equity-review.opf.json#3": {
+      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
+      "bytes": 2830
+    },
+    "generated/government/grant-equity-review.opf.json#4": {
+      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
+      "bytes": 12423
+    },
+    "generated/government/grant-equity-review.opf.json#5": {
+      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
+      "bytes": 7028
+    },
+    "generated/government/grant-equity-review.opf.json#6": {
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
+    },
+    "generated/government/grant-equity-review.opf.json#7": {
+      "sha256": "41251f17c9c2befddad0020be1a76e621abd9db58e1a2fbf9ee453e3f10be622",
+      "bytes": 6222
+    }
+  }
+}

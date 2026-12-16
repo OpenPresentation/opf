@@ -10,7 +10,7 @@ let cases=0;
 for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(const cards of [true,false])for(const alpha of [false,true]){
   const metric={value:42,unit:'ms',label:'Latency',trend:'up'};
   const deck={design:{contentBox:cards,fontScheme:'roboto',background:'#FFFFFF',colorScheme:{id:'cool-horizon',light2:alpha?'#F8FAFC80':'#F8FAFC',accent5:alpha?'#64748B80':'#64748B'},dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{title:'Editable cards',composition:{mode:'row'},blocks:[{text:'Exact body text'},{metric}]}]},before=structuredClone(deck);
-  const geometry=resolvePresentation(deck,options).slides[0].geometry;
+  const resolved=resolvePresentation(deck,options).slides[0],geometry=resolved.geometry,border=resolved.design.roles.neutrals.border.hex.slice(1).toUpperCase();
   const bytes=await toPptx(deck,options),zip=unzipSync(bytes),xml=new TextDecoder().decode(zip['ppt/slides/slide1.xml']);
   const theme=themeColorsOf(new TextDecoder().decode(zip['ppt/theme/theme1.xml'])),map=clrMapOf(new TextDecoder().decode(zip['ppt/slideMasters/slideMaster1.xml']));
   const shapes=list(parser.parse(xml)['p:sld']['p:cSld']['p:spTree']['p:sp']);
@@ -25,7 +25,7 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
     // RR-96: the card fill is the surface role (bg2) and the edge the derived border neutral (tx1 at 20% over bg1), both scheme colours.
     // (A translucent surface cannot be a theme slot, so the theme keeps the opaque default and the fill stays the literal colour with its alpha.)
     assert.equal(schemeRole(style['a:solidFill']),alpha?undefined:'bg2');assert.equal(colorHex(style['a:solidFill'],theme,map),'F8FAFC');
-    assert.equal(schemeRole(style['a:ln']['a:solidFill']),'tx1');assert.equal(colorHex(style['a:ln']['a:solidFill'],theme,map),'CCCCCC','card edge uses the neutral structural rule');
+    assert.equal(schemeRole(style['a:ln']['a:solidFill']),'tx1');assert.equal(colorHex(style['a:ln']['a:solidFill'],theme,map),border,'card edge uses the neutral structural rule');
     assert.equal(style['a:ln']['a:solidFill']['a:schemeClr']['a:alpha'],undefined,'neutral card edge stays opaque despite accent alpha');
     if(alpha)assert.ok(Math.abs(Number(style['a:solidFill']['a:srgbClr']['a:alpha'].val)-128/255*100000)<1);
   }

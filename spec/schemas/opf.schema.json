@@ -5529,7 +5529,7 @@
         },
         "bold": {
           "type": "boolean",
-          "description": "Bold cell text. Runs that set their own bold keep it; a number cell stays bold and still uses the cell's or column's number format."
+          "description": "Bold cell text. A header cell is bold by default; false makes it regular. Runs that set their own bold keep it, and a bold number cell still uses the cell's or column's number format."
         },
         "align": {
           "type": "string",

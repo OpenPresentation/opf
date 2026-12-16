@@ -2,7 +2,7 @@
 export const deck = {
   name: "Quarterly review",
   language: "en-US",
-  design: { theme: "classic", fontScheme: "roboto" },
+  design: { theme: "studio", fontScheme: "roboto" },
   slides: [
     {
       id: "intro",

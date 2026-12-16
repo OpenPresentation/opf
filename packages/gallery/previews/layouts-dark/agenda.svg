@@ -1,0 +1,17 @@
+<svg aria-label="This evening at the boat shed" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<rect aria-hidden="true" fill="#1D1B18" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g><line aria-hidden="true" stroke="#52504C" stroke-width="2" x1="89.975" x2="89.975" y1="267.80299999999994" y2="539.7529999999998"/>
+<circle aria-hidden="true" cx="89.975" cy="267.80299999999994" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="280.753">1</text>
+<circle aria-hidden="true" cx="89.975" cy="358.4529999999999" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="371.403">2</text>
+<circle aria-hidden="true" cx="89.975" cy="449.1029999999999" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="462.053">3</text>
+<circle aria-hidden="true" cx="89.975" cy="539.7529999999998" fill="#D2C829" r="32.375"/>
+<text aria-hidden="true" fill="#1D1B18" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="700" text-anchor="middle" x="89.975" y="552.703">4</text></g>
+<g><text fill="#F2EEE7" font-family="Red Hat Display, sans-serif" font-size="54" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="732.78" x="57.682" xml:space="preserve" y="111.6">This evening at the boat shed</text></g>
+<g><g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="280.753">The season in numbers</text></g>
+<g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="371.403">What the January storms cost</text></g>
+<g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="462.053">Three repairs for 2027</text></g>
+<g><text fill="#F2EEE7" font-family="Red Hat Text, sans-serif" font-size="37" font-weight="400" text-rendering="geometricPrecision" x="140.85" xml:space="preserve" y="552.703">How to adopt a kilometer</text></g></g>
+</svg>
