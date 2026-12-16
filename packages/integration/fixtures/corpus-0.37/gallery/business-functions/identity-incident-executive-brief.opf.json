@@ -1,0 +1,837 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Identity Incident Executive Brief",
+  "description": "Identity Incident Executive Brief is a fictional OPF example for security teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "identity-incident-executive-brief",
+  "language": "en-GB",
+  "audience": [
+    "all-hands",
+    {
+      "id": "engineering-team",
+      "attentionBudgetMinutes": 33,
+      "technicalFluency": "medium",
+      "decisionPower": "informational",
+      "recommendedNarratives": [
+        "reveal"
+      ],
+      "recommendedTones": [
+        "persuasive"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "plan",
+    "outcome": "Explain incident response status and the residual risk plan",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "persuasive",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "reveal",
+  "design": {
+    "theme": "gazette",
+    "colorScheme": {
+      "id": "corporate-blue",
+      "primary": "#F59E0B",
+      "secondary": "#2CBFAF",
+      "accent": "#A9ABB2",
+      "background": "#0F172A",
+      "text": "#F8FAFC",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "century-schoolbook",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "16:10",
+    "background": "dark1",
+    "titleAlignment": "start",
+    "contentBox": true,
+    "imageFit": "contain",
+    "listBullet": "image"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Security",
+      "title": "Identity Incident Executive Brief",
+      "subtitle": "Sable Systems Security",
+      "notes": "Open by naming the decision: Explain incident response status and the residual risk plan."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Sable Systems should focus the next cycle on ",
+        {
+          "text": "explain incident response status and the residual risk plan",
+          "bold": true,
+          "color": "#F59E0B"
+        },
+        " while making the operating tradeoffs clear to security stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Q1",
+              28,
+              25
+            ],
+            [
+              "Q2",
+              32,
+              27
+            ],
+            [
+              "Q3",
+              35,
+              29
+            ],
+            [
+              "Q4",
+              39,
+              31
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Security",
+            "Program lead",
+            "On track",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "Watch",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "At risk",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Security execution path",
+        "description": "Major milestones for Sable Systems.",
+        "events": [
+          {
+            "when": "Aug",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Sep",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Oct",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "May",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "section": "Close",
+      "layout": "list",
+      "title": "The Ask",
+      "bullets": [
+        {
+          "text": "Approve the next milestone for explain incident response status and the residual risk plan.",
+          "level": 0
+        },
+        {
+          "text": "Assign an executive sponsor and one accountable owner.",
+          "level": 0
+        },
+        {
+          "text": "Review progress in the next operating meeting.",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "sable-systems",
+    "name": "Sable Systems",
+    "legalName": "Sable Systems, Inc.",
+    "logo": "asset:brand-logo",
+    "domain": "sable-systems.example",
+    "email": "hello@sable-systems.example",
+    "phone": "+15551000033",
+    "tagline": "Explain incident response status and the residual risk plan",
+    "role": "primary",
+    "socials": {
+      "instagram": "@sable-systems",
+      "threads": "https://threads.example/sable-systems"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Samira Okafor",
+    "title": "Chief of Staff",
+    "organization": "sable-systems",
+    "bio": "Leads security planning for Sable Systems.",
+    "socials": {
+      "instagram": "@sable-systems-speaker"
+    }
+  },
+  "author": "OPF Example Generator",
+  "takeaway": [
+    "Explain incident response status and the residual risk plan",
+    "The next decision and owner should be visible on the final slide."
+  ],
+  "duration": 16,
+  "tags": [
+    "business-functions",
+    "security",
+    "plan",
+    "persuasive",
+    "medium"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAELklEQVR42u3cLW7jQBiA4UaGBYFhBV4WFtTeJMyRysxCKrVHCE7RKlppjlBQGma2RygKyAWCirJryVuwUt10tbank+eRPtxIHb/yz9gXFwAAAAAAAAAAAAAAACQoK8NtVoZtVoZDVoZjh7PLyrDJyjD77G/Mq2KWV8Umr4pdXhXHDueQV8X299+5tTIg7fBdZmV47jh6783yE/Fbdhy99+Y5r4pLKwXSDOBQ8fszixPitxgofm8RtFIgzcve48Czz8owaonfKK+K/cABPLochvQCuI0ggPXMWwI4jyB+9WytGEgrgIdIArhqCeAqkgAerBhIK4DHSOaxJYCPkQTwaMWAAAogIIACCAigAAICKICAAAogIIACCAigAP6T8WR6N55Mf44n09fxZHo05gvPa7OW7wRQAD8K37dmsThwTIpTr+1vAiiA7wVQ/EzyERRAAXzvstcBYs5h7gRQAJ39GWeBAiiATQA98DBn82BEAAXw7wA6MMzZjAAKoDNA4wxQAAXQPUDjHqAAegrswDCeAgugfYDGOPsTQG+CGONNEAH0LrAx3gUWQF+DAQRQAIGvHMB1SwDXAgh0EcBdJAF8aAngQyQB3FkxkFYAN5EE8LolgNeRBHBjxUBaAZxFEL+nj35nXhVPEQRwZsVAehFcDhi/l6wMVycE8CqvipcB47e0UiDdCC6yMuz7PvM7JX5/RbDvM8F9XhULKwTSj+AoK8M8K8Oq3pbS0azrBx5t9/xOCOF182Bk3WyR6WJWeVXM86oYWRkAAAAAAAD/2XgyvRlPpvfjyfT7eDL9Yc5ivjf/8xtHAOccv7kYnP3MHQk9qbd8NFs/Vh1uL1k3W1j+eRtMvYWm2Uqz7nC7zqrZEjQaKH43Dn7TjDPBHuK3aDb99rnJuN7UfPWJ8F01m6f73Kxdbw5fDBDAewe+aeZeobqN33LAV8xeTolgE7+XAV/ZW/YcQPf8zNs9QZXqLn6zCD4y8HRCAJ8i+GjDrMcAOvDN2yhVdwHcRPKpqesP7vnF8MmujTNA4wwwrQDuIgngQ0sAHyIJ4K7HALoHaNwD7CGAx0hm3RLAdSyf7vcU2HgKLIBdzGNLAB/PLYD2ARr7AAXwrAN44U0Qb4IggOccQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAQQAFUABBAAVQAEEABVAAQQAFUABBAAVQAEEABRAQQAEEBFAAgS8ZwEMkAVy1BHAVSQAPVgykFcBtJAGctwRwHkkAt1YMpBXA2wjit8+rYtQSwFFWhn0EAby1YiC9CD4PHMDFR78xK8Ni4Pg9WymQZgAvB4zg8tTfmZVhOVT8sjJcWimQ/uXwtocHI7u8KjZ5Vcw++xuzMsyyMmx+X47uun7gUd/zc9kLAAAAAAAAAAAAAAAA0LVfUmVrAFCXR1oAAAAASUVORK5CYII=",
+      "alt": "Sable Systems logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/sable-systems-demo.mp4",
+      "title": "Security walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/identity-incident-executive-brief.csv",
+      "mediaType": "text/csv",
+      "title": "Identity Incident Executive Brief data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "business-functions",
+      "density": "medium",
+      "scenario": "identity-incident-executive-brief",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "reveal": {
+          "name": "Reveal",
+          "summary": "Insight-driven keynote arc inspired by Amy Cuddy's 2012 talk on body language: connect through personal story, ground in research, illustrate with anecdote, summarize, break stereotypes, advise, demonstrate authenticity, close with impact. For talks that aim to change how the audience sees something they thought they understood.",
+          "audienceFit": [
+            "general-audience",
+            "academics",
+            "professionals"
+          ],
+          "duration": {
+            "min": 15,
+            "max": 25
+          },
+          "tags": [
+            "keynote",
+            "research",
+            "talk",
+            "inspirational"
+          ],
+          "beats": [
+            {
+              "id": "personal-story",
+              "name": "Personal Story",
+              "description": "Open with a personal experience that establishes why the topic matters to you. Specificity earns intimacy; intimacy earns the audience's permission to be moved.",
+              "instructions": "Share personal experiences to connect with the audience",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "research-exposition",
+              "name": "Research Exposition",
+              "description": "Lay out the scientific or empirical data that backs the premise. Be rigorous but not academic — the audience needs to understand the evidence well enough to defend it later.",
+              "instructions": "Unravel scientific data backing the premise",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "real-life-anecdote",
+              "name": "Real-Life Anecdote",
+              "description": "Illustrate the research with a story from the field. Make the abstract finding feel like something that happens to people the audience could imagine being.",
+              "instructions": "Illustrate with stories to make the point relatable",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "critical-insights",
+              "name": "Critical Insights",
+              "description": "Summarize the two or three findings the audience must walk away with. Distill them into language a non-specialist could repeat without distortion.",
+              "instructions": "Summarize key points",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "break-stereotypes",
+              "name": "Break Stereotypes",
+              "description": "Question redundant norms or beliefs the research undermines. Be specific about what's being challenged so the audience knows what to update.",
+              "instructions": "Question redundant norms and belief systems",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "empowering-advice",
+              "name": "Empowering Advice",
+              "description": "Translate the insights into a small, actionable practice. The advice should be doable today, not only next quarter — the goal is movement, not aspiration.",
+              "instructions": "Motivational message to act upon",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "authenticity",
+              "name": "Authenticity",
+              "description": "Speak honestly about your own struggle with the topic. Vulnerability, used with restraint, is what turns research into a felt truth.",
+              "instructions": "Honest and real communication to demonstrate authenticity",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "close-with-impact",
+              "name": "Close With Impact",
+              "description": "End on a motivational high — the line, image, or invitation you want to follow the audience out of the room. Close the talk where it began, transformed.",
+              "layout": "closing",
+              "instructions": "End on a motivational high",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "all-hands": {
+          "name": "All Hands",
+          "summary": "The full company — mixed roles, mixed seniority, looking for context, signal, and inclusion.",
+          "description": "An all-hands audience spans the whole company. Frame the period in terms anyone can grasp: what we did, what mattered, and what's next. Highlight people and teams; surface successes and challenges; close on a forward-looking note. Avoid lapsing into function-specific jargon.",
+          "seniority": "mixed",
+          "technicalFluency": "mixed",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 60,
+          "recommendedNarratives": [
+            "company-intro",
+            "weekly-progress",
+            "qbr",
+            "rags-to-riches",
+            "heros-journey",
+            "what-so-what-now-what"
+          ],
+          "recommendedTones": [
+            "casual",
+            "inspirational",
+            "conversational"
+          ],
+          "tags": [
+            "internal",
+            "company-wide"
+          ]
+        },
+        "engineering-team": {
+          "name": "Engineering Team",
+          "summary": "Practitioners building the system; they want depth, mechanism, and tradeoffs.",
+          "description": "Engineers tune out generalities and tune in to specifics. Show benchmarks with conditions, architecture diagrams with constraints, and tradeoffs you actually considered. Internal jargon is fine — assume the room shares it. Leave room for questions; engineering audiences engage best when they can poke at the proposal.",
+          "seniority": "ic",
+          "technicalFluency": "high",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 45,
+          "recommendedNarratives": [
+            "status-update",
+            "challenge-resolution",
+            "innovation",
+            "weekly-progress"
+          ],
+          "recommendedTones": [
+            "technical",
+            "casual",
+            "conversational"
+          ],
+          "tags": [
+            "internal",
+            "engineering",
+            "practitioner"
+          ]
+        }
+      },
+      "purposes": {
+        "plan": {
+          "name": "Plan",
+          "summary": "Establish a roadmap, operating plan, or sequence of actions with owners and next steps.",
+          "description": "Use when the deck should turn strategy into coordinated action. Make sequencing, ownership, dependencies, risks, and checkpoints visible.",
+          "outcome": "The audience understands the plan and accepts the next actions.",
+          "successCriteria": [
+            "Milestones and owners are clear",
+            "Dependencies and risks are visible",
+            "Next steps can be executed"
+          ],
+          "recommendedNarratives": [
+            "project-proposal",
+            "capacity-planning",
+            "strategic-advisory"
+          ],
+          "recommendedTones": [
+            "authoritative",
+            "technical"
+          ],
+          "tags": [
+            "roadmap",
+            "execution",
+            "planning"
+          ]
+        }
+      },
+      "tones": {
+        "persuasive": {
+          "name": "Persuasive",
+          "summary": "Argument-led voice for sales, fundraising, and recommendation-driven decks.",
+          "description": "Frame every section as an argument that builds toward an ask. Surface objections, answer them, and pair claims with the strongest available proof. Read more like a memo than a report.",
+          "voiceCues": [
+            "Lead each section with the claim it's making.",
+            "Surface the strongest counter-argument and address it.",
+            "Pair every claim with proof — customer, benchmark, or analyst.",
+            "End on a clear ask with named owner and date."
+          ],
+          "avoid": [
+            "Buried leads.",
+            "Symmetrical 'on one hand / on the other' framing without a verdict.",
+            "Information for its own sake — every chart should advance the argument.",
+            "Passive endings without a clear ask."
+          ],
+          "samplePhrases": [
+            "Adopting our runtime cuts inference latency 8× while preserving accuracy.",
+            "The most common objection — 'we'll be locked in' — is addressed by our open OPF spec.",
+            "We're asking for a $30M Series B to ship into the enterprise tier."
+          ],
+          "recommendedNarratives": [
+            "pitch-deck",
+            "venture-pitch",
+            "early-startup-pitch",
+            "persuasive-sales",
+            "project-proposal"
+          ],
+          "tags": [
+            "sales",
+            "pitch",
+            "argumentative"
+          ]
+        }
+      },
+      "themes": {
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Paper",
+              "variant": "light1"
+            },
+            {
+              "id": "cream",
+              "name": "Cream",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Brick",
+              "variant": "accent1"
+            },
+            {
+              "id": "moss",
+              "name": "Moss",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "editorial",
+            "serif",
+            "warm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "corporate-blue": {
+          "name": "Corporate Blue",
+          "accent1": "#4441A1",
+          "accent2": "#1591E3",
+          "accent3": "#3A3DAE",
+          "accent4": "#808D9D",
+          "accent5": "#4C6B89",
+          "accent6": "#7788E1",
+          "dark1": "#2C2E3A",
+          "dark2": "#28345E",
+          "followedHyperlink": "#3A3DAE",
+          "hyperlink": "#4441A1",
+          "light1": "#F5F7FB",
+          "light2": "#E7EBF4",
+          "summary": "Deep royal blue and bright azure for conservative business contexts.",
+          "description": "A corporate blue scheme led by a deep royal blue that carries text and section grounds, with a bright azure second accent, steel and slate support, pale blue neutrals and a navy ground.",
+          "tags": [
+            "corporate",
+            "stable",
+            "trustworthy",
+            "conservative",
+            "professional"
+          ]
+        },
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "century-schoolbook": {
+          "name": "Century Schoolbook",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Century Schoolbook",
+          "minor": "Century Schoolbook",
+          "textSample": "Traditional learning style",
+          "type": "serif",
+          "description": "Century Schoolbook is a serif OPF font scheme for Latin presentations, using Century Schoolbook for both headings and body text."
+        },
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

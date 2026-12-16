@@ -10,7 +10,7 @@ const table = { columns: ['Region', 'Q1', 'Q2'], rows: [['EMEA', 10, 20], ['APAC
 const deck = (design, extra) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Scores', table: { ...table, ...extra } }] });
 let checks = 0;
 
-for (const design of [{}, { theme: 'classic', variant: 'dark1' }, { colorScheme: 'pastel-red' }]) {
+for (const design of [{}, { theme: 'studio', variant: 'dark1' }, { colorScheme: 'pastel-red' }]) {
   const input = deck(design, { colorScale: { columns: ['Q1', 'Q2'] } });
   const svg = toSvg(input, 1, { trace: true }), colors = resolvePresentation(input).slides[0].design.colors;
   const rects = tags(svg, 'rect'), texts = tags(svg, 'text');

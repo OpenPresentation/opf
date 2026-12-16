@@ -27,7 +27,7 @@ try {
   const source = {
     name: 'Crop fixture',
     // Cropping is for pictures that fill their frame; with no layout a picture is shown whole by default (WI-3), so the fixture asks for cover.
-    design: { theme: 'classic', fontScheme: 'roboto', imageFit: 'cover' },
+    design: { theme: 'studio', fontScheme: 'roboto', imageFit: 'cover' },
     assets: { photo: { src: png, alt: 'A red and blue picture', title: 'photo.png', mediaType: 'image/png' } },
     slides: [
       // `fit: 'contain'` keeps the picture whole in the flow, as the crop tool is tested on it (a cover picture would take a track, LH-80),

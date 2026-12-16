@@ -11,7 +11,7 @@ const pricing = { columns: ['Region', 'Our price', 'Change'], rows: [['Northeast
 let checks = 0;
 
 // 1. Highlighted rows draw on the accent tint of the ground (DD-23: the slide background); the other body rows draw no fill; light and dark.
-for (const design of [{}, { theme: 'classic', variant: 'dark1' }]) {
+for (const design of [{}, { theme: 'studio', variant: 'dark1' }]) {
   for (const table of [{ ...pricing, highlight: { rows: ['Southeast', 'Southwest'] } }, pricing]) {
     const input = deck({ title: 'Regional pricing review', blocks: [{ text: 'Prices rise 3% in the two regions where we trail competitors.' }, { table }] }, design);
     const svg = toSvg(input, 1, { trace: true }), colors = resolvePresentation(input).slides[0].design.colors;

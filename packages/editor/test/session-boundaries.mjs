@@ -23,7 +23,7 @@ const document = () => ({slides:[{title:'Original',items:['One','Two']}]});
   assert.equal(editor.get('missing'),undefined);assert.equal(editor.get('missing',0),0);
 }
 {
-  const deck={design:{theme:'minimal'},slides:[{title:'Catalog boundary'}]};
+  const deck={design:{theme:'night'},slides:[{title:'Catalog boundary'}]};
   const expected=validate(deck,{catalogs:[],only:['format','opf/unresolved-reference','opf/undeclared-catalog','opf/catalog-record-not-in-source']});
   const editor=createEditorSession(deck,{catalogs:[]});
   assert.equal(editor.catalogs.length,0);assert.deepEqual(editor.validation.findings,expected.findings);

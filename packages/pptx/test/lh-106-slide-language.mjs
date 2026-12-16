@@ -52,7 +52,7 @@ for (const bodyText of ['measured', 'native']) {
 }
 
 // A measured override can wrap into more native runs than the base language.
-const measuredDeck={language:'en-US',design:{theme:'minimal',fontScheme:'aptos'},slides:[
+const measuredDeck={language:'en-US',design:{theme:'night',fontScheme:'aptos'},slides:[
  {title:'English slide with an Arabic run',text:[{text:'This English paragraph keeps its own proofing language. '},{text:'مرحبا بالعالم',language:'ar-SA'},{text:' The Arabic run keeps its explicit language.'}]},
  {language:{bcp47:'ar-SA',fontScheme:'noto-sans-arabic'},title:'شريحة عربية وفيها نص إنجليزي',text:[{text:'هذا النص العربي يحافظ على لغة الشريحة. '},{text:'Hello from this English run.',language:'en-US'},{text:' ويظل هذا النص باللغة العربية.'}]},
 ]};

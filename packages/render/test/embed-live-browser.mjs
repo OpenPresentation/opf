@@ -54,6 +54,39 @@ try {
   assert.deepEqual(pure, {sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', own: true, differentPort: false, other: false, none: false, opaque: false});
   mark('the sandbox and the same-origin test');
 
+  // ---- a transparent frame loads before it is revealed, even outside the viewport ----------------------------------------------------------------
+  let delayed;
+  await context.route('https://frame.example.test/delayed', route => { delayed = route; });
+  const requested = page.waitForRequest('https://frame.example.test/delayed');
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.id = 'delayed';
+    host.style.cssText = 'position:absolute;top:20000px;width:960px;height:540px';
+    host.innerHTML = '<svg width="960" height="540"><g data-opf-embed="/slides/0/embed" data-opf-embed-src="https://frame.example.test/delayed"><rect data-opf-link-area="" width="960" height="540"/></g></svg>';
+    document.body.append(host);
+    const setAttribute = HTMLIFrameElement.prototype.setAttribute;
+    HTMLIFrameElement.prototype.setAttribute = function (name, value) {
+      if (name === 'src') {
+        const box = this.parentElement.getBoundingClientRect();
+        window.delayedPlacement = {connected: this.isConnected, width: box.width, height: box.height};
+      }
+      return setAttribute.call(this, name, value);
+    };
+    try {
+      window.delayedEmbed = window.opf.mountLiveEmbeds({host, svg: host.querySelector('svg'), embeds: () => true});
+    } finally {
+      HTMLIFrameElement.prototype.setAttribute = setAttribute;
+    }
+  });
+  await requested;
+  assert.deepEqual(await page.evaluate(() => window.delayedPlacement), {connected: true, width: 960, height: 540}, 'navigation starts after the frame is attached and sized');
+  assert.equal(await page.locator('#delayed [data-opf-live-embed]').evaluate(node => getComputedStyle(node).opacity), '0', 'the static form stays visible while the page is loading');
+  assert.equal(await page.locator('#delayed iframe').evaluate(node => getComputedStyle(node).visibility), 'visible', 'the transparent frame remains visible to the browser while loading');
+  await delayed.fulfill({status: 200, contentType: 'text/html', body: framed});
+  await page.waitForFunction(() => document.querySelector('#delayed [data-opf-live-embed]').style.opacity === '1');
+  await page.evaluate(() => { window.delayedEmbed.destroy(); document.getElementById('delayed').remove(); });
+  mark('a transparent frame loads outside the viewport and is revealed only after its page loads');
+
   // ---- nothing is live by default -----------------------------------------------------------------------------------------------------------
   await page.evaluate(async () => { window.session = await window.opf.present(window.__deck, {container: document.getElementById('stage'), fullscreen: false, channel: false}); });
   await page.waitForFunction(() => document.querySelector('[data-opf-player]')?.shadowRoot?.querySelector('svg [data-opf-embed]'));
@@ -70,12 +103,12 @@ try {
     const frame = document.querySelector('[data-opf-player]').shadowRoot.querySelector('[data-opf-live-embed] iframe');
     return {sandbox: frame.getAttribute('sandbox'), referrerpolicy: frame.getAttribute('referrerpolicy'), loading: frame.getAttribute('loading'), title: frame.getAttribute('title'), allow: frame.getAttribute('allow'), src: frame.getAttribute('src')};
   });
-  assert.deepEqual(attributes, {sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'lazy', title: 'Revenue dashboard', allow: null, src: 'https://frame.example.test/dashboard'});
+  assert.deepEqual(attributes, {sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms', referrerpolicy: 'no-referrer', loading: 'eager', title: 'Revenue dashboard', allow: null, src: 'https://frame.example.test/dashboard'});
   mark('the player frames a page the host allows, sandboxed, with no referrer and no allow features');
   const slide = () => page.evaluate(() => window.session.slide);
 
   const frame = page.locator('[data-opf-live-embed] iframe');
-  await page.waitForFunction(() => document.querySelector('[data-opf-player]').shadowRoot.querySelector('[data-opf-live-embed]').style.visibility === 'visible');
+  await page.waitForFunction(() => document.querySelector('[data-opf-player]').shadowRoot.querySelector('[data-opf-live-embed]').style.opacity === '1');
   const box = await frame.boundingBox();
   await page.mouse.click(box.x + 15, box.y + 15);
   await page.mouse.click(box.x + box.width - 15, box.y + box.height - 15);

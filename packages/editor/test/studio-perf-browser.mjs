@@ -7,7 +7,7 @@ import { startStudioPage } from './support/studio-page.mjs';
 const deck = {
   name: 'Three hundred slides',
   language: 'en-US',
-  design: { theme: 'classic', fontScheme: 'roboto' },
+  design: { theme: 'studio', fontScheme: 'roboto' },
   slides: Array.from({ length: 300 }, (_, index) => ({
     id: `s${index + 1}`,
     title: `Slide ${index + 1}`,

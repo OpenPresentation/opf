@@ -18,7 +18,7 @@ test('a duotone in dark colors with a dark band makes the picture dark (finding 
   assert.equal(dark(deck(background)), true);
   const context = resolveSlideContext(deck(background), 0);
   assert.equal(context.options.darkBackground, true);
-  assert.equal(context.options.roles.text.toUpperCase(), '#FFFFFF');
+  assert.equal(context.options.roles.text.toUpperCase(), '#F8F5EF', 'light1 of the engine default scheme (studio)');
   // The author's tone always wins.
   assert.equal(dark(deck({ ...background, appearance: 'light' })), false);
 });

@@ -8,7 +8,7 @@ after(async () => { await api?.close(); });
 const clone = value => structuredClone(value);
 const body = id => ({ id, title: `Topic ${id}`, blocks: [{ text: 'A useful first point.' }, { text: 'A distinct second point.' }] });
 const deck = () => ({
-  name: 'Upstream review', language: 'en-US', design: { theme: 'classic', fontScheme: 'roboto' },
+  name: 'Upstream review', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [{ id: 'intro', layout: 'cover', section: 'Opening', title: 'Introduction', subtitle: 'A short introduction.' }, body('second'), body('third')],
 });
 const options = () => ({ catalogs: [gallery] });

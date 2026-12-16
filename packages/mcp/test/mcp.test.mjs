@@ -426,6 +426,13 @@ describe("opf-mcp", () => {
 			assert.deepEqual(path.steps.map((step) => step.step), path.steps.map((_, at) => at + 1));
 			assert.equal(path.steps[0].uri, "opf://docs/format-card");
 			assert.ok(path.steps.some((step) => step.tool === "validate_deck" && step.arguments.failOn === "warning"));
+			// DD-14: the design standard is a step of every path that writes a deck, and the default theme leads.
+			const standard = path.steps.find((step) => step.uri === "opf://skills/opf-author/references/design-standard.md");
+			assert.ok(standard && /showcase/.test(standard.why), JSON.stringify(path.steps));
+			assert.match((await client.readResource({ uri: standard.uri })).contents[0].text, /^# Design standard/);
+			assert.equal(path.themes[0].id, "studio");
+			assert.deepEqual(path.layouts.map((layout) => layout.id), ["cover-split", "numbers", "chart-beside"]);
+			assert.ok(!(await start("fix the validation errors in my deck")).steps.some((step) => step.uri === standard.uri));
 		});
 
 		test("for a goal, names the skill, the pages, examples, layouts and themes that fit it", async () => {
@@ -508,6 +515,11 @@ describe("opf-mcp", () => {
 			assert.match(text, /validate_deck/);
 			assert.ok(author.messages.some((message) => message.content.type === "resource" && message.content.resource.uri === "opf://docs/format-card"));
 			assert.ok(author.messages.some((message) => message.content.type === "resource" && message.content.resource.uri === "opf://skills/opf-author"));
+			// DD-14: the prompt asks for a theme and no styling, and carries the design standard.
+			assert.ok(text.includes("design.theme (studio is the default; night for a dark deck, gazette for an editorial one)"));
+			assert.match(text, /15 to 36 words on a slide/);
+			assert.equal(author.messages.at(-1).content.resource.uri, "opf://skills/opf-author/references/design-standard.md");
+			assert.equal(author.messages.at(-1).content.resource.text, readFileSync(path.join(root, "skills/opf-author/references/design-standard.md"), "utf8").replaceAll("\r\n", "\n"));
 			const fix = await client.getPrompt({ name: "fix_validation_findings", arguments: { document: '{"slides":[]}' } });
 			assert.match(fix.messages[0].content.text, /\{"slides":\[\]\}/);
 			const layout = await client.getPrompt({ name: "choose_layout", arguments: { content: "three metrics and a chart" } });

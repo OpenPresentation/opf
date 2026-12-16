@@ -22,6 +22,10 @@ export { OPFApiError, OPFExportError, OPFImportError } from "./api-errors.js";
 export { parseSlideSelection } from "./slide-selection.js";
 export type { SlideSelection } from "./slide-selection.js";
 
+// DD-08: the starter deck that `opf create` and the MCP server's `open_editor` hand out.
+export { STARTER_NAME, STARTER_TITLE, starterDeck } from "./starter.js";
+export type { StarterDeckOptions } from "./starter.js";
+
 // OPF 0.15 (FA-21): the root imports no catalog data. RR-78: the pptx.gallery catalog is the package @openpresentation/gallery,
 // which only the Node build (index.ts) and the Node engine register by default.
 // RR-70: this module is what both builds of the root share; ./index.ts (Node) and ./browser.ts add `open`, `save` and `convert`.

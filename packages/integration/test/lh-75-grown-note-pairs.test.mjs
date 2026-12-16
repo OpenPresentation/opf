@@ -1,4 +1,5 @@
 // LH-75: actual shipped-route fonts grow both retained b15 pairs, preserving complete words/data and native note sizes.
+// The pairs were measured in Aptos, the engine default before DD-07b; the fixture names `fontScheme: "aptos"` so it keeps measuring them there.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {test} from 'node:test';
@@ -8,7 +9,7 @@ import {gallery} from '@openpresentation/gallery';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {fromPptx} from '@openpresentation/opf-pptx';
 const original=JSON.parse(fs.readFileSync(new URL('./fixtures/lh-75-grown-note-pairs.opf.json',import.meta.url),'utf8'));
-const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:original});
+const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:original,renderOptions:{catalogs:[gallery]}});
 for(const source of original.slides)test('LH-75 '+source.id+': larger whole-word cells, readable note and matching native conversion',async()=>{
  const document={...original,slides:[source]},context=resolveSlideContext(document,0,{catalogs:[gallery],fonts}),geometry=composeSlide(context.slide,context.options),table=geometry.items.find(item=>item.field==='table'),note=geometry.items.find(item=>item.field==='text');
  assert.equal(note.text.fontSize,32,'original 28px note advances one type step');

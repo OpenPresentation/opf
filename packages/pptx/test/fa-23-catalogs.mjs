@@ -132,14 +132,14 @@ const hostDeck = {name: 'Catalogs', catalogs: {acme: {source: ACME}}, slides};
 // bare id names); with none registered the colour scheme imports inline and no theme id is recovered. The dominant run
 // language imports as a BCP-47 tag.
 {
-  const bytes = await toPptx({name: 'Recovery', language: 'ja', design: {theme: 'minimal'}, slides: [{title: 'こんにちは'}]}, {catalogs: [defaultCatalog], provenance: false});
+  const bytes = await toPptx({name: 'Recovery', language: 'ja', design: {theme: 'night'}, slides: [{title: 'こんにちは'}]}, {catalogs: [defaultCatalog], provenance: false});
   const registered = await fromPptx(bytes, {catalogs: [defaultCatalog]});
-  assert.equal(registered.design.theme, 'minimal');
-  assert.equal(registered.design.colorScheme, 'cool-horizon');
+  assert.equal(registered.design.theme, 'night');
+  assert.equal(registered.design.colorScheme, 'night');
   const unregistered = await fromPptx(bytes);
   assert.equal(unregistered.design.theme, undefined);
   assert.equal(typeof unregistered.design.colorScheme, 'object');
-  assert.equal(unregistered.design.colorScheme.accent1.toUpperCase(), defaultCatalog.colorSchemes['cool-horizon'].accent1.toUpperCase());
+  assert.equal(unregistered.design.colorScheme.accent1.toUpperCase(), defaultCatalog.colorSchemes.night.accent1.toUpperCase());
   assert.equal(unregistered.language, 'ja-JP', 'the run tag, as a BCP-47 tag');
   // Another registered catalog is no host default: an exact match there still imports inline.
   const elsewhere = await fromPptx(bytes, {catalogs: [acmeCatalog, defaultCatalog]});

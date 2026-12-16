@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 const table={columns:['Team','Amount'],rows:[['A',5.8],['B',6.7]]};
-const doc={design:{theme:'classic',fontScheme:'roboto',colorScheme:'cool-horizon'},slides:[{table}]};
+const doc={design:{theme:'studio',fontScheme:'roboto',colorScheme:'cool-horizon'},slides:[{table}]};
 // RR-96: the quiet rule colour is the scheme-derived border neutral (tx1 mixed into bg1), not a fixed slate.
 const BORDER=resolvePresentation(doc).slides[0].design.roles.neutrals.border.hex;
 const before=structuredClone(doc);const svg=toSvg(doc,1,{trace:true});

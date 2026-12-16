@@ -5,6 +5,7 @@ import {validate} from '@openpresentation/opf';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {LANGUAGES, paragraphDirection, resolveScriptFonts} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
+import {ENGINE_DEFAULT_FONT_SCHEME} from '@openpresentation/opf/composition';
 
 // FF-07 (font-fidelity-everywhere). Run `lang`, paragraph `rtl` and the theme
 // and run East Asian/complex-script fonts follow core's resolveScriptFonts()
@@ -184,7 +185,7 @@ for (const expected of cases) {
     assert.deepEqual([themeFonts(xml, 'majorFont').ea, themeFonts(xml, 'minorFont').ea], [expected, expected], `${language} text in an English deck names ${expected}`);
     assert.equal(themeFonts(xml, 'minorFont').cs, '', 'complex script stays empty');
     assert.deepEqual(runFaces(xml, 'ea'), new Set(), `${language} text: runs name no ea`);
-    assert.equal(themeFonts(xml, 'minorFont').latin, 'Aptos', 'the content rule changes no latin font');
+    assert.equal(themeFonts(xml, 'minorFont').latin, ENGINE_DEFAULT_FONT_SCHEME.minor, 'the content rule changes no latin font'); // DD-07b: Figtree
   }
   const {xml: latinOnly} = await read(deck('en-US'));
   assert.equal(themeFonts(latinOnly, 'minorFont').ea, themeFonts(latinOnly, 'minorFont').latin, 'no East Asian text: ea repeats latin');
@@ -325,7 +326,7 @@ for (const expected of cases) {
   // reference to the gallery snapshot, which the host registers.
   const catalogs = [defaultCatalog];
   const uyghur = fontScheme => ({language: {bcp47: 'ug-Arab', name: 'Uyghur', ooxmlLang: 'ug-CN', script: 'Arab', direction: 'rtl', ...(fontScheme ? {fontScheme} : {})}, name: 'Uyghur', slides: [{title: 'ئۇيغۇرچە', text: 'Uyghur'}]});
-  for (const [fontScheme, expect] of [['arabic-typesetting', {major: 'Arabic Typesetting', minor: 'Arabic Typesetting', arab: true}], [undefined, {major: 'Aptos Display', minor: 'Aptos', arab: false}]]) {
+  for (const [fontScheme, expect] of [['arabic-typesetting', {major: 'Arabic Typesetting', minor: 'Arabic Typesetting', arab: true}], [undefined, {major: ENGINE_DEFAULT_FONT_SCHEME.major, minor: ENGINE_DEFAULT_FONT_SCHEME.minor, arab: false}]]) { // DD-07b: the default is Figtree
     const presentation = uyghur(fontScheme), resolved = resolveScriptFonts(presentation, {catalogs});
     assert.equal(resolved.lang, 'ug-CN');
     const {xml: ug} = await read(presentation, {catalogs});

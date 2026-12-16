@@ -15,7 +15,7 @@ const VARIANT_LAYOUTS = ['Section', 'Statement', 'Quote', 'Closing', 'Cover'];
 const CATALOG_VARIANTS = Object.values(gallery.layouts).filter(record => record.design?.variant).map(record => [record.name, record.design.variant]);
 const VARIANT_BG1 = {brand: 'dk2', accent1: 'accent1', surface: 'lt2'};
 const deck = (design = {}, extra = {}) => ({
-  name: 'Layout variant layouts', language: 'en-US', ...extra, design: {theme: 'classic', ...design},
+  name: 'Layout variant layouts', language: 'en-US', ...extra, design: {theme: 'studio', ...design},
   slides: [
     {layout: 'section', title: 'Part two', subtitle: 'The evidence'},
     {layout: 'statement', title: 'Start small', text: 'Learn with two teams first.'},
@@ -93,7 +93,7 @@ for (const extra of [{}, {language: 'ar'}]) {
 
 // 6. A deck that uses none of the four layouts still offers them (Change Layout reaches every template), on the variant.
 {
-  const {layout, override} = await open({name: 'Plain', language: 'en-US', design: {theme: 'classic'}, slides: [{layout: 'text', title: 'Only text', text: 'Body'}]});
+  const {layout, override} = await open({name: 'Plain', language: 'en-US', design: {theme: 'studio'}, slides: [{layout: 'text', title: 'Only text', text: 'Body'}]});
   assert.equal(override(layout('Section').xml)?.bg1, 'accent1');
   assert.equal(override(layout('Closing').xml)?.bg1, 'dk2');
   assert.ok(layout('Text').xml.includes('<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'));

@@ -4,10 +4,12 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
 import {resolveSlideContext} from '@openpresentation/opf';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {resolveFontFamilies, resolveScriptFonts} from '@openpresentation/opf/composition';
 import {writeWorkbookFonts} from '../src/package-fonts.js';
 import {toPptx as exportPptx, checkTypefaces, inventoryTypefaces, THEME_SCRIPT_SUPPLEMENTS} from '../src/index.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 // OPF 0.15 (FA-23): the gallery records these checks name come from the snapshot, which a host registers explicitly
 // (`catalogs: [defaultCatalog]`); `records` lists them with their keys as ids.
@@ -58,8 +60,9 @@ for (const role of ['major', 'minor']) {
   const listed = Object.fromEntries([...block.matchAll(/<a:font script="([^"]*)" typeface="([^"]*)"\/>/g)].map(match => [match[1], match[2]]));
   assert.deepEqual(listed, {...THEME_SCRIPT_SUPPLEMENTS[role]}, `${role} script supplements`);
 }
-assert.deepEqual(fontsUsed(plain), ['Aptos', 'Aptos Display']);
-assert.ok(checkTypefaces(plain, {families: ['Aptos', 'Aptos Display']}).ok);
+// The plain deck names no font scheme: the engine default, studio's Figtree for both roles (DD-07b).
+assert.deepEqual(fontsUsed(plain), ['Figtree']);
+assert.ok(checkTypefaces(plain, {families: ['Figtree']}).ok);
 
 // Chart deck: every chart family, a code slide, a table, notes and a per-slide
 // serif override that carries its own chart.
@@ -127,7 +130,7 @@ for (const entry of result.inventory.typefaces) if (entry.pitchFamily !== undefi
 assert.deepEqual([...pitches.get(consolas.body)], [49]);
 assert.deepEqual([...pitches.get(georgia.body)], [18]);
 if (pitches.has(consolas.code)) assert.deepEqual([...pitches.get(consolas.code)], [49]);
-const aptos = parts(await toPptx({slides: [{title: 'Rule', layout: 'code', code: {source: 'let x = 1;', language: 'ts'}}]}, {strictAssets: true}));
+const aptos = parts(await toPptx({design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Rule', layout: 'code', code: {source: 'let x = 1;', language: 'ts'}}]}, {strictAssets: true}));
 const aptosCheck = checkTypefaces(aptos, {families: ['Aptos', 'Aptos Display', 'Roboto Mono'], monospace: ['Roboto Mono']});
 assert.deepEqual(aptosCheck.violations, []);
 assert.ok(aptosCheck.inventory.typefaces.some(entry => (entry.resolved ?? entry.typeface) === 'Aptos Display' && entry.pitchFamily === 34));
@@ -197,8 +200,9 @@ assert.equal(typeof inventoryTypefaces, 'function');
 // FF-49: themeScripts flags a slot that should be set but is empty or different, and accepts an empty slot when nothing
 // was selected (Office's convention); a Latin deck selects nothing.
 {
-  const japanese = await toPptx({name: 'ja', language: 'ja', slides: [{title: 'これは日本語です', text: 'Body'}]});
-  const latinDeck = await toPptx({name: 'en', slides: [{title: 'Title', text: 'Body'}]});
+  // Both decks name the Aptos scheme (the default until DD-07b) these slot checks were written for.
+  const japanese = await toPptx({name: 'ja', language: 'ja', design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'これは日本語です', text: 'Body'}]});
+  const latinDeck = await toPptx({name: 'en', design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Title', text: 'Body'}]});
   const jaFonts = ['Aptos', 'Aptos Display', 'Yu Gothic'];
   const selected = {major: {ea: 'Yu Gothic'}, minor: {ea: 'Yu Gothic'}};
   assert.deepEqual(checkTypefaces(japanese, {families: jaFonts, themeScripts: selected}).violations, []);

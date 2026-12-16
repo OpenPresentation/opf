@@ -1,163 +1,392 @@
-// Authored picker examples are separate from the exhaustive stability fixtures.
-// All people, quotations and business figures below are illustrative.
-import { templateDeck } from '../../../scripts/gallery-stability-fixtures.mjs';
+// The sample slide of every layout: what the layout previews (previews/layouts/ and previews/layouts-dark/) draw.
+//
+// DD-12: one invented subject for all 44 layouts, written as a real deck would be: the season report of the Brindle Coast
+// Path Trust, a volunteer body that keeps a 96 km coastal footpath open. The trust, its places, its people and every
+// number are invented. Each slide names its layout and fills the layout's regions with content of the kind the layout is
+// for (groups, icons, metrics, sentences of real length, a photograph in every layout that has a picture region), at the
+// density of a designed deck: 15 to 36 words on most slides. Nothing here sets a size, a color or a position: the layout
+// record and the theme decide the look, so a preview shows what a deck gets by naming the layout.
+//
+// The same slide is drawn on two grounds: `studio` (the default theme, light) and `night` (the dark theme). The
+// photographs are small copies of pictures of packages/photos (scripts/sample-photos/, written by
+// scripts/build-sample-photos.mjs), embedded as data URIs so each preview stays one self-contained SVG.
+//
+// These slides are separate from the exhaustive filled/empty stability fixtures (scripts/gallery-stability-fixtures.mjs).
+import { readFileSync } from 'node:fs';
 
-const TITLES = {
-  cover: 'A smaller pilot. A clearer decision.', section: 'Test before scaling',
-  statement: 'Start small enough to learn quickly', closing: 'Agree the pilot team and start date',
-  text: 'Learn before scaling', list: 'Make the next step explicit',
-  'two-column': 'Opportunity and constraints', 'three-column': 'Scope, evidence and the next decision',
-  quote: 'A shared view makes decisions easier', metrics: 'Pilot outcomes in three measures',
-  chart: 'Completion rose through the pilot', 'chart-beside': 'The largest gain came in week four',
-  table: 'Compare outcomes on consistent measures', 'table-beside': 'Team B needs targeted support',
-  dashboard: 'Pilot performance at a glance', faq: 'What the pilot involves',
-  process: 'Three steps from evidence to decision', team: 'Give each workstream a clear owner',
-  agenda: 'From the problem to the next decision', comparison: 'Choose the smallest useful test',
-  pillars: 'Three conditions for a useful pilot', timeline: 'Six weeks to an informed decision',
-  'image-beside': 'Explain what the audience should notice', image: 'Give the visual room to speak',
-  gallery: 'Compare three visual directions', hero: 'One team. One outcome.',
-  code: 'Keep the implementation easy to inspect', scorecard: 'Track performance against a target',
-  logos: 'Recognize the partners', pyramid: 'What the pilot builds on', 'inverted-pyramid': 'From possibilities to a decision', matrix: 'Four ways to run the pilot',
-  cycle: 'How each pilot round feeds the next',
-  'org-chart': 'Give the pilot a clear reporting structure', hierarchy: 'Break the pilot into focused workstreams', venn: 'Three conditions for a useful pilot',
-  chevrons: 'Four stages of the pilot', 'vertical-process': 'How a team joins the pilot',
-  'cover-split': 'Six weeks. Two teams. One decision.', 'section-picture': 'Where the pilot ran',
-  'agenda-beside': 'Today', 'list-beside': 'What the pilot taught us',
-  'metrics-beside': 'What the pilot showed', numbers: 'The pilot in three numbers',
-};
-const SUBTITLES = {
-  cover: 'A six-week pilot with two teams', section: 'Part 2: the evidence',
-  chart: 'Share of tasks completed, by week of the pilot',
-  'cover-split': 'Pilot review for the steering group', 'section-picture': 'Part 3: the field teams',
-  'list-beside': 'Three findings to carry into the next round.', 'metrics-beside': 'Three measures over six weeks.',
-};
-const METRICS = [
-  { value: 52, label: 'Trial participants', description: 'Illustrative six-week pilot' },
-  { value: '84%', label: 'Task completion', description: 'Up from 68% at baseline' },
-  { value: '6.2', unit: 'min', label: 'Median task time', description: 'Down from 9.4 min' },
-];
-// Each pair is a label and its explanation as the two roles of one list entry (`items: [{ text, description }]`), not two lines of one
-// string. The words and their order are the ones the examples always showed.
-const QUESTIONS = [
-  ['Who takes part?', 'Two field teams, with 52 participants in total.'],
-  ['How long does it run?', 'Six weeks, including a baseline measurement.'],
-  ['What happens next?', 'Review completion and task time before expanding.'],
-];
-// The step number is the list's numbering (`numbering: 'arabic'`, counted from the step's `start`), not text typed into the label.
-const STEPS = [
-  ['Establish a baseline', 'Measure the current completion rate and task time.'],
-  ['Run the pilot', 'Test with two teams and review feedback each week.'],
-  ['Decide what to scale', 'Compare outcomes with the baseline and agree the next step.'],
-];
-const PEOPLE = [
-  ['Ana Ruiz', 'Pilot lead\nCoordinates the two teams and weekly reviews.'],
-  ['Sam Lee', 'Product lead\nTurns participant feedback into product changes.'],
-  ['Kai Moreau', 'Analytics lead\nMeasures completion and task time consistently.'],
-];
-const PILLARS = [
-  ['Clear scope', 'Two teams and one workflow keep the pilot focused.'],
-  ['Consistent measures', 'Track completion and task time against a baseline.'],
-  ['An explicit decision', 'Agree the evidence needed before expanding.'],
-];
-// DD-09: one list of labels with their explanations, for the layout that draws a list as ruled rows beside its heading.
-const FINDINGS = [
-  ['Start with a baseline', 'One week of measurement made every later result comparable.'],
-  ['Review every week', 'Short reviews caught two workflow problems early.'],
-  ['Name one owner', 'Each decision moved faster with a single accountable lead.'],
-];
-const labelled = ([text, description], extra = {}) => ({ items: [{ text, description, ...extra }] });
-const chart = (index) => ({ chart: {
-  type: index ? 'line' : 'column', axisTitles: { category: 'Week', value: 'Task completion' },
-  data: { columns: ['Week', { name: 'Task completion', format: '0%' }],
-    rows: [['1', .68], ['2', .72], ['3', .76], ['4', .84]] },
-} });
-const table = () => ({ table: {
-  columns: ['Team', { name: 'Participants', format: '0' }, { name: 'Completion', format: '0%' }, { name: 'Median time (min)', format: '0.0' }],
-  rows: [['A', 28, .89, 5.8], ['B', 24, .79, 6.7]],
-} });
+const PHOTO_INDEX = JSON.parse(readFileSync(new URL('./sample-photos/index.json', import.meta.url), 'utf8'));
+const PHOTOS = new Map(PHOTO_INDEX.photos.map((record) => [record.id, record]));
+const dataUris = new Map();
 
-export function editorialDeck(id, record) {
-  const deck = templateDeck(id, record);
-  const slide = deck.slides[0];
-  slide.title = TITLES[id] ?? record.name;
-  // Most slides have no subtitle, so most examples show none; the slides that usually carry one show a real one.
-  if (SUBTITLES[id]) slide.subtitle = SUBTITLES[id];
-  else delete slide.subtitle;
-  if (id === 'metrics') slide.design = { titleAlignment: 'center' };
-  // The examples' figures are fictional: every preview says so in its footer.
-  deck.design = { background: 'light1', footer: { start: { text: 'Illustrative example • fictional data' } } };
-  const counts = {};
-  slide.blocks = (slide.blocks ?? []).map((block) => {
-    const kind = Object.keys(block).find(key => key !== 'region');
-    const index = counts[kind] ?? 0;
-    counts[kind] = index + 1;
-    let payload;
-    if (id === 'faq') payload = labelled(QUESTIONS[index % 3]);
-    else if (id === 'process') payload = { ...labelled(STEPS[index % 3], { start: index % 3 + 1 }), numbering: 'arabic' };
-    else if (id === 'team') payload = labelled(PEOPLE[index % 3]);
-    else if (id === 'inverted-pyramid') payload = {items: ['Possibilities', 'Qualified options', 'Shortlist', 'Decision']};
-    else if (id === 'pyramid') payload = { items: ['Goal', 'Evidence', 'Pilot teams', 'Shared baseline'] };
-    else if (id === 'org-chart') payload = { items: [{text:'Pilot lead',level:0},{text:'Delivery',level:1},{text:'Evidence',level:1}] };
-    else if (id === 'hierarchy') payload = { items: [{text:'Pilot',level:0},{text:'Delivery',level:1},{text:'Design',level:2},{text:'Build',level:2},{text:'Evidence',level:1}] };
-    else if (id === 'venn') payload = { items: ['Clear scope', 'Evidence', 'Shared goal'] };
-    else if (id === 'matrix') payload = { items: ['Small, fast', 'Small, slow', 'Broad, fast', 'Broad, slow'] };
-    else if (id === 'cycle') payload = { items: ['Plan', 'Pilot', 'Measure', 'Adjust'] };
-    else if (id === 'chevrons') payload = { items: ['Baseline', 'Pilot', 'Review', 'Decide'] };
-    else if (id === 'vertical-process') payload = { items: ['Nominate', 'Train', 'Start'] };
-    else if (id === 'list-beside') payload = { items: FINDINGS.map(([text, description]) => ({ text, description })) };
-    else if (id === 'agenda' || id === 'agenda-beside' && kind === 'items') payload = { items: ['Define the problem', 'Review the pilot evidence', 'Agree the next decision'] };
-    else if (id === 'pillars') payload = labelled(PILLARS[index % 3]);
-    else if (id === 'comparison') payload = { text: ['Option A: focused pilot\nTwo teams, six weeks. Low setup cost and a clear baseline.', 'Option B: broad rollout\nAll teams, three months. Wider reach with greater coordination needs.', 'Recommendation: establish the evidence with Option A before committing to Option B.'][index % 3] };
-    else if (kind === 'metric') payload = { metric: id === 'scorecard' ? { ...METRICS[index % 3], description: ['Target: 50 participants', 'Target: at least 80%', 'Target: under 7 min'][index % 3] } : METRICS[index % 3] };
-    else if (kind === 'chart') payload = index === 0 ? chart(0) : { chart: { type: 'bar', axisTitles: { value: 'Median task time (min)' }, data: { columns: ['Team', { name: 'Median task time (min)', format: '0.0' }], rows: [['A', 5.8], ['B', 6.7]] } } };
-    else if (kind === 'table') payload = table();
-    else if (kind === 'quote') payload = { quote: {
-      text: ['We can now see where participants need help.', 'The weekly review keeps the next step clear.', 'Measure the outcome before expanding the rollout.'][index % 3],
-      attribution: ['Pilot lead', 'Product lead', 'Analytics lead'][index % 3],
-      source: 'Illustrative quotation',
-    } };
-    else if (kind === 'timeline') payload = { timeline: { events: [{ when: 'Week 1', what: 'Baseline' }, { when: 'Weeks 2–5', what: 'Pilot' }, { when: 'Week 6', what: 'Review and decide' }] } };
-    else if (id === 'logos') {
-      const name = ['NORTH', 'FIELD', 'STUDIO'][index % 3];
-      const marks = [
-        '<path d="M220 170V70l160 100V70" fill="none" stroke="#263445" stroke-width="24"/>',
-        '<path d="M230 60h140v24H254v34h96v24h-96v38h-24z" fill="#263445"/>',
-        '<circle cx="300" cy="120" r="72" fill="none" stroke="#263445" stroke-width="20"/><path d="M260 120h80M300 80v80" stroke="#263445" stroke-width="18"/>',
-      ];
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240"><rect width="600" height="240" fill="#f0f0f0"/>${marks[index % 3]}</svg>`;
-      payload = { image: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, alt: `${name}, fictional geometric mark` } };
-    }
-    else if (id === 'gallery' && kind === 'image') {
-      const source = Buffer.from(block.image.src.split(',')[1], 'base64').toString();
-      const variants = [['#7aa7e6','#cfe0f5','#3f8a55','#2f6b42'], ['#d49b74','#fae5cb','#b96b50','#854b48'], ['#9a8fbe','#eee8f5','#756b96','#514767']][index % 3];
-      let variant = source; ['#7aa7e6','#cfe0f5','#3f8a55','#2f6b42'].forEach((color,i) => { variant = variant.replaceAll(color,variants[i]); });
-      payload = { image: { src: `data:image/svg+xml;base64,${Buffer.from(variant).toString('base64')}`, alt: ['Blue and green landscape palette','Warm earth landscape palette','Purple landscape palette'][index % 3] } };
-    }
-    else if (kind === 'image') payload = { image: { ...block.image, alt: 'Illustrative landscape with two green ridges' } };
-    else if (id === 'code' && kind === 'text') payload = { text: 'The reducer adds each item’s value to a running sum. Starting at zero also makes an empty list return zero.' };
-    else if (id === 'closing') payload = { text: 'Next step: name the pilot lead and agree the start date.' };
-    else if (kind === 'text') payload = { text: id === 'statement'
-      ? 'Learn with two teams before expanding the rollout.'
-      : ['Test with two teams for six weeks. Measure task completion and time before deciding what to scale.',
-        'Keep the scope narrow, collect feedback weekly and give each decision a named owner.',
-        'Compare the results with the baseline. Expand only when the evidence supports the next step.'][index % 3] };
-    else payload = Object.fromEntries(Object.entries(block).filter(([key]) => key !== 'region'));
-    return { region: block.region, ...payload };
-  });
-  // A team example need not invent portraits. Use names and responsibilities honestly.
-  // Charts and tables show one analytical object per region instead of three tiny copies.
-  if (['chart', 'chart-beside', 'table', 'table-beside', 'quote', 'agenda', 'closing', 'code', 'timeline', 'image-beside', 'agenda-beside', 'list-beside'].includes(id)) {
-    const seen = new Set();
-    slide.blocks = slide.blocks.filter(block => {
-      if (seen.has(block.region)) return false;
-      seen.add(block.region); return true;
-    });
+/** The subject of the samples, for the preview index and the docs. */
+export const SAMPLE_SUBJECT = 'Brindle Coast Path Trust: the 2026 season (an invented organization; every place, person and number is invented)';
+
+/** The theme each ground is drawn on. */
+export const SAMPLE_THEMES = Object.freeze({ light: 'studio', dark: 'night' });
+
+/** An image block of a sample photograph: the small copy as a data URI, the record's alt text and its focal point for the cut. */
+function photo(id, cut = 'landscape') {
+  const record = PHOTOS.get(id);
+  if (!record) throw new Error(`scripts/sample-photos has no photograph ${id}`);
+  if (!dataUris.has(id)) dataUris.set(id, `data:image/jpeg;base64,${readFileSync(new URL(`./sample-photos/${record.file}`, import.meta.url)).toString('base64')}`);
+  return { image: { src: dataUris.get(id), alt: record.alt }, focus: record.focal[cut] };
+}
+
+// One list entry with its explanation as the two roles of one entry (`items: [{ text, description }]`), not two lines of one string.
+const entry = (text, description, extra = {}) => ({ items: [{ text, description, ...extra }] });
+// A heading over a sentence under an icon, as one group.
+const group = (icon, heading, body) => ({ icon, blocks: [{ text: heading }, { text: body }] });
+const metric = (value, label, description, extra = {}) => ({ metric: { value, label, ...(description ? { description } : {}), ...extra } });
+
+const WALKERS_BY_MONTH = { chart: {
+  type: 'column',
+  data: { columns: ['Month', { name: 'Walkers', format: '#,##0' }], rows: [['Apr', 3100], ['May', 4900], ['Jun', 6200], ['Jul', 8300], ['Aug', 9600], ['Sep', 5800], ['Oct', 3300]] },
+  alt: 'Walkers counted at the four gates each month from April to October 2026: 3,100 in April, rising to 9,600 in August, then 3,300 in October.',
+} };
+
+/**
+ * The sample slide of each layout: `{ title, subtitle?, blocks? }` (the layout is the key).
+ */
+const SLIDES = {
+  cover: () => ({
+    title: 'Ninety-six kilometers, kept by hand',
+    subtitle: 'Brindle Coast Path Trust: the 2026 season',
+    blocks: [{ region: 'media', ...photo('shore-in-fog') }],
+  }),
+  'cover-split': () => ({
+    title: 'Walk it. Mend it. Hand it on.',
+    subtitle: 'Brindle Coast Path Trust, season report 2026',
+    blocks: [{ region: 'media', ...photo('kelp-coast-aerial', 'portrait') }],
+  }),
+  section: () => ({
+    title: 'The path underfoot',
+    subtitle: 'Part one: what fourteen wardens found on their monthly walks',
+  }),
+  'section-picture': () => ({
+    title: 'Where the feet go',
+    subtitle: 'Part two: four gate counters, one season',
+    blocks: [{ region: 'media', ...photo('sea-and-sky', 'portrait') }],
+  }),
+  agenda: () => ({
+    title: 'This evening at the boat shed',
+    blocks: [{ region: 'body', items: ['The season in numbers', 'What the January storms cost', 'Three repairs for 2027', 'How to adopt a kilometer'] }],
+  }),
+  'agenda-beside': () => ({
+    title: 'This evening',
+    blocks: [
+      { region: 'body', items: ['The season in numbers', 'What the January storms cost', 'Three repairs for 2027', 'How to adopt a kilometer'] },
+      { region: 'media', ...photo('wharf-shed', 'portrait') },
+    ],
+  }),
+  statement: () => ({
+    title: 'A path is not built once. It is kept open one Saturday at a time.',
+    blocks: [{ region: 'body', text: 'Every kilometer of the Brindle coast is walked by its warden once a month.' }],
+  }),
+  closing: () => ({
+    title: 'Adopt a kilometer this winter',
+    blocks: [{ region: 'body', text: 'Working parties leave Skerry Harbor at nine on the first Saturday of every month.\nwardens@brindlepath.example' }],
+  }),
+  text: () => ({
+    title: 'Why the path moved inland at Scar Cove',
+    blocks: [
+      { region: 'body', ...group('lucide:cloud-rain', 'What happened', 'The cliff lost four meters in the January storms.') },
+      { region: 'body', ...group('lucide:route', 'What we did', 'The path now runs behind the old coastguard wall.') },
+    ],
+  }),
+  list: () => ({
+    title: 'What a warden checks each month',
+    blocks: [{ region: 'body', items: [
+      { text: 'Waymarks', description: 'Posts standing, arrows readable.', icon: 'lucide:signpost' },
+      { text: 'Gates and stiles', description: 'Latches close; steps hold.', icon: 'lucide:fence' },
+      { text: 'The tread', description: 'Water runs off, not down.', icon: 'lucide:footprints' },
+      { text: 'The edges', description: 'Bramble cut back an arm\'s length.', icon: 'lucide:leaf' },
+    ] }],
+  }),
+  'list-beside': () => ({
+    title: 'What walkers told us',
+    subtitle: 'From 618 cards left at the gates.',
+    blocks: [{ region: 'body', items: [
+      { text: 'Mark the tide times', description: 'Two fords close at high water.' },
+      { text: 'Keep the old stiles', description: 'Make them safe, not new.' },
+      { text: 'More benches facing the sea', description: 'Above all on the Tern Head climb.' },
+    ] }],
+  }),
+  quote: () => ({
+    title: 'From a warden\'s log',
+    blocks: [{ region: 'body', quote: {
+      text: 'I have walked my section two hundred times, and it has never been the same path twice.',
+      attribution: 'Ines Calder',
+      source: 'Warden, Scar Cove to Tern Head',
+    } }],
+  }),
+  'two-column': () => ({
+    title: 'Two ways around Scar Cove',
+    blocks: [
+      { region: 'first', ...entry('Along the cliff top', 'Keeps the sea in view, but needs 40 meters of fence.') },
+      { region: 'second', ...entry('Behind the wall', 'Sheltered in a gale, and ready next week.') },
+    ],
+  }),
+  'three-column': () => ({
+    title: 'Three surfaces, three kinds of care',
+    blocks: [
+      { region: 'first', ...entry('Sand', 'Moves every winter. We re-stake the dune route each March.') },
+      { region: 'second', ...entry('Stone', 'Lasts for centuries. Nine steps were reset this year.') },
+      { region: 'third', ...entry('Timber', 'Rots in fifteen years. The Kell Wood boardwalk is next.') },
+    ],
+  }),
+  pillars: () => ({
+    title: 'Three rules of a working party',
+    blocks: [
+      { region: 'body', ...entry('Dry weeks only', 'Wet ground is hurt by the boots that mend it.', { icon: 'lucide:sun' }) },
+      { region: 'body', ...entry('Six people, one lead', 'Enough hands to carry a stile.', { icon: 'lucide:users' }) },
+      { region: 'body', ...entry('Leave no trace', 'Every tool and offcut goes home.', { icon: 'lucide:leaf' }) },
+    ],
+  }),
+  comparison: () => ({
+    title: 'A bridge or stepping stones at Otter Burn?',
+    blocks: [
+      { region: 'first', ...entry('Timber bridge', 'Open in a spate. Nine Saturdays to build; lasts fifteen years.') },
+      { region: 'second', ...entry('Stepping stones', 'Closed part of each winter. Two Saturdays to set; last a lifetime.') },
+      { region: 'aside', text: 'The wardens chose the bridge.' },
+    ],
+  }),
+  process: () => ({
+    title: 'How a repair gets done',
+    blocks: [
+      { region: 'body', ...entry('Report', 'A warden files what they saw, with a photograph.', { start: 1 }), numbering: 'arabic' },
+      { region: 'body', ...entry('Survey', 'The path manager walks out and costs the job.', { start: 2 }), numbering: 'arabic' },
+      { region: 'body', ...entry('Working party', 'Six volunteers and a dry Saturday.', { start: 3 }), numbering: 'arabic' },
+    ],
+  }),
+  timeline: () => ({
+    title: 'The Otter Burn bridge, from survey to opening',
+    blocks: [
+      { region: 'body', timeline: { events: [
+        { when: 'March', what: 'Survey' },
+        { when: 'May', what: 'Timber delivered' },
+        { when: 'July', what: 'Deck laid' },
+        { when: 'September', what: 'Opened' },
+      ] } },
+      { region: 'aside', text: 'Built by 31 volunteers over nine Saturdays.' },
+    ],
+  }),
+  faq: () => ({
+    title: 'Before you adopt a kilometer',
+    blocks: [
+      { region: 'body', ...entry('How long does it take?', 'Three hours a month: one walk, one report.') },
+      { region: 'body', ...entry('Must I know the path?', 'No. You walk it twice with a guide.') },
+      { region: 'body', ...entry('What if I find damage?', 'Report it. The working party repairs it.') },
+    ],
+  }),
+  pyramid: () => ({
+    title: 'What an open path rests on',
+    blocks: [{ region: 'body', items: ['An open path', 'Seven repairs', '212 reports', 'A warden on every section'] }],
+  }),
+  'inverted-pyramid': () => ({
+    title: 'From every report to this year\'s repairs',
+    blocks: [{ region: 'body', items: ['212 reports', '64 surveyed', '19 costed', '7 repaired'] }],
+  }),
+  matrix: () => ({
+    title: 'Which repairs come first',
+    blocks: [{ region: 'body', items: ['Unsafe and busy', 'Unsafe and quiet', 'Worn and busy', 'Worn and quiet'] }],
+  }),
+  cycle: () => ({
+    title: 'A warden\'s month',
+    blocks: [{ region: 'body', items: ['Walk', 'Report', 'Repair', 'Check'] }],
+  }),
+  chevrons: () => ({
+    title: 'From a report to a reopened path',
+    blocks: [{ region: 'body', items: ['Report', 'Survey', 'Repair', 'Reopen'] }],
+  }),
+  'vertical-process': () => ({
+    title: 'How a new warden starts',
+    blocks: [{ region: 'body', items: ['Walk it twice with a guide', 'Take on the section', 'File a first report'] }],
+  }),
+  'org-chart': () => ({
+    title: 'Who looks after what',
+    blocks: [{ region: 'body', items: [{ text: 'Path manager', level: 0 }, { text: 'North wardens', level: 1 }, { text: 'South wardens', level: 1 }, { text: 'Working parties', level: 1 }] }],
+  }),
+  hierarchy: () => ({
+    title: 'The path in sections',
+    blocks: [{ region: 'body', items: [{ text: 'Brindle Coast Path', level: 0 }, { text: 'North', level: 1 }, { text: 'Harl dunes', level: 2 }, { text: 'Scar Cove', level: 2 }, { text: 'South', level: 1 }] }],
+  }),
+  venn: () => ({
+    title: 'Where a repair is worth a Saturday',
+    blocks: [{ region: 'body', items: ['Busy', 'Unsafe', 'Fixable by hand'] }],
+  }),
+  metrics: () => ({
+    title: 'The 2026 season in three measures',
+    design: { titleAlignment: 'center' },
+    blocks: [
+      { region: 'body', ...metric('41,200', 'Walkers counted', 'Up 12% on 2025') },
+      { region: 'body', ...metric('212', 'Warden reports', 'From all fourteen sections') },
+      { region: 'body', ...metric('7', 'Repairs finished', 'One more than planned') },
+      { region: 'aside', text: 'Walkers are counted at four gates from April to October.' },
+    ],
+  }),
+  'metrics-beside': () => ({
+    title: 'A season of Saturdays',
+    subtitle: 'What 86 volunteers gave the path in 2026.',
+    blocks: [
+      { region: 'body', ...metric('1,940', 'Hours of work', 'A third more than last year') },
+      { region: 'body', ...metric('27', 'Working parties', 'Only two were rained off') },
+      { region: 'body', ...metric('3.4', 'Path resurfaced', 'Mostly on the Harl dunes', { unit: 'km' }) },
+    ],
+  }),
+  numbers: () => ({
+    title: 'The path in three numbers',
+    blocks: [
+      { region: 'body', ...metric('96', 'From Harlmouth to Tern Head', 'Five days at an easy pace', { unit: 'km' }) },
+      { region: 'body', ...metric('14', 'Sections', 'Each with a warden of its own') },
+      { region: 'body', ...metric('212', 'Steps on the Monks\' Stair', 'Cut in the fifteenth century') },
+    ],
+  }),
+  scorecard: () => ({
+    title: 'Against this season\'s targets',
+    blocks: [
+      { region: 'body', ...metric('13', 'Sections walked every month', 'Target: all 14') },
+      { region: 'body', ...metric('91%', 'Reports answered in a week', 'Target: 90%') },
+      { region: 'body', ...metric('7', 'Repairs finished', 'Target: 6') },
+    ],
+  }),
+  image: () => ({
+    title: 'Skerry Harbor, where the path begins',
+    blocks: [{ region: 'media', ...photo('harbor-town-aerial'), caption: 'Mile zero is the slipway beside the boat shed.' }],
+  }),
+  'image-beside': () => ({
+    title: 'The Monks\' Stair',
+    blocks: [
+      { region: 'media', ...photo('worn-stone-stairs') },
+      { region: 'body', text: 'Two hundred and twelve steps, cut in the fifteenth century. We reset nine this year and replaced none.' },
+    ],
+  }),
+  gallery: () => ({
+    title: 'Sand, timber and leaf: three kinds of tread',
+    blocks: [
+      { region: 'body', ...photo('dune-ripples'), caption: 'The Harl dunes' },
+      { region: 'body', ...photo('driftwood-grain'), caption: 'The Otter Burn boardwalk' },
+      { region: 'body', ...photo('fallen-leaves'), caption: 'Kell Wood in October' },
+    ],
+  }),
+  chart: () => ({
+    title: 'Walkers peak in August, and the path wears with them',
+    blocks: [
+      { region: 'body', ...WALKERS_BY_MONTH },
+      { region: 'aside', text: 'Counted at four gates: 41,200 walkers in all.' },
+    ],
+  }),
+  'chart-beside': () => ({
+    title: 'Scar Cove is the busiest gate',
+    blocks: [
+      { region: 'body', chart: {
+        type: 'bar',
+        data: { columns: ['Gate', { name: 'Walkers', format: '#,##0' }], rows: [['Scar Cove', 13800], ['Skerry Harbor', 11900], ['Tern Head', 9200], ['Harlmouth', 6300]] },
+        dataLabels: true,
+        alt: 'Walkers counted at each gate in 2026: Scar Cove 13,800, Skerry Harbor 11,900, Tern Head 9,200 and Harlmouth 6,300.',
+      } },
+      { region: 'aside', text: 'One walker in three passes Scar Cove. Next year\'s stone goes there first.' },
+    ],
+  }),
+  table: () => ({
+    title: 'Four sections that need work in 2027',
+    blocks: [
+      { region: 'body', table: {
+        columns: ['Section', 'What is wrong', { name: 'Materials', format: '$#,##0' }],
+        rows: [['Harl dunes', 'Route posts buried', 400], ['Kell Wood', 'Boardwalk rotting', 6800], ['Scar Cove', 'Cliff fence missing', 1900], ['Tern Head', 'Steps washed out', 2300]],
+      } },
+      { region: 'aside', text: 'Materials only: the labor is given.' },
+    ],
+  }),
+  'table-beside': () => ({
+    title: 'Where the 2026 budget went',
+    blocks: [
+      { region: 'body', table: {
+        columns: ['Spent on', { name: 'Amount', format: '$#,##0' }],
+        rows: [['Timber and stone', 14200], ['Tools and repairs to them', 3100], ['Gate counters', 2400], ['Training and insurance', 1900]],
+      } },
+      { region: 'aside', text: 'Two dollars in three bought timber and stone. Nobody was paid to carry them.' },
+    ],
+  }),
+  code: () => ({
+    title: 'How a gate counter reports',
+    blocks: [
+      { region: 'body', code: { language: 'javascript', source: '// Out and back trips the gate twice.\nfunction walkers(passes) {\n  const back = passes.filter(isInbound);\n  return passes.length - back.length;\n}' } },
+      { region: 'aside', text: 'Each gate logs every pass. We count a walker once, on the way out.' },
+    ],
+  }),
+  hero: () => ({
+    title: 'One storm closed four sections',
+    blocks: [
+      { region: 'lead', ...metric('11', 'to reopen all four', undefined, { unit: 'days' }) },
+      { region: 'body', items: [
+        { text: 'Sixty fallen trees cleared', icon: 'lucide:axe' },
+        { text: 'Two stiles rebuilt', icon: 'lucide:hammer' },
+        { text: 'Forty volunteers, three weekends', icon: 'lucide:users' },
+      ] },
+      { region: 'media', ...photo('storm-over-meadow', 'portrait') },
+    ],
+  }),
+  dashboard: () => ({
+    title: 'The season at a glance',
+    blocks: [
+      { region: 'lead', ...metric('41,200', 'Walkers counted') },
+      { region: 'lead', ...metric('212', 'Warden reports') },
+      { region: 'lead', ...metric('1,940', 'Volunteer hours') },
+      { region: 'body', chart: { ...WALKERS_BY_MONTH.chart, type: 'line' } },
+      { region: 'body', table: { columns: ['Gate', { name: 'Walkers', format: '#,##0' }], rows: [['Scar Cove', 13800], ['Skerry Harbor', 11900], ['Tern Head', 9200], ['Harlmouth', 6300]] } },
+    ],
+  }),
+  team: () => ({
+    title: 'Three people to know',
+    blocks: [
+      { region: 'body', ...entry('Ines Calder', 'Path manager\nWalks every section once a season.') },
+      { region: 'body', ...entry('Tomas Reyle', 'Lead warden, north\nKeeps the route across the dunes.') },
+      { region: 'body', ...entry('Wren Okafor', 'Working parties\nBrings the tools and the soup.') },
+    ],
+  }),
+  logos: () => ({
+    title: 'With thanks to those who paid for the stone',
+    blocks: ['Harlmouth Parish', 'Tern Head Light Trust', 'Skerry Boatyard', 'Kell Wood Estate'].map((text) => ({ region: 'body', text })),
+  }),
+};
+
+/** The ids of the photographs a layout's sample shows, in slide order (empty when it shows none). */
+export function samplePhotos(id) {
+  const slide = SLIDES[id]?.();
+  const ids = [];
+  for (const block of slide?.blocks ?? []) {
+    if (!block.image) continue;
+    const found = [...dataUris].find(([, uri]) => uri === block.image.src);
+    if (found) ids.push(found[0]);
   }
-  if (id === 'dashboard') {
-    let charts = 0;
-    slide.blocks = slide.blocks.filter(block => !block.chart || ++charts <= 2);
-  }
-  if (!slide.blocks.length) delete slide.blocks;
-  deck.slides = [slide];
-  return deck;
+  return ids;
+}
+
+/** The record of a sample photograph (scripts/sample-photos/index.json): license, author, source page, sizes. */
+export function samplePhotoRecord(id) {
+  return PHOTOS.get(id);
+}
+
+/**
+ * The sample deck of a layout: one slide that names the layout, on the theme of the ground (`light`: studio, `dark`: night).
+ * The content is the same on both grounds.
+ */
+export function editorialDeck(id, record, { ground = 'light' } = {}) {
+  const theme = SAMPLE_THEMES[ground];
+  if (!theme) throw new Error(`unknown ground ${ground}: use light or dark`);
+  const authored = SLIDES[id]?.();
+  // A layout with no authored sample yet shows its name; test/editorial-previews.test.mjs fails until one is written.
+  const slide = { layout: id, ...(authored ?? { title: record?.name ?? id }) };
+  return {
+    name: `Layout sample ${id}`,
+    description: `Sample slide of the ${id} layout. ${SAMPLE_SUBJECT}.`,
+    language: 'en-US',
+    design: { theme },
+    slides: [slide],
+  };
+}
+
+/** Whether a layout has an authored sample. */
+export function hasSample(id) {
+  return Object.hasOwn(SLIDES, id);
 }

@@ -49,8 +49,8 @@ describe("the script default fonts (v0.35)", () => {
         assert.equal(resolved.sources[slot], "language");
       }
       assert.deepEqual(resolved.supplement, { script, heading, body });
-      // The Latin slots keep the deck's own scheme (the engine default, Aptos): a language never changes them.
-      assert.deepEqual([resolved.heading.latin, resolved.body.latin], ["Aptos Display", "Aptos"]);
+      // The Latin slots keep the deck's own scheme (the engine default, Figtree): a language never changes them.
+      assert.deepEqual([resolved.heading.latin, resolved.body.latin], ["Figtree", "Figtree"]);
       // The vocabulary and the gallery's language record say the same thing.
       assert.deepEqual(LANGUAGES.find((entry) => entry.tag === tag).fonts.powerpoint, { major: heading, minor: body });
       const language = catalogDisplay.languages[record];
@@ -62,7 +62,7 @@ describe("the script default fonts (v0.35)", () => {
   }
 
   test("the rule: the default font of every script outside Latin, Cyrillic and Greek ships with Windows by default", () => {
-    // Latin, Cyrillic and Greek text is in the deck's own font scheme (Aptos by default, an Office cloud font), not in a language default.
+    // Latin, Cyrillic and Greek text is in the deck's own font scheme (Figtree by default, studio's), not in a language default.
     const own = LANGUAGES.filter((language) => !["Latn", "Cyrl", "Grek"].includes(language.script));
     assert.equal(own.length, 27);
     for (const language of own) {

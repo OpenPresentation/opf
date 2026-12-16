@@ -12,7 +12,7 @@ const slate = (hex) => spread(hex) < 40 && !gray(hex);
 const funnel = { type: 'funnel', data: { columns: ['Stage', 'Accounts'], rows: [['Visited', 1200], ['Trial', 640], ['Qualified', 310], ['Won', 120]] } };
 let checks = 0;
 for (const colorScheme of ['cool-horizon', 'slate-gray']) {
-  const deck = { design: { theme: 'classic', colorScheme, fontScheme: 'roboto' }, slides: [{ title: 'Pipeline by stage', blocks: [{ chart: funnel }, { quote: { text: 'Teams already know where the friction is.', attribution: 'Program sponsor' } }] }] };
+  const deck = { design: { theme: 'studio', colorScheme, fontScheme: 'roboto' }, slides: [{ title: 'Pipeline by stage', blocks: [{ chart: funnel }, { quote: { text: 'Teams already know where the friction is.', attribution: 'Program sponsor' } }] }] };
   const svg = toSvg(deck, 1, { trace: true }), stages = fills(svg, 'slides.0.blocks.0.chart.data.rows.');
   assert.ok(stages.length >= 4, `${colorScheme}: ${stages.length} stage fills`);
   if (colorScheme === 'slate-gray') assert.ok(stages.every(slate), `${colorScheme}: the scheme is slate, so are its stages, not a context gray (${stages})`);

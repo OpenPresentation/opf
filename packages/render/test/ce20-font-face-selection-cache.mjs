@@ -39,7 +39,7 @@ const faces = [face('Chosen'), face('Chosen', 700), face('Chosen', 400, true), f
   assert.deepEqual(families(analysis.faces(deck(), {}, registry)), ['Other'], 'changed aliases are current');
   registry.faces.push(face('Requested'), face('Requested', 700));
   assert.deepEqual(families(analysis.faces(deck(), {}, registry)), ['Requested'], 'newly held faces win over aliases');
-  const aptos = {name: 'Policy', slides: [{title: 'Heading', text: 'Body'}]};
+  const aptos = {name: 'Policy', design: {fontScheme: {major: 'Aptos Display', minor: 'Aptos'}}, slides: [{title: 'Heading', text: 'Body'}]};
   const policy = {faces: [face('Intos'), face('Intos Display', 700), ...faces], policy: 'none'};
   assert.deepEqual(families(analysis.faces(aptos, {}, policy)), ['Aptos', 'Aptos Display']);
   policy.policy = 'metric';
