@@ -18,7 +18,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-10 | CR 15: translations and localized date names | [Below](#fr-10-translations-and-localized-date-names-cr-15) | done |
 | FR-11 | What a validator says about a key it does not know | [Below](#fr-11-what-a-validator-says-about-a-key-it-does-not-know) | done |
 | FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | in-progress |
-| FR-13 | F5: Typography keys (tracking, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
+| FR-13 | F5: Typography keys (letter spacing, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
 | FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
 | FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `anchor`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
 | FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | in-progress |
@@ -377,7 +377,7 @@ Tracked capitals, light and semibold weights and loose or tight leading are the 
 
 Acceptance:
 
-- On `TextRun` and as block defaults: `weight` (100 to 900), `tracking` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
+- On `TextRun` and as block defaults: `fontWeight` (100 to 900), `letterSpacing` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
 - `design.tag: { weight, color, letterSpacing, caps, size }` styles the eyebrow; its `chip` (F5), moved from FR-12, is left to the title PR (opf#1690) (decisions.md).
 - `weight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
 - PowerPoint: `spc`, `cap`, `a:lnSpc`, `a:spcBef`; a weight other than regular or bold is written as the face name (for example "Roboto Light"); the importer reads them back.
