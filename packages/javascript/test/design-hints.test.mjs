@@ -26,7 +26,8 @@ test('the shared key list; the helper is an engine name on the composition entry
   assert.equal(root.resolveDesignHints, undefined);
 });
 
-for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
+// align (FR-17) resolves slide > layout record > deck > theme; it has its own tests below.
+for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS).filter(([key]) => key !== 'align')) {
   test(`${key}: layout only, deck over layout, slide over deck`, () => {
     const record = layout('l')({[key]: layoutValue});
     const slide = {title: 'T', text: 'Body', layout: 'l'};
@@ -58,6 +59,40 @@ for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
     assert.equal(composeSlide({...slide, design: {[key]: layoutValue}}, {layout: record, presentation: {design: {[key]: otherValue}}}).design[key], layoutValue);
   });
 }
+
+// FR-17 (Codex, 2026-12-16, on the owner's delegation): every design field resolves slide > layout record > deck > theme, and
+// design.align follows exactly that order.
+test('align: the slide over the layout record', () => {
+  const record = layout('l')({align: 'center'});
+  const slide = {title: 'T', text: 'Body', layout: 'l', design: {align: 'end'}};
+  const hints = resolveDesignHints({slide, layout: record, presentation: {design: {align: 'start'}}, theme: {design: {align: 'start'}}, slideIndex: 2});
+  assert.deepEqual([hints.align, hints.sources.align, hints.paths.align], ['end', 'slide', 'slides.2.design.align']);
+  assert.equal(composeSlide(slide, {layout: record, presentation: {design: {align: 'start'}}}).design.align, 'end');
+});
+
+test('align: the layout record over the deck', () => {
+  const record = layout('l')({align: 'center'});
+  const slide = {title: 'T', text: 'Body', layout: 'l'};
+  const hints = resolveDesignHints({slide, layout: record, presentation: {design: {align: 'end'}}, slideIndex: 2});
+  assert.deepEqual([hints.align, hints.sources.align, hints.paths.align], ['center', 'layout', 'slides.2.layout']);
+  // A host that resolves the deck value itself gets the same answer.
+  assert.equal(resolveDesignHints({slide, layout: record, deck: {align: 'end'}}).align, 'center');
+  const composed = composeSlide(slide, {layout: record, presentation: {design: {align: 'end'}}});
+  assert.equal(composed.design.align, 'center');
+  assert.equal(alignments(composed).text, 'center');
+  // Without the layout record's align the deck's answers.
+  assert.equal(resolveDesignHints({slide, layout: layout('plain')({}), presentation: {design: {align: 'end'}}}).align, 'end');
+});
+
+test('align: the deck over the theme', () => {
+  const slide = {title: 'T', text: 'Body'};
+  const hints = resolveDesignHints({slide, presentation: {design: {align: 'end'}}, theme: {design: {align: 'center'}}});
+  assert.deepEqual([hints.align, hints.sources.align], ['end', 'deck']);
+  const themed = resolveDesignHints({slide, presentation: {design: {}}, theme: {design: {align: 'center'}}});
+  assert.deepEqual([themed.align, themed.sources.align], ['center', 'theme']);
+  // The layout record is above the theme too.
+  assert.equal(resolveDesignHints({slide, layout: layout('l')({align: 'end'}), theme: {design: {align: 'center'}}}).align, 'end');
+});
 
 test('a value the schema does not allow is skipped so the next level answers', () => {
   const hints = resolveDesignHints({slide: {design: {align: 'justify', contentBox: 'yes'}}, presentation: {design: {align: 'middle'}}, layout: layout('l')({align: 'center', contentBox: true})});

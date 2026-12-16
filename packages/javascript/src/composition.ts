@@ -7285,7 +7285,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       ? itemAlignment(hints.titleAlignment) : itemAlignment(hints.align)) ?? (field === 'metric' ? 'center' : 'left'));
   // FR-17: the `align` (start, center, end) the author wrote for a text, quote or metric block, as the logical alignment composition uses
   // (left is the start edge): the block's own, else the nearest group's around it (`groupAlign`, collect). The nearest wins, and it wins over
-  // the slide's, the deck's, the theme's and the layout's design.align and over every rule that picks an alignment for the block (a centered
+  // the slide's, the layout record's, the deck's and the theme's design.align and over every rule that picks an alignment for the block (a centered
   // layout's start-aligned column, a metric's start alignment beside other blocks). A list keeps its bullets at the start edge and a shape
   // its centered text: neither takes a group's `align`.
   const authoredAlignment = (node: Pending): 'left' | 'center' | 'right' | undefined => node.field === 'text' || node.field === 'metric' || node.field === 'quote' ? itemAlignment(record(node.payload).align ?? node.groupAlign) : undefined;

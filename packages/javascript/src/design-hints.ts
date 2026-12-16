@@ -84,7 +84,8 @@ const object = (value: unknown): Record<string, unknown> => value && typeof valu
 /**
  * Resolves the shared design keys with one merge, per key, the slide winning: the slide's `design`, then the
  * deck's `design` (or the host's `deck` values), then the resolved theme record's `design` (THEME_DESIGN_KEYS only;
- * new in 0.19), then the resolved layout record's `design`. A key none of them
+ * new in 0.19), then the resolved layout record's `design`. `align` (FR-17) takes the layout record's second: the slide's,
+ * the layout record's, the deck's (or the host's), then the theme's. A key none of them
  * sets stays absent. A value the schema does not allow for its key is skipped, so the next level answers. Composition, the renderer, the PPTX exporter and the audit all take their values from here
  * (`SlideComposition.design`), so they cannot disagree.
  */
@@ -99,6 +100,9 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   };
   for (const key of DESIGN_HINT_KEYS) {
     if (accepts(key, slide[key])) set(key, slide[key], 'slide', `slides.${index}.design.${key}`);
+    // FR-17: design.align resolves slide > layout record > deck > theme (Codex, 2026-12-16, on the owner's delegation), so a layout
+    // record that sets align wins over the deck's and the theme's.
+    else if (key === 'align' && accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
     else if (accepts(key, host[key])) set(key, host[key], 'deck', `design.${key}`);
     else if (accepts(key, deck[key])) set(key, deck[key], 'deck', `design.${key}`);
     else if (themeKeys.has(key) && accepts(key, theme[key])) set(key, theme[key], 'theme', slide.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme');
