@@ -599,7 +599,11 @@ describe("the bundled sources", () => {
 		// Reviewed for the surfaces (FR-14) on 2026-12-16 after the merge with origin/main 255147cec: 1,566,521 exact bytes, under the limit
 		// above, which stays (FR-14's earlier raise to 1,599,000 is dropped).
 		// Re-checked after the merge with origin/main ffa628e64 (FR-20): 1,575,336 exact bytes, under the limit, which stays.
-		assert.ok(bytes < 1_595_000, `${bytes} bytes of documentation`);
+		// Reviewed for the title keys (opf#1690) on 2026-12-16 (vetoable): 1,621,655 exact bytes on the branch head 07db2ccd3 (CI), over
+		// 1,595,000. The title keys document design.title, design.subtitle and design.opener, the title rule and the one design order, and
+		// opf fix's keep step, so the limit comes back to the 3% headroom over the head's bytes, rounded up to 1,000 bytes: 1,671,000. FR-12
+		// raises this limit too: whichever of the two lands second takes the larger measured value (measured + 3%, rounded up to 1,000 bytes).
+		assert.ok(bytes < 1_671_000, `${bytes} bytes of documentation`);
 	});
 });
 
