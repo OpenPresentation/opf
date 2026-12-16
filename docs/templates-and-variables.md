@@ -70,7 +70,7 @@ Color variables are unchanged: `"risk": "#B42318"` or `{ "type": "color", "value
 
 ### Number formats
 
-A pattern is an optional literal prefix, a numeric part of `#`, `0`, `,` and `.`, and an optional literal suffix. `0` pads digits, `#` is optional, a comma groups thousands, the digits after the point fix the decimals (`0` required, `#` optional), and a `%` in the prefix or suffix scales by 100. Rounding is half away from zero in decimal (`1.005` with `0.00` is `1.01`). Separators are English. With no pattern a number prints in its shortest decimal form.
+A pattern is an optional literal prefix, a numeric part of `#`, `0`, `,` and `.`, and an optional literal suffix. `0` pads digits, `#` is optional, a comma groups thousands, the digits after the point fix the decimals (`0` required, `#` optional), and a `%` in the prefix or suffix scales by 100. Literal text may be quoted as in Excel (FR-20): text inside double quotes (`$#,##0"m"` shows `$12m`) and one character after a backslash (`0\k` shows `12k`) print as themselves, without the quotes or the backslash, and a quoted or escaped `%`, `#`, `0`, `,`, `.` or `;` is text (it does not scale, read as a placeholder or start a section). A quote that is not closed or a backslash at the end is a `number-format-invalid` error. Rounding is half away from zero in decimal (`1.005` with `0.00` is `1.01`). Separators are English. With no pattern a number prints in its shortest decimal form.
 
 | Pattern | Value | Result |
 | --- | --- | --- |

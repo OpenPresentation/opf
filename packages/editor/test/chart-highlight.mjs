@@ -122,4 +122,20 @@ assert.deepEqual(readChartOptions({ type: "column", data: { src: "asset:missing"
   assert.equal(prepareChartOptions(document, C, { highlight: null }).changed, false);
 }
 
+// FR-20: the highlight's own colors survive a change of its names, a change can set or remove one, and colorBy and colorContrast survive
+// every chart option patch.
+{
+  const editor = session("column", { colorBy: "category", colors: ["#F4C2C2", "#C9E4CA", "#C6D8F0"], colorContrast: "adjust", highlight: { categories: ["Q2"], color: "accent2", mutedColor: "#D6D3D1" } });
+  setChartOptions(editor, C, { highlight: { categories: ["Q3"] } });
+  const chartNow = () => editor.presentation.slides[0].blocks[0].chart;
+  assert.deepEqual(chartNow().highlight, { categories: ["Q3"], color: "accent2", mutedColor: "#D6D3D1" }, "the colors stay with the new names");
+  setChartOptions(editor, C, { highlight: { mutedColor: null, color: "#C2410C" } });
+  assert.deepEqual(chartNow().highlight, { categories: ["Q3"], color: "#C2410C" }, "one color set, one removed");
+  assert.throws(() => setChartOptions(editor, C, { highlight: { color: 7 } }), /must be a color/);
+  setChartOptions(editor, C, { legend: "bottom", dataLabels: true });
+  assert.equal(chartNow().colorBy, "category");
+  assert.equal(chartNow().colorContrast, "adjust");
+  assert.deepEqual(chartNow().colors, ["#F4C2C2", "#C9E4CA", "#C6D8F0"]);
+}
+
 console.log("Chart highlight (editor): series and categories edit as one undoable patch, follow core's support table and the chart's own names, redraw in the preview and survive the PPTX round trip.");

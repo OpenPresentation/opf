@@ -61,3 +61,36 @@ export function applyChartSchemeColors(xml, palette, schemes, {circular = false}
     return rewrite(ser, index);
   });
 }
+
+/**
+ * FR-20 (E5): the alpha (DrawingML thousandths of a percent, 0 to 100000) of each palette color written with an alpha byte (#RRGGBBAA),
+ * undefined for an opaque color; undefined when no color has alpha.
+ */
+export function chartPaletteAlphas(palette) {
+  const alphas = palette.map(color => {
+    const match = /^#?[0-9a-f]{6}([0-9a-f]{2})$/i.exec(String(color ?? '').trim());
+    return match ? Math.round(Number.parseInt(match[1], 16) / 255 * 100000) : undefined;
+  });
+  return alphas.some(alpha => alpha !== undefined && alpha < 100000) ? alphas : undefined;
+}
+
+/**
+ * FR-20 (E5): a series (or, by category, a point) whose palette color has alpha gets `<a:alpha>` on its fill and line colors, so a
+ * transparent series ('#FFFFFF00', the offset of a floating bar) stays invisible in PowerPoint as in the preview. Matched by position like
+ * {@link applyChartSchemeColors}; only shape properties (c:spPr) are touched.
+ */
+export function applyChartSeriesAlpha(xml, palette, alphas, {byPoint = false} = {}) {
+  if (!alphas) return xml;
+  let seriesIndex = 0;
+  const withAlpha = (block, colorIndex) => {
+    const alpha = alphas[colorIndex], hex = palette[colorIndex];
+    if (alpha === undefined || alpha >= 100000 || !hex) return block;
+    const color = new RegExp(`<a:srgbClr val="${hex6(hex).slice(0, 6)}"\\s*/>`, 'gi');
+    return block.replace(/<c:spPr>[\s\S]*?<\/c:spPr>/g, properties => properties.replace(color, match => `${match.replace(/\s*\/>$/, '>')}<a:alpha val="${alpha}"/></a:srgbClr>`));
+  };
+  return xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
+    const index = seriesIndex++;
+    if (byPoint) return ser.replace(/<c:dPt>[\s\S]*?<\/c:dPt>/g, point => withAlpha(point, Number(/<c:idx val="(\d+)"\/>/.exec(point)?.[1])));
+    return withAlpha(ser, index);
+  });
+}

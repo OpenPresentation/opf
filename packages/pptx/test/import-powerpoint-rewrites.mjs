@@ -199,7 +199,9 @@ let checks = 0;
 {
   const BEFORE = {
     charts: '576cb4ed7f1ead5874d3ab85f179e6e7f719f1653c509e64f673f113f9f57e7b',
-    breaks: '8102a369145aeecef624ea50383f356931409a7f8acc69bc5696d6b92e662c79',
+    // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
+    // 0.7973); nothing else in the deck moves.
+    breaks: 'b2a43e9c7eed6f43ae77b1f0bfcd62fb3dcf72ee0e5fd0d4b51e0fdc5f12f165',
     tables: 'c5ea1b2fed29d7d8ddff9c38955b00353b98831cac923699f799ec0c54c8a2d5',
     backgrounds: 'f9231ac12ee6f84ce957ec0a4c39d0cb2a558cf21abe2cacb2701f1f6afd032c'
   };

@@ -31,6 +31,8 @@ function typeOf(schema) {
   if (schema.const !== undefined) return `const:${JSON.stringify(schema.const)}`;
   if (schema.enum) return `enum:${schema.enum.map(String).join(" | ")}`;
   if (schema.oneOf) return `oneOf:${schema.oneOf.map(typeOf).join(" / ")}`;
+  // An object whose anyOf only adds constraints (`{ required: [...] }` branches) is an object, not a union of forms.
+  if (schema.anyOf && schema.type && schema.anyOf.every((branch) => typeOf(branch) === "schema")) return Array.isArray(schema.type) ? schema.type.join(" | ") : schema.type;
   if (schema.anyOf) return `anyOf:${schema.anyOf.map(typeOf).join(" / ")}`;
   if (schema.allOf) return `allOf:${schema.allOf.map(typeOf).join(" + ")}`;
   if (schema.type === "array") return `array<${typeOf(schema.items)}>`;

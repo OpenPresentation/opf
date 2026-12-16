@@ -63,8 +63,13 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Trend", chart: { type: "line", alt: "Fourteen series", data: SERIES(14) } },
     { title: "Trend", chart: { type: "line", alt: "Two series", data: SERIES(2) } },
   ),
-  "opf/chart-colors-adjusted": ex(
-    "Use a color that resolves (a hex color, a scheme color or a declared `var:`) and has at least 3:1 contrast against the slide background, or remove `colors` to use the palette.",
+  "opf/chart-color-contrast": ex(
+    "Use a color with at least 3:1 contrast against what the chart stands on (the slide background, or the card of a chart in a card), set `colorContrast` to `adjust`, or remove `colors` to use the palette.",
+    { title: "Revenue", chart: { ...CHART, colors: ["#F4F0FF"] } },
+    { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
+  ),
+  "opf/chart-color-unresolved": ex(
+    "Use a color that resolves: a hex color, a scheme color such as `accent2`, or the id of a color variable the deck defines (`var:<id>`).",
     { title: "Revenue", chart: { ...CHART, colors: ["var:missing"] } },
     { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
   ),
@@ -117,6 +122,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Put the icon on an entry, metric or group it can mark (a first-level entry of an unnumbered list), or give the slide room for its chips.",
     { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", items: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }], numbering: "arabic" }] },
     { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", items: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }] }] },
+  ),
+  "opf/heading-gap-ignored": ex(
+    "Give the slide a heading over its body, or remove `headingGap`: it is the space between the heading group and the body.",
+    { blocks: [{ text: "Riders wait longest at transfers." }, { text: "Evening service runs every fifteen minutes." }], composition: { headingGap: 0.02 } },
+    { title: "What riders told us", blocks: [{ text: "Riders wait longest at transfers." }, { text: "Evening service runs every fifteen minutes." }], composition: { headingGap: 0.02 } },
   ),
   "opf/shape-off-slide": ex(
     "Write `x` and `y` as fractions of the slide (0.7 for 70%), so at least part of the shape is on it; a shape may hang over an edge.",

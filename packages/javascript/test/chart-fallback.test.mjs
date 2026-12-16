@@ -135,6 +135,27 @@ describe('LH-33: sibling charts of one unit share their value axis', () => {
 		assert.deepEqual(charts[0].chart.valueAxis, charts[1].chart.valueAxis);
 		assert.equal(charts[0].chart.valueAxis.max >= 70, true);
 	});
+
+	test('FR-20 (E5): charts of two dimensions keep their own axes even with one format', () => {
+		const make = (category, rows, axis) => ({ value: { type: 'column', data: { columns: [category, { name: 'Fee', format: '$#,##0' }], rows } }, chart: { valueAxis: axis } });
+		const byTier = make('Tier', [['Basic', 55], ['Plus', 98]], { min: 0, max: 100, majorUnit: 20 });
+		const byRoom = make('Room', [['Small', 11], ['Large', 31]], { min: 0, max: 35, majorUnit: 5 });
+		assert.deepEqual(shareSiblingChartAxes([byTier, byRoom]), []);
+		assert.deepEqual(byTier.chart.valueAxis, { min: 0, max: 100, majorUnit: 20 });
+		assert.deepEqual(byRoom.chart.valueAxis, { min: 0, max: 35, majorUnit: 5 });
+		// The same dimension, named with another case, is one unit.
+		const again = make('room', [['Small', 60], ['Large', 80]], { min: 0, max: 100, majorUnit: 20 });
+		const room = make('Room', [['Small', 11], ['Large', 31]], { min: 0, max: 35, majorUnit: 5 });
+		assert.equal(shareSiblingChartAxes([again, room]).length, 1);
+		assert.deepEqual(room.chart.valueAxis, again.chart.valueAxis);
+		// In a slide, from composeSlide, in both engines (they draw and write valueAxis).
+		const slide = { title: 'Two dimensions', blocks: [
+			{ chart: { type: 'column', data: { columns: ['Tier', { name: 'Fee', format: '$#,##0' }], rows: [['Basic', 55], ['Plus', 98]] } } },
+			{ chart: { type: 'column', data: { columns: ['Room', { name: 'Fee', format: '$#,##0' }], rows: [['Small', 11], ['Large', 31]] } } },
+		] };
+		const charts = composeSlide(slide).items.filter((item) => item.field === 'chart');
+		assert.notDeepEqual(charts[0].chart.valueAxis, charts[1].chart.valueAxis);
+	});
 });
 
 describe('LH-35: chart-color-only checks lightness', () => {
