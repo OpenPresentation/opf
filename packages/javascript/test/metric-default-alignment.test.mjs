@@ -89,15 +89,16 @@ test('slide, host, deck, theme and layout precedence remains explicit for metric
   const options={align:'end',presentation:{design:{align:'center'}},themeDesign:{align:'end'},layout:{...gallery.layouts.metrics,design:{align:'start'}}};
   const alignment=()=>metrics(composeSlide(slide,options))[0].metricLayout.alignment;
   assert.equal(alignment(),'left');
+  // FR-17: design.align resolves slide > layout record > host > deck > theme, so the layout record's start now ranks above the host's end.
   delete slide.design;
+  assert.equal(alignment(),'left');
+  delete options.layout.design.align;
   assert.equal(alignment(),'right');
   delete options.align;
   assert.equal(alignment(),'center');
   delete options.presentation.design.align;
   assert.equal(alignment(),'right');
   delete options.themeDesign.align;
-  assert.equal(alignment(),'left');
-  delete options.layout.design.align;
   assert.equal(alignment(),'center');
 });
 
