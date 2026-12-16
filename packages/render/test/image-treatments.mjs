@@ -51,6 +51,8 @@ for (const treatment of TREATMENTS) {
   if (['side-by-side', 'rounded-card'].includes(slug)) for (const slide of document.slides) slide.composition = { ...slide.composition, maxFontSizePx: LONE_DISPLAY_SIZES.text };
   // LH-188: and they predate the length-keyed ceilings of a one-message slide: the message stops at its former display size (MESSAGE_DISPLAY_SIZE).
   else for (const slide of document.slides) slide.composition = { ...slide.composition, maxFontSizePx: MESSAGE_DISPLAY_SIZE };
+  // FR-16: and they predate the 36 px automatic heading gap: the body sits under the headings at the slide's gap (1/30, 24 px).
+  for (const slide of document.slides) slide.composition = { headingGap: 1 / 30, ...slide.composition };
   // LH-164: a slide that is one short message takes the accent surface; these documents compare pixels with the 0.14 renders, which have the deck's own surface, stated here as the slide's variant.
   if (treatment.watermark) for (const slide of document.slides) slide.design = { variant: resolveSlideContext({ ...document, slides: [{ ...slide, subtitle: 'Plain surface' }] }, 0, {}).resolved.roles.variant, ...slide.design };
   const diagnostics = [];

@@ -208,7 +208,7 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
       body.append(sides);
     }
     // FR-16: the space between a slide's headings and its body; groups have no heading group.
-    if (node.kind === "slide") body.append(numberField("Heading gap", current.headingGap, { min: 0, max: 0.2, step: 0.01, name: "headingGap", help: "Space between the headings and the body, a share of the slide's shorter side (0 to 0.2; empty uses the gap)", onCommit: (value) => write({ ...current, headingGap: value }, `Heading gap set to ${value ?? "auto"}`) }));
+    if (node.kind === "slide") body.append(numberField("Heading gap", current.headingGap, { min: 0, max: 0.2, step: 0.01, name: "headingGap", help: "Space between the headings and the body, a share of the slide's shorter side (0 to 0.2; empty uses 0.05, or the gap where 0.05 would cost a type size)", onCommit: (value) => write({ ...current, headingGap: value }, `Heading gap set to ${value ?? "auto"}`) }));
     // Track weights exist in Row, Column and Grid; Auto has none to set.
     if (mode !== "auto" && container.tracks?.length >= 2) {
       const weights = el("div", `${p}-weights`, { role: "group", "aria-label": "Track weights" });

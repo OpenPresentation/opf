@@ -391,7 +391,8 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
       const kept = { ...record, regions: keepAll(record.regions).map((region) => (filledRule && region.rule ? (({ rule, ...rest }) => rest)(region) : region)) };
       const slide = { title: 'Title', subtitle: 'Subtitle', blocks: [{ image: 'https://example.com/band.png', placement: placements[0] }] };
       // `fill: false`: the placeholders hold the role sizes; LH-129 grows the headings of a slide whose headings are its message.
-      const composed = composeSlide(slide, { layout: kept, presentation, fill: false });
+      // FR-16: the placeholders are the regions at the preferred heading gap (0.05); a slide that falls back to its gap draws 12 px apart.
+      const composed = composeSlide({ ...slide, composition: { headingGap: 0.05 } }, { layout: kept, presentation, fill: false });
       const { areas } = composeLayoutAreas(record, { presentation, placements });
       for (const region of composed.regions) assert.deepEqual(areas.find((area) => area.name === region.name).box, region.box, `${id} ${region.name}`);
       assert.deepEqual(areas.find((area) => area.name === 'title').box, composed.headingAreas.find((area) => area.name === 'title').box, `${id} title`);

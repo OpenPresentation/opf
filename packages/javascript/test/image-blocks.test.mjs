@@ -118,7 +118,8 @@ const fixture = JSON.parse(readFileSync(new URL('../../../docs/fixtures/image-tr
 const golden = JSON.parse(readFileSync(new URL('./fixtures/image-treatments-0.14.json', import.meta.url), 'utf8')).treatments;
 const composeTreatment = (slide, override = {}) => {
   const index = fixture.slides.indexOf(slide);
-  const presentation = { ...fixture, slides: fixture.slides.map((entry, at) => (at === index ? { ...entry, ...override } : entry)) };
+  // FR-16: the frozen 0.14 boxes predate the 36 px automatic heading gap, so the slide states the gap it had (1/30, 24 px).
+  const presentation = { ...fixture, slides: fixture.slides.map((entry, at) => (at === index ? { ...entry, composition: { headingGap: 1 / 30, ...entry.composition }, ...override } : entry)) };
   const context = resolveSlideContext(presentation, index);
   // `fill: false`: the frozen 0.14 headings are at their role sizes; LH-129 grows the headings of a slide with no body (a cover).
   return composeSlide(presentation.slides[index], { ...context.options, fill: false });

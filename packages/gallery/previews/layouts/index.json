@@ -46,12 +46,12 @@
     {
       "id": "text",
       "file": "text.svg",
-      "bytes": 4650
+      "bytes": 4656
     },
     {
       "id": "list",
       "file": "list.svg",
-      "bytes": 7452
+      "bytes": 6178
     },
     {
       "id": "list-beside",
@@ -121,7 +121,7 @@
     {
       "id": "chevrons",
       "file": "chevrons.svg",
-      "bytes": 2286
+      "bytes": 2288
     },
     {
       "id": "vertical-process",

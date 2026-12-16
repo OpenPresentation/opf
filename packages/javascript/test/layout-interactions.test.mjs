@@ -203,7 +203,8 @@ test('LH-48 with LH-43 and LH-64: an under-filled row of cards grows at one size
     assert.ok(sizes[0] > kept.items.find((item) => item.frameBox).text.fontSize, `${direction}: grown`);
     assert.equal(new Set(cards.map((item) => item.frameBox.height)).size, 1, `${direction}: one card height (LH-64)`);
     const title = result.items.find((item) => item.field === 'title').box, end = result.contentBox.y + result.contentBox.height;
-    const card = cards[0].frameBox, above = card.y - (title.y + title.height), below = end - (card.y + card.height);
+    // FR-16: the space under the headings starts the automatic heading gap (36 px) below the title.
+    const card = cards[0].frameBox, above = card.y - (title.y + title.height + 36), below = end - (card.y + card.height);
     assert.ok(Math.abs(above - below) < 30, `${direction}: centered (${above} above, ${below} below)`);
   }
 });

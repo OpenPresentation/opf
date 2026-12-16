@@ -6055,16 +6055,60 @@ const HEADING_GAP_PX = 36;
  * HEADING_GAP_PX; a `{ used }` probe records whether the wider gap moved a body, so a slide it moves nothing on is composed once.
  */
 const HEADING_GAP = Symbol('opf.headingGap');
+/** FR-16: the fields whose frame a wider heading gap may narrow, as a height-bound picture or chart is drawn a little narrower. */
+const HEIGHT_BOUND_FIELDS = new Set(['image', 'video', 'embed', 'chart', 'diagram']);
+/**
+ * FR-16: what the body is drawn in: every item and its card frame, list column, tile, emphasis card and group, keyed in order, and
+ * whether its column and width count (all but a height-bound picture, video, embed, chart or diagram, which may draw a little narrower
+ * under a wider gap).
+ */
+function bodyFrames(result: SlideComposition): [string, LayoutBox, boolean][] {
+  const frames: [string, LayoutBox, boolean][] = [];
+  for (const item of result.items) {
+    // The item's own box (a text set to a narrower reading measure inside the same card) and its card frame.
+    frames.push([`item\u0000${item.path}\u0000${item.field}`, item.box, !HEIGHT_BOUND_FIELDS.has(item.field)]);
+    if (item.frameBox) frames.push([`frame\u0000${item.path}\u0000${item.field}`, item.frameBox, true]);
+    item.listColumns?.forEach((column, index) => frames.push([`column\u0000${item.path}\u0000${index}`, column.box, true]));
+  }
+  for (const steps of result.steps ?? []) steps.chips?.forEach((chip, index) => frames.push([`chip\u0000${chip.path}\u0000${index}`, chip.box, true]));
+  if (result.emphasis) frames.push([`emphasis\u0000${result.emphasis.path}`, result.emphasis.box, true]);
+  for (const group of result.groups) frames.push([`group\u0000${group.path}`, group.box, true]);
+  return frames;
+}
+/**
+ * FR-16: whether the wider gap only moved the body down: the same items, list columns, tiles and cards, none of them higher, and each
+ * of them (but a height-bound picture or chart) in the same column at the same width, a text inside its card included (LH-10's reading
+ * measure). Card grids (the `list` layout's 2 x 2 icon cards becoming four narrow
+ * columns) and LH-52's centered row (a row of shapes that fills just under SPLIT_FILL of the body at the gap and just over it at 36 px,
+ * so it leaves the middle for the top of the body) change none of the sizes, designs or findings the fallback reads.
+ */
+function sameArrangement(wide: SlideComposition, narrow: SlideComposition): boolean {
+  const before = bodyFrames(narrow), after = bodyFrames(wide);
+  if (before.length !== after.length) return false;
+  const was = new Map<string, LayoutBox[]>();
+  for (const [key, box] of before) was.set(key, [...(was.get(key) ?? []), box]);
+  const seen = new Map<string, number>();
+  return after.every(([key, box, strict]) => {
+    const index = seen.get(key) ?? 0, old = was.get(key)?.[index];
+    seen.set(key, index + 1);
+    if (!old || box.y < old.y - .5) return false;
+    return !strict || (Math.abs(box.x - old.x) <= .5 && Math.abs(box.width - old.width) <= .5);
+  });
+}
 /**
  * FR-16: whether the composition with the preferred heading gap holds against the one with the slide's gap: it costs no text a size
  * (headings, body, the parts of quotes, metrics, code and timelines, table cells), no arrangement its design (a pyramid that fits
- * PowerPoint's Basic Pyramid at the gap does not become OPF's stepped pyramid for 12 px) and adds no finding (overflow, an unplaced
- * block, a small cell), so it paginates no differently.
+ * PowerPoint's Basic Pyramid at the gap does not become OPF's stepped pyramid for 12 px), keeps the body's arrangement (sameArrangement)
+ * and adds no finding (overflow, an unplaced block, a small cell), so it paginates no differently. A picture or chart track keeps its kind.
  */
 function wideGapHolds(wide: SlideComposition, narrow: SlideComposition, options: ComposeSlideOptions): boolean {
   if (overflowCount(wide) > overflowCount(narrow)) return false;
-  const designs = new Map((narrow.arrangements ?? []).map(entry => [entry.path, entry.design]));
-  if ((wide.arrangements ?? []).length !== designs.size || wide.arrangements?.some(entry => designs.get(entry.path) !== entry.design)) return false;
+  if (!sameArrangement(wide, narrow)) return false;
+  // An arrangement keeps its design and the reason it has it (`instead`: why PowerPoint's design was not drawn), and a picture or chart
+  // track (LH-80, LH-49) stays the track it was.
+  const designs = new Map((narrow.arrangements ?? []).map(entry => [entry.path, `${entry.design}\u0000${entry.instead ?? ''}`]));
+  if ((wide.arrangements ?? []).length !== designs.size || wide.arrangements?.some(entry => designs.get(entry.path) !== `${entry.design}\u0000${entry.instead ?? ''}`)) return false;
+  if (wide.track?.kind !== narrow.track?.kind) return false;
   const before = drawnSizes(narrow), after = drawnSizes(wide);
   if ([...before].some(([key, size]) => (after.get(key) ?? 0) < size - FONT_GRID_EPSILON) || shrinks(wide, narrow, options)) return false;
   const findings = new Set(narrow.diagnostics.map(entry => `${entry.code}\u0000${entry.path}`));
@@ -9911,6 +9955,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const chart = node.field === 'chart' ? composeChart(node, box, settings) : undefined;
     const diagram = node.field === 'diagram' ? composeDiagram(node, box, settings, anchor) : undefined;
     if (caption && diagram && !diagram.issue) settleCaption(caption, diagram.box, anchor);
+    // A panel whose height is its code's: the panel box takes the rounded height, so the code's bounds take it too (502.92, not
+    // 502.91999999999996 under the 36 px heading gap, FR-16).
+    if (codeLayout && !codeLayout.overflow && Math.abs(codeLayout.bounds.height - round(codeLayout.bounds.height)) < 1e-6) codeLayout = { ...codeLayout, bounds: { ...codeLayout.bounds, height: round(codeLayout.bounds.height) } };
     items.push({ path: node.path, field: node.field, type: node.type, value: node.value, payload: node.payload, box:codeLayout&&!codeLayout.overflow?{...acceptedBox(box),height:Math.min(acceptedBox(box).height,round(codeLayout.bounds.height))}:internal?acceptedBox(box):box, ...(image ? {image} : {}), ...(chart ? {chart} : {}), ...(diagram ? {diagram} : {}),
       ...(frameBox && !emphasized ? {frameBox} : {}),
       text, ...(node.field === 'text' && text && 'richLines' in text && runInOf(node.value) ? {runs: runInOf(node.value)!} : {}), textStyle: body?.style ?? styleFor(node.field,node.path), composition: settings, alignment: tile || (metricLayout && metricStarts(node)) ? 'left' : alignment, ...(quoteLayout?{quoteLayout}:{}), ...(codeLayout?{codeLayout}:{}), ...(metricLayout?{metricLayout}:{}), ...(node.metricRecord?{metricRecord:node.metricRecord}:{}), ...(timelineLayout?{timelineLayout}:{}),

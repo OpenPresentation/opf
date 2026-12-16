@@ -332,8 +332,8 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     // At the role sizes (fill: false): the empty layout's placeholders hold the role-size heading, which LH-129 grows on a filled cover.
     const geometry = composeSlide(context.slide, {...context.options, recompose: false, fill: false});
     const shapes = placeholders(text(parts, layoutOf(parts, index + 1)));
-    // FR-16: the empty layout takes the preferred heading gap (36 px); a slide whose regions would set text smaller with it falls back to
-    // the gap, so its regions sit 12 px higher than the placeholders. The placeholders are the regions the slide composes to at 36 px.
+    // FR-16: the empty layout takes the preferred heading gap (36 px); a slide that falls back to its gap (smaller text, another arrangement
+    // or a new finding at 36 px) draws its regions 12 px apart from them. The placeholders are the regions the slide composes to at 36 px.
     const wide = composeSlide({...context.slide, composition: {...context.slide.composition, headingGap: 0.05}}, {...context.options, recompose: false, fill: false});
     for (const region of geometry.regions) {
       assert.equal(region.collapsed, undefined, `${slide.layout}.${region.name} is filled`);
@@ -343,7 +343,7 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
       assert.deepEqual(slide.layout === 'quote' ? [placed[0], placed[2]] : placed, slide.layout === 'quote' ? [expected[0], expected[2]] : expected, `${slide.layout}.${region.name} (contentBox ${contentBox}): the placeholder is the slide's region box`);
       compared++;
     }
-    const heading = geometry.headingAreas.find(area => area.name === 'title');
+    const heading = wide.headingAreas.find(area => area.name === 'title');
     const title = shapes.find(item => ['title', 'ctrTitle'].includes(item.type));
     const titleBox = boxOf(['cover', 'section'].includes(slide.layout) ? heading.parts.title : heading.box);
     assert.deepEqual(slide.layout === 'quote' ? [title.box[0], title.box[2]] : title.box, slide.layout === 'quote' ? [titleBox[0], titleBox[2]] : titleBox, `${slide.layout}: the title placeholder`);

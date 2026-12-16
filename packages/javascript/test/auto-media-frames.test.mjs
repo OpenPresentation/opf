@@ -75,7 +75,11 @@ test('a chart beside a takeaway is at most 4:3; one chart alone is unchanged', (
   assert.ok(beside.box.x + beside.box.width <= text.box.x && beside.box.height > beside.box.width * 0.7, `${beside.box.width} x ${beside.box.height}`);
   const alone = composeSlide({ title: 'T', blocks: [chart] }).items.find((item) => item.field === 'chart');
   assert.ok(alone.box.height <= alone.box.width * 0.75 + 0.01 || alone.box.width > alone.box.height * 1.3);
-  const layout = composeSlide({ title: 'T', blocks: [chart, { text: 'Median review time fell.', emphasis: false }] }, { layout: gallery.layouts['chart-beside'] }).items.find((item) => item.field === 'chart');
+  // FR-16: at the 36 px heading gap the region's cell is itself a little wider than 4:3 (684.5 x 502.9), so the chart takes the region's
+  // box; at the slide's gap (1/30) the cell is taller than 4:3 (684.5 x 514.9) and the chart is not cut to 4:3.
+  const composedLayout = composeSlide({ title: 'T', blocks: [chart, { text: 'Median review time fell.', emphasis: false }] }, { layout: gallery.layouts['chart-beside'] });
+  assert.deepEqual(composedLayout.items.find((item) => item.field === 'chart').box, composedLayout.regions.find((region) => region.name === 'body').box, 'a layout region keeps its own cell');
+  const layout = composeSlide({ title: 'T', composition: { headingGap: 1 / 30 }, blocks: [chart, { text: 'Median review time fell.', emphasis: false }] }, { layout: gallery.layouts['chart-beside'] }).items.find((item) => item.field === 'chart');
   assert.ok(layout.box.height > layout.box.width * 0.75, 'a layout region keeps its own cell');
 });
 

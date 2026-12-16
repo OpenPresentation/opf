@@ -432,7 +432,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `gap` | no | `number` | Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333. |
 | `padding` | no | `anyOf:number / ref:CompositionPadding` | Inset as a fraction of the slide's short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08. |
-| `headingGap` | no | `number` | The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: 0.05, or the slide's gap where 0.05 would set any text smaller (a value given here is kept ex... |
+| `headingGap` | no | `number` | The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: 0.05, or the slide's gap when the gap is larger or when 0.05 would set any text smaller, chan... |
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 
