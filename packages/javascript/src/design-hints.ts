@@ -47,7 +47,7 @@ export const TITLE_SIZES = ['auto'] as const;
 export const TITLE_SIZE_MAX = 4000;
 
 /** A value of a title or subtitle rule as the document writes it (title-rule.ts `normalizeTitleRule` reads it). */
-export type DesignTitleRule = 'above' | 'below' | 'none' | { position: RulePosition; width?: number | 'full'; thickness?: number; color?: unknown; gap?: number };
+export type DesignTitleRule = 'above' | 'below' | 'none' | { position: RulePosition; length?: number | 'full'; thickness?: number; color?: unknown; gap?: number };
 
 /** A design alignment as a document writes it: logical, so `start` is the left edge of a left-to-right deck and the right edge of a right-to-left one. */
 export type DesignAlignment = 'start' | 'center' | 'end';

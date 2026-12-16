@@ -501,7 +501,7 @@
         },
         "tag": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
-          "description": "As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own."
+          "description": "As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         },
         "variant": {
           "oneOf": [

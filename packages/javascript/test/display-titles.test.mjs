@@ -1,5 +1,5 @@
 // LH-130: the gallery cover and section set their display title low at the start edge, with the tag as its eyebrow or, without a tag,
-// a short accent rule above it (a heading region's own `anchor`, and since OPF 0.38 the record's `design.displayTitle.rule`). LH-148: a heading LH-129 grows keeps the
+// a short accent rule above it (a heading region's own `anchor`, and since OPF 0.38 the record's `design.title.rule`). LH-148: a heading LH-129 grows keeps the
 // line breaks WI-4 balanced at its role size, so it stays at the largest step that keeps them.
 import { gallery } from '@openpresentation/gallery';
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ test('the rule never costs a body its room: a section with blocks below its grid
   const blocks = Array.from({ length: 4 }, (_, index) => ({ text: `Note ${index + 1}: a longer paragraph that explains what this part of the deck covers and why it matters to the decision.` }));
   const slide = { title: 'Where we stand', blocks };
   const result = composeSlide(slide, { layout: layouts.section });
-  const plain = composeSlide(slide, { layout: { ...layouts.section, design: { ...layouts.section.design, displayTitle: { ...layouts.section.design.displayTitle, rule: 'none' } }, regions: [{ name: 'title', size: 1 }] } });
+  const plain = composeSlide(slide, { layout: { ...layouts.section, design: { ...layouts.section.design, title: { ...layouts.section.design.title, rule: 'none' } }, regions: [{ name: 'title', size: 1 }] } });
   assert.equal(result.titleRule, undefined);
   for (const item of result.items.filter((entry) => entry.field === 'text')) assert.equal(item.text.fontSize, plain.items.find((entry) => entry.path === item.path).text.fontSize, item.path);
 });

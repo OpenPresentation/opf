@@ -8,7 +8,7 @@
 // fixed. A fix that is not marked safe, and a `focus` fix, is never applied; its finding stays in `findings`. Each applied fix says
 // whether it can change how a slide draws (`changesDrawing`): `fix` brings a deck to the 0.35 form, and the 0.35 engine draws it. The input
 // is never changed.
-import { legacyMarkers, legacyPrecedence } from "./design-precedence.js";
+import { designPrecedence, keepOperations, keepsLegacyOrder, precedenceJson, type UnresolvedDesign } from "./design-precedence.js";
 import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/finding.js";
 import { OPFPatchError, applyPatch, documentHash, parsePointer } from "./patch.js";
 import type { Presentation } from "./types.js";
@@ -34,18 +34,19 @@ export interface FixOptions extends ValidateOptions {
 	 */
 	audits?: boolean;
 	/**
-	 * OPF 0.38: treat the deck as written for 0.37 or earlier, so the legacy fix keeps its shared design values where the 0.38 order
-	 * (slide, layout record, deck, theme) would let a layout record beat them (design-precedence.ts). Without it the legacy fix runs only
-	 * when the deck still carries a key 0.38 removed or renamed: a deck written for 0.38 cannot be told from a 0.37 one otherwise.
+	 * OPF 0.38: the OPF version the deck was written for, such as "0.37". For a version up to 0.37, `fix` keeps the deck's and theme's
+	 * shared design values on the slides whose layout record now sets the key itself (design-precedence.ts: until 0.37 the deck and the
+	 * theme beat the layout record; from 0.38 the record wins). Without it `fix` does so only when the deck carries a key only 0.37 could
+	 * write; a document carries no version, so a deck written for 0.37 without such a key cannot be told from a 0.38 one otherwise.
 	 */
-	legacy?: boolean;
+	writtenFor?: string;
 }
 
 /** Whether `fix` applies a finding's safe fixes: a repair check's always, any other with `audits`. */
 const fixesInScope = (finding: Pick<Finding, "category">, audits = false): boolean => audits || (FIX_REPAIR_CATEGORIES as readonly string[]).includes(finding.category);
 
-/** The rules whose findings `fix` lists in `manual`: a decision the migration could not make offline. */
-export const MANUAL_RULES: readonly string[] = Object.freeze(["opf/title-position-unresolved", "opf/design-precedence"]);
+/** The rule of the decisions `fix` lists in `manual`: a slide the 0.37 keep step could not decide offline. */
+export const MANUAL_RULES: readonly string[] = Object.freeze(["opf/design-precedence"]);
 
 /** One decision `fix` left for a person (FixResult.manual). */
 export interface ManualStep {
@@ -54,20 +55,21 @@ export interface ManualStep {
 	path: string;
 	/** The slide, from 0. */
 	slide?: number;
-	/** The layout or theme reference that does not resolve, and the position at stake (the finding's `measured`). */
+	/** The layout or theme reference that does not resolve, and the design keys at stake (dotted for a title field: `title.position`). */
 	layout?: string;
 	theme?: string;
-	position?: string;
+	keys: Record<string, unknown>;
 	message: string;
 	help: string;
-	/** The patch that keeps the 0.37 drawing, when the person decides it applies. */
+	/** The patch that keeps the 0.37 drawing, when the person decides it applies (none for a theme: its values are unknown). */
 	patch: JsonPatchOperation[];
 }
 
-const manualSteps = (findings: readonly Finding[]): ManualStep[] => findings.filter((finding) => MANUAL_RULES.includes(finding.ruleId)).map((finding) => {
-	const measured = finding.measured ?? {}, text = (key: string) => (typeof measured[key] === "string" ? { [key]: measured[key] as string } : {});
-	const slide = /^\/slides\/(\d+)/.exec(finding.path)?.[1];
-	return { ruleId: finding.ruleId, path: finding.path, ...(slide !== undefined ? { slide: Number(slide) } : {}), ...text("layout"), ...text("theme"), ...text("position"), message: finding.message, help: finding.help ?? "", patch: (finding.fixes ?? []).find((entry) => Array.isArray(entry.patch))?.patch ?? [] };
+const manualSteps = (document: unknown, unresolved: readonly UnresolvedDesign[]): ManualStep[] => unresolved.map((entry) => {
+	const names = Object.keys(entry.keys).map((key) => `design.${key}`).join(", "), add = precedenceJson(entry.keys);
+	return entry.kind === "layout"
+		? { ruleId: "opf/design-precedence", path: `/slides/${entry.slide}/layout`, slide: entry.slide, layout: entry.reference, keys: entry.keys, message: `Slide ${entry.slide + 1}'s layout "${entry.reference}" does not resolve, so whether ${names} of the deck or theme still reach it is unknown.`, help: `If "${entry.reference}" sets them itself and the slide should keep the deck's values (as OPF 0.37 drew it), add ${add} to this slide; otherwise nothing is needed.`, patch: keepOperations(document, entry.slide, entry.keys) }
+		: { ruleId: "opf/design-precedence", path: "/design/theme", slide: entry.slide, theme: entry.reference, keys: entry.keys, message: `Slide ${entry.slide + 1}'s theme "${entry.reference}" does not resolve, so whether it set ${names} is unknown: until OPF 0.37 a theme's value beat the layout record's.`, help: `If theme "${entry.reference}" sets ${names} and the slide should keep the theme's values, write them in this slide's design; otherwise nothing is needed.`, patch: [] };
 });
 
 /** One safe fix `fix` applied. */
@@ -101,9 +103,9 @@ export interface FixResult {
 	/** How many rounds applied fixes. */
 	rounds: number;
 	/**
-	 * OPF 0.38: what the fix could not decide and left for a person, one item per slide (the findings of MANUAL_RULES in `findings`): a
-	 * slide whose layout or theme does not resolve while a 0.37 title position may have reached it (opf/title-position-unresolved). Each
-	 * names the finding, its pointer, what it is about and the JSON Patch that would keep the 0.37 drawing. Empty when nothing is left.
+	 * OPF 0.38: what the 0.37 keep step (writtenFor, or a 0.37 key) could not decide and left for a person, one item per slide: a slide
+	 * whose layout or theme does not resolve while a deck or theme value may no longer reach it (opf/design-precedence). Each names the
+	 * pointer, the keys, what it is about and the JSON Patch that would keep the 0.37 drawing. Empty when nothing is left or the step did not run.
 	 */
 	manual: ManualStep[];
 	/**
@@ -183,19 +185,26 @@ const isEmptyObject = (value: unknown) => value !== null && typeof value === "ob
  * icon sets the deck names first (`ensureIcons`), so a renamed icon is reported with its fix.
  */
 export function fix(document: unknown, options: FixOptions = {}): FixResult {
-	const { maxRounds = DEFAULT_FIX_ROUNDS, audits = false, legacy = false, ...validateOptions } = options;
+	const { maxRounds = DEFAULT_FIX_ROUNDS, audits = false, writtenFor, ...validateOptions } = options;
 	if (!Number.isInteger(maxRounds) || maxRounds < 1) throw new TypeError("fix: maxRounds must be a positive integer.");
 	const validator = createValidator();
 	let working = structuredClone(document);
 	const applied: AppliedFix[] = [];
 	const seen = new Set([documentHash(working)]);
 	let rounds = 0;
-	// OPF 0.38: the legacy fix of the design order, once, on the deck as written, before any key moves (round 1, opf/design-precedence).
-	if (legacy || legacyMarkers(working)) {
-		const { operations } = legacyPrecedence(working, validateOptions.catalogs !== undefined ? { catalogs: validateOptions.catalogs } : {});
-		if (operations.length) {
-			working = applyPatch(working, operations);
-			applied.push({ round: 1, ruleId: "opf/design-precedence", path: "", fix: "keep-design-keys", title: `Keep the 0.37 design values the layout records would now override on ${new Set(operations.map((operation) => operation.path.split("/")[2])).size} slide(s)`, changesDrawing: false, patch: operations });
+	let manual: ManualStep[] = [];
+	// OPF 0.38: a deck written for 0.37 keeps its deck and theme design values where a layout record now sets the key (design-precedence.ts),
+	// once, on the deck as written, before any key moves: one applied fix per kept value (round 1, opf/design-precedence).
+	if (keepsLegacyOrder(working, writtenFor)) {
+		const { overrides, unresolved } = designPrecedence(working, validateOptions.catalogs !== undefined ? { catalogs: validateOptions.catalogs } : {});
+		manual = manualSteps(working, unresolved);
+		for (const entry of overrides) {
+			const patch = keepOperations(working, entry.slide, { [entry.key]: entry.value });
+			working = applyPatch(working, patch);
+			const from = entry.from === "deck" ? "the deck's" : `theme "${entry.theme}"'s`;
+			applied.push({ round: 1, ruleId: "opf/design-precedence", path: `/slides/${entry.slide}/design/${entry.key.replace(".", "/")}`, fix: "keep-design-keys", title: `Keep ${from} design.${entry.key} ${JSON.stringify(entry.value)} on slide ${entry.slide + 1} (its layout "${entry.layout}" sets ${JSON.stringify(entry.record)})`, changesDrawing: true, patch });
+		}
+		if (overrides.length) {
 			rounds = 1;
 			seen.add(documentHash(working));
 		}
@@ -203,7 +212,7 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 	for (;;) {
 		const report = validator.validate(working, validateOptions);
 		const pending = candidates(report.findings, audits);
-		const result = (stopped: FixResult["stopped"]): FixResult => ({ document: working as Presentation, applied, findings: report.findings, report, rounds, stopped, manual: manualSteps(report.findings) });
+		const result = (stopped: FixResult["stopped"]): FixResult => ({ document: working as Presentation, applied, findings: report.findings, report, rounds, stopped, manual });
 		if (!pending.length) return result("stable");
 		if (rounds === maxRounds) return result("max-rounds");
 		const touched: string[] = [];
@@ -234,7 +243,7 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 		const hash = documentHash(working);
 		if (seen.has(hash)) {
 			const last = validator.validate(working, validateOptions);
-			return { document: working as Presentation, applied, findings: last.findings, report: last, rounds, stopped: "no-progress", manual: manualSteps(last.findings) };
+			return { document: working as Presentation, applied, findings: last.findings, report: last, rounds, stopped: "no-progress", manual };
 		}
 		seen.add(hash);
 	}

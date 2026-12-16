@@ -503,24 +503,16 @@ const openerStyleIgnored: RuleText = (finding) => ({
   next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
 });
 
-// OPF 0.38: a slide whose layout or theme does not resolve, so its title position is undecided.
-const titlePositionUnresolved: RuleText = (finding) => {
-  const position = measuredText(finding, "position");
-  if (position === undefined) return undefined;
-  const layout = measuredText(finding, "layout"), theme = measuredText(finding, "theme");
-  const add = code(JSON.stringify({ design: { title: { position } } }));
-  if (layout !== undefined) return { message: `Layout ${code(layout)}${onSlide(finding)} does not resolve, so whether the title keeps the position ${code(position)} is unknown.`, next: `if that layout sets another position and the title should stay as it was, add ${add} to the slide.` };
-  if (theme !== undefined) return { message: `Theme ${code(theme)}${onSlide(finding)} does not resolve, so whether it set the title position ${code(position)} is unknown.`, next: `if it did and the title should stay as it was, add ${add} to the slide.` };
-  return undefined;
-};
-
+// OPF 0.38: a deck's or theme's design value that layout records now override, or a slide the 0.37 keep step cannot decide.
 const designPrecedence: RuleText = (finding) => {
-  const keys = measuredText(finding, "keys");
-  if (keys === undefined) return undefined;
-  const layout = measuredText(finding, "layout"), theme = measuredText(finding, "theme");
-  if (layout !== undefined) return { message: `Layout ${code(layout)}${onSlide(finding)} does not resolve, so whether the deck's ${code(keys)} still reach the slide is unknown.`, next: "if that layout sets them itself and the slide should look as it did, write the deck's values in the slide's design." };
-  if (theme !== undefined) return { message: `Theme ${code(theme)}${onSlide(finding)} does not resolve, so whether it set ${code(keys)} is unknown.`, next: "if it did and the slide should look as it did, write the theme's values in the slide's design." };
-  return undefined;
+  const key = measuredText(finding, "key"), slides = measuredText(finding, "slides"), layouts = measuredText(finding, "layouts");
+  if (key === undefined || slides === undefined || layouts === undefined) return undefined;
+  const and = (items: readonly string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+  const owner = measuredText(finding, "from") === "theme" ? "The theme's" : "The deck's", many = slides.includes(","), ids = layouts.split(", ");
+  return {
+    message: `${owner} ${code(`design.${key}`)} does not reach slide${many ? "s" : ""} ${and(slides.split(", "))}: ${many ? "their" : "its"} layout${ids.length > 1 ? "s" : ""} ${and(ids.map((id) => code(id)))} set${ids.length > 1 || many ? "" : "s"} it, and a layout beats the deck since OPF 0.38.`,
+    next: `write it on those slides to keep it there, or leave it to take the layout's value; for a deck written for OPF 0.37, run ${code("opf fix --written-for 0.37")}.`,
+  };
 };
 
 const centeredBody: RuleText = (finding) => {
@@ -929,7 +921,6 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
   "opf/opener-style-ignored": openerStyleIgnored,
-  "opf/title-position-unresolved": titlePositionUnresolved,
   "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,

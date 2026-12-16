@@ -329,7 +329,7 @@
       "file": "core/valid/key-design-title.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "OPF 0.38: a deck styles its titles with `design.title`, its opener titles with `design.displayTitle` and its subtitles with `design.subtitle`; a layout record and a slide override fields.",
+      "description": "OPF 0.38: a deck styles its titles with `design.title`, its opener titles with `design.opener.title` and its subtitles with `design.subtitle`; a layout record and a slide override fields.",
       "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
     },
     {
@@ -1069,12 +1069,12 @@
       "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
     },
     {
-      "id": "core.invalid.key-design-display-title-keyword",
-      "file": "core/invalid/key-design-display-title-keyword.opf.json",
+      "id": "core.invalid.key-design-opener-title-keyword",
+      "file": "core/invalid/key-design-opener-title-keyword.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/design/displayTitle/fontSize" },
-      "description": "A style object's `fontSize` is `auto` or points; FR-19's `display` keyword is gone (`design.displayTitle` styles the opener titles it applied to).",
-      "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
+      "expect": { "valid": false, "errorAt": "/slides/0/design/opener/title/fontSize" },
+      "description": "An opener title's `fontSize` is `auto` or points; FR-19's `display` keyword is gone (`design.opener.title.fontSize` in points styles the opener titles it applied to).",
+      "basis": "opf.schema.json#/$defs/OpenerTitleStyle/properties/fontSize"
     },
     {
       "id": "core.invalid.key-design-title-alignment-flat",

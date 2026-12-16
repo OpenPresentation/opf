@@ -12,8 +12,7 @@ import {
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
-import { unresolvedPosition } from './title-keys.js';
-import { precedenceJson, slidePrecedence } from './design-precedence.js';
+import { type DesignOverride, designPrecedence as precedence, keepOperations } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
 	CENTERED_BODY_LINES,
@@ -27,7 +26,6 @@ import {
 	textShrunkRule,
 	openerStyleIgnoredRule,
 	tightSpacingRule,
-	titlePositionUnresolvedRule,
 	designPrecedenceRule,
 } from './validation-rule-info.js';
 
@@ -149,41 +147,6 @@ const openerStyleIgnored: ValidationRule = {
 	},
 };
 
-// ------------------------------------------------------------------ title-position-unresolved
-
-/** OPF 0.38: a slide whose layout or theme does not resolve, so whether it keeps the deck's or theme's design.title.position is unknown (unresolvedPosition). */
-const titlePositionUnresolved: ValidationRule = {
-	info: titlePositionUnresolvedRule,
-	run(context) {
-		for (const slide of context.slides) {
-			const found = unresolvedPosition(context.document, slide.index, context.options.catalogs ? { catalogs: context.options.catalogs } : {});
-			if (!found) continue;
-			const add = JSON.stringify({ design: { title: { position: found.position } } });
-			const operations = rec(slide.slide.design).title !== undefined ? [{ op: 'add' as const, path: `${slide.path}/design/title/position`, value: found.position }]
-				: slide.slide.design !== undefined ? [{ op: 'add' as const, path: `${slide.path}/design/title`, value: { position: found.position } }]
-				: [{ op: 'add' as const, path: `${slide.path}/design`, value: { title: { position: found.position } } }];
-			const fixes = [{ id: 'keep-title-position', title: `Keep the title ${found.position === 'start' ? 'beside the body' : 'on top'} on this slide`, kind: 'patch' as const, safe: false, patch: operations }];
-			if (found.kind === 'layout')
-				context.report(titlePositionUnresolvedRule, {
-					path: `${slide.path}/layout`,
-					slide,
-					message: `Slide ${slide.index + 1}'s layout "${found.layout}" does not resolve, so whether it keeps design.title.position ${JSON.stringify(found.position)} is unknown: from OPF 0.38 a layout record's position beats the deck's and the theme's.`,
-					help: `If "${found.layout}" sets another design.title.position and the slide should keep ${JSON.stringify(found.position)} (as until OPF 0.37), add ${add} to this slide; otherwise nothing is needed.`,
-					measured: { layout: found.layout, position: String(found.position) },
-					fixes,
-				});
-			else
-				context.report(titlePositionUnresolvedRule, {
-					path: slide.slide.design !== undefined && rec(slide.slide.design).theme !== undefined ? `${slide.path}/design/theme` : '/design/theme',
-					slide,
-					message: `Slide ${slide.index + 1}'s theme "${found.theme}" does not resolve, so whether it set design.title.position (titlePosition until OPF 0.37) is unknown: until 0.37 a theme's position beat the layout record's; from 0.38 the record wins.`,
-					help: `If theme "${found.theme}" set design.title.position ${JSON.stringify(found.position)} and the slide should keep it, add ${add} to this slide; otherwise nothing is needed.`,
-					measured: { theme: found.theme, position: String(found.position) },
-					fixes,
-				});
-		}
-	},
-};
 
 // ------------------------------------------------------------------ centered-body
 
@@ -366,36 +329,42 @@ const layoutMonotony: ValidationRule = {
 };
 
 /** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
-/** OPF 0.38: a slide whose shared design keys the order cannot decide offline (design-precedence.ts slidePrecedence). */
+/** OPF 0.38: a deck's or theme's design value that a layout record now overrides on some slides (design-precedence.ts), once per key and value. */
 const designPrecedence: ValidationRule = {
 	info: designPrecedenceRule,
 	run(context) {
-		for (const slide of context.slides) {
-			const found = slidePrecedence(context.document, slide.index, context.options.catalogs ? { catalogs: context.options.catalogs } : {});
-			if (!found || !('unresolved' in found)) continue;
-			const { kind, reference, keys } = found.unresolved, names = Object.keys(keys).join(', '), add = precedenceJson(keys);
-			const operations = slide.slide.design !== undefined ? Object.entries(keys).map(([key, value]) => ({ op: 'add' as const, path: `${slide.path}/design/${key}`, value })) : [{ op: 'add' as const, path: `${slide.path}/design`, value: keys }];
-			const fixes = [{ id: 'keep-design-keys', title: `Keep ${names} on this slide`, kind: 'patch' as const, safe: false, patch: operations }];
-			if (kind === 'layout')
-				context.report(designPrecedenceRule, {
-					path: `${slide.path}/layout`,
-					slide,
-					message: `Slide ${slide.index + 1}'s layout "${reference}" does not resolve, so whether ${names} of the deck or theme still reach it is unknown: from OPF 0.38 a layout record's value beats the deck's and the theme's.`,
-					help: `If "${reference}" sets ${names} itself and the slide should keep the deck's (as until OPF 0.37), add ${add} to this slide; otherwise nothing is needed.`,
-					measured: { layout: reference, keys: names },
-					fixes,
-				});
-			else
-				context.report(designPrecedenceRule, {
-					path: slide.slide.design !== undefined && rec(slide.slide.design).theme !== undefined ? `${slide.path}/design/theme` : '/design/theme',
-					slide,
-					message: `Slide ${slide.index + 1}'s theme "${reference}" does not resolve, so whether it set ${names} is unknown: until OPF 0.37 a theme's value beat the layout record's; from 0.38 the record wins.`,
-					help: `If theme "${reference}" sets ${names} and the slide should keep the theme's values, write them in this slide's design (the record's now: ${add}); otherwise nothing is needed.`,
-					measured: { theme: reference, keys: names },
-					fixes,
-				});
+		const options = context.options.catalogs ? { catalogs: context.options.catalogs } : {};
+		// A slide whose layout or theme does not resolve is left to `fix` (FixResult.manual) under the 0.37 gate: a 0.38 deck with a theme
+		// the validator cannot read would otherwise hear of it on every run, and a 0.37 key is a schema error, which stops these checks.
+		const { overrides } = precedence(context.document, options);
+		const slideOf = (index: number) => context.slides.find((entry) => entry.index === index);
+		const groups = new Map<string, DesignOverride[]>();
+		for (const entry of overrides) {
+			const id = JSON.stringify([entry.key, entry.from, entry.theme ?? '', entry.value]);
+			groups.set(id, [...(groups.get(id) ?? []), entry]);
+		}
+		const list = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+		const deckDesign = rec(rec(context.document).design);
+		for (const group of groups.values()) {
+			const { key, value, from, theme } = group[0]!, name = `design.${key}`, shown = JSON.stringify(value);
+			const slides = group.map((entry) => entry.slide), layouts = [...new Map(group.map((entry) => [entry.layout, entry.record])).entries()];
+			const where = slides.length === 1 ? `slide ${slides[0]! + 1}` : `slides ${list(slides.map((index) => String(index + 1)))}`;
+			const records = layouts.length === 1 ? `${slides.length === 1 ? 'its' : 'their'} layout \`${layouts[0]![0]}\` sets ${JSON.stringify(layouts[0]![1])}` : `their layouts ${list(layouts.map(([id, own]) => `\`${id}\` (${JSON.stringify(own)})`))} set it`;
+			const owner = from === 'deck' ? `The deck's ${name} ${shown}` : `Theme \`${theme}\`'s ${name} ${shown}`;
+			const flat = key === 'title.align' ? 'titleAlignment' : key === 'title.position' ? 'titlePosition' : undefined;
+			const path = from === 'theme' ? '/design/theme' : flat && deckDesign[flat] !== undefined ? `/design/${flat}` : `/design/${key.replace('.', '/')}`;
+			const patch = group.flatMap((entry) => keepOperations(context.document, entry.slide, { [entry.key]: entry.value }));
+			const first = slideOf(slides[0]!);
+			context.report(designPrecedenceRule, {
+				path,
+				...(first ? { slide: first } : {}),
+				message: `${owner} does not reach ${where}: ${records}. Since OPF 0.38 a layout record beats the deck and the theme.`,
+				help: `To keep it there, write it on ${where} (the fix does). A deck written for OPF 0.37 or earlier keeps every such value with \`opf fix --written-for 0.37\`. To take the layout's value, nothing is needed.`,
+				measured: { key, from, slides: slides.map((index) => String(index + 1)).join(', '), layouts: layouts.map(([id]) => id).join(', ') },
+				fixes: [{ id: 'keep-design-keys', title: `Write ${name} ${shown} on ${where}`, kind: 'patch' as const, safe: false, changesDrawing: true, patch }],
+			});
 		}
 	},
 };
 
-export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, titlePositionUnresolved, designPrecedence, centeredBody, tightSpacing, layoutMonotony];
+export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

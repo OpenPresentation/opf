@@ -1,6 +1,6 @@
 /**
  * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.opener.title.rule` and
- * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, width, thickness, color, gap }`. These read a value the schema allows
+ * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, length, thickness, color, gap }`. These read a value the schema allows
  * into one normalized form and reject anything else, so the design resolution and composition agree on what a value means.
  */
 
@@ -11,7 +11,7 @@ export type RulePosition = 'above' | 'below';
 export interface TitleRuleSpec {
   position: RulePosition;
   /** Reference pixels (at a 720 px short edge), or the heading area's whole width. */
-  width?: number | 'full';
+  length?: number | 'full';
   /** Reference pixels (at a 720 px short edge). */
   thickness?: number;
   /** A ColorRef; absent, the tag's color. */
@@ -21,8 +21,8 @@ export interface TitleRuleSpec {
 }
 
 /** The schema's bounds. */
-export const RULE_BOUNDS = Object.freeze({ width: 1280, thickness: 20, gap: 0.2 });
-const RULE_KEYS = ['position', 'width', 'thickness', 'color', 'gap'];
+export const RULE_BOUNDS = Object.freeze({ length: 1280, thickness: 20, gap: 0.2 });
+const RULE_KEYS = ['position', 'length', 'thickness', 'color', 'gap'];
 
 const object = (value: unknown): Record<string, unknown> | undefined => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 const positionOf = (value: unknown): RulePosition | undefined => value === 'above' || value === 'below' ? value : undefined;
@@ -41,13 +41,13 @@ export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | und
   if (!entry) return undefined;
   const at = positionOf(entry.position);
   if (!at || Object.keys(entry).some(key => !RULE_KEYS.includes(key))) return undefined;
-  if (entry.width !== undefined && entry.width !== 'full' && !measure(entry.width, 0, RULE_BOUNDS.width, true)) return undefined;
+  if (entry.length !== undefined && entry.length !== 'full' && !measure(entry.length, 0, RULE_BOUNDS.length, true)) return undefined;
   if (entry.thickness !== undefined && !measure(entry.thickness, 0, RULE_BOUNDS.thickness, true)) return undefined;
   if (entry.color !== undefined && !colorLike(entry.color)) return undefined;
   if (entry.gap !== undefined && !measure(entry.gap, 0, RULE_BOUNDS.gap, false)) return undefined;
   return {
     position: at,
-    ...(entry.width !== undefined ? { width: entry.width as number | 'full' } : {}),
+    ...(entry.length !== undefined ? { length: entry.length as number | 'full' } : {}),
     ...(entry.thickness !== undefined ? { thickness: entry.thickness as number } : {}),
     ...(entry.color !== undefined ? { color: entry.color } : {}),
     ...(entry.gap !== undefined ? { gap: entry.gap as number } : {}),

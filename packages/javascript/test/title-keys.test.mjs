@@ -134,11 +134,11 @@ test('behavior change: a deck title.position "top" no longer overrides matrix, c
   assert.deepEqual([...TITLE_POSITIONS], ['top', 'start']);
 });
 
-test("the title rule: above or below, its width, thickness, color and gap; a layout record's rule keeps LH-130's guard", () => {
+test("the title rule: above or below, its length, thickness, color and gap; a layout record's rule keeps LH-130's guard", () => {
   const above = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { title: { rule: 'above' } } });
   assert.equal(above.titleRule.position, 'above');
   assert.ok(above.titleRule.box.y + above.titleRule.box.height <= title(above).box.y + 0.5);
-  const below = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { title: { rule: { position: 'below', width: 'full', thickness: 2, color: 'accent2' } } } });
+  const below = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { title: { rule: { position: 'below', length: 'full', thickness: 2, color: 'accent2' } } } });
   const item = title(below);
   assert.equal(below.titleRule.position, 'below');
   assert.equal(below.titleRule.color, 'accent2');
@@ -185,7 +185,7 @@ test("the title's and subtitle's weight, capitals and letter spacing reach the c
 test('the schema: the flat keys are gone, the style objects are closed, design.opener.title takes no position', () => {
   const valid = (design) => validate(deck([{ title: 'T', items: ['a'], design }])).schemaValid;
   for (const key of ['titleAlignment', 'titlePosition', 'titleSize', 'titleRule', 'displayTitle']) assert.equal(valid({ [key]: 'start' }), false, key);
-  assert.equal(valid({ title: { align: 'center', position: 'start', fontSize: 40, fontWeight: 600, color: 'accent1', letterSpacing: 0.02, caps: 'small', rule: { position: 'below', width: 80, thickness: 3, gap: 0.02 } } }), true);
+  assert.equal(valid({ title: { align: 'center', position: 'start', fontSize: 40, fontWeight: 600, color: 'accent1', letterSpacing: 0.02, caps: 'small', rule: { position: 'below', length: 80, thickness: 3, gap: 0.02 } } }), true);
   assert.equal(valid({ opener: { title: { fontSize: 'auto', align: 'end', rule: 'none' }, subtitle: { fontSize: 28 } } }), true);
   assert.equal(valid({ opener: { title: { position: 'start' } } }), false);
   assert.equal(valid({ opener: { tag: { fontSize: 20 } } }), false);
@@ -319,9 +319,11 @@ test("opf fix keeps a 0.37 deck titlePosition top on matrix, cycle and vertical-
   assert.equal(once.document.slides[6].design, undefined);
   assert.deepEqual(once.document.slides[7].design, { contentAlignment: 'center', title: { position: 'top' } });
   assert.equal(once.report.schemaValid, true, JSON.stringify(once.findings.slice(0, 3)));
-  const deckFix = once.applied.find((entry) => entry.path === '/design/titlePosition');
-  assert.match(deckFix.title, /keep it on 4 slides/);
-  assert.equal(deckFix.changesDrawing, false);
+  // One applied fix per kept value, each marked as changing the drawing (the 0.38 engine would draw the deck as written otherwise).
+  const keeps = once.applied.filter((entry) => entry.fix === 'keep-design-keys');
+  assert.deepEqual(keeps.map((entry) => entry.path), ['/slides/0/design/title/position', '/slides/1/design/title/position', '/slides/2/design/title/position', '/slides/7/design/title/position']);
+  assert.ok(keeps.every((entry) => entry.changesDrawing && entry.ruleId === 'opf/design-precedence'));
+  assert.match(keeps[0].title, /Keep the deck's design\.title\.position "top" on slide 1 \(its layout "matrix" sets "start"\)/);
   // Each slide draws as it did in 0.37: the title on top.
   for (const index of [0, 1, 2, 7]) assert.equal(resolveDesignHints({ presentation: once.document, slide: once.document.slides[index], layout: gallery.layouts[once.document.slides[index].layout], slideIndex: index }).title.position, 'top', `slide ${index}`);
   // A second run changes nothing.
@@ -355,7 +357,7 @@ test('opf fix: a deck start on a custom layout whose record says top gets the ov
   assert.deepEqual(fix(once.document, { catalogs: [gallery] }).document, once.document);
 });
 
-test('opf fix: a slide whose layout does not resolve is left alone, and the fix names it with the JSON to add', () => {
+test('opf fix: a slide whose layout does not resolve is left alone, and fix.manual names it with the JSON to add', () => {
   const before = deck([
     { layout: 'acme:grid', title: 'Revenue', items: ['North'] },
     { layout: 'matrix', title: 'Where we play', items: ['Grow', 'Hold'] },
@@ -363,9 +365,8 @@ test('opf fix: a slide whose layout does not resolve is left alone, and the fix 
   const once = fix(before, { catalogs: [gallery] });
   assert.equal(once.document.slides[0].design, undefined);
   assert.deepEqual(once.document.slides[1].design, { title: { position: 'top' } });
-  const deckFix = once.applied.find((entry) => entry.path === '/design/titlePosition');
-  assert.match(deckFix.title, /slide 1's layout "acme:grid" does not resolve: if it sets another design\.title\.position, add "design": \{"title": \{"position": "top"\}\} to \/slides\/0/);
-  assert.equal(deckFix.changesDrawing, true);
+  assert.deepEqual(once.manual.map((entry) => [entry.path, entry.layout, entry.keys]), [['/slides/0/layout', 'acme:grid', { 'title.position': 'top' }]]);
+  assert.match(once.manual[0].help, /add \{"design":\{"title":\{"position":"top"\}\}\} to this slide/);
   assert.deepEqual(fix(once.document, { catalogs: [gallery] }).applied, []);
 });
 
@@ -408,26 +409,37 @@ test('a theme start under a deck top on matrix: the deck top is kept on the slid
   stable(result);
 });
 
-test('opf/title-position-unresolved and fix.manual: a layout or a theme that does not resolve is named with the JSON to add, never guessed', () => {
-  // A layout that does not resolve under a deck position.
-  const layout = fixed(deck([{ layout: 'acme:grid', title: 'Revenue', items: ['North'] }], { design: { titlePosition: 'top' }, catalogs: { acme: { source: 'https://example.com/acme' } } }));
+test('fix.manual: a layout or a theme that does not resolve is named with the JSON to add, never guessed, under the 0.37 gate only', () => {
+  const external = { acme: { source: 'https://example.com/acme' } };
+  // A layout that does not resolve under a 0.37 deck position (titlePosition marks the deck as written for 0.37).
+  const layout = fixed(deck([{ layout: 'acme:grid', title: 'Revenue', items: ['North'] }], { design: { titlePosition: 'top' }, catalogs: external }));
   assert.equal(layout.document.slides[0].design, undefined);
-  assert.equal(layout.manual.length, 1);
-  assert.deepEqual({ ...layout.manual[0], message: undefined, help: undefined }, { ruleId: 'opf/title-position-unresolved', path: '/slides/0/layout', slide: 0, layout: 'acme:grid', position: 'top', message: undefined, help: undefined, patch: [{ op: 'add', path: '/slides/0/design', value: { title: { position: 'top' } } }] });
-  assert.match(layout.manual[0].help, /add \{"design":\{"title":\{"position":"top"\}\}\} to this slide/);
-  // It stays visible: a second fix lists it again, and validate reports it (info).
-  assert.equal(fixed(layout.document).manual.length, 1);
-  const [finding] = validate(layout.document, { catalogs: [gallery], only: ['opf/title-position-unresolved'] }).findings;
-  assert.equal(finding.severity, 'info');
-  assert.equal(finding.fixes[0].safe, false);
-  // A theme that does not resolve, on a layout that sets a position: the other value is the one at stake.
-  const theme = fixed(deck([matrixSlide()], { design: { theme: 'acme:legacy' }, catalogs: { acme: { source: 'https://example.com/acme' } } }));
+  assert.deepEqual({ ...layout.manual[0], message: undefined, help: undefined }, { ruleId: 'opf/design-precedence', path: '/slides/0/layout', slide: 0, layout: 'acme:grid', keys: { 'title.position': 'top' }, message: undefined, help: undefined, patch: [{ op: 'add', path: '/slides/0/design', value: { title: { position: 'top' } } }] });
+  // The moved deck carries no 0.37 key any more: a plain run is silent; --written-for 0.37 lists it again, and the finding has no safe fix.
+  assert.deepEqual(fixed(layout.document).manual, []);
+  assert.equal(fix(layout.document, { catalogs: [gallery], writtenFor: '0.37' }).manual.length, 1);
+  // A theme that does not resolve, on a layout that sets a position: the record's value is the one at stake, and there is no patch.
+  const theme = fix(deck([matrixSlide()], { design: { theme: 'acme:legacy' }, catalogs: external }), { catalogs: [gallery], writtenFor: '0.37' });
   assert.equal(theme.document.slides[0].design, undefined);
-  assert.deepEqual(theme.manual.map((entry) => [entry.path, entry.theme, entry.position]), [['/design/theme', 'acme:legacy', 'top']]);
-  stable(theme);
+  assert.deepEqual(theme.manual.map((entry) => [entry.path, entry.theme, entry.keys['title.position'], entry.patch]), [['/design/theme', 'acme:legacy', 'start', []]]);
+  // A 0.38 deck with a theme the validator cannot read hears nothing of it (it is not told "until 0.37" on every run).
+  assert.deepEqual(validate(deck([matrixSlide()], { design: { theme: 'acme:legacy' }, catalogs: external }), { catalogs: [gallery], only: ['opf/design-precedence'] }).findings, []);
   // A resolved theme, or a slide that sets its own position, is decided: nothing to report.
   assert.deepEqual(fixed(themed({ title: { position: 'top' } }, [matrixSlide({ design: { title: { position: 'top' } } })])).manual, []);
-  assert.deepEqual(validate(deck([matrixSlide()], { design: { theme: 'studio' } }), { catalogs: [gallery], only: ['opf/title-position-unresolved'] }).findings, []);
+});
+
+test("titleAlignment goes through the same keep step: a 0.37 deck center over a custom record's end is kept on the slide", () => {
+  const custom = (design) => ({ name: 'Wide', regions: [{ name: 'title' }, { name: 'body' }], design });
+  for (const record of [custom({ title: { align: 'end' } }), custom({ titleAlignment: 'end' })]) {
+    const result = fixed(deck([{ layout: 'mine:wide', title: 'Revenue', items: ['North'] }, { title: 'No layout', items: ['a'] }], { design: { titleAlignment: 'center' }, catalogs: { mine: { layouts: { wide: record } } } }));
+    assert.deepEqual(result.document.design, { title: { align: 'center' } });
+    assert.deepEqual(result.document.slides[0].design, { title: { align: 'center' } });
+    assert.equal(result.document.slides[1].design, undefined);
+    const keep = result.applied.find((entry) => entry.fix === 'keep-design-keys');
+    assert.equal(keep.changesDrawing, true);
+    assert.equal(title(composeSlide(result.document.slides[0], { presentation: result.document, layout: result.document.catalogs.mine.layouts.wide, slideIndex: 0 })).alignment, 'center');
+    stable(result);
+  }
 });
 
 test('the validator: position under design.opener.title names design.title.position, an unknown position gets no guessed value', () => {
@@ -499,63 +511,96 @@ test('design.tag.chip resolves as one value on the one cascade, and the schema t
   for (const chip of [{ size: 40 }, { shape: 'none' }, 'none']) assert.equal(report(chip).schemaValid, false, JSON.stringify(chip));
 });
 
-// Codex's ruling, applied to every shared design key (coordinator, 2026-12-16): a 0.37 deck must not silently lose an explicit choice
-// when the 0.38 order lets a layout record beat the deck or the theme. The legacy fix writes the old value on the slide.
-const legacyFix = (document, options = {}) => fix(document, { catalogs: [gallery], legacy: true, ...options });
+// The lead's gating (release operator, 2026-12-16, vetoable; Fable review of opf#1690): validation always reports a deck or theme value
+// a layout record now overrides; `fix` writes it on the slides only for a deck written for 0.37 (writtenFor, or a key only 0.37 wrote).
+const keepFix = (document, options = {}) => fix(document, { catalogs: [gallery], writtenFor: '0.37', ...options });
 const slideOn = (layout, extra = {}) => ({ layout, title: 'Revenue', items: ['North', 'South', 'East'], ...extra });
 
-test('the legacy fix keeps a 0.37 deck value on the slides whose record now beats it, and runs only for a 0.37 deck', () => {
+test('writtenFor 0.37 keeps a deck value on the slides whose record now beats it; a 0.38 deck is only told', () => {
   // contentAlignment (FR-17: align): metrics centers, numbers and metrics-beside start.
-  const aligned = legacyFix(deck([slideOn('metrics'), slideOn('numbers'), slideOn('metrics-beside'), slideOn('text')], { design: { contentAlignment: 'start' } }));
+  const aligned = keepFix(deck([slideOn('metrics'), slideOn('numbers'), slideOn('metrics-beside'), slideOn('text')], { design: { contentAlignment: 'start' } }));
   assert.deepEqual(aligned.document.slides.map((slide) => slide.design), [{ contentAlignment: 'start' }, undefined, undefined, undefined]);
-  const centered = legacyFix(deck([slideOn('metrics'), slideOn('numbers'), slideOn('metrics-beside')], { design: { contentAlignment: 'center' } }));
+  const centered = keepFix(deck([slideOn('metrics'), slideOn('numbers'), slideOn('metrics-beside')], { design: { contentAlignment: 'center' } }));
   assert.deepEqual(centered.document.slides.map((slide) => slide.design), [undefined, { contentAlignment: 'center' }, { contentAlignment: 'center' }]);
-  assert.equal(centered.applied[0].ruleId, 'opf/design-precedence');
-  stable(centered);
-  assert.deepEqual(legacyFix(centered.document).applied, []);
+  assert.deepEqual(centered.applied.map((entry) => [entry.ruleId, entry.path, entry.changesDrawing]), [['opf/design-precedence', '/slides/1/design/contentAlignment', true], ['opf/design-precedence', '/slides/2/design/contentAlignment', true]]);
+  assert.deepEqual(keepFix(centered.document).applied, []);
   // imageFit: image-beside sets contain, so a deck contain needs nothing and a deck cover is kept.
-  const picture = (fit) => legacyFix(deck([slideOn('image-beside', { items: undefined, image: 'data:image/png;base64,AAAA' })], { design: { imageFit: fit } }));
+  const picture = (fit) => keepFix(deck([slideOn('image-beside', { items: undefined, image: 'data:image/png;base64,AAAA' })], { design: { imageFit: fit } }));
   assert.equal(picture('contain').document.slides[0].design, undefined);
   assert.deepEqual(picture('cover').document.slides[0].design, { imageFit: 'cover' });
-  // listBullet over pillars (the record's own none): the deck's character is kept on the slide.
-  const bullets = legacyFix(deck([slideOn('pillars'), slideOn('faq')], { design: { listBullet: 'character' } }));
+  // listBullet over pillars and faq (the records' own none).
+  const bullets = keepFix(deck([slideOn('pillars'), slideOn('faq')], { design: { listBullet: 'character' } }));
   assert.deepEqual(bullets.document.slides.map((slide) => slide.design), [{ listBullet: 'character' }, { listBullet: 'character' }]);
-  stable(bullets);
   // contentBox over scorecard (a record's own true) and listStyle over list-beside (rows).
-  const boxes = legacyFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { contentBox: false, listStyle: 'stack' } }));
+  const boxes = keepFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { contentBox: false, listStyle: 'stack' } }));
   assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ contentBox: false }, { listStyle: 'stack' }]);
   // A slide's own value is kept; a slide with a design gets the key added beside its own.
-  const own = legacyFix(deck([slideOn('numbers', { design: { contentAlignment: 'end' } }), slideOn('numbers', { design: { contentBox: true } })], { design: { contentAlignment: 'center' } }));
+  const own = keepFix(deck([slideOn('numbers', { design: { contentAlignment: 'end' } }), slideOn('numbers', { design: { contentBox: true } })], { design: { contentAlignment: 'center' } }));
   assert.deepEqual(own.document.slides.map((slide) => slide.design), [{ contentAlignment: 'end' }, { contentBox: true, contentAlignment: 'center' }]);
-  stable(own);
   // An embedded theme's value beat the record in 0.37; the deck's beat the theme.
   const themedDeck = (design) => deck([slideOn('scorecard')], { design: { theme: 'custom:legacy', ...design }, catalogs: { custom: { themes: { legacy: { name: 'Legacy', design: { contentBox: false } } } } } });
-  assert.deepEqual(legacyFix(themedDeck({})).document.slides[0].design, { contentBox: false });
-  assert.equal(legacyFix(themedDeck({ contentBox: true })).document.slides[0].design, undefined);
-  // The gate: a 0.38 deck (no removed key, no --legacy) is not touched; a removed 0.37 key opens it without the flag.
-  const plain = deck([slideOn('numbers')], { design: { contentAlignment: 'center' } });
-  assert.equal(fix(plain, { catalogs: [gallery] }).document.slides[0].design, undefined);
+  assert.deepEqual(keepFix(themedDeck({})).document.slides[0].design, { contentBox: false });
+  assert.equal(keepFix(themedDeck({ contentBox: true })).document.slides[0].design, undefined);
+  // A 0.38 deck (no 0.37 key, no writtenFor, or writtenFor 0.38): untouched, and told once per key and value.
+  const plain = deck([slideOn('numbers'), slideOn('metrics-beside')], { design: { contentAlignment: 'center' } });
+  for (const options of [{}, { writtenFor: '0.38' }]) assert.deepEqual(fix(plain, { catalogs: [gallery], ...options }).document, plain);
+  const findings = validate(plain, { catalogs: [gallery], only: ['opf/design-precedence'] }).findings;
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].path, '/design/contentAlignment');
+  assert.equal(findings[0].severity, 'info');
+  assert.equal(findings[0].message, "The deck's design.contentAlignment \"center\" does not reach slides 1 and 2: their layouts `numbers` (\"start\") and `metrics-beside` (\"start\") set it. Since OPF 0.38 a layout record beats the deck and the theme.");
+  assert.match(findings[0].help, /opf fix --written-for 0\.37/);
+  assert.doesNotMatch(findings[0].message, /until/);
+  assert.deepEqual(findings[0].fixes.map((entry) => [entry.id, entry.safe, entry.changesDrawing, entry.patch]), [['keep-design-keys', false, true, [{ op: 'add', path: '/slides/0/design', value: { contentAlignment: 'center' } }, { op: 'add', path: '/slides/1/design', value: { contentAlignment: 'center' } }]]]);
+  // A key only 0.37 wrote opens the gate without the flag.
   const marked = fix(deck([slideOn('numbers')], { design: { contentAlignment: 'center', titleAlignment: 'center' } }), { catalogs: [gallery] });
   assert.deepEqual(marked.document.slides[0].design, { contentAlignment: 'center' });
   assert.deepEqual(marked.document.design.title, { align: 'center' });
   stable(marked);
+  assert.throws(() => fix(plain, { writtenFor: 'v1' }), /writtenFor must be an OPF version/);
 });
 
-test('opf/design-precedence: a layout or theme that does not resolve is listed with the JSON to add, never guessed', () => {
-  const external = { acme: { source: 'https://example.com/acme' } };
-  const layout = legacyFix(deck([slideOn('acme:grid')], { design: { contentBox: true, imageFit: 'cover' }, catalogs: external }));
-  assert.equal(layout.document.slides[0].design, undefined);
-  const step = layout.manual.find((entry) => entry.ruleId === 'opf/design-precedence');
-  assert.deepEqual([step.path, step.layout, step.patch], ['/slides/0/layout', 'acme:grid', [{ op: 'add', path: '/slides/0/design', value: { contentBox: true, imageFit: 'cover' } }]]);
-  assert.match(step.help, /add \{"design":\{"contentBox":true,"imageFit":"cover"\}\} to this slide/);
-  const [finding] = validate(layout.document, { catalogs: [gallery], only: ['opf/design-precedence'] }).findings;
-  assert.equal(finding.severity, 'info');
-  assert.equal(finding.fixes[0].safe, false);
-  stable(layout);
-  const theme = legacyFix(deck([slideOn('scorecard')], { design: { theme: 'acme:legacy' }, catalogs: external }));
-  assert.equal(theme.document.slides[0].design, undefined);
-  assert.deepEqual(theme.manual.filter((entry) => entry.ruleId === 'opf/design-precedence').map((entry) => [entry.path, entry.theme]), [['/design/theme', 'acme:legacy']]);
-  stable(theme);
-  // Resolved: nothing to report.
-  assert.deepEqual(validate(deck([slideOn('scorecard')], { design: { contentBox: false } }), { catalogs: [gallery], only: ['opf/design-precedence'] }).findings, []);
+test("the markers are an explicit list: a 0.38 cell verticalAlign (FR-15) or another renamed key's name never opens the gate", () => {
+  const table = { table: { rows: [[{ text: 'a', style: { verticalAlign: 'middle' } }]] } };
+  const shadowed = (slide) => deck([slideOn('numbers'), slide], { design: { contentAlignment: 'center' } });
+  for (const slide of [{ title: 'Table', blocks: [table] }, { title: 'Line', chart: { type: 'bar', line: ['x'] } }]) {
+    const result = fix(shadowed(slide), { catalogs: [gallery] });
+    assert.equal(result.document.slides[0].design, undefined, JSON.stringify(slide));
+    assert.ok(!result.applied.some((entry) => entry.fix === 'keep-design-keys'));
+  }
+  for (const design of [{ titleAlignment: 'start' }, { titlePosition: 'top' }, { displayTitle: {} }, { titleSize: 40 }, { titleRule: 'below' }, { tag: { tracking: 0.1 } }]) {
+    const result = fix(deck([slideOn('numbers'), { title: 'Marker', items: ['a'], design }], { design: { contentAlignment: 'center' } }), { catalogs: [gallery] });
+    assert.deepEqual(result.document.slides[0].design, { contentAlignment: 'center' }, JSON.stringify(design));
+  }
+});
+
+// Fable's sweep (opf#1690 final review): one deck value of one key, on every gallery layout. In 0.37 the deck beat every record, so the
+// value each slide drew was the deck's; after `fix` (writtenFor 0.37, or a 0.37 key) the 0.38 order gives each slide the same value.
+test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect on every gallery layout after the fix", () => {
+  const VALUES = {
+    contentAlignment: ['start', 'center', 'end'], contentBox: [true, false], imageFit: ['cover', 'contain', 'stretch', 'auto'],
+    listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: [true, false],
+    'title.align': ['start', 'center', 'end'], 'title.position': ['top', 'start'],
+  };
+  const FLAT = { 'title.align': 'titleAlignment', 'title.position': 'titlePosition' };
+  const ids = Object.keys(gallery.layouts);
+  assert.ok(ids.length >= 40, String(ids.length));
+  const read = (hints, key) => key.includes('.') ? hints[key.split('.')[0]]?.[key.split('.')[1]] : hints[key];
+  let cases = 0;
+  for (const [key, values] of Object.entries(VALUES)) for (const value of values) for (const variant of ['writtenFor', 'marker']) {
+    const nested = key.includes('.') ? { [key.split('.')[0]]: { [key.split('.')[1]]: value } } : { [key]: value };
+    // The marker variant writes the 0.37 deck: a flat title key, or a plain key beside a slide that still carries one of its own.
+    const design = variant === 'marker' && FLAT[key] ? { [FLAT[key]]: value } : nested;
+    const marker = variant === 'marker' && !FLAT[key] ? [{ title: 'Marker', items: ['a'], design: { titleAlignment: 'start' } }] : [];
+    const before = deck([...ids.map((id) => ({ layout: id, title: 'Sweep' })), ...marker], { design });
+    const result = fix(before, { catalogs: [gallery], maxRounds: 3, ...(variant === 'writtenFor' ? { writtenFor: '0.37' } : {}) });
+    const after = result.document;
+    ids.forEach((id, index) => {
+      const record = gallery.layouts[id];
+      const hints = resolveDesignHints({ slide: after.slides[index], layout: record, presentation: { design: after.design }, slideIndex: index, opener: isOpenerLayout(record) });
+      assert.deepEqual(read(hints, key), value, `${variant} ${key} ${JSON.stringify(value)} on ${id}`);
+      cases += variant === 'writtenFor' ? 1 : 0;
+    });
+  }
+  assert.equal(cases, 21 * ids.length);
 });

@@ -11,7 +11,7 @@
         "align": "center",
         "rule": {
           "position": "below",
-          "width": 120,
+          "length": 120,
           "thickness": 4,
           "color": "accent2"
         }

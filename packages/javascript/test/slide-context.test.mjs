@@ -32,9 +32,10 @@ describe("resolveSlideContext", () => {
     // in `presentation` and the layout record (FA-17), so every engine reads the same values from SlideComposition.design.
     for (const key of ["contentAlignment", "titleAlignment", "contentBox"]) assert.equal(key in options, false, key);
     const design = composeSlide(deck.slides[0], options).design;
-    // OPF 0.38: the cover record sets no title alignment (only its displayTitle rule), so the deck's title.align reaches its opener.
-    assert.deepEqual([design.contentAlignment, design.title?.align, design.contentBox], ["center", "end", true]);
-    assert.deepEqual([design.sources.contentAlignment, design.sources['title.align'], design.sources.contentBox], ["deck", "deck", "deck"]);
+    // OPF 0.38: the cover record sets no title alignment (only its design.title rule), so the deck's title.align reaches its opener; its
+    // own contentAlignment "start" beats the deck's (slide, layout record, deck, theme).
+    assert.deepEqual([design.contentAlignment, design.title?.align, design.contentBox], ["start", "end", true]);
+    assert.deepEqual([design.sources.contentAlignment, design.sources['title.align'], design.sources.contentBox], ["layout", "deck", "deck"]);
     assert.equal(composeSlide(deck.slides[1], context(deck, 1).options).design.title?.align, "end", "a content slide keeps the deck title.align");
     assert.equal("socialPlatforms" in options, false, "social platforms are an engine vocabulary");
     assert.equal("textMeasurement" in options, false);

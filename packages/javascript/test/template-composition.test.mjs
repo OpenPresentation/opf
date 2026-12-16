@@ -313,17 +313,21 @@ describe('anchor', () => {
 });
 
 describe('design keys: theme level and precedence', () => {
-  test('the five keys a theme may carry rank below the deck and above the layout; a heading style field ranks below the layout', () => {
-    // OPF 0.38: the heading style objects (title, displayTitle, subtitle, tag) are theme keys too, resolved slide, layout, deck, theme.
+  test('the five keys a theme may carry rank below the layout and the deck, as every design key and heading style field', () => {
+    // OPF 0.38: one order for every design key and style field (title, opener, subtitle, tag): slide, layout record, deck, theme.
     assert.deepEqual([...THEME_DESIGN_KEYS], ['contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle']);
     const layout = { design: { contentBox: false, title: { align: 'end' } } };
     const theme = { design: { contentBox: true, title: { align: 'center' }, mirror: true } };
-    const fromTheme = resolveDesignHints({ layout, theme });
+    const fromLayout = resolveDesignHints({ layout, theme, presentation: { design: { contentBox: true } } });
+    assert.equal(fromLayout.contentBox, false);
+    assert.equal(fromLayout.sources.contentBox, 'layout');
+    const unboxed = { design: { title: { align: 'end' } } };
+    const fromTheme = resolveDesignHints({ layout: unboxed, theme });
     assert.equal(fromTheme.contentBox, true);
     assert.equal(fromTheme.sources.contentBox, 'theme');
     assert.equal(fromTheme.paths.contentBox, 'design.theme');
     assert.equal(fromTheme.mirror, undefined, 'mirror is not a theme key');
-    const fromDeck = resolveDesignHints({ layout, theme, presentation: { design: { contentBox: false } } });
+    const fromDeck = resolveDesignHints({ layout: unboxed, theme, presentation: { design: { contentBox: false } } });
     assert.equal(fromDeck.sources.contentBox, 'deck');
     const fromSlide = resolveDesignHints({ layout, theme, slide: { design: { title: { align: 'start' }, theme: 'x' } }, slideIndex: 2 });
     assert.equal(fromSlide.title?.align, 'start');
@@ -344,7 +348,9 @@ describe('design keys: theme level and precedence', () => {
 
   test('mirror is a design key of the slide, the deck and the layout', () => {
     assert.equal(resolveDesignHints({ layout: { design: { mirror: true } } }).mirror, true);
-    assert.equal(resolveDesignHints({ layout: { design: { mirror: true } }, presentation: { design: { mirror: false } } }).mirror, false);
+    // OPF 0.38: the layout record beats the deck.
+    assert.equal(resolveDesignHints({ layout: { design: { mirror: true } }, presentation: { design: { mirror: false } } }).mirror, true);
+    assert.equal(resolveDesignHints({ layout: { design: { mirror: true } }, slide: { design: { mirror: false } } }).mirror, false);
     const report = validate({ design: { mirror: true }, slides: [{ title: 'x', design: { mirror: false } }] }, { only: ['format'] });
     assert.deepEqual(report.findings, []);
   });
@@ -389,7 +395,7 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
       // Wave 7 (LH-09 with LH-155): a record with a primary region (the statement; a region without role is primary) is laid out as its
       // filled slides draw it, which carry no title rule, so this slide without a body is compared without the rule too.
       const filledRule = record.regions.some((region) => typeof region.name === 'string' && region.name !== 'title' && region.name !== 'subtitle' && (region.role ?? 'primary') === 'primary');
-      // OPF 0.38: the rule is the record's design.title.rule or design.displayTitle.rule.
+      // OPF 0.38: the rule is the record's design.title.rule (an opener's design.opener.title.rule).
       const unruled = (style) => (style && typeof style === 'object' ? (({ rule, ...rest }) => rest)(style) : style);
       const design = filledRule && record.design ? { ...record.design, ...(record.design.title ? { title: unruled(record.design.title) } : {}), ...(record.design.displayTitle ? { displayTitle: unruled(record.design.displayTitle) } : {}) } : record.design;
       const kept = { ...record, ...(design ? { design } : {}), regions: keepAll(record.regions) };

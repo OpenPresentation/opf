@@ -862,7 +862,7 @@
         },
         "title": {
           "$ref": "#/$defs/TitleStyle",
-          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. On an opener (a slide whose layout record says opener: true) each level's design.opener.title field comes before its design.title field, except fontSize: design.title.fontSize never reaches an opener, whose size is design.opener.title.fontSize or the engine's own. Its other fields (fontWeight, color, letterSpacing, caps, align, rule) reach an opener unless design.opener.title sets them on the same level or a nearer one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. On an opener (a slide whose layout record says opener: true) each level's design.opener.title field comes before its design.title field, except fontSize: design.title.fontSize never reaches an opener, whose size is design.opener.title.fontSize or the engine's own. Its other fields (fontWeight, color, letterSpacing, caps, align, rule) reach an opener unless design.opener.title sets them on the same level or a nearer one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
           "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
         "opener": {
@@ -4766,7 +4766,7 @@
             { "type": "string", "enum": ["auto"] },
             { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
           ],
-          "description": "The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, an opener's title grown by the type scale while it keeps its line count. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
+          "description": "The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, a title that stands alone (an opener's, or any slide's without body content) grown by the type scale while it keeps its line count. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
           "examples": ["auto", 44]
         },
         "fontWeight": {
@@ -4796,7 +4796,7 @@
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
-          "description": "A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule from a layout record draws only where the headings are the slide's message (the 0.37 title region rule)."
+          "description": "A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule from a layout record draws only on a slide whose primary regions hold no block (its headings stand alone, as on a cover or a section: the 0.37 title region rule); from the slide, the deck or the theme it draws on every slide with a title."
         }
       },
       "examples": [
@@ -4807,7 +4807,7 @@
     "OpenerTitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener).",
+      "description": "The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener). Its fields repeat TitleStyle's without position; a change to one is made to both.",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -4840,7 +4840,7 @@
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
-          "description": "A short bar drawn with an opener's title (default design.title.rule): 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule from a layout record draws only where the headings are the slide's message (the 0.37 title region rule)."
+          "description": "A short bar drawn with an opener's title (default design.title.rule): 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule from a layout record draws only on a slide whose primary regions hold no block (its headings stand alone, as on a cover or a section: the 0.37 title region rule); from the slide, the deck or the theme it draws on every slide with a title."
         }
       },
       "examples": [{ "fontSize": 72, "fontWeight": 300 }, { "align": "center", "rule": "above" }]
@@ -4848,7 +4848,7 @@
     "TitlePosition": {
       "type": "string",
       "enum": ["top", "start"],
-      "description": "Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align (design.title.position, OPF 0.35). The one list of its values."
+      "description": "Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align."
     },
     "OpenerStyle": {
       "type": "object",
@@ -4908,7 +4908,7 @@
       "examples": [{ "fontSize": 20, "color": "textSecondary" }, { "caps": "small", "letterSpacing": 0.06 }]
     },
     "TitleRule": {
-      "description": "A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). PowerPoint: a line shape beside the placeholder.",
+      "description": "A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). A rule is one value: the nearest level that sets it replaces a farther level's rule whole; its measures are not merged. PowerPoint: a line shape beside the placeholder.",
       "oneOf": [
         { "type": "string", "enum": ["above", "below", "none"] },
         {
@@ -4917,12 +4917,12 @@
           "required": ["position"],
           "properties": {
             "position": { "type": "string", "enum": ["above", "below"], "description": "Before the text ('above') or after it ('below')." },
-            "width": {
+            "length": {
               "oneOf": [
                 { "type": "number", "exclusiveMinimum": 0, "maximum": 1280 },
                 { "type": "string", "enum": ["full"] }
               ],
-              "description": "The bar's width in reference pixels (at a 720 px short edge), or 'full': the heading area's whole width. Default 80."
+              "description": "How long the bar is, in reference pixels (at a 720 px short edge), or 'full': the heading area's whole width. Default 80."
             },
             "thickness": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "The bar's thickness in reference pixels. Default 5." },
             "color": { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ColorRef", "description": "The bar's color. Default: the tag's color." },
@@ -4930,7 +4930,7 @@
           }
         }
       ],
-      "examples": ["above", "below", { "position": "below", "width": "full", "thickness": 1 }]
+      "examples": ["above", "below", { "position": "below", "length": "full", "thickness": 1 }]
     },
     "TagStyle": {
       "type": "object",
@@ -4940,6 +4940,7 @@
         "fontSize": {
           "type": "number",
           "exclusiveMinimum": 0,
+          "maximum": 4000,
           "description": "The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
         },
         "fontWeight": {
@@ -4972,7 +4973,7 @@
     "TagChip": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A chip behind the slide tag (design.tag.chip, OPF 0.38), as a NumberChip sits behind a list number: the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with the text in the scheme's light or dark color, whichever reads better on it. Both engines draw it, the PPTX export as a native preset shape under the tag's text box.",
+      "description": "A chip behind the slide tag (design.tag.chip, OPF 0.38), as the chip behind a list number (FR-12): the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with the text in the scheme's light or dark color, whichever reads better on it. Both engines draw it, the PPTX export as a native preset shape under the tag's text box.",
       "properties": {
         "shape": {
           "$ref": "#/$defs/ShapePreset",

@@ -494,7 +494,7 @@ content on another layout is not an opener. The fields:
 | `caps` | `none`, `all`, `small` | Its capitals |
 | `align` | `start`, `center`, `end` | Its horizontal alignment (with the tag over the title) |
 | `position` | `top`, `start` | `design.title` only: the heading group above the body or beside it (see below) |
-| `rule` | `above`, `below`, `none`, or `{ position, width, thickness, color, gap }` | A short rule above or under the heading (FR-18) |
+| `rule` | `above`, `below`, `none`, or `{ position, length, thickness, color, gap }` | A short rule above or under the heading (FR-18); one value, replaced whole by a nearer level |
 
 On an opener each level is read `opener.title` first, then `title`, before the next level, so a layout record's `opener.title.align`
 beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` is the
@@ -504,8 +504,8 @@ takes no `position` (the schema refuses it): `design.title.position` arranges ev
 `.subtitle` hold the merged result, and `resolveDesignHints()` names the level and path of each field (`sources['title.align']`,
 `paths['title.fontSize']`).
 
-A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`width` and
-`thickness` in reference pixels, `width: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
+A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`length` and
+`thickness` in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
 above the heading's first line or under its last line, at its start edge, in its `color` or the tag's color. A tag takes the place of a
 rule above the title. A rule set by a layout record is drawn only where the headings are the slide's message (the guarded rule
 `title-rule`, as LH-130's was); a rule set by the slide, the deck or the theme is drawn on every slide its object reaches.
@@ -516,8 +516,8 @@ of a gallery record is replaced with the current record (`use-current-record`). 
 rather than moved: in 0.37 a record's design was the lowest level, so its `start` (the engine default) never beat the deck or the
 theme, and a record's `title.align` now does. Where a 0.37 deck or theme `titlePosition` beat a layout record that sets another
 position (`cycle`, `matrix` and `vertical-process` set `start`), `opf fix` writes the old value on that slide, so it draws as it
-did; a slide whose layout or theme does not resolve is left alone and listed in `fix.manual` and by `opf/title-position-unresolved`
-with the JSON to add.
+did; a slide whose layout or theme does not resolve is left alone and listed in `fix.manual`
+with the JSON to add. Plain `opf fix` does this for a deck that still carries a key only 0.37 wrote, `--written-for 0.37` for any deck.
 
  `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.

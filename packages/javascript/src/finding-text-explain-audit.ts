@@ -193,15 +193,10 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue grew in every region", items: ["North", "South"], design: { opener: { title: { fontSize: 44 } } } },
     { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),
-  "opf/title-position-unresolved": ex(
-    "Read the layout (or the theme) if you can, and register its catalog so it resolves. If it sets another `design.title.position` and the slide should keep the deck's, write that position on the slide.",
-    { design: { title: { position: "top" } }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"] }] },
-    { design: { title: { position: "top" } }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"], design: { title: { position: "top" } } }] },
-  ),
   "opf/design-precedence": ex(
-    "Read the layout (or the theme) if you can, and register its catalog so it resolves. If it sets one of these keys itself and the slide should keep the deck's value, write that value on the slide.",
-    { design: { contentBox: true }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"] }] },
-    { design: { contentBox: true }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"], design: { contentBox: true } }] },
+    "Decide per key: to keep the deck's value on those slides, write it in their own design; to take the layout's value, leave the deck as it is (or remove the deck's key if no slide should take it). A deck written for OPF 0.37 or earlier: `opf fix --written-for 0.37` writes every such value.",
+    { design: { contentBox: false }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }] }] },
+    { design: { contentBox: false }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }], design: { contentBox: false } }] },
   ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",

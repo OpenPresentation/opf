@@ -1360,7 +1360,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `fontSize` | no | `oneOf:enum:auto / number` | The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, an opener's title grown by the type scale while it keeps its l... |
+| `fontSize` | no | `oneOf:enum:auto / number` | The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, a title that stands alone (an opener's, or any slide's without... |
 | `fontWeight` | no | `ref:FontWeight` | The title's weight (engine default 700). |
 | `color` | no | `ref:ColorRef` | The title's color, drawn as given (engine default: the slide's text color). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs. |
@@ -1374,7 +1374,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener).
+- Purpose: The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener). Its fields repeat TitleStyle's without position; a change to one is made to both.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1391,7 +1391,7 @@ _No named properties._
 
 - Type: `enum:top | start`
 - Required fields: none
-- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align (design.title.position, OPF 0.35). The one list of its values.
+- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align.
 
 _No named properties._
 
@@ -1429,7 +1429,7 @@ _No named properties._
 
 - Type: `oneOf:enum:above | below | none / object`
 - Required fields: none
-- Purpose: A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). PowerPoint: a line shape beside the placeholder.
+- Purpose: A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). A rule is one value: the nearest level that sets it replaces a farther level's rule whole; its measures are not merge...
 
 _No named properties._
 
@@ -1454,7 +1454,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A chip behind the slide tag (design.tag.chip, OPF 0.38), as a NumberChip sits behind a list number: the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with th...
+- Purpose: A chip behind the slide tag (design.tag.chip, OPF 0.38), as the chip behind a list number (FR-12): the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with the...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |

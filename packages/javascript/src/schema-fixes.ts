@@ -11,7 +11,7 @@ import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
 import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
-import { keepPositionText, positionFixTitle, positionOverrides, positionSource, flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
+import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
@@ -261,13 +261,9 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   const flat = segments.at(-1) ?? "";
   if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(FLAT_TITLE_KEYS, flat) && readAt(document, segments) !== undefined) {
     const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
-    // A deck's or an embedded theme's titlePosition also keeps its 0.37 drawing on the slides whose layout record sets another position
-    // (positionOverrides); a slide whose layout does not resolve is left alone, named in the fix title and the help, and reported by
-    // opf/title-position-unresolved once the key has moved. The fix then may change how that slide draws.
-    const source = positionSource(segments, flat), unresolved = source ? positionOverrides(document, source, value, options).unresolved : [], open = unresolved.length > 0;
-    const title = source ? positionFixTitle(document, source, value, options) : `Move to design.${target.object}.${target.field}`;
-    const left = unresolved.map((entry) => `Until 0.37 this value beat a layout record; from 0.38 the record wins, and ${keepPositionText(entry)}.`);
-    return { help: [flatTitleHelp(flat, value), ...left].join(" "), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", title, flatTitleKeyOperations(document, segments, options), true, open)] };
+    // Where a deck's or theme's value no longer reaches slides whose layout record sets the field, opf/design-precedence says so, and
+    // `fix` keeps it (the key marks the deck as written for 0.37) before this move.
+    return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
   }
   // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
   const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;
@@ -289,7 +285,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     const recordAt = ruleAt.slice(0, ruleAt.indexOf("regions"));
     const on = readAt(document, ruleAt) === true;
     return {
-      help: `OPF 0.38 moved the title region's rule into the record's design.title.rule: true is "above" (the short accent rule above the title, drawn where the headings are the slide's message, as before), false is no rule. "below", "none" and the object form { "position", "width", "thickness", "color", "gap" } are new.`,
+      help: `OPF 0.38 moved the title region's rule into the record's design.title.rule: true is "above" (the short accent rule above the title, drawn where the headings are the slide's message, as before), false is no rule. "below", "none" and the object form { "position", "length", "thickness", "color", "gap" } are new.`,
       message: `the title region takes no rule since OPF 0.38; ${on ? 'write design.title.rule "above" in the record' : "remove it"}`,
       exclusive: true,
       dropSuggestions: true,

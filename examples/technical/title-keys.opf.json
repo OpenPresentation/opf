@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Title keys",
   "language": "en-US",
-  "description": "The heading style objects (OPF 0.38): the deck sets every title in semibold (design.title), the opener titles at 54 pt in the second accent color (design.displayTitle) and the subtitles in semibold (design.subtitle); a layout record of its own sets its title at the end edge over a full-width rule, one slide sets its title centered in small capitals, and the closing slide turns off the rule its gallery record draws. Fictional cycling club.",
+  "description": "The heading style objects (OPF 0.38): the deck sets every title in semibold (design.title), the opener titles at 54 pt in the second accent color (design.opener.title) and the subtitles in semibold (design.subtitle); a layout record of its own sets its title at the end edge over a full-width rule, one slide sets its title centered in small capitals, and the closing slide turns off the rule its gallery record draws. Fictional cycling club.",
   "design": {
     "theme": "studio",
     "title": {
@@ -30,7 +30,7 @@
                 "align": "end",
                 "rule": {
                   "position": "below",
-                  "width": "full",
+                  "length": "full",
                   "thickness": 2
                 }
               }
