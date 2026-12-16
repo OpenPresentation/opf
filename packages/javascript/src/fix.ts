@@ -37,6 +37,32 @@ export interface FixOptions extends ValidateOptions {
 /** Whether `fix` applies a finding's safe fixes: a repair check's always, any other with `audits`. */
 const fixesInScope = (finding: Pick<Finding, "category">, audits = false): boolean => audits || (FIX_REPAIR_CATEGORIES as readonly string[]).includes(finding.category);
 
+/** The rules whose findings `fix` lists in `manual`: a decision the migration could not make offline. */
+export const MANUAL_RULES: readonly string[] = Object.freeze(["opf/title-position-unresolved"]);
+
+/** One decision `fix` left for a person (FixResult.manual). */
+export interface ManualStep {
+	ruleId: string;
+	/** JSON Pointer of the finding (a slide's layout, or the design.theme it draws with). */
+	path: string;
+	/** The slide, from 0. */
+	slide?: number;
+	/** The layout or theme reference that does not resolve, and the position at stake (the finding's `measured`). */
+	layout?: string;
+	theme?: string;
+	position?: string;
+	message: string;
+	help: string;
+	/** The patch that keeps the 0.37 drawing, when the person decides it applies. */
+	patch: JsonPatchOperation[];
+}
+
+const manualSteps = (findings: readonly Finding[]): ManualStep[] => findings.filter((finding) => MANUAL_RULES.includes(finding.ruleId)).map((finding) => {
+	const measured = finding.measured ?? {}, text = (key: string) => (typeof measured[key] === "string" ? { [key]: measured[key] as string } : {});
+	const slide = /^\/slides\/(\d+)/.exec(finding.path)?.[1];
+	return { ruleId: finding.ruleId, path: finding.path, ...(slide !== undefined ? { slide: Number(slide) } : {}), ...text("layout"), ...text("theme"), ...text("position"), message: finding.message, help: finding.help ?? "", patch: (finding.fixes ?? []).find((entry) => Array.isArray(entry.patch))?.patch ?? [] };
+});
+
 /** One safe fix `fix` applied. */
 export interface AppliedFix {
 	/** The round it was applied in, from 1. */
@@ -67,6 +93,12 @@ export interface FixResult {
 	report: ValidationReport;
 	/** How many rounds applied fixes. */
 	rounds: number;
+	/**
+	 * OPF 0.38: what the fix could not decide and left for a person, one item per slide (the findings of MANUAL_RULES in `findings`): a
+	 * slide whose layout or theme does not resolve while a 0.37 title position may have reached it (opf/title-position-unresolved). Each
+	 * names the finding, its pointer, what it is about and the JSON Patch that would keep the 0.37 drawing. Empty when nothing is left.
+	 */
+	manual: ManualStep[];
 	/**
 	 * Why it stopped: `stable` when no safe fix is left; `max-rounds` when the findings still carried safe fixes after `maxRounds`
 	 * rounds; `no-progress` when the safe fixes left no longer apply, or return the deck to a state it had.
@@ -154,7 +186,7 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 	for (;;) {
 		const report = validator.validate(working, validateOptions);
 		const pending = candidates(report.findings, audits);
-		const result = (stopped: FixResult["stopped"]): FixResult => ({ document: working as Presentation, applied, findings: report.findings, report, rounds, stopped });
+		const result = (stopped: FixResult["stopped"]): FixResult => ({ document: working as Presentation, applied, findings: report.findings, report, rounds, stopped, manual: manualSteps(report.findings) });
 		if (!pending.length) return result("stable");
 		if (rounds === maxRounds) return result("max-rounds");
 		const touched: string[] = [];
@@ -185,7 +217,7 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 		const hash = documentHash(working);
 		if (seen.has(hash)) {
 			const last = validator.validate(working, validateOptions);
-			return { document: working as Presentation, applied, findings: last.findings, report: last, rounds, stopped: "no-progress" };
+			return { document: working as Presentation, applied, findings: last.findings, report: last, rounds, stopped: "no-progress", manual: manualSteps(last.findings) };
 		}
 		seen.add(hash);
 	}

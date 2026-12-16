@@ -1817,7 +1817,8 @@ function applyNativeImageFits(imported,contexts,groups,options) {
     if(!context.inferredImageFits?.length)continue;
     const slide=imported.slides[slideIndex];
     const resolved=resolveCoreSlideContext(imported,slideIndex,options.catalogs!==undefined?{catalogs:options.catalogs}:{}).resolved;
-    const fit=slide.design?.imageFit??imported.design?.imageFit??resolved.theme?.design?.imageFit??resolved.layout?.design?.imageFit??'cover';
+    // OPF 0.38: one cascade for every design key: the slide, the layout record, the deck, the theme.
+    const fit=slide.design?.imageFit??resolved.layout?.design?.imageFit??imported.design?.imageFit??resolved.theme?.design?.imageFit??'cover';
     const restored=groups.find(group=>group.applied&&group.contentPaths?.slide===slideIndex)?.contentPaths?.paths;
     for(const index of context.inferredImageFits) {
       const path=restored?.get(index)??`blocks.${index}`;

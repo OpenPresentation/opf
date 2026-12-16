@@ -11,7 +11,7 @@ import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
 import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
-import { deckDesign, deckPositionOverrides, deckPositionTitle, flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
+import { keepPositionText, positionFixTitle, positionOverrides, positionSource, flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
@@ -261,12 +261,12 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   const flat = segments.at(-1) ?? "";
   if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(FLAT_TITLE_KEYS, flat) && readAt(document, segments) !== undefined) {
     const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
-    // A deck's titlePosition also keeps its 0.37 drawing on the slides whose layout record sets another position (deckPositionOverrides);
-    // a slide whose layout does not resolve is left alone and named in the title, and the fix then may change how that slide draws.
-    const deck = deckDesign(segments, flat), unresolved = deck ? deckPositionOverrides(document, value, options).unresolved : [], open = unresolved.length > 0;
-    const title = deck ? deckPositionTitle(document, value, options) : `Move to design.${target.object}.${target.field}`;
-    // The slides the fix cannot decide are named in the finding's help too (validate and --json), not only in the fix's title.
-    const left = unresolved.map(({ slide, layout }) => `slide ${slide + 1}'s layout "${layout}" does not resolve, so the fix leaves it alone: until 0.37 the deck's ${JSON.stringify(value)} beat a layout record; from 0.38 the record wins. If that layout sets another design.title.position, add "design": {"title": {"position": ${JSON.stringify(value)}}} to /slides/${slide} to keep its drawing.`);
+    // A deck's or an embedded theme's titlePosition also keeps its 0.37 drawing on the slides whose layout record sets another position
+    // (positionOverrides); a slide whose layout does not resolve is left alone, named in the fix title and the help, and reported by
+    // opf/title-position-unresolved once the key has moved. The fix then may change how that slide draws.
+    const source = positionSource(segments, flat), unresolved = source ? positionOverrides(document, source, value, options).unresolved : [], open = unresolved.length > 0;
+    const title = source ? positionFixTitle(document, source, value, options) : `Move to design.${target.object}.${target.field}`;
+    const left = unresolved.map((entry) => `Until 0.37 this value beat a layout record; from 0.38 the record wins, and ${keepPositionText(entry)}.`);
     return { help: [flatTitleHelp(flat, value), ...left].join(" "), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", title, flatTitleKeyOperations(document, segments, options), true, open)] };
   }
   // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.

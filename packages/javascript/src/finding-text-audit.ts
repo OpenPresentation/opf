@@ -503,6 +503,17 @@ const openerStyleIgnored: RuleText = (finding) => ({
   next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
 });
 
+// OPF 0.38: a slide whose layout or theme does not resolve, so its title position is undecided.
+const titlePositionUnresolved: RuleText = (finding) => {
+  const position = measuredText(finding, "position");
+  if (position === undefined) return undefined;
+  const layout = measuredText(finding, "layout"), theme = measuredText(finding, "theme");
+  const add = code(JSON.stringify({ design: { title: { position } } }));
+  if (layout !== undefined) return { message: `Layout ${code(layout)}${onSlide(finding)} does not resolve, so whether the title keeps the position ${code(position)} is unknown.`, next: `if that layout sets another position and the title should stay as it was, add ${add} to the slide.` };
+  if (theme !== undefined) return { message: `Theme ${code(theme)}${onSlide(finding)} does not resolve, so whether it set the title position ${code(position)} is unknown.`, next: `if it did and the title should stay as it was, add ${add} to the slide.` };
+  return undefined;
+};
+
 const centeredBody: RuleText = (finding) => {
   const lines = measuredNumber(finding, "lines");
   const characters = measuredNumber(finding, "characters");
@@ -909,6 +920,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
   "opf/opener-style-ignored": openerStyleIgnored,
+  "opf/title-position-unresolved": titlePositionUnresolved,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,

@@ -1222,7 +1222,7 @@ export interface ComposeSlideOptions {
   presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; title?: unknown; subtitle?: unknown; opener?: unknown; contentAlignment?: unknown; contentBox?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
   /**
    * OPF 0.19: the resolved theme record's `design` (title, subtitle, tag, opener, contentAlignment, contentBox,
-   * imageFit, listBullet). It ranks below the deck's design and above the layout record's. `resolveSlideContext` passes it.
+   * imageFit, listBullet). OPF 0.38: it ranks below the slide, the layout record and the deck (one cascade per field). `resolveSlideContext` passes it.
    */
   themeDesign?: unknown;
   /**

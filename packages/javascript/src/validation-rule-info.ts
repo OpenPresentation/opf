@@ -612,6 +612,17 @@ export const openerStyleIgnoredRule = rule(
 		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `opener` is meant to apply to only some slides, and it stays silent there.',
 	},
 );
+export const titlePositionUnresolvedRule = rule(
+	'title-position-unresolved',
+	'layout',
+	'info',
+	"A slide's layout or theme does not resolve, so whether it keeps the deck's or theme's `design.title.position` is unknown.",
+	"From OPF 0.38 a layout record's `design.title.position` beats the deck's and the theme's; until 0.37 the deck and the theme beat the record. `opf fix` keeps a 0.37 deck's (or theme's) position on the slides whose layout sets another by writing it on the slide, but it can do so only where it can read the layout and the theme. This finding names each slide it left alone and the JSON that keeps its 0.37 drawing, so the choice stays visible after the fix.",
+	{
+		standard: "OPF 0.38 title keys (docs/layout-templates.md, docs/migrations): the old order slide, deck, theme, layout record against the new order slide, layout record, deck, theme.",
+		approximations: "Two shapes. A slide with a layout that does not resolve, while the deck or its resolved theme sets `design.title.position` and the slide sets none (`measured.layout`, `position`). A slide whose theme does not resolve, while its layout record sets a position and neither the deck nor the slide does (`measured.theme`, `position`: the value that differs from the record's, the only one that could have drawn differently). Info, not a warning: the unresolved reference is already a warning (opf/unresolved-reference); this finding adds what it means for the title and what to write.",
+	},
+);
 export const centeredBodyRule = rule(
 	'centered-body',
 	'layout',
@@ -766,6 +777,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	languageTagRule,
 	textShrunkRule,
 	openerStyleIgnoredRule,
+	titlePositionUnresolvedRule,
 	centeredBodyRule,
 	tightSpacingRule,
 	layoutMonotonyRule,

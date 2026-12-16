@@ -364,7 +364,105 @@ test('opf fix: a slide whose layout does not resolve is left alone, and the fix 
   assert.equal(once.document.slides[0].design, undefined);
   assert.deepEqual(once.document.slides[1].design, { title: { position: 'top' } });
   const deckFix = once.applied.find((entry) => entry.path === '/design/titlePosition');
-  assert.match(deckFix.title, /slide 1 \(layout "acme:grid" does not resolve: if it sets another position, add "design": \{"title": \{"position": "top"\}\} to \/slides\/0\)/);
+  assert.match(deckFix.title, /slide 1's layout "acme:grid" does not resolve: if it sets another design\.title\.position, add "design": \{"title": \{"position": "top"\}\} to \/slides\/0/);
   assert.equal(deckFix.changesDrawing, true);
   assert.deepEqual(fix(once.document, { catalogs: [gallery] }).applied, []);
+});
+
+// Codex's review (2026-12-16, on the owner's delegation): a 0.37 theme's titlePosition is kept from the old effective value (slide, deck,
+// theme, layout record) where the new cascade (slide, layout record, deck, theme) would draw the slide differently.
+const themed = (themeDesign, slides, design = {}) => deck(slides, {
+  design: { theme: 'custom:legacy', ...design },
+  catalogs: { custom: { themes: { legacy: { name: 'Legacy', design: themeDesign } } } },
+});
+const matrixSlide = (extra = {}) => ({ layout: 'matrix', title: 'Where we play', items: ['Grow', 'Hold', 'Fix', 'Exit'], ...extra });
+const fixed = (document) => fix(document, { catalogs: [gallery] });
+const stable = (result) => { const again = fixed(result.document); assert.deepEqual(again.document, result.document); assert.deepEqual(again.applied, []); };
+
+test("opf fix keeps a 0.37 theme titlePosition top on a matrix slide with a slide override", () => {
+  const result = fixed(themed({ titlePosition: 'top' }, [matrixSlide(), { layout: 'text', title: 'Plain', items: ['A'] }]));
+  assert.deepEqual(result.document.catalogs.custom.themes.legacy.design, { title: { position: 'top' } });
+  assert.deepEqual(result.document.slides[0].design, { title: { position: 'top' } });
+  assert.equal(result.document.slides[1].design, undefined);
+  assert.equal(result.report.schemaValid, true, JSON.stringify(result.findings.slice(0, 3)));
+  stable(result);
+});
+
+test('a theme top under a deck start: the deck wins, as it did, and the theme writes no override', () => {
+  const result = fixed(themed({ titlePosition: 'top' }, [matrixSlide()], { titlePosition: 'start' }));
+  assert.deepEqual(result.document.design, { theme: 'custom:legacy', title: { position: 'start' } });
+  assert.equal(result.document.slides[0].design, undefined);
+  stable(result);
+});
+
+test("a theme top with a slide's own start: the slide's start is kept", () => {
+  const result = fixed(themed({ titlePosition: 'top' }, [matrixSlide({ design: { titlePosition: 'start' } })]));
+  assert.deepEqual(result.document.slides[0].design, { title: { position: 'start' } });
+  stable(result);
+});
+
+test('a theme start under a deck top on matrix: the deck top is kept on the slide', () => {
+  const result = fixed(themed({ titlePosition: 'start' }, [matrixSlide()], { titlePosition: 'top' }));
+  assert.deepEqual(result.document.slides[0].design, { title: { position: 'top' } });
+  assert.deepEqual(result.document.catalogs.custom.themes.legacy.design, { title: { position: 'start' } });
+  stable(result);
+});
+
+test('opf/title-position-unresolved and fix.manual: a layout or a theme that does not resolve is named with the JSON to add, never guessed', () => {
+  // A layout that does not resolve under a deck position.
+  const layout = fixed(deck([{ layout: 'acme:grid', title: 'Revenue', items: ['North'] }], { design: { titlePosition: 'top' }, catalogs: { acme: { source: 'https://example.com/acme' } } }));
+  assert.equal(layout.document.slides[0].design, undefined);
+  assert.equal(layout.manual.length, 1);
+  assert.deepEqual({ ...layout.manual[0], message: undefined, help: undefined }, { ruleId: 'opf/title-position-unresolved', path: '/slides/0/layout', slide: 0, layout: 'acme:grid', position: 'top', message: undefined, help: undefined, patch: [{ op: 'add', path: '/slides/0/design', value: { title: { position: 'top' } } }] });
+  assert.match(layout.manual[0].help, /add \{"design":\{"title":\{"position":"top"\}\}\} to this slide/);
+  // It stays visible: a second fix lists it again, and validate reports it (info).
+  assert.equal(fixed(layout.document).manual.length, 1);
+  const [finding] = validate(layout.document, { catalogs: [gallery], only: ['opf/title-position-unresolved'] }).findings;
+  assert.equal(finding.severity, 'info');
+  assert.equal(finding.fixes[0].safe, false);
+  // A theme that does not resolve, on a layout that sets a position: the other value is the one at stake.
+  const theme = fixed(deck([matrixSlide()], { design: { theme: 'acme:legacy' }, catalogs: { acme: { source: 'https://example.com/acme' } } }));
+  assert.equal(theme.document.slides[0].design, undefined);
+  assert.deepEqual(theme.manual.map((entry) => [entry.path, entry.theme, entry.position]), [['/design/theme', 'acme:legacy', 'top']]);
+  stable(theme);
+  // A resolved theme, or a slide that sets its own position, is decided: nothing to report.
+  assert.deepEqual(fixed(themed({ title: { position: 'top' } }, [matrixSlide({ design: { title: { position: 'top' } } })])).manual, []);
+  assert.deepEqual(validate(deck([matrixSlide()], { design: { theme: 'studio' } }), { catalogs: [gallery], only: ['opf/title-position-unresolved'] }).findings, []);
+});
+
+test('the validator: position under design.opener.title names design.title.position, an unknown position gets no guessed value, verticalAlign under a title is not anchor', () => {
+  const findingAt = (design, prefix) => validate(deck([{ title: 'T', items: ['a'], design }])).findings.find((finding) => finding.path.startsWith(prefix));
+  const opener = findingAt({ opener: { title: { position: 'start' } } }, '/slides/0/design/opener/title');
+  assert.match(opener.message, /design\.title\.position/);
+  assert.match(opener.help, /beside the body \(start\) or above it \(top\)/);
+  assert.ok(!opener.fixes.some((entry) => entry.safe), 'a move to design.title.position changes supporting slides, so it is not safe');
+  for (const value of ['end', 'beside', 'middle']) {
+    const unknown = findingAt({ title: { position: value } }, '/slides/0/design/title/position');
+    assert.ok(unknown, value);
+    assert.deepEqual(unknown.fixes ?? [], [], value);
+    assert.match(`${unknown.message} ${unknown.help ?? ''}`, /top/);
+    assert.match(`${unknown.message} ${unknown.help ?? ''}`, /start/);
+  }
+  const vertical = findingAt({ title: { verticalAlign: 'middle' } }, '/slides/0/design/title');
+  assert.ok(vertical);
+  assert.doesNotMatch(`${vertical.message} ${vertical.help ?? ''}`, /anchor/);
+  assert.ok(!(vertical.fixes ?? []).some((entry) => /anchor/.test(entry.title)));
+  // In a table cell's style it is still the 0.37 rename.
+  const cell = validate(deck([{ title: 'T', table: { columns: ['A', 'B'], rows: [[{ value: 'x', style: { verticalAlign: 'bottom' } }, 'y']] } }])).findings.find((finding) => finding.path.endsWith('/style/verticalAlign'));
+  assert.match(cell.message, /anchor/);
+});
+
+test('a long title under start follows the fit rules of any title: it shrinks to the floor, then overflows with opf/text-overflow', () => {
+  const words = 'Our regional teams grew revenue in every market this year because we focused on the accounts that mattered most and the products customers kept asking for';
+  const at = (title) => composeSlide({ title, items: ['North', 'South', 'East', 'West'], design: { title: { position: 'start' } } }, { slideIndex: 0 });
+  const item = title(at(words));
+  assert.equal(words.split(' ').length, 26);
+  assert.equal(item.text.fontSize, 27, 'a 26-word title in the start column fits at 27 px (20.25 pt)');
+  assert.equal(item.text.overflow, false);
+  const long = Array(4).fill(words).join(' and ');
+  const crowded = title(at(long));
+  assert.equal(crowded.text.fontSize, 16, 'the floor: the minimum font size');
+  assert.equal(crowded.text.overflow, true);
+  const findings = validate(deck([{ title: long, items: ['North', 'South', 'East', 'West'], design: { title: { position: 'start' } } }]), { catalogs: [gallery] }).findings;
+  assert.ok(findings.some((finding) => finding.ruleId === 'opf/text-overflow' && finding.path === '/slides/0/title'));
 });

@@ -34,9 +34,11 @@ choose. The deck goes to stdout, the output, or back to the input with -i (an in
 is written with the fixes even when findings remain. --check writes nothing and exits 1 when a safe fix would be applied.
 Exit 1 also when findings at or above --fail-on (default error) remain or the rounds ran out.
 The report { command, ok, input, outputs, findings, counts, valid, checks, fix: { applied: [{ round, ruleId, path, fix,
-title, changesDrawing }], rounds, stopped, changesDrawing, unsafe, audits } } lists each fix applied, how many of them change
-the drawing, the findings that remain, in unsafe those that carry only fixes to review and in audits those whose safe fixes
-only --audits applies. It goes to stdout, or stderr when stdout carries the deck; --format text prints it as lines.
+title, changesDrawing }], manual: [{ ruleId, path, slide, layout, theme, position, message, help, patch }], rounds, stopped,
+changesDrawing, unsafe, audits } } lists each fix applied, how many of them change the drawing, in manual what the fix could
+not decide (a slide whose layout or theme does not resolve while a 0.37 title position may reach it, with the JSON Patch that
+keeps its drawing), the findings that remain, in unsafe those that carry only fixes to review and in audits those whose safe
+fixes only --audits applies. It goes to stdout, or stderr when stdout carries the deck; --format text prints it as lines.
 
 Examples:
   opf fix deck.opf.json -i
@@ -73,9 +75,11 @@ const plural = (count: number, word: string, many = `${word}s`) => `${count} ${c
 
 /** The report as lines: each fix applied (or, with --check, to apply), then each finding left with its fixes, then a summary. */
 export function formatFixText(report: Report, label: string, check = false): string {
-	const details = report.fix as { applied: Omit<AppliedFix, "patch">[]; rounds: number; stopped: FixResult["stopped"]; audits?: UnsafeOnly[] };
+	const details = report.fix as { applied: Omit<AppliedFix, "patch">[]; rounds: number; stopped: FixResult["stopped"]; audits?: UnsafeOnly[]; manual?: FixResult["manual"] };
 	const lines: string[] = [];
 	for (const entry of details.applied) lines.push(`${label}:${entry.path || "/"}  ${check ? "to fix" : "fixed "}  ${entry.ruleId}  ${entry.fix}: ${entry.title}${entry.changesDrawing ? DRAWING : ""}`);
+	// OPF 0.38: what the fix left for a person (FixResult.manual), each on its own line before the findings.
+	for (const entry of details.manual ?? []) lines.push(`${label}:${entry.path || "/"}  manual  ${entry.ruleId}  ${entry.help}`);
 	for (const finding of report.findings) {
 		lines.push(`${label}:${finding.path || "/"}  ${finding.severity.padEnd(7)} ${finding.ruleId}  ${finding.message}`);
 		const audit = details.audits !== undefined && isAudit(finding);
@@ -89,6 +93,7 @@ export function formatFixText(report: Report, label: string, check = false): str
 		`${label}: ${check ? "would apply" : "applied"} ${plural(details.applied.length, "safe fix", "safe fixes")}${details.applied.length ? ` in ${plural(details.rounds, "round")}` : ""}${drawing ? ` (${drawing} ${drawing === 1 ? "changes" : "change"} the drawing)` : ""}; ${plural(report.findings.length, "finding")} left (${plural(error, "error")}, ${plural(warning, "warning")}, ${info} info).`,
 	);
 	if (details.audits?.length) lines.push(`    ${plural(details.audits.length, "audit finding")} ${details.audits.length === 1 ? "has" : "have"} a safe fix that --audits applies.`);
+	if (details.manual?.length) lines.push(`    ${plural(details.manual.length, "slide")} left for you to decide (manual): the fix could not read ${details.manual.length === 1 ? "its" : "their"} layout or theme.`);
 	if (details.stopped === "max-rounds") lines.push(`    The findings still carried safe fixes after ${plural(details.rounds, "round")}; run opf fix again.`);
 	if (details.stopped === "no-progress") lines.push("    The safe fixes left do not apply to the deck, or undo each other; apply them by hand.");
 	return `${lines.join("\n")}\n`;
@@ -133,7 +138,7 @@ export async function run(args: string[], _host: Host): Promise<void> {
 	const extra = {
 		valid: result.report.valid,
 		checks: result.report.checks,
-		fix: { applied, rounds: result.rounds, stopped: result.stopped, changesDrawing: applied.filter((entry) => entry.changesDrawing).length, unsafe: unsafeOnly(result.findings), ...(audits ? {} : { audits: auditOnly(result.findings) }) },
+		fix: { applied, manual: result.manual, rounds: result.rounds, stopped: result.stopped, changesDrawing: applied.filter((entry) => entry.changesDrawing).length, unsafe: unsafeOnly(result.findings), ...(audits ? {} : { audits: auditOnly(result.findings) }) },
 	};
 	const label = input === "-" ? "stdin" : nameOf(input);
 	const print = (report: Report, toStderr: boolean) => {

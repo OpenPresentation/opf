@@ -325,7 +325,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
-| [`opf/display-title-ignored`](#opfdisplay-title-ignored) | Layout | info | composition | A slide sets its own `design.displayTitle` but is no opener, so its title takes `design.title`. |
+| [`opf/opener-style-ignored`](#opfopener-style-ignored) | Layout | info | composition | A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`. |
+| [`opf/title-position-unresolved`](#opftitle-position-unresolved) | Layout | info | structure | A slide's layout or theme does not resolve, so whether it keeps the deck's or theme's `design.title.position` is unknown. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
 | [`opf/layout-monotony`](#opflayout-monotony) | Layout | info | structure | 4 or more content slides in a row use the same layout record. |
@@ -1151,17 +1152,27 @@ Default severity: **info**. Cost: composition. Text is fitted far below its role
 
 **Basis.** The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with 0.7 of the role size.
 
-**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.displayTitle.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
+**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.opener.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
 
-### `opf/display-title-ignored`
+### `opf/opener-style-ignored`
 
-Default severity: **info**. Cost: composition. A slide sets its own `design.displayTitle` but is no opener, so its title takes `design.title`.
+Default severity: **info**. Cost: composition. A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`.
 
-**Why.** `design.displayTitle` styles the title of an opener: a slide whose layout is cover, cover-split, section, section-picture, closing or statement, or a slide without body content. Set on any other slide, it changes nothing; `design.title` styles that slide's title.
+**Why.** `design.opener` styles the title and subtitle of an opener: a slide whose layout record says `opener: true` (the gallery's cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.
 
-**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.displayTitle` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).
+**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.opener` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).
 
-**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `displayTitle` is meant to apply to only some slides, and it stays silent there.
+**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `opener` is meant to apply to only some slides, and it stays silent there.
+
+### `opf/title-position-unresolved`
+
+Default severity: **info**. Cost: structure. A slide's layout or theme does not resolve, so whether it keeps the deck's or theme's `design.title.position` is unknown.
+
+**Why.** From OPF 0.38 a layout record's `design.title.position` beats the deck's and the theme's; until 0.37 the deck and the theme beat the record. `opf fix` keeps a 0.37 deck's (or theme's) position on the slides whose layout sets another by writing it on the slide, but it can do so only where it can read the layout and the theme. This finding names each slide it left alone and the JSON that keeps its 0.37 drawing, so the choice stays visible after the fix.
+
+**Basis.** OPF 0.38 title keys (docs/layout-templates.md, docs/migrations): the old order slide, deck, theme, layout record against the new order slide, layout record, deck, theme.
+
+**Approximations.** Two shapes. A slide with a layout that does not resolve, while the deck or its resolved theme sets `design.title.position` and the slide sets none (`measured.layout`, `position`). A slide whose theme does not resolve, while its layout record sets a position and neither the deck nor the slide does (`measured.theme`, `position`: the value that differs from the record's, the only one that could have drawn differently). Info, not a warning: the unresolved reference is already a warning (opf/unresolved-reference); this finding adds what it means for the title and what to write.
 
 ### `opf/centered-body`
 

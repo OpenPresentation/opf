@@ -193,6 +193,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue grew in every region", items: ["North", "South"], design: { opener: { title: { fontSize: 44 } } } },
     { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),
+  "opf/title-position-unresolved": ex(
+    "Read the layout (or the theme) if you can, and register its catalog so it resolves. If it sets another `design.title.position` and the slide should keep the deck's, write that position on the slide.",
+    { design: { title: { position: "top" } }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"] }] },
+    { design: { title: { position: "top" } }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"], design: { title: { position: "top" } } }] },
+  ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
     { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "center" } },

@@ -12,6 +12,7 @@ import {
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
+import { unresolvedPosition } from './title-keys.js';
 import {
 	CENTERED_BODY_CHARACTERS,
 	CENTERED_BODY_LINES,
@@ -25,6 +26,7 @@ import {
 	textShrunkRule,
 	openerStyleIgnoredRule,
 	tightSpacingRule,
+	titlePositionUnresolvedRule,
 } from './validation-rule-info.js';
 
 /**
@@ -141,6 +143,42 @@ const openerStyleIgnored: ValidationRule = {
 				message: 'design.opener styles the title and subtitle of an opener (a slide whose layout record says opener: true, such as a cover, section, statement or closing); this slide is none.',
 				help: 'Move the keys into `design.title` and `design.subtitle` to style this slide, or remove `design.opener`.',
 			});
+		}
+	},
+};
+
+// ------------------------------------------------------------------ title-position-unresolved
+
+/** OPF 0.38: a slide whose layout or theme does not resolve, so whether it keeps the deck's or theme's design.title.position is unknown (unresolvedPosition). */
+const titlePositionUnresolved: ValidationRule = {
+	info: titlePositionUnresolvedRule,
+	run(context) {
+		for (const slide of context.slides) {
+			const found = unresolvedPosition(context.document, slide.index, context.options.catalogs ? { catalogs: context.options.catalogs } : {});
+			if (!found) continue;
+			const add = JSON.stringify({ design: { title: { position: found.position } } });
+			const operations = rec(slide.slide.design).title !== undefined ? [{ op: 'add' as const, path: `${slide.path}/design/title/position`, value: found.position }]
+				: slide.slide.design !== undefined ? [{ op: 'add' as const, path: `${slide.path}/design/title`, value: { position: found.position } }]
+				: [{ op: 'add' as const, path: `${slide.path}/design`, value: { title: { position: found.position } } }];
+			const fixes = [{ id: 'keep-title-position', title: `Keep the title ${found.position === 'start' ? 'beside the body' : 'on top'} on this slide`, kind: 'patch' as const, safe: false, patch: operations }];
+			if (found.kind === 'layout')
+				context.report(titlePositionUnresolvedRule, {
+					path: `${slide.path}/layout`,
+					slide,
+					message: `Slide ${slide.index + 1}'s layout "${found.layout}" does not resolve, so whether it keeps design.title.position ${JSON.stringify(found.position)} is unknown: from OPF 0.38 a layout record's position beats the deck's and the theme's.`,
+					help: `If "${found.layout}" sets another design.title.position and the slide should keep ${JSON.stringify(found.position)} (as until OPF 0.37), add ${add} to this slide; otherwise nothing is needed.`,
+					measured: { layout: found.layout, position: String(found.position) },
+					fixes,
+				});
+			else
+				context.report(titlePositionUnresolvedRule, {
+					path: slide.slide.design !== undefined && rec(slide.slide.design).theme !== undefined ? `${slide.path}/design/theme` : '/design/theme',
+					slide,
+					message: `Slide ${slide.index + 1}'s theme "${found.theme}" does not resolve, so whether it set design.title.position (titlePosition until OPF 0.37) is unknown: until 0.37 a theme's position beat the layout record's; from 0.38 the record wins.`,
+					help: `If theme "${found.theme}" set design.title.position ${JSON.stringify(found.position)} and the slide should keep it, add ${add} to this slide; otherwise nothing is needed.`,
+					measured: { theme: found.theme, position: String(found.position) },
+					fixes,
+				});
 		}
 	},
 };
@@ -326,4 +364,4 @@ const layoutMonotony: ValidationRule = {
 };
 
 /** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
-export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, centeredBody, tightSpacing, layoutMonotony];
+export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, titlePositionUnresolved, centeredBody, tightSpacing, layoutMonotony];

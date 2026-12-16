@@ -101,7 +101,9 @@ const GOLDEN = {
   "variable-overflow-length": ["Variable `headline` has 63 characters, over its `maxLength` of 24.", "shorten the value to 24 characters or fewer, or raise `maxLength`."],
   "variable-overflow-items": ["Variable `agenda` has 4 items, over its `maxItems` of 3.", "give it 3 items or fewer, or raise `maxItems`."],
   "variable-overflow-lines": ["Variable `headline` takes 3 lines on slide 2, over its `maxLines` of 1.", "shorten the value, draw it in a wider place, or raise `maxLines` if the slide has the room."],
-  "display-title-ignored": ["The title on slide 1 takes `design.title`: `design.displayTitle` styles only an opener (a cover, section, statement or closing, or a slide without body content).", "move its keys into `design.title` to style this title, or remove it."],
+  "opener-style-ignored": ["The title on slide 1 takes `design.title`: `design.opener` styles only an opener (a slide whose layout record says `opener: true`, such as a cover, section, statement or closing).", "move its keys into `design.title` and `design.subtitle` to style this slide, or remove it."],
+  "title-position-unresolved-layout": ["Layout `acme:grid` on slide 1 does not resolve, so whether the title keeps the position `top` is unknown.", "if that layout sets another position and the title should stay as it was, add `{\"design\":{\"title\":{\"position\":\"top\"}}}` to the slide."],
+  "title-position-unresolved-theme": ["Theme `acme:legacy` on slide 1 does not resolve, so whether it set the title position `top` is unknown.", "if it did and the title should stay as it was, add `{\"design\":{\"title\":{\"position\":\"top\"}}}` to the slide."],
   "centered-body": ["A centered list on slide 1 runs 6 lines (275 characters); each line starts at a different place, which is harder to read.", "set `contentAlignment: \"start\"` in the slide's design, or cut it to a line or two."],
   "tight-spacing-gap": ["Two blocks on slide 1 are 0.08 in apart, closer than 0.25 in, so they read as one crowded block.", "raise `composition.gap`, use fewer blocks or nested groups, or split the slide."],
   "tight-spacing-margin": ["A block on slide 1 is 0.15 in from the slide edge, closer than 0.5 in.", "raise `composition.padding`, or place a picture meant to reach the edge with `placement`."],
@@ -120,11 +122,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 134 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 135 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 134);
+	assert.equal(RULE_IDS.length, 135);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {
