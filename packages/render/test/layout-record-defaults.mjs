@@ -5,6 +5,9 @@
 // since, in its 0.38 form: each record's template slides (layout-template-fixture.mjs, twelve per record) draw byte-identical SVG with the
 // value added back. It caught agenda-beside's imageFit "cover", which is not that layout's engine value (its pictures were contained),
 // so agenda-beside keeps it. A value dropped to change a drawing on purpose belongs in decisions.md, not here.
+// The template slides set no deck surface. The records drop surface "none" so that a deck's own surface still reaches them, as it did under
+// 0.37's order (decisions.md, "The four records' cards"; title-keys.test.mjs composes them under a deck's surface "card"). This test covers
+// only drawings without one.
 import assert from 'node:assert/strict';
 import { gallery } from '@openpresentation/gallery';
 import { toSvg } from '../dist/index.js';
