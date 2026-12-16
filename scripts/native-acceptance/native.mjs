@@ -524,7 +524,7 @@ export async function runNative(argv, deps = {}) {
       const lo = path.join(out, 'libreoffice');
       return refuse('check', [
         `LibreOffice is here (${soffice.program}), but pnpm native does not start the LibreOffice runner yet. Run it, then classify its native/ folder:`,
-        `node scripts/libreoffice/run.mjs --qualification ${buildDir} --case ${cases.join(',')} --profiles opf --no-control --out ${lo}`,
+        `node scripts/libreoffice/run.mjs --qualification ${buildDir} --tier ${options.tier === CANDIDATE ? 'release' : options.tier} --case ${cases.join(',')} --profiles opf --no-control --out ${lo}`,
         `pnpm native impress --from-run ${path.join(lo, 'native')} --inputs ${path.join(lo, 'inputs')} --previews ${previewRoot}`,
       ]);
     }
@@ -676,7 +676,10 @@ export async function runNative(argv, deps = {}) {
   // A verb that did not finish on a file that opened leaves slides uncompared or a copy unchecked: the run did not finish.
   for (const result of all) {
     if (result.verbs.open.status !== 'done') continue;
-    for (const verb of ['probe', 'render', 'resave']) {
+    for (const slide of result.slides) {
+      if (!slide.hidden && !Number.isFinite(slide.compare?.score)) report.notRun.push({ what: `compare ${result.file.id} slide ${slide.index}`, reason: slide.compare?.note ?? 'no comparison score', blocking: true });
+    }
+    for (const verb of target === 'impress' ? ['render', 'resave'] : ['probe', 'render', 'resave']) {
       const { status, message } = result.verbs[verb];
       if (status !== 'done') report.notRun.push({ what: `${verb} of ${result.file.id}`, reason: `${status}${message ? `: ${message}` : ''}`, blocking: true });
     }
