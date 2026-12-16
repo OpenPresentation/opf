@@ -3,7 +3,7 @@ name: Publish OPF npm packages
 # MR-40 (docs/programs/monorepo/README.md, section 5 and decisions D6, D7, D16): the one workflow that publishes all eight packages
 # (@openpresentation/opf, cli, opf-render, opf-pptx, opf-editor, gallery, mcp, photos) at one version, through npm trusted publishing (GitHub
 # OIDC) with provenance. It replaced the core-only workflow of this name and the CLI's own publisher; the file keeps its name because core's
-# trusted-publisher entry names it, and the other six packages get the same entry (docs/programs/monorepo/owner-steps.md, O1).
+# trusted-publisher entry names it, and the other seven packages get the same entry (docs/programs/monorepo/owner-steps.md, O1, O1b, O1c).
 #
 # Entries:
 #   - push of a tag `vX.Y.Z` (or `vX.Y.Z-rc.N`): a real release of the commit the tag names. The tag is pushed by release.yml
