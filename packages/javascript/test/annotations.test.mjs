@@ -302,7 +302,7 @@ describe('captions', () => {
   test('a root caption applies to the slide root payload; cards keep their frame', () => {
     const root = composeSlide({ title: 'Root', image: png, caption: 'Root figure' });
     assert.equal(root.items[1].caption.path, 'slides.0.caption');
-    const card = composeSlide(block(payloads.table, 'Table 1'), { contentBox: true });
+    const card = composeSlide(block(payloads.table, 'Table 1'), { surface: 'card' });
     const item = card.items[1];
     assert.ok(item.frameBox);
     assert.ok(item.caption.box.y + item.caption.box.height <= item.frameBox.y + item.frameBox.height);

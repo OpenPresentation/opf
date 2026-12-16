@@ -42,7 +42,7 @@
       }
     },
     "titleAlignment": "start",
-    "contentBox": false
+    "surface": "none"
   },
   "slides": [
     {

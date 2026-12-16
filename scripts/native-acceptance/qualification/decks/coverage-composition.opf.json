@@ -177,7 +177,7 @@
         {
           "type": "group",
           "icon": "lucide:chart-bar",
-          "emphasis": true,
+          "surface": "emphasis",
           "blocks": [
             {
               "type": "chart",
@@ -335,7 +335,7 @@
         {
           "region": "second",
           "id": "after",
-          "emphasis": true,
+          "surface": "emphasis",
           "items": [
             "One owner",
             "Same-day answer"

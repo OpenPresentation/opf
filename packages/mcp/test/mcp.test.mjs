@@ -593,7 +593,10 @@ describe("the bundled sources", () => {
 		// translations and embed are documented there) with FR-06, 14,616 over the limit above. The table color scale, bands with the bullet
 		// chart, the gauge and the key renames each document a new part of the format too, so the limit comes back to the 3% headroom,
 		// rounded up to 1,000 bytes: 1,542,000.
-		assert.ok(bytes < 1_542_000, `${bytes} bytes of documentation`);
+		// Reviewed for the surfaces (FR-14) on 2026-12-12 (vetoable): 1,552,305 exact bytes on the branch merged with origin/main db89201c8
+		// (main alone: 1,540,968), 10,305 over the limit above: the surface keys and their rules (schema-reference.md, validate.md,
+		// dynamic-composition.md and the layout pages). The limit comes back to the 3% headroom, rounded up to 1,000 bytes: 1,599,000.
+		assert.ok(bytes < 1_599_000, `${bytes} bytes of documentation`);
 	});
 });
 
