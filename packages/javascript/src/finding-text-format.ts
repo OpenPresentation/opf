@@ -528,7 +528,7 @@ const anchorIgnored: RuleText = (finding) => {
   // region): the message names the block, its first sentence says what is ignored and the rest what to do.
   const [first, ...rest] = finding.message.split(/(?<=\.) /u);
   const next = rest.join(" ");
-  return { message: first!, next: next ? `${next[0]!.toLowerCase()}${next.slice(1)}` : `remove the anchor, or give the block a cell of its own.` };
+  return { message: first ?? finding.message, next: next ? `${next.charAt(0).toLowerCase()}${next.slice(1)}` : `remove the anchor, or give the block a cell of its own.` };
 };
 const distributeIgnored: RuleText = (finding) => params(finding).case === "weights"
   ? { message: `${code("distribute")} has no effect in a column with ${code("weights")}: the weights set the heights.`, next: `remove ${code("weights")} to let ${code("distribute")} place the height left over, or remove ${code("distribute")}.` }
