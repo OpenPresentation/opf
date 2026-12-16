@@ -31,7 +31,10 @@ describe("resolveSlideContext", () => {
     // The design hints (alignment, cards, ...) are not options: composeSlide resolves them from the slide, the deck design
     // in `presentation` and the layout record (FA-17), so every engine reads the same values from SlideComposition.design.
     for (const key of ["align", "titleAlignment", "surface"]) assert.equal(key in options, false, key);
-    const design = composeSlide(deck.slides[0], options).design;
+    // FR-17: the cover record sets align (start), which beats the deck's from the slide's layout record on (design.align: slide > layout record
+    // > deck > theme); the second slide has no layout, so the deck's values reach its design.
+    const design = composeSlide(deck.slides[1], context(deck, 1).options).design;
+    assert.equal(composeSlide(deck.slides[0], options).design.sources.align, "layout");
     assert.deepEqual([design.align, design.titleAlignment, design.surface], ["center", "end", "card"]);
     assert.deepEqual([design.sources.align, design.sources.titleAlignment, design.sources.surface], ["deck", "deck", "deck"]);
     assert.equal("socialPlatforms" in options, false, "social platforms are an engine vocabulary");

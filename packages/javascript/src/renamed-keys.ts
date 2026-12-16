@@ -106,9 +106,6 @@ export function renamedScriptGroupValue(value: unknown): string | undefined {
   return typeof value === "string" && Object.hasOwn(RENAMED_SCRIPT_GROUP_VALUES, value) ? RENAMED_SCRIPT_GROUP_VALUES[value] : undefined;
 }
 
-/** The release that renamed a key. */
-export const renamedSince = (entry: KeyRename): string => entry.since ?? "0.37";
-
 /** The finding text of a renamed key (the validator's message in place of the generic unknown-key text). */
 export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF ${renamedSince(entry)}${bothPresent ? `, and this object has both: remove one` : ""}.`;
 
