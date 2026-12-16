@@ -10,6 +10,7 @@ import { documentHash, resolveIdPointer, toIdPointer } from "@openpresentation/o
 import { parsePointer } from "@openpresentation/opf/patch";
 import { createGesture } from "./studio-kit/gesture.js";
 import { dropTarget, slideScene } from "./slide-scene.js";
+import { isSessionSnapshot } from "./session-snapshots.js";
 import {
   copyScene,
   prepareSceneDelete,
@@ -196,11 +197,11 @@ export function createSlideAdapter(session, options = {}) {
   };
 
   const slideKeyAt = (doc, index) => toIdPointer(doc, `/slides/${index}`);
-  // DD-46: the slide keys of one version of the document (the session's snapshot, frozen), worked out once: the Studio counts and lists
-  // the slides several times per edit, and each key reads the ids of the whole deck.
+  // DD-46: the slide keys of one version of the document (the session's snapshot, which never changes), worked out once: the Studio
+  // counts and lists the slides several times per edit, and each key reads the ids of the whole deck.
   let slideKeys = { doc: null, keys: [] };
   const slideKeysOf = (doc) => {
-    if (slideKeys.doc !== doc || !Object.isFrozen(doc)) slideKeys = { doc, keys: (doc.slides ?? []).map((_, index) => slideKeyAt(doc, index)) };
+    if (slideKeys.doc !== doc || !isSessionSnapshot(doc)) slideKeys = { doc, keys: (doc.slides ?? []).map((_, index) => slideKeyAt(doc, index)) };
     return slideKeys.keys;
   };
   const isSlideKey = (key) => typeof key === "string" && !key.includes("#") && parsePointer(key).length === 2 && parsePointer(key)[0] === "slides";

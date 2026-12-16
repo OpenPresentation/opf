@@ -4,16 +4,18 @@
 // stack with its page count, the canvas names the pages and previews each one read-only, and the presenter shows the pages as steps
 // after their slide. Source slide indices never shift: selection, paths and slide numbers address the slides of the document.
 import { blockUnits, continuationPages, continueOverfull } from "@openpresentation/opf/pagination";
+import { isSessionSnapshot } from "./session-snapshots.js";
 
 // A few recent answers, shared by every host of the page: the strip, the canvas and the presenter ask about the same deck with the
 // same options, and an edit to a slide that cannot continue (no block units) leaves the answer as it was.
 const recent = [];
 const RECENT = 4;
 const sameList = (a = [], b = []) => a.length === b.length && a.every((value, index) => value === b[index]);
-// DD-46: the key of a frozen deck (the session's snapshot, frozen whole: it cannot change), worked out once. The filmstrip asks once per
-// card it draws, so a long deck of block units was scanned and written out as JSON once per visible card on every edit.
+// DD-46: the key of a deck that cannot change, worked out once: a session snapshot's document, or (continuationOf is public) a deck whose
+// slides are frozen too. The filmstrip asks once per card it draws, so a long deck of block units was scanned and written out as JSON once
+// per visible card on every edit.
 const frozenKeys = new WeakMap();
-const frozenDeck = (deck) => Object.isFrozen(deck) && Object.isFrozen(deck.slides) && deck.slides.every((slide) => !slide || typeof slide !== "object" || Object.isFrozen(slide));
+const frozenDeck = (deck) => isSessionSnapshot(deck) || (Object.isFrozen(deck) && Object.isFrozen(deck.slides) && deck.slides.every((slide) => !slide || typeof slide !== "object" || Object.isFrozen(slide)));
 
 /**
  * The continuation of a deck: `{ presentation, pages, continued }`, where `pages[i]` lists the indices in `presentation` (the deck

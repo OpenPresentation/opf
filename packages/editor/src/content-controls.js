@@ -7,6 +7,7 @@
 // `sync` re-reads the session after every change, Undo and Redo included.
 import { BLOCK_SIZE_KEY, cellBlocks } from "@openpresentation/opf/composition";
 import { BLOCK_KIND_LABELS, blockConversionTargets, convertBlock, metricGroupForSelection } from "./block-convert.js";
+import { isSessionSnapshot } from "./session-snapshots.js";
 import {
   listItemIndexForSelection,
   moveImageToContent,
@@ -361,7 +362,7 @@ export function createContentControls(ctx) {
       }),
     );
     slideBox.append(layouts.wrap, toBlocks.wrap, ...designImages.map((entry) => entry.wrap));
-    // DD-46: the layout choices of one slide of one version of the document (a frozen snapshot cannot change), worked out once: the
+    // DD-46: the layout choices of one slide of one version of the document (a session snapshot never changes), worked out once: the
     // controls sync several times per edit, and each choice is a dry run over the whole deck.
     let layoutChoices = { deck: null, slideIndex: -1, options: [] };
     updaters.push((state) => {
@@ -373,7 +374,7 @@ export function createContentControls(ctx) {
       const choices = regions.length ? [] : (REGION_LAYOUTS[count] ?? []);
       layouts.wrap.hidden = choices.length === 0;
       if (choices.length) {
-        if (layoutChoices.deck !== current || layoutChoices.slideIndex !== state.slideIndex || !Object.isFrozen(current)) {
+        if (layoutChoices.deck !== current || layoutChoices.slideIndex !== state.slideIndex || !isSessionSnapshot(current)) {
           layoutChoices = {
             deck: current,
             slideIndex: state.slideIndex,
