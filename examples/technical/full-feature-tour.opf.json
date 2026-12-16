@@ -73,7 +73,7 @@
     "fontScheme": "aptos",
     "dimensions": "widescreen",
     "titleAlignment": "start",
-    "contentAlignment": "start",
+    "align": "start",
     "footer": {
       "start": {
         "text": "{{organization.name}}"
@@ -451,7 +451,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "row",
           "regions": [
@@ -701,7 +701,7 @@
         }
       },
       "design": {
-        "contentAlignment": "center"
+        "align": "center"
       }
     },
     {
@@ -760,7 +760,7 @@
         }
       ],
       "design": {
-        "contentAlignment": "center"
+        "align": "center"
       }
     },
     {

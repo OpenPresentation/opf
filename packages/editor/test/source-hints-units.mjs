@@ -123,11 +123,11 @@ console.log('Shape hint: slides by layout, other objects by schema, blocks by ty
   const { validate } = await import('@openpresentation/opf');
   const { describeFinding, replacementValues } = await import('../src/source-messages.js');
   const findingFor = (document) => validate(document, { only: ['format'] }).findings.find((entry) => entry.validation?.keyword === 'additionalProperties');
-  const slip = { slides: [{ title: 'a' }], design: { contentAligment: 'start' } };
+  const slip = { slides: [{ title: 'a' }], design: { titleAligment: 'start' } };
   const found = findingFor(slip);
-  assert.match(found.help, /contentAlignment/);
-  assert.match(describeFinding(found, { document: slip }).next, /did you mean `contentAlignment`/);
-  assert.deepEqual(replacementValues(found, { document: slip }), ['contentAlignment']);
+  assert.match(found.help, /titleAlignment/);
+  assert.match(describeFinding(found, { document: slip }).next, /did you mean `titleAlignment`/);
+  assert.deepEqual(replacementValues(found, { document: slip }), ['titleAlignment']);
   const lang = { slides: [{ blocks: [{ type: 'text', text: [{ text: 'hi', lang: 'en' }] }] }] };
   assert.equal(replacementValues(findingFor(lang), { document: lang })[0], 'language');
 }

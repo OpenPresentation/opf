@@ -35,7 +35,7 @@ test('opf/text-shrunk: one finding per slide at the block shrunk the most, with 
 });
 
 test('opf/centered-body: long centered paragraphs and lists; titles, statements, metrics and short notes are exempt', () => {
-	const centered = { contentAlignment: 'center' };
+	const centered = { align: 'center' };
 	const [list] = findings(deck([{ title: 'Why now', items: LONG.slice(0, 3), design: centered }]), 'opf/centered-body');
 	assert.equal(list.path, '/slides/0/items');
 	assert.ok(list.measured.lines > 2);

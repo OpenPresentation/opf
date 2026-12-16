@@ -150,7 +150,7 @@ accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at it
 title). A tag is the group's eyebrow and takes the rule's place. Both engines fill it in the tag's color: the primary, or the
 text color where the primary is under 4.5:1 on the slide (`SlideComposition.titleRule`; the PPTX export writes a native
 rectangle tagged `OPF_TITLE_RULE_V1`, which import consumes as the layout's drawing). The gallery `cover` and `section` use
-both, with `titleAlignment` and `contentAlignment` `start`, so a display title sits low at the start edge as Claude
+both, with `titleAlignment` and `align` `start`, so a display title sits low at the start edge as Claude
 Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
 Over a picture background the group goes where the measured picture is calm under its text (LH-158, see
@@ -469,7 +469,7 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 ## Design keys
 
 Per key: the slide's `design`, the deck's `design`, the theme record's `design` (new in 0.19: `titleAlignment`,
-`titlePosition`, `contentAlignment`, `surface`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
+`titlePosition`, `align`, `surface`, `imageFit`, `listBullet`, `listStyle`), the layout's `design`, then the engine
 default. `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.
 

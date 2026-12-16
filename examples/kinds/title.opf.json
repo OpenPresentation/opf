@@ -59,7 +59,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
@@ -99,7 +99,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",

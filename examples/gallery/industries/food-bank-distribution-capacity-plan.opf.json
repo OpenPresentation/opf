@@ -418,7 +418,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -483,7 +483,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -519,7 +519,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
@@ -602,7 +602,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -722,7 +722,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

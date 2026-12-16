@@ -577,7 +577,7 @@ insertZoneLogo(editor, "header", "start");                                 // th
 
 | Option | Writes | Values |
 | --- | --- | --- |
-| `titleAlignment`, `contentAlignment` | `design.titleAlignment`, `design.contentAlignment` | `start`, `center`, `end` |
+| `titleAlignment`, `align` | `design.titleAlignment`, `design.align` | `start`, `center`, `end` |
 | `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `surface` | `design.surface` | `card`, `none` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |

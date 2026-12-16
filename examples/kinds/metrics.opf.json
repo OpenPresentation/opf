@@ -128,7 +128,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -170,7 +170,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
@@ -206,7 +206,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "row",
           "regions": [
@@ -243,7 +243,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",

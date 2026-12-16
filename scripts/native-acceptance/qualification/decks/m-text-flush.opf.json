@@ -22,7 +22,7 @@
    "title": "M16 right-aligned body: wrapped lines end flush right",
    "design": {
     "titleAlignment": "end",
-    "contentAlignment": "end"
+    "align": "end"
    },
    "blocks": [
     {
@@ -35,7 +35,7 @@
    "title": "M16 centered body: wrapped lines centered on one axis",
    "design": {
     "titleAlignment": "center",
-    "contentAlignment": "center"
+    "align": "center"
    },
    "blocks": [
     {

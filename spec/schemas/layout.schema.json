@@ -70,7 +70,7 @@
     },
     "anchor": {
       "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
-      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of a block's anchor. y places the content when it is shorter than the region; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.contentAlignment lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default { \"y\": \"top\" }; x has no default, the automatic place."
+      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of a block's anchor. y places the content when it is shorter than the region; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.align lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default { \"y\": \"top\" }; x has no default, the automatic place."
     },
     "regions": {
       "type": "array",
@@ -453,14 +453,14 @@
           ],
           "description": "Where the heading group sits, as design.titlePosition of a deck: 'top' above the body, or 'start' beside it in a column of two fifths of the content width on the reading side. A record writes its regions under its title and sets 'start' to draw them beside it (the gallery's cycle, matrix and vertical-process do)."
         },
-        "contentAlignment": {
+        "align": {
           "type": "string",
           "enum": [
             "start",
             "center",
             "end"
           ],
-          "description": "Horizontal alignment of the body regions. Logical, as design.contentAlignment of a deck: 'start' is the edge a paragraph starts on."
+          "description": "Horizontal alignment of the body text in the body regions (not the title). Logical, as design.align of a deck: 'start' is the edge a paragraph starts on."
         },
         "surface": {
           "type": "string",

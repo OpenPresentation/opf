@@ -7,6 +7,7 @@
 // embedded layout records' 0.37 anchor strings written { y } (`upgraded`), the rewrite `opf fix` applies there, which draws the same.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { renameRecordKeys } from "@openpresentation/opf";
 import { examples } from "@openpresentation/opf/examples";
 
 const root = new URL("./", import.meta.url);
@@ -19,12 +20,16 @@ const layoutUpgraded = (node) => isRecord(node) ? Object.fromEntries(Object.entr
 const upgraded = (deck) => !isRecord(deck.catalogs) ? deck : { ...deck, catalogs: Object.fromEntries(Object.entries(deck.catalogs).map(([name, group]) => [name,
   isRecord(group) && isRecord(group.layouts) ? { ...group, layouts: Object.fromEntries(Object.entries(group.layouts).map(([id, record]) => [id, layoutUpgraded(record)])) } : group])) };
 
-/** The frozen deck for an example file (`examples/gallery/<folder>/<slug>.opf.json`), or undefined when it has none. */
+/**
+ * The frozen deck for an example file (`examples/gallery/<folder>/<slug>.opf.json`), or undefined when it has none. The file stays as it was;
+ * the deck is read through core's rename table, as the PowerPoint importer reads an old record, so a key a later release renamed (OPF 0.38's
+ * design.contentAlignment, now design.align) keeps drawing as it did.
+ */
 export function frozenDeck(file) {
   const relative = file.replace(/^examples\//, "");
   if (!relative.startsWith("gallery/")) return undefined;
   const path = fileURLToPath(new URL(relative, root));
-  return existsSync(path) ? upgraded(JSON.parse(readFileSync(path, "utf8"))) : undefined;
+  return existsSync(path) ? upgraded(renameRecordKeys(JSON.parse(readFileSync(path, "utf8")))) : undefined;
 }
 
 /** Core's examples in their own shape and order, the generated gallery decks in their frozen 0.37 form. */

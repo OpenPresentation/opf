@@ -8,7 +8,7 @@
   ],
   "design": {
     "titleAlignment": "start",
-    "contentAlignment": "start"
+    "align": "start"
   },
   "direction": "column",
   "overflowRegion": "body",

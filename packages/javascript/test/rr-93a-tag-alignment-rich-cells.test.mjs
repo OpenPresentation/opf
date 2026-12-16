@@ -4,7 +4,7 @@ import {composeSlide, layoutTable} from '../dist/composition.js';
 import {validate} from '../dist/validator.js';
 
 const field = (composed, name) => composed.items.find(item => item.field === name);
-const metrics = {id: 'metrics', design: {contentAlignment: 'center'}, regions: [{name: 'title'}, {name: 'metrics', accepts: ['metric', 'group'], flow: 'grid'}]};
+const metrics = {id: 'metrics', design: {align: 'center'}, regions: [{name: 'title'}, {name: 'metrics', accepts: ['metric', 'group'], flow: 'grid'}]};
 const slide = {tag: 'Q3', title: 'Revenue', blocks: [{metric: {value: '42', label: 'Accounts'}}]};
 
 test('the tag follows the title alignment, not content alignment', () => {
@@ -21,10 +21,10 @@ test('the tag follows the title alignment, not content alignment', () => {
   assert.equal(field(own, 'title').alignment, 'left');
 });
 
-test('the tag and the title-area subtitle keep the slide\'s own contentAlignment, and otherwise follow the title', () => {
-  const withContent = composeSlide({...slide, subtitle: 'Sub', design: {contentAlignment: 'center'}}, {layout: metrics});
+test('the tag and the title-area subtitle keep the slide\'s own align, and otherwise follow the title', () => {
+  const withContent = composeSlide({...slide, subtitle: 'Sub', design: {align: 'center'}}, {layout: metrics});
   assert.equal(field(withContent, 'tag').alignment, 'center');
-  const body = composeSlide({...slide, subtitle: 'Sub', text: 'Body'}, {titleAlignment: 'start', contentAlignment: 'center'});
+  const body = composeSlide({...slide, subtitle: 'Sub', text: 'Body'}, {titleAlignment: 'start', align: 'center'});
   assert.equal(field(body, 'tag').alignment, 'left');
   // WI-2 (P35): the subtitle in the title area follows titleAlignment like the tag; only the slide's own design keeps it on the content.
   assert.equal(field(body, 'subtitle').alignment, 'left');

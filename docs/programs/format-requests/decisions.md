@@ -385,6 +385,14 @@ The calls of opf#1613. Each was taken as the schema review of opf#1613 (Fable 5.
 | Where the cell gives room back | Only in a column (a size that fixes the height) and in an automatic row of two or three blocks (a size that fixes the width); elsewhere the cell keeps its size. To revisit when the format gets block distribution | Builder, 2026-12-04, as the review recommends (its question 5) |
 | The name | `size`, an object, on the block; no flat `width` or `widthPx` keys | Builder, 2026-12-04, as the review recommends (its question 1) |
 
+### FR-17: one align
+
+| Subject | Call | Who |
+| --- | --- | --- |
+| The key | One word, `align` (`start`, `center`, `end`), on design, group, block and run; the nearest wins (run, block, group, `design.align`). `design.contentAlignment` is renamed `design.align`, with no alias and an `opf fix` rewrite. Quotes and groups take it; a list's own `align` stays an error and a list ignores an inherited one | Owner, 2026-12-13: "Yes, just align" |
+| Where design.align comes from | Every design field resolves on its own: the slide's `design`, then the slide's layout record's, then the deck's, then the theme's. `design.align` follows exactly that order, so a layout record that sets `align` wins over the deck and the theme, and the slide over all three; inside a slide the nearest wins (a run's, the block's, its group's). Before this call `align` took the order of the other shared keys (slide, deck, theme, layout record) | Codex, 2026-12-16, on the owner's delegation (not the owner's sign-off) |
+| The name stored in PowerPoint files | The document and slide tags and a layout tag's record hash store the current form (`align`), not the 0.37 name `contentAlignment`; a 0.37 file's stored name is renamed on read. The exports and layout hashes this moves are resealed before the merge | Coordinator, 2026-12-16, after the final schema review, on the owner's rule of 2026-11-25 (no compatibility layer: store the current form); he can overrule |
+
 ### FR-14
 
 | Subject | Call | Who |
