@@ -69,4 +69,16 @@ const line = (svg, text) => lines(svg).find((entry) => entry.text.includes(text)
   const svg = toSvg(deck({ title: 'Plan', blocks: [{ shape: 'roundRect', text: 'Centered' }] }), 1);
   assert.equal(line(svg, 'Centered').anchor, 'middle');
 }
+// A quote takes align: its own, else its group's, else design.align, as the PPTX export writes its lines (a quote card included). A quote
+// with none starts at the start edge, as before.
+{
+  const quote = { text: 'One page for the whole plan.', attribution: 'Pilot team' };
+  assert.equal(line(toSvg(deck({ title: 'Plan', blocks: [{ quote }] }), 1), 'One page').anchor, 'start');
+  assert.equal(line(toSvg(deck({ title: 'Plan', blocks: [{ quote, align: 'center' }] }), 1), 'One page').anchor, 'middle');
+  const grouped = toSvg(deck({ title: 'Plan', blocks: [{ align: 'end', blocks: [{ quote }, { text: 'Beside it' }] }] }), 1);
+  assert.equal(line(grouped, 'One page').anchor, 'end');
+  assert.equal(line(grouped, 'Pilot team').anchor, 'end');
+  const card = toSvg({ ...deck({ title: 'Plan', blocks: [{ text: 'A' }, { metric: { value: '9', label: 'B' } }, { quote, align: 'end' }, { text: 'C' }] }), design: { align: 'center' } }, 1);
+  assert.equal(line(card, 'One page').anchor, 'end');
+}
 console.log('fr-17-text-align ok');

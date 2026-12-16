@@ -593,7 +593,10 @@ describe("the bundled sources", () => {
 		// translations and embed are documented there) with FR-06, 14,616 over the limit above. The table color scale, bands with the bullet
 		// chart, the gauge and the key renames each document a new part of the format too, so the limit comes back to the 3% headroom,
 		// rounded up to 1,000 bytes: 1,542,000.
-		assert.ok(bytes < 1_542_000, `${bytes} bytes of documentation`);
+		// Reviewed for FR-17 (align) on 2026-12-16 (vetoable): 1,547,065 exact bytes on the branch at c9ae36f0a, 5,065 over the limit above:
+		// the schema reference, the content and design guides and the skills document align on a group and a quote, the nearest-wins order
+		// and the rename. The limit comes back to the 3% headroom, rounded up to 1,000 bytes: 1,594,000.
+		assert.ok(bytes < 1_594_000, `${bytes} bytes of documentation`);
 	});
 });
 
