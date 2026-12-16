@@ -23,7 +23,7 @@
           ],
           "role": "media",
           "max": 1,
-          "anchor": "middle"
+          "anchor": { "y": "middle" }
         },
         {
           "name": "body",
@@ -35,7 +35,7 @@
             "group"
           ],
           "flow": "auto",
-          "anchor": "middle"
+          "anchor": { "y": "middle" }
         }
       ]
     }

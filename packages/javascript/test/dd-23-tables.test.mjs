@@ -61,7 +61,7 @@ test('a table beside a chart or with a note in the aside is not the main block a
 });
 
 test('layoutTable: rowHeight is every row\'s least height, and text with no anchor sits in the middle of its row', () => {
-  const value = { columns: ['A', 'B'], rows: [['one', 'two'], [{ value: 'top', style: { anchor: 'top' } }, { value: 'bottom', style: { anchor: 'bottom' } }]] };
+  const value = { columns: ['A', 'B'], rows: [['one', 'two'], [{ value: 'top', style: { anchor: { y: 'top' } } }, { value: 'bottom', style: { anchor: { y: 'bottom' } } }]] };
   const box = { x: 0, y: 0, width: 600, height: 600 };
   const plain = layoutTable(value, box), tall = layoutTable(value, box, { rowHeight: 100 });
   assert.ok(plain.rows.every((row) => row.box.height < 100));

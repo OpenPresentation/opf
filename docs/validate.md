@@ -270,7 +270,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
 | [`opf/numbering-start-ignored`](#opfnumbering-start-ignored) | Format | warning | structure | A list entry sets `start` where nothing is numbered. |
-| [`opf/place-ignored`](#opfplace-ignored) | Format | warning | structure | A block sets `place` where it has no effect. |
+| [`opf/anchor-ignored`](#opfanchor-ignored) | Format | warning | structure | A block sets `anchor` where it has no effect. |
 | [`opf/distribute-ignored`](#opfdistribute-ignored) | Format | warning | structure | A composition sets `distribute` where it has no effect. |
 | [`opf/tracks-ignored`](#opftracks-ignored) | Format | warning | structure | A composition sets `tracks: shared` without child groups. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
@@ -662,11 +662,11 @@ Default severity: **warning**. Cost: structure. A list entry sets `start` where 
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-### `opf/place-ignored`
+### `opf/anchor-ignored`
 
-Default severity: **warning**. Cost: structure. A block sets `place` where it has no effect.
+Default severity: **warning**. Cost: structure. A block sets `anchor` where it has no effect.
 
-**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `place` that moves a block in its cell has nothing to move. Composition also reports a `place` it cannot honor: on text or a group in a column, which keeps the whole line, and on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.
+**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `anchor` that places a block in its cell has nothing to move. A shape block is a box that holds text: its `anchor` places the text (y top, middle or bottom), so its `x` and a `y` of `stretch` place nothing. Composition also reports an `anchor.x` it cannot honor: on text or a group, which keeps the whole width of its cell, and an anchor on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

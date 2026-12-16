@@ -518,11 +518,13 @@ const numberingStartIgnored: RuleText = (_finding, _context, helpers) => {
   };
 };
 
-// FR-15: a place, distribute or tracks that has no effect where it is written; each names the key that would work.
-const placeIgnored: RuleText = () => ({
-  message: `${code("place")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`,
-  next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("place")}.`,
-});
+// FR-15: an anchor, distribute or tracks that has no effect where it is written; each names the key that would work.
+const anchorIgnored: RuleText = (finding) => {
+  const which = params(finding).case;
+  if (which === "shape-x") return { message: `${code("anchor.x")} has no effect on a shape block: a shape's anchor places its text, which spans the shape's width.`, next: `set the container's ${code("composition.anchor")} to place the shape in its cell, or remove ${code("anchor.x")}.` };
+  if (which === "shape-stretch") return { message: `${code("anchor.y: stretch")} has no effect on a shape block: a shape's anchor places its text at the top, middle or bottom.`, next: `write top, middle or bottom, or remove it.` };
+  return { message: `${code("anchor")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`, next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("anchor")}.` };
+};
 const distributeIgnored: RuleText = (finding) => params(finding).case === "weights"
   ? { message: `${code("distribute")} has no effect in a column with ${code("weights")}: the weights set the heights.`, next: `remove ${code("weights")} to let ${code("distribute")} place the height left over, or remove ${code("distribute")}.` }
   : { message: `${code("distribute")} has no effect in a grid of several rows and columns: the grid keeps its cells.`, next: `use ${code("mode: column")} or ${code("mode: row")} to distribute the blocks, or remove ${code("distribute")}.` };
@@ -845,7 +847,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/variable-unfilled": variableUnfilled,
   "opf/run-color-unrecognized": runColorUnrecognized,
   "opf/numbering-start-ignored": numberingStartIgnored,
-  "opf/place-ignored": placeIgnored,
+  "opf/anchor-ignored": anchorIgnored,
   "opf/distribute-ignored": distributeIgnored,
   "opf/tracks-ignored": tracksIgnored,
   "opf/slide-size-out-of-range": slideSizeOutOfRange,

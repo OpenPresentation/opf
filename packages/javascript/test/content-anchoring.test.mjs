@@ -5,7 +5,7 @@ const box={x:40,y:50,width:600,height:500};
 const quote={text:'Keep the quote and source together.',attribution:'Example author',role:'Example role',source:'Illustrative'};
 const measurement={measure:(text,size)=>[...text].length*size*.5};
 // OPF 0.35: a single-block region is `max: 1` (it was flow 'none'); 'single' here stands for it.
-const make=(anchor,flow='column',accepts=['quote','metric','text'])=>({name:'Measured',regions:[{name:'body',accepts,...(flow==='single'?{max:1}:{flow,max:12}),anchor}]});
+const make=(anchor,flow='column',accepts=['quote','metric','text'])=>({name:'Measured',regions:[{name:'body',accepts,...(flow==='single'?{max:1}:{flow,max:12}),...(anchor?{anchor:{y:anchor}}:{})}]});
 // The region anchor at the role sizes (`fill: false`: LH-48 grows a lone short block and centers it, lone-fill.test.mjs).
 const compose=(anchor,blocks,flow='column',extra={})=>composeSlide({blocks,...(extra.minFontSizePx?{composition:{minFontSizePx:extra.minFontSizePx}}:{})},{width:960,height:720,layout:make(anchor,flow),textMeasurement:measurement,fill:false,...extra});
 test('successful quotes keep attribution immediately after measured body and include photo in compact bounds',()=>{

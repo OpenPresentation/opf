@@ -20,9 +20,9 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Steps", items: [{ text: "Third step", start: 3 }] },
     { title: "Steps", numbering: "decimal", items: [{ text: "Third step", start: 3 }] },
   ),
-  "opf/place-ignored": ex(
-    "Remove `placement` to place the picture in its cell with `place`, or remove `place` to keep the bleed. `placement` takes the picture out of the cells.",
-    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, place: "center" }, { text: "Ten people, three sites." }] },
+  "opf/anchor-ignored": ex(
+    "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. On a shape block, `anchor` places the text (`y` top, middle or bottom): to place the shape itself, set its container's `composition.anchor`.",
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
     { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" } }, { text: "Ten people, three sites." }] },
   ),
   "opf/distribute-ignored": ex(

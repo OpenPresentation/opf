@@ -2882,9 +2882,8 @@
           "description": "Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it."
         },
         "anchor": {
-          "type": "string",
-          "enum": ["top", "middle", "bottom"],
-          "description": "Vertical placement of the text in the text rectangle (a:bodyPr anchor). Default middle."
+          "$ref": "#/$defs/TextAnchor",
+          "description": "Where the text sits in the text rectangle: y top, middle or bottom (a:bodyPr anchor t, ctr, b). Default { \"y\": \"middle\" }."
         },
         "padding": {
           "$ref": "#/$defs/ShapePadding",
@@ -3334,9 +3333,6 @@
         "flip": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
-        "anchor": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
         "padding": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
@@ -3553,9 +3549,8 @@
           "description": "Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
         },
         "anchor": {
-          "type": "string",
-          "enum": ["top", "middle", "bottom"],
-          "description": "Shape blocks only. Vertical placement of the text in the text rectangle (a:bodyPr anchor t, ctr, b). Default middle."
+          "$ref": "#/$defs/Anchor",
+          "description": "Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the height it draws, to that part of its cell where the cell is taller than the block (a cell of a row or a grid, a pinned cell, a column with weights, the only block of a layout region); x start, center or end moves a picture or a shape of fixed proportions to that part of its cell where the cell is wider than its frame. Text keeps the whole width of its cell: its alignment lines up its lines. stretch fills the cell in that direction. The block's place never changes its text size. On a slide with a layout, y places the only block of a region instead of the region's anchor (stretch is the region's top); in a region of several blocks the region's anchor places them together. A shape block is a box that holds text: its anchor places the text in the shape (y top, middle or bottom: a:bodyPr anchor t, ctr, b; default middle) and takes no x or stretch; to place the shape in its cell, set its container's composition.anchor. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
         },
         "padding": {
           "$ref": "#/$defs/ShapePadding",
@@ -3647,7 +3642,7 @@
         },
         "placement": {
           "$ref": "#/$defs/ImagePlacement",
-          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use place."
+          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use anchor."
         },
         "portrait": {
           "type": "string",
@@ -3771,10 +3766,6 @@
         "composition": {
           "$ref": "#/$defs/Composition",
           "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
-        },
-        "place": {
-          "$ref": "#/$defs/BlockPlace",
-          "description": "This block's or group's place in its own cell, overriding its container's composition.place. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. On a slide with a layout it places the only block of a region instead of the region's anchor: start, center and end are the anchor's top, middle and bottom, and stretch keeps the region's top; in a region that holds several blocks it has no effect. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
         },
         "emphasis": {
           "type": "boolean",
@@ -5545,13 +5536,8 @@
           "description": "Horizontal text alignment inside the cell. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
         },
         "anchor": {
-          "type": "string",
-          "enum": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "description": "Vertical alignment inside the padded cell box."
+          "$ref": "#/$defs/TextAnchor",
+          "description": "Where the text sits in the padded cell box: y top, middle or bottom. Default { \"y\": \"middle\" }. The cell's align lines up its lines."
         },
         "padding": {
           "$ref": "#/$defs/TableCellPadding"
@@ -5765,7 +5751,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, place, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights, place, distribute or tracks.",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights, anchor, distribute or tracks (the record, its splits and its regions take anchor themselves).",
       "properties": {
         "mode": {
           "type": "string",
@@ -5826,13 +5812,13 @@
           ],
           "description": "warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn."
         },
-        "place": {
-          "$ref": "#/$defs/BlockPlace",
-          "description": "Where every block of this container sits in its own cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. A block's own place wins. Not inherited by nested groups. Omitted: the automatic placement (short blocks in full-height cells sit in the middle). Not the picture key placement. See docs/dynamic-composition.md."
+        "anchor": {
+          "$ref": "#/$defs/Anchor",
+          "description": "Where the blocks of this container sit, in two named directions: x side to side and y up and down, the same in every mode. Along the direction the blocks follow one another (y in a column, x in a single row) it places them together: they take the room they need and the room left over goes after them (top, start), on both sides (middle, center) or before them (bottom, end); stretch keeps the automatic sizes. Across that direction (x in a column, y in a row or a grid, both in a grid of several rows and columns) it places each block in its own cell, as a block's own anchor does, which wins for that block. In a single row a picture or shape of fixed proportions takes only the width its height allows and text takes the rest, so x places the row only when no block is text. A lone block is placed in its cell and keeps the size it has without the key. Not inherited by nested groups. Omitted: the automatic placement (short blocks in full-height cells sit in the middle). See docs/dynamic-composition.md."
         },
         "distribute": {
           "$ref": "#/$defs/BlockDistribute",
-          "description": "How the blocks of this container share the main axis when they need less than it. The main axis: down a column, across a row. In a column without weights the blocks take the heights they need and the height left over is placed. In a single row, a picture or shape of fixed proportions takes only the width its height allows and text takes the rest, so the value matters only when no block is text. A column with weights, a grid of several rows and columns, and a column whose blocks take the room they are given (a chart, a video, a picture that covers its cell) or need more than it keep the automatic sizes. Not inherited by nested groups. Omitted: the automatic sizes. See docs/dynamic-composition.md."
+          "description": "between: the room the blocks of this container do not need along the direction they follow one another (down a column, across a single row) goes equally between them, added to the container's gap, which stays the minimum. In a column without weights the blocks take the heights they need. A column with weights, a grid of several rows and columns, and a column whose blocks take the room they are given (a chart, a video, a picture that covers its cell) or need more than it keep the automatic sizes. Wins over the anchor in that direction. Not inherited by nested groups. Omitted: the automatic sizes, or the anchor's. See docs/dynamic-composition.md."
         },
         "tracks": {
           "$ref": "#/$defs/BlockTracks",
@@ -5840,25 +5826,45 @@
         }
       }
     },
-    "BlockPlace": {
-      "type": "string",
-      "enum": [
-        "stretch",
-        "start",
-        "center",
-        "end"
-      ],
-      "description": "A block's place in its cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. stretch fills the cell; start, center and end take the height the block draws at the start, middle or end of the cell. Up and down, start is the top, center the middle and end the bottom, as a region's anchor names them; side to side, start and end are logical and mirror right to left. In a column only a block of fixed proportions (a picture or a shape) moves, to start, center or end; text keeps the whole line. In a column stretch changes nothing: a picture or shape keeps its proportions in the middle of its line, as without place, and text keeps the whole line. place moves the block's box; the text's alignment and a shape's anchor move the text inside it."
+    "Anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. A box that holds text (a shape, a table cell, a heading region) takes TextAnchor instead: there anchor places the text and align lines up its lines.",
+      "properties": {
+        "x": {
+          "type": "string",
+          "enum": ["start", "center", "end", "stretch"],
+          "description": "Side to side. start and end are logical: the edge a line of the deck starts on and the opposite edge (mirrored right to left). stretch fills the room. Omitted: the automatic place."
+        },
+        "y": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom", "stretch"],
+          "description": "Up and down: top, middle or bottom of the room, or stretch to fill it. Omitted: the automatic place."
+        }
+      },
+      "examples": [{ "y": "bottom" }, { "x": "end" }, { "x": "center", "y": "middle" }]
+    },
+    "TextAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Where the text sits in a box that holds it (a shape, an overlay shape, a table cell, a heading region of a layout): y up and down. Its lines are lined up by the box's alignment, not by the anchor. Side to side the text spans the box.",
+      "properties": {
+        "y": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom"],
+          "description": "The top, middle or bottom of the box."
+        }
+      },
+      "examples": [{ "y": "bottom" }]
     },
     "BlockDistribute": {
       "type": "string",
       "enum": [
-        "start",
-        "center",
-        "end",
         "between"
       ],
-      "description": "Where the space the blocks of a container do not need goes along its main axis. The main axis: down a column, across a row. After them (start), equally before and after them (center), before them (end), or equally between them (between); between adds to the container's gap, which stays the minimum."
+      "description": "between: the room the blocks of a container do not need along the direction they follow one another goes equally between them, added to the container's gap, which stays the minimum."
     },
     "BlockTracks": {
       "type": "string",

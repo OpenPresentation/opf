@@ -14,6 +14,7 @@ import { REMOVED_DESIGN_KEYS } from "./design-hints.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
+import { isShapeBlock } from "./shape-block.js";
 import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedValueMessage } from "./renamed-keys.js";
 
 /** The most "Change to ..." fixes one enum finding carries. */
@@ -181,6 +182,66 @@ function sourceRepair(finding: Finding, document: unknown, segments: string[]): 
   return { help, fixes: [patch("use-datasource", title, operations, true)] };
 }
 
+/** FR-15 (anchor): what replaced the one-direction `anchor`, `place` and `distribute` start, center and end (anchorRepair). */
+export const ANCHOR_HELP = "An anchor names its two directions: { \"x\": start | center | end | stretch, \"y\": top | middle | bottom | stretch } on a block, a group, a composition, a layout record, a split and a body region, and { \"y\": top | middle | bottom } on a box that holds text (a shape, an overlay shape, a table cell, a heading region). It replaced the one-direction anchor (\"middle\" is { \"y\": \"middle\" }), place and distribute start, center and end; distribute keeps between.";
+const PLACE_Y: Record<string, string> = { start: "top", center: "middle", end: "bottom", stretch: "stretch" };
+const SPREAD_Y: Record<string, string> = { start: "top", center: "middle", end: "bottom" };
+/**
+ * Which direction the cross axis of a container's composition runs: up and down (`y`) in a row or a grid, side to side (`x`) in a
+ * column; undefined when the engine picks the mode (no mode, or auto), so only the author knows.
+ */
+const crossAxis = (composition: unknown): "x" | "y" | undefined => {
+  const mode = isRecord(composition) ? composition.mode : undefined;
+  return mode === "row" || mode === "grid" ? "y" : mode === "column" ? "x" : undefined;
+};
+/** The operations that write `direction: value` into the anchor of `owner` (at `ownerSegments`) and remove `remove`; undefined when the anchor already sets that direction. */
+const anchorWrite = (owner: Record<string, unknown>, ownerSegments: string[], direction: "x" | "y", value: string, remove: string[]): JsonPatchOperation[] | undefined => {
+  const anchor = owner.anchor;
+  if (isRecord(anchor) && anchor[direction] !== undefined) return undefined;
+  const write: JsonPatchOperation = isRecord(anchor) ? { op: "add", path: pointerOf([...ownerSegments, "anchor", direction]), value } : { op: "add", path: pointerOf([...ownerSegments, "anchor"]), value: { [direction]: value } };
+  return [...remove.map((key): JsonPatchOperation => ({ op: "remove", path: pointerOf([...ownerSegments, key]) })), write];
+};
+/**
+ * FR-15 (anchor): the repairs of the old forms. A one-direction `anchor` string (a shape's, an overlay shape's, a table cell's, a
+ * layout record's, a split's or a region's) is `{ "y": value }`: the safe fix `use-anchor-y`, which draws the same. A block's or
+ * composition's `place` and a composition's `distribute` start, center or end become the anchor's direction across or along the
+ * container's mode: up and down in a row, a grid, a pinned cell and a layout region, side to side in a column (for distribute the other
+ * way round). Where the mode is the engine's choice the direction is the author's: both fixes are offered and neither is safe. A shape
+ * block's own anchor places its text in the shape, so its `place` moves into a group around it (`wrap-anchor-group`): the group's
+ * composition anchor places the shape in its cell as `place` did.
+ */
+function anchorRepair(finding: Finding, document: unknown, segments: string[]): KeyRepair | undefined {
+  const validation = finding.validation!, key = segments.at(-1), value = readAt(document, segments);
+  const parent = segments.slice(0, -1), owner = readAt(document, parent);
+  if (key === "anchor" && validation.keyword === "type" && typeof value === "string" && ["top", "middle", "bottom"].includes(value))
+    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-anchor-y", `Write anchor { y: ${value} }`, [{ op: "replace", path: finding.path, value: { y: value } }], true)] };
+  if (!isRecord(owner) || typeof value !== "string") return undefined;
+  const offer = (axes: ("x" | "y")[], valueOf: (axis: "x" | "y") => string | undefined, remove: string[], safe: boolean): FindingFix[] => axes.flatMap((axis) => {
+    const written = valueOf(axis), operations = written === undefined ? undefined : anchorWrite(owner, parent, axis, written, remove);
+    return operations ? [patch(`use-anchor-${axis}`, `Write anchor { ${axis}: ${written} }`, operations, safe)] : [];
+  });
+  if (key === "place" && validation.keyword === "additionalProperties" && Object.keys(PLACE_Y).includes(value)) {
+    // A composition's place: across its own mode. A block's: across its container's mode; a pinned cell and a layout region are up and down.
+    const composition = segments.at(-2) === "composition";
+    const container = composition ? readAt(document, segments.slice(0, -2)) : segments.at(-3) === "blocks" ? readAt(document, segments.slice(0, -3)) : undefined;
+    const pinned = !composition && (typeof owner.region === "string" || (isRecord(container) && container.layout !== undefined && segments[0] === "slides" && segments.length === 5));
+    const axis = pinned ? "y" : crossAxis(composition ? owner : isRecord(container) ? container.composition : undefined);
+    const valueOf = (direction: "x" | "y") => direction === "y" ? PLACE_Y[value] : value;
+    if (!composition && isShapeBlock(owner)) {
+      const { place: _place, ...shape } = owner;
+      return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: (axis ? [axis] : (["y", "x"] as const)).map((direction) => patch("wrap-anchor-group", `Put the shape in a group whose composition has anchor { ${direction}: ${valueOf(direction)} }`, [{ op: "replace", path: pointerOf(parent), value: { composition: { anchor: { [direction]: valueOf(direction) } }, blocks: [shape] } }], axis !== undefined)) };
+    }
+    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: offer(axis ? [axis] : ["y", "x"], valueOf, ["place"], axis !== undefined) };
+  }
+  if (key === "distribute" && segments.at(-2) === "composition" && validation.keyword === "enum" && Object.keys(SPREAD_Y).includes(value)) {
+    // Along the mode: down a column (y), across a row (x).
+    const cross = crossAxis(owner), axis = cross === "x" ? "y" : cross === "y" && owner.mode === "row" ? "x" : undefined;
+    const valueOf = (direction: "x" | "y") => direction === "y" ? SPREAD_Y[value] : value;
+    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: offer(axis ? [axis] : ["y", "x"], valueOf, ["distribute"], axis !== undefined) };
+  }
+  return undefined;
+}
+
 /** OPF 0.35: what replaced a layout region's `listColumns` (removedKeyRepair). */
 export const REMOVED_LIST_COLUMNS = "OPF 0.35 removed the region key listColumns. Delete it: a list of more than 6 entries flows into up to three columns in any region without an arrangement (or with the numbered one) when that sets it at least as large as one column; a list payload's own columns (1, 2, 3 or \"auto\") still chooses.";
 export interface KeyRepair {
@@ -244,6 +305,8 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   const renamed = renamedKeyRepair(finding, document);
   if (renamed) return renamed;
   const segments = segmentsOf(finding.path);
+  const anchored = anchorRepair(finding, document, segments);
+  if (anchored) return anchored;
   if (validation.keyword === "additionalProperties" && segments.length === 3 && segments[0] === "slides" && readAt(document, segments) !== undefined && nearestGridCell(segments[2]!) !== undefined) return cellKeyRepair(document, segments.slice(0, 2), segments[2]!, options);
   if (validation.keyword === "pattern" && finding.ruleId === "opf/schema" && segments.at(-1) === "datasource") {
     const repaired = datasourceStringRepair(finding, document, segments);

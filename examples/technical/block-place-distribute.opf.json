@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
-  "name": "Block place and distribution",
-  "description": "Where blocks sit in their cells: composition.place, a block place, composition.distribute and shared tracks (FR-15, from core 0.38.0).",
+  "name": "Block anchor and distribution",
+  "description": "Where blocks sit in their cells: a composition anchor, a block anchor, composition.distribute and shared tracks (FR-15, from core 0.38.0).",
   "assets": {
     "portrait-a": {
       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0Q5REVFOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM3Qzg3OTkiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjN0M4Nzk5Ii8+PC9zdmc+",
@@ -23,7 +23,9 @@
           2,
           3
         ],
-        "place": "end"
+        "anchor": {
+          "y": "bottom"
+        }
       },
       "blocks": [
         {
@@ -47,8 +49,10 @@
       "title": "Text packed against the portrait",
       "composition": {
         "mode": "row",
-        "distribute": "start",
-        "place": "center"
+        "anchor": {
+          "y": "middle",
+          "x": "start"
+        }
       },
       "blocks": [
         {
@@ -101,8 +105,10 @@
       "title": "Plans on shared tracks",
       "composition": {
         "mode": "row",
-        "place": "center",
-        "tracks": "shared"
+        "tracks": "shared",
+        "anchor": {
+          "y": "middle"
+        }
       },
       "blocks": [
         {
@@ -180,7 +186,9 @@
         {
           "region": "end",
           "text": "Next review: the first Monday of the quarter.",
-          "place": "end"
+          "anchor": {
+            "y": "bottom"
+          }
         }
       ]
     }

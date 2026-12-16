@@ -935,7 +935,7 @@ _No named properties._
 | `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
 | `text` | no | `ref:text` | Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it. |
-| `anchor` | no | `enum:top \| middle \| bottom` | Vertical placement of the text in the text rectangle (a:bodyPr anchor). Default middle. |
+| `anchor` | no | `ref:TextAnchor` | Where the text sits in the text rectangle: y top, middle or bottom (a:bodyPr anchor t, ctr, b). Default { "y": "middle" }. |
 | `padding` | no | `ref:ShapePadding` | Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert). Default horizontal. |
 | `alt` | no | `string` | Alternative text (p:cNvPr descr). Without it the shape's text is what is read. |
@@ -1077,7 +1077,7 @@ _No named properties._
 | `style` | no | `enum:none \| subtle \| moderate \| intense` | Shape blocks only. The theme shape style, as PowerPoint's shape styles (p:style with a:lnRef, a:fillRef, a:effectRef and a:fontRef): subtle is a light tint of accent1 with an accent1 line and dark text, moderate (the... |
 | `rotate` | no | `number` | Shape blocks only. Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it. |
 | `flip` | no | `enum:horizontal \| vertical \| both` | Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
-| `anchor` | no | `enum:top \| middle \| bottom` | Shape blocks only. Vertical placement of the text in the text rectangle (a:bodyPr anchor t, ctr, b). Default middle. |
+| `anchor` | no | `ref:Anchor` | Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the heigh... |
 | `padding` | no | `ref:ShapePadding` | Shape blocks only. Text insets inside the text rectangle. |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Shape blocks only. Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |
 | `alt` | no | `string` | Shape blocks only. Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read. |
@@ -1108,7 +1108,6 @@ _No named properties._
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
-| `place` | no | `ref:BlockPlace` | This block's or group's place in its own cell, overriding its container's composition.place. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. On a slide with a layout it places... |
 | `emphasis` | no | `boolean` | true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on i... |
 | `icon` | no | `ref:IconReference` | Groups only: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one: "<set>:<name>" ("lucide:shield-check"), a name from the deck's icons, or an SVG source. A li... |
 
@@ -1794,7 +1793,7 @@ _No named properties._
 | `color` | no | `ref:ColorRef` | Default text color, overridden by individual rich run colors. Accepts a hex color, a color-scheme slot or role name, or a 'var:<id>' variable reference. |
 | `bold` | no | `boolean` | Bold cell text. Runs that set their own bold keep it; a number cell stays bold and still uses the cell's or column's number format. |
 | `align` | no | `enum:start \| center \| end` | Horizontal text alignment inside the cell. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. |
-| `anchor` | no | `enum:top \| middle \| bottom` | Vertical alignment inside the padded cell box. |
+| `anchor` | no | `ref:TextAnchor` | Where the text sits in the padded cell box: y top, middle or bottom. Default { "y": "middle" }. The cell's align lines up its lines. |
 | `padding` | no | `ref:TableCellPadding` |  |
 | `borders` | no | `object` | Independent cell edges. An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge. |
 
@@ -1912,7 +1911,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, place, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights,...
+- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1924,25 +1923,39 @@ _No named properties._
 | `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
 | `maxFontSizePx` | no | `number` | Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their s... |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
-| `place` | no | `ref:BlockPlace` | Where every block of this container sits in its own cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. A block's own place wins. Not inherited by nested groups. Omitted: the... |
-| `distribute` | no | `ref:BlockDistribute` | How the blocks of this container share the main axis when they need less than it. The main axis: down a column, across a row. In a column without weights the blocks take the heights they need and the height left over... |
+| `anchor` | no | `ref:Anchor` | Where the blocks of this container sit, in two named directions: x side to side and y up and down, the same in every mode. Along the direction the blocks follow one another (y in a column, x in a single row) it places... |
+| `distribute` | no | `ref:BlockDistribute` | between: the room the blocks of this container do not need along the direction they follow one another (down a column, across a single row) goes equally between them, added to the container's gap, which stays the mini... |
 | `tracks` | no | `ref:BlockTracks` | shared: the child groups of this container that sit side by side in one row line up their blocks, each group's n-th block starting at the same height (the tallest n-th block sets the track). Needs child groups (blocks... |
 
 
-### BlockPlace
+### Anchor
 
-- Type: `enum:stretch | start | center | end`
+- Type: `object`
 - Required fields: none
-- Purpose: A block's place in its cell. The cross axis: up and down in a row, a grid or a pinned cell; side to side in a column. stretch fills the cell; start, center and end take the height the block draws at the start, middle or end of the cell. Up and down, start is the top, center the middle and end the bottom, as a region's anchor names them; side to side, start and end are logical and mirror right to left. In a column only a block of fixed proportions (a picture or a shape) moves, to start, center...
+- Purpose: Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. A box that holds text (a shape, a table cell, a heading region) takes TextAnchor instead: there anchor places the text and align lines up its lines.
 
-_No named properties._
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `x` | no | `enum:start \| center \| end \| stretch` | Side to side. start and end are logical: the edge a line of the deck starts on and the opposite edge (mirrored right to left). stretch fills the room. Omitted: the automatic place. |
+| `y` | no | `enum:top \| middle \| bottom \| stretch` | Up and down: top, middle or bottom of the room, or stretch to fill it. Omitted: the automatic place. |
+
+
+### TextAnchor
+
+- Type: `object`
+- Required fields: none
+- Purpose: Where the text sits in a box that holds it (a shape, an overlay shape, a table cell, a heading region of a layout): y up and down. Its lines are lined up by the box's alignment, not by the anchor. Side to side the text spans the box.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `y` | no | `enum:top \| middle \| bottom` | The top, middle or bottom of the box. |
 
 
 ### BlockDistribute
 
-- Type: `enum:start | center | end | between`
+- Type: `enum:between`
 - Required fields: none
-- Purpose: Where the space the blocks of a container do not need goes along its main axis. The main axis: down a column, across a row. After them (start), equally before and after them (center), before them (end), or equally between them (between); between adds to the container's gap, which stays the minimum.
+- Purpose: between: the room the blocks of a container do not need along the direction they follow one another goes equally between them, added to the container's gap, which stays the minimum.
 
 _No named properties._
 

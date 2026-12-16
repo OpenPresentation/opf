@@ -54,7 +54,7 @@ for (const name of ['shapes', 'shape-effects', 'shape-overlays', 'shape-overlays
 // text, anchor, padding, direction, alt, decorative, hidden and the click link.
 {
   const blocks = [
-    { id: 'step', shape: 'roundRect', adjust: { adj: 0.3 }, text: 'Plan', fill: { color: 'accent1', lighten: 0.4 }, stroke: { color: { color: 'accent1', darken: 0.25 }, width: 3, dash: 'dash' }, shadow: 'hard', rotate: 10, flip: 'horizontal', anchor: 'top', padding: 12, textDirection: 'vertical', alt: 'The first step', link: 'https://example.com/plan' },
+    { id: 'step', shape: 'roundRect', adjust: { adj: 0.3 }, text: 'Plan', fill: { color: 'accent1', lighten: 0.4 }, stroke: { color: { color: 'accent1', darken: 0.25 }, width: 3, dash: 'dash' }, shadow: 'hard', rotate: 10, flip: 'horizontal', anchor: { y: 'top' }, padding: 12, textDirection: 'vertical', alt: 'The first step', link: 'https://example.com/plan' },
     { shape: 'pie', adjust: { adj1: 45, adj2: 180 }, hidden: true, style: 'subtle' },
     { path: 'M0 0 L1 0 L0.5 1 Z', decorative: true, fill: 'none', stroke: { color: 'accent3', width: 2, start: { type: 'oval' }, end: { type: 'stealth', width: 'large' } } },
     { shape: 'ellipse', glow: { radius: 12 }, innerShadow: { blur: 8 }, softEdge: 4, reflection: { size: 0.4 }, blur: 1 },
@@ -62,7 +62,7 @@ for (const name of ['shapes', 'shape-effects', 'shape-overlays', 'shape-overlays
   const imported = await roundTrip({ name: 'Exact', slides: [{ title: 'Shapes', blocks }] });
   const [step, pie, triangle, ellipse] = imported.slides[0].blocks;
   const { text, ...rest } = step;
-  assert.deepEqual(rest, { id: 'step', shape: 'roundRect', adjust: { adj: 0.3 }, fill: { color: 'accent1', lighten: 0.4 }, stroke: { color: { color: 'accent1', darken: 0.25 }, width: 3, dash: 'dash' }, shadow: 'hard', rotate: 10, flip: 'horizontal', anchor: 'top', padding: 12, textDirection: 'vertical', alt: 'The first step', link: 'https://example.com/plan' });
+  assert.deepEqual(rest, { id: 'step', shape: 'roundRect', adjust: { adj: 0.3 }, fill: { color: 'accent1', lighten: 0.4 }, stroke: { color: { color: 'accent1', darken: 0.25 }, width: 3, dash: 'dash' }, shadow: 'hard', rotate: 10, flip: 'horizontal', anchor: { y: 'top' }, padding: 12, textDirection: 'vertical', alt: 'The first step', link: 'https://example.com/plan' });
   assert.equal(text, 'Plan');
   assert.deepEqual(pie, { shape: 'pie', adjust: { adj1: 45, adj2: 180 }, hidden: true, style: 'subtle' });
   assert.equal(triangle.decorative, true);

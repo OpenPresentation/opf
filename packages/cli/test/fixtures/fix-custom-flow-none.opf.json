@@ -34,7 +34,7 @@
             },
             {
               "direction": "row",
-              "anchor": "middle",
+              "anchor": { "y": "middle" },
               "regions": [
                 {
                   "name": "main",

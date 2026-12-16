@@ -813,7 +813,7 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
+              "anchor": { "y": "bottom" },
               "rule": true
             },
             {
@@ -1017,7 +1017,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 }
               ]
             }
@@ -1050,7 +1050,7 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 },
                 {
                   "name": "body",
@@ -1062,7 +1062,7 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 }
               ]
             }
@@ -1106,7 +1106,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 }
               ]
             }

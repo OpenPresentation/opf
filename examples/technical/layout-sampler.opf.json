@@ -1465,7 +1465,7 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
+              "anchor": { "y": "bottom" },
               "rule": true
             },
             {
@@ -1500,7 +1500,7 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
+              "anchor": { "y": "bottom" },
               "rule": true
             }
           ],
@@ -1528,7 +1528,7 @@
               ],
               "flow": "column",
               "arrangement": "numbered",
-              "anchor": "middle"
+              "anchor": { "y": "middle" }
             }
           ],
           "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
@@ -1548,7 +1548,7 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title",
@@ -1583,7 +1583,7 @@
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": { "y": "bottom" },
           "regions": [
             {
               "name": "title",
@@ -1670,7 +1670,7 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title"
@@ -1701,7 +1701,7 @@
             "contentBox": true
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title"
@@ -1766,7 +1766,7 @@
             "contentBox": true
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title"
@@ -1850,7 +1850,7 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title"
@@ -2064,7 +2064,7 @@
                 "group"
               ],
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": { "y": "middle" }
             },
             {
               "name": "aside",
@@ -2092,7 +2092,7 @@
             "contentBox": true
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title"
@@ -2168,7 +2168,7 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 },
                 {
                   "name": "body",
@@ -2180,7 +2180,7 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 }
               ]
             }
@@ -2290,7 +2290,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 }
               ]
             }
@@ -2406,7 +2406,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": { "y": "middle" }
                 }
               ]
             }
@@ -2521,7 +2521,7 @@
             "contentBox": true
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": { "y": "middle" },
           "regions": [
             {
               "name": "title"
@@ -2563,7 +2563,7 @@
               ],
               "role": "media",
               "flow": "grid",
-              "anchor": "middle",
+              "anchor": { "y": "middle" },
               "max": 12
             }
           ],

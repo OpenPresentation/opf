@@ -381,22 +381,46 @@
       },
       "blocks": [
         {
-          "shape": "ellipse",
-          "aspectRatio": 1,
-          "fill": "accent1",
-          "place": "start"
+          "composition": {
+            "anchor": {
+              "x": "start"
+            }
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent1"
+            }
+          ]
         },
         {
-          "shape": "ellipse",
-          "aspectRatio": 1,
-          "fill": "accent2",
-          "place": "center"
+          "composition": {
+            "anchor": {
+              "x": "center"
+            }
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent2"
+            }
+          ]
         },
         {
-          "shape": "ellipse",
-          "aspectRatio": 1,
-          "fill": "accent3",
-          "place": "end"
+          "composition": {
+            "anchor": {
+              "x": "end"
+            }
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent3"
+            }
+          ]
         }
       ]
     },
@@ -408,7 +432,9 @@
       },
       "composition": {
         "mode": "row",
-        "place": "start"
+        "anchor": {
+          "y": "top"
+        }
       },
       "blocks": [
         {
@@ -419,7 +445,9 @@
         },
         {
           "text": "Stretched.",
-          "place": "stretch"
+          "anchor": {
+            "y": "stretch"
+          }
         }
       ]
     },
@@ -433,7 +461,9 @@
         {
           "composition": {
             "mode": "column",
-            "distribute": "center"
+            "anchor": {
+              "y": "middle"
+            }
           },
           "blocks": [
             {
@@ -447,7 +477,9 @@
         {
           "composition": {
             "mode": "column",
-            "distribute": "end"
+            "anchor": {
+              "y": "bottom"
+            }
           },
           "blocks": [
             {

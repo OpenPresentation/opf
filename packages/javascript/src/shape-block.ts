@@ -83,7 +83,7 @@ export const DEFAULT_SHAPE_STYLE: ShapeStyleName = 'moderate';
 /** The six effect keys (SH-03 draws them). */
 export const SHAPE_EFFECT_KEYS = ['shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur'] as const;
 /** Keys only a shape block takes (an image block also takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio`). */
-export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'anchor', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS] as const;
+export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS] as const;
 /** A line's default width on a shape: 1 point, PowerPoint's default line, in reference pixels. */
 export const SHAPE_STROKE_WIDTH = 4 / 3;
 /** A picture's line width when its stroke names none. */
@@ -603,7 +603,7 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   const result: ComposedShape = {
     region: { ...region }, box, ...(preset ? { preset } : { custom }), adjust, avLst: preset && engine ? engine.adjustToDrawingML(preset, adjust) : {}, ...(engine ? {} : { loading: true as const }), paths,
     ...(gradientBox ? { gradientBox } : {}), ...(outlineGradient ? { shapeGradient: outlineGradient } : {}), textRect, padding, textBox,
-    anchor: pick(host.anchor, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, style, ...(look.ref ? { styleRef: look.ref } : {}),
+    anchor: pick(record(host.anchor).y, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, style, ...(look.ref ? { styleRef: look.ref } : {}),
     fill, ...(stroke ? { stroke } : {}), textColor: look.text, ...(shapeBackdrop(fill) !== undefined ? { textBackdrop: shapeBackdrop(fill) } : {}), textBold: look.bold,
     ...(rotate !== undefined ? { rotate } : {}), ...(flip === 'horizontal' || flip === 'both' ? { flipH: true } : {}), ...(flip === 'vertical' || flip === 'both' ? { flipV: true } : {}),
     ...(typeof host.alt === 'string' ? { alt: host.alt } : {}), ...(host.decorative === true ? { decorative: true as const } : {}), ...(host.hidden === true ? { hidden: true as const } : {}),

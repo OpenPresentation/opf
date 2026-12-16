@@ -362,7 +362,7 @@ export function importSmartArtShapes(result, {context, z = 0}) {
         const padding = {top: px(inset('t')), right: px(inset('r')), bottom: px(inset('b')), left: px(inset('l'))};
         const anchor = {t: 'top', b: 'bottom'}[bodyPr.anchor];
         context.state.overlays.push({z: overlay.z + 0.0005, name: `${name} text`, frame: box, opaque: false,
-          entry: {...place, shape: 'rect', fill: 'none', stroke: 'none', style: 'none', text, ...(anchor ? {anchor} : {}), padding: Object.values(padding).every(value => value === padding.top) ? padding.top : padding}});
+          entry: {...place, shape: 'rect', fill: 'none', stroke: 'none', style: 'none', text, ...(anchor ? {anchor: {y: anchor}} : {}), padding: Object.values(padding).every(value => value === padding.top) ? padding.top : padding}});
       }
     }
     if (outline && overlay.entry.alt === undefined && !overlay.entry.decorative) { overlay.entry.alt = outline; outline = undefined; }

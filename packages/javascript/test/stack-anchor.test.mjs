@@ -4,7 +4,7 @@ import {composeSlide, layoutTemplate} from '../dist/composition.js';
 
 // WI-2: on a column record whose entries are all `auto`, the record's `anchor` places the whole stack, headings included.
 // Any other record keeps today's placement: a region's anchor never moves the title.
-const record = (anchor, regions) => ({id: 'stack', direction: 'column', ...(anchor ? {anchor} : {}), regions});
+const record = (anchor, regions) => ({id: 'stack', direction: 'column', ...(anchor ? {anchor: {y: anchor}} : {}), regions});
 const allAuto = [{name: 'title'}, {name: 'details', size: 'auto', accepts: ['text'], max: 1}];
 const slide = {title: 'Thank you', blocks: [{text: 'Next step: book a call'}]};
 // The stack at the role sizes (`fill: false`: LH-48 gives a lone block on a record that is not a stack the whole body).
@@ -22,7 +22,7 @@ test('the template reports the stack anchor only for a column of auto entries wi
   assert.equal(layoutTemplate(record('middle', [{name: 'title'}, {name: 'details', size: 2, accepts: ['text']}])).stack, undefined);
   assert.equal(layoutTemplate(record('middle', [{name: 'title'}, {direction: 'row', size: 'auto', regions: [{name: 'a'}, {name: 'b'}]}])).stack, 'middle', 'a split sized auto is an auto entry');
   assert.equal(layoutTemplate(record('middle', [{name: 'title'}, {direction: 'row', regions: [{name: 'a'}, {name: 'b'}]}])).stack, undefined, 'a split with the default size is a numeric track');
-  assert.equal(layoutTemplate({id: 'row', direction: 'row', anchor: 'middle', regions: [{name: 'title'}, {name: 'details'}]}).stack, undefined);
+  assert.equal(layoutTemplate({id: 'row', direction: 'row', anchor: { y: 'middle' }, regions: [{name: 'title'}, {name: 'details'}]}).stack, undefined);
 });
 
 test('an all-auto column with anchor middle centres the whole stack, title included', () => {
@@ -85,7 +85,7 @@ test('a long title with long support still fits the slide without overflow', () 
 });
 
 test('a body region anchor does not move the title when the column has a numeric entry', () => {
-  const layout = {id: 'region-anchor', direction: 'column', regions: [{name: 'title'}, {name: 'details', accepts: ['text'], max: 1, anchor: 'middle'}]};
+  const layout = {id: 'region-anchor', direction: 'column', regions: [{name: 'title'}, {name: 'details', accepts: ['text'], max: 1, anchor: { y: 'middle' }}]};
   const result = compose(layout);
   assert.ok(Math.abs(result.items[0].box.y - compose(record(undefined, [{name: 'title'}, {name: 'details', accepts: ['text'], max: 1}])).items[0].box.y) < 1);
 });

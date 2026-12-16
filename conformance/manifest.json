@@ -189,12 +189,12 @@
       "basis": "opf.schema.json#/$defs/EmbedPayload"
     },
     {
-      "id": "core.valid.block-place-distribute",
-      "file": "core/valid/block-place-distribute.opf.json",
+      "id": "core.valid.block-anchor-distribute",
+      "file": "core/valid/block-anchor-distribute.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A row that places its blocks in the middle of their cells and lines up its cards on shared tracks, a group that spreads its blocks over its height, and a block placed at the foot of its cell.",
-      "basis": "opf.schema.json#/$defs/Composition"
+      "description": "A row that anchors its blocks in the middle of their cells and lines up its cards on shared tracks, a group that spreads its blocks over its height, and a block anchored at the foot of its cell.",
+      "basis": "opf.schema.json#/$defs/Anchor"
     },
     {
       "id": "core.valid.dataset-referenced",
@@ -709,28 +709,36 @@
       "basis": "opf.schema.json#/$defs/TableColorScale"
     },
     {
-      "id": "core.invalid.composition-place-unknown",
-      "file": "core/invalid/composition-place-unknown.opf.json",
+      "id": "core.invalid.composition-anchor-unknown",
+      "file": "core/invalid/composition-anchor-unknown.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/composition/place" },
-      "description": "A composition place that is not stretch, start, center or end.",
-      "basis": "opf.schema.json#/$defs/BlockPlace"
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/anchor/x" },
+      "description": "A composition anchor whose x is not start, center, end or stretch (middle is a value of y).",
+      "basis": "opf.schema.json#/$defs/Anchor"
     },
     {
       "id": "core.invalid.composition-distribute-unknown",
       "file": "core/invalid/composition-distribute-unknown.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/composition/distribute" },
-      "description": "A composition distribute that is not start, center, end or between.",
+      "description": "A composition distribute that is not between: OPF 0.38 moved start, center and end to the composition's anchor.",
       "basis": "opf.schema.json#/$defs/BlockDistribute"
     },
     {
-      "id": "core.invalid.block-place-unknown",
-      "file": "core/invalid/block-place-unknown.opf.json",
+      "id": "core.invalid.block-anchor-unknown",
+      "file": "core/invalid/block-anchor-unknown.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/place" },
-      "description": "A block place that is not stretch, start, center or end.",
-      "basis": "opf.schema.json#/$defs/BlockPlace"
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/anchor/y" },
+      "description": "A block anchor whose y is not top, middle, bottom or stretch (start is a value of x).",
+      "basis": "opf.schema.json#/$defs/Anchor"
+    },
+    {
+      "id": "core.invalid.anchor-place-old",
+      "file": "core/invalid/anchor-place-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/place" },
+      "description": "The one-direction forms OPF 0.38 replaced: a composition place and a shape's anchor string. `opf fix` writes them as anchor { y }.",
+      "basis": "opf.schema.json#/$defs/Anchor"
     },
     {
       "id": "core.invalid.embed-http",

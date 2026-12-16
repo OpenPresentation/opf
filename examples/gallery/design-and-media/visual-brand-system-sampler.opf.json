@@ -652,7 +652,7 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
+              "anchor": { "y": "bottom" },
               "rule": true
             },
             {

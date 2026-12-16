@@ -31,7 +31,7 @@
           ],
           "role": "supporting",
           "flow": "column",
-          "anchor": "middle"
+          "anchor": { "y": "middle" }
         }
       ]
     }

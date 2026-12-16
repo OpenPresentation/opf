@@ -15,11 +15,11 @@ const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 
 // ------------------------------------------------------------------ layout
 
 const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
-// FR-15: a place, distribute or tracks composition finds it cannot honor. Format rules (validate reports the static cases without a
+// FR-15: an anchor, distribute or tracks composition finds it cannot honor. Format rules (validate reports the static cases without a
 // layout); geometry adds these during an enabled layout audit but must not trigger one, so they are not in the check's also list.
-const IGNORED_KEY_RULES = { 'place-ignored': ruleInfo('opf/place-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
+const IGNORED_KEY_RULES = { 'anchor-ignored': ruleInfo('opf/anchor-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
 const IGNORED_KEY_HELP = {
-	'place-ignored': "Remove place, or give the block a cell of its own: in a column only a picture or shape of fixed proportions moves side to side, and in a layout region with several blocks the region's anchor places them.",
+	'anchor-ignored': "Remove the anchor, or give the block a cell of its own: side to side only a picture or shape of fixed proportions moves (text keeps the whole width; its alignment lines up its lines), and in a layout region with several blocks the region's anchor places them.",
 	'distribute-ignored': "Give the column's blocks room (fewer or shorter blocks, no chart, video or covering picture in the column), or remove distribute.",
 	'tracks-ignored': 'Set mode row on the container and give each group two or more blocks, or remove tracks.',
 } as const;

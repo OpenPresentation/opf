@@ -34,7 +34,7 @@ assert.deepEqual(validate(again).findings.filter(finding => finding.severity ===
 for (const [family, record] of [
   ['document', {v: 1, vocabulary: 2, slides: 1, design: {fontScheme: {scriptGroup: 'complexScript'}, background: {appearance: 'dark'}}, native: {}}],
   ['slide', {v: 1, vocabulary: 2, slide: 0, composition: {minFontSizePx: 16, maxFontSizePx: 40}, native: {}}],
-  ['data', {v: 1, vocabulary: 2, kind: 'table', authored: {columns: ['A'], rows: [[{value: 'x', style: {anchor: 'top'}}]]}}],
+  ['data', {v: 1, vocabulary: 2, kind: 'table', authored: {columns: ['A'], rows: [[{value: 'x', style: {anchor: { y: 'top' }}}]]}}],
 ]) assert.equal(upgradeTag(record, family), record, `${family}: the same object`);
 
 // 4. An older record is rewritten by the table, and the input is left alone.

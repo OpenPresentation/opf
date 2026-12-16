@@ -57,7 +57,7 @@ export function nativeCellStyle(properties, body, context, scale, report, {rtlDe
     else {style.padding[edge] = Math.min(200,fallback / (9525 * scale));report('unsupported-table-padding','The native cell margin is outside the canonical 0–200 reference-pixel range.');}
   }
   const vertical = {t:'top',ctr:'middle',b:'bottom'}[properties.anchor ?? 't'];
-  if (vertical) style.anchor = vertical;
+  if (vertical) style.anchor = {y: vertical};
   else report('unsupported-table-alignment','Distributed or justified vertical cell alignment is not represented.');
   if (truth(properties.anchorCtr) || properties.vert && properties.vert !== 'horz') report('unsupported-table-alignment','Centered anchoring or vertical text direction is not represented.');
   const listStyle = drawingObject(child(body,'a:lstStyle'));

@@ -429,7 +429,7 @@ try {
     await inspector.getByLabel('Id', { exact: true }).fill('hero-2');
     assert.equal((await record(page)).id, 'hero-2');
     await inspector.getByLabel('Anchor', { exact: true }).selectOption('bottom');
-    assert.equal((await record(page)).anchor, 'bottom');
+    assert.deepEqual((await record(page)).anchor, { y: 'bottom' });
     await inspector.getByLabel('Overflow region', { exact: true }).selectOption('support');
     assert.equal((await record(page)).overflowRegion, 'support');
     assert.deepEqual(await inspector.getByLabel('Overflow region', { exact: true }).locator('option').allTextContents(), ['Default · the first primary region', 'lead', 'media', 'support'], 'the picker lists the body regions');
@@ -446,7 +446,7 @@ try {
     assert.equal((await regions(page))[1].direction, 'column');
     await inspector.getByRole('group', { name: 'Direction' }).getByRole('button', { name: 'Row' }).click();
     await inspector.getByLabel('Anchor', { exact: true }).selectOption('top');
-    assert.equal((await regions(page))[1].anchor, 'top');
+    assert.deepEqual((await regions(page))[1].anchor, { y: 'top' });
     // A region in a row: no auto. Name with unique-name validation.
     await row(page, /^lead/).click();
     assert.equal(await inspector.getByRole('button', { name: 'Auto' }).count(), 0, 'auto is offered only in a column parent');
@@ -480,7 +480,7 @@ try {
     await inspector.getByLabel('Bleed to the slide edge').check();
     await inspector.getByLabel('When empty', { exact: true }).selectOption('keep');
     await inspector.getByLabel('Anchor', { exact: true }).selectOption('bottom');
-    assert.deepEqual((await regions(page))[1].regions[0], { name: 'lead', accepts: ['table'], role: 'media', flow: 'grid', max: 4, bleed: true, anchor: 'bottom', empty: 'keep' });
+    assert.deepEqual((await regions(page))[1].regions[0], { name: 'lead', accepts: ['table'], role: 'media', flow: 'grid', max: 4, bleed: true, anchor: { y: 'bottom' }, empty: 'keep' });
     // A region in a column: auto is offered, and sets the size.
     await row(page, /^support/).click();
     await inspector.getByRole('button', { name: 'Auto' }).click();

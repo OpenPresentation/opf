@@ -549,7 +549,7 @@ export function readShape(drawn, context) {
   const body = props['p:txBody']?.['a:bodyPr'];
   if (object(body)) {
     const anchor = {t: 'top', ctr: 'middle', b: 'bottom'}[body.anchor];
-    if (anchor && anchor !== 'middle') fields.anchor = anchor;
+    if (anchor && anchor !== 'middle') fields.anchor = {y: anchor};
     if (TEXT_DIRECTIONS[body.vert] && TEXT_DIRECTIONS[body.vert] !== 'horizontal') fields.textDirection = TEXT_DIRECTIONS[body.vert];
     const inset = side => { const value = number(body[`${side[0]}Ins`]); return round((value ?? PADDING[side]) / EMU_PER_PX / scale); };
     const padding = {top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left')};

@@ -64,7 +64,7 @@ test('opf fix rewrites a deck that carries every old key, embedded records inclu
   assert.equal(result.document.catalogs.local.fontSchemes.house.scriptGroup, 'complexScript');
   assert.equal(result.document.design.background.appearance, 'dark');
   assert.deepEqual(result.document.slides[0].composition, { minFontSizePx: 16, maxFontSizePx: 40 });
-  assert.equal(result.document.slides[1].table.rows[0][0].style.anchor, 'bottom');
+  assert.deepEqual(result.document.slides[1].table.rows[0][0].style.anchor, { y: 'bottom' });
   assert.deepEqual(result.document.slides[2].chart.lineSeries, ['Margin']);
   const left = validate(result.document, { only: ['format'] }).findings.filter((entry) => entry.severity === 'error');
   assert.deepEqual(left.map((entry) => entry.message), []);

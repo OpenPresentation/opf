@@ -10,7 +10,7 @@
     "contentBox": true
   },
   "direction": "column",
-  "anchor": "middle",
+  "anchor": { "y": "middle" },
   "regions": [
     {
       "name": "title"

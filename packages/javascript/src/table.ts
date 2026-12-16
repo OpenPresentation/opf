@@ -37,12 +37,15 @@ const record = (value:unknown):Record<string,any> => value && typeof value==='ob
 /**
  * A cell's style as engines read it: each `'none'` border is the border of no width that engines draw nothing for, and the
  * document's logical `align` (`start`, `end`) is the engine's `left` and `right`, which `physicalAlignment` resolves per direction.
+ * FR-15 (anchor): the document's `anchor: { y }` is the engine's `anchor` word (`top`, `middle`, `bottom`); any other value is none.
  */
 function cellStyle(style:Record<string,any>):TableCellStyle {
   const borders=style.borders,logical=style.align==='start'||style.align==='end';
   const none=borders&&typeof borders==='object'&&!Array.isArray(borders)&&Object.values(borders).includes('none');
-  if(!none&&!logical) return style;
-  return {...style,...(logical?{align:style.align==='start'?'left':'right'}:{}),...(none?{borders:Object.fromEntries(Object.entries(borders).map(([edge,border])=>[edge,border==='none'?{color:'#00000000',width:0}:border]))}:{})};
+  const anchored=style.anchor!==undefined,y=record(style.anchor).y,anchor=y==='top'||y==='middle'||y==='bottom'?y:undefined;
+  if(!none&&!logical&&!anchored) return style;
+  const {anchor:_written,...rest}=style;
+  return {...rest,...(anchor?{anchor}:{}),...(logical?{align:style.align==='start'?'left':'right'}:{}),...(none?{borders:Object.fromEntries(Object.entries(borders).map(([edge,border])=>[edge,border==='none'?{color:'#00000000',width:0}:border]))}:{})};
 }
 /** A row's cells whichever form it is written in: the array itself, or `cells` of the object form; anything else has none. */
 export function rowCells(row:unknown):unknown[] {
