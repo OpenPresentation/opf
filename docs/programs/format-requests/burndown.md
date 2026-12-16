@@ -25,8 +25,8 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | todo |
 | FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
 | FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | in-progress |
-| FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | todo |
-| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | in-progress |
+| FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | in-progress |
+| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | done |
 | FR-22 | F9: Chart axes, gridlines, data labels and chart title. Phase 2 (0.39.0) | [Below](#fr-22-chart-axes-gridlines-data-labels-and-chart-title-f9) | todo |
 | FR-23 | F7: Metric value color, label place, ring and bar gauges. Phase 2 (0.39.0) | [Below](#fr-23-metric-value-color-label-place-and-gauges-f7) | todo |
 | FR-24 | F10: Pictures on the overlay layer and per-side picture inset (breaking: `inset` boolean to number or object). Phase 2 (0.39.0) | [Below](#fr-24-pictures-on-the-overlay-layer-and-per-side-inset-f10) | todo |
@@ -475,6 +475,9 @@ Acceptance:
 - The importer reads `c:dPt` and colors back (the chart color part of NT's import item).
 
 Progress log:
+
+- 2026-12-05: in review, opf#1627. Colors are drawn as written by default (`colorContrast: as-written | adjust`), with `colorBy`, `highlight.color` and `highlight.mutedColor` (alpha kept), and the export computes against the background the preview uses. The warning is renamed `opf/chart-color-contrast`: it measures against the card the chart sits in, else the slide background under the chart through the backdrop sources of DD-26 (a gradient at its least contrasting point), and holds a muted color to 1.6:1; an unresolved color is `opf/chart-color-unresolved`. The E5 chart defects of the study are fixed in the same pull request, except E5 #8 (the reference line), which moves sealed native-acceptance archives and is opf#1630. Open: the measurement of a `surface` of FR-14 (opf#1622) is closed in whichever of the two pull requests lands second; `opf/chart-color-only` still judges against the slide background (it is a structure-cost rule); the editor has no control for `colorBy` or `colorContrast` yet.
+- 2026-12-16: opf#1627 refreshed on main (studio default, DD-13 corpus, DD-27 rules); contrast is measured against the ground the chart is drawn on, with tests for a dark-variant slide and a chart in a card (FR-14 surfaces when it lands second); under `adjust` the warning is reported only where the chart stands on more than one color (release operator decision, vetoable); `colorContrast` declares its default; the evidence page has A/B pictures on light, dark and stress grounds and a PowerPoint sheet (all 32 bars match on 8 slides). Final schema review: merge with fixes, applied.
 
 ## FR-21: a size on picture and shape blocks (F25)
 

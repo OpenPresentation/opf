@@ -1,4 +1,4 @@
-import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor } from './color.js';
+import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten } from './color.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -36,7 +36,7 @@ import {
 	visionModels,
 	worstContrast,
 } from './rule-design.js';
-import { altRule, chartAltRule, chartColorRule, chartColorsRule, contrastRule, duplicateTitleRule, languageRule, linkRule, missingTitleRule, onImageRule, poorAltRule, readingOrderRule } from './validation-rule-info.js';
+import { altRule, chartAltRule, chartColorRule, chartColorsRule, chartColorUnresolvedRule, contrastRule, duplicateTitleRule, languageRule, linkRule, missingTitleRule, onImageRule, poorAltRule, readingOrderRule } from './validation-rule-info.js';
 
 // ----------------------------------------------------------------- contrast
 
@@ -661,6 +661,35 @@ const chartColorContext = (design: ResolvedDesign) => ({
 	variables: design.variables,
 });
 
+/**
+ * FR-20: what a chart's marks stand on. `fill` is the one color the engines judge and shade the chart against: the card for a chart in a
+ * card, else the slide background (no chart has a panel, LH-105). `backdrop` is what the contrast rule measures, through the DD-26
+ * sources opf/text-contrast uses: the card, else the slide backdrop under the chart box (every color a gradient takes there) with the
+ * back-layer shapes over it; `undefined` when it cannot be measured (a picture). Without a composed chart item it is the slide background.
+ */
+function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean): { fill: string; backdrop?: BackdropSample; card: boolean } {
+	const background = slide.design.colors.background;
+	const item = compose ? slide.composition?.items.find((entry) => (entry.field === 'chart' || entry.type === 'chart') && [payloadPath, `${payloadPath}/chart`].includes(pointerOfDotted(entry.path))) : undefined;
+	if (item?.frameBox) {
+		const card = slide.design.neutrals.card.hex;
+		return { fill: card, backdrop: { colors: [card], unknown: false }, card: true };
+	}
+	if (!item) return { fill: background, backdrop: { colors: [background], unknown: false }, card: false };
+	const backdrop = resolveBackdrop([backLayerSource(slide, (box) => slideBackdrop(slide, box))], item.box);
+	return { fill: background, backdrop: backdrop && !backdrop.unknown ? backdrop : undefined, card: false };
+}
+
+/** FR-20: a chart's authored colors with where each one is written: every `colors` entry, then `highlight.color` and `highlight.mutedColor`. */
+function authoredChartColors(chart: Rec, at: string): { entry: unknown; path: string; label: string; muted: boolean }[] {
+	const highlight = rec(chart.highlight);
+	const base = `${at}/chart`;
+	return [
+		...(Array.isArray(chart.colors) ? chart.colors.map((entry: unknown, index: number) => ({ entry, path: `${base}/colors/${index}`, label: `Chart color ${index + 1}`, muted: false })) : []),
+		...(highlight.color !== undefined ? [{ entry: highlight.color, path: `${base}/highlight/color`, label: 'The highlight color', muted: false }] : []),
+		...(highlight.mutedColor !== undefined ? [{ entry: highlight.mutedColor, path: `${base}/highlight/mutedColor`, label: 'The muted color', muted: true }] : []),
+	];
+}
+
 const chartSkip = /(histogram|box|pareto|waterfall|world|map)/;
 const perCategory = /(pie|doughnut|treemap|funnel)/;
 // LH-161: only a circle has a last slice beside the first.
@@ -687,7 +716,7 @@ const chartRules: ValidationRule[] = [
 					const design = chartDesign(slide, payload.path);
 					const surface = design.colors.background;
 					const paletteContext = chartColorContext(design);
-					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined });
+					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined, asWritten: chartColorsAsWritten(chart) });
 					if (!palette.length) continue;
 					// LH-161: a pie's or doughnut's last slice is moved off the first (at most 20 L*) when they would read as one tone, else every slice gets a
 					// surface-colored border, which separates the pair by shape (core chartSlicePlan), as the engines draw it.
@@ -731,31 +760,65 @@ const chartRules: ValidationRule[] = [
 			for (const slide of context.slides)
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
-					if (!Array.isArray(chart.colors)) continue;
-					// LH-105: judged against the slide background the chart stands on (no chart has a panel); FR-14: on a surface, its fill.
-					const design = chartDesign(slide, payload.path);
-					const surface = normalizeHexColor(design.colors.background);
-					const resolved = resolveChartColors(chart.colors, slide.design.colorScheme, chartColorContext(design));
+					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					if (!entries.length) continue;
+					// FR-20: measured against what the chart stands on (chartBackdrop: the card, else the backdrop under the chart box).
+					const { fill, backdrop, card } = chartBackdrop(slide, payload.path, true);
+					if (!backdrop) continue;
+					// Release decision (2026-12-16, vetoable): under adjust the engines shade against one color (fill) and reach 3:1 there, so a chart that
+					// stands on that one color (a card, a solid slide) is not reported; on a gradient or over a back-layer shape one shade may not hold.
+					const shaded = normalizeHexColor(fill);
+					const oneColor = backdrop.colors.length > 0 && backdrop.colors.every((entry) => normalizeHexColor(entry) === shaded);
+					// FR-20: an authored color is drawn as written (colorContrast: as-written, the default) or lighter or darker at 3:1 (adjust).
+					const asWritten = chartColorsAsWritten(chart);
+					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
 					resolved.forEach((color, index) => {
-						const path = `${payload.path === slide.path ? slide.path : payload.path}/chart/colors/${index}`;
-						const entry = chart.colors[index];
-						if (color === undefined) {
-							context.report(chartColorsRule, {
-								path,
-								slide,
-								message: `Chart color ${index + 1} (${JSON.stringify(entry)}) cannot be resolved, so the palette color of that position is used.`,
-								help: 'Use a hex color, a color-scheme name such as "accent2", or the id of a color variable the deck defines (var:<id>).',
-							});
-							return;
-						}
-						const contrast = surface ? colorContrast(color, surface) : undefined;
-						if (contrast === undefined || contrast >= 3) return;
+						const { path, label, muted } = entries[index]!;
+						// Unresolved colors are opf/chart-color-unresolved; translucent ones are not measured.
+						if (color === undefined || color.length === 9) return;
+						const floor = muted ? CHART_HIGHLIGHT_MUTED_MIN_CONTRAST : 3;
+						const worst = worstContrast(color, backdrop);
+						if (worst.ratio >= floor) return;
+						// A muted color is never adjusted; any other color under adjust has 3:1 against the one color it is shaded against.
+						if (!asWritten && !muted && oneColor) return;
+						const surface = normalizeHexColor(worst.against) ?? worst.against;
+						const where = card ? `the card the chart sits in (${surface})` : backdrop.colors.length > 1 ? `the background under the chart (${surface}, its least contrasting point)` : `the slide background (${surface})`;
+						const short = card ? 'the card' : 'the background under the chart';
 						context.report(chartColorsRule, {
 							path,
 							slide,
-							message: `Chart color ${index + 1} (${color}) has ${contrast.toFixed(1)}:1 contrast against the ${design === slide.design ? 'slide background' : 'surface it stands on'} (${surface}); it is drawn lighter or darker to reach 3:1.`,
-							help: 'Choose a color that already has at least 3:1 contrast against the slide background, so the chart shows the color you wrote.',
-							measured: { contrast: round(contrast), panel: surface! },
+							message: muted
+								? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 the default muted color keeps, so the marks that are not highlighted may not be seen.`
+								: `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; ${asWritten ? 'it is drawn as written, under the 3:1 a chart mark needs to be seen' : `it is drawn lighter or darker against ${shaded ?? fill} (colorContrast: adjust), but this background varies, so it may stay under 3:1 in places`}.`,
+							help: muted
+								? `Choose a muted color with at least ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 contrast against ${short}, or leave mutedColor out to use the default.`
+								: asWritten
+									? `Choose a color with at least 3:1 contrast against ${short}, or set chart.colorContrast to "adjust" to draw it lighter or darker until it has.`
+									: `Choose a color that already has at least 3:1 contrast against every part of ${short}, so it holds everywhere and the chart shows the color you wrote.`,
+							measured: { contrast: round(worst.ratio), panel: surface },
+						});
+					});
+				}
+		},
+	},
+	{
+		info: chartColorUnresolvedRule,
+		run(context) {
+			for (const slide of context.slides)
+				for (const payload of slidePayloads(slide.slide, slide.path)) {
+					const chart = rec(payload.node.chart);
+					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					if (!entries.length) continue;
+					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
+					resolved.forEach((color, index) => {
+						if (color !== undefined) return;
+						const { entry, path, label, muted } = entries[index]!;
+						const instead = muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
+						context.report(chartColorUnresolvedRule, {
+							path,
+							slide,
+							message: `${label} (${JSON.stringify(entry)}) cannot be resolved, so ${instead}.`,
+							help: 'Use a hex color, a color-scheme name such as "accent2", or the id of a color variable the deck defines (var:<id>).',
 						});
 					});
 				}
