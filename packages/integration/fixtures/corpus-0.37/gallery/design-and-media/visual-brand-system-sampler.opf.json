@@ -1,0 +1,843 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Visual Brand System Sampler",
+  "description": "Visual Brand System Sampler is a fictional OPF example for design system teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "visual-brand-system-sampler",
+  "language": "en-AU",
+  "audience": [
+    "technical",
+    {
+      "id": "candidates",
+      "attentionBudgetMinutes": 23,
+      "technicalFluency": "mixed",
+      "decisionPower": "decision-maker",
+      "recommendedNarratives": [
+        "underdog-victory"
+      ],
+      "recommendedTones": [
+        "inspirational"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "pitch",
+    "outcome": "Demonstrate OPF design controls across a reusable brand system",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "inspirational",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "underdog-victory",
+  "design": {
+    "theme": "night",
+    "colorScheme": {
+      "id": "slate-gray",
+      "primary": "#0F172A",
+      "secondary": "#1B49CB",
+      "accent": "#036247",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "bookman",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "a4",
+    "background": {
+      "type": "pattern",
+      "pattern": {
+        "preset": "wdUpDiag",
+        "foregroundColor": "#CBD5E1",
+        "backgroundColor": "#FFFFFF"
+      },
+      "opacity": 0.18
+    },
+    "titleAlignment": "end",
+    "contentBox": false,
+    "imageFit": "contain",
+    "listBullet": "image"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Design system",
+      "title": "Visual Brand System Sampler",
+      "subtitle": "Framewell Studio Design system",
+      "notes": "Open by naming the decision: Demonstrate OPF design controls across a reusable brand system."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Framewell Studio should focus the next cycle on ",
+        {
+          "text": "demonstrate opf design controls across a reusable brand system",
+          "bold": true,
+          "color": "#0F172A"
+        },
+        " while making the operating tradeoffs clear to design system stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "pareto",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current"
+          ],
+          "rows": [
+            [
+              "Q1",
+              22
+            ],
+            [
+              "Q2",
+              26
+            ],
+            [
+              "Q3",
+              29
+            ],
+            [
+              "Q4",
+              33
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Design system",
+            "Program lead",
+            "At risk",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "On track",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "Watch",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Design system execution path",
+        "description": "Major milestones for Framewell Studio.",
+        "events": [
+          {
+            "when": "Oct",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "May",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "Jun",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Jul",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "section": "Close",
+      "layout": "list",
+      "title": "The Ask",
+      "bullets": [
+        {
+          "text": "Approve the next milestone for demonstrate opf design controls across a reusable brand system.",
+          "level": 0
+        },
+        {
+          "text": "Assign an executive sponsor and one accountable owner.",
+          "level": 0
+        },
+        {
+          "text": "Review progress in the next operating meeting.",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "framewell-studio",
+    "name": "Framewell Studio",
+    "legalName": "Framewell Studio, Inc.",
+    "logo": "asset:brand-logo",
+    "domain": "framewell-studio.example",
+    "email": "hello@framewell-studio.example",
+    "phone": "+15551000095",
+    "tagline": "Demonstrate OPF design controls across a reusable brand system",
+    "role": "primary",
+    "socials": {
+      "mastodon": "@framewell-studio",
+      "x": "https://x.example/framewell-studio"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Maya Chen",
+    "title": "Program Sponsor",
+    "organization": "framewell-studio",
+    "bio": "Leads design system planning for Framewell Studio.",
+    "socials": {
+      "mastodon": "@framewell-studio-speaker"
+    }
+  },
+  "author": "OPF Example Generator",
+  "takeaway": "Demonstrate OPF design controls across a reusable brand system",
+  "duration": 20,
+  "tags": [
+    "design-and-media",
+    "design-system",
+    "pitch",
+    "inspirational",
+    "medium"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPUlEQVR42u3dP0scWxjAYW2mSbHlNpoi6RYsrHLacL5CYDuFJR9AAoK2dtbaJEjKFHYWmXJ7D1dspkxlwHyAVKn23rmsEgQ3bpizO+48D7z9wJz5MX9319YAAAAAAAAAAAAAAAAAAAAAAADg+YohvYohHcWQxjGk6znnKoZ0HkPayb2dRVntFGV1XpTVVVFW13POuCiro6KsXtnjwF38PsSQJg3NZQxpK0P4toqyuizKatLQfLDnQfyajN/dfI8hbTYYv82irL43GD8RBPH7/7J3kmm+NBjALxnidzcuh6GjATzKGMB6NhqI30bG+NVzZCVANwM4zhzAdw0E8F3mAI6tBOhmAK8zB/B9AwF8nzmA11YCCKAAAgIogMvR6w/2e/3BP73+4FevP5gY84zn13Qt7wugAP4pfK+ni8WBY1Zx6rX9WgAF8LEAip9Z+QgKoAA+dtnrADFdmH0BFEBnf8ZZoAAK4DSAHniYzjwYEUABfBhAB4bpzAigADoDNM4ABVAA3QM07gEKoKfADgzjKfBSAniVOYCjBgI4yhzAK+8BGtPN9wDPMwfwbQMBfJs5gOe+BDGmm1+C7GSM34+mtrMoqx8ZA7jTlv3hW2DjW+DFR/AyUwD3GgzgXqb4Xa4B3VX/gdH0PzyajN/HprezKKuPDcev/o+RLSsARHCz/g+PJi57mzzze+RMsInL4fo/RjbteeD3EG7UP2Nfv74y54yaeOAx54OR0fQVmXmm/nn9DXsaAAAAAAAAAAAAAACAv9frD0KvPzjo9Qefev3BZ9OJ+TTd58ERQJfjNxSDzs/QkbAgRVmtF2U1LMrquCir00xzUpTVYVFWb/52O2NIb2JIhzGkkxjSaaY5jiENY0jrSzzzEwDz2ZngYuK3W5TVbeZfWX44F0VZvZwjfC9jSBeZf6364dzGkHaXEMADB76ZzoFC5Y3f3oLD9/t8e0oEp/H7tuD4Zfkh1ycG0D0/c39PUKXyxW97ifG7PxN8QgAvlhi/u9leYAAd+OZ+lCpfAM9aEMDJrHuC03t+kxbMmTNA4wxwtQJ405IAHs4I4GFLAnjjHqBxD3C1AjhpyZzMCOBJSwI48RTYeAosgDnmdEYAT7sWQO8BGu8BCmCnA7jmSxBfgiCAXQ4gIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKIAggAIogCCAAiiAIIACKIAggAIogCCAAiiAIIACCAigAAICKIDAswzgz5YE8HhGAI9bEsCfVgysVgDHLQngcEYAhy0J4NiKgdUK4KgF8bstymp9RgDXY0i3LQjgyIqB1Yvg1yUHcPdP2xhD2l1y/L5aKbCaAXyxxAjuPXU7Y0h7y4pfDOmFlQKrfzk8XsCDkZuirM6KstqedxtjSNsxpLP/Lkdvcj/wqO/5uewFAAAAAAAAAAAAAAAAyO1fy4i7Hqt9qHgAAAAASUVORK5CYII=",
+      "alt": "Framewell Studio logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/framewell-studio-demo.mp4",
+      "title": "Design system walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/visual-brand-system-sampler.csv",
+      "mediaType": "text/csv",
+      "title": "Visual Brand System Sampler data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "design-and-media",
+      "density": "medium",
+      "scenario": "visual-brand-system-sampler",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "underdog-victory": {
+          "name": "Underdog Victory",
+          "summary": "Story arc of someone or something overlooked who triumphs in the end. Useful for founder narratives, brand stories, and team-building decks where the lesson is about resilience and unexpected wins.",
+          "audienceFit": [
+            "general-audience",
+            "internal-teams",
+            "candidates"
+          ],
+          "duration": {
+            "min": 5,
+            "max": 20
+          },
+          "tags": [
+            "storytelling",
+            "inspirational",
+            "founder",
+            "team"
+          ],
+          "beats": [
+            {
+              "id": "origin",
+              "name": "Origin",
+              "description": "Establish the opening scene: who the underdog is and the world that overlooked them. Specific details make the rest of the journey feel real.",
+              "instructions": "Establish opening scene",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "struggles",
+              "name": "Struggles",
+              "description": "Highlight the early setbacks. What didn't work, who said no, where the path closed up. The audience needs to feel the doubt before they can feel the win.",
+              "instructions": "Highlight initial setbacks",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "determination",
+              "name": "Determination",
+              "description": "Showcase the enduring passion that kept the underdog going. What they refused to give up on, and why. Determination, in this beat, is the only resource the underdog has.",
+              "instructions": "Showcase enduring passion",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "crisis",
+              "name": "Crisis",
+              "description": "Identify the lowest point of the journey. The moment the dream nearly ended. Don't soften — the contrast with the triumph ahead depends on the depth of this slide.",
+              "instructions": "Identify lowest point",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "resolve",
+              "name": "Resolve",
+              "description": "Articulate the choice the underdog made to keep going. The strong will, the small bet, the borrowed faith. Resolve is where the protagonist becomes someone the audience roots for.",
+              "instructions": "Articulate strong will",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "breakthrough",
+              "name": "Breakthrough",
+              "description": "Show the reward of perseverance: the customer who said yes, the door that opened, the fortune that turned. The breakthrough should feel earned, not granted.",
+              "instructions": "Reward of perseverance",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "triumph",
+              "name": "Triumph",
+              "description": "Reveal the ultimate success. Concrete outcomes, named milestones. The triumph is the audience's emotional payoff — let it land.",
+              "instructions": "Reveal ultimate success",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "legacy",
+              "name": "Legacy",
+              "description": "Share the lasting impact. What the underdog's victory makes possible for those who come after. The legacy beat is what turns a story into a lesson.",
+              "layout": "closing",
+              "instructions": "Share long-lasting impact",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "technical": {
+          "name": "Technical",
+          "summary": "Engineers, data scientists, and technical specialists requiring precision, methodology details, and system-level understanding.",
+          "description": "Engineers, data scientists, and technical specialists who expect precision, methodology, and system-level understanding. Show the methodology and cite data sources, prefer technical diagrams to metaphors, and do not shy away from dense information. Chart density can be high; 20-40 slides is normal.",
+          "seniority": "ic",
+          "technicalFluency": "high",
+          "decisionPower": "advisory",
+          "attentionBudgetMinutes": 45,
+          "recommendedNarratives": [
+            "data-story",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "technical",
+            "authoritative",
+            "conversational"
+          ],
+          "tags": [
+            "internal",
+            "technical",
+            "practitioner"
+          ]
+        },
+        "candidates": {
+          "name": "Candidates",
+          "summary": "Potential hires evaluating company, role, and people.",
+          "description": "Candidates are weighing a major life decision and have many alternatives. Lead with mission and why-now, show the team they'll work with, and be honest about the stage. Avoid generic recruiting copy — specifics build trust faster than polish.",
+          "seniority": "mixed",
+          "technicalFluency": "mixed",
+          "decisionPower": "decision-maker",
+          "attentionBudgetMinutes": 45,
+          "recommendedNarratives": [
+            "company-intro",
+            "golden-circle",
+            "rags-to-riches",
+            "venture-pitch"
+          ],
+          "recommendedTones": [
+            "inspirational",
+            "casual",
+            "authoritative"
+          ],
+          "tags": [
+            "external",
+            "hiring",
+            "recruiting"
+          ]
+        }
+      },
+      "purposes": {
+        "pitch": {
+          "name": "Pitch",
+          "summary": "Present an opportunity and ask for investment, approval, partnership, or sponsorship.",
+          "description": "Use when the deck needs to create interest and move a high-stakes audience toward backing the opportunity. Lead with the opportunity, prove credibility, and make the ask concrete.",
+          "outcome": "The audience agrees to invest, sponsor, approve, or continue the conversation.",
+          "successCriteria": [
+            "Opportunity is clear",
+            "Evidence builds confidence",
+            "Ask and next step are explicit"
+          ],
+          "recommendedNarratives": [
+            "pitch-deck",
+            "venture-pitch",
+            "golden-circle"
+          ],
+          "recommendedTones": [
+            "persuasive",
+            "authoritative",
+            "inspirational"
+          ],
+          "tags": [
+            "fundraising",
+            "opportunity",
+            "ask"
+          ]
+        }
+      },
+      "tones": {
+        "inspirational": {
+          "name": "Inspirational",
+          "summary": "Aspirational, narrative-driven voice for keynotes, founders, and rallying cries.",
+          "description": "Reach for shared belief and possibility, then ground it in something concrete. Use vivid imagery and rhythm; avoid collapsing into hype by always pairing aspiration with a real anchor.",
+          "voiceCues": [
+            "Open with belief; close with action.",
+            "Use rhythm — paired phrases, repetition, deliberate beats.",
+            "Pair every aspirational claim with a concrete proof point.",
+            "Speak in present tense to make the future feel inevitable."
+          ],
+          "avoid": [
+            "Empty hype without evidence.",
+            "Stacked superlatives ('the very best, world-changing, revolutionary').",
+            "Cynical or hedging language.",
+            "Dense data tables — push numbers into supporting slides."
+          ],
+          "samplePhrases": [
+            "We're building the runtime that makes agents feel instant.",
+            "When latency disappears, what becomes possible?",
+            "The next decade of software belongs to teams who treat speed as a feature."
+          ],
+          "recommendedNarratives": [
+            "golden-circle",
+            "conference-talk",
+            "venture-pitch",
+            "company-intro"
+          ],
+          "tags": [
+            "motivational",
+            "keynote",
+            "founder"
+          ]
+        }
+      },
+      "themes": {
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
+          "background": {
+            "type": "theme",
+            "slot": "dark1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
+            },
+            {
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
+            },
+            {
+              "id": "light-break",
+              "name": "Light break",
+              "variant": {
+                "background": "light2",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "dark",
+            "technical",
+            "product"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "slate-gray": {
+          "name": "Slate Gray",
+          "accent1": "#566875",
+          "accent2": "#7990A0",
+          "accent3": "#454F58",
+          "accent4": "#8C8781",
+          "accent5": "#525C64",
+          "accent6": "#7E90A6",
+          "dark1": "#2A2F34",
+          "dark2": "#2A3843",
+          "followedHyperlink": "#454F58",
+          "hyperlink": "#566875",
+          "light1": "#F5F7FA",
+          "light2": "#E6ECF0",
+          "summary": "Slate grays and soft near-black text for understated executive communication.",
+          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
+          "tags": [
+            "neutral",
+            "minimal",
+            "mature",
+            "analytical",
+            "restrained"
+          ]
+        },
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "bookman": {
+          "name": "Bookman",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Bookman Old Style",
+          "minor": "Bookman Old Style",
+          "textSample": "Classic serif style",
+          "type": "serif",
+          "description": "Bookman is a serif OPF font scheme for Latin presentations, using Bookman Old Style for both headings and body text."
+        },
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

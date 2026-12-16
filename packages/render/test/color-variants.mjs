@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {colorContrast, chartPaletteForFill, chartSeriesPalette} from '@openpresentation/opf/composition';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {defaultCatalog, resolvePresentation, toSvg} from './catalog-harness.mjs';
 
 // RR-96: the preview draws every slide from core's resolved roles for its variant (design.variant per deck and per slide, the

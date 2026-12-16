@@ -28,7 +28,11 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // validator and composition code (FR-13 alone about 60 KB). As while the 0.37.0 format changes landed, the floor is 800,000
 // until they are on main; before the 0.38.0 release the viewer is made smaller (the options above) and the floor goes back to
 // 1,000,000 (opf#1633).
-const FRAME_HEADROOM_FLOOR=800_000;
+// opf#1633, 2026-12-16: the viewer packs its data tables (core's generated tables, the gallery data and the font manifest: JSON
+// compressed with raw DEFLATE, unpacked when the module loads; scripts/app-packed.mjs), proven identical. Main at 61666026e goes
+// from 9,453,136 frame bytes (1,032,624 of headroom) to 8,805,471 (1,680,289), and the worst case with every open 0.38.0 format
+// change is measured in docs/programs/release-readiness/mcp-viewer-size.md. The floor is 1,000,000 again.
+const FRAME_HEADROOM_FLOOR=1_000_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{
   const {bytes,headroom}=assertAppResourceFrame(DECK_APP_HTML);
   assert.ok(headroom>=FRAME_HEADROOM_FLOOR,`the viewer frame is ${bytes} bytes, ${headroom} bytes under the limit; the floor is ${FRAME_HEADROOM_FLOOR}`);

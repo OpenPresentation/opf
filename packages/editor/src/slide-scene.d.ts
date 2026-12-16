@@ -1,5 +1,5 @@
 /** CE-19 (internal; no package subpath exports it yet): the slide scene model, one slide of a deck as the studio kit sees it. */
-import type { SlideComposition } from "@openpresentation/opf/composition";
+import type { CompositionPadding, SlideComposition } from "@openpresentation/opf/composition";
 
 /** A box in slide units: 0 to 1 across the slide's width and height. */
 export interface SceneBox { x: number; y: number; w: number; h: number }
@@ -12,7 +12,9 @@ export interface SceneContainer {
   rows: number;
   tracks: SceneTrack[];
   gap: number;
-  padding: number;
+  /** `composition.padding` as written: one share of the shorter side, or (FR-16) one per logical side (`top`, `bottom`, `start`, `end`;
+   * `start` is the right side in a right-to-left deck). */
+  padding: number | CompositionPadding;
   /** Whether a divider drag can resize the tracks (`composition.weights`). */
   resizable: boolean;
   /** The composed flow's path, when the container has one. */

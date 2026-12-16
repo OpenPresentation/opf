@@ -13,6 +13,7 @@ import { layoutTemplateIssues } from "./layout-template.js";
 import { annotationIssues } from "./annotation-validation.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
+import { BLOCK_SIZE_KEY } from "./block-size.js";
 import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
@@ -172,9 +173,9 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
 // RR-34: payload kinds whose blocks may carry a caption.
 const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "embed", "diagram"]);
 // FA-22: fit, focus, the image treatments and placement belong to image payloads only (LH-132: and a person's `portrait`).
-const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"] as const;
-// SH-02: the image options a shape block also takes, and the keys only a shape block takes.
-const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity"]);
+const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
+// SH-02: the image options a shape block also takes (FR-21: and its size), and the keys only a shape block takes.
+const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity", BLOCK_SIZE_KEY]);
 const shapeOptionFields = SHAPE_BLOCK_KEYS.filter((field) => field !== "path");
 
 function isSchemaName(value: unknown): value is SchemaName {
@@ -320,7 +321,7 @@ function validateContentPayload(
   const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
   // FA-22: image options on anything but an image payload, and a placement anywhere but a top-level block.
   const imageOptionIssues = (reason: string, params: Record<string, unknown> = {}, except: ReadonlySet<string> = new Set()) => {
-    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on an image payload; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
+    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${shapeImageFields.has(field) ? "an image or shape block" : "an image payload"}; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
   };
   // SH-02: shape options on anything but a shape block.
   const shapeOptionIssues = (reason: string, params: Record<string, unknown> = {}) => {
@@ -329,6 +330,14 @@ function validateContentPayload(
   };
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
+  }
+  // FR-21: a placed picture's band along the slide edge is its frame, so it takes no size.
+  if (hasOwn(value, "placement") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a placed picture: its band along the slide edge is its frame. Remove ${BLOCK_SIZE_KEY}, or remove placement to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY }));
+  }
+  // FR-21: a person's portrait takes the size its card gives it (LH-132), so it takes no size of its own either.
+  if (hasOwn(value, "portrait") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a person's portrait: the person's card sizes it. Remove ${BLOCK_SIZE_KEY}, or remove portrait to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY, beside: "portrait" }));
   }
   if (hasBlocks || explicitType === "group") {
     if (hasOwn(value, "caption")) issues.push(captionIssue("a group cannot carry one"));
@@ -457,9 +466,26 @@ function intersects(left: readonly number[], right: readonly number[]): boolean 
 
 /**
  * OPF 0.35: the cells of a slide without a layout. A slide places every block in a cell or none, so a block that names none beside one
- * that does is an error; two blocks may name the same cell (they stack in it), but two different cells may not overlap, and a block in a
- * cell has no slide edge to bleed to (`placement`).
+ * that does is an error; two blocks may name the same cell (they stack in it), but two different cells may not overlap, and a
+ * picture placed on a slide edge (`placement`) names a cell along that edge (placedCellConflict, E9).
  */
+/**
+ * E9 (opf#1591): a picture placed on a slide edge in a cell of the slide's grid takes its band at that edge, and the other cells compose
+ * beside the band. Its cell says which side of the grid the band takes: it lies along the edge (`start` and `start+center` for the start
+ * edge, `top` and `top+middle` for the top) and runs its whole length (every row for a start or end band, every column for a top or
+ * bottom one), leaving at least one column (row) for the other cells. Undefined when it does; otherwise why not.
+ */
+function placedCellConflict(cell: string, edge: string): { reason: "off-edge" | "part" | "whole"; message: string } | undefined {
+  const span = gridCellSpan(cell);
+  if (!span || !["start", "end", "top", "bottom"].includes(edge)) return undefined;
+  const sideways = edge === "start" || edge === "end", across = sideways ? span.columns : span.rows, along = sideways ? span.rows : span.columns;
+  const fix = `name the cell '${edge}' (or '${sideways ? (edge === "start" ? "start+center" : "center+end") : edge === "top" ? "top+middle" : "middle+bottom"}'), or remove 'placement' to keep the picture in its cell`;
+  if (!across.includes(edge === "start" || edge === "top" ? 0 : 2)) return { reason: "off-edge", message: `the picture is placed on the ${edge} edge but names the cell '${cell}', which does not lie along that edge: ${fix}` };
+  if (along.length < 3) return { reason: "part", message: `the picture is placed on the ${edge} edge but names the cell '${cell}', which runs along only part of it, and a placed picture takes the whole edge: ${fix}` };
+  if (across.length === 3) return { reason: "whole", message: `the picture is placed on the ${edge} edge but names the cell '${cell}', which covers the whole grid and leaves no cell beside the band: ${fix}` };
+  return undefined;
+}
+
 function validateSlideCells(slide: Record<string, unknown>, slidePath: string): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   if (slide.layout !== undefined || !Array.isArray(slide.blocks)) return issues;
@@ -477,7 +503,9 @@ function validateSlideCells(slide: Record<string, unknown>, slidePath: string): 
       : `a slide places every block in a cell of its grid or none: give this block a 'region' cell too (the other blocks use ${cells.map((cell) => `'${cell}'`).join(", ")})`, { cells }));
   }
   for (const { block, index } of placed) {
-    if (hasOwn(block, "placement")) issues.push(semanticIssue(pathFor(pathFor(pathFor(slidePath, "blocks"), String(index)), "placement"), "placement is only valid on a top-level block of a slide whose blocks are not in cells; a block in a cell of the slide's grid cannot bleed to a slide edge", { code: "image-placement-invalid" }));
+    const edge = isRecord(block.placement) ? block.placement.edge : undefined;
+    const conflict = hasOwn(block, "image") && !Array.isArray(block.blocks) && typeof edge === "string" ? placedCellConflict(String(block.region), edge) : undefined;
+    if (conflict) issues.push(semanticIssue(pathFor(pathFor(pathFor(pathFor(slidePath, "blocks"), String(index)), "placement"), "edge"), conflict.message, { code: "image-placement-invalid", cell: block.region, edge, reason: conflict.reason }));
   }
   for (let left = 0; left < cells.length; left += 1) {
     for (let right = left + 1; right < cells.length; right += 1) {
@@ -951,6 +979,14 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     numberingWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, numberingWarnings);
+    // FR-16: a heading gap where nothing stands under a heading group: in a group, and beside a title placed at the start.
+    const titlePosition = (isRecord(slide.design) ? slide.design.titlePosition : undefined) ?? (isRecord(value.design) ? value.design.titlePosition : undefined);
+    if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && titlePosition === "start")
+      issues.push(semanticIssue(`${slidePath}/composition/headingGap`, "composition.headingGap is ignored: the title stands beside the body (design.titlePosition \"start\"), so nothing stands under it", { code: "heading-gap-ignored" }));
+    visitContentPayloads(slide, slidePath, (payload, path) => {
+      if (Array.isArray(payload.blocks) && isRecord(payload.composition) && payload.composition.headingGap !== undefined)
+        issues.push(semanticIssue(`${path}/composition/headingGap`, "composition.headingGap is ignored in a group: only a slide sets its body under a heading group", { code: "heading-gap-ignored" }));
+    });
     // code.highlight: an entry past the last line, or a range written end before start, marks nothing.
     const highlightWarnings = (payload: Record<string, unknown>, path: string): void => {
       const code = payload.code;
@@ -1132,6 +1168,16 @@ export function validateAgainstSchema(value: unknown, schemaOrKind: SchemaOrKind
   const errors = mapped;
   // OPF 0.19: the template rules a schema cannot express (opf/layout-template, opf/layout-region), on a record the schema accepts.
   if (resolved.schemaName === "layout" && valid) for (const issue of layoutTemplateIssues(subject)) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
+  // A record the schema refuses can still say why in the template's own words and at the exact path ("size is a number above 0 and up to
+  // 100, or "auto"; not 150" at /regions/1/size, where the schema only has "must match exactly one schema in oneOf" at /regions/1):
+  // those findings replace the union error above them.
+  else if (resolved.schemaName === "layout") {
+    let template: ReturnType<typeof layoutTemplateIssues> = [];
+    try { template = layoutTemplateIssues(subject); } catch { /* a record the template reader cannot read at all keeps the schema's findings */ }
+    const covers = (path: string) => template.some((issue) => issue.path === path || issue.path.startsWith(path === "/" ? "/" : `${path}/`));
+    for (let index = errors.length - 1; index >= 0; index--) if ((errors[index]!.keyword === "oneOf" || errors[index]!.keyword === "anyOf") && covers(errors[index]!.path)) errors.splice(index, 1);
+    for (const issue of template) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
+  }
   const warnings: ValidationIssue[] = [];
 
   if (resolved.schemaName === "presentation") {

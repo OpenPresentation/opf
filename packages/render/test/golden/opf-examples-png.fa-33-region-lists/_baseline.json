@@ -3,8 +3,8 @@
   "source": {
     "repository": "OpenPresentation/opf",
     "path": "examples",
-    "sha256": "41259e9419a8af0974b6d3e9da2591c99d8e588cf85e4e773c30f0a118cf2724",
-    "decks": 163
+    "sha256": "df39d52d16a15a4b491a78803b12404efc9a9cc431b3d43065ee47e4b0ecc2a7",
+    "decks": 265
   },
   "format": "png-sha256",
   "scale": 0.25,

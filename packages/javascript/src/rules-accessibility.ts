@@ -728,8 +728,12 @@ const chartRules: ValidationRule[] = [
 					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
 					if (!entries.length) continue;
 					// FR-20: measured against what the chart stands on (chartBackdrop: the card, else the backdrop under the chart box).
-					const { backdrop, card } = chartBackdrop(slide, payload.path, true);
+					const { fill, backdrop, card } = chartBackdrop(slide, payload.path, true);
 					if (!backdrop) continue;
+					// Release decision (2026-12-16, vetoable): under adjust the engines shade against one color (fill) and reach 3:1 there, so a chart that
+					// stands on that one color (a card, a solid slide) is not reported; on a gradient or over a back-layer shape one shade may not hold.
+					const shaded = normalizeHexColor(fill);
+					const oneColor = backdrop.colors.length > 0 && backdrop.colors.every((entry) => normalizeHexColor(entry) === shaded);
 					// FR-20: an authored color is drawn as written (colorContrast: as-written, the default) or lighter or darker at 3:1 (adjust).
 					const asWritten = chartColorsAsWritten(chart);
 					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(slide.design));
@@ -740,6 +744,8 @@ const chartRules: ValidationRule[] = [
 						const floor = muted ? CHART_HIGHLIGHT_MUTED_MIN_CONTRAST : 3;
 						const worst = worstContrast(color, backdrop);
 						if (worst.ratio >= floor) return;
+						// A muted color is never adjusted; any other color under adjust has 3:1 against the one color it is shaded against.
+						if (!asWritten && !muted && oneColor) return;
 						const surface = normalizeHexColor(worst.against) ?? worst.against;
 						const where = card ? `the card the chart sits in (${surface})` : backdrop.colors.length > 1 ? `the background under the chart (${surface}, its least contrasting point)` : `the slide background (${surface})`;
 						const short = card ? 'the card' : 'the background under the chart';
@@ -748,12 +754,12 @@ const chartRules: ValidationRule[] = [
 							slide,
 							message: muted
 								? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 the default muted color keeps, so the marks that are not highlighted may not be seen.`
-								: `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; ${asWritten ? 'it is drawn as written, under the 3:1 a chart mark needs to be seen' : 'it is drawn lighter or darker to reach 3:1 (colorContrast: adjust)'}.`,
+								: `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; ${asWritten ? 'it is drawn as written, under the 3:1 a chart mark needs to be seen' : `it is drawn lighter or darker against ${shaded ?? fill} (colorContrast: adjust), but this background varies, so it may stay under 3:1 in places`}.`,
 							help: muted
 								? `Choose a muted color with at least ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 contrast against ${short}, or leave mutedColor out to use the default.`
 								: asWritten
 									? `Choose a color with at least 3:1 contrast against ${short}, or set chart.colorContrast to "adjust" to draw it lighter or darker until it has.`
-									: `Choose a color that already has at least 3:1 contrast against ${short}, so the chart shows the color you wrote.`,
+									: `Choose a color that already has at least 3:1 contrast against every part of ${short}, so it holds everywhere and the chart shows the color you wrote.`,
 							measured: { contrast: round(worst.ratio), panel: surface },
 						});
 					});

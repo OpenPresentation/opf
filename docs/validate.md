@@ -314,10 +314,12 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/region-full`](#opfregion-full) | Layout | warning | composition | A block is pinned to a region that is already full. |
 | [`opf/layout-unplaced`](#opflayout-unplaced) | Layout | warning | composition | No region of the layout has room for a block. |
 | [`opf/icon-dropped`](#opficon-dropped) | Layout | warning | composition | An icon is not drawn. |
+| [`opf/heading-gap-ignored`](#opfheading-gap-ignored) | Layout | warning | composition | A composition.headingGap moves nothing. |
 | [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way. |
 | [`opf/chart-label-collision`](#opfchart-label-collision) | Layout | warning | composition | A reference label meets another label, a data line or a mark at both ends of its line. |
 | [`opf/timeline-period-short`](#opftimeline-period-short) | Layout | warning | composition | A timeline period is too short to read. |
 | [`opf/shape-off-slide`](#opfshape-off-slide) | Layout | warning | composition | A shape or image callout lies wholly outside the slide. |
+| [`opf/block-size-clamped`](#opfblock-size-clamped) | Layout | warning | composition | A block's size does not fit its cell. |
 | [`opf/furniture-wraps`](#opffurniture-wraps) | Layout | warning | composition | A header or footer zone wraps onto more than 2 lines. |
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
@@ -325,6 +327,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
 | [`opf/layout-monotony`](#opflayout-monotony) | Layout | info | structure | 4 or more content slides in a row use the same layout record. |
+| [`opf/background-monotony`](#opfbackground-monotony) | Layout | info | composition | 8 or more slides in a row are drawn on one background tone. |
 | [`opf/variable-overflow`](#opfvariable-overflow) | Layout | warning | composition | A variable's value is longer than the room its declaration allows. |
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
 | [`opf/chart-value-not-numeric`](#opfchart-value-not-numeric) | Content | warning | structure | A chart value is text, not a number. |
@@ -357,6 +360,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-beat`](#opfunused-beat) | Content | info | structure | A beat of the narrative has no slide that references it. |
 | [`opf/empty-slide`](#opfempty-slide) | Content | warning | structure | A slide has no content at all. |
 | [`opf/language-tag`](#opflanguage-tag) | Content | warning | structure | A language tag is malformed, uses an unassigned region, is not in canonical case or names a numbering system OPF does not draw. |
+| [`opf/many-words`](#opfmany-words) | Content | info | structure | A slide carries more than 40 words. |
 | [`opf/chart-dual-axis`](#opfchart-dual-axis) | Content | info | structure | A combo chart plots a series on a secondary value axis. |
 | [`opf/chart-pie-many-slices`](#opfchart-pie-many-slices) | Content | info | structure | A pie or doughnut chart has more than 5 slices. |
 
@@ -436,7 +440,7 @@ Default severity: **error**. Cost: structure. A caption is on a payload that can
 
 Default severity: **error**. Cost: structure. An image option is on a payload that is not an image.
 
-**Why.** `fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio` too.
+**Why.** `fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -512,7 +516,7 @@ Default severity: **error**. Cost: structure. A connector end names no block or 
 
 Default severity: **error**. Cost: structure. An image placement cannot be honored.
 
-**Why.** A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group or in a cell of the slide grid, or a second block on the same edge, has nowhere to go.
+**Why.** A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group, or a second block on the same edge, has nowhere to go. On a slide whose blocks are in cells, the cell of the placed picture says which side its band takes: it must lie along the edge, run its whole length and leave a column or row for the other cells, which compose beside the band; a cell that does not conflicts with the band. A placed picture takes no `size`: its band is its frame; nor does a person's `portrait`, which its card sizes.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -715,7 +719,7 @@ Default severity: **error**. Cost: structure. A layout template's region list is
 
 **Basis.** spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)
 
-**Approximations.** Checked on every layout record the document embeds and every registered record it uses, once the record passes its schema.
+**Approximations.** Checked on every layout record the document embeds and every registered record it uses. A record the schema refuses reports the size, direction or nesting finding at its exact path in place of the schema union error above it. Rendering and conversion refuse an embedded layout record with this finding instead of failing in composition.
 
 ### `opf/layout-region`
 
@@ -963,7 +967,7 @@ Default severity: **info**. Cost: structure. Chart series may be indistinguishab
 
 Default severity: **warning**. Cost: composition. An authored chart color has little contrast against what the chart stands on.
 
-**Why.** `chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color with under 3:1 contrast against what the chart stands on is drawn as written, so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1, so the chart does not show the color that was written. The finding names the contrast either way. `chart.highlight.mutedColor` is meant to be quiet, so it is held to the 1.6:1 the default muted color keeps, not to 3:1.
+**Why.** `chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color with under 3:1 contrast against what the chart stands on is drawn as written, so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1 against one color, so the chart does not show the color that was written. As written, the finding is always reported; under `adjust` only where the chart stands on more than one color (a gradient, or a back-layer shape under it), where that one shade may stay under 3:1 in places. `chart.highlight.mutedColor` is meant to be quiet, so it is held to the 1.6:1 the default muted color keeps, not to 3:1.
 
 **Basis.** WCAG 2.2 SC 1.4.11 Non-text Contrast, level AA
 
@@ -1064,6 +1068,12 @@ Default severity: **warning**. Cost: composition. An icon is not drawn.
 
 **Why.** An icon is decoration: it never costs text its size. When the chips would set any block smaller than the slide sets it without them, the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.
 
+### `opf/heading-gap-ignored`
+
+Default severity: **warning**. Cost: composition. A composition.headingGap moves nothing.
+
+**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.titlePosition: "start"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
+
 ### `opf/arrangement-adapted`
 
 Default severity: **info**. Cost: composition. A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way.
@@ -1087,6 +1097,12 @@ Default severity: **warning**. Cost: composition. A timeline period is too short
 Default severity: **warning**. Cost: composition. A shape or image callout lies wholly outside the slide.
 
 **Why.** Overlay shapes and image callouts may straddle or leave the slide on purpose, so a position outside it is valid. One with no part on the slide draws nothing, which is nearly always a percent or a pixel written where a fraction belongs.
+
+### `opf/block-size-clamped`
+
+Default severity: **warning**. Cost: composition. A block's size does not fit its cell.
+
+**Why.** An image or shape block's `size` in pixels (`widthPx`, `heightPx`) does not fit the cell composition gives the block: it is larger than the cell, or the block's proportions would carry the other side past the cell. The block is drawn at the largest size that fits; nothing overflows, so a strict composition (`overflow: "error"`) does not refuse the slide.
 
 ### `opf/furniture-wraps`
 
@@ -1153,6 +1169,16 @@ Default severity: **info**. Cost: structure. 4 or more content slides in a row u
 **Basis.** Counted on the slide sequence: 4 or more consecutive visible slides with body content and the same `layout`.
 
 **Approximations.** Compares the layout reference of each slide (a catalog prefix is ignored). Cover, section and closing slides, slides with no body content and slides without a layout record (automatic composition) break a run and are not counted; hidden slides are skipped. One finding per run, at its first slide.
+
+### `opf/background-monotony`
+
+Default severity: **info**. Cost: composition. 8 or more slides in a row are drawn on one background tone.
+
+**Why.** A change of ground tells the audience that the story has turned: a new part, a statement, a picture. Designed decks change it every few slides; a long run on one tone flattens the deck into one continuous page.
+
+**Basis.** Counted on the slide sequence: 8 or more consecutive visible slides whose composed ground is within a CIE76 color difference of 5 of the run's first slide (about twice the just-noticeable difference of two flat fields, so a white and a near white, or two near blacks, are one tone, and a tint or dark variant is another). The run length is the design-defaults study's: its designed decks change the ground at least every seven slides.
+
+**Approximations.** The ground is the slide background after the theme, the deck, the layout record's variant and a message slide's accent surface resolve: a solid color, the mean of a gradient's stops, the ground color of a pattern. A picture is a ground of its own (it ends a run and starts none): a background picture, or a picture block that covers at least 50% of the slide. Cards and shapes on the slide do not change its ground. Hidden slides are skipped. One finding per run, at its first slide; `measured.deltaE` is the largest difference within the run.
 
 ### `opf/variable-overflow`
 
@@ -1420,6 +1446,16 @@ Default severity: **warning**. Cost: structure. A language tag is malformed, use
 **Basis.** BCP 47 (RFC 5646, section 2.1) and the platform locale data (Intl.getCanonicalLocales, Intl.DisplayNames)
 
 **Approximations.** Checks the root and slide `language` (a tag string, or the `bcp47` of an inline Language object) and `language` on the TextRun objects of titles, subtitles, tags, text, lists, tables, quotes, metrics and timelines. A region is assigned when the runtime's CLDR data names it (ISO 3166-1 codes and UN M.49 areas such as 419); private-use regions (`AA`, `QM`-`QZ`, `XA`-`XZ`) and `ZZ` are accepted, as are private-use (`x-...`) tags. Only the spelling of a tag is checked, not whether the language subtag is assigned or whether the language suits the text. The schema rejects tags with characters other than letters, digits and hyphens (`en_US` is a schema error, with no suggestion), and `en-UK` as the deck language is already an error of the schema rule, so those are not reported twice.
+
+### `opf/many-words`
+
+Default severity: **info**. Cost: structure. A slide carries more than 40 words.
+
+**Why.** An audience cannot read and listen at once: a slide of many words is read instead of heard, and the speaker competes with it. The designed decks of the design-defaults study keep most slides to a few dozen words; detail belongs in the speaker notes or on a slide of its own.
+
+**Basis.** Words a reader counts on the slide (more than 40): the visible text of the title, subtitle, tag, body, lists, table cells, quotes, metrics, timelines and picture callouts, never the speaker notes.
+
+**Approximations.** A word is a run of characters between spaces that holds a letter or a digit, so a hyphenated word or a number is one word and a dash or a bullet character is none. Text in Chinese, Japanese, Thai, Lao, Khmer or Burmese, written without spaces, is counted with the platform's word segmenter (Intl.Segmenter). Chart and diagram labels and header and footer furniture are not counted; a variable is counted as written. Hidden slides are skipped. One finding per slide.
 
 ### `opf/chart-dual-axis`
 

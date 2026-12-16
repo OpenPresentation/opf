@@ -118,6 +118,10 @@ Each slide gets one class:
 
 The file-level findings follow the same idea: an `open` that was not `done`, an import-warning line no record explains, a failed
 import of the application's copy, and object outcome counts that differ from the baseline.
+A new import warning becomes known only through a known-differences record (`known/<app>.json`), never through a baseline: a
+summary carries for each file only the warning lines already classified as known (`reviewedWarnings`), so committing a run
+as the next baseline leaves its new warnings new. A visible slide that is `not-compared` blocks the run (exit 2, no
+summary); only a hidden slide may stay without a comparison.
 
 `new` means "look here". It never means that every other slide is unchanged. The classify step
 ([core/classify/README.md](../scripts/native-acceptance/core/classify/README.md), "What the rule cannot see") does not see:
@@ -174,6 +178,12 @@ chart geometry, text boxes) is opened in PowerPoint and compared with the previe
 before it merges" ([working-rules.md of 2026-11-24](handoff/2026-11-24/working-rules.md), "PowerPoint before merge"). Whether a
 PowerPoint run joins the release gate above is not decided: that is the owner's decision. Impress does not gate: its nightly leg is report-only, and `release.yml` turns it off in the release gate, until the
 classify step runs on it and it has a known-difference file.
+
+PowerPoint's slide pictures come from `SaveCopyAs` with ppSaveAsPNG, resampled to the run's size, not from `Slide.Export` (NT-33).
+`Slide.Export` ignores the fonts embedded in the file: it draws a fallback face laid out with the embedded face's metrics, so a
+deck that embeds its fonts looked wrong in the picture although PowerPoint's window and PDF export drew it right (PowerPoint 16.0
+build 20625, 2026-12-06). Runs before NT-33 drew their pictures with `Slide.Export`; that matters only for decks with embedded
+fonts. Details: [apps/powerpoint/README.md](../scripts/native-acceptance/apps/powerpoint/README.md#pictures).
 
 ## After the release
 

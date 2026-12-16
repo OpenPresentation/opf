@@ -214,9 +214,11 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
       message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
       next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
     };
+  // Under adjust it is reported only where the chart stands on more than one color, where the one shade may not hold everywhere.
+  const shadedAgainst = match(finding.message, /drawn lighter or darker against (#[0-9A-Fa-f]{6,8})/)?.[1];
   return {
-    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}, so it is drawn lighter or darker to reach 3:1.`,
-    next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or remove ${code("colors")} to use the palette.`,
+    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn lighter or darker${shadedAgainst ? ` against ${code(shadedAgainst)}` : ""}, but the background varies, so it may stay under 3:1 in places.`,
+    next: `pick a color with at least 3:1 contrast against every part of ${against}, or remove ${code("colors")} to use the palette.`,
   };
 };
 
@@ -355,6 +357,14 @@ const iconDropped: RuleText = (finding) => {
   };
 };
 
+// FR-16: a heading gap that moves nothing.
+const headingGapIgnored: RuleText = (finding) => ({
+  message: /group/.test(finding.message) ? "A group's heading gap is ignored: only a slide sets its body under a heading group."
+    : /start/.test(finding.message) ? "The heading gap is ignored: the title stands beside the body, not over it."
+    : "The heading gap is ignored: nothing on this slide stands under a heading group.",
+  next: `remove ${code("headingGap")}, or give the slide a heading over its body.`,
+});
+
 const shapeOffSlide: RuleText = (finding) => ({
   message: /callout/.test(finding.message) ? "An image callout lies wholly outside the slide, so it is not drawn." : "A shape lies wholly outside the slide, so it is not drawn.",
   next: "write its position as fractions (0.2 for 20%), or move it so part of it is on the slide.",
@@ -363,6 +373,12 @@ const shapeOffSlide: RuleText = (finding) => ({
 const chartLabelCollision: RuleText = () => ({
   message: "A reference label meets another label, a data line or a mark at both ends of its line.",
   next: "shorten the label, give the chart more room, or set the line where a bar or the area leaves room beside it.",
+});
+
+// FR-21: a size in pixels larger than the block's cell.
+const blockSizeClamped: RuleText = (finding) => ({
+  message: `The block's size does not fit its cell, so its ${/\bheight\b/.test(finding.message) ? "height" : "width"} is drawn at the largest size that fits.`,
+  next: "lower the size or write it as a fraction of the cell, or give the block a larger cell.",
 });
 
 // RR-105: a timeline period shorter than its marker.
@@ -513,6 +529,28 @@ const layoutMonotony: RuleText = (finding) => {
   return {
     message: `Slides ${first} to ${last} (${slides} in a row) all use layout ${code(layout)}, so they look alike.`,
     next: "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides.",
+  };
+};
+
+const backgroundMonotony: RuleText = (finding) => {
+  const slides = measuredNumber(finding, "slides");
+  const first = measuredNumber(finding, "first");
+  const last = measuredNumber(finding, "last");
+  if (slides === undefined || first === undefined || last === undefined) return undefined;
+  return {
+    message: `Slides ${first} to ${last} (${slides} in a row) are drawn on one background tone, so the deck reads as one long page.`,
+    next: `give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint ${code("design.variant")}.`,
+  };
+};
+
+const manyWords: RuleText = (finding) => {
+  const words = measuredNumber(finding, "words");
+  const maximum = measuredNumber(finding, "maximumWords");
+  if (words === undefined) return undefined;
+  const slide = slideNumber(finding);
+  return {
+    message: `${slide === undefined ? "This slide" : `Slide ${slide}`} carries ${words} words${maximum === undefined ? "" : `, more than ${maximum}`}; the audience reads it instead of listening.`,
+    next: "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide.",
   };
 };
 
@@ -791,9 +829,11 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
+  "opf/block-size-clamped": blockSizeClamped,
   "opf/timeline-period-short": timelinePeriodShort,
   "opf/layout-unplaced": layoutUnplaced,
   "opf/furniture-wraps": furnitureWraps,
@@ -834,6 +874,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,
   "opf/layout-monotony": layoutMonotony,
+  "opf/background-monotony": backgroundMonotony,
+  "opf/many-words": manyWords,
   "opf/chart-dual-axis": chartDualAxis,
   "opf/chart-pie-many-slices": chartPieManySlices,
 };

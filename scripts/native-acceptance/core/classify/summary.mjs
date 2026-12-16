@@ -66,6 +66,7 @@ export function summarize({ run, results, classified, date, note, settings }) {
       id: result.file.id,
       sha256: result.file.sha256,
       open: result.verbs.open.status,
+      reviewedWarnings: [...new Set((file.findings ?? []).filter((finding) => finding.kind === 'warning' && finding.class === 'known-present').map((finding) => finding.text))],
       slideCount: result.slides.length,
       scores: file.slides.map((slide) => round5(slide.score)),
       classes: file.slides.map((slide) => LETTERS[slide.class]).join(''),
@@ -118,6 +119,7 @@ export function baselineOf(summary) {
       file.id,
       {
         open: file.open,
+        reviewedWarnings: file.reviewedWarnings,
         import: file.import ?? null,
         importError: file.importError ?? null,
         outcomes: file.outcomes ?? null,

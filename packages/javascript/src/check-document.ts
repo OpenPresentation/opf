@@ -587,6 +587,7 @@ const HELP: Record<string, string> = {
 	'variable-reference-unknown': 'Declare the variable in the top-level variables map, or use another color.',
 	'run-color-unrecognized': 'Use a #RRGGBB hex color, a color-scheme name or a var: reference to a declared color variable.',
 	'numbering-start-ignored': "Add a 'numbering' field to the payload, or remove 'start'.",
+	'heading-gap-ignored': "Remove 'headingGap', or set it on the slide's own composition with the title over the body.",
 	'slide-size-out-of-range': 'Use a custom widthInches and heightInches between 1 and 56, or a preset. PowerPoint stores the slide size in 914400 to 51206400 EMU per side.',
 };
 
@@ -717,7 +718,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	}
 	// An option on the wrong kind of block. The schema states the rule (ContentPayload dependentSchemas) so that any JSON Schema tool
 	// knows it; here the format check has already reported it at the option itself, with what to do, so the raw copy goes.
-	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload'];
+	// FR-21: `size` beside `placement` or `portrait` is the `not` of the size's dependent schema, reported at the size.
+	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload', 'opf/image-placement-invalid'];
 	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', or a captionable payload), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
 	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));

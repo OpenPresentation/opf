@@ -1,0 +1,37 @@
+{
+  "deck": "generated/design-and-media/video-demo-sales-narrative.opf.json",
+  "entries": {
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#0": {
+      "sha256": "3a699e7c865305f86010f88d0b69c6bc6128480193c49c4add531865e4a57a28",
+      "bytes": 4949
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#1": {
+      "sha256": "588700ca6e9136632470a5371d0d5de9b180248cbdd8c2478137117a8b53d4d9",
+      "bytes": 6362
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#2": {
+      "sha256": "b45a7d762079b2fe21c549585e6170a92f7762a0500ffa7692ae9e16868042c8",
+      "bytes": 8491
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#3": {
+      "sha256": "0767f8d118cfad8a4afe9ef662f4287af748b874eef292a4f1a22c9bd279d0b1",
+      "bytes": 7835
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#4": {
+      "sha256": "9bfda3251ca7a2f673b15f2f3c62c0557b353acc70a3cffdd8641eba8d14b4db",
+      "bytes": 4043
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#5": {
+      "sha256": "b8fb2c2efc4fdc3245adc1efa6d2f89701ad2617a3dc79a5e3da24d56746b94f",
+      "bytes": 12197
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#6": {
+      "sha256": "30cfe371be0e763e587fc081737f499a4de0877058c2a3065b426a3e696a769c",
+      "bytes": 6983
+    },
+    "generated/design-and-media/video-demo-sales-narrative.opf.json#7": {
+      "sha256": "06ad8a847447691e8a16052055dd668541d9f1bace73e8bc2055944f18fb712f",
+      "bytes": 5962
+    }
+  }
+}

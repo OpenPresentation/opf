@@ -1,0 +1,37 @@
+{
+  "deck": "generated/industries/grid-resilience-capital-plan.opf.json",
+  "entries": {
+    "generated/industries/grid-resilience-capital-plan.opf.json#0": {
+      "sha256": "062dcded9548caf807c85ca9d5af188197230fce1b3a7323c2802671f059214a",
+      "bytes": 5306
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#1": {
+      "sha256": "1c30464d6dabc21fda9b62179e696a961b849c00190505eb52c0cbfc14461767",
+      "bytes": 5874
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#2": {
+      "sha256": "12b2b9e2f74ca1b7af129e9a26814ffe1a39b9cb13acf2f18fa97e66fd5472bd",
+      "bytes": 7008
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#3": {
+      "sha256": "c02c4eca4478c155a36e41103cb698e9af749a475c543c77fd7e45ee68e1dc80",
+      "bytes": 8230
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#4": {
+      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
+      "bytes": 3577
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#5": {
+      "sha256": "6599a72171efe5370d2e4d30d561a941690e27c51970d1c2a436093f73fb9694",
+      "bytes": 9804
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#6": {
+      "sha256": "631689eb5ffd9a6ac95a29c299abe4042f274ea6323c6f98dc292808cb694b81",
+      "bytes": 10225
+    },
+    "generated/industries/grid-resilience-capital-plan.opf.json#7": {
+      "sha256": "1a6306cd3109606be521f1b2c3a74f8bfc83e979fdaa99a53357f6a9c3fb0688",
+      "bytes": 6091
+    }
+  }
+}

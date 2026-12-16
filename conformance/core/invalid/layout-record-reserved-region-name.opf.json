@@ -1,0 +1,1 @@
+{"name":"Reserved region name","slides":[{"title":"A","layout":"reserved","blocks":[{"type":"text","text":"Body"}]}],"catalogs":{"custom":{"layouts":{"reserved":{"name":"Reserved","direction":"row","regions":[{"name":"title"},{"name":"top","accepts":["text"]}]}}}}}

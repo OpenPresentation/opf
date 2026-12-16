@@ -5,7 +5,7 @@ import {
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
-  arrangementPaint, colorContrast,
+  arrangementPaint, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
 } from "@openpresentation/opf/composition";
@@ -163,13 +163,21 @@ function resolveTemplateInput(presentation, options) {
   return result.presentation;
 }
 
-// The boundary check is the format check only (schema and the cross-field rules a schema cannot say): layout, accessibility
-// and content findings are `validate`'s job, and drawing a slide reports what it cannot fit.
+// The boundary check is the format check only (schema and the cross-field rules a schema cannot say), plus the layout records the
+// document embeds: composition cannot read a layout record with a reserved region name, a size outside 0 to 100 or regions nested
+// four deep (it throws OPFLayoutTemplateError), so such a record is refused here as the invalid document it is. Layout,
+// accessibility and content findings are otherwise `validate`'s job, and drawing a slide reports what it cannot fit.
+const TEMPLATE_RULES = new Set(["opf/layout-template", "opf/layout-region"]);
 function assertValidBoundary(presentation, options) {
-  const report = validate(presentation, { only: ["format"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
-  if (!report.valid) {
+  const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
+  const refused = (finding) => finding.category === "format" || TEMPLATE_RULES.has(finding.ruleId);
+  const findings = full.findings.filter(refused);
+  if (findings.some((finding) => finding.severity === "error")) {
+    const counts = { error: 0, warning: 0, info: 0 };
+    for (const finding of findings) counts[finding.severity] += 1;
+    const report = { ...full, valid: false, findings, counts };
     throw new OPFRenderError("invalid-opf", "OPF validation failed.", {
-      findings: report.findings.filter((finding) => finding.severity === "error"),
+      findings: findings.filter((finding) => finding.severity === "error"),
       report
     });
   }
@@ -1030,8 +1038,9 @@ function renderArrangements(bound, options) {
 // LH-14: core's icons (geometry.icons) on their chips, over the cards they sit on, as the PPTX export draws them: the chip a circle in
 // core's chip color; a monochrome glyph core's placed path commands in its glyph color, each part filled (nonzero or even-odd), stroked at
 // its width with its caps and joins, or both; a multicolor SVG a picture contained in the chip's square, with no chip, in its own colors.
-// With trace each icon names its path in data-opf-icon (and the entry, metric or group it marks in data-opf-icon-owner), not
-// data-opf-path: it is decoration, so hit-testing still finds each item by its own text.
+// FR-16: a slide's heading mark (icon.mark) has no chip: its glyph fills its box. With trace each icon names its path in data-opf-icon (and
+// the entry, metric, group or slide it marks in data-opf-icon-owner), not data-opf-path: it is decoration, so hit-testing still finds each
+// item by its own text.
 function renderIcons(bound, options) {
   const icons = bound.geometry.icons;
   if (!icons?.length) return "";
@@ -1039,7 +1048,7 @@ function renderIcons(bound, options) {
     const parts = [], glyph = icon.colors.glyph.hex, n = stableNumber;
     if (icon.picture) parts.push(tag("image", { ...HIDDEN, x: n(icon.box.x), y: n(icon.box.y), width: n(icon.box.width), height: n(icon.box.height), preserveAspectRatio: "xMidYMid meet", href: svgTextDataUri(icon.picture.svg) }));
     else {
-      parts.push(tag("circle", { ...HIDDEN, cx: n(icon.chip.cx), cy: n(icon.chip.cy), r: n(icon.chip.radius), fill: icon.colors.chip.hex }));
+      if (!icon.mark) parts.push(tag("circle", { ...HIDDEN, cx: n(icon.chip.cx), cy: n(icon.chip.cy), r: n(icon.chip.radius), fill: icon.colors.chip.hex }));
       for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
         ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
     }
@@ -1235,12 +1244,13 @@ function listEntriesSvg(item, fit, bound, options) {
     if(entry.description)children.push(renderRichLines(typeof entry.descriptionValue==='string'?[entry.descriptionValue]:entry.descriptionValue,entry.description,entry.descriptionBox,bound,{...config,path:entry.descriptionPath,rich:Array.isArray(entry.descriptionValue),fill:bound.design.colors.mutedText}));
   }
   // LH-08: a list drawn as ruled rows (design.listStyle: rows) draws core's hairlines between its rows, LIST_RULE_WIDTH thick in the
-  // scheme's border neutral, as the PPTX export draws them as native lines. LH-133: an accent rule (over a cell of a grid of questions) is
+  // scheme's border neutral, as the PPTX export draws them as native lines. DD-28: on a dark ground (its card, else the slide) the neutral is
+  // a tint of the text over that ground (core hairlineColor). LH-133: an accent rule (over a cell of a grid of questions) is
   // LIST_ACCENT_RULE_WIDTH thick in the tag's color on its backdrop.
   if(fit.rules?.length){
     // LH-136: the accent rule over a display heading is core's own thickness; LH-133's accent rules over question cells are
     // LIST_ACCENT_RULE_WIDTH thick. Both are in the tag's color on their backdrop.
-    const unit=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720,border=bound.design.roles.neutrals.border.hex;
+    const unit=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720,border=hairlineColor('border',item.frameBox?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background,bound.design.roles);
     for(const rule of fit.rules)children.push(tag('line',{x1:stableNumber(rule.x),y1:stableNumber(rule.y),x2:stableNumber(rule.x+rule.width),y2:stableNumber(rule.y),stroke:rule.accent?eyebrowFill(bound.design,item):border,'stroke-width':stableNumber(rule.thickness??(rule.accent?LIST_ACCENT_RULE_WIDTH:LIST_RULE_WIDTH)*unit),'aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));
   }
   return children;
@@ -1894,6 +1904,8 @@ function renderTable(item, box, bound, options) {
       x: stableNumber(cell.box.x), y: stableNumber(cell.box.y),
       width: stableNumber(cell.box.width), height: stableNumber(cell.box.height),
       fill: fill ?? "none",
+      // E7: a filled cell draws with crisp edges, so two filled cells that share a fractional edge leave no anti-aliased seam of the ground between them.
+      ...(fill ? {"shape-rendering": "crispEdges"} : {}),
       ...traceAttrs(options, own(cell.sourcePath ?? cell.path))
     }));
     {
@@ -1914,14 +1926,15 @@ function renderTable(item, box, bound, options) {
     }));
   }
 
-  return tag("g", traceAttrs(options, item.path), [...children, ...renderTableBorders(defaultEdges, explicitEdges, scale, bound, options)].join("\n"));
+  return tag("g", traceAttrs(options, item.path), [...children, ...renderTableBorders(defaultEdges, explicitEdges, scale, bound, options, ground)].join("\n"));
 }
 
 // Explicit edges own their shared segment, including invisible/zero-width edges.
 // Split implicit neighbors at merge boundaries so they cannot fill dashed gaps,
 // cover alpha strokes, or reintroduce a border the author removed.
-function renderTableBorders(defaultEdges, explicitEdges, scale, bound, options) {
-  const defaultColor = bound.design.colors.border;
+// DD-28: the default edges are the border neutral, on a dark card a tint of the text over it (core hairlineColor), as the PPTX export draws them.
+function renderTableBorders(defaultEdges, explicitEdges, scale, bound, options, ground) {
+  const defaultColor = hairlineColor('border', ground, bound.design.roles);
   const epsilon = 1e-7;
   const segment = ({coordinates:[x1,y1,x2,y2]}) => y1 === y2
     ? {horizontal:true, fixed:y1, start:x1, end:x2}
