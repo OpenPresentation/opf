@@ -788,7 +788,8 @@ function chartTypeWarnings(
 
 // RR-54: chart and table data. Errors: dataset-unknown, dataset-field-unknown, datasource-unknown (FR-04), data-column-duplicate,
 // chart-mapping-unknown-column, chart-highlight-unknown-name (FA-14), number-format-invalid. Warnings: datasource-credentials and dataset-stale (FR-04), chart-value-not-numeric (not for
-// null, "" or a 'var:<id>' cell whose variable is a number), chart-mapping-adapted, chart-highlight-adapted, chart-series-dropped (LH-60).
+// null, "" or a 'var:<id>' cell whose variable is a number), chart-mapping-adapted, chart-highlight-adapted, chart-series-dropped (LH-60),
+// chart-option-adapted (FR-20: colorBy on a chart of several series).
 function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[]; warnings: ValidationIssue[] } {
   const out = { errors: [] as ValidationIssue[], warnings: [] as ValidationIssue[] };
   if (!isRecord(value) || !Array.isArray(value.slides)) return out;
@@ -1069,6 +1070,14 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     numberingWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, numberingWarnings);
+    // FR-16: a heading gap where nothing stands under a heading group: in a group, and beside a title placed at the start.
+    const titlePosition = (isRecord(slide.design) ? slide.design.titlePosition : undefined) ?? (isRecord(value.design) ? value.design.titlePosition : undefined);
+    if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && titlePosition === "start")
+      issues.push(semanticIssue(`${slidePath}/composition/headingGap`, "composition.headingGap is ignored: the title stands beside the body (design.titlePosition \"start\"), so nothing stands under it", { code: "heading-gap-ignored" }));
+    visitContentPayloads(slide, slidePath, (payload, path) => {
+      if (Array.isArray(payload.blocks) && isRecord(payload.composition) && payload.composition.headingGap !== undefined)
+        issues.push(semanticIssue(`${path}/composition/headingGap`, "composition.headingGap is ignored in a group: only a slide sets its body under a heading group", { code: "heading-gap-ignored" }));
+    });
     // code.highlight: an entry past the last line, or a range written end before start, marks nothing.
     const highlightWarnings = (payload: Record<string, unknown>, path: string): void => {
       const code = payload.code;

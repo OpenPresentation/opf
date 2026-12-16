@@ -405,6 +405,22 @@
       "basis": "opf.schema.json#/$defs/Line/anyOf/1/properties/dash"
     },
     {
+      "id": "core.valid.composition-padding-sides",
+      "file": "core/valid/composition-padding-sides.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition padding with one inset per side, top, bottom and the logical start and end (a side at 0 lets the body reach that edge; an omitted side keeps the default), and a heading gap.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.valid.slide-heading-mark",
+      "file": "core/valid/slide-heading-mark.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A slide's icon: the mark at the top of its heading group, from the deck's icons or an icon set.",
+      "basis": "opf.schema.json#/$defs/Slide/properties/icon"
+    },
+    {
       "id": "core.valid.layout-record-three-levels",
       "file": "core/valid/layout-record-three-levels.opf.json",
       "levels": ["reader", "writer"],
@@ -725,6 +741,46 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/bands"
     },
     {
+      "id": "core.invalid.chart-color-by-unknown",
+      "file": "core/invalid/chart-color-by-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorBy" },
+      "description": "A chart colors by a value colorBy does not have (series or category).",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorBy"
+    },
+    {
+      "id": "core.invalid.chart-color-contrast-unknown",
+      "file": "core/invalid/chart-color-contrast-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorContrast" },
+      "description": "A chart asks for a colorContrast that is neither as-written nor adjust.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorContrast"
+    },
+    {
+      "id": "core.invalid.chart-highlight-color-not-color",
+      "file": "core/invalid/chart-highlight-color-not-color.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight/color" },
+      "description": "A chart highlight color is a number, not a ColorRef.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight/properties/color"
+    },
+    {
+      "id": "core.invalid.chart-highlight-colors-only",
+      "file": "core/invalid/chart-highlight-colors-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight" },
+      "description": "A chart highlight carries colors but names no series and no category.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight"
+    },
+    {
+      "id": "core.invalid.number-format-unclosed-quote",
+      "file": "core/invalid/number-format-unclosed-quote.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/data/columns/1/format" },
+      "description": "A number format opens a quote it never closes.",
+      "basis": "opf.schema.json#/$defs/NumberFormat (number-format-invalid)"
+    },
+    {
       "id": "core.invalid.metric-gauge-max-missing",
       "file": "core/invalid/metric-gauge-max-missing.opf.json",
       "levels": ["reader"],
@@ -1035,6 +1091,38 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.composition-padding-unknown-side",
+      "file": "core/invalid/composition-padding-unknown-side.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/padding" },
+      "description": "Composition padding sides are top, bottom, start and end; a physical side such as `left` is not one.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.invalid.composition-heading-gap-too-large",
+      "file": "core/invalid/composition-heading-gap-too-large.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/headingGap" },
+      "description": "A composition's heading gap is a share of the slide's shorter side from 0 to 0.2.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/headingGap/maximum"
+    },
+    {
+      "id": "core.invalid.icon-var-reference",
+      "file": "core/invalid/icon-var-reference.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "description": "An icon `var:organization` is not an icon of a set named `var`: the set ids `var` and `asset` are reserved, and only a slide's icon takes an organization logo (`var:organization.logo.icon`).",
+      "basis": "opf.schema.json#/$defs/IconReference"
+    },
+    {
+      "id": "core.invalid.icon-set-reserved-id",
+      "file": "core/invalid/icon-set-reserved-id.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/iconSets" },
+      "description": "An embedded icon set cannot take the reserved set id `var` (nor `asset`).",
+      "basis": "opf.schema.json#/$defs/CatalogGroup/properties/iconSets/propertyNames"
     },
     {
       "id": "core.invalid.layout-record-reserved-region-name",
