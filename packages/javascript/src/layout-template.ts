@@ -222,24 +222,6 @@ export function layoutEntries(layout: unknown): LayoutEntry[] {
   return out;
 }
 
-/**
- * FR-21: the names of the body regions whose `anchor` the record sets, on the region, a split around it or the record itself (a
- * region without one has the default 'top'). A block sized smaller than its cell follows such an anchor and is centered elsewhere.
- */
-export function anchoredRegions(layout: unknown): Set<string> {
-  const value = record(layout), out = new Set<string>();
-  const walk = (list: unknown, inherited: boolean, depth: number) => {
-    if (!Array.isArray(list) || depth > MAX_REGION_DEPTH) return;
-    for (const raw of list) {
-      const entry = record(raw);
-      if (typeof entry.name === 'string') { if (!headingNames.has(entry.name) && (inherited || anchorOf(entry.anchor) !== undefined)) out.add(entry.name); }
-      else if (isSplitEntry(entry)) walk(entry.regions, inherited || anchorOf(entry.anchor) !== undefined, depth + 1);
-    }
-  };
-  walk(value.regions, anchorOf(value.anchor) !== undefined, 1);
-  return out;
-}
-
 /** The record with `rules` merged into every body region entry (a copy; the record is not changed). */
 export function withRegionRules(layout: unknown, rules: Record<string, unknown>): Record<string, unknown> {
   const rewrite = (list: unknown): unknown => Array.isArray(list) ? list.map(raw => {

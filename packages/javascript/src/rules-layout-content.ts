@@ -67,7 +67,7 @@ const layoutRules: ValidationRule[] = [
 					// An overlay shape or image callout with no part on the slide: advice, never an overflow.
 					else if (diagnostic.code === 'shape-off-slide')
 						context.report(shapeOffSlideRule, { path, slide, message: diagnostic.message, help: 'Write the position as fractions (0.2 for 20%), move the shape so part of it is on the slide, or remove it. A shape may hang over an edge; only one with nothing on the slide is reported.' });
-					// FR-21: a size in pixels larger than the block's cell, drawn at the cell's size (advice, never an overflow).
+					// FR-21: a size in pixels that does not fit the block's cell, drawn at the largest size that fits (advice, never an overflow).
 					else if (diagnostic.code === 'block-size-clamped')
 						context.report(blockSizeClampedRule, { path, slide, message: diagnostic.message, help: 'Lower the size (or write it as a fraction of the cell, up to 1), or give the block a larger cell: fewer blocks beside it, a larger share in `composition.weights`, a larger region.' });
 					// A reference label that meets another label, a data line or a mark on both sides at both ends of its line: drawn as asked, and reported as what it is.

@@ -440,8 +440,8 @@ export const blockSizeClampedRule = rule(
 	'block-size-clamped',
 	'layout',
 	'warning',
-	"A block's size is larger than its cell.",
-	"An image or shape block's `size` in pixels (`widthPx`, `heightPx`) asks for more than the cell composition gives the block. The block is drawn at the cell's width or height in that dimension, and its proportions fit inside; nothing overflows, so a strict composition (`overflow: \"error\"`) does not refuse the slide.",
+	"A block's size does not fit its cell.",
+	"An image or shape block's `size` in pixels (`widthPx`, `heightPx`) does not fit the cell composition gives the block: it is larger than the cell, or the block's proportions would carry the other side past the cell. The block is drawn at the largest size that fits; nothing overflows, so a strict composition (`overflow: \"error\"`) does not refuse the slide.",
 	{ cost: 'composition' },
 );
 export const chartLabelCollisionRule = rule(

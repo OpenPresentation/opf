@@ -3290,7 +3290,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "The size of a shape or image block in its cell, when the shape or picture should be smaller than the cell. 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Give each side one way. With both sides, the box is the block's frame, unless the block sets aspectRatio. A side left out follows the block's known proportions: its aspectRatio, a round picture's (shape: ellipse), a shape preset's, or a contained picture's own when its file is embedded as a data: URL. A picture of unknown proportions keeps the cell's other side. The block sits where its layout region's anchor puts content: at the top, middle or bottom of its cell when the region, a split around it or its layout record sets 'anchor', centered across the cell; where none sets one it is centered both ways. A pixel size larger than the cell is drawn at the cell's size (opf/block-size-clamped). Not with placement or portrait.",
+      "description": "The size of an image or shape block in its cell, when it should be smaller than the cell. Give each side one way: 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Both sides: the box is the block's frame, unless the block sets aspectRatio. One side: the other follows the block's proportions (its aspectRatio, a round picture's, a shape preset's, or a contained picture's own when its file is embedded). A picture with none of these (a file by path or URL, or a cover fit) keeps the cell's other side. The block is centered across its cell and sits at its region's 'anchor' down it (default 'top'). A pixel size that does not fit the cell is drawn at the largest size that fits (opf/block-size-clamped). Not with placement or portrait.",
       "properties": {
         "width": {
           "type": "number",
@@ -3569,7 +3569,7 @@
         },
         "size": {
           "$ref": "#/$defs/BlockSize",
-          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block fills its cell. See BlockSize.",
+          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize.",
           "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
         },
         "shape": {

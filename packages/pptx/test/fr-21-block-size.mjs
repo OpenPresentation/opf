@@ -1,5 +1,5 @@
 // FR-21: a sized picture or shape block exports its geometry only: the native picture and the native shape sit at core's sized frame,
-// where the block's region anchor puts it in its cell (centered without one). An unchanged picture reads back with its size from its OPF_IMAGE_V1 tag, and an unchanged shape block
+// centered across its cell and at its region's anchor down it (the top without one). An unchanged picture reads back with its size from its OPF_IMAGE_V1 tag, and an unchanged shape block
 // from the slide's content topology; a deck without a size exports and imports exactly as before.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
@@ -75,9 +75,9 @@ const entries = unzipSync(bytes);
     for (const [key, value] of Object.entries({x: box.x, y: box.y, w: box.width, h: box.height})) assert.ok(Math.abs(frame[key] - emu(value)) <= 9525, `slide ${index + 1} ${key}`);
     if (picture) tops.push(frame.y);
   }
-  // Top, middle, bottom: the picture moves down; with no anchor it is in the middle.
+  // Top, middle, bottom: the picture moves down; with no anchor it is at the top.
   assert.ok(tops[0] < tops[1] && tops[1] < tops[2], `tops ${tops}`);
-  assert.ok(Math.abs(tops[3] - tops[1]) <= 9525, 'no anchor: the middle');
+  assert.ok(Math.abs(tops[3] - tops[0]) <= 9525, 'no anchor: the top');
 }
 
 // Import: both blocks read back with their sizes.
