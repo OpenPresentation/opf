@@ -2,26 +2,26 @@
   "schemaVersion": 1,
   "profile": "reference-line-one-name-three-native-archives-v1",
   "input": {
-    "bytes": 137417,
-    "sha256": "87bc80fd7d352be73a19e038a020e5e6338f21254f772a7ee5e3fad11942f255"
+    "bytes": 137416,
+    "sha256": "25d40205d0b635f1e89fb92ceaece9db2467dc6adfd9317668e3148b17d1ac73"
   },
-  "requestSha256": "86e47deb2c9f65f2db5ae48c522ffcb4af42836bf8090fb510ee0364b9f9a35b",
-  "envelopeSha256": "ccda543e86f2cee795a4a8e5a8ff0586fb2c96ec7545c0d98bcd873686250b60",
+  "requestSha256": "f3076bff273cecaaabae8188a032963029d5d074d0d89477a1724f9d16eb7fc6",
+  "envelopeSha256": "2a1843a05c643b3248f47c869730e3c241bf85bc02284f6395ab3a941079cb0f",
   "admission": {
-    "bytes": 2047492,
-    "sha256": "1e5c1fb209abcc4418c6fa7c0bd0d13d5bc983037dbc04b2ac251f423e19039c"
+    "bytes": 2047633,
+    "sha256": "eb4a7e51bf71695f0976659d924a76bc10d82d6f464bcdc87d9dd64e696e8451"
   },
   "routeComparison": {
     "bytes": 287186,
-    "sha256": "9a39a9dc7d2d1a684291dbd7af261d71e6a7d9705b50fd13860514ec976639ab"
+    "sha256": "67efb25d235facdd27717a3dc9f3f212e9af2b98f6a0282e4a199beb5f64a9de"
   },
   "worker": {
-    "sha256": "7e5f38cec98a9628fa357a97050820e6d65fb3ed7f5d5ed65a61905925e49acc",
+    "sha256": "7f9eed8c4b7030da7430af3b043e23a381539eaed93d836a7bd1c2397020f9ce",
     "bytes": 93931
   },
-  "controllerRevision": "ea51aa4a76ef82be74297a895c13ccfc85572728",
-  "started": "2026-12-16T17:40:57.4521946Z",
-  "finished": "2026-12-16T17:41:01.5284129Z",
+  "controllerRevision": "0ea46e0fa89e625112c1da404667bcd312ec976c",
+  "started": "2026-12-16T19:23:39.1431305Z",
+  "finished": "2026-12-16T19:23:43.3416054Z",
   "stages": 886,
   "native": {
     "copies": 3,
@@ -85,16 +85,16 @@
   },
   "archives": {
     "before": {
-      "bytes": 142710,
-      "sha256": "45f8efd93d342d9f8b2a13088091a76d604f447c601d3ac56b2313a32b5aeb97"
+      "bytes": 142702,
+      "sha256": "7161f457416f7f8ca327960d99f8b086fd71ef7f189dd99363ce507852da5a02"
     },
     "edited": {
-      "bytes": 142721,
-      "sha256": "0bbcc304e41c3e404759fb8718171365b365d9c4f37e1fe19375745b231bf1fe"
+      "bytes": 142713,
+      "sha256": "f721dcd0bbde44c88df740027daa5d64d150306c7d2461a60128c8eb76d8a143"
     },
     "reopened": {
-      "bytes": 142719,
-      "sha256": "c7615313ad55efe287f395b601b45cdb0193e0a0475af2cd2b5dcda720a0ab53"
+      "bytes": 142714,
+      "sha256": "b688f58957c38b379216b99d7b1d312dff9d1a8b5bbf95453e5d1119c1431181"
     }
   },
   "rasters": [
@@ -381,12 +381,24 @@
   },
   "retained": {
     "report.json": {
-      "bytes": 80906,
-      "sha256": "a67f9f374cf9609961fc554b3587e0deca718922b09f2f78c595e736298ffb07"
+      "bytes": 80912,
+      "sha256": "0bca74c89a22e6609f64235a29e1cb1395fa7b5ceb965f434c8d2d222cf8ffb9"
     },
     "stages.jsonl": {
       "bytes": 250529,
-      "sha256": "ef01750a635febea4b994cd15702d3ccc859b4f538e96975955e58567f2b0778"
+      "sha256": "dda41f879a020b1e91ac0385d88a8428f3d1aee801b7b79238d85e52a72a0dc7"
+    },
+    "reference-name-before.pptx": {
+      "bytes": 142702,
+      "sha256": "7161f457416f7f8ca327960d99f8b086fd71ef7f189dd99363ce507852da5a02"
+    },
+    "native-furniture-control.pptx": {
+      "bytes": 142713,
+      "sha256": "f721dcd0bbde44c88df740027daa5d64d150306c7d2461a60128c8eb76d8a143"
+    },
+    "reference-name-reopened.pptx": {
+      "bytes": 142714,
+      "sha256": "b688f58957c38b379216b99d7b1d312dff9d1a8b5bbf95453e5d1119c1431181"
     }
   }
 }
