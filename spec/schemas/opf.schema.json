@@ -769,8 +769,8 @@
       "properties": {
         "theme": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Theme for the deck: a themes reference, a bare id ('minimal') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
-          "examples": ["minimal", "classic", "bold", "acme:brand"]
+          "description": "Theme for the deck: a themes reference, a bare id ('studio') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
+          "examples": ["studio", "night", "gazette", "acme:brand"]
         },
         "colorScheme": {
           "oneOf": [
@@ -5661,7 +5661,7 @@
         {
           "default": {
             "source": "https://www.pptx.gallery",
-            "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+            "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
           },
           "acme": {
             "source": "pkg:@acme/opf-catalog",
@@ -5750,7 +5750,7 @@
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "A content reference: a bare id ('two-column') or 'name:id' ('acme:hero'), where the prefix names a group of 'catalogs'. URLs and 'pkg:' strings are not references; a named catalog group replaces them. See Catalogs for the resolution order.",
-      "examples": ["two-column", "acme:hero", "default:minimal", "custom:q4-special"]
+      "examples": ["two-column", "acme:hero", "default:studio", "custom:q4-special"]
     },
     "LanguageTag": {
       "type": "string",
