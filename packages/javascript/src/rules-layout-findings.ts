@@ -155,7 +155,7 @@ const centeredBody: ValidationRule = {
 				path: pointerOfDotted(item.path),
 				slide,
 				message: `A centered ${item.field === 'text' ? 'paragraph' : 'list'} of ${lines} line${lines === 1 ? '' : 's'} (${characters} characters); every line starts at a different place, which is harder to read.${others}`,
-				help: 'Align body text to the start (contentAlignment "start" on the slide or block design), or shorten it to a statement of one or two lines.',
+				help: 'Align body text to the start (align "start" on the block, its group or the slide design), or shorten it to a statement of one or two lines.',
 				measured: { lines, characters, maximumLines: CENTERED_BODY_LINES, maximumCharacters: CENTERED_BODY_CHARACTERS, blocks: count },
 			});
 		}
@@ -243,7 +243,7 @@ const tightSpacing: ValidationRule = {
 					path: pointerOfDotted(margin.entry.path),
 					slide,
 					message: `A block is ${inches(margin.distance)} in from the slide edge; at least ${TIGHT_MARGIN_INCHES} in keeps content clear of the edge, where projectors and screens crop.`,
-					help: 'Raise composition.padding or the design contentBox inset; for a picture meant to reach the edge, place it on the edge (placement) or use a bleed region.',
+					help: 'Raise composition.padding or a surface padding; for a picture meant to reach the edge, place it on the edge (placement) or use a bleed region.',
 					measured: { marginInches: inches(margin.distance), minimumMarginInches: TIGHT_MARGIN_INCHES },
 				});
 		}

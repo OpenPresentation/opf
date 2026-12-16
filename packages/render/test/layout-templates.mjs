@@ -219,7 +219,7 @@ for (const { source, keys, deck } of paginated) {
 assert.ok(checkedElements > 1000, `paginated elements checked: ${checkedElements}`);
 
 // 0.18 slides (opf-layout/v1 records from the gallery snapshot) carry no template metadata and draw as before.
-const v1 = { design: { contentBox: true }, slides: [
+const v1 = { design: { surface: 'card' }, slides: [
   { layout: 'list-2x', title: 'Two lists', blocks: [{ items: ['One', 'Two', 'Three'] }, { items: ['Four', 'Five'] }] },
   { layout: 'image-1x', title: 'Picture', image: { src: 'https://example.com/picture.png', alt: 'Picture' } },
   { title: 'Automatic', blocks: [{ items: Array.from({ length: 16 }, (_, index) => `Item ${index + 1}`) }] },
@@ -241,7 +241,7 @@ const alignedCases = [];
 assert.deepEqual(Object.keys(layouts).sort(), Object.keys(gallery.layouts).sort(), 'the alignment fixture covers every current gallery layout');
 for (const id of Object.keys(layouts)) for (const alignment of Object.keys(anchors)) {
   const deck = {slides: [{layout: id, title: 'Alignment probe', blocks: [{text: 'Region alignment probe'}],
-    design: {titleAlignment: authoredAlignment[alignment], contentAlignment: authoredAlignment[alignment]}}]};
+    design: {titleAlignment: authoredAlignment[alignment], align: authoredAlignment[alignment]}}]};
   const bound = harness.resolvePresentation(deck).slides[0];
   assert.deepEqual(bound.layout, layouts[id], `${id}: the host resolves the actual gallery2 record`);
   for (const [path, value] of [['slides.0.title', 'Alignment probe'], ['slides.0.blocks.0.text', 'Region alignment probe']]) {

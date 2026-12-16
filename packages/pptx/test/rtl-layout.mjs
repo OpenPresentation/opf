@@ -147,7 +147,7 @@ const rtl = await read(deck('ar')), ltr = await read(deck('en'));
   const round = await fromPptx(rtl.bytes);
   assert.equal(round.language, 'ar');
   assert.equal(round.slides.length, 6);
-  assert.equal(round.design?.contentAlignment, undefined, 'right-aligned right-to-left text is not imported as an explicit right alignment');
+  assert.equal(round.design?.align, undefined, 'right-aligned right-to-left text is not imported as an explicit right alignment');
 }
 
 // Re-import of a right-to-left export raises no direction or language noise: the table direction is the deck's, and the en-US Latin

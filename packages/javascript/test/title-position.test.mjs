@@ -128,7 +128,7 @@ test('agenda-split resolves nowhere; the safe fix writes agenda and the title po
   assert.equal(renamedLayout('layouts', 'default:agenda-split'), 'default:agenda');
   assert.equal(renamedLayoutTitlePosition('layouts', 'agenda-split'), 'start');
   assert.equal(renamedLayoutTitlePosition('layouts', 'flow'), undefined);
-  const deck = { slides: [{ layout: 'agenda-split', title: 'Three parts', blocks: [list] }, { layout: 'agenda-split', design: { contentBox: true }, title: 'Three parts', blocks: [list] }, { layout: 'agenda-split', design: { titlePosition: 'top' }, title: 'Three parts', blocks: [list] }] };
+  const deck = { slides: [{ layout: 'agenda-split', title: 'Three parts', blocks: [list] }, { layout: 'agenda-split', design: { surface: 'card' }, title: 'Three parts', blocks: [list] }, { layout: 'agenda-split', design: { titlePosition: 'top' }, title: 'Three parts', blocks: [list] }] };
   const report = validate(deck, { catalogs: [gallery] });
   const findings = report.findings.filter((finding) => finding.ruleId === 'opf/unresolved-reference');
   assert.equal(findings.length, 3);
@@ -141,5 +141,5 @@ test('agenda-split resolves nowhere; the safe fix writes agenda and the title po
   assert.ok(findings.every((finding) => finding.fixes[0].safe && finding.fixes[0].id === 'rename-layout'));
   const fixed = findings.reduce((document, finding) => applyPatch(document, finding.fixes[0].patch), deck);
   assert.equal(validate(fixed, { catalogs: [gallery] }).findings.filter((finding) => finding.ruleId === 'opf/unresolved-reference').length, 0);
-  assert.deepEqual(fixed.slides.map((entry) => entry.design), [{ titlePosition: 'start' }, { contentBox: true, titlePosition: 'start' }, { titlePosition: 'top' }]);
+  assert.deepEqual(fixed.slides.map((entry) => entry.design), [{ titlePosition: 'start' }, { surface: 'card', titlePosition: 'start' }, { titlePosition: 'top' }]);
 });

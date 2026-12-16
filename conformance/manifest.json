@@ -101,6 +101,22 @@
       "basis": "opf.schema.json#/$defs/TextVariable/properties/translations, DateVariable/properties/translations"
     },
     {
+      "id": "core.valid.surfaces",
+      "file": "core/valid/surfaces.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A surface on a leaf block, a group and a metric (OPF 0.38): the presets card, emphasis and none, a frame with a fill, a stroke and padding per side, an accent variant with a shadow, and a picture with a scrim.",
+      "basis": "opf.schema.json#/$defs/Surface, SurfaceStyle"
+    },
+    {
+      "id": "core.valid.region-surface",
+      "file": "core/valid/region-surface.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A layout region drawn on a surface of its own (OPF 0.38), in a layout the deck defines.",
+      "basis": "layout.schema.json#/$defs/Region/properties/surface"
+    },
+    {
       "id": "core.valid.group-nesting-at-limit",
       "file": "core/valid/group-nesting-at-limit.opf.json",
       "levels": ["reader", "writer"],
@@ -179,6 +195,22 @@
       "expect": { "valid": true },
       "description": "Metrics drawn as gauges: a plain gauge, a gauge with three bands (two in scheme colors) and a target, and a gauge bound to a dataset.",
       "basis": "opf.schema.json#/$defs/MetricGauge; opf.schema.json#/$defs/Metric/properties/gauge"
+    },
+    {
+      "id": "core.valid.text-align",
+      "file": "core/valid/text-align.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Horizontal text alignment: a text block aligned at the end, a metric and a shape block aligned at the start with a padding, a shape whose paragraphs are aligned by their runs, and an overlay shape with start-aligned text.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/OverlayShape/properties/align; opf.schema.json#/$defs/TextRun"
+    },
+    {
+      "id": "core.valid.text-align-group",
+      "file": "core/valid/text-align-group.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The nearest align wins: a deck that centers its body text (design.align), a group aligned at the start for its text, metric and list (the list keeps its bullets at the start edge), and a quote aligned at the end.",
+      "basis": "opf.schema.json#/$defs/Design/properties/align; opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/TextAlignBlockOption"
     },
     {
       "id": "core.valid.table-color-scale",
@@ -781,6 +813,22 @@
       "basis": "opf.schema.json#/$defs/MetricGauge"
     },
     {
+      "id": "core.invalid.align-on-list",
+      "file": "core/invalid/align-on-list.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
+      "description": "A list carries align: a list and bullets keep their bullets at the start edge, so they take no align.",
+      "basis": "opf.schema.json#/$defs/TextAlignBlockOption"
+    },
+    {
+      "id": "core.invalid.align-value-unknown",
+      "file": "core/invalid/align-value-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
+      "description": "A text block's align is not start, center or end.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/align"
+    },
+    {
       "id": "core.invalid.table-color-scale-unknown-column",
       "file": "core/invalid/table-color-scale-unknown-column.opf.json",
       "levels": ["reader"],
@@ -1045,6 +1093,14 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
     },
     {
+      "id": "core.invalid.key-content-alignment-old",
+      "file": "core/invalid/key-content-alignment-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/contentAlignment" },
+      "description": "0.37 spelling: a design sets the default alignment of the body text with `contentAlignment`. OPF 0.38 renamed the key `align` (values unchanged); `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Design/properties/align"
+    },
+    {
       "id": "core.invalid.key-script-group-short-value",
       "file": "core/invalid/key-script-group-short-value.opf.json",
       "levels": ["reader"],
@@ -1059,6 +1115,70 @@
       "expect": { "valid": false, "errorAt": "/references/0/link" },
       "description": "A reference link must start with https://, http://, mailto: or tel:.",
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
+    },
+    {
+      "id": "core.invalid.surface-unknown-preset",
+      "file": "core/invalid/surface-unknown-preset.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface preset that does not exist: the presets are card, emphasis and none; anything else is a surface object.",
+      "basis": "opf.schema.json#/$defs/Surface"
+    },
+    {
+      "id": "core.invalid.surface-overlay-without-image",
+      "file": "core/invalid/surface-overlay-without-image.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface overlay (the scrim) without the picture it lies on: fit, focus and overlay need an image.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/dependentSchemas"
+    },
+    {
+      "id": "core.invalid.surface-empty",
+      "file": "core/invalid/surface-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with no key draws nothing: write a preset or at least one key.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/minProperties"
+    },
+    {
+      "id": "core.invalid.surface-image-callouts",
+      "file": "core/invalid/surface-image-callouts.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface's picture with callouts: a picture tile draws no callouts.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/properties/image"
+    },
+    {
+      "id": "core.invalid.region-bleed-surface",
+      "file": "core/invalid/region-bleed-surface.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/panel" },
+      "description": "A bled layout region with a surface: a region that reaches the slide's edge takes no surface.",
+      "basis": "layout.schema.json#/$defs/Region"
+    },
+    {
+      "id": "core.invalid.surface-unknown-key",
+      "file": "core/invalid/surface-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with a key the format does not define (the corner is the preset shape's adjust handle).",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/additionalProperties"
+    },
+    {
+      "id": "core.invalid.key-emphasis-old",
+      "file": "core/invalid/key-emphasis-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/1/emphasis" },
+      "description": "0.37 spelling: a block asks for the emphasis surface with `surface: \"emphasis\"`. OPF 0.38 replaced `emphasis`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/surface"
+    },
+    {
+      "id": "core.invalid.key-content-box-old",
+      "file": "core/invalid/key-content-box-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/contentBox" },
+      "description": "0.37 spelling: a deck draws every body block on a card with `design.surface: \"card\"`. OPF 0.38 replaced `contentBox`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Design/properties/surface"
     },
     {
       "id": "core.invalid.composition-padding-unknown-side",

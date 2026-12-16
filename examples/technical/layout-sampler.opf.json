@@ -1700,7 +1700,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -1734,7 +1734,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -1786,7 +1786,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -1820,7 +1820,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
@@ -1940,7 +1940,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -2005,7 +2005,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -2088,7 +2088,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",
@@ -2121,7 +2121,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -2184,7 +2184,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -2262,7 +2262,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false,
+            "surface": "none",
             "listBullet": "none"
           },
           "direction": "column",
@@ -2292,7 +2292,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -2331,7 +2331,7 @@
             "Numbers"
           ],
           "design": {
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -2721,7 +2721,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -2760,7 +2760,7 @@
           ],
           "design": {
             "listBullet": "none",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -3059,7 +3059,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
@@ -3097,7 +3097,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover",
             "variant": "accent1"
           },
@@ -3134,7 +3134,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover"
           },
           "direction": "row",
@@ -3183,7 +3183,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "listStyle": "rows"
           },
           "direction": "row",
@@ -3218,7 +3218,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "row",
           "regions": [
@@ -3251,7 +3251,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start"
+            "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
@@ -3285,7 +3285,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -3319,7 +3319,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -3353,7 +3353,7 @@
           ],
           "design": {
             "titleAlignment": "center",
-            "contentAlignment": "center",
+            "align": "center",
             "variant": "accent1"
           },
           "direction": "column",

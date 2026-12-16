@@ -14,7 +14,7 @@
     "dimensions": "letter",
     "background": "#FFFFFF",
     "titleAlignment": "center",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character"
   },

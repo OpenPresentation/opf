@@ -173,7 +173,10 @@ export async function loadEngines(root = repoRoot) {
       const image = new Resvg(svg, { fitTo: { mode: "width", value: 960 }, font: { loadSystemFonts: false, fontFiles } }).render();
       return { width: image.width, height: image.height, pixels: image.pixels };
     };
-    return { toSvg, raster, versions: { render: JSON.parse(readFileSync(path.join(renderPackage, "package.json"), "utf8")).version } };
+    // The renderer's core reads a baseline release's records through its rename table, so a key a later release renamed (OPF 0.38's
+    // design.contentAlignment, now design.align) draws as it did there, not as an unknown key.
+    const { renameRecordKeys } = await import(pathToFileURL(createRequire(path.join(renderPackage, "package.json")).resolve("@openpresentation/opf")).href);
+    return { toSvg, raster, renameRecordKeys, versions: { render: JSON.parse(readFileSync(path.join(renderPackage, "package.json"), "utf8")).version } };
   }
   throw new Error("@openpresentation/opf-render does not resolve from the repository root or packages/javascript: run `pnpm install`");
 }
@@ -214,7 +217,10 @@ function describePixels(pixels) {
  */
 export function compareReleases(previous, candidate, engines) {
   const started = Date.now();
-  const before = previous.module.gallery;
+  // A baseline record is read as the current core reads an old record (renameRecordKeys, when the engines have it), so a renamed key is not
+  // counted as a drawing change.
+  const baseline = previous.module.gallery;
+  const before = engines.renameRecordKeys ? { ...baseline, ...Object.fromEntries(VISUAL_KINDS.map(({ kind }) => [kind, engines.renameRecordKeys(baseline[kind] ?? {}, [kind])])) } : baseline;
   const after = candidate.module.gallery;
   const schema = { previous: catalogSchemaOf(previous.module), candidate: catalogSchemaOf(candidate.module) };
   const result = { previous: previous.version, candidate: candidate.version, schema, schemaChanged: schema.previous !== schema.candidate, engines: engines.versions, kinds: {}, content: {}, renders: 0 };

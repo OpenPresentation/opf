@@ -23,7 +23,7 @@ const groupBox = (result) => {
 
 test('section-centered: the heading group stands centered in the middle of the slide, with no rule, on accent1', () => {
   const record = gallery.layouts['section-centered'];
-  assert.deepEqual(record.design, { titleAlignment: 'center', contentAlignment: 'center', variant: 'accent1' });
+  assert.deepEqual(record.design, { titleAlignment: 'center', align: 'center', variant: 'accent1' });
   assert.equal(record.regions.length, 1);
   assert.equal(record.regions[0].rule, undefined, 'no rule');
   for (const slide of [{ title: 'What comes next' }, { title: 'What comes next', subtitle: 'Part four: the next season' }, { tag: 'Part 4', title: 'What comes next' }]) {

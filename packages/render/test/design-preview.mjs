@@ -18,10 +18,10 @@ const raster='data:image/png;base64,iVBORw0KGgo=';
 assert.match(toSvg({design:{background:{type:'image',src:raster},watermark:{src:raster,opacity:.12}},slides:[{}]}, 1),/xMidYMid slice/);
 console.log('Design preview: header/footer zones, inheritance suppression, angles, opacity, patterns, image background and watermark passed.');
 
-assert.match(toSvg({design:{titleAlignment:'end',contentAlignment:'center',contentBox:true},slides:[{title:'Right',text:'Center'}]}, 1),/text-anchor="end"/);
+assert.match(toSvg({design:{titleAlignment:'end',align:'center',surface:'card'},slides:[{title:'Right',text:'Center'}]}, 1),/text-anchor="end"/);
 
 // Titles follow design.titleAlignment only (unset: left, as core composition
-// places them, RR-93a: and the tag, which sits over the title; WI-2: and the subtitle in the title area); body text follows contentAlignment; a slide's own contentAlignment keeps the tag and subtitle on the content. Default
+// places them, RR-93a: and the tag, which sits over the title; WI-2: and the subtitle in the title area); body text follows align; a slide's own align keeps the tag and subtitle on the content. Default
 // estimated measurement and accepted outline placement must agree.
 {
   const {loadFonts}=await import('../src/fonts-node.js');
@@ -31,8 +31,8 @@ assert.match(toSvg({design:{titleAlignment:'end',contentAlignment:'center',conte
   // at core's own x (test/display-anchor-browser.mjs), so its anchor attribute no longer names its alignment.
   const slide={tag:'Tag',title:'Title',subtitle:'Subtitle',text:'Body',composition:{maxFontSizePx:54}};
   for(const options of [{},{fonts: prepared}]){
-    assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',contentAlignment:'center'},slides:[slide]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'start',subtitle:'start',text:'middle'});
-    assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',contentAlignment:'end',titleAlignment:'center'},slides:[{...slide,design:{titleAlignment:'end',contentAlignment:'start'}}]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'end',subtitle:'start',text:'start'});
+    assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',align:'center'},slides:[slide]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'start',subtitle:'start',text:'middle'});
+    assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',align:'end',titleAlignment:'center'},slides:[{...slide,design:{titleAlignment:'end',align:'start'}}]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'end',subtitle:'start',text:'start'});
   }
-  console.log('Design preview alignment: the heading group uses titleAlignment (default left) and body uses contentAlignment with estimated and outline measurement.');
+  console.log('Design preview alignment: the heading group uses titleAlignment (default left) and body uses align with estimated and outline measurement.');
 }

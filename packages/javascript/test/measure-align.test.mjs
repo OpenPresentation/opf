@@ -67,7 +67,7 @@ test('LH-72: a centered layout start-aligns long text in a centered measure colu
   const short = texts(composeSlide({ title: 'Why this matters', blocks: [{ metric: { value: '$4.8M', label: 'Illustrative result' } }, { text: 'Keep the evidence together.' }] }, { layout: layouts.metrics }))[0];
   assert.equal(short.alignment, 'center', 'short text stays centered');
   // The author's own centering is kept.
-  const authored = texts(composeSlide({ title: 'T', design: { contentAlignment: 'center' }, blocks: [{ text: paragraph('Kindred Systems') }, { metric: { value: '4', label: 'Teams' } }] }))[0];
+  const authored = texts(composeSlide({ title: 'T', design: { align: 'center' }, blocks: [{ text: paragraph('Kindred Systems') }, { metric: { value: '4', label: 'Teams' } }] }))[0];
   assert.equal(authored.alignment, 'center');
   // Right to left the column is start-aligned at the right edge: `left` is the logical start.
   const rtl = texts(composeSlide({ title: 'T', blocks: [{ metric: { value: '$4.8M', label: 'Result' } }, { text: `${paragraph('Kindred Systems')} It also names the owner.` }] }, { layout: layouts.metrics, direction: 'rtl' }))[0];

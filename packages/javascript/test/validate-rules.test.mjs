@@ -31,8 +31,8 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	const doc = readFileSync(new URL('../../../docs/validate.md', import.meta.url), 'utf8');
 	// OPF 0.19 (RR-79) added the template rules (layout-template, layout-region) and the binding warnings (region-unknown,
 	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped, and FR-20 chart-color-unresolved.
-	// FR-21 added block-size-clamped.
-	assert.equal(validationRules.length, 129);
+	// FR-21 added block-size-clamped; FR-16 added heading-gap-ignored; FR-14 added surface-ignored; FR-17 added align-unsupported-payload, run-align-ignored and run-align-conflict.
+	assert.equal(validationRules.length, 133);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);
@@ -372,7 +372,7 @@ test('opf/missing-language: only the presentation-level language is checked', ()
 
 test('opf/text-overflow and strict composition', () => {
 	const long = 'word '.repeat(600);
-	const tight = (extra = {}) => deck([{ title: 'T', composition: { minFontSizePx: 16, ...extra }, blocks: [{ text: long }, { text: 'b', emphasis: false }] }]);
+	const tight = (extra = {}) => deck([{ title: 'T', composition: { minFontSizePx: 16, ...extra }, blocks: [{ text: long }, { text: 'b', surface: 'none' }] }]);
 	const found = only(tight(), 'text-overflow');
 	assert.ok(found.length >= 1);
 	assert.equal(found[0].severity, 'warning');

@@ -37,7 +37,7 @@ test('long note takes the wider share in either source order and right-to-left l
 });
 
 test('cards retain note role sizes and a narrow portrait is free to stack',()=>{
- const cards=structuredClone(original);cards.design.contentBox=true;
+ const cards=structuredClone(original);cards.design.surface='card';
  const result=compose(cards);assert.deepEqual(result.diagnostics,[]);assert.ok(notes(result).every(item=>item.text.fontSize>=28));
  const portrait=compose(original,{width:720,height:1280});assert.ok(notes(portrait).every(item=>!item.text.overflow && item.text.fontSize>=28));
  assert.ok(notes(portrait)[0].box.y<notes(portrait)[1].box.y,'a portrait keeps the shorter stack instead of forcing narrow columns');

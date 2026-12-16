@@ -21,8 +21,8 @@
        "attribution": "Example speaker"
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -48,8 +48,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -100,8 +100,8 @@
       "title": "One-Column Explainer",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -127,8 +127,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -179,8 +179,8 @@
       "title": "Case Study",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -206,8 +206,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -258,8 +258,8 @@
       "title": "Venn / Overlap",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -285,8 +285,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -337,8 +337,8 @@
       "title": "Circular Lifecycle",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -364,8 +364,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -416,8 +416,8 @@
       "title": "Hub and Spoke",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -443,8 +443,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -495,8 +495,8 @@
       "title": "Wheel / Radial Model",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -522,8 +522,8 @@
         "groupDefault": true,
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "zones": [
@@ -603,8 +603,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -649,8 +649,8 @@
        }
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -665,8 +665,8 @@
         "label": "Chart 1x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -786,8 +786,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -861,8 +861,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -877,8 +877,8 @@
         "label": "Chart 2x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -1037,8 +1037,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -1137,8 +1137,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1153,8 +1153,8 @@
         "label": "Chart 3x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -1238,8 +1238,8 @@
        "alt": "Illustrative landscape"
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "imageFit": "contain",
        "contentDirection": "horizontal"
@@ -1255,8 +1255,8 @@
         "label": "Image 1x Fit Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "imageFit": "contain"
         },
@@ -1333,8 +1333,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "imageFit": "contain",
        "contentDirection": "horizontal"
@@ -1350,8 +1350,8 @@
         "label": "Image 2x Fit Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "imageFit": "contain"
         },
@@ -1446,8 +1446,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "imageFit": "contain",
        "contentDirection": "horizontal"
@@ -1463,8 +1463,8 @@
         "label": "Image 3x Fit Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "imageFit": "contain"
         },
@@ -1550,8 +1550,8 @@
        "alt": "Illustrative landscape"
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1566,8 +1566,8 @@
         "label": "Image Only 1x Crop Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1633,8 +1633,8 @@
        "alt": "Illustrative landscape"
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1649,8 +1649,8 @@
         "label": "Image Only 1x Fit Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1726,8 +1726,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1742,8 +1742,8 @@
         "label": "Image Only 2x Crop Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1830,8 +1830,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1846,8 +1846,8 @@
         "label": "Image Only 2x Fit Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -1940,8 +1940,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -1956,8 +1956,8 @@
         "label": "Image Only 3x Crop Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -2057,8 +2057,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -2073,8 +2073,8 @@
         "label": "Image Only 3x Fit Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -2159,8 +2159,8 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -2176,8 +2176,8 @@
         "label": "List 1x ItemImage Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2246,8 +2246,8 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "left",
+       "surface": "none",
+       "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -2263,8 +2263,8 @@
         "label": "List 1x ItemImage Vertical Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "left",
-         "contentBox": false,
+         "align": "left",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2334,8 +2334,8 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -2351,8 +2351,8 @@
         "label": "List 1x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2419,8 +2419,8 @@
        "Next step"
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "left",
+       "surface": "none",
+       "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -2436,8 +2436,8 @@
         "label": "List 1x Vertical Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "left",
-         "contentBox": false,
+         "align": "left",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2516,8 +2516,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -2533,8 +2533,8 @@
         "label": "List 2x ItemImage Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2625,8 +2625,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -2642,8 +2642,8 @@
         "label": "List 2x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2740,8 +2740,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -2757,8 +2757,8 @@
         "label": "List 3x ItemImage Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -2863,8 +2863,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -2880,8 +2880,8 @@
         "label": "List 3x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -2992,8 +2992,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -3009,8 +3009,8 @@
         "label": "List 4x ItemImage Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -3130,8 +3130,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -3147,8 +3147,8 @@
         "label": "List 4x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -3274,8 +3274,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -3291,8 +3291,8 @@
         "label": "List 5x ItemImage Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -3426,8 +3426,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -3443,8 +3443,8 @@
         "label": "List 5x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -3584,8 +3584,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "image"
@@ -3601,8 +3601,8 @@
         "label": "List 6x ItemImage Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "image"
         },
@@ -3750,8 +3750,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
        "listBullet": "character"
@@ -3767,8 +3767,8 @@
         "label": "List 6x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal",
          "listBullet": "character"
         },
@@ -3875,8 +3875,8 @@
        "label": "Metric 1"
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -3902,8 +3902,8 @@
        "label": "Metric 1"
       },
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -3918,8 +3918,8 @@
         "label": "Number 1x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -3994,8 +3994,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -4031,8 +4031,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4047,8 +4047,8 @@
         "label": "Number 2x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4141,8 +4141,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -4184,8 +4184,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4200,8 +4200,8 @@
         "label": "Number 3x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4307,8 +4307,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -4356,8 +4356,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4372,8 +4372,8 @@
         "label": "Number 4x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4493,8 +4493,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -4548,8 +4548,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4564,8 +4564,8 @@
         "label": "Number 5x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4698,8 +4698,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -4759,8 +4759,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4775,8 +4775,8 @@
         "label": "Number 6x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -4878,8 +4878,8 @@
       "layout": "text-1x-center",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -4892,8 +4892,8 @@
         "name": "Text_1x_Center",
         "label": "Text 1x Center",
         "design": {
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -4947,8 +4947,8 @@
       "title": "Text 1x Center Title Center",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -4963,8 +4963,8 @@
         "label": "Text 1x Center Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5026,8 +5026,8 @@
       "title": "Text 1x Center Title Left",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "left",
        "contentDirection": "horizontal"
       }
@@ -5042,8 +5042,8 @@
         "label": "Text 1x Center Title Left",
         "design": {
          "titleAlignment": "left",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -5105,8 +5105,8 @@
       "title": "Text 1x Title Center",
       "text": "A clear supporting point.",
       "design": {
-       "contentBox": false,
-       "contentAlignment": "left",
+       "surface": "none",
+       "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -5121,8 +5121,8 @@
         "label": "Text 1x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "left",
-         "contentBox": false,
+         "align": "left",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -5190,8 +5190,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "contentDirection": "horizontal"
       }
      }
@@ -5204,8 +5204,8 @@
         "name": "Text_2x_Center",
         "label": "Text 2x Center",
         "design": {
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5278,8 +5278,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -5294,8 +5294,8 @@
         "label": "Text 2x Center Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5376,8 +5376,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "left",
+       "surface": "none",
+       "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -5392,8 +5392,8 @@
         "label": "Text 2x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "left",
-         "contentBox": false,
+         "align": "left",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
@@ -5477,8 +5477,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "center",
+       "surface": "none",
+       "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -5493,8 +5493,8 @@
         "label": "Text 3x Center Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "center",
-         "contentBox": false,
+         "align": "center",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": true,
@@ -5585,8 +5585,8 @@
        }
       ],
       "design": {
-       "contentBox": false,
-       "contentAlignment": "left",
+       "surface": "none",
+       "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal"
       }
@@ -5601,8 +5601,8 @@
         "label": "Text 3x Title Center",
         "design": {
          "titleAlignment": "center",
-         "contentAlignment": "left",
-         "contentBox": false,
+         "align": "left",
+         "surface": "none",
          "contentDirection": "horizontal"
         },
         "groupDefault": false,
