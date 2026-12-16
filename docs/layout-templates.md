@@ -261,7 +261,7 @@ The schema checks types, enums and ranges; an embedded record that fails it is `
 | `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; splits nested more than three levels (the record's own list is level 1); regions that compile to a grid over 12 x 12. |
 | `opf/layout-region` | error | A name used twice; a reserved region name; a heading region with content rules; a `subtitle` without a `title`; a region that accepts no kind; an `overflowRegion` that is not a body region. |
 
-`composeSlide` refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record
+A size outside 0 to 100 (or `"auto"`) is reported by `opf/layout-template` at the exact path of the size (`/catalogs/custom/layouts/x/regions/1/size`), in place of the schema's union error one level up. `opf validate` reports every one of these as a finding and exits 1; `opf convert` and the renderer's `toSvg` refuse a document whose embedded layout record has one (`invalid-document` and `invalid-opf`, with the same findings) instead of failing in composition. `composeSlide` itself refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record
 and `layoutTemplateIssues(record)` lists the problems, both on `@openpresentation/opf/composition`.
 
 ### How a record becomes a grid
@@ -546,7 +546,9 @@ Short content steps up instead of sitting small at the top of an empty body, as 
 
 - **A lone block.** When a slide's whole body is one paragraph, list, quote, code panel, metric or table (the only block of
   an automatic slide, or a template slide's only block, with nothing below the grid), its region's cell reaches the foot of
-  the content box when every other region is empty, and the block takes the body. When it fills under half of that height
+  the content box when every other region is empty and no heading area lies below it, and the block takes the body. A record
+  that lists a region before its `title` region in a column (a picture above the title) keeps that region to its own size, so
+  the block never reaches over the title (E9). When it fills under half of that height
   at its role sizes it steps up: a paragraph or a list by the steps of the type scale above its size, a quote, code panel,
   metric or table by the scale's ratio on every role, to the largest step at which it fills at most 60% of the body and
   every part keeps the size it asks for. No role grows past its display size (`LONE_DISPLAY_SIZES`: text 43 px, a list 37,

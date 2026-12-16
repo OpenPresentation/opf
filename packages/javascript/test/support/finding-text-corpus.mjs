@@ -57,6 +57,8 @@ export const CASES = [
 	{ name: 'connector-end-missing', rule: 'opf/connector-end-missing', input: deck([{ title: 'T', blocks: [{ id: 'plan', text: 'a' }, { id: 'ship', text: 'b' }], shapes: [{ connector: { from: 'plan', to: 'shipping' } }] }]) },
 	{ name: 'image-placement-invalid', rule: 'opf/image-placement-invalid', input: deck([{ title: 'T', blocks: [{ image: { src: 'https://e.com/a.png', alt: 'a' }, placement: { edge: 'start' } }, { image: { src: 'https://e.com/b.png', alt: 'b' }, placement: { edge: 'start' } }] }]) },
 	{ name: 'image-placement-in-group', rule: 'opf/image-placement-invalid', input: deck([{ title: 'T', blocks: [{ blocks: [{ image: { src: 'https://e.com/a.png', alt: 'a' }, placement: { edge: 'start' } }, { text: 'x' }] }, { text: 'y' }] }]) },
+	// E9: a placed picture whose cell does not lie along its edge.
+	{ name: 'image-placement-cell-off-edge', rule: 'opf/image-placement-invalid', input: deck([{ title: 'T', blocks: [{ region: 'end', image: { src: 'https://e.com/a.png', alt: 'a' }, placement: { edge: 'start' } }, { region: 'start', text: 'x' }] }]) },
 	{ name: 'dataset-unknown', rule: 'opf/dataset-unknown', input: deck([{ title: 'T', chart: { type: 'column', data: { dataset: 'sale' } } }], { datasets: { sales: { columns: ['region', 'revenue'], rows: [['EMEA', 1]] } } }) },
 	{ name: 'dataset-field-unknown', rule: 'opf/dataset-field-unknown', input: deck([{ title: 'T', table: { dataset: 'sales', fields: ['regon'] } }], { datasets: { sales: { columns: ['region', 'revenue'], rows: [['EMEA', 1]] } } }) },
 	{ name: 'datasource-unknown', rule: 'opf/datasource-unknown', input: deck([{ title: 'T', table: { dataset: 'sales' } }], { datasources: { warehouse: { connector: 'postgres' } }, datasets: { sales: { datasource: 'wharehouse', columns: ['region', 'revenue'], rows: [['EMEA', 1]] } } }) },
@@ -116,7 +118,7 @@ export const CASES = [
 	{ name: 'link-text', rule: 'opf/link-text', input: deck([{ title: 'T', text: ['See ', { text: 'click here', link: 'https://example.com/report' }] }]) },
 	{ name: 'chart-color-only', rule: 'opf/chart-color-only', input: deck([{ title: 'T', chart: { type: 'line', data: { columns: ['Quarter', ...Array.from({ length: 14 }, (_, i) => `S${i + 1}`)], rows: [['Q1', ...Array.from({ length: 14 }, (_, i) => i + 1)]] } } }], { design: white }) },
 	{ name: 'chart-colors-adjusted', rule: 'opf/chart-colors-adjusted', input: deck([{ title: 'T', chart: { type: 'column', data: chartData, colors: ['var:missing', '#7B241C'] } }]), pick: (f) => /resolved/.test(f.message) },
-	{ name: 'chart-colors-adjusted-contrast', rule: 'opf/chart-colors-adjusted', input: deck([{ title: 'T', chart: { type: 'column', data: chartData, colors: ['var:missing', '#7B241C'] } }]), pick: (f) => /contrast/.test(f.message) },
+	{ name: 'chart-colors-adjusted-contrast', rule: 'opf/chart-colors-adjusted', input: deck([{ title: 'T', chart: { type: 'column', data: chartData, colors: ['var:missing', '#7B241C'] } }], { design: { background: '#011842' } }), pick: (f) => /contrast/.test(f.message) },
 	{ name: 'chart-text-alternative', rule: 'opf/chart-text-alternative', input: deck([{ title: 'Revenue', chart: { type: 'column', data: chartData } }]) },
 	{ name: 'chart-text-alternative-decorative', rule: 'opf/chart-text-alternative', input: deck([{ title: 'Revenue', text: 'x', chart: { type: 'column', alt: '', data: chartData } }]) },
 	{ name: 'missing-language', rule: 'opf/missing-language', input: { name: 'x', slides: [{ title: 'T', text: 'x' }] } },
@@ -176,6 +178,8 @@ export const CASES = [
 	{ name: 'tight-spacing-gap', rule: 'opf/tight-spacing', input: deck([{ title: 'Two options', composition: { gap: 0.01 }, blocks: [{ text: 'Build it in house.' }, { text: 'Buy a hosted service.' }] }]) },
 	{ name: 'tight-spacing-margin', rule: 'opf/tight-spacing', input: deck([{ title: 'Two options', composition: { padding: 0.02 }, blocks: [{ text: 'Build it in house.' }, { text: 'Buy a hosted service.' }] }]) },
 	{ name: 'layout-monotony', rule: 'opf/layout-monotony', input: deck(['Hiring', 'Budget', 'Roadmap', 'Risks', 'Asks'].map((title) => ({ title, layout: 'list', items: ['One point', 'Another point'] }))), options: withGallery },
+	{ name: 'background-monotony', rule: 'opf/background-monotony', input: deck(['Hiring', 'Budget', 'Roadmap', 'Risks', 'Pricing', 'Support', 'Partners', 'Asks'].map((title) => ({ title, items: ['One point', 'Another point'] }))), options: withGallery },
+	{ name: 'many-words', rule: 'opf/many-words', input: deck([{ title: 'Why we moved', text: longItems.slice(0, 3).join('. ') }]) },
 	{ name: 'chart-dual-axis', rule: 'opf/chart-dual-axis', input: deck([{ title: 'Revenue and margin', chart: { type: 'combo', alt: 'Revenue and margin', data: { columns: ['Quarter', 'Revenue', 'Margin'], rows: [['Q1', 12, 0.31], ['Q2', 15, 0.34]] }, lineSeries: ['Margin'], secondaryAxis: ['Margin'] } }]) },
 	{ name: 'chart-pie-many-slices', rule: 'opf/chart-pie-many-slices', input: deck([{ title: 'Traffic sources', chart: { type: 'pie', alt: 'Traffic sources', data: { columns: ['Source', 'Visits'], rows: [['Search', 48], ['Direct', 22], ['Social', 12], ['Email', 8], ['Referral', 5], ['Ads', 3]] } } }]) },
 ];

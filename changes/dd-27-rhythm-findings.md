@@ -1,0 +1,14 @@
+---
+type: added
+packages: [opf]
+---
+DD-27: two info findings on a deck's rhythm, measured against the design-defaults study of 200 designed decks; they never
+change what is drawn and never make a deck invalid. `opf/background-monotony` (layout): 8 or more visible slides in a row on
+one background tone (the composed ground after the theme, the deck, the layout record's variant and a message slide's accent
+surface; within a CIE76 difference of 5 of the run's first slide; a picture covering half the slide or more is a ground of its
+own), one finding per run. `opf/many-words` (content): more than 40 visible words on a slide (headings, body, lists, table
+cells, quotes, metrics, timelines and callouts; never the speaker notes), one finding per slide. Each hint suggests the role
+layouts (cover, section, statement, quote) and the second treatments (`list-beside`, `metrics-beside`, `cover-split`,
+`section-picture`, `agenda-beside`, `numbers`) or a dark or tint variant; `explain` and `describeFinding` cover both, and the
+editor's Review panel lists them like every finding. The showcase decks' three densest slides (`studio` 7 and 8, `night` 12)
+are trimmed to 36 words or fewer, with the same content.

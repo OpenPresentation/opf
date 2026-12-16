@@ -2,8 +2,9 @@
 // and a target tick per row), right to left, and the lowest contrast between a data mark and a band over every gallery color scheme.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { chartBandFill, colorContrast, ENGINE_DEFAULT_COLOR_SCHEME } from '@openpresentation/opf/composition';
+import { chartBandFill, colorContrast } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from './catalog-harness.mjs';
+import { FORMER_COLOR_SCHEME } from './helpers/former-default.mjs';
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const marks = (svg) => [...svg.matchAll(/<(rect|line|polyline|path|circle)\b([^>]*)>/g)].map(([, tag, a]) => ({ tag, ...attributesOf(a) }));
@@ -110,7 +111,8 @@ const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, ...extr
   const fillOf = (svg, k) => /\bfill="(#[0-9A-Fa-f]{6})"/.exec([...svg.matchAll(/<text\b[^>]*>/g)].map(([tag]) => tag).find((tag) => tag.includes(`data-opf-path="slides.0.chart.bands.${k}.label"`)) ?? '')?.[1]?.toUpperCase();
   const darkestOf = (svg) => marks(svg).find((mark) => mark.tag === 'rect' && mark['data-opf-path'] === 'slides.0.chart.bands.0').fill;
   const labeled = [{ to: 10, label: 'Low' }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }], lighter = [{ to: 10 }, { to: 15, label: 'Mid' }, { to: 20, label: 'High' }];
-  for (const [name, design] of [['engine scheme', { colorScheme: { ...ENGINE_DEFAULT_COLOR_SCHEME } }], ['cool-horizon', {}]]) {
+  // The former engine scheme (the default until DD-07b) is the untinted case; cool-horizon the tinted one.
+  for (const [name, design] of [['engine scheme', { colorScheme: { ...FORMER_COLOR_SCHEME } }], ['cool-horizon', {}]]) {
     const designOf = { design: { fontScheme: 'roboto', theme: 'studio', variant: 'light1', ...design } };
     const input = deck({ type: 'column', data: low, bands: labeled }, designOf);
     const slide = resolvePresentation(input).slides[0], primary = slide.design.colors.text.slice(0, 7).toUpperCase(), secondary = slide.design.roles.neutrals.chartText.hex.slice(0, 7).toUpperCase();

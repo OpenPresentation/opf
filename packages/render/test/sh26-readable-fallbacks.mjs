@@ -5,11 +5,13 @@ import {gallery} from '@openpresentation/gallery';
 import {paginate} from '@openpresentation/opf/pagination';
 import {resolvePresentation} from '../dist/index.js';
 import {loadFonts} from '../dist/fonts-node.js';
+import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
+// DD-07b: the decks name the Aptos scheme (the default these measurements were made with); studio's Figtree fits the bodies differently.
 const fixture=JSON.parse(readFileSync(new URL('../../javascript/test/fixtures/sh26-readable-continuations.json',import.meta.url)));
 const lists=geometry=>geometry.items.filter(item=>item.text&&'listEntries'in item.text);
 const fits=item=>item.listColumns?.map(column=>column.text)??[item.text];
 for(const source of fixture.cases)test(`SH-26 measured ${source.slide.layout}: real office fonts refuse the unfit32px body and paginate complete items without shrinking`,async()=>{
-  const deck={catalogs:{custom:{layouts:{[source.slide.layout]:structuredClone(gallery.layouts[source.slide.layout])}}},slides:[structuredClone(source.slide)]},saved=structuredClone(deck);
+  const deck={design:{fontScheme:APTOS_FONT_SCHEME},catalogs:{custom:{layouts:{[source.slide.layout]:structuredClone(gallery.layouts[source.slide.layout])}}},slides:[structuredClone(source.slide)]},saved=structuredClone(deck);
   const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck});await fonts.ensure(deck,{renderOptions:{catalogs:[gallery]}});
   const draw=presentation=>resolvePresentation(presentation,{fonts,catalogs:[gallery],date:'2026-11-08'}).slides.map(slide=>slide.geometry);
   const original=draw(deck)[0],item=lists(original)[0];assert.equal(item.text.fontSize,32);assert.ok(item.text.overflow);assert.ok(original.diagnostics.some(d=>d.code==='text-overflow'&&/70 characters/.test(d.message)));
@@ -28,7 +30,7 @@ for(const source of fixture.cases)test(`SH-26 measured ${source.slide.layout}: r
 
 test('SH-26 measured RTL pagination preserves the exact numbered sequence through generated continuation starts',async()=>{
   const slide=structuredClone(fixture.cases[1].slide);slide.language='ar-SA';slide.blocks[0].numbering='arabic';slide.composition.gap=.02;
-  const deck={catalogs:{custom:{layouts:{'org-chart':structuredClone(gallery.layouts['org-chart'])}}},slides:[slide]},saved=structuredClone(deck);
+  const deck={design:{fontScheme:APTOS_FONT_SCHEME},catalogs:{custom:{layouts:{'org-chart':structuredClone(gallery.layouts['org-chart'])}}},slides:[slide]},saved=structuredClone(deck);
   const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck});await fonts.ensure(deck,{renderOptions:{catalogs:[gallery]}});
   const result=paginate(deck,{catalogs:[gallery],fonts:{textMeasurement:fonts.textMeasurement}});assert.deepEqual(deck,saved);assert.equal(result.layout,'measured');
   const actual=result.presentation.slides.flatMap(slide=>slide.blocks.flatMap(block=>block.items??[]));assert.deepEqual(actual.map(value=>typeof value==='string'?value:value.text),slide.blocks[0].items);

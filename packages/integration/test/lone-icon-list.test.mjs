@@ -8,6 +8,10 @@
 // The slide's direction then chooses how the list is drawn (the owner, 2026-11-18): a row (composition.mode "row") or no direction
 // draws LH-165's icon cards side by side; a column ("column") draws the ruled rows of the list without icons, each entry's chip at the start of its row (the end in a right-to-left
 // deck). A grid is a grid of cards. The choice reads the arrangement composition resolved, so the precedence stays in one place.
+//
+// The deck was written when the engine default font scheme was Aptos, and names `fontScheme: "aptos"` since DD-07b made the default
+// studio's Figtree: in Figtree the column's ruled rows would set the list smaller than the stacked list does, so the `list-rows`
+// guard rightly keeps the stacked list, and the ruled rows this file tests are the ones the deck was reported with.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
@@ -20,7 +24,7 @@ import { fromPptx } from '@openpresentation/opf-pptx';
 
 const original = JSON.parse(fs.readFileSync(new URL('./fixtures/lone-icon-list.opf.json', import.meta.url), 'utf8'));
 const catalogs = [gallery, galleryIconSets()];
-const fonts = await loadFonts({ pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: original });
+const fonts = await loadFonts({ pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: original, renderOptions: { catalogs } });
 const withoutIcons = (document) => ({ ...document, slides: document.slides.map((slide) => ({ ...slide, items: slide.items.map(({ icon: _icon, ...entry }) => entry) })) });
 // The retest deck with its slide given `extra` (a direction setting, a layout).
 const directed = (extra) => ({ ...structuredClone(original), slides: original.slides.map((slide) => ({ ...structuredClone(slide), ...extra })) });

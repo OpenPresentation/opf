@@ -4,7 +4,7 @@ import {checkFormat, checkImportedFormat, isValidFormat} from './format-check.js
 import {stripNumeralShape} from './numeral-shapes.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 import {currentTag, upgradeTag} from './legacy-tags.js';
-import {chartUsesDataFields, isDatasetRef, fromExcelNumberFormat, resolveTableData, tableCellDisplayValue} from './chart-data.js';
+import {chartUsesDataFields, excelCode, isDatasetRef, fromExcelNumberFormat, resolveChartData, resolveTableData, tableCellDisplayValue} from './chart-data.js';
 
 // RR-54: chart and table data survive a PPTX round trip (core docs/chart-table-data.md).
 //
@@ -84,8 +84,10 @@ export function cellText(value) {
 const ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'"};
 const decodeEntities = text => text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos));/gi, (_match, decimal, hex, name) => decimal ? String.fromCodePoint(Number(decimal)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : ENTITIES[name.toLowerCase()]);
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
-// A cached number in Excel's 15 significant digits, so a resave that rewrites 0.30000000000000004 as 0.3 keeps the evidence.
-const canonicalValue = text => NUMBER.test(text.trim()) && Number.isFinite(Number(text)) ? String(Number(Number(text).toPrecision(15))) : text;
+// A cached number in Excel's 15 significant digits, so a resave that rewrites 0.30000000000000004 as 0.3 keeps the evidence. I6
+// (decks study): a line break in a cached string is one break, written LF by this exporter and CR LF by a PowerPoint save. The
+// exporter writes no CR, so the hashes it stores do not move.
+const canonicalValue = text => NUMBER.test(text.trim()) && Number.isFinite(Number(text)) ? String(Number(Number(text).toPrecision(15))) : text.replace(/\r\n/g, '\n');
 // A General format code is left out: on a plain save PowerPoint writes <c:formatCode>General</c:formatCode> into every
 // cache that has none (PptxGenJS writes none on pie and doughnut series), so General and no code are the same evidence.
 const generalCode = code => /^\s*general\s*$/i.test(code);
@@ -126,6 +128,51 @@ export function chartEvidence(xml) {
   return hash(parts.join('\u0000'));
 }
 
+/**
+ * I6 (decks study): the Excel code of each series column of a chart data record, by column name, for seriesCodesFromRecord. `type` is the
+ * imported chart type (an XY chart's X column is not a series). A name two columns share with different codes has no code.
+ */
+export function recordedSeriesCodes(record, {type, datasets} = {}) {
+  const codes = new Map(), ambiguous = new Set();
+  const resolved = object(record) ? resolveChartData({type, data: record.data, ...(record.mapping !== undefined ? {mapping: record.mapping} : {})}, {datasets}) : undefined;
+  if (!resolved?.ok) return codes;
+  const add = (name, format) => {
+    const code = excelCode(format);
+    if (codes.has(name) && codes.get(name) !== code) ambiguous.add(name);
+    codes.set(name, code);
+  };
+  resolved.columns.forEach((name, index) => { if (index >= (resolved.hasX ? 2 : 1)) add(name, resolved.formats[index]); });
+  if (resolved.target) add(resolved.target.column, resolved.target.format);
+  for (const name of ambiguous) codes.delete(name);
+  return codes;
+}
+
+/**
+ * I6 (decks study): a PowerPoint save rewrites the cache code of a series whose labels are hidden to `General`. That code is on no
+ * slide: this exporter shows every number through its own c:numFmt (sourceLinked="0"), and a series without value labels shows none of
+ * its own. Before hashing, such a series' `General` cache code is replaced with the code the record's own data gives its column
+ * (`codes`, recordedSeriesCodes), found by the series name. Nothing else is replaced: a code changed to another code, `General` on a
+ * series whose labels show values, a series whose name the record does not hold, or a part that shows a cached code anywhere
+ * (sourceLinked="1") keeps its evidence, so a real number format edit is still chart-data-provenance-changed. The exporter writes no
+ * `General` code on a series whose column has a code, so this is the identity on its own output.
+ */
+export function seriesCodesFromRecord(xml, codes) {
+  const text = String(xml);
+  if (!codes?.size || /\bsourceLinked="(?:1|true)"/.test(text)) return text;
+  const showsValues = labels => labels !== undefined && !/^<c:dLbls>\s*<c:delete val="(?:1|true)"\/>/.test(labels) && /<c:showVal val="(?:1|true)"\/>/.test(labels);
+  return text.replace(/<c:(\w+Chart)>[\s\S]*?<\/c:\1>/g, group => {
+    const groupLabels = group.split(/<c:ser>[\s\S]*?<\/c:ser>/).join('').match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)?.[0];
+    return group.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, series => {
+      if (showsValues(series.match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)?.[0] ?? groupLabels)) return series;
+      const name = /^<c:ser>\s*<c:idx\b[^>]*\/>\s*<c:order\b[^>]*\/>\s*<c:tx>[\s\S]*?<c:v>([^<]*)<\/c:v>[\s\S]*?<\/c:tx>/.exec(series)?.[1];
+      const code = name === undefined ? undefined : codes.get(decodeEntities(name).replace(/\r\n/g, '\n'));
+      if (code === undefined) return series;
+      return series.replace(/<c:(val|yVal)>[\s\S]*?<\/c:\1>/g, values => values.replace(/<c:formatCode>([^<]*)<\/c:formatCode>/g, (cache, current) => generalCode(decodeEntities(current)) ? `<c:formatCode>${escapeXml(code)}</c:formatCode>` : cache));
+    });
+  });
+}
+const escapeXml = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 /** Native cell text, formatting and table geometry, canonicalized independently of XML attribute order. */
 export function tableCellEvidence(table, relationships = new Map(), {form = 'current'} = {}) {
   const related = value => {
@@ -144,10 +191,33 @@ export function tableCellEvidence(table, relationships = new Map(), {form = 'cur
     }))} : {};
   };
   // 'raw' hashes the XML as written (records before opf-pptx#241); 'saved' rebuilds the form this exporter wrote from a
-  // PowerPoint-saved copy of it, so such a record still matches a cell the save left alone.
+  // PowerPoint-saved copy of it, so such a record still matches a cell the save left alone. 'shared' (I6) is 'current' with each
+  // shared edge a save left as one line filled in from the neighbor (sharedEdges); the importer compares it, the exporter never stores it.
   const read = form === 'raw' ? value => value : form === 'saved' ? exporterForm : nativeDefaults;
   const properties = {properties: table?.['a:tblPr'], grid: read(table?.['a:tblGrid'])};
-  return array(table?.['a:tr']).map(row => array(row?.['a:tc']).map(cell => hash(canonical({properties, row: read(Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'a:tc'))), cell: read(cell), ...related({properties, cell})}))));
+  const rows = array(table?.['a:tr']);
+  const cells = rows.map(row => array(row?.['a:tc']).map(cell => read(cell)));
+  const shown = form === 'shared' ? sharedEdges(cells) : cells;
+  return rows.map((row, r) => array(row?.['a:tc']).map((cell, c) => hash(canonical({properties, row: read(Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'a:tc'))), cell: shown[r][c], ...related({properties, cell})}))));
+}
+
+// I6 (decks study): this exporter writes both lines of a shared cell edge (the left cell's a:lnR and the right cell's a:lnL, the upper
+// cell's a:lnB and the lower cell's a:lnT), and a PowerPoint save leaves each shared edge as one line, the left or upper cell's. A cell
+// whose shared edge has no line of its own takes its neighbor's: the export's form again where its two lines agree. Where the export
+// stated two different lines (the two cells' styles differ), the save kept one of them, the filled form is not the export's and the
+// cell still reports a change; that difference is the exporter's (it should write one agreeing line), not the save's.
+function sharedEdges(rows) {
+  const lines = cell => object(cell) && object(cell['a:tcPr']) ? cell['a:tcPr'] : {};
+  return rows.map((row, r) => row.map((cell, c) => {
+    if (!object(cell)) return cell;
+    const ownLines = lines(cell), filled = {};
+    for (const [edge, neighbor, side] of [['a:lnL', row[c - 1], 'a:lnR'], ['a:lnR', row[c + 1], 'a:lnL'], ['a:lnT', rows[r - 1]?.[c], 'a:lnB'], ['a:lnB', rows[r + 1]?.[c], 'a:lnT']]) {
+      if (Object.hasOwn(ownLines, edge) || !object(neighbor)) continue;
+      const line = lines(neighbor)[side];
+      if (line !== undefined) filled[edge] = line;
+    }
+    return Object.keys(filled).length ? {...cell, 'a:tcPr': {...ownLines, ...filled}} : cell;
+  }));
 }
 
 // opf-pptx#241: a PowerPoint save drops attributes that hold their schema default and adds identity extensions, so the same

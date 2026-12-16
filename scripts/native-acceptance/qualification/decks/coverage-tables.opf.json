@@ -355,6 +355,168 @@
           "Q4"
         ]
       }
+    },
+    {
+      "title": "Release stages by owner",
+      "table": {
+        "columns": [
+          "Stage",
+          "Owner",
+          "Month"
+        ],
+        "rows": [
+          [
+            {
+              "value": "Plan",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Ana",
+            "May"
+          ],
+          [
+            {
+              "value": "Build",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Ben",
+            "June"
+          ],
+          [
+            {
+              "value": "Test",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Cy",
+            "July"
+          ],
+          [
+            {
+              "value": "Review",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Dee",
+            "August"
+          ],
+          [
+            {
+              "value": "Ship",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Eli",
+            "September"
+          ],
+          [
+            {
+              "value": "Support",
+              "style": {
+                "fill": "#1F4E79",
+                "color": "#FFFFFF",
+                "borders": {
+                  "top": {
+                    "width": 0
+                  },
+                  "right": {
+                    "width": 0
+                  },
+                  "bottom": {
+                    "width": 0
+                  },
+                  "left": {
+                    "width": 0
+                  }
+                }
+              }
+            },
+            "Fay",
+            "October"
+          ]
+        ]
+      }
     }
   ]
 }

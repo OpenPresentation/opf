@@ -94,7 +94,8 @@ for (const code of [{source: SAMPLES.python, language: 'klingon'}, SAMPLES.pytho
   assert.ok(foreground, 'the preview draws the panel foreground');
   for (const line of shapes(xml).filter(shape => /^OPF code \d+ body line \d+$/.test(shape.name))) {
     assert.ok(line.runs.length <= 1 && line.runs.every(([, colour]) => colour === foreground), 'plain code stays one run in the panel foreground');
-    if (line.runs.length) assert.ok(line.xml.includes('<a:schemeClr val="tx1">'), 'the panel foreground is the theme text colour');
+    // A theme role: tx1 on a dark ground; on studio's light ground (the default since DD-07b) the panel is dark (tx1) and its text bg1.
+    if (line.runs.length) assert.ok(/<a:schemeClr val="(?:tx1|bg1)">/.test(line.xml), 'the panel foreground is a theme colour role');
   }
 }
 
