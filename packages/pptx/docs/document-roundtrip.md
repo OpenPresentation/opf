@@ -55,7 +55,7 @@ Only values the document states are stored; engine defaults are not. In `'full'`
 | `id` (the document id, CR 7: an opaque non-empty string of at most 1024 characters, a top-level key of the record like `author`, stored as written and never read as an asset reference; a longer id is omitted with `document-provenance-omitted`) | yes | yes (it is identity, not content) | no tag, so it is dropped and `toPptx` reports `document-provenance-omitted` at `id` |
 | `organization`, `speaker`, `takeaway`, `duration`, `tags`, `variables`, `filename`, `extensions` | yes | no | |
 | slide `id`, `section`, `extensions`, `language` (each slide's own language, or that it has none, in a deck where a slide has one) | yes | no | |
-| slide `beat` (links to a beat of the narrative record), `layout`, `type`, `composition`, slide design references and hints | yes | yes (design values without image/file/URL sources) | |
+| slide `beat` (links to a beat of the narrative record), `layout`, `type`, `composition` (with a padding per side and `headingGap`, FR-16), slide design references and hints | yes | yes (design values without image/file/URL sources) | |
 | slide `layoutRecord`: `{group, id, source?, record}`, the embedded record for the slide's `layout` (FF-29) | yes | yes, unless the record names an image, file or URL | |
 | slide `content`: the content topology (groups, regions, root form, block ids and extensions, group composition, leaf boxes; below) | yes | no | |
 | slide `entryIds` (OPF 0.37): the ids of list items, bullets, timeline events and table rows, with a fingerprint of each entry (never its words); absent when no entry has an id | yes | no | restored only while the entry is still recognizable, see below |

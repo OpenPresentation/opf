@@ -67,8 +67,8 @@ keyword or the documented rule the expectation rests on, so an implementer can c
 `errorAt` is the JSON Pointer of the expected error. A tool that reports error paths should report one at or inside it;
 the report counts how many do, but a different path never fails a case, because tools may point at a different node
 for the same mistake. A group in the manifest adds every technical example deck (`examples/technical/*.opf.json`) as a
-valid case, so the decks CI already validates are part of the suite. In December 2026 the suite has 190 cases: 44 valid
-core documents, 63 technical examples and 83 invalid documents.
+valid case, so the decks CI already validates are part of the suite. In December 2026 the suite has 197 cases: 46 valid
+core documents, 64 technical examples and 87 invalid documents.
 
 ## Run it
 
