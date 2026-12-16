@@ -63,8 +63,13 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Trend", chart: { type: "line", alt: "Fourteen series", data: SERIES(14) } },
     { title: "Trend", chart: { type: "line", alt: "Two series", data: SERIES(2) } },
   ),
-  "opf/chart-colors-adjusted": ex(
-    "Use a color that resolves (a hex color, a scheme color or a declared `var:`) and has at least 3:1 contrast against the slide background, or remove `colors` to use the palette.",
+  "opf/chart-color-contrast": ex(
+    "Use a color with at least 3:1 contrast against what the chart stands on (the slide background, or the card of a chart in a card), set `colorContrast` to `adjust`, or remove `colors` to use the palette.",
+    { title: "Revenue", chart: { ...CHART, colors: ["#F4F0FF"] } },
+    { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
+  ),
+  "opf/chart-color-unresolved": ex(
+    "Use a color that resolves: a hex color, a scheme color such as `accent2`, or the id of a color variable the deck defines (`var:<id>`).",
     { title: "Revenue", chart: { ...CHART, colors: ["var:missing"] } },
     { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
   ),
@@ -123,10 +128,20 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }], design: { chip: { size: 400 } } }] },
     { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }] }] },
   ),
+  "opf/heading-gap-ignored": ex(
+    "Give the slide a heading over its body, or remove `headingGap`: it is the space between the heading group and the body.",
+    { blocks: [{ text: "Riders wait longest at transfers." }, { text: "Evening service runs every fifteen minutes." }], composition: { headingGap: 0.02 } },
+    { title: "What riders told us", blocks: [{ text: "Riders wait longest at transfers." }, { text: "Evening service runs every fifteen minutes." }], composition: { headingGap: 0.02 } },
+  ),
   "opf/shape-off-slide": ex(
     "Write `x` and `y` as fractions of the slide (0.7 for 70%), so at least part of the shape is on it; a shape may hang over an edge.",
     { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 70, y: 10, width: 0.2, height: 0.1 }] },
     { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 0.7, y: 0.1, width: 0.2, height: 0.1 }] },
+  ),
+  "opf/block-size-clamped": ex(
+    "Ask for a size the cell holds (or a fraction of the cell, up to 1), or give the block a larger cell.",
+    { title: "Route", blocks: [{ shape: "rightArrow", size: { widthPx: 1200 }, text: "Ship" }, { text: "The route ends at the dock." }] },
+    { title: "Route", blocks: [{ shape: "rightArrow", size: { width: 0.6 }, text: "Ship" }, { text: "The route ends at the dock." }] },
   ),
   "opf/chart-label-collision": ex(
     "Set the line where a bar or the area leaves room beside it at one of its ends, or give each reference its own value, so its label has a free place.",
@@ -192,5 +207,10 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Give the slides the layouts their content asks for (a comparison, a chart, a statement, a picture), or merge or split them so one arrangement does not repeat four times in a row.",
     { slides: ["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })) },
     { slides: [...["Hiring", "Budget", "Roadmap"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })), { title: "Risks", layout: "statement", text: "One risk matters." }] },
+  ),
+  "opf/background-monotony": ex(
+    "Change the ground at least every seven slides: a section, statement or quote slide (their layouts draw on the accent or the deck's surface), a picture that fills the slide (`cover-split`, `section-picture`), or a dark or tint `design.variant` (`dark1`, `light2`) on one slide of the run.",
+    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, items: ["One point", "Another point"] })) },
+    { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, items: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, items: ["One point", "Another point"] }))] },
   ),
 };

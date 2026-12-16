@@ -59,18 +59,20 @@ export interface ListBulletStyle { type: ListBulletType; character?: string; col
 export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
 const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
 /**
- * FR-12: design.chip, the default icon chip, resolved whole (not field by field, as every design key): the slide's design, then the
- * deck's design, then the theme's; with the path it was read at. A value that is neither 'none' nor an object is skipped. A list's, a
- * group's, an entry's or a metric's own `chip` then merges over it field by field (composeSlide's chipAt).
+ * FR-12: design.chip, the default icon chip, field by field (the one cascade of the design keys, 2026-12-16): the levels that write one,
+ * the nearest first: the slide's design, the slide's layout record's design, the deck's design, then the theme's; each with the path it
+ * was read at. A value that is neither 'none' nor an object is skipped. composeSlide's chipAt merges them field by field (mergeIconChips)
+ * under a list's, a group's, an entry's or a metric's own `chip`.
  */
-export function designChip(options: { slide?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): { value: unknown; path: string } | undefined {
+export function designChipLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
+  const index = options.slideIndex ?? 0, slideDesign = object(object(options.slide).design);
   const levels: [unknown, string][] = [
-    [object(object(options.slide).design).chip, `slides.${options.slideIndex ?? 0}.design.chip`],
+    [slideDesign.chip, `slides.${index}.design.chip`],
+    [object(object(options.layout).design).chip, `slides.${index}.layout`],
     [object(object(options.presentation).design).chip, 'design.chip'],
-    [object(object(options.theme).design).chip, 'design.theme'],
+    [object(object(options.theme).design).chip, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
   ];
-  for (const [value, path] of levels) if (value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value))) return { value, path };
-  return undefined;
+  return levels.filter(([value]) => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value)));
 }
 /** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
@@ -144,6 +146,17 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     else if (accepts(key, deck[key])) set(key, deck[key], 'deck', `design.${key}`);
     else if (themeKeys.has(key) && accepts(key, theme[key])) set(key, theme[key], 'theme', slide.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme');
     else if (accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
+  }
+  // FR-12: the object form of listBullet resolves field by field (the one cascade of the design keys, 2026-12-16): a farther level's
+  // object fills the fields a nearer one leaves out, down to the first level that writes the string form, which sets the type whole.
+  if (result.listBullet !== undefined && typeof result.listBullet === 'object') {
+    const merged: ListBulletObject = {};
+    for (const value of [slide.listBullet, host.listBullet, deck.listBullet, theme.listBullet, layout.listBullet]) {
+      if (!accepts('listBullet', value)) continue;
+      if (typeof value === 'string') break;
+      for (const [field, own] of Object.entries(value as ListBulletObject)) if (own !== undefined && !(field in merged)) (merged as Record<string, unknown>)[field] = own;
+    }
+    result.listBullet = merged;
   }
   return result;
 }

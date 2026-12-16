@@ -178,23 +178,47 @@ const chartColorOnly: RuleText = (finding) => {
   return { message, next: `add data labels or a direct legend, choose more distinct ${code("colors")}, or show fewer ${noun}.` };
 };
 
-const chartColorsAdjusted: RuleText = (finding, _context, helpers) => {
+const chartColorLabel = (finding: Finding, helpers: Parameters<RuleText>[2]) => {
   const index = match(finding.message, /^Chart color (\d+) /)?.[1] ?? (isText(helpers.segments.at(-1)) ? String(Number(helpers.segments.at(-1)) + 1) : undefined);
   const value = helpers.valueAt(helpers.segments);
-  const shown = typeof value === "string" ? value : unquote(match(finding.message, /^Chart color \d+ \((.+?)\) /)?.[1]);
+  const shown = typeof value === "string" ? value : unquote(match(finding.message, /^(?:Chart color \d+|The highlight color|The muted color) \((.+?)\) /)?.[1]);
+  const muted = /^The muted color /.test(finding.message) || helpers.segments.at(-1) === "mutedColor";
+  const highlight = !muted && (/^The highlight color /.test(finding.message) || helpers.segments.at(-1) === "color");
+  const label = muted ? "The muted color" : highlight ? "The highlight color" : index ? `Chart color ${index}` : "A chart color";
+  return { shown, muted, highlight, label };
+};
+
+const chartColorUnresolved: RuleText = (finding, _context, helpers) => {
+  const { shown, muted, highlight, label } = chartColorLabel(finding, helpers);
+  return {
+    message: `${label} (${code(shown)}) can't be resolved, so ${muted ? "the default muted color" : highlight ? "the primary color" : "the palette color of that position"} is used.`,
+    next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
+  };
+};
+
+const chartColorContrast: RuleText = (finding, _context, helpers) => {
+  const { shown, muted, label } = chartColorLabel(finding, helpers);
   const contrast = measuredNumber(finding, "contrast");
   const panel = measuredText(finding, "panel");
-  const label = index ? `Chart color ${index}` : "A chart color";
-  if (/cannot be resolved/.test(finding.message)) {
-    return {
-      message: `${label} (${code(shown)}) can't be resolved, so the palette color of that position is used.`,
-      next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
-    };
-  }
   if (contrast === undefined) return undefined;
+  const against = /against the card/.test(finding.message) ? "the card" : /under the chart/.test(finding.message) ? "the background under the chart" : "the slide background";
+  const where = `${against}${panel ? ` (${code(panel)})` : ""}`;
+  if (muted)
+    return {
+      message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}, so the marks that are not highlighted may not be seen.`,
+      next: `pick a muted color with at least 1.6:1 contrast against ${panel ? code(panel) : against}, or leave ${code("mutedColor")} out.`,
+    };
+  // FR-20: an authored color is drawn as written unless the chart asks for `colorContrast: adjust`.
+  if (/drawn as written/.test(finding.message))
+    return {
+      message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
+      next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
+    };
+  // Under adjust it is reported only where the chart stands on more than one color, where the one shade may not hold everywhere.
+  const shadedAgainst = match(finding.message, /drawn lighter or darker against (#[0-9A-Fa-f]{6,8})/)?.[1];
   return {
-    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against the slide background${panel ? ` (${code(panel)})` : ""}, so it is drawn lighter or darker to reach 3:1.`,
-    next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : "the background"}, or remove ${code("colors")} to use the palette.`,
+    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn lighter or darker${shadedAgainst ? ` against ${code(shadedAgainst)}` : ""}, but the background varies, so it may stay under 3:1 in places.`,
+    next: `pick a color with at least 3:1 contrast against every part of ${against}, or remove ${code("colors")} to use the palette.`,
   };
 };
 
@@ -334,11 +358,18 @@ const iconDropped: RuleText = (finding) => {
 };
 
 const iconChipAdapted: RuleText = (finding) => {
-  const size = match(finding.message, /drawn (d+(?:.d+)?) px, not (d+(?:.d+)?) px/);
+  const size = match(finding.message, /drawn (\d+(?:\.\d+)?) px, not (\d+(?:\.\d+)?) px/);
   if (size) return { message: `An icon chip is drawn ${size[1]} px, not the ${size[2]} px it asks for: the slide has no room for it at that size.`, next: "give the block more room, or remove the chip's size to let it follow the text." };
   if (/multicolor/.test(finding.message)) return { message: "A multicolor icon is drawn in its own colors without a chip, so its chip's shape, fill and color are not drawn.", next: "use a one-color icon to draw it on a chip, or remove the chip's shape and colors." };
   return { message: "An icon's color is not a color of this deck, so the default color is drawn.", next: "use a scheme color (accent1 to accent6, dark1, light1) or a hex color, or remove it." };
 };
+// FR-16: a heading gap that moves nothing.
+const headingGapIgnored: RuleText = (finding) => ({
+  message: /group/.test(finding.message) ? "A group's heading gap is ignored: only a slide sets its body under a heading group."
+    : /start/.test(finding.message) ? "The heading gap is ignored: the title stands beside the body, not over it."
+    : "The heading gap is ignored: nothing on this slide stands under a heading group.",
+  next: `remove ${code("headingGap")}, or give the slide a heading over its body.`,
+});
 
 const shapeOffSlide: RuleText = (finding) => ({
   message: /callout/.test(finding.message) ? "An image callout lies wholly outside the slide, so it is not drawn." : "A shape lies wholly outside the slide, so it is not drawn.",
@@ -348,6 +379,12 @@ const shapeOffSlide: RuleText = (finding) => ({
 const chartLabelCollision: RuleText = () => ({
   message: "A reference label meets another label, a data line or a mark at both ends of its line.",
   next: "shorten the label, give the chart more room, or set the line where a bar or the area leaves room beside it.",
+});
+
+// FR-21: a size in pixels larger than the block's cell.
+const blockSizeClamped: RuleText = (finding) => ({
+  message: `The block's size does not fit its cell, so its ${/\bheight\b/.test(finding.message) ? "height" : "width"} is drawn at the largest size that fits.`,
+  next: "lower the size or write it as a fraction of the cell, or give the block a larger cell.",
 });
 
 // RR-105: a timeline period shorter than its marker.
@@ -498,6 +535,28 @@ const layoutMonotony: RuleText = (finding) => {
   return {
     message: `Slides ${first} to ${last} (${slides} in a row) all use layout ${code(layout)}, so they look alike.`,
     next: "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides.",
+  };
+};
+
+const backgroundMonotony: RuleText = (finding) => {
+  const slides = measuredNumber(finding, "slides");
+  const first = measuredNumber(finding, "first");
+  const last = measuredNumber(finding, "last");
+  if (slides === undefined || first === undefined || last === undefined) return undefined;
+  return {
+    message: `Slides ${first} to ${last} (${slides} in a row) are drawn on one background tone, so the deck reads as one long page.`,
+    next: `give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint ${code("design.variant")}.`,
+  };
+};
+
+const manyWords: RuleText = (finding) => {
+  const words = measuredNumber(finding, "words");
+  const maximum = measuredNumber(finding, "maximumWords");
+  if (words === undefined) return undefined;
+  const slide = slideNumber(finding);
+  return {
+    message: `${slide === undefined ? "This slide" : `Slide ${slide}`} carries ${words} words${maximum === undefined ? "" : `, more than ${maximum}`}; the audience reads it instead of listening.`,
+    next: "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide.",
   };
 };
 
@@ -763,7 +822,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/reading-order": readingOrder,
   "opf/link-text": linkText,
   "opf/chart-color-only": chartColorOnly,
-  "opf/chart-colors-adjusted": chartColorsAdjusted,
+  "opf/chart-color-contrast": chartColorContrast,
+  "opf/chart-color-unresolved": chartColorUnresolved,
   "opf/chart-text-alternative": chartTextAlternative,
   "opf/missing-language": missingLanguage,
   "opf/chart-option-adapted": chartOptionAdapted,
@@ -776,9 +836,11 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
   "opf/icon-chip-adapted": iconChipAdapted,
+  "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
+  "opf/block-size-clamped": blockSizeClamped,
   "opf/timeline-period-short": timelinePeriodShort,
   "opf/layout-unplaced": layoutUnplaced,
   "opf/furniture-wraps": furnitureWraps,
@@ -819,6 +881,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,
   "opf/layout-monotony": layoutMonotony,
+  "opf/background-monotony": backgroundMonotony,
+  "opf/many-words": manyWords,
   "opf/chart-dual-axis": chartDualAxis,
   "opf/chart-pie-many-slices": chartPieManySlices,
 };

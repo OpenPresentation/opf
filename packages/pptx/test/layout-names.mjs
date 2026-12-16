@@ -5,7 +5,8 @@
 // the same package with every layout renamed imports to the same document.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {examples} from '@openpresentation/opf/examples';
+// DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
+import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {fromPptx, toPptx} from '../dist/index.js';

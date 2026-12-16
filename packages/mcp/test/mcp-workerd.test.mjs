@@ -74,8 +74,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
 	// The unminified and minified ceilings still hold, 0.27% and 0.63% above the branch.
-	// FR-12 (above) sets it to 1,384,000.
-	assert.ok(compressed < 1_384_000, `${compressed} gzip bytes`);
+	// FR-10 (above) sets it to 1,339,000.
+	// FR-21 (#1613, sized blocks at their region's anchor), measured on 2026-12-16 (vetoable, release operator): CI on the branch head ff5f7f792 measures 1,340,113 gzip bytes, over
+	// 1,339,000; main already sits within 0.07% of that ceiling. The growth is FR-21 (#1613, sized blocks at their region's anchor)'s own engine code, so the ceiling comes back to the 3%
+	// headroom over the head's bytes, rounded up to 1,000 bytes: 1,381,000. The unminified and minified ceilings are unchanged.
+	assert.ok(compressed < 1_381_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {
@@ -237,7 +240,7 @@ describe("a site that hosts the deck view (deckApp with siteFontFiles)", () => {
 		assert.deepEqual(tools.find((tool) => tool.name === "open_editor")._meta, { ui: { resourceUri: viewUri }, "ui/resourceUri": viewUri, "openai/ui": { entrypoints: [{ type: "global" }] } });
 		const studio = await post("tools/call", { name: "open_editor", arguments: {} });
 		assert.equal(studio.isError, undefined, JSON.stringify(studio.content));
-		assert.equal(studio.structuredContent.document.slides.length, 2);
+		assert.equal(studio.structuredContent.document.slides.length, 7);
 		assert.match(studio.structuredContent.viewer.session, /^deck-[0-9a-f]{32}$/, "derived from the starter deck's name");
 		const shown = await post("tools/call", { name: "show_deck", arguments: { document: { name: "Hosted", slides: [{ title: "A" }] } } });
 		assert.equal(shown.structuredContent.checked, true, "the hosted server keeps its quick check");

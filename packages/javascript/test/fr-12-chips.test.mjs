@@ -37,18 +37,60 @@ test('design.chip: the slide sets every chip, an entry overrides a field, the ne
   assert.equal(inherited.colors.chip.ref, 'accent2', 'the slide\'s fill');
 });
 
-test('design.chip resolves whole: the slide\'s replaces the deck\'s, the deck\'s replaces the theme\'s', () => {
+test('design.chip resolves field by field: the slide, then the layout record, then the deck, then the theme (the one cascade, 2026-12-16)', () => {
   const items = [{ text: 'Offline mode', description: 'Keep working.', icon: 'brand:star' }, { text: 'Search', description: 'Fast.', icon: 'brand:dot' }];
   const deck = { ...deckOf({ title: 'Deck', items }, { title: 'Slide', design: { chip: { shape: 'rect' } }, items }), design: { chip: { shape: 'hexagon', fill: 'accent2' } } };
   const [fromDeck] = compose(deck, 0).icons, [fromSlide] = compose(deck, 1).icons;
   assert.equal(fromDeck.chip.shape, 'hexagon');
   assert.equal(fromDeck.colors.chip.ref, 'accent2');
-  assert.equal(fromSlide.chip.shape, 'rect');
-  assert.notEqual(fromSlide.colors.chip.ref, 'accent2', 'the slide\'s chip replaces the deck\'s whole, so the deck\'s fill is not merged in');
-  const [fromTheme] = compose(deckOf({ title: 'Theme', items }), 0, { themeDesign: { chip: { shape: 'octagon' } } }).icons;
+  assert.equal(fromSlide.chip.shape, 'rect', 'the slide\'s shape');
+  assert.equal(fromSlide.colors.chip.ref, 'accent2', 'the deck\'s fill fills the field the slide leaves out');
+  const [fromTheme] = compose(deckOf({ title: 'Theme', items }), 0, { themeDesign: { chip: { shape: 'octagon', color: 'dark2' } } }).icons;
   assert.equal(fromTheme.chip.shape, 'octagon');
-  const [overTheme] = compose({ ...deckOf({ title: 'Theme', items }), design: { chip: { shape: 'rect' } } }, 0, { themeDesign: { chip: { shape: 'octagon' } } }).icons;
+  const [overTheme] = compose({ ...deckOf({ title: 'Theme', items }), design: { chip: { shape: 'rect' } } }, 0, { themeDesign: { chip: { shape: 'octagon', color: 'dark2' } } }).icons;
   assert.equal(overTheme.chip.shape, 'rect');
+  assert.equal(overTheme.colors.glyph.ref, 'dark2', 'the theme\'s glyph color under the deck\'s shape');
+  // A layout record's design.chip ranks under the slide's and above the deck's.
+  const layered = { ...deckOf({ layout: 'list', title: 'Layout', items }, { layout: 'list', title: 'Slide', design: { chip: { fill: 'accent4' } }, items }), design: { chip: { shape: 'hexagon', fill: 'accent2', color: 'light1' } } };
+  const withRecord = index => { const context = resolveSlideContext(layered, index, { catalogs: [gallery] }); const layout = { ...context.options.layout, design: { ...context.options.layout?.design, chip: { shape: 'roundRect', fill: 'accent3' } } }; return composeSlide(context.slide, { ...context.options, layout }); };
+  const [fromLayout] = withRecord(0).icons, [overLayout] = withRecord(1).icons;
+  assert.equal(fromLayout.chip.shape, 'roundRect', 'the record\'s shape over the deck\'s');
+  assert.equal(fromLayout.colors.chip.ref, 'accent3', 'the record\'s fill over the deck\'s');
+  assert.equal(fromLayout.colors.glyph.ref, 'light1', 'the deck\'s color, which the record leaves out');
+  assert.equal(overLayout.chip.shape, 'roundRect');
+  assert.equal(overLayout.colors.chip.ref, 'accent4', 'the slide\'s fill over the record\'s');
+});
+
+test('slide.chip: the mark draws no chip by default; a slide `chip` with a shape draws it on that chip; its size sets the mark', () => {
+  const plain = compose(deckOf({ title: 'Plan', icon: 'brand:star', design: { chip: { shape: 'roundRect', fill: 'accent2' } }, items: [{ text: 'One', icon: 'brand:dot' }] }));
+  const mark = plain.icons.find(icon => icon.mark);
+  assert.equal(mark.chip.shape, 'none', 'design.chip does not give the mark a chip');
+  assert.equal(mark.chip.radius, 0);
+  assert.equal(plain.icons.find(icon => !icon.mark).chip.shape, 'roundRect', 'the entry keeps design.chip');
+  const chipped = compose(deckOf({ title: 'Plan', icon: 'brand:star', chip: { shape: 'ellipse', size: 64 }, design: { chip: { fill: 'accent2' } } }));
+  const onChip = chipped.icons.find(icon => icon.mark);
+  assert.equal(onChip.chip.shape, undefined, 'the ellipse is the default chip');
+  assert.ok(Math.abs(2 * onChip.chip.radius - 64) < 1, 'the chip is the size asked for (64 reference px at 720)');
+  assert.equal(onChip.colors.chip.ref, 'accent2', 'design.chip\'s fill fills the field the slide leaves out');
+  assert.ok(onChip.box.width < 2 * onChip.chip.radius, 'the glyph sits inside the chip');
+  const colored = compose(deckOf({ title: 'Plan', icon: 'brand:star', chip: { color: 'accent3' } })).icons.find(icon => icon.mark);
+  assert.equal(colored.chip.shape, 'none');
+  assert.equal(colored.colors.glyph.ref, 'accent3', 'a color alone colors the chipless mark');
+  const report = validate(deckOf({ title: 'Plan', chip: { shape: 'ellipse' } }));
+  assert.ok(report.findings.some(finding => finding.severity === 'error' && /chip/.test(finding.message)), 'a slide chip needs its icon');
+});
+
+test('listBullet object resolves field by field down to the first level that writes a type', () => {
+  const deck = { ...deckOf({ title: 'Merged', design: { listBullet: { color: 'accent2' } }, items: ['Plan', 'Write'] }, { title: 'Typed', design: { listBullet: 'character' }, items: ['Plan', 'Write'] }), design: { listBullet: { character: '▪', size: 1.5 } } };
+  for (const entry of listOf(compose(deck, 0)).text.listEntries) {
+    assert.equal(entry.marker.text, '▪', 'the deck\'s character');
+    assert.equal(entry.marker.paint.ref, 'accent2', 'the slide\'s color');
+    assert.ok(Math.abs(entry.marker.fontSize - 1.5 * entry.text.fontSize) < .01, 'the deck\'s size');
+  }
+  for (const entry of listOf(compose(deck, 1)).text.listEntries) {
+    assert.equal(entry.marker.text, '•', 'a type at a nearer level sets the marker whole');
+    assert.equal(entry.marker.paint, undefined);
+  }
 });
 
 test('chip "none" is shape none: the glyph alone; a deck\'s "none" holds until a slide sets a chip', () => {

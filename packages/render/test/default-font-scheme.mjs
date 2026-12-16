@@ -36,9 +36,13 @@ assert.deepEqual(families(toSvg(noDesign, 1, {fonts: visual})), families(measure
 assert.deepEqual(visual.registry.substitutions, []);
 const metric = await loadFonts({ pack: 'office' });
 for (const deck of [custom, noDesign]) assert.deepEqual(families(toSvg(deck, 1, {fonts: metric})), families(measured));
-// With only the base pack the default's face is not loaded, so measured preview fails explicitly.
+// With only the base pack the default's face is not loaded, so measured preview fails explicitly under the metric policy.
 const baseMetric = await loadFonts({ pack: 'base', substitutionPolicy: 'metric' });
 for (const deck of [custom, noDesign]) assert.throws(() => toSvg(deck, 1, {fonts: baseMetric}), { code: 'font-unavailable' });
+// DD-29: under the visual policy the base pack's Roboto previews the default's families (their declared visual alternate).
+const baseVisual = await loadFonts({ pack: 'base', substitutionPolicy: 'visual' });
+for (const deck of [custom, noDesign]) assert.deepEqual(families(toSvg(deck, 1, {fonts: baseVisual})), ['Roboto, sans-serif']);
+assert.ok(baseVisual.registry.substitutions.every(item => item.requestedFamily === 'Figtree' && item.resolvedFamily === 'Roboto' && item.compatibility === 'visual'));
 
 console.log('shared engine default font scheme (Figtree): estimated and measured previews match the no-design path');
 

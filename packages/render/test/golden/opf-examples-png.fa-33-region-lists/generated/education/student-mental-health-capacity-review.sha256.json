@@ -1,0 +1,53 @@
+{
+  "deck": "generated/education/student-mental-health-capacity-review.opf.json",
+  "entries": {
+    "generated/education/student-mental-health-capacity-review.opf.json#0": {
+      "sha256": "99d308c5127047e20d54e774e85bd4124364efa1acc856fa4093ac506fabf874",
+      "bytes": 6409
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#1": {
+      "sha256": "186cec9a229665be50a3a0d278096106fcf3d48a744c8160a1574a9fc8284182",
+      "bytes": 6350
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#2": {
+      "sha256": "b250439358c89ee87e45849a438f55f033017e0372ec2978daf41994fb784e43",
+      "bytes": 7904
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#3": {
+      "sha256": "39d19dd8b0aca0105b825d885322b18642371ec94ef2a941e5dc6639b3bdbed5",
+      "bytes": 9762
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#4": {
+      "sha256": "1d5868940c3fec617ba9609640e096a90a63e01b79e364f793d627a387ddb2e4",
+      "bytes": 6830
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#5": {
+      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
+      "bytes": 3228
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#6": {
+      "sha256": "7ef8a23e7c7a083aa37add02220b71c17a56e4cd3926dddfa6e0525c78536c20",
+      "bytes": 11522
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#7": {
+      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
+      "bytes": 8010
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#8": {
+      "sha256": "0a654af14aa0ee524cb4a2f41fb1ceb5f75cb302b3cba3b0170c17be2d92957d",
+      "bytes": 9410
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#9": {
+      "sha256": "cf5c4a6649db89f1922c9db96b0da7962513acd45d3053eed70b11946f55c9cc",
+      "bytes": 5735
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#10": {
+      "sha256": "20688b1730b54a8aa1e2c36f664fd02ac91b556f25d6cc6409ec94a44cd2f4cd",
+      "bytes": 5646
+    },
+    "generated/education/student-mental-health-capacity-review.opf.json#11": {
+      "sha256": "46f2f235b49e98374ce7f7817f01b8ab4647f15c349a05b355ac0e71105927e7",
+      "bytes": 6500
+    }
+  }
+}

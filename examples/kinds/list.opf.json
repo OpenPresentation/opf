@@ -1,0 +1,256 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: list",
+  "description": "Slide-kind gallery for list: three treatments of one list: the heading in a column beside ruled rows, a plain list, and a list led by icons. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "beside",
+      "layout": "list-beside",
+      "title": "What cafes asked for",
+      "subtitle": "From 31 wholesale customers.",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Smaller bags",
+              "description": "One kilo goes stale before it is used."
+            },
+            {
+              "text": "A fixed roast day",
+              "description": "So orders can follow the week."
+            },
+            {
+              "text": "Tasting notes",
+              "description": "Staff want words for each coffee."
+            }
+          ]
+        }
+      ],
+      "notes": "Treatment 1 of 3: the heading in a start column, the points as ruled rows beside it (list-beside)."
+    },
+    {
+      "id": "plain",
+      "layout": "list",
+      "title": "What cafes asked for",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Smaller bags",
+              "description": "One kilo goes stale before it is used."
+            },
+            {
+              "text": "A fixed roast day",
+              "description": "So orders can follow the week."
+            },
+            {
+              "text": "Tasting notes",
+              "description": "Staff want words for each coffee."
+            }
+          ]
+        }
+      ],
+      "notes": "Treatment 2 of 3: a plain list under its title (list): a label and one line per point."
+    },
+    {
+      "id": "icons",
+      "layout": "list",
+      "title": "What cafes asked for",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Smaller bags",
+              "description": "One kilo goes stale before it is used.",
+              "icon": "lucide:package"
+            },
+            {
+              "text": "A fixed roast day",
+              "description": "So orders can follow the week.",
+              "icon": "lucide:calendar-check"
+            },
+            {
+              "text": "Tasting notes",
+              "description": "Staff want words for each coffee.",
+              "icon": "lucide:message-circle"
+            }
+          ]
+        }
+      ],
+      "notes": "Treatment 3 of 3: the same list led by icons from one set (list with icons)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "list-beside": {
+          "name": "List beside",
+          "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "listStyle": "rows"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list-beside.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

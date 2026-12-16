@@ -5,6 +5,8 @@
 //   glyph    a monochrome icon: core's placed path commands (M, L, C, Z) as one custom geometry (a:custGeom) per part, in core's glyph
 //            color: filled, or stroked at the part's width with its caps and joins and no fill, or both. Editable in PowerPoint.
 //   picture  a multicolor SVG icon: an SVG picture over its PNG fallback, as pictures are, contained in the chip's square, with no chip
+//   mark     FR-16: a slide's heading mark (`slides.N.icon`, icon.mark) has no chip (core's chip shape `none`): its glyph or picture fills
+//            its box; FR-12: a slide `chip` with a shape draws the mark on that chip, as a group's icon
 //
 // The chip and the glyph name their color by its theme slot where the deck theme holds it (`a:schemeClr val="accent1"` with core's
 // lumMod and lumOff for the chip's tint), so the icon recolors with the theme in PowerPoint; a literal sRGB otherwise. Every shape carries
@@ -171,7 +173,8 @@ export function restoreIcons(document, references) {
 const isChipValue = value => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value));
 
 /**
- * FR-12: the `chip` values along an icon's path in the authored slide (the slide's design.chip at `slides.N.design`, then its entry or
+ * FR-12: the `chip` values along an icon's path in the authored slide (the slide's design.chip at `slides.N.design`, the slide's own
+ * `chip` for its mark at `slides.N`, then its entry or
  * metric, its list or block and the groups around it), by the path of the level that writes one (`slides.N…`), for the icon's tag;
  * undefined when none does. The deck's and the theme's design.chip travel with the deck's design.
  */
@@ -181,6 +184,8 @@ export function iconChipLevels(slide, slideIndex, iconPath) {
   const chips = {}, steps = iconPath.slice(prefix.length + 1).split('.').slice(0, -1);
   let node = slide, at = prefix;
   if (isChipValue(slide?.design?.chip)) chips[`${prefix}.design`] = structuredClone(slide.design.chip);
+  // FR-12 with FR-16: the slide's own `chip`, the chip of its mark (`slides.N.icon`).
+  if (iconPath === `${prefix}.icon` && isChipValue(slide?.chip)) chips[prefix] = structuredClone(slide.chip);
   for (const step of steps) {
     node = Array.isArray(node) ? node[Number(step)] : node?.[step];
     at = `${at}.${step}`;

@@ -7,7 +7,7 @@ import "@openpresentation/opf/precompiled";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { GetPromptResult, ReadResourceResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { catalogDisplay, gallery } from "@openpresentation/gallery";
-import { type Catalog, type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, catalogDisplayKinds, catalogKinds, ensureDiagrams, ensureIcons, ensureShapes, schemaEntries, stringify, validate } from "@openpresentation/opf";
+import { type Catalog, type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, catalogDisplayKinds, catalogKinds, ensureDiagrams, ensureIcons, ensureShapes, schemaEntries, starterDeck, stringify, validate } from "@openpresentation/opf";
 import { fromMarkdown, toMarkdown } from "@openpresentation/opf/markdown";
 import { presetAspect } from "@openpresentation/opf/composition";
 import { getAtPointer } from "@openpresentation/opf/patch";
@@ -303,6 +303,9 @@ const INSTRUCTIONS = `OPF (Open Presentation Format) is a JSON format for slide 
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown), call validate_deck, fix the findings (each has a rule id, a JSON Pointer path and a hint), repeat until ok. convert changes a deck between JSON, YAML and Markdown. Validation is not proof of how a deck looks: it does not render.`;
 
+/** DD-14: the design standard for authors and models, a reference of the opf-author skill (its path under the skill). */
+const DESIGN_STANDARD = "references/design-standard.md";
+
 const INSTRUCTIONS_SHOW = "To show the user a deck, call show_deck: in a client that supports MCP Apps it opens the OPF viewer (Preview, Source and Both), where the user can edit it; their edits come back to you as context, and you continue from that version. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).";
 const INSTRUCTIONS_IN_PLACE = "Where the client offers the viewer's own tools (read_deck, select_slide, edit_deck), change the deck that is already open with them instead of sending a new one: read_deck, then edit_deck with its revision. A new show_deck for the same deck (the same id, or with no id the same name) replaces the viewer that shows it; open_editor opens the viewer's editor with a starter or example deck.";
 const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state and reads no files.
@@ -492,17 +495,21 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			const chosen = scored.length ? scored.slice(0, count).map((item) => ({ id: item.id, record: item.record })) : fallback.flatMap((id) => (records.find(([key]) => key === id) ? [{ id, record: (records.find(([key]) => key === id) as [string, Record<string, unknown>])[1] }] : []));
 			return chosen.map((item): Record<string, unknown> => ({ ...brief(item.id, item.record), uri: URI.record(kebab(kind), item.id) }));
 		};
-		const layouts = pick("layouts", 3, ["title", "two-column", "chart"]);
-		const themes = pick("themes", 2, Object.keys(recordsOf("themes").records).slice(0, 2));
+		const layouts = pick("layouts", 3, ["cover-split", "numbers", "chart-beside"]);
+		// DD-14: the default theme first when the goal names none.
+		const themes = pick("themes", 2, ["studio", "gazette", ...Object.keys(recordsOf("themes").records)].slice(0, 2));
+		// DD-14: the design standard, a reference of the authoring skill, is part of the path whenever a deck gets written.
+		const designStandard = skills.some((skill) => skill.name === "opf-author") && sources.skills["opf-author"]?.[DESIGN_STANDARD] !== undefined;
 		const validateArguments: Record<string, unknown> = processDecks ? { document: "<your deck: a JSON object, or its text>", failOn: "warning" } : { document: "<your deck: a JSON object, or its text>" };
 		let step = 0;
 		const steps: Record<string, unknown>[] = [
 			{ step: ++step, action: "Read the format card: the whole authoring surface on one page.", why: "Every later step assumes its vocabulary.", uri: URI.doc("format-card") },
 			...skills.map((skill) => ({ step: ++step, action: `Read the ${skill.name} skill: ${skill.use}.`, why: "It says how to do this well, and where OPF and its renderers differ.", uri: skill.uri })),
+			...(designStandard ? [{ step: ++step, action: "Read the design standard: the measured ranges of a designed deck (words per slide, grounds by slide role, pictures, one accent), the three themes and a ten-slide plan.", why: "A deck that names a theme and a layout per slide, and keeps to these ranges, looks designed without any styling. Each theme's showcase deck is examples/showcase/<theme>/ in the OPF repository.", uri: URI.skill(`opf-author/${DESIGN_STANDARD}`) }] : []),
 			...found.map((hit) => ({ step: ++step, action: `Read ${hit.title}.`, why: hit.snippet, uri: hit.uri })),
 			...(asked ? [] : [{ step: ++step, action: "Read how OPF works: the document model, content shapes, catalog resolution and validation.", why: "The mental model behind the format card.", uri: URI.doc("how-opf-works") }]),
 			...(examples.length ? [{ step: ++step, action: `Open ${examples.length === 1 ? "an example deck" : "the example decks"} closest to the goal (${examples.map((example) => example.slug).join(", ")}) and copy their shapes.`, why: "Every example is valid OPF; the fastest way to see a working shape.", uri: (examples[0] as { uri: string }).uri }] : []),
-			{ step: ++step, action: `Choose layouts and a theme from the default catalog${layouts.length ? ` (suggested: ${layouts.map((layout) => layout.id).join(", ")}; theme ${themes.map((theme) => theme.id).join(" or ")})` : ""}. Read a layout's regions to see what it accepts.`, why: "A deck refers to catalog records by id; layouts bind content by kind.", tool: "search_catalog", arguments: { kind: "layouts", ...(words.length ? { query: words.slice(0, 3).join(" ") } : {}) } },
+			{ step: ++step, action: `Choose layouts and a theme from the default catalog${layouts.length ? ` (suggested: ${layouts.map((layout) => layout.id).join(", ")}; theme ${themes.map((theme) => theme.id).join(" or ")})` : ""}. Read a layout's regions to see what it accepts.`, why: "A deck refers to catalog records by id; layouts bind content by kind. A deck that names no theme draws as studio.", tool: "search_catalog", arguments: { kind: "layouts", ...(words.length ? { query: words.slice(0, 3).join(" ") } : {}) } },
 			{ step: ++step, action: "Look up any field you are unsure of in the schema instead of guessing.", why: "The schema is authoritative; unknown keys are findings.", tool: "get_schema", arguments: { name: "Chart" } },
 			processDecks
 				? { step: ++step, action: "Write the deck (JSON; YAML or Markdown also work), then validate it and fix every finding until ok. Repeat.", why: "failOn warning also asks you to fix contrast, alt text and layout warnings, not only errors.", tool: "validate_deck", arguments: validateArguments }
@@ -948,21 +955,13 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 
 		// The direct entry point (Claude's Artifacts, a pinned app): the viewer's editor with a deck to edit at once, from no arguments.
 		const STARTER_TITLE = "Untitled deck";
-		const starterDeck = (title: string) => ({
-			name: title,
-			language: "en-US",
-			slides: [
-				{ id: "opening", title, blocks: [{ text: "Select any text on the slide to change it, or switch to Source to edit the whole deck." }] },
-				{ id: "points", title: "Three points to make", blocks: [{ items: ["The first point", "The second point", "The third point"] }] },
-			],
-		});
 		const exampleList = () => sources.examples.map((example) => ({ slug: example.slug, name: ((example.deck as { name?: unknown }).name as string | undefined) ?? null }));
 		server.registerTool(
 			"open_editor",
 			{
 				title: "OpenPresentation",
 				description:
-					"Create and edit slide decks in OpenPresentation: a starter deck (optionally with a title), or one of the bundled example decks by slug.\nAll inputs are optional; with none it opens a two-slide starter deck. In the editor the user can edit it at once, open a local OPF file, browse bundled examples, or paste a deck into Source. In a client that supports MCP Apps the viewer's own tools (read_deck, select_slide, edit_deck) then read and change that deck in place. list_examples lists the slugs. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both.",
+					"Create and edit slide decks in OpenPresentation: a starter deck (optionally with a title), or one of the bundled example decks by slug.\nAll inputs are optional; with none it opens the seven-slide starter deck (cover, agenda, one idea, numbers, a chart, a statement, closing; its words say what goes where). In the editor the user can edit it at once, open a local OPF file, browse bundled examples, or paste a deck into Source. In a client that supports MCP Apps the viewer's own tools (read_deck, select_slide, edit_deck) then read and change that deck in place. list_examples lists the slugs. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both.",
 				inputSchema: {
 					example: z.string().max(100).optional().describe("A bundled example deck to open, by slug (list_examples). Leave it out for the starter deck."),
 					title: z.string().max(120).optional().describe('The deck\'s name: the starter deck\'s title, or a new name for the example. Default "Untitled deck" for the starter deck.'),
@@ -989,7 +988,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				const found = example === undefined ? undefined : sources.examples.find((item) => item.slug === example);
 				const named = title?.trim();
 				const name = named || STARTER_TITLE;
-				const deck = (found ? structuredClone(found.deck) : starterDeck(name)) as Record<string, unknown>;
+				// Core's starter (DD-08), the deck opf create writes: a title names the deck and its cover slide.
+				const deck = (found ? structuredClone(found.deck) : starterDeck(named ? { title: named } : { name })) as unknown as Record<string, unknown>;
 				// A title with an example renames the example deck (its slides keep their own titles).
 				if (found && named) deck.name = named;
 				const viewer = await viewerKey(session, deck.id, deck.name);
@@ -1262,7 +1262,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			messages: [
 				userText(
 					[
-						"Author an OPF presentation from this brief. Write ordinary JSON (a presentation is { \"name\", \"slides\": [...] }), preserve the facts I give you and invent none, and keep to the format card and authoring skill below.",
+						"Author an OPF presentation from this brief. Write ordinary JSON (a presentation is { \"name\", \"slides\": [...] }), preserve the facts I give you and invent none, and keep to the format card, the authoring skill and the design standard below.",
+						"Design: name one theme in design.theme (studio is the default; night for a dark deck, gazette for an editorial one), give every slide a layout, and set no colors, font sizes, header or footer. Follow the design standard: 15 to 36 words on a slide, the role layouts for the opener, one divider, one statement and the closing, a picture on at least four slides in ten when I gave you pictures, and no layout twice in a row. Each theme's showcase deck (examples/showcase/<theme>/ in the OPF repository) is the model.",
 						`Brief: ${brief}`,
 						...(audience ? [`Audience: ${audience}`] : []),
 						...(slides ? [`Length or structure: ${slides}`] : []),
@@ -1271,6 +1272,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				),
 				...resourceMessage(URI.doc("format-card"), formatCard, "text/markdown"),
 				...resourceMessage(URI.skill("opf-author"), skill("opf-author"), "text/markdown"),
+				...resourceMessage(URI.skill(`opf-author/${DESIGN_STANDARD}`), sources.skills["opf-author"]?.[DESIGN_STANDARD], "text/markdown"),
 			],
 		}),
 	);

@@ -1,0 +1,45 @@
+{
+  "deck": "generated/business-functions/employee-town-hall-run-of-show.opf.json",
+  "entries": {
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#0": {
+      "sha256": "c495716a9edb7280d3ed5e8e6160c60056c783d9931b11dd94124cf0693c8364",
+      "bytes": 5363
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#1": {
+      "sha256": "894bd1f91f48aac4d71117a27d6ccb24db45eb1170c7cdce6ca294e04e734202",
+      "bytes": 7219
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#2": {
+      "sha256": "77cb20b874747103f570bdbc2fd3b6cfddc3d45d4e44bba6e714e846bb5470b3",
+      "bytes": 5447
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#3": {
+      "sha256": "fe70740b9a9aef4729557b6a7fd1d34821cdf50a0aefe9d69c1d565fed5055bd",
+      "bytes": 8796
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#4": {
+      "sha256": "c02c4eca4478c155a36e41103cb698e9af749a475c543c77fd7e45ee68e1dc80",
+      "bytes": 8230
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#5": {
+      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
+      "bytes": 3577
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#6": {
+      "sha256": "75e1edd801c7a1031e743f7d68f8a692ec6e161b8e3c7d8f6a3fdbecb9722286",
+      "bytes": 11446
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#7": {
+      "sha256": "4bc114ece53717644f7567114cc53200e660557a71890378395a6a8ff247323d",
+      "bytes": 6917
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#8": {
+      "sha256": "69fff315b3147fe3a19fd1f247e20f56a62c806c3595cb253ca2ee840590a248",
+      "bytes": 10716
+    },
+    "generated/business-functions/employee-town-hall-run-of-show.opf.json#9": {
+      "sha256": "b7dbf6f23b0b47be88562051ebef69ab262cb52b6a687e60d50ffb45aa510a82",
+      "bytes": 6050
+    }
+  }
+}
