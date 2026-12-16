@@ -129,7 +129,7 @@ export interface DesignHints {
   subtitle?: SubtitleStyle;
   /**
    * FR-13: the look of the slide tag (design.tag), each field resolved on its own. Absent when no level sets any field, so the engine
-   * default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_TRACKING where the script has case).
+   * default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_LETTER_SPACING where the script has case).
    */
   tag?: TagStyle;
   /** OPF 0.38: whether the slide is an opener (its layout record says `opener: true`), so design.opener styles its title and subtitle. */

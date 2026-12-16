@@ -30,7 +30,7 @@
             "South"
           ],
           "caps": "small",
-          "tracking": 0.08,
+          "letterSpacing": 0.08,
           "fontWeight": 600
         }
       ],
@@ -45,7 +45,7 @@
             {
               "text": "Draft",
               "caps": "all",
-              "tracking": 0.12
+              "letterSpacing": 0.12
             }
           ],
           "fontWeight": 500,

@@ -41,12 +41,12 @@ for (const direction of ['ltr', 'rtl']) {
   });
 }
 
-test('LH-135: the label is the metric eyebrow: bold capitals with tracking, flagged for the engines', () => {
+test('LH-135: the label is the metric eyebrow: bold capitals with letterSpacing, flagged for the engines', () => {
   const [first] = metrics(three());
   assert.equal(first.metricLayout.eyebrow, true);
   const label = part(first, 'label');
   assert.equal(label.style.caps, true);
-  assert.ok(label.style.tracking > 0);
+  assert.ok(label.style.letterSpacing > 0);
   assert.equal(label.style.fontWeight, 700);
   assert.equal(label.fit.fontSize, EYEBROW_TAG_SIZE);
   assert.equal(first.metricLayout.alignment, 'left');

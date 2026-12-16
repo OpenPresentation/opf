@@ -665,7 +665,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   whole body is one such message takes the accent surface on a light deck, where the accent is calm enough to fill a slide (docs/design-resolution.md, "A message-only slide").
 - **Pricing tiers (LH-135).** A slide whose body is 2 to 5 groups, each a metric with a `label` followed by a list or text (a
   tier's name, price and what it includes), draws each group as one card of its region's cell, in one row: the label is the
-  metric's eyebrow (bold capitals with tracking, at the tag's 22 px, in the eyebrow's color; `MetricLayout.eyebrow`), the price
+  metric's eyebrow (bold capitals with letter spacing, at the tag's 22 px, in the eyebrow's color; `MetricLayout.eyebrow`), the price
   under it at display size (80 to 96 px, 96 to 128 px for two tiers, stepped down to the one line the card holds, so "$49" and
   "$1,200/mo" never split), then the description and the details, from the top of the card. The cards share one top edge and one
   height (LH-22's full-height cards) and every item of a tier shares the tier's `frameBox`, so a card is drawn once. The prices that

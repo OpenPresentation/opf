@@ -1,4 +1,4 @@
-// FR-13: the typography keys in PowerPoint. Export writes caps as cap="all" or cap="small", tracking as spc (hundredths of a point), a
+// FR-13: the typography keys in PowerPoint. Export writes caps as cap="all" or cap="small", letterSpacing as spc (hundredths of a point), a
 // weight of 600 and up as b="1" and a weight the font policy names a face for as that face (Segoe UI Light, Arial Black) with b="0",
 // and a shape's paragraphSpacing as a:spcBef. Import reads them back, with the block and overlay defaults, the run weights and
 // design.tag restored from the export's own records.
@@ -20,13 +20,13 @@ const deck = {
   design: {fontScheme: 'aptos', tag: {fontSize: 15, fontWeight: 500, color: 'textSecondary', letterSpacing: 0, caps: 'none'}},
   slides: [
     {tag: 'Quarterly review', title: 'A quiet title', blocks: [
-      {text: ['Plain then ', {text: 'Section label', caps: 'all', tracking: 0.12}, ' and ', {text: 'Small Caps', caps: 'small'}, ' and ',
+      {text: ['Plain then ', {text: 'Section label', caps: 'all', letterSpacing: 0.12}, ' and ', {text: 'Small Caps', caps: 'small'}, ' and ',
         {text: 'light', fontFamily: 'Segoe UI', fontWeight: 300}, ' and ', {text: 'black', fontFamily: 'Arial', fontWeight: 900}, ' and ',
         {text: 'semibold', fontWeight: 600}, ' and ', {text: 'thin', fontWeight: 300}]},
       {text: 'Orders held steady.\nMargins rose.', lineSpacing: 1.3, paragraphSpacing: 0.6, fontWeight: 300, caps: 'small'},
-      {items: ['North region', ['South ', {text: 'region', fontWeight: 600}]], caps: 'small', tracking: 0.06},
+      {items: ['North region', ['South ', {text: 'region', fontWeight: 600}]], caps: 'small', letterSpacing: 0.06},
     ],
-    shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', fontWeight: 500, tracking: 0.1, paragraphSpacing: 0.5}]},
+    shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', fontWeight: 500, letterSpacing: 0.1, paragraphSpacing: 0.5}]},
     {title: ['A ', {text: 'tagged', caps: 'small'}, ' title'], tag: [{text: 'Draft', caps: 'small'}, ' notes'], text: 'Body'},
   ],
 };
@@ -35,13 +35,13 @@ const diagnostics = [];
 const bytes = await toPptx(structuredClone(deck), {fonts, onDiagnostic: item => diagnostics.push(item)});
 const xml = slideXml(bytes);
 
-// 1. Export: caps, tracking, weight faces, bold from 600 and the shape's paragraph spacing.
+// 1. Export: caps, letterSpacing, weight faces, bold from 600 and the shape's paragraph spacing.
 {
   // A weight with no named face in the font policy is written regular or bold, reported once per family and weight; a named face is not.
   const lost = diagnostics.filter(item => item.code === 'export-lossy' && item.feature === 'font-weight').map(item => `${item.fontFamily} ${item.weight}>${item.drawnWeight}`).sort();
   assert.deepEqual(lost, ['Aptos 300>400', 'Aptos 500>400', 'Aptos 600>700']);
   const tracked = [...xml.matchAll(/<a:rPr\b[^>]*\bsz="(\d+)"[^>]*\bspc="(\d+)"[^>]*\bcap="all"/g)];
-  assert.ok(tracked.some(([, size, spc]) => Number(spc) === Math.round(0.12 * Number(size))), 'tracking 0.12 em is spc of 0.12 of the size');
+  assert.ok(tracked.some(([, size, spc]) => Number(spc) === Math.round(0.12 * Number(size))), 'letterSpacing 0.12 em is spc of 0.12 of the size');
   assert.match(xml, /<a:rPr\b[^>]*\bcap="small"/);
   for (const face of ['Segoe UI Light', 'Arial Black']) {
     const [properties] = runProperties(xml, face);
@@ -52,7 +52,7 @@ const xml = slideXml(bytes);
   assert.match(ownProperties('semibold'), /\bb="1"/, 'weight 600 is bold');
   assert.doesNotMatch(ownProperties('thin'), /\bb="1"/, 'weight 300 without a named face is not bold');
   assert.match(xml, /<a:spcBef><a:spcPts val="\d+"\/><\/a:spcBef>/, "the shape's paragraph spacing is space before");
-  // design.tag: no capitals and no tracking on the tag; its color is the text's secondary color, not the primary one.
+  // design.tag: no capitals and no letterSpacing on the tag; its color is the text's secondary color, not the primary one.
   const tag = slideXml(bytes).match(/<a:rPr\b[^>]*>(?:(?!<\/a:rPr>)[^])*?<\/a:rPr><a:t>Quarterly review<\/a:t>/);
   assert.ok(tag, 'the tag is written as authored (no capitals)');
   assert.doesNotMatch(tag[0], /\bcap=|\bspc=/);
@@ -67,14 +67,14 @@ const xml = slideXml(bytes);
   const [first, second] = back.slides;
   assert.deepEqual(blocksOf(first.blocks.slice(0, 2)), blocksOf(deck.slides[0].blocks.slice(0, 2)));
   // A list keeps its block keys (not repeated on its runs); a list run's weight without a named face is a documented loss: 600 reads as bold.
-  assert.deepEqual(first.blocks[2], {items: ['North region', ['South ', {text: 'region', bold: true}]], caps: 'small', tracking: 0.06});
-  assert.deepEqual(first.shapes.map(({shape, text, fontWeight, tracking, paragraphSpacing}) => ({shape, text, fontWeight, tracking, paragraphSpacing})),
-    deck.slides[0].shapes.map(({shape, text, fontWeight, tracking, paragraphSpacing}) => ({shape, text, fontWeight, tracking, paragraphSpacing})));
+  assert.deepEqual(first.blocks[2], {items: ['North region', ['South ', {text: 'region', bold: true}]], caps: 'small', letterSpacing: 0.06});
+  assert.deepEqual(first.shapes.map(({shape, text, fontWeight, letterSpacing, paragraphSpacing}) => ({shape, text, fontWeight, letterSpacing, paragraphSpacing})),
+    deck.slides[0].shapes.map(({shape, text, fontWeight, letterSpacing, paragraphSpacing}) => ({shape, text, fontWeight, letterSpacing, paragraphSpacing})));
   assert.deepEqual([second.title, second.tag], [deck.slides[1].title, deck.slides[1].tag]);
   assert.deepEqual(notes.filter(item => /font-weight|text-style/.test(item.code ?? '')), []);
 }
 
-// 3. A native file: cap, spc and a policy weight face on a plain text box read as run caps, tracking and family.
+// 3. A native file: cap, spc and a policy weight face on a plain text box read as run caps, letterSpacing and family.
 {
   const PptxGenJS = (await import('../vendor/pptxgenjs/pptxgen.es.js')).default;
   const pptx = new PptxGenJS();
@@ -87,7 +87,7 @@ const xml = slideXml(bytes);
   const back = await fromPptx(await pptx.write({outputType: 'uint8array'}));
   // The only text box of the slide is read as its title.
   const runs = [back.slides[0].title].flat().filter(run => typeof run === 'object');
-  assert.deepEqual(runs.map(({caps, tracking}) => [caps, tracking]), [['all', 0.15], ['small', undefined]]);
+  assert.deepEqual(runs.map(({caps, letterSpacing}) => [caps, letterSpacing]), [['all', 0.15], ['small', undefined]]);
 }
 
 // 4. A run weight with no named face keeps its weight in body text through the export's style record; a title run without one is
@@ -130,10 +130,10 @@ const xml = slideXml(bytes);
   assert.deepEqual(found.filter(item => item.code === 'export-lossy'), [], 'a named face of a bundled family keeps its weight');
 }
 
-// 7. Author tracking survives a line break and an arrow (only a joining script drops it): every run of both texts writes spc.
+// 7. Author letterSpacing survives a line break and an arrow (only a joining script drops it): every run of both texts writes spc.
 {
   const spaced = {name: 'Spaced', language: 'en-US', design: {fontScheme: 'aptos'}, slides: [
-    {title: 'T', blocks: [{text: 'OVERVIEW\nSecond paragraph', tracking: 0.12}, {text: 'PLAN → BUILD', tracking: 0.12}]},
+    {title: 'T', blocks: [{text: 'OVERVIEW\nSecond paragraph', letterSpacing: 0.12}, {text: 'PLAN → BUILD', letterSpacing: 0.12}]},
   ]};
   const out = slideXml(await toPptx(structuredClone(spaced), {fonts}));
   for (const line of ['OVERVIEW', 'Second paragraph', 'PLAN → BUILD']) {

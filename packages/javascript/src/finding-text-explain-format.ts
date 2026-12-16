@@ -59,7 +59,7 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Plan", blocks: [{ shape: "roundRect", text: "Launch", fill: "accent2" }] },
   ),
   "opf/text-option-unsupported-payload": ex(
-    "Move the typography option onto a block with text (or a list, for `fontWeight`, `tracking` and `caps`), or onto a run of that text. A picture, chart, table or metric has no text for it to set.",
+    "Move the typography option onto a block with text (or a list, for `fontWeight`, `letterSpacing` and `caps`), or onto a run of that text. A picture, chart, table or metric has no text for it to set.",
     { title: "Revenue", blocks: [{ chart: CHART, fontWeight: 300 }] },
     { title: "Revenue", blocks: [{ chart: CHART }, { text: "Up 12% on the year", fontWeight: 300 }] },
   ),

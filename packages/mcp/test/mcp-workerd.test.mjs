@@ -54,7 +54,7 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 200 bytes under the gzip one. All three come back to the 3% headroom policy, rounded up to 1,000 bytes: 7,994,000, 5,115,000 and
 	// 1,339,000.
 	// FR-13 (typography keys), measured on 2026-12-05 (vetoable): the schema, validator and composition gain the run and block keys
-	// fontWeight, tracking, caps, lineSpacing and paragraphSpacing, design.tag and the warnings text-option-ignored and tag-size-raised, and
+	// fontWeight, letterSpacing, caps, lineSpacing and paragraphSpacing, design.tag and the warnings text-option-ignored and tag-size-raised, and
 	// the lean Worker measures 7,957,612 unminified / 5,087,435 minified / 1,341,938 gzip bytes on the branch after its schema review (no MCP
 	// source changed), against 7,872,728 / 5,026,688 / 1,331,164 on origin/main dadecefc9: 2,938 bytes over the gzip ceiling above, 0.5% under
 	// the unminified one and 0.5% under the minified one. All three come back to the 3% headroom policy, rounded up to 1,000 bytes:

@@ -1,4 +1,4 @@
-// FR-13: a run's fontWeight, tracking and caps at every place a TextRun goes (the tag, title, subtitle and text of a slide, a block's text,
+// FR-13: a run's fontWeight, letterSpacing and caps at every place a TextRun goes (the tag, title, subtitle and text of a slide, a block's text,
 // list entries and their descriptions, bullets, a footnote, a reference, a quote, a table header and cell, a caption, and a text variable
 // used whole), drawn by the preview and written by the PPTX export: capitals, letter spacing and the weight's face in the SVG, and
 // cap="all", spc and b="1" (weight 600 of a family with no named 600 face) on the native run (a quote's opening mark shares its first run).

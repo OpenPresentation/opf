@@ -117,7 +117,7 @@ const INVALID_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF￾￿]
  * Write a core text fit (plain `fit.lines` with optional `sourceLines`/`placement`, or a rich fit
  * with `richLines`) as one native text box per line at `box`, named `${objectName} line N` and
  * recorded in `tags` with `record` plus the line's position and source boundary. `helpers` are the
- * exporter's private text helpers (textBoxOptions, nativeFontOptions, eyebrowOptions for FR-13's capitals and tracking, exportColor, nativeColor).
+ * exporter's private text helpers (textBoxOptions, nativeFontOptions, eyebrowOptions for FR-13's capitals and letterSpacing, exportColor, nativeColor).
  */
 export function addFitLines(slide, value, fit, box, context, helpers, {objectName, record, tags, align = 'left', color, fontFamily, error}) {
   const text = typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? run : run.text).join('');

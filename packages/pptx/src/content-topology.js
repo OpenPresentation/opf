@@ -25,7 +25,7 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell} from '@openpresentation/opf/compo
 //            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   emph = the block's or group's authored `emphasis` (true or false, LH-06), restored onto it
-//   typo = the block's own typography (FR-13): {fontWeight?, tracking?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
+//   typo = the block's own typography (FR-13): {fontWeight?, letterSpacing?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
 //          native runs carry the look, so a run key equal to the block's default comes back on the block alone
 //   size = a shape leaf's authored size (FR-21, the payload key BLOCK_SIZE_KEY), restored onto it; a picture's size is in its OPF_IMAGE_V1 tag
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
@@ -538,7 +538,7 @@ export const rootFields = topology => topology.fields ?? [{field: topology.field
 // FR-13: a block's typography keys (opf.schema.json ContentPayload), each with the schema's range.
 export const TYPOGRAPHY = Object.freeze({
   fontWeight: value => Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0,
-  tracking: value => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5,
+  letterSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5,
   caps: value => value === 'all' || value === 'small' || value === 'none',
   lineSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0.7 && value <= 3,
   paragraphSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 4,
@@ -548,7 +548,7 @@ export function blockTypography(block) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 // The imported runs carry the block's look on every run (the export writes it there): a run key that equals what the block gives
-// (its weight, and the bold flag that weight writes, its tracking, its caps) is the block's, so the run drops it; runs left with
+// (its weight, and the bold flag that weight writes, its letterSpacing, its caps) is the block's, so the run drops it; runs left with
 // text only join back into a string.
 export function restoreTypography(payload, typo) {
   Object.assign(payload, clone(typo));
@@ -559,14 +559,14 @@ export function restoreTypography(payload, typo) {
       const own = {...run};
       if (typo.fontWeight !== undefined && own.fontWeight === typo.fontWeight) delete own.fontWeight;
       if (typo.fontWeight !== undefined && own.fontWeight === undefined && own.bold === (typo.fontWeight >= 600)) delete own.bold;
-      if (typo.tracking !== undefined && own.tracking === typo.tracking) delete own.tracking;
+      if (typo.letterSpacing !== undefined && own.letterSpacing === typo.letterSpacing) delete own.letterSpacing;
       if (typo.caps !== undefined && (own.caps === typo.caps || (typo.caps === 'none' && own.caps === undefined))) delete own.caps;
       return Object.keys(own).length === 1 && typeof own.text === 'string' ? own.text : own;
     });
     return runs.every(run => typeof run === 'string') ? runs.join('') : runs;
   };
   if (payload.text !== undefined) payload.text = strip(payload.text);
-  // A list's items and bullets carry the block's caps, tracking and weight on every run once read back: an entry is a string, runs, or
+  // A list's items and bullets carry the block's caps, letterSpacing and weight on every run once read back: an entry is a string, runs, or
   // an object whose `text` is one of those.
   for (const key of ['items', 'bullets']) {
     if (!Array.isArray(payload[key])) continue;

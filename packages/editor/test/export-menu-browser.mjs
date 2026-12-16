@@ -77,11 +77,11 @@ try {
   assert.equal(await page.getByRole('menuitem').evaluateAll((nodes) => nodes.every((n) => n.tagName === 'BUTTON' && n.querySelector('svg[aria-hidden="true"]'))), true, 'menu items are real buttons with a decorative icon');
   const styles = await page.evaluate(() => {
     const label = getComputedStyle(document.querySelector('.opf-export-group-label')), meta = getComputedStyle(document.querySelector('.opf-export-item-meta'));
-    return { transform: label.textTransform, tracking: label.letterSpacing, mono: label.fontFamily, size: label.fontSize, metaMono: meta.fontFamily, metaSize: meta.fontSize };
+    return { transform: label.textTransform, letterSpacing: label.letterSpacing, mono: label.fontFamily, size: label.fontSize, metaMono: meta.fontFamily, metaSize: meta.fontSize };
   });
   assert.equal(styles.transform, 'uppercase', 'group labels are uppercased by CSS, not in the text');
   assert.equal(styles.size, '11px');
-  assert.equal(styles.tracking, '0.88px', '0.08em tracking');
+  assert.equal(styles.letterSpacing, '0.88px', '0.08em letterSpacing');
   assert.match(styles.mono, /Geist Mono|ui-monospace|Menlo|monospace/);
   assert.equal(styles.metaSize, '11px');
   await page.keyboard.press('Escape');

@@ -1026,7 +1026,7 @@
     "FontScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Typography selections used by the design system. The pair fields (major, minor) and refinement fields (type, app, scriptGroup) mirror font-scheme.schema.json (https://openpresentation.org/schema/opf-font-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML pairs (major, minor) - heading and body family names that round-trip directly to PowerPoint majorFont/minorFont entries.\n- Abstract roles (heading, body, accent, code) - OPF-specific font family names the engine maps onto the OOXML pair when serializing. Convenient for inline overrides and for adding accent/code roles that don't have a direct OOXML slot. Catalog records may also carry 'code' (for example the consolas and courier-new records); heading, body and accent are not part of the catalog record schema. A role is a family name only: weight, style and tracking come from the text styles, and PowerPoint has no numeric weight.\n\nIn design.fontScheme, 'id' resolves a fontSchemes record as the base; pair and role overrides on the same object take precedence over the resolved scheme. The string form of design.fontScheme is equivalent to setting only 'id'.",
+      "description": "Typography selections used by the design system. The pair fields (major, minor) and refinement fields (type, app, scriptGroup) mirror font-scheme.schema.json (https://openpresentation.org/schema/opf-font-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML pairs (major, minor) - heading and body family names that round-trip directly to PowerPoint majorFont/minorFont entries.\n- Abstract roles (heading, body, accent, code) - OPF-specific font family names the engine maps onto the OOXML pair when serializing. Convenient for inline overrides and for adding accent/code roles that don't have a direct OOXML slot. Catalog records may also carry 'code' (for example the consolas and courier-new records); heading, body and accent are not part of the catalog record schema. A role is a family name only: weight, style and letter spacing come from the text styles, and PowerPoint has no numeric weight.\n\nIn design.fontScheme, 'id' resolves a fontSchemes record as the base; pair and role overrides on the same object take precedence over the resolved scheme. The string form of design.fontScheme is equivalent to setting only 'id'.",
       "properties": {
         "id": {
           "$ref": "#/$defs/CatalogReference",
@@ -2896,9 +2896,9 @@
           "$ref": "#/$defs/FontWeight",
           "description": "The weight of the shape's text; a run's own fontWeight or bold wins."
         },
-        "tracking": {
-          "$ref": "#/$defs/TextTracking",
-          "description": "Letter spacing of the shape's text in em; a run's own tracking wins."
+        "letterSpacing": {
+          "$ref": "#/$defs/LetterSpacing",
+          "description": "Letter spacing of the shape's text in em; a run's own letterSpacing wins."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
@@ -3326,7 +3326,7 @@
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "TextBlockOption": {
-      "description": "A typography default of blocks that hold text (fontWeight, tracking, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).",
+      "description": "A typography default of blocks that hold text (fontWeight, letterSpacing, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).",
       "anyOf": [{ "required": ["text"] }, { "required": ["bullets"] }, { "required": ["items"] }]
     },
     "TextSpacingOption": {
@@ -3483,7 +3483,7 @@
         "fontWeight": {
           "$ref": "#/$defs/TextBlockOption"
         },
-        "tracking": {
+        "letterSpacing": {
           "$ref": "#/$defs/TextBlockOption"
         },
         "caps": {
@@ -3895,9 +3895,9 @@
           "$ref": "#/$defs/FontWeight",
           "description": "Blocks that hold text (text, bullets, items, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the block's role applies (400 for body text, 700 for a heading it draws)."
         },
-        "tracking": {
-          "$ref": "#/$defs/TextTracking",
-          "description": "Blocks that hold text. Letter spacing of the block's text in em; a run's own tracking wins."
+        "letterSpacing": {
+          "$ref": "#/$defs/LetterSpacing",
+          "description": "Blocks that hold text. Letter spacing of the block's text in em; a run's own letterSpacing wins."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
@@ -4627,9 +4627,9 @@
               "$ref": "#/$defs/FontWeight",
               "description": "The run's font weight, 100 (thin) to 900 (black) in steps of 100: 300 light, 400 regular, 500 medium, 600 semibold, 700 bold, 800 extra bold. It wins over 'bold' and over the block's fontWeight. See FontWeight for the face engines draw and what PowerPoint export writes. Works in every TextRun, in the preview and in PowerPoint export."
             },
-            "tracking": {
-              "$ref": "#/$defs/TextTracking",
-              "description": "Letter spacing of the run in em, between every two characters; the fit also reserves the space PowerPoint adds after the last. It wins over the block's tracking. It is dropped, with the warning opf/text-option-ignored, on text in a joining script (Arabic and the like) and on stacked text. Works in every TextRun, in the preview and in PowerPoint export."
+            "letterSpacing": {
+              "$ref": "#/$defs/LetterSpacing",
+              "description": "Letter spacing of the run in em, between every two characters; the fit also reserves the space PowerPoint adds after the last. It wins over the block's letterSpacing. It is dropped, with the warning opf/text-option-ignored, on text in a joining script (Arabic and the like) and on stacked text. Works in every TextRun, in the preview and in PowerPoint export."
             },
             "caps": {
               "$ref": "#/$defs/TextCaps",
@@ -4730,7 +4730,7 @@
       "description": "A font weight as CSS numbers it: 100 (thin) to 900 (black) in steps of 100; 400 is regular and 700 bold. Engines draw the family's face of that weight where the fonts they have hold one, else the nearest face they have (the preview reports a face it replaced once per family and weight, as the font-weight-substituted diagnostic). PowerPoint has no numeric weight: export writes b=\"1\" from 600 and b=\"0\" under it, and a weight other than 400 and 700 is written as the family's named face (\"Segoe UI Light\", \"Arial Black\") where OPF's font policy knows a face of that name; otherwise as the family with the bold flag, which PowerPoint draws regular (under 600) or bold (from 600), and export reports that once per family and weight (export-lossy). Import reads a named face back as the family and its weight.",
       "examples": [300, 500, 600, 800]
     },
-    "TextTracking": {
+    "LetterSpacing": {
       "type": "number",
       "minimum": -0.1,
       "maximum": 0.5,
@@ -4778,7 +4778,7 @@
           "description": "The title's color, drawn as given (engine default: the slide's text color)."
         },
         "letterSpacing": {
-          "$ref": "#/$defs/TextTracking",
+          "$ref": "#/$defs/LetterSpacing",
           "description": "The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
         },
         "caps": {
@@ -4826,7 +4826,7 @@
           "description": "An opener title's color, drawn as given (engine default: the slide's text color)."
         },
         "letterSpacing": {
-          "$ref": "#/$defs/TextTracking",
+          "$ref": "#/$defs/LetterSpacing",
           "description": "An opener title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
         },
         "caps": {
@@ -4888,7 +4888,7 @@
           "description": "The subtitle's color, drawn as given (engine default: the slide's secondary text color)."
         },
         "letterSpacing": {
-          "$ref": "#/$defs/TextTracking",
+          "$ref": "#/$defs/LetterSpacing",
           "description": "The subtitle's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the subtitle's runs."
         },
         "caps": {
@@ -4935,7 +4935,7 @@
     "TagStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the layout record's design.tag, then the deck's design.tag, then the theme's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em tracking where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, tracking or caps wins over this. Its fields are a run's keys in a run's units (design.tag is the tag's default run style), and each is resolved on its own, as every object-valued design key is. Only the slide tag takes it; labels the engine draws as eyebrows keep their own look.",
+      "description": "The look of the slide tag (the eyebrow over the title). Effective value, per field: the slide's design.tag, then the layout record's design.tag, then the deck's design.tag, then the theme's design.tag, then the engine default: 16.5 points, weight 700, the primary color (the slide's text color where the primary reads under 4.5:1 on the slide), capitals with 0.08 em letterSpacing where the tag's script has case. A run of the tag that sets its own color, fontSize, fontWeight, bold, tracking or caps wins over this. Its fields are a run's keys in a run's units (design.tag is the tag's default run style), and each is resolved on its own, as every object-valued design key is. Only the slide tag takes it; labels the engine draws as eyebrows keep their own look.",
       "properties": {
         "fontSize": {
           "type": "number",
@@ -4951,7 +4951,7 @@
           "description": "The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide)."
         },
         "letterSpacing": {
-          "$ref": "#/$defs/TextTracking",
+          "$ref": "#/$defs/LetterSpacing",
           "description": "The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0)."
         },
         "caps": {

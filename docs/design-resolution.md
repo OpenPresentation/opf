@@ -449,10 +449,10 @@ the slide's design, the deck's, the theme's, then the layout record's.
 
 The slide `tag` is an eyebrow: `EYEBROW_TAG_SIZE` (22 reference px, 0.4 of the title's role size; it was 16), bold, in the primary color (the text color
 when the primary is under 4.5:1 on the backdrop), and, where its script has case (`eyebrowCaps`: every letter cased and capitals of the
-same length), in capitals with `EYEBROW_TRACKING` (0.08 em) of letter spacing. The document keeps the text as written: core sets
-`textStyle.caps` and `textStyle.tracking` and measures the capitals with the spacing (`textWidthMeasurer`, `measureTextOutline`); the
+same length), in capitals with `EYEBROW_LETTER_SPACING` (0.08 em) of letter spacing. The document keeps the text as written: core sets
+`textStyle.caps` and `textStyle.letterSpacing` and measures the capitals with the spacing (`textWidthMeasurer`, `measureTextOutline`); the
 preview draws the capitals with `letter-spacing`, and the PPTX export writes the authored text with `cap="all"` and `spc`, so it stays
-editable and imports as written. Arabic, Hebrew, CJK and other scripts without case keep their letters and spacing (tracking would break
+editable and imports as written. Arabic, Hebrew, CJK and other scripts without case keep their letters and spacing (letter spacing would break
 the joining of a cursive script).
 
 A short label next to a longer text is that text's eyebrow (LH-50): a root text block of one line, 2 to 32 characters, 3 words or fewer

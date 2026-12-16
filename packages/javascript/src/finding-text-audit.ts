@@ -664,7 +664,7 @@ const runWeightBold: RuleText = (finding) => {
 
 const textOptionIgnored: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
-  next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `tracking` from this text.",
+  next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `letterSpacing` from this text.",
 });
 
 const tagSizeRaised: RuleText = (finding) => ({

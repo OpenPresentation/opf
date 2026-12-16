@@ -37,7 +37,7 @@ import { documentIcons, iconIssue } from './icons.js';
 import type { Finding, FindingSeverity, FindingSuggestion } from './generated/types/finding.js';
 import { OPF_CORE_VERSION } from './generated/version.js';
 import { renamedKeyAt } from './renamed-keys.js';
-import { trackingDropped } from './text-tracking.js';
+import { letterSpacingDropped } from './text-letter-spacing.js';
 import type { Contract, ValidateOptions } from './validation-types.js';
 
 /**
@@ -1170,15 +1170,15 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TextRun'],
 			}),
 		);
-	// FR-13: a text option with nothing to act on, and author tracking the engines drop.
+	// FR-13: a text option with nothing to act on, and author letterSpacing the engines drop.
 	for (const issue of textOptionIgnoredIssues(document))
 		findings.push(
 			finding('opf/text-option-ignored', {
 				path: issue.path,
 				message: issue.message,
 				help: issue.help,
-				definition: schemas.presentation.$id + '#/$defs/TextTracking',
-				lookup: ['opf', 'schema', 'presentation', '/$defs/TextTracking'],
+				definition: schemas.presentation.$id + '#/$defs/LetterSpacing',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/LetterSpacing'],
 			}),
 		);
 	// FR-13: a design.tag size under the readability floor is drawn at the floor.
@@ -1356,8 +1356,8 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 }
 
 /** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
-const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'tracking', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
-/** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of tracking. */
+const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
+/** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of letterSpacing. */
 function plainText(value: unknown, depth = 0): string {
 	if (typeof value === 'string') return value;
 	if (depth > 8 || value === null || typeof value !== 'object') return '';
@@ -1367,8 +1367,8 @@ function plainText(value: unknown, depth = 0): string {
 }
 /**
  * FR-13: a text option with nothing to act on (opf/text-option-ignored): an overlay shape's text keys without `text`; a slide's own
- * design.tag on a slide without a tag; and author tracking the engines drop, on stacked text (one letter a line) or on text of a script the
- * engine's own tracking leaves alone (a joined script, whose joining it would break). Paths are JSON pointers.
+ * design.tag on a slide without a tag; and author letterSpacing the engines drop, on stacked text (one letter a line) or on text of a script the
+ * engine's own letterSpacing leaves alone (a joined script, whose joining it would break). Paths are JSON pointers.
  */
 function textOptionIgnoredIssues(document: unknown): { path: string; message: string; help: string }[] {
 	const issues: { path: string; message: string; help: string }[] = [];
@@ -1385,12 +1385,12 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 			return;
 		}
 		const record = value as Record<string, unknown>;
-		if (typeof record.tracking === 'number' && record.tracking !== 0) {
+		if (typeof record.letterSpacing === 'number' && record.letterSpacing !== 0) {
 			const text = plainText(record.text ?? record.items ?? record.bullets);
 			if (record.textDirection === 'stacked' && !empty(record.text))
-				issues.push({ path: `${path}/tracking`, message: 'Stacked text sets one letter a line, so its tracking has nothing to space and is dropped.', help: 'Remove tracking from the stacked text, or set the text horizontal.' });
-			else if (trackingDropped(text))
-				issues.push({ path: `${path}/tracking`, message: 'This text holds a joining script (Arabic and the like), whose joined letters tracking would pull apart, so its tracking is dropped.', help: 'Remove tracking from this text; the engines draw it with its own spacing.' });
+				issues.push({ path: `${path}/letterSpacing`, message: 'Stacked text sets one letter a line, so its letter spacing has nothing to space and is dropped.', help: 'Remove letterSpacing from the stacked text, or set the text horizontal.' });
+			else if (letterSpacingDropped(text))
+				issues.push({ path: `${path}/letterSpacing`, message: 'This text holds a joining script (Arabic and the like), whose joined letters letter spacing would pull apart, so its letterSpacing is dropped.', help: 'Remove letterSpacing from this text; the engines draw it with its own spacing.' });
 		}
 		for (const [key, entry] of Object.entries(record)) if (key !== 'extensions') visit(entry, `${path}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, depth + 1);
 	};
@@ -1400,10 +1400,10 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		const design = own.design && typeof own.design === 'object' && !Array.isArray(own.design) ? (own.design as Record<string, unknown>) : undefined;
 		// design.tag.letterSpacing (the slide's, else the deck's) over a tag in a joining script is dropped, as a run's is.
 		const tagLook = (level: unknown) => (level && typeof level === 'object' && !Array.isArray(level) ? ((level as Record<string, unknown>).tag as Record<string, unknown> | undefined) : undefined);
-		const slideTracking = tagLook(design)?.letterSpacing, deckTracking = tagLook((document as Record<string, unknown>).design)?.letterSpacing;
-		const tagTracking = typeof slideTracking === 'number' ? slideTracking : deckTracking;
-		if (typeof tagTracking === 'number' && tagTracking !== 0 && !empty(own.tag) && trackingDropped(plainText(own.tag)))
-			issues.push({ path: typeof slideTracking === 'number' ? `${at}/design/tag/letterSpacing` : `${at}/tag`, message: "This slide's tag is in a joining script (Arabic and the like), whose joined letters tracking would pull apart, so design.tag's letterSpacing is dropped on it.", help: "Set design.tag's letterSpacing to 0 on this slide; the engines draw this tag without it." });
+		const slideLetterSpacing = tagLook(design)?.letterSpacing, deckLetterSpacing = tagLook((document as Record<string, unknown>).design)?.letterSpacing;
+		const tagLetterSpacing = typeof slideLetterSpacing === 'number' ? slideLetterSpacing : deckLetterSpacing;
+		if (typeof tagLetterSpacing === 'number' && tagLetterSpacing !== 0 && !empty(own.tag) && letterSpacingDropped(plainText(own.tag)))
+			issues.push({ path: typeof slideLetterSpacing === 'number' ? `${at}/design/tag/letterSpacing` : `${at}/tag`, message: "This slide's tag is in a joining script (Arabic and the like), whose joined letters letter spacing would pull apart, so design.tag's letterSpacing is dropped on it.", help: "Set design.tag's letterSpacing to 0 on this slide; the engines draw this tag without it." });
 		if (design?.tag !== undefined && empty(own.tag))
 			issues.push({ path: `${at}/design/tag`, message: "This slide sets design.tag but has no tag, so the tag's look has nothing to apply to.", help: 'Add a tag to the slide, or remove its design.tag (set the deck-wide look in the deck\'s design.tag).' });
 		if (Array.isArray(own.shapes))
