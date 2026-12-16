@@ -54,10 +54,11 @@ describe("unknown property suggestions", () => {
 describe("the help of an unknown property names the nearest declared one", () => {
   const help = (document) => additional(document)[0].help;
   test("a one-letter slip in a design key", () => {
-    const [found] = additional({ slides: [{ title: "a" }], design: { titleAligment: "start" } });
-    assert.deepEqual(names(found), ["titleAlignment"]);
-    assert.match(found.help, /Did you mean "titleAlignment"\?/);
-    assert.equal(found.fixes?.[0]?.id, "rename-to:titleAlignment");
+    // 0.38 removed the flat titleAlignment (design.title.align), so the slip is one in a key the design still declares.
+    const [found] = additional({ slides: [{ title: "a" }], design: { imageFt: "contain" } });
+    assert.deepEqual(names(found), ["imageFit"]);
+    assert.match(found.help, /Did you mean "imageFit"\?/);
+    assert.equal(found.fixes?.[0]?.id, "rename-to:imageFit");
   });
   test("every near name in the object a person might slip in says it", () => {
     assert.match(help({ slides: [{ title: "a", tilte: "b" }] }), /Did you mean "title"\?/);
