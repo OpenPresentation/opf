@@ -40,7 +40,7 @@ for (const rich of [false,true]) {
   for (const anchor of ['top','middle','bottom']) {
     const value = rich ? [{text:'Align',bold:true}] : 'Align';
     const aligned = toSvg({design:{theme:'classic',fontScheme:'roboto'},slides:[{table:{rows:[
-      [{value,rowSpan:2,style:{anchor}},'B'],[null,'C']
+      [{value,rowSpan:2,style:{anchor:{y:anchor}}},'B'],[null,'C']
     ]}}]}, 1);
     const match = rich ? aligned.match(/<text([^>]*)><tspan[^>]*>Align<\/tspan><\/text>/) : aligned.match(/<text([^>]*)>Align<\/text>/);
     assert.ok(match);

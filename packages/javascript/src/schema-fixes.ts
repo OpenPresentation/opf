@@ -216,8 +216,8 @@ function anchorRepair(finding: Finding, document: unknown, segments: string[]): 
   if (key === "anchor" && validation.keyword === "type" && typeof value === "string" && ["top", "middle", "bottom"].includes(value))
     return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-anchor-y", `Write anchor { y: ${value} }`, [{ op: "replace", path: finding.path, value: { y: value } }], true)] };
   if (!isRecord(owner) || typeof value !== "string") return undefined;
-  const offer = (axes: ("x" | "y")[], valueOf: (axis: "x" | "y") => string | undefined, remove: string[], safe: boolean): FindingFix[] => axes.flatMap((axis) => {
-    const written = valueOf(axis), operations = written === undefined ? undefined : anchorWrite(owner, parent, axis, written, remove);
+  const offer = (axes: ("x" | "y")[], anchorValue: (axis: "x" | "y") => string | undefined, remove: string[], safe: boolean): FindingFix[] => axes.flatMap((axis) => {
+    const written = anchorValue(axis), operations = written === undefined ? undefined : anchorWrite(owner, parent, axis, written, remove);
     return operations ? [patch(`use-anchor-${axis}`, `Write anchor { ${axis}: ${written} }`, operations, safe)] : [];
   });
   if (key === "place" && validation.keyword === "additionalProperties" && Object.keys(PLACE_Y).includes(value)) {
@@ -226,18 +226,18 @@ function anchorRepair(finding: Finding, document: unknown, segments: string[]): 
     const container = composition ? readAt(document, segments.slice(0, -2)) : segments.at(-3) === "blocks" ? readAt(document, segments.slice(0, -3)) : undefined;
     const pinned = !composition && (typeof owner.region === "string" || (isRecord(container) && container.layout !== undefined && segments[0] === "slides" && segments.length === 5));
     const axis = pinned ? "y" : crossAxis(composition ? owner : isRecord(container) ? container.composition : undefined);
-    const valueOf = (direction: "x" | "y") => direction === "y" ? PLACE_Y[value] : value;
+    const anchorValue = (direction: "x" | "y") => direction === "y" ? PLACE_Y[value] : value;
     if (!composition && isShapeBlock(owner)) {
       const { place: _place, ...shape } = owner;
-      return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: (axis ? [axis] : (["y", "x"] as const)).map((direction) => patch("wrap-anchor-group", `Put the shape in a group whose composition has anchor { ${direction}: ${valueOf(direction)} }`, [{ op: "replace", path: pointerOf(parent), value: { composition: { anchor: { [direction]: valueOf(direction) } }, blocks: [shape] } }], axis !== undefined)) };
+      return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: (axis ? [axis] : (["y", "x"] as const)).map((direction) => patch("wrap-anchor-group", `Put the shape in a group whose composition has anchor { ${direction}: ${anchorValue(direction)} }`, [{ op: "replace", path: pointerOf(parent), value: { composition: { anchor: { [direction]: anchorValue(direction) } }, blocks: [shape] } }], axis !== undefined)) };
     }
-    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: offer(axis ? [axis] : ["y", "x"], valueOf, ["place"], axis !== undefined) };
+    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: offer(axis ? [axis] : ["y", "x"], anchorValue, ["place"], axis !== undefined) };
   }
   if (key === "distribute" && segments.at(-2) === "composition" && validation.keyword === "enum" && Object.keys(SPREAD_Y).includes(value)) {
     // Along the mode: down a column (y), across a row (x).
     const cross = crossAxis(owner), axis = cross === "x" ? "y" : cross === "y" && owner.mode === "row" ? "x" : undefined;
-    const valueOf = (direction: "x" | "y") => direction === "y" ? SPREAD_Y[value] : value;
-    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: offer(axis ? [axis] : ["y", "x"], valueOf, ["distribute"], axis !== undefined) };
+    const anchorValue = (direction: "x" | "y") => direction === "y" ? SPREAD_Y[value] : value;
+    return { help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: offer(axis ? [axis] : ["y", "x"], anchorValue, ["distribute"], axis !== undefined) };
   }
   return undefined;
 }
