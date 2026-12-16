@@ -17,7 +17,7 @@ const embedLayout = record => ({custom: {layouts: {'design-layout': record}}});
 
 // FA-17: a layout record's `design` is the lowest-precedence default of one merge (slide design, deck design,
 // layout design, engine default) that core resolves once (SlideComposition.design). The preview and the export
-// read that result, so a layout that sets titleAlignment, contentAlignment, contentBox or imageFit is drawn the
+// read that result, so a layout that sets titleAlignment, contentAlignment, surface or imageFit is drawn the
 // same way in both, with no copy of the layout design in the deck or the slide.
 const decoder = new TextDecoder();
 const native = {left: 'l', center: 'ctr', right: 'r'}, anchor = {start: 'l', middle: 'ctr', end: 'r'};
@@ -56,11 +56,11 @@ for (const [name, deck, expected] of cases) {
 const plain = deckOf({}, {});
 assert.ok((await slideXml(plain)).match(/<a:pPr\b[^>]*\salgn="/g) === null || [...(await slideXml(plain)).matchAll(/\balgn="(\w+)"/g)].every(match => match[1] === 'l'));
 
-// contentBox: the layout asks for cards; both engines draw one card per body item, the deck's false removes them.
+// surface: the layout asks for cards; both engines draw one card per body item, the deck's none removes them.
 const cards = async deck => ({svg: [...toSvg(deck, 1, {trace: true}).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length, native: (await slideXml(deck)).includes('name="OPF card slides.0.text"')});
-assert.deepEqual(await cards(deckOf({contentBox: true}, {})), {svg: 1, native: true}, 'layout contentBox draws a card in both engines');
-assert.deepEqual(await cards(deckOf({contentBox: true}, {}, {contentBox: false})), {svg: 0, native: false}, 'deck contentBox false removes it');
-assert.deepEqual(await cards(deckOf({contentBox: false}, {design: {contentBox: true}})), {svg: 1, native: true}, 'slide contentBox true adds it');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {})), {svg: 1, native: true}, 'layout surface card draws a card in both engines');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {}, {surface: 'none'})), {svg: 0, native: false}, 'deck surface none removes it');
+assert.deepEqual(await cards(deckOf({surface: 'none'}, {design: {surface: 'card'}})), {svg: 1, native: true}, 'slide surface card adds it');
 
 // imageFit: cover covers the region (a slice in the preview, a srcRect in the export); contain shows the whole image.
 const wide = await readFile(new URL('fixtures/images/wide.png', import.meta.url));

@@ -17,7 +17,7 @@ const shapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape])
   hasLine: /<a:ln[ >]/.test(shape),
 }));
 const deck = dimensions => ({
-  design: {contentBox: true, fontScheme: 'roboto', dimensions},
+  design: {surface: 'card', fontScheme: 'roboto', dimensions},
   slides: [
     {title: 'Card', metric: {value: 42, label: 'Latency'}},
     {title: 'Code', code: {source: 'const a = 1;', language: 'js'}},

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
-const record = { id: 'tiles', name: 'Tiles', design: { contentBox: true }, direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'body', accepts: ['metric', 'text'], flow: 'grid', metrics: 'tile' }] };
+const record = { id: 'tiles', name: 'Tiles', design: { surface: 'card' }, direction: 'column', anchor: 'middle', regions: [{ name: 'title' }, { name: 'body', accepts: ['metric', 'text'], flow: 'grid', metrics: 'tile' }] };
 const tiles = [
   { metric: { value: '84%', label: 'Task completion', description: 'Target: at least 80% across every team in the pilot, measured weekly by the analytics lead and reviewed with sponsors' } },
   { metric: { value: 52, label: 'Trial participants' } },

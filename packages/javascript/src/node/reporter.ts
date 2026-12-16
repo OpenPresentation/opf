@@ -113,6 +113,7 @@ const HELP: Record<string, string> = {
 	"invalid-caption-provenance": INVALID_TAG,
 	"invalid-footnote-provenance": INVALID_TAG,
 	"invalid-card-provenance": INVALID_TAG,
+	"invalid-surface-provenance": "A tagged surface shape was edited, renamed or duplicated after the export, so it was imported as an ordinary shape, as the PPTX shows it; the block still gets the surface recorded at export. Delete the extra shape from the imported deck, or change the surface in the OPF source and export again.",
 	"invalid-code-provenance": INVALID_TAG,
 	"invalid-data-provenance": INVALID_TAG,
 	"embed-provenance-changed": "The embed was imported as what the file shows (a linked picture, or its shapes): its link, picture or title text was changed after the export, so the stored embed no longer matches. Add the embed again in OPF, or restore the link and picture in PowerPoint.",

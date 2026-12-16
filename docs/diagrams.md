@@ -340,7 +340,7 @@ A PlantUML source holds one diagram, at most 20,000 characters (2,000 on a line)
 
 The deck decides colors and fonts, so a diagram follows the slide it sits on:
 
-- **Node fills** are tints of the first accent of the slide's color scheme, in the slide variant's order, mixed over the surface the diagram sits on. That surface is the card when the block has one (see `emphasis` and cards in [Layout templates](layout-templates.md)), otherwise the slide background.
+- **Node fills** are tints of the first accent of the slide's color scheme, in the slide variant's order, mixed over the surface the diagram sits on. That surface is the card or the block's own `surface` when it has one (see `surface` and cards in [Layout templates](layout-templates.md) and [Surfaces](dynamic-composition.md#surfaces-fr-14)), otherwise the slide background.
 - **Outlines and connectors** mix toward the accent and the text color, with enough contrast to read as structure without competing with the labels.
 - **Data series** (pie slices, xychart series, timeline sections, mind map branches and the like) use the same chart series palette as the slide's charts: the color scheme's accents in the variant's order.
 - **Text** keeps 4.5:1 against its fill.

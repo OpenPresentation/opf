@@ -1140,19 +1140,7 @@ export function createDesignControls(container, options = {}) {
     enumField("titlePosition", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
     enumField("contentAlignment", "Content alignment", ["start", "center", "end"], {});
     enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
-    const box = selectField("opt-contentBox", "Content box", {
-      empty: "Default",
-      onChange: (value) => run(() => setDesignOption(editor, "contentBox", value === "" ? null : value === "yes", scoped()), "Content box changed."),
-    });
-    box.setOptions([
-      { value: "yes", label: "Show a card behind content" },
-      { value: "no", label: "No card" },
-    ]);
-    body.append(box.wrap);
-    syncs.push(() => {
-      const option = getDesignOption(editor.presentation, "contentBox", scoped());
-      box.set(option.value === undefined ? "" : option.value ? "yes" : "no", sourceNote(option.scope, option.value !== undefined));
-    });
+    enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");
   }
 
   // --- audience and story --------------------------------------------------------------------------
@@ -1310,7 +1298,7 @@ export function createDesignControls(container, options = {}) {
       if (/^https:\/\/[^\s/?#]/.test(address)) doc.defaultView?.open?.(address, "_blank", "noopener,noreferrer");
     }, { quiet: true, title: "Open the page in a new tab" });
     const embedBox = h("fieldset", { class: "opf-dc-fieldset", "data-role": "embed", hidden: true }, h("legend", {}, "Embed"), embedSrc.wrap, embedTitle.wrap, embedRatio.wrap, embedRatioNumber.wrap, embedPreview.wrap, embedOpen);
-    body.append(contentControls.nodes.arrange, contentControls.nodes.list, convert.wrap, contentControls.nodes.metrics, trend.wrap, metricData.node, metricGauge.node, iconHost, chartType.wrap, replace.wrap, contentControls.nodes.image, embedBox, advanced);
+    body.append(contentControls.nodes.arrange, contentControls.nodes.list, convert.wrap, contentControls.nodes.metrics, trend.wrap, metricData.node, metricGauge.node, iconHost, chartType.wrap, replace.wrap, contentControls.nodes.image, contentControls.nodes.surface, contentControls.nodes.regionSurface, embedBox, advanced);
     dynamic.selection = { details, convert, replace, chartType, trend, metricData, metricGauge, iconPicker, pathChip, advanced, embed: { box: embedBox, src: embedSrc, title: embedTitle, ratio: embedRatio, ratioNumber: embedRatioNumber, preview: embedPreview } };
   }
 

@@ -62,7 +62,7 @@
     "dimensions": "letter",
     "background": "#F8FAFC",
     "titleAlignment": "center",
-    "contentBox": false,
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character"
   },
@@ -954,7 +954,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
