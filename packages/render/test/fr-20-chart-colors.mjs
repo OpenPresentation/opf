@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { chartColorForFill } from '@openpresentation/opf/composition';
-import { toSvg } from './catalog-harness.mjs';
+import { chartColorForFill, colorContrast, isDarkColor } from '@openpresentation/opf/composition';
+import { resolvePresentation, toSvg } from './catalog-harness.mjs';
 
 // FR-20: chart colors in the preview. Authored colors are drawn as written unless colorContrast is "adjust"; colorBy: category gives each
 // bar of a one-series chart its own color; highlight.color and highlight.mutedColor are the two highlight fills; E5 defects are fixed.
@@ -24,7 +24,10 @@ let checks = 0;
   const written = barFills(render({ colors: [PASTELS[0]] }));
   assert.deepEqual([...new Set(written)], [PASTELS[0]], 'a pastel series is drawn as written');
   const adjusted = barFills(render({ colors: [PASTELS[0]], colorContrast: 'adjust' }));
-  assert.deepEqual([...new Set(adjusted)], [chartColorForFill('#FFFFFF', PASTELS[0]).toUpperCase()], 'adjust draws the 3:1 shade');
+  // The shade is placed among the deck's other series colors (core chartPaletteForFill), so it is a 3:1 shade, not always chartColorForFill's.
+  assert.equal(new Set(adjusted).size, 1);
+  assert.notEqual(adjusted[0], PASTELS[0]);
+  assert.ok(colorContrast(adjusted[0], '#FFFFFF') >= 3, `adjust draws a 3:1 shade (${adjusted[0]})`);
   checks += 2;
 }
 
@@ -90,6 +93,19 @@ let checks = 0;
   }
   const line = render({ type: 'line', data: span, colors: ['#FFFFFF00'] });
   assert.ok(/<polyline\b[^>]*stroke="#FFFFFF00"/.test(line), 'a line series: its stroke too');
+  checks += 3;
+}
+
+// 8. A dark-variant slide: adjust shades against the dark ground the slide draws (the variant's background), as the validator measures it.
+{
+  const dark = { variant: 'dark1' };
+  const ground = resolvePresentation(deck({}, dark)).slides[0].design.backgroundColor;
+  assert.ok(ground && isDarkColor(ground), `a dark ground (${ground})`);
+  const near = '#2A3340';
+  assert.deepEqual([...new Set(barFills(render({ colors: [near] }, dark)))], [near], 'as written on the dark ground');
+  const lifted = [...new Set(barFills(render({ colors: [near], colorContrast: 'adjust' }, dark)))];
+  assert.equal(lifted.length, 1);
+  assert.ok(colorContrast(near, ground) < 3 && colorContrast(lifted[0], ground) >= 3, `adjust lifts it to 3:1 against the dark ground (${lifted[0]} on ${ground})`);
   checks += 3;
 }
 

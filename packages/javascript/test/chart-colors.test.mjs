@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { chartColorsAsWritten, chartHighlightAuthored, chartHighlightColors, chartOptionTarget, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, colorContrast, resolveChartColors, resolveChartOptions } from '../dist/composition.js';
+import { chartColorsAsWritten, chartHighlightAuthored, chartHighlightColors, chartOptionTarget, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, colorContrast, isDarkColor, resolveChartColors, resolveChartOptions } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const scheme = { accent1: '#7B241C', accent2: '#F5B041', accent3: '#1B4F72', accent4: '#8E44AD', accent5: '#27AE60', accent6: '#16A085' };
@@ -237,6 +237,29 @@ describe('FR-20: the rule says what is drawn', () => {
 		const light = found(gradient('#E5E7EB'));
 		assert.ok(light.length >= 1);
 		assert.match(light[0].message, /under the chart/);
+	});
+
+	test('a chart on a dark-variant slide is measured against the dark ground it is drawn on, not the deck\'s light one', () => {
+		const chart = { type: 'column', alt: 'Loans.', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, colors: ['#1F2933', '#F4F0FF'] };
+		const deckOf = (design, slideDesign) => ({ name: 'Colors', language: 'en-US', design, slides: [{ title: 'T', ...(slideDesign ? { design: slideDesign } : {}), chart }] });
+		const light = found(deckOf({ variant: 'light1' }));
+		// On the light ground the near-white pastel is under 3:1 and the dark slate is not.
+		assert.deepEqual(light.map((entry) => entry.path), ['/slides/0/chart/colors/1']);
+		assert.ok(!isDarkColor(light[0].measured.panel));
+		// The same chart on a slide whose variant is dark1 (the deck stays light1), and on a deck whose variant is dark1: the dark slate
+		// is the color under 3:1, measured against the dark ground, and the pastel passes.
+		for (const document of [deckOf({ variant: 'light1' }, { variant: 'dark1' }), deckOf({ variant: 'dark1' })]) {
+			const dark = found(document);
+			assert.deepEqual(dark.map((entry) => entry.path), ['/slides/0/chart/colors/0']);
+			assert.ok(isDarkColor(dark[0].measured.panel), dark[0].measured.panel);
+			assert.equal(dark[0].measured.contrast, Math.round(colorContrast('#1F2933', dark[0].measured.panel) * 100) / 100);
+			assert.match(dark[0].message, /the slide background \(#[0-9A-F]{6}\)/);
+		}
+		// A dark variant over a gradient: the least contrasting point of the gradient under the chart, as on the example's slide 4.
+		const gradient = { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#1F2933', position: 0 }, { color: '#46525E', position: 1 }] } };
+		const onGradient = found(deckOf({ variant: 'light1' }, { variant: 'dark1', background: gradient }));
+		assert.deepEqual(onGradient.map((entry) => entry.path), ['/slides/0/chart/colors/0']);
+		assert.match(onGradient[0].message, /under the chart/);
 	});
 });
 
