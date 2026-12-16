@@ -94,7 +94,7 @@ function cellOf(block: unknown): { kind: 'group' | 'metric'; label?: string; mar
     walk(host.blocks, 1);
     return { kind: 'group', ...(label ? { label } : {}), marks };
   }
-  if (host.metric !== undefined && Object.keys(host).every(key => ['metric', 'region', 'id', 'type', 'emphasis', 'composition'].includes(key))) {
+  if (host.metric !== undefined && Object.keys(host).every(key => ['metric', 'region', 'id', 'type', 'surface', 'composition'].includes(key))) {
     const metric = record(host.metric), marks = ['label', 'description'].flatMap(field => typeof metric[field] === 'string' && [...metric[field]].length <= FEATURED_MARK_MAX_CHARACTERS ? [metric[field] as string] : []);
     return { kind: 'metric', ...(typeof metric.label === 'string' ? { label: metric.label } : {}), marks };
   }
@@ -105,8 +105,8 @@ const shortLabel = (label: string | undefined): label is string => label !== und
 
 /**
  * The featured cell among a slide's root `blocks`, or undefined. `skip` leaves root blocks out (blocks composition places elsewhere).
- * The caller keeps an author's own emphasis: it does not ask when any block sets `emphasis: true`, and drops the result when the featured
- * block sets `emphasis: false`.
+ * The caller keeps an author's own surface: it does not ask when any block sets `surface: "emphasis"`, and drops the result when the featured
+ * block sets another `surface`.
  */
 export function featuredCells(blocks: readonly unknown[], skip: (index: number) => boolean = () => false): FeaturedCells | undefined {
   const cells: { index: number; kind: 'group' | 'metric'; label?: string; marks: string[] }[] = [];

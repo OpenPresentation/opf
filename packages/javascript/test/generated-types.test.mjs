@@ -17,7 +17,7 @@ const value: unknown = payload.text;
 const invalid: ContentPayload = {text:'A real payload',vendorField:1};
 // @ts-expect-error Closed payloads do not promise arbitrary string-key access.
 const arbitrary = payload['vendorField'];
-const result=composeSlide(deck.slides[0],{explain:true,contentBox:true});
+const result=composeSlide(deck.slides[0],{explain:true,surface:'card'});
 const cardWidth:number|undefined=result.items[0]?.frameBox?.width;
 const explanation: CompositionExplanation | undefined=result.explanation;
 const focused: FocusedExplanation | undefined=explanation;

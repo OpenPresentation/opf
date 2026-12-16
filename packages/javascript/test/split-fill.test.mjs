@@ -95,9 +95,9 @@ test('LH-86: two long texts in cards side by side are drawn one card per row, ac
     }
   }
   // A short text (under 80 characters) beside a long one, or a slide without cards, keeps the layout's columns.
-  const short = composeSlide({ title: 'Mixed', blocks: [paragraph('Evergreen CRM'), { text: 'Keep the recommendation short.', emphasis: false }] }, { layout: layouts['two-column'] });
+  const short = composeSlide({ title: 'Mixed', blocks: [paragraph('Evergreen CRM'), { text: 'Keep the recommendation short.', surface: 'none' }] }, { layout: layouts['two-column'] });
   assert.equal(short.regions.filter((entry) => entry.content.length).length, 2);
-  const plain = composeSlide({ title: 'Plain', blocks: [paragraph('Evergreen CRM'), paragraph('Asteria Robotics')] }, { layout: { ...layouts['two-column'], design: { ...layouts['two-column'].design, contentBox: false } } });
+  const plain = composeSlide({ title: 'Plain', blocks: [paragraph('Evergreen CRM'), paragraph('Asteria Robotics')] }, { layout: { ...layouts['two-column'], design: { ...layouts['two-column'].design, surface: 'none' } } });
   assert.equal(plain.regions.filter((entry) => entry.content.length).length, 2);
 });
 

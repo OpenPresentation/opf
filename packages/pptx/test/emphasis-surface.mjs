@@ -13,7 +13,7 @@ const long = 'Easton University Library should focus the next cycle on shifting 
 const slides = [
   {title: 'Foot band', blocks: [{text: long}, {text: long}, {text: 'Next step: name the pilot lead.'}]},
   {title: 'Pill', blocks: [{text: long}, {text: 'Signal'}]},
-  {title: 'Authored group', layout: 'pillars', blocks: [{text: long}, {emphasis: true, blocks: [{metric: {value: '42%', label: 'Adoption'}}, {text: 'Up from 30% in the pilot.'}]}]},
+  {title: 'Authored group', layout: 'pillars', blocks: [{text: long}, {surface: 'emphasis', blocks: [{metric: {value: '42%', label: 'Adoption'}}, {text: 'Up from 30% in the pilot.'}]}]},
 ];
 let checked = 0;
 for (const design of [{theme: 'studio'}, {theme: 'studio', variant: 'dark1'}]) {
@@ -51,9 +51,9 @@ for (const design of [{theme: 'studio'}, {theme: 'studio', variant: 'dark1'}]) {
   assert.equal(imported.slides.length, slides.length);
   assert.ok(diagnostics.includes('content-card-reflow'));
   assert.ok(!diagnostics.includes('invalid-card-provenance'));
-  // The authored emphasis comes back through the content topology; the automatic ones are not written back.
-  assert.equal(imported.slides[2].blocks[1].emphasis, true);
-  assert.ok(imported.slides.slice(0, 2).every(slide => slide.blocks.every(block => block.emphasis === undefined)));
+  // The authored emphasis (surface: "emphasis") comes back through the content topology; the automatic ones are not written back.
+  assert.equal(imported.slides[2].blocks[1].surface, 'emphasis');
+  assert.ok(imported.slides.slice(0, 2).every(slide => slide.blocks.every(block => block.surface === undefined)));
 }
 assert.equal(checked, 6);
 console.log(`emphasis surface export: ${checked} slides`);
