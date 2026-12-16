@@ -44,10 +44,10 @@ const previewAnchor = (svg, text) => {
 const nativeAlign = {start: 'l', middle: 'ctr', end: 'r'};
 
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', contentAlignment: 'center'}},
-  {title: 'Left title', text: 'Right aligned body', design: {titleAlignment: 'start', contentAlignment: 'end'}},
+  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', align: 'center'}},
+  {title: 'Left title', text: 'Right aligned body', design: {titleAlignment: 'start', align: 'end'}},
   // Content alignment never applies to the title.
-  {title: 'Default title', blocks: [{text: 'Centered supporting copy'}, {text: 'Second centered block'}], design: {contentAlignment: 'center'}},
+  {title: 'Default title', blocks: [{text: 'Centered supporting copy'}, {text: 'Second centered block'}], design: {align: 'center'}},
 ]};
 const expected = [
   [['Centered cover', 'ctr'], ['Centered subtitle', 'ctr']],
@@ -79,7 +79,7 @@ for (const [index, slide] of deck.slides.entries()) {
 // resolved alignment (gallery number-* layouts center their metrics).
 let metricLines = 0;
 for (const align of ['left', 'center', 'right']) {
-  const metricDeck = {design: {fontScheme: 'roboto', contentAlignment: ({left:'start',right:'end'}[align]??align)}, slides: [{title: 'KPI', blocks: [{metric: {value: '$48B', label: 'TAM'}}, {metric: {value: '$6B', label: 'SAM', description: 'Serviceable market'}}]}]};
+  const metricDeck = {design: {fontScheme: 'roboto', align: ({left:'start',right:'end'}[align]??align)}, slides: [{title: 'KPI', blocks: [{metric: {value: '$48B', label: 'TAM'}}, {metric: {value: '$6B', label: 'SAM', description: 'Serviceable market'}}]}]};
   for (const options of [{}, {fonts}]) {
     const [xml] = await slideXml(metricDeck, options), [svg] = toSvg(metricDeck, options);
     for (const text of ['$48B', 'TAM', '$6B', 'SAM', 'Serviceable market']) {
@@ -94,15 +94,15 @@ assert.equal(metricLines, 30);
 // A cover has no content region: tag, title and subtitle are one heading group, so a deck that aligns
 // title and content differently writes the same `algn` for all three (the "Compliance Readiness
 // Review" cover wrote a left title over a centered tag and subtitle). Only the slide's own
-// contentAlignment keeps them apart, and so does the subtitle of a slide with body content (WI-2); body text keeps the content alignment.
+// align keeps them apart, and so does the subtitle of a slide with body content (WI-2); body text keeps the content alignment.
 const coverText = {tag: 'Compliance', title: 'Compliance Readiness Review', subtitle: 'Tandem BioSystems Compliance'};
-const coverDeck = {design: {fontScheme: 'roboto', titleAlignment: 'start', contentAlignment: 'center'}, slides: [
+const coverDeck = {design: {fontScheme: 'roboto', titleAlignment: 'start', align: 'center'}, slides: [
   {layout: 'cover', ...coverText},
-  {layout: 'cover', ...coverText, design: {contentAlignment: 'end'}},
+  {layout: 'cover', ...coverText, design: {align: 'end'}},
   {...coverText, text: 'Body copy'},
 ]};
 // RR-93a, WI-2: on a content slide the tag and the subtitle (both in the title area) follow the title (titleAlignment); only the
-// slide's own contentAlignment keeps them on the content.
+// slide's own align keeps them on the content.
 const coverExpected = [['l', 'l', 'l'], ['r', 'l', 'r'], ['l', 'l', 'l']];
 let coverChecks = 0;
 for (const options of [{}, {fonts}]) {

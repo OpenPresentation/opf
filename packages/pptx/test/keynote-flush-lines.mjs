@@ -16,7 +16,7 @@ const TEXT = 'The northern hubs cut the average wait at the gates from 31 to 24 
 const TITLE = 'Every line of this long title ends flush on the right edge, whichever way the title is aligned on its slide';
 const HYPHENS = 'A state-of-the-art, long-term, cross-border, well-known, ever-changing, high-level, so-called, first-class, three-quarter, up-to-date, one-on-one, run-of-the-mill and made-to-order plan for the north-east terminals.';
 const NO_BREAK = 'The gate\u00a0staff read the forecast at five and again at nine in the pilot, and the same scheduling rules can be rolled out to the four remaining terminals before\u00a0the January peak without\u00a0new hardware.';
-const slide = (title, text, alignment, extra = {}) => ({title, blocks: [{text}], design: {titleAlignment: alignment, contentAlignment: alignment}, ...extra});
+const slide = (title, text, alignment, extra = {}) => ({title, blocks: [{text}], design: {titleAlignment: alignment, align: alignment}, ...extra});
 const deck = {language: 'en-US', slides: [
   slide('Left-aligned body', TEXT, 'start'),
   slide('Right-aligned body', TEXT, 'end'),
@@ -26,9 +26,9 @@ const deck = {language: 'en-US', slides: [
   slide('A hard line break', `${TEXT}\n${TEXT.split(' ').reverse().join(' ')}`, 'end'),
   slide('Lines that end at a hyphen', HYPHENS, 'end'),
   slide('Lines with no-break spaces', NO_BREAK, 'center'),
-  {title: 'A bulleted list', blocks: [{items: [TEXT, 'A second entry that is long enough to wrap onto a second line of its own in the list']}], design: {contentAlignment: 'end'}},
+  {title: 'A bulleted list', blocks: [{items: [TEXT, 'A second entry that is long enough to wrap onto a second line of its own in the list']}], design: {align: 'end'}},
   {title: 'A caption under a picture', image: {src: './assets/terminal.png', alt: 'Drawing of a container terminal'}, caption: {text: 'The North terminal at dusk in the sixth pilot week: the orange gate building on the left is where the dock scheduler forecast is shown to the gate staff, and the gray warehouse on the right holds the handheld screens.', position: 'below', align: 'center'}},
-  {title: 'Emphasis across a wrap', blocks: [{text: [{text: 'The northern hubs cut the average wait '}, {text: 'at the gates from 31 to 24 minutes in the pilot, and the same scheduling rules', bold: true}, {text: ' can be rolled out to the four remaining terminals before the January peak without new hardware.'}]}], design: {contentAlignment: 'end'}},
+  {title: 'Emphasis across a wrap', blocks: [{text: [{text: 'The northern hubs cut the average wait '}, {text: 'at the gates from 31 to 24 minutes in the pilot, and the same scheduling rules', bold: true}, {text: ' can be rolled out to the four remaining terminals before the January peak without new hardware.'}]}], design: {align: 'end'}},
 ]};
 const diagnostics = [];
 const bytes = await toPptx(deck, {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
@@ -106,7 +106,8 @@ const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
-assert.equal(all.digest('hex').slice(0, 16), '77327cc093adfb30', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b)');
+// FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
+assert.equal(all.digest('hex').slice(0, 16), '34ef614681c71eb0', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(rtlDeck));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

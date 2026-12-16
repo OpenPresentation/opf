@@ -32,6 +32,21 @@ import { VARIABLE_KINDS, hasContentVariables, instantiateForValidation, isTempla
  * them into findings. It is the only code that runs Ajv, so everything that needs "is this well-formed OPF" goes
  * through `validate(value, { only: ["format"] })`.
  */
+/** FR-17: the place a run's ignored `align` is in (opf/run-align-ignored), from the run array's path; undefined when it has no name. */
+function runAlignContainer(path: string): string | undefined {
+  const names = path.split("/").filter((segment) => segment !== "" && !/^\d+$/u.test(segment));
+  const last = names.at(-1), parent = names.at(-2);
+  if (names.includes("table")) return "table cell";
+  if (names.includes("caption")) return "caption";
+  if (last === "attribution") return "attribution";
+  if (names.includes("quote")) return "quote";
+  if (names.includes("items") || names.includes("bullets")) return "list";
+  if (last === "subtitle" || last === "tag" || last === "title") return last;
+  if (last === "notes") return "speaker note";
+  if (last === "label") return parent === "metric" ? "metric label" : "label";
+  return undefined;
+}
+
 export type { ValidationIssue };
 
 export interface SchemaCheckOptions {
@@ -328,6 +343,9 @@ function validateContentPayload(
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
+  // FR-17: `align` aligns the text of a text, quote, metric or shape block, and on a group it is the default for the group's blocks. A list
+  // and bullets keep their bullets at the start edge (they ignore an inherited align), and a picture, chart, table or code block has no text of its own to align.
+  const alignIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "align"), `align is only valid on a text, quote, metric, shape or group block; ${reason}`, { code: "align-unsupported-payload", ...params });
   // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
   // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
   // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
@@ -415,6 +433,7 @@ function validateContentPayload(
     return issues;
   }
   const spec = contentKindSpecs[resolvedKind];
+  if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "quote" || resolvedKind === "shape" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || resolvedKind === "text" ? "a list and bullets keep their bullets at the start edge, so they take no align" : `this payload is '${resolvedKind}', which has no text of its own to align`, { type: resolvedKind }));
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
@@ -974,6 +993,76 @@ function variableReferenceWarnings(value: Record<string, unknown>): ValidationIs
   return issues;
 }
 
+// FR-17: a run's `align` aligns its paragraph in the text of a text block, a shape block and an overlay shape. Anywhere else a run
+// array sits (a list entry, a title, a table cell, a quote, a caption) it is ignored, and two runs of one paragraph that set different
+// alignments leave the later one ignored: both are warnings at the run's `align`.
+const RUN_ALIGN_TEXT_PATH = /^[/]slides[/][0-9]+([/]blocks[/][0-9]+)*[/]text$|^[/]slides[/][0-9]+[/]shapes[/][0-9]+[/]text$/u;
+const isAlignedRun = (entry: unknown): entry is Record<string, unknown> => isRecord(entry) && typeof entry.text === "string";
+function hardBreaks(text: string): { at: number; end: number }[] {
+  const found: { at: number; end: number }[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code === 13 && text.charCodeAt(index + 1) === 10) { found.push({ at: index, end: index + 2 }); index += 1; }
+    else if (code === 13 || code === 10) found.push({ at: index, end: index + 1 });
+  }
+  return found;
+}
+function runAlignWarnings(root: unknown): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const visit = (node: unknown, path: string, depth = 0): void => {
+    if (depth > 40) return; // a deeper value is data, not a slide; it never holds a run
+    if (Array.isArray(node)) {
+      const entries = /[/](shapes|blocks|slides)$/u.test(path) ? [] : node; // blocks and overlay shapes carry `text` and `align` too, but are not runs
+      const runs = entries.filter(isAlignedRun);
+      if (runs.length > 0 && runs.some((run) => hasOwn(run, "align"))) {
+        if (RUN_ALIGN_TEXT_PATH.test(path)) {
+          // The paragraphs are the text between two line breaks; a run's text can span several, and it counts in each.
+          const whole = node.map((entry) => (typeof entry === "string" ? entry : isAlignedRun(entry) ? entry.text : "") as string).join("");
+          const breaks = hardBreaks(whole);
+          const paragraphs: { from: number; to: number }[] = [];
+          let from = 0;
+          for (const hard of breaks) { paragraphs.push({ from, to: hard.at }); from = hard.end; }
+          paragraphs.push({ from, to: whole.length });
+          let offset = 0;
+          const spans = node.map((entry, index) => {
+            const text = (typeof entry === "string" ? entry : isAlignedRun(entry) ? entry.text : "") as string;
+            const span = { index, start: offset, end: offset + text.length, align: isAlignedRun(entry) && typeof entry.align === "string" ? entry.align : undefined };
+            offset += text.length;
+            return span;
+          });
+          const reported = new Set<number>();
+          for (const paragraph of paragraphs) {
+            const aligned = spans.filter((span) => span.align !== undefined && span.end > span.start && Math.max(span.start, paragraph.from) < Math.min(span.end, paragraph.to));
+            const first = aligned[0];
+            if (!first) continue;
+            for (const span of aligned.slice(1)) {
+              if (span.align !== first.align && !reported.has(span.index)) {
+                reported.add(span.index);
+                issues.push(semanticIssue(`${path}/${span.index}/align`, `a paragraph takes the align of its first aligned run; this run's '${span.align}' differs from '${first.align}' and is ignored`, { code: "run-align-conflict", align: span.align, firstAlign: first.align }));
+              }
+            }
+          }
+        } else {
+          // The place the run is in, named from its path; a place without a name of its own says "it has no effect here".
+          const container = runAlignContainer(path);
+          const where = container === undefined ? "it has no effect here" : `it is ignored in ${/^[aeiou]/u.test(container) ? "an" : "a"} ${container}`;
+          node.forEach((entry, index) => {
+            if (isAlignedRun(entry) && hasOwn(entry, "align")) issues.push(semanticIssue(`${path}/${index}/align`, `a run's align is only used in the text of a text block, a shape block or an overlay shape; ${where}`, { code: "run-align-ignored", ...(container === undefined ? {} : { container }) }));
+          });
+        }
+      }
+      node.forEach((entry, index) => {
+        visit(entry, `${path}/${index}`, depth + 1);
+      });
+      return;
+    }
+    if (!isRecord(node)) return;
+    for (const [key, child] of Object.entries(node)) visit(child, `${path}/${key}`, depth + 1);
+  };
+  visit(root, "");
+  return issues;
+}
+
 function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalog[] | undefined): ValidationIssue[] {
   if (!isRecord(value) || !Array.isArray(value.slides)) {
     return [];
@@ -983,6 +1072,8 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
 
   issues.push(...variableReferenceWarnings(value));
   issues.push(...slideSizeRangeWarnings(value, catalogs));
+
+  issues.push(...runAlignWarnings(value));
 
   value.slides.forEach((slide, index) => {
     if (!isRecord(slide)) {

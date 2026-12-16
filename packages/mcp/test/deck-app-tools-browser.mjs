@@ -399,7 +399,7 @@ try {
 		await view("draft").locator('#deck-verdict .opf-review-pill[data-state="valid"]').waitFor({ timeout: 30000 });
 		assert.equal(await pill.textContent(), "Review");
 		const valid = before.source.text;
-		const broken = valid.replace('"fontScheme": "roboto"', '"fontScheme": "roboto",\n    "contentAlignment": "left"');
+		const broken = valid.replace('"fontScheme": "roboto"', '"fontScheme": "roboto",\n    "align": "left"');
 		assert.notEqual(broken, valid);
 		const contexts = (await host("draft")).context.length;
 		await view("draft").locator("#deck-source .cm-content").click();
