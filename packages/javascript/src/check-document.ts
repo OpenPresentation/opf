@@ -556,7 +556,7 @@ const HELP: Record<string, string> = {
 	'metric-data-stale': "Write the computed number as the metric's value or delta (apply the fix), or change the data link so it computes what the slide says. Readers that do not compute draw the written number.",
 	'metric-data-aggregate': 'Use an aggregate that fits the column (first, last or count work on any column), or link a column typed number.',
 	'metric-data-empty': 'Check the filter and the field: no row meets the filter, or none of the cells is usable for the aggregate. The written value is shown until the link computes a number.',
-	'metric-data-delta': "Give the change something to compare with: two rows for \"previous\", a baseline filter that meets a row, a comparison value other than 0 for a percent, or write the change in a column and use `field`. No change is shown until then.",
+	'metric-data-delta': "Give the change something to compare with: two rows for \"previous\", a baseline filter that meets a row, a comparison value other than 0 for a percent, or write the change in a column and use `field`. Until then, the written change is shown if there is one.",
 	'metric-unit-repeated': "Drop the unit, or take the unit's text out of the number format: the unit is printed after the value, and the format already prints it.",
 	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `connector` or `extensions`. A data source never holds credentials.',
 	'dataset-stale': "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking.",

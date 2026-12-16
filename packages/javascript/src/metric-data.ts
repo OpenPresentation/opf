@@ -6,7 +6,7 @@
 //
 // Browser-safe and synchronous: no file access, no network, no clock.
 import { chartNumber, datasetColumnDeclaration, formatDataNumber, numberFormatError, type DataDiagnostic } from './chart-data.js';
-import { timeOrderKey } from './chart-time-order.js';
+import { compareTimeKeys, timeOrderKey } from './chart-time-order.js';
 import { metricGaugeDiagnostics } from './metric-gauge.js';
 
 export type DataConditionOperator = '=' | '!=' | '<' | '<=' | '>' | '>=' | 'in';
@@ -83,7 +83,11 @@ const segment = (key: string | number): string => String(key).replaceAll('~', '~
 const at = (base: string, ...keys: (string | number)[]): string => `${base}${keys.map(key => `/${segment(key)}`).join('')}`;
 const AGGREGATES: readonly string[] = ['sum', 'mean', 'min', 'max', 'count', 'first', 'last'];
 const OPERATORS: readonly string[] = ['=', '!=', '<', '<=', '>', '>=', 'in'];
-const round = (value: number): number => Number(value.toPrecision(12));
+function round(value: number): number {
+  const rounded = Number(value.toPrecision(12));
+  // Rounding a finite number near Number.MAX_VALUE can move it outside the representable range.
+  return Number.isFinite(rounded) ? rounded : value;
+}
 
 const columnName = (column: unknown): string => typeof column === 'string' ? column : isRecord(column) && typeof column.name === 'string' ? column.name : '';
 const columnFormat = (column: unknown): string | undefined => isRecord(column) && typeof column.format === 'string' ? column.format : undefined;
@@ -148,7 +152,7 @@ function meets(cell: Cell, condition: DataCondition, column: Column, language: s
       if (typeof cell === 'number' && typeof target === 'number') order = cell - target;
       else if (typeof cell === 'string' && typeof target === 'string') {
         const left = column.type === 'date' ? timeOrderKey(cell, language) : undefined, right = column.type === 'date' ? timeOrderKey(target, language) : undefined;
-        order = left && right && left.family === right.family ? left.key - right.key : byCodePoint(cell, target);
+        order = left && right && left.family === right.family ? compareTimeKeys(left, right) : byCodePoint(cell, target);
       }
       if (order === undefined || Number.isNaN(order)) return false;
       return condition.op === '<' ? order < 0 : condition.op === '<=' ? order <= 0 : condition.op === '>' ? order > 0 : order >= 0;
@@ -156,12 +160,25 @@ function meets(cell: Cell, condition: DataCondition, column: Column, language: s
   }
 }
 
-type Aggregated = { kind: 'number'; value: number } | { kind: 'cell'; cell: string | boolean | number } | { kind: 'empty' };
+type Aggregated = { kind: 'number'; value: number } | { kind: 'cell'; cell: string | boolean | number } | { kind: 'empty' } | { kind: 'out-of-range' };
+
+function totalOf(numbers: readonly number[], mean: boolean): Aggregated {
+  const divisor = mean ? numbers.length : 1;
+  const sum = numbers.reduce((total, value) => total + value, 0);
+  let result = sum / divisor;
+  if (!Number.isFinite(result)) {
+    // Scale before summing only when the ordinary sum overflows. A mean of finite numbers is bounded by their largest magnitude.
+    const scale = numbers.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    const scaled = numbers.reduce((total, value) => total + value / scale, 0) / divisor;
+    result = (mean ? Math.max(-1, Math.min(1, scaled)) : scaled) * scale;
+  }
+  return Number.isFinite(result) ? { kind: 'number', value: round(result) } : { kind: 'out-of-range' };
+}
 
 /** The aggregate over the cells of one column in `rows`, or `empty` when no cell is usable. */
 function aggregate(rows: readonly (readonly Cell[])[], column: Column, kind: DataAggregate, language: string | undefined): Aggregated {
-  const cells = rows.map(row => row[column.index]);
   if (kind === 'count') return { kind: 'number', value: rows.length };
+  const cells = rows.map(row => row[column.index]);
   if (kind === 'first' || kind === 'last') {
     const usable = cells.filter(cell => cell !== null && cell !== undefined);
     const cell = kind === 'first' ? usable[0] : usable[usable.length - 1];
@@ -177,13 +194,12 @@ function aggregate(rows: readonly (readonly Cell[])[], column: Column, kind: Dat
     if (!keyed.length) return { kind: 'empty' };
     const family = keyed[0]!.family;
     const same = keyed.filter(entry => entry.family === family);
-    const best = same.reduce((left, right) => (kind === 'min' ? right.key < left.key : right.key > left.key) ? right : left);
+    const best = same.reduce((left, right) => (kind === 'min' ? compareTimeKeys(right, left) < 0 : compareTimeKeys(right, left) > 0) ? right : left);
     return { kind: 'cell', cell: best.cell };
   }
   if (!numbers.length) return { kind: 'empty' };
-  if (kind === 'sum') return { kind: 'number', value: round(numbers.reduce((sum, value) => sum + value, 0)) };
-  if (kind === 'mean') return { kind: 'number', value: round(numbers.reduce((sum, value) => sum + value, 0) / numbers.length) };
-  return { kind: 'number', value: kind === 'min' ? Math.min(...numbers) : Math.max(...numbers) };
+  if (kind === 'sum' || kind === 'mean') return totalOf(numbers, kind === 'mean');
+  return { kind: 'number', value: numbers.reduce(kind === 'min' ? (a, b) => Math.min(a, b) : (a, b) => Math.max(a, b)) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -226,7 +242,10 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   }
   const base = options.path ?? '', language = options.language;
   const diagnostics: MetricDataDiagnostic[] = [];
-  const sets = isRecord(datasets) && isRecord(datasets.datasets) ? datasets.datasets : isRecord(datasets) ? datasets : {};
+  const sets = isRecord(datasets) ? datasets : {};
+  const nested = sets.datasets;
+  // A bare map can itself have a dataset named "datasets". The entry has arrays, while a deck's dataset map does not.
+  const data = isRecord(nested) && !(Array.isArray(nested.columns) && Array.isArray(nested.rows)) ? nested : sets;
   const better = metric.better === 'up' || metric.better === 'down' ? metric.better : undefined;
   let format = typeof metric.format === 'string' && metric.format !== '' ? metric.format : undefined;
   if (metric.format !== undefined) {
@@ -240,12 +259,12 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   let valueFormat = format;
 
   if (link) {
-    const dataset = Object.hasOwn(sets, link.dataset) ? sets[link.dataset] : undefined;
+    const dataset = Object.hasOwn(data, link.dataset) ? data[link.dataset] : undefined;
     if (!isRecord(dataset) || !Array.isArray(dataset.columns) || !Array.isArray(dataset.rows)) {
       diagnostics.push({ code: 'dataset-unknown', severity: 'error', path: at(base, 'data', 'dataset'), message: `unknown dataset '${link.dataset}'; add it to the top-level datasets map` });
     } else {
       // FR-05: a column's declared type, by the one reader core exports.
-      const declaredOf = (name: string) => datasetColumnDeclaration({ datasets: sets }, link.dataset, name)?.type;
+      const declaredOf = (name: string) => datasetColumnDeclaration({ datasets: data }, link.dataset, name)?.type;
       const columns: Column[] = dataset.columns.map((column, index) => ({ name: columnName(column), index, ...(declaredOf(columnName(column)) ? { type: declaredOf(columnName(column))! } : {}), ...(columnFormat(column) ? { format: columnFormat(column)! } : {}) }));
       const names = columns.map(column => column.name);
       const known = (name: string, path: string): Column | undefined => {
@@ -278,13 +297,15 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
         if (refused) {
           diagnostics.push({ code: 'metric-data-aggregate', severity: 'warning', path: at(base, 'data', 'aggregate'), message: `"${link.aggregate}" needs numbers, and column "${field.name}" is typed ${field.type}. The written value is shown.` });
         } else {
-          const result = kept.length ? aggregate(kept, field, link.aggregate, language) : { kind: 'empty' } as Aggregated;
+          const result: Aggregated = kept.length ? aggregate(kept, field, link.aggregate, language) : { kind: 'empty' };
           if (result.kind === 'empty') diagnostics.push({ code: 'metric-data-empty', severity: 'warning', path: at(base, 'data'), message: `No row of "${link.dataset}" gives a value for this metric. The written value is shown.` });
+          else if (result.kind === 'out-of-range') diagnostics.push({ code: 'metric-data-aggregate', severity: 'warning', path: at(base, 'data', 'aggregate'), message: `The aggregate of "${field.name}" is outside the finite number range. The written value is shown.` });
           else {
             resolved = true;
             computedValue = result;
             if (delta) {
-              const fail = (reason: string) => diagnostics.push({ code: 'metric-data-delta', severity: 'warning', path: at(base, 'data', 'delta'), message: `The change cannot be computed: ${reason}. No change is shown.` });
+              const fallback = typeof metric.delta === 'number' || typeof metric.delta === 'string' ? 'The written change is shown.' : 'No change is shown.';
+              const fail = (reason: string) => diagnostics.push({ code: 'metric-data-delta', severity: 'warning', path: at(base, 'data', 'delta'), message: `The change cannot be computed: ${reason}. ${fallback}` });
               const as = delta.as ?? 'difference';
               let change: number | undefined;
               if (result.kind !== 'number') fail('the value is not a number');
@@ -299,15 +320,21 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
                 } else if ('value' in delta.compare) comparison = delta.compare.value;
                 else {
                   const baseRows = filterRows(delta.compare.filter, baselineColumns);
-                  const before = baseRows.length ? aggregate(baseRows, field, link.aggregate, language) : { kind: 'empty' } as Aggregated;
+                  const before: Aggregated = baseRows.length ? aggregate(baseRows, field, link.aggregate, language) : { kind: 'empty' };
                   if (before.kind === 'number') comparison = before.value; else fail('no row meets the baseline filter, or none gives a number');
                 }
                 if (comparison !== undefined) {
-                  if (as === 'percent') { if (comparison === 0) fail('the comparison value is 0, so a percent change is undefined'); else change = (result.value - comparison) / Math.abs(comparison); }
-                  else change = result.value - comparison;
+                  const difference = result.value - comparison;
+                  if (as !== 'percent') change = difference;
+                  else if (comparison === 0) fail('the comparison value is 0, so a percent change is undefined');
+                  else {
+                    const scale = Math.abs(comparison);
+                    change = Number.isFinite(difference) ? difference / scale : result.value / scale - comparison / scale;
+                  }
                 }
               }
-              if (change !== undefined && Number.isFinite(change)) {
+              if (change !== undefined && !Number.isFinite(change)) fail('it is outside the finite number range');
+              else if (change !== undefined) {
                 const number = round(change);
                 const own = delta.format;
                 const fromColumn = delta.field !== undefined && deltaField?.format !== undefined ? withSigns(deltaField.format) : undefined;
@@ -374,8 +401,8 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   }
   // The written value or change that differs from the computed one (a reader that does not compute shows the written one).
   if (resolved && computedValue) {
-    const literalText = (literal: unknown, pattern: string | undefined): string | undefined => typeof literal === 'number' ? textOf(literal, pattern, undefined) : typeof literal === 'string' ? literal : undefined;
-    const computedText = (pattern: string | undefined, text: string, number: number | undefined): string => number === undefined ? text : textOf(number, pattern, undefined);
+    const literalText = (literal: unknown, pattern: string | undefined): string | undefined => typeof literal === 'number' ? textOf(literal, pattern, language) : typeof literal === 'string' ? literal : undefined;
+    const computedText = (pattern: string | undefined, text: string, number: number | undefined): string => number === undefined ? text : textOf(number, pattern, language);
     const writtenValue = literalText(metric.value, valueFormat);
     const wantedValue = computedText(valueFormat, shown.text, valueNumber);
     if (writtenValue !== wantedValue) {
@@ -387,8 +414,8 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
       });
     }
     if (computedDelta) {
-      const writtenDelta = metric.delta === undefined ? undefined : typeof metric.delta === 'number' ? textOf(metric.delta, computedDelta.format, undefined) : typeof metric.delta === 'string' ? metric.delta : undefined;
-      if (writtenDelta !== textOf(computedDelta.number, computedDelta.format, undefined)) {
+      const writtenDelta = metric.delta === undefined ? undefined : typeof metric.delta === 'number' ? textOf(metric.delta, computedDelta.format, language) : typeof metric.delta === 'string' ? metric.delta : undefined;
+      if (writtenDelta !== textOf(computedDelta.number, computedDelta.format, language)) {
         diagnostics.push({
           code: 'metric-data-stale', severity: 'warning', path: at(base, 'delta'),
           message: `The metric shows ${computedDelta.text} from "${link!.dataset}", but its change is written as ${metric.delta === undefined ? 'missing' : String(metric.delta)}. Readers that do not compute show the written change.`,

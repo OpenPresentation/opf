@@ -378,3 +378,13 @@ describe('Markdown and YAML round trip', () => {
     assert.equal(run(after).valid, true);
   });
 });
+
+test('freshness compares fractional retrieval times and the as-of option rejects invalid zones', () => {
+  const document = deck({ datasources: { warehouse: { refreshEvery: 'PT0.2S' } }, datasets: { revenue: dataset({ datasource: 'warehouse', retrieved: '2026-11-25T09:30:00.250Z' }) } });
+  const count = (asOf) => rules(run(document, { asOf }), 'opf/dataset-stale').length;
+  assert.equal(count('2026-11-25T09:30:00.449Z'), 0);
+  assert.equal(count('2026-11-25T09:30:00.450Z'), 0);
+  assert.equal(count('2026-11-25T09:30:00.451Z'), 1);
+  assert.throws(() => count('2026-11-25T09:30:00+24:00'), /asOf/);
+  assert.throws(() => count('2026-11-25T09:30:00-01:60'), /asOf/);
+});

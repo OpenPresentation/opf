@@ -4,7 +4,7 @@
     "browser": 715422,
     "composition": 347056,
     "convert": 594843,
-    "data": 22140,
+    "data": 23060,
     "deck": 636022,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
@@ -45,8 +45,8 @@
       "gzip": 577517
     },
     "data": {
-      "minified": 63701,
-      "gzip": 21495
+      "minified": 66429,
+      "gzip": 22388
     },
     "deck": {
       "minified": 1875870,

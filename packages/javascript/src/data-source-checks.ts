@@ -4,7 +4,10 @@
 //
 // Browser-safe and synchronous: no file access, no network, no system clock.
 import type { DataDiagnostic } from './chart-data.js';
+import { parseInstant } from './date-instant.js';
 import { dataSourcesOf, resolveDataSource } from './data-sources.js';
+
+export { parseInstant };
 
 const record = (value: unknown): value is Record<string, any> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const segment = (key: string | number): string => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
@@ -14,24 +17,6 @@ const at = (base: string, ...keys: (string | number)[]): string => `${base}${key
 // Dates and durations
 
 const DURATION = /^P(?=\d|T\d)(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/;
-const INSTANT = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
-
-/** The milliseconds since the epoch of an ISO 8601 date or date-time (a date is midnight UTC, a date-time without an offset is UTC); undefined when the text is neither. */
-export function parseInstant(text: unknown): number | undefined {
-  if (typeof text !== 'string') return undefined;
-  const match = INSTANT.exec(text.trim());
-  if (!match) return undefined;
-  const [, year, month, day, hour = '0', minute = '0', second = '0', zone] = match;
-  const parts = [Number(year), Number(month), Number(day), Number(hour), Number(minute), Number(second)] as const;
-  const ms = Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5]);
-  const check = new Date(ms);
-  // Date.UTC rolls an impossible date over (February 30); a date that is not the one written is not a date.
-  if (check.getUTCFullYear() !== parts[0] || check.getUTCMonth() !== parts[1] - 1 || check.getUTCDate() !== parts[2] || parts[3] > 23 || parts[4] > 59 || parts[5] > 59) return undefined;
-  if (zone === undefined || zone === 'Z') return ms;
-  const sign = zone[0] === '-' ? -1 : 1;
-  return ms - sign * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(4, 6))) * 60_000;
-}
-
 /** The instant an ISO 8601 duration after `start` (months and years by the calendar, in UTC, a day past the end of the month clamped to its last day); undefined for text that is no duration. */
 export function addDuration(start: number, duration: unknown): number | undefined {
   if (typeof duration !== 'string') return undefined;
@@ -41,9 +26,11 @@ export function addDuration(start: number, duration: unknown): number | undefine
   const date = new Date(start);
   const total = date.getUTCFullYear() * 12 + date.getUTCMonth() + Number(years) * 12 + Number(months);
   const year = Math.floor(total / 12), month = total % 12;
-  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const moved = Date.UTC(year, month, Math.min(date.getUTCDate(), last), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds());
-  return moved + ((Number(weeks) * 7 + Number(days)) * 24 * 60 * 60 + Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000;
+  const endOfMonth = new Date(0);
+  endOfMonth.setUTCFullYear(year, month + 1, 0);
+  const moved = new Date(date);
+  moved.setUTCFullYear(year, month, Math.min(date.getUTCDate(), endOfMonth.getUTCDate()));
+  return moved.getTime() + (start - date.getTime()) + ((Number(weeks) * 7 + Number(days)) * 24 * 60 * 60 + Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
