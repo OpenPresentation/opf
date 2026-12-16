@@ -412,7 +412,7 @@ test('--release names the summary after the release, keeps the truth in run.json
   lines.length = 0;
   const refused = await runNative(['keynote', '--from-run', runDir, '--baseline', 'none', '--write-summary', '--release', '0.38.0'], deps);
   assert.equal(refused.exit, 2);
-  assert.match(lines.join('\n'), /files opened[\s\S]*--write-summary: not written: .*0\.38\.0\/keynote\.json exists and would be replaced; pass --force-summary/u);
+  assert.match(lines.join('\n'), /files opened[\s\S]*--write-summary: not written: .*0\.38\.0[\\/]keynote\.json exists and would be replaced; pass --force-summary/u);
   assert.equal(readFileSync(file, 'utf8'), before);
   const forced = await runNative(['keynote', '--from-run', runDir, '--baseline', 'none', '--write-summary', '--release', '0.38.0', '--force-summary'], deps);
   assert.equal(forced.exit, 0);
