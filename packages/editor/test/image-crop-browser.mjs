@@ -31,8 +31,8 @@ try {
     assets: { photo: { src: png, alt: 'A red and blue picture', title: 'photo.png', mediaType: 'image/png' } },
     slides: [
       // `fit: 'contain'` keeps the picture whole in the flow, as the crop tool is tested on it (a cover picture would take a track, LH-80),
-      // and `emphasis: false` keeps the short text beside it (not LH-06's foot band).
-      { id: 'block', title: 'Block picture', blocks: [{ image: { src: 'asset:photo', alt: 'A red and blue picture' }, fit: 'contain' }, { text: 'Beside the picture', emphasis: false }] },
+      // and `surface: 'none'` keeps the short text beside it (not LH-06's foot band).
+      { id: 'block', title: 'Block picture', blocks: [{ image: { src: 'asset:photo', alt: 'A red and blue picture' }, fit: 'contain' }, { text: 'Beside the picture', surface: 'none' }] },
       { id: 'root', title: 'Root picture', image: 'asset:photo', text: 'Text beside it' },
       // OPF 0.15: an image block placed along the right edge (FA-22 placement), in place of the 0.14 slide image.
       { id: 'placed', title: 'Placed picture', blocks: [{ image: 'asset:photo', placement: { edge: 'end', size: 0.45 } }, { text: 'Text' }] },

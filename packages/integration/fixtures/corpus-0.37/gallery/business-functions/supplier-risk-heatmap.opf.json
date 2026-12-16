@@ -70,7 +70,7 @@
       "opacity": 1
     },
     "titleAlignment": "start",
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "cover",
     "listBullet": "character"
   },
@@ -1000,7 +1000,7 @@
             "Mixed"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [

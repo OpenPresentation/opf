@@ -131,7 +131,7 @@ test('LH-06 with LH-43 and LH-58: a foot band is no sibling of the blocks above 
     assert.equal(new Set(above.map((item) => item.text.fontSize)).size, 1, 'the blocks above share one size');
     assert.deepEqual(overflow(result), []);
     // The band costs no block its size (LH-06's guard): the blocks above keep the size they have without it.
-    const plain = composeSlide({ ...slide, blocks: slide.blocks.map((block, index) => (index === 3 ? { ...block, emphasis: false } : block)) }, { direction, ...(layout ? { layout } : {}) });
+    const plain = composeSlide({ ...slide, blocks: slide.blocks.map((block, index) => (index === 3 ? { ...block, surface: 'none' } : block)) }, { direction, ...(layout ? { layout } : {}) });
     for (const item of above) assert.ok(item.text.fontSize >= plain.items.find((entry) => entry.path === item.path).text.fontSize - 1e-6, item.path);
   }
 });
@@ -226,7 +226,7 @@ test('wave 3 guard: no rule sets a block smaller than the slide without the wave
     [{ title: 'Options', blocks: [longText('Northwind'), { text: 'Keep it short.' }] }, {}],
   ];
   for (const direction of ['ltr', 'rtl']) for (const [slide, options] of slides) {
-    const result = composeSlide(slide, { ...options, direction }), plain = composeSlide({ ...slide, blocks: slide.blocks.map((block) => ({ ...block, emphasis: false })) }, { ...options, direction, fill: false });
+    const result = composeSlide(slide, { ...options, direction }), plain = composeSlide({ ...slide, blocks: slide.blocks.map((block) => ({ ...block, surface: 'none' })) }, { ...options, direction, fill: false });
     assert.deepEqual(overflow(result), [], slide.title);
     for (const [key, size] of bodySizes(plain)) assert.ok((bodySizes(result).get(key) ?? Infinity) >= size - 1e-6, `${direction} ${slide.title}: ${key} keeps ${size}`);
   }
@@ -270,7 +270,7 @@ test('LH-86 with LH-70 and LH-06: long texts moved into one region stay rows; a 
 test('LH-71 with LH-49 and LH-80: a split that stacks a chart above a takeaway gives it the filling track; a picture keeps the rules that read well beside it', () => {
   const chart = { chart: { type: 'line', data: { columns: ['Month', 'Minutes'], rows: [['Apr', 44], ['May', 39], ['Jun', 33], ['Jul', 29], ['Aug', 24], ['Sep', 19]] } } };
   for (const direction of ['ltr', 'rtl']) {
-    const result = composeSlide({ title: 'T', blocks: [chart, { text: 'Median review time fell 57% between April and September.', emphasis: false }] }, { direction });
+    const result = composeSlide({ title: 'T', blocks: [chart, { text: 'Median review time fell 57% between April and September.', surface: 'none' }] }, { direction });
     assert.equal(result.track?.kind, 'chart', direction);
     assert.equal(result.track.edge, direction === 'rtl' ? 'right' : 'left');
   }

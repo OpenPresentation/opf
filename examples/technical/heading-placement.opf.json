@@ -81,7 +81,7 @@
       "id": "next",
       "title": "What we test next",
       "design": {
-        "contentBox": true
+        "surface": "card"
       },
       "composition": {
         "padding": {
@@ -174,7 +174,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
