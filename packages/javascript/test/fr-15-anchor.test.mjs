@@ -319,3 +319,23 @@ test('a chart with its own anchor y is reported (it fills its cell); anchor.x na
   ], 'a table moves down, so only x is reported');
   assert.deepEqual(findings({ composition: { mode: 'row' }, blocks: [{ text: 'Fewer each week.' }, { ...chart, anchor: { y: 'stretch' } }] }), [], 'stretch is what a chart does');
 });
+
+test("opf fix never rewrites a table cell's verticalAlign (a body cell, a header cell, a cell of a table block), not on a second run either", () => {
+  // 0.37's k-anchor rename (verticalAlign to anchor) is gone (decision C, 2026-12-16): verticalAlign is the 0.38 key, so fix leaves it.
+  const deck = {
+    name: 'Cells', language: 'en-US',
+    slides: [
+      { title: 'Body and header cells', table: {
+        columns: [{ value: 'Team', style: { verticalAlign: 'bottom' } }, { value: 'Status', style: { verticalAlign: 'middle', align: 'end' } }],
+        rows: [[{ value: 'Design', rowSpan: 2, style: { verticalAlign: 'top' } }, 'Ready'], [null, { value: 'Late', style: { verticalAlign: 'bottom', bold: true } }]],
+      } },
+      { title: 'In a group', blocks: [{ table: { columns: ['A', 'B'], rows: [[{ value: 'x', style: { verticalAlign: 'middle' } }, 'y']] } }] },
+    ],
+  };
+  assert.deepEqual(validate(deck).findings.filter((finding) => finding.severity === 'error'), []);
+  const once = fix(structuredClone(deck)), twice = fix(structuredClone(once.document));
+  for (const result of [once, twice]) {
+    assert.deepEqual(result.applied.filter((entry) => /verticalAlign|anchor/.test(JSON.stringify(entry))), []);
+    assert.deepEqual(result.document, deck);
+  }
+});
