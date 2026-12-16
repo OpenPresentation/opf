@@ -254,14 +254,14 @@ assert.deepEqual(unreadable.document.design.colorScheme, {id: 'cool-horizon'}, '
 const missing = await importWith((() => {const entries = {...base}; delete entries[THEME]; return zipSync(entries);})());
 assert.equal(missing.document.design.colorScheme, undefined);
 assert.deepEqual(missing.theme.map(d => d.code), ['unsupported-theme-colors']);
-// A foreign theme that only shares a catalog theme's name is not bound to it.
-const namedStudio = await importWith(withTheme(xml => officeScheme(xml).replace(/(<a:theme\b[^>]*\bname=")[^"]*/, '$1Studio')));
+// A foreign theme that only shares a catalog theme's name is not bound to it. (DD-07b: the base is drawn on the engine default, studio's
+// fields, so the foreign theme also takes other fonts to share nothing but the name.)
+const namedStudio = await importWith(withTheme(xml => officeScheme(xml).replaceAll('typeface="Figtree"', 'typeface="Georgia"').replace(/(<a:theme\b[^>]*\bname=")[^"]*/, '$1Studio')));
 assert.equal(namedStudio.document.design.theme, undefined);
 assert.deepEqual(namedStudio.theme.map(d => [d.code, d.path]), [['theme-unverified', 'design.theme']]);
 
-// 6. No design: core's engine default colour scheme (no record name) and generated gallery theme name. Its slots are cool-horizon's from
-// before DD-01 (the engine default follows the default theme in a later design-defaults step), so no registered record matches them now and
-// the colour scheme imports inline; it was recovered as cool-horizon where that record was registered.
+// 6. No design: core's engine default colour scheme (no record name) and generated gallery theme name. Since DD-07b its slots are the studio
+// record's (the default theme's), so a plain package recovers it as studio where the gallery is registered, and inline without catalogs.
 const bare = parts(await exportPptx({slides: [{title: 'Base'}]}));
 const defaults = themeOf(bare);
 assert.equal(defaults.schemeName, 'OpenPresentation');
@@ -270,7 +270,7 @@ for (const [slot, element] of SLOTS) assert.equal(defaults.colors[element], hex(
 // RR-59: the full round trip leaves the unstated design absent; FF-24 recovers it from a plain package (no provenance).
 assert.equal((await importWith(zipSync(bare))).document.design, undefined, 'the unstated colour scheme stays absent');
 const plainBare = await exportPptx({slides: [{title: 'Base'}]}, {provenance: false});
-assert.equal(typeof (await importWith(plainBare)).document.design.colorScheme, 'object', 'no registered record has the engine default slots');
+assert.equal((await importWith(plainBare)).document.design.colorScheme, 'studio', 'the registered studio record has the engine default slots');
 assert.equal(typeof (await importWith(plainBare, {})).document.design.colorScheme, 'object', 'inline without catalogs');
 
 console.log(JSON.stringify({test: 'theme-colors', passed: true, colorSchemes: colorSchemes.length, themes: themes.length}));

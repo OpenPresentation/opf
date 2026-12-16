@@ -107,9 +107,9 @@ for (const record of records.colorSchemes) {
 // literals; authored slot borders above still follow the theme.
 let chrome = 0;
 for (const record of records.colorSchemes) {
-  // The default theme (minimal) is a dark2 deck; light1 and light2 decks use the bg2 surface.
-  for (const slot of [undefined, 'dark1', 'light1', 'light2']) {
-    const dark = slot === undefined || slot === 'dark1' || slot === 'dark2';
+  // The default theme (studio since DD-07b) is a light1 deck; light1 and light2 decks use the bg2 surface, dark2 is the former default ground.
+  for (const slot of [undefined, 'dark1', 'dark2', 'light2']) {
+    const dark = slot === 'dark1' || slot === 'dark2';
     const design = {colorScheme: record.id, ...(slot ? {background: {type: 'theme', slot}} : {})};
     const table = {columns: ['Head', 'Head 2'], rows: [['a', 'b'], ['c', 'd']]};
     const entries = parts(await toPptx({design, slides: [{title: 'Default', table}]}));
@@ -125,11 +125,13 @@ for (const record of records.colorSchemes) {
         assert.equal(resolve(actual, theme), expected.val, `${where} ${part} resolves to the pinned literal`);
         chrome++;
       }
-      // RR-96: the structural border is the derived neutral, tx1 over bg1 (lumMod/lumOff on tx1), so it follows a variant.
+      // RR-96: on a light ground the structural border is the derived neutral, tx1 over bg1 (lumMod/lumOff on tx1), so it follows a variant.
       // WI-5 (P20): the structural rules are horizontal only: the top and bottom edges draw, the left and right ones have no line.
       assert.deepEqual([cell.borders.L, cell.borders.R], [undefined, undefined], `${where} no vertical rules`);
-      assert.ok(ruleColors(cell).every(color => color.kind === 'scheme' && color.val === 'tx1' && color.lumMod !== undefined), `${where} neutral scheme borders`);
-      assert.deepEqual(ruleColors(cell).map(color => resolve(color, theme)), Array(2).fill(resolveColorRoles(record, {variant: {background: slot ?? 'dark2'}}).border.slice(1)), 'structural borders are the scheme-derived neutral (tx1 over bg1 of the slide variant)');
+      // DD-28: on a dark ground the rule is tx1 laid over bg1, an opaque literal (no luminance transform of a slot gives the mix).
+      if (dark) assert.ok(ruleColors(cell).every(color => color.kind === 'srgb'), `${where} dark literal tint borders`);
+      else assert.ok(ruleColors(cell).every(color => color.kind === 'scheme' && color.val === 'tx1' && color.lumMod !== undefined), `${where} neutral scheme borders`);
+      assert.deepEqual(ruleColors(cell).map(color => resolve(color, theme)), Array(2).fill(resolveColorRoles(record, {variant: {background: slot ?? 'light1'}}) /* DD-07b: the default ground is studio's light1 */.border.slice(1)), 'structural borders are the scheme-derived neutral (tx1 over bg1 of the slide variant)');
       if (r > 0) assert.equal(cell.color.val, 'tx1', `${where} body text is the text role, which the clrMap pairs with the surface`);
       // DD-23: the header text is the text role on the soft band, as the body's is.
       else assert.equal(cell.color.val, 'tx1', `${where} header text is the text role`);

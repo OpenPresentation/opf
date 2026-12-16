@@ -39,10 +39,10 @@ assert.equal(entries(deck).numbering, undefined, 'Character bullets never become
 // `dataLabels: false`. Without those two fields the import hashes the previous pin, def677b9a0b67f384b63b6897510a6ed4a16f6e36fdc604f3a30a237ffe140be.
 // I1: re-pinned for one reviewed change, the master's default color map imports as `design.variant: 'light1'`. Without that field the
 // import hashes the previous pin, e47c2298b2a104e4e057c5fa525a5530b2d74b0b938d4b493fb1833d76f1442a.
-assert.equal(historical.design.variant, 'light1');
-const {variant: _variant, ...designBeforeVariant} = historical.design;
-assert.equal(hash(JSON.stringify({...historical, design: designBeforeVariant, slides: historical.slides.slice(0, 16)})), 'e47c2298b2a104e4e057c5fa525a5530b2d74b0b938d4b493fb1833d76f1442a');
-assert.equal(hash(JSON.stringify({...historical, slides: historical.slides.slice(0, 16)})), '5e93aec5a95126e5118f6f0941ef4af0cef51770eba5757e480572cf7d00e5db');
+// DD-07b: studio's light1 is the engine default ground, so the master's default map is implied again and the import states no variant; the
+// whole import hashes the pin from before I1.
+assert.equal(historical.design?.variant, undefined);
+assert.equal(hash(JSON.stringify({...historical, slides: historical.slides.slice(0, 16)})), 'e47c2298b2a104e4e057c5fa525a5530b2d74b0b938d4b493fb1833d76f1442a');
 assert.equal(hash(JSON.stringify(diagnostics)), 'db2fa6bd5a00ab2921d77b514e1efb3331b005dd55d6978da374bee721541fc2');
 assert.equal(diagnostics.length, 21, 'All existing adaptations and the precise current K11 paint gap remain explicit');
 assert.deepEqual(diagnostics.filter(value => value.path === 'slides.10.charts.0.series.0.line.color'), [{

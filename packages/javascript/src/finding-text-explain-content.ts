@@ -168,4 +168,9 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Traffic sources", chart: { type: "pie", alt: "Traffic sources", data: { columns: ["Source", "Visits"], rows: [["Search", 48], ["Direct", 22], ["Social", 12], ["Email", 8], ["Referral", 5], ["Ads", 3], ["Other", 2]] } } },
     { title: "Traffic sources", chart: { type: "bar", alt: "Traffic sources", data: { columns: ["Source", "Visits"], rows: [["Search", 48], ["Direct", 22], ["Social", 12], ["Email", 8], ["Referral", 5], ["Ads", 3], ["Other", 2]] } } },
   ),
+  "opf/many-words": ex(
+    "Keep the point on the slide and move the detail to the speaker notes, split the slide (`opf paginate`), or say it as a statement, quote or numbers slide or a second treatment (`list-beside`, `metrics-beside`). Speaker notes are not counted.",
+    { title: "Why we moved the depot", text: "We moved the depot because the old site flooded twice in three winters, the lease was ending in March, the new site sits next to the ring road so vans reach the north estates in half the time, and the council offered a grant that covers most of the fit-out costs for the first two years." },
+    { title: "The depot moved to the ring road", text: "Vans reach the north estates in half the time.", notes: "The old site flooded twice in three winters and its lease ended in March; the council grant covers most of the fit-out for two years." },
+  ),
 };

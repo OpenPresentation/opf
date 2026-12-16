@@ -18,6 +18,8 @@ after(() => rm(temp, { recursive: true, force: true }));
 // The warnings each deck shows on purpose (a deliberate case, or a known finding recorded for the release); any other warning fails.
 const EXPECTED_WARNINGS = {
 	"coverage-images": ["opf/reading-order"],
+	// E9: slide 27's layout lists its picture region above the title region, so the picture is drawn above the title it is read after.
+	"coverage-regions": ["opf/reading-order"],
 	"coverage-languages": ["opf/language-tag"],
 	"coverage-charts": ["opf/chart-mapping-adapted"],
 	"coverage-template": ["opf/variable-unfilled"],
@@ -26,6 +28,9 @@ const EXPECTED_WARNINGS = {
 	// embedded under catalogs.default) until they are resealed.
 	"coverage-catalogs": ["opf/catalog-record-not-in-source"],
 	"coverage-design": ["opf/unresolved-reference"],
+	// DD-07b made the engine default font scheme studio's Figtree: coverage-text names no font scheme and sets one run in "Aptos Display" on
+	// purpose, which is outside the default scheme now. The pinned deck keeps it until it is resealed.
+	"coverage-text": ["opf/font-outside-scheme"],
 };
 
 const decks = readdirSync(decksDir)

@@ -1,38 +1,29 @@
-<svg aria-label="Completion rose through the pilot" aria-roledescription="slide" height="720" role="group" viewBox="0 0 1280 720" width="1280" xmlns="http://www.w3.org/2000/svg">
-<rect aria-hidden="true" fill="#FFFFFF" height="720" opacity="1" width="1280" x="0" y="0"/>
-<g><text fill="#000000" font-family="Aptos Display, sans-serif" font-size="54" font-weight="700" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="111.6">Completion rose through the pilot</text></g>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="28" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="163.48">Share of tasks completed, by week of the pilot</text></g>
-<g><g><text fill="#000000" font-family="Aptos, sans-serif" font-size="20" font-weight="700" style="white-space:pre" text-anchor="start" x="67.6" xml:space="preserve" y="226.44">Task completion by week</text></g>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="286.45" xml:space="preserve" y="520.16">1</text></g>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="548.15" xml:space="preserve" y="520.16">2</text></g>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="809.85" xml:space="preserve" y="520.16">3</text></g>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="1071.55" xml:space="preserve" y="520.16">4</text></g>
-<line stroke="#D9D9D9" stroke-width="1.333" x1="155.6" x2="1202.4" y1="497.36" y2="497.36"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="505.16">0%</text></g>
-<line stroke="#D9D9D9" stroke-width="1.333" x1="155.6" x2="1202.4" y1="449.616" y2="449.616"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="457.416">20%</text></g>
-<line stroke="#D9D9D9" stroke-width="1.333" x1="155.6" x2="1202.4" y1="401.872" y2="401.872"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="409.672">40%</text></g>
-<line stroke="#D9D9D9" stroke-width="1.333" x1="155.6" x2="1202.4" y1="354.128" y2="354.128"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="361.928">60%</text></g>
-<line stroke="#D9D9D9" stroke-width="1.333" x1="155.6" x2="1202.4" y1="306.384" y2="306.384"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="314.184">80%</text></g>
-<line stroke="#D9D9D9" stroke-width="1.333" x1="155.6" x2="1202.4" y1="258.64" y2="258.64"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="end" x="148.6" xml:space="preserve" y="266.44">100%</text></g>
-<rect fill="#5998C1" height="162.33" width="104.68" x="234.11" y="335.03"/>
-<rect fill="#5998C1" height="171.878" width="104.68" x="495.81" y="325.482"/>
-<rect fill="#5998C1" height="181.427" width="104.68" x="757.51" y="315.933"/>
-<rect fill="#266F9F" height="200.525" width="104.68" x="1019.21" y="296.835"/>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="286.45" xml:space="preserve" y="327.83">68%</text></g>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="548.15" xml:space="preserve" y="318.282">72%</text></g>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="809.85" xml:space="preserve" y="308.733">76%</text></g>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="1071.55" xml:space="preserve" y="289.635">84%</text></g>
-<line stroke="#BFBFBF" stroke-width="1.333" x1="155.6" x2="155.6" y1="258.64" y2="497.36"/>
-<line stroke="#BFBFBF" stroke-width="1.333" x1="155.6" x2="1202.4" y1="497.36" y2="497.36"/>
-<g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="679" xml:space="preserve" y="560.16">Week</text></g>
-<g transform="rotate(-90 72.6 378)"><g><text fill="#595959" font-family="Aptos, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" x="72.6" xml:space="preserve" y="385.8">Task completion</text></g></g></g>
-<g><text fill="#000000" font-family="Aptos, sans-serif" font-size="28" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="619.36">Test with two teams for six weeks. Measure task completion and time </text>
-<text fill="#000000" font-family="Aptos, sans-serif" font-size="28" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="653.52">before deciding what to scale.</text></g>
-<g/>
-<g><g><g><text fill="#011842" font-family="Aptos, sans-serif" font-size="16" font-weight="400" style="white-space:pre" text-anchor="start" x="57.6" xml:space="preserve" y="687.68">Illustrative example • fictional data</text></g></g></g>
+<svg aria-label="Walkers peak in August, and the path wears with them" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="45" font-weight="700" lengthAdjust="spacingAndGlyphs" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" textLength="1122.885" x="58.24" xml:space="preserve" y="102.6">Walkers peak in August, and the path wears with them</text></g>
+<g aria-label="Walkers counted at the four gates each month from April to October 2026: 3,100 in April, rising to 9,600 in August, then 3,300 in October." role="img"><g><g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="700" style="white-space:pre" text-anchor="start" text-rendering="geometricPrecision" x="67.6" xml:space="preserve" y="169.985">Walkers by month</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="157.943" xml:space="preserve" y="586.236">Apr</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="318.629" xml:space="preserve" y="586.236">May</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="479.314" xml:space="preserve" y="586.236">Jun</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="586.236">Jul</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="800.686" xml:space="preserve" y="586.236">Aug</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="961.371" xml:space="preserve" y="586.236">Sep</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1122.057" xml:space="preserve" y="586.236">Oct</text></g>
+<rect fill="#C2C3C0" height="111.81" width="64.274" x="125.806" y="451.626"/>
+<rect fill="#C2C3C0" height="176.732" width="64.274" x="286.491" y="386.704"/>
+<rect fill="#C2C3C0" height="223.62" width="64.274" x="447.177" y="339.816"/>
+<rect fill="#C2C3C0" height="299.363" width="64.274" x="607.863" y="264.073"/>
+<rect fill="#046B56" height="346.251" width="64.274" x="768.549" y="217.185"/>
+<rect fill="#C2C3C0" height="209.193" width="64.274" x="929.234" y="354.243"/>
+<rect fill="#C2C3C0" height="119.024" width="64.274" x="1089.92" y="444.412"/>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="157.943" xml:space="preserve" y="444.426">3,100</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="318.629" xml:space="preserve" y="379.504">4,900</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="479.314" xml:space="preserve" y="332.616">6,200</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="640" xml:space="preserve" y="256.873">8,300</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="800.686" xml:space="preserve" y="209.985">9,600</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="961.371" xml:space="preserve" y="347.043">5,800</text></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="20" font-weight="400" style="white-space:pre" text-anchor="middle" text-rendering="geometricPrecision" x="1122.057" xml:space="preserve" y="437.212">3,300</text></g>
+<line stroke="#B8C5CE" stroke-width="1.333" x1="77.6" x2="1202.4" y1="563.436" y2="563.436"/></g></g>
+<g><text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="700" lengthAdjust="spacingAndGlyphs" text-rendering="geometricPrecision" textLength="290.92" x="57.62" xml:space="preserve" y="655.436">Counted at four gates:</text>
+<text fill="#29343C" font-family="Figtree, sans-serif" font-size="28" font-weight="400" lengthAdjust="spacingAndGlyphs" text-rendering="geometricPrecision" textLength="262.164" x="348.54" xml:space="preserve" y="655.436"> 41,200 walkers in all.</text></g>
 </svg>

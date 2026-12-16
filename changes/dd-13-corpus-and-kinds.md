@@ -1,0 +1,5 @@
+---
+type: changed
+packages: [opf, mcp]
+---
+DD-13: the 100 generated example decks (`examples/gallery`, in `@openpresentation/opf/examples` and the MCP server's `list_examples`) follow the design standard. Each names one of the wave 1 themes (`studio`, `night`, `gazette`, a third of the decks each) and a layout per slide, and nothing else about design; it runs 8 to 12 slides from a cover to a closing with an agenda, one divider, a statement or a quote, and at most 30 words on a content slide, and never draws one layout twice in a row. `opf/background-monotony` and `opf/many-words` are silent on every deck. The decks carry no pictures until the photo package is published. The decks shrink from 6.2 MB to 2.8 MB, and the built `@openpresentation/opf` `dist` from 17.6 MB to 14.0 MB. New `examples/kinds/<kind>.opf.json` (repository only, like the showcase decks): one deck per slide kind (title, agenda, statement, metrics, chart, list, cards, picture-text, process, timeline, diagram, closing) that draws the same content in two to four treatments.

@@ -55,7 +55,7 @@ for (const record of records.colorSchemes) {
   const xml = slideXml(entries);
   const expected = hex(record.primary ?? record.accent1);
   const [run] = tagRuns(xml);
-  const low = contrast(expected, hex(record.dark2)) < 4.5; // the default theme (minimal) paints the dark2 slot
+  const low = contrast(expected, hex(record.light1)) < 4.5; // the default theme (studio since DD-07b) paints the light1 slot
   const title = colorOf(runs(xml, 'New category, clear wedge')[0], entries), tag = colorOf(run, entries);
   if (low) assert.deepEqual(tag, title, `${record.id}: low-contrast tag takes the text color`);
   else assert.deepEqual(tag, {hex: expected, role: 'accent1'}, `${record.id}: tag is scheme accent1`);
@@ -67,7 +67,7 @@ for (const record of records.colorSchemes) {
 }
 
 assert.ok(lowCount > 0 && lowCount < records.colorSchemes.length, 'both outcomes are exercised');
-console.log(`default dark2 slide: ${lowCount} of ${records.colorSchemes.length} catalog schemes take the text colour`);
+console.log(`default light1 slide: ${lowCount} of ${records.colorSchemes.length} catalog schemes take the text colour`);
 
 // 2. A scheme that names a primary other than accent1: the theme does not hold it, so the tag stays the literal primary.
 {

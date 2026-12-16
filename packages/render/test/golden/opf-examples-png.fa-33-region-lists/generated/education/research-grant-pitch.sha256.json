@@ -1,0 +1,45 @@
+{
+  "deck": "generated/education/research-grant-pitch.opf.json",
+  "entries": {
+    "generated/education/research-grant-pitch.opf.json#0": {
+      "sha256": "64e3ad670eaf8fa4c44058354ce0ca36eb7782dc9e482b94932b5f133fe7af0f",
+      "bytes": 4595
+    },
+    "generated/education/research-grant-pitch.opf.json#1": {
+      "sha256": "1c7d16d0ff819ac9cdea7dfa7f0ee78faf2f27c650144549cd6832887801b40e",
+      "bytes": 6234
+    },
+    "generated/education/research-grant-pitch.opf.json#2": {
+      "sha256": "379d249423aafd4dbd77a03ccc2360c74af3041760a8fbf708ae0d2e4db629aa",
+      "bytes": 7550
+    },
+    "generated/education/research-grant-pitch.opf.json#3": {
+      "sha256": "d22c2197f9a80dd47c5248312b7b2f9a6ba3fde37a3b9d2918c9bf0928bda177",
+      "bytes": 7041
+    },
+    "generated/education/research-grant-pitch.opf.json#4": {
+      "sha256": "be9fd8dc9fc8e3d18ca944acd1355434db8a3fb5c1a702fd87096f721fcdfea5",
+      "bytes": 8009
+    },
+    "generated/education/research-grant-pitch.opf.json#5": {
+      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
+      "bytes": 3177
+    },
+    "generated/education/research-grant-pitch.opf.json#6": {
+      "sha256": "75e1edd801c7a1031e743f7d68f8a692ec6e161b8e3c7d8f6a3fdbecb9722286",
+      "bytes": 11446
+    },
+    "generated/education/research-grant-pitch.opf.json#7": {
+      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
+      "bytes": 8275
+    },
+    "generated/education/research-grant-pitch.opf.json#8": {
+      "sha256": "62957cdcbf13f4aff1b308cf40eb302a6120b85790ccdd91f5aba2eb72ab9a6e",
+      "bytes": 5716
+    },
+    "generated/education/research-grant-pitch.opf.json#9": {
+      "sha256": "6aea2de0062077c534bfa5ac9944af30a9e4b8f27827355af8eb53d4f43f717d",
+      "bytes": 6226
+    }
+  }
+}

@@ -210,8 +210,17 @@ const imagePlacementInvalid: RuleText = (finding) => {
       next: `move one of them to another edge, or remove its ${code("placement")}.`,
     };
   }
+  // E9: a placed picture in a cell of the slide's grid whose cell conflicts with its band.
+  const { cell, reason } = params(finding);
+  if (typeof edge === "string" && typeof cell === "string" && typeof reason === "string") {
+    const why = reason === "off-edge" ? "which does not lie along that edge" : reason === "part" ? "which runs along only part of it, and the band takes the whole edge" : "which covers the whole grid and leaves no cell beside the band";
+    return {
+      message: `The picture is placed on the ${edge} edge but names the cell ${code(cell)}, ${why}.`,
+      next: `name the cell ${code(edge)}, so the other cells compose beside the band, or remove ${code("placement")} to keep the picture in its cell.`,
+    };
+  }
   return {
-    message: `${code("placement")} can't be used here: a block inside a group or in a cell of the slide's grid can't bleed to a slide edge.`,
+    message: `${code("placement")} can't be used here: a block inside a group can't bleed to a slide edge.`,
     next: `use ${code("placement")} on a top-level block of the slide, one per slide edge, or remove it.`,
   };
 };

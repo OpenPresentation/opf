@@ -1,0 +1,296 @@
+{
+  "description": "Downscaled copies of photographs of packages/photos (photos.manifest.json) for the layout previews: JPEG quality 60, no metadata. Written by scripts/build-sample-photos.mjs; never edit by hand.",
+  "quality": 60,
+  "photos": [
+    {
+      "id": "shore-in-fog",
+      "file": "shore-in-fog.jpg",
+      "width": 640,
+      "height": 360,
+      "bytes": 17256,
+      "sha256": "9c1c25becf7a3bfc0a856ee8a0d248b74d9bb04512b412fde2e328373b575718",
+      "sourceSha256": "874a2e2054e9d0e2ef67f46a8c0f69e956e7b26b7d9517d18c92e003cdea4eef",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Socket0",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Swans_in_the_fog,_Bornholm.jpg",
+      "alt": "A rocky shore fading into bright fog with birds on the water.",
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.65
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.65
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.65
+        }
+      }
+    },
+    {
+      "id": "kelp-coast-aerial",
+      "file": "kelp-coast-aerial.jpg",
+      "width": 640,
+      "height": 480,
+      "bytes": 31670,
+      "sha256": "c9a17862f818599de262904eeea7e67104a4655cf6ceaf0b8ee769334afb9bea",
+      "sourceSha256": "a11e1ee2ae42f2e1f43725a0d2c247a7a25a25e70405a8a9df7e2873c554b9f3",
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (Forest Service, U.S. Forest Service (USDA))",
+      "author": "Forest Service Alaska Region, USDA",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Kelp_forest_aerial_survey_view_Glacier_Bay_National_Park-Alaska-RM-010_(52503069583).jpg",
+      "alt": "An aerial view of a forested coast meeting turquoise water with kelp beds.",
+      "focal": {
+        "landscape": {
+          "x": 0.55,
+          "y": 0.45
+        },
+        "portrait": {
+          "x": 0.4,
+          "y": 0.4
+        },
+        "square": {
+          "x": 0.45,
+          "y": 0.42
+        }
+      }
+    },
+    {
+      "id": "sea-and-sky",
+      "file": "sea-and-sky.jpg",
+      "width": 640,
+      "height": 338,
+      "bytes": 6509,
+      "sha256": "3079aaf3cac5db3ec04610765dae3c709e2a44107882f2d00ffa355987d084e0",
+      "sourceSha256": "1e74bcd7fec145ef1befde36433cd6da3963f16fa2ca84c5b3b8857bb14f0a75",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Joselodos",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Sea_sky_and_clouds,_Ibiza,_Spain.jpg",
+      "alt": "A calm blue sea meeting a sky of small white clouds.",
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.585
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.585
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.585
+        }
+      }
+    },
+    {
+      "id": "wharf-shed",
+      "file": "wharf-shed.jpg",
+      "width": 640,
+      "height": 490,
+      "bytes": 31538,
+      "sha256": "5933a0a62935aceeac9fb27493b364f7bc61cad68ebb9e834d75a7216b634ef9",
+      "sourceSha256": "51e68afbf2cffb834aa3b692cd8a8ff309fd7ecb3cff418ac7ed3c629f5bd56d",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Um Vs Camera",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Petone_wharf_shed_(before_2016_earthquake_-_now_gone).jpg",
+      "alt": "A small turquoise shed on a wharf under a clear blue sky.",
+      "focal": {
+        "landscape": {
+          "x": 0.402,
+          "y": 0.5
+        },
+        "portrait": {
+          "x": 0.368,
+          "y": 0.5
+        },
+        "square": {
+          "x": 0.379,
+          "y": 0.5
+        }
+      }
+    },
+    {
+      "id": "harbor-town-aerial",
+      "file": "harbor-town-aerial.jpg",
+      "width": 640,
+      "height": 360,
+      "bytes": 31504,
+      "sha256": "8523ce1f0c42bf7fc93ac4e66ce714e4f3995a14efacd5226d76f00955049686",
+      "sourceSha256": "e8376fd0df73ddf6a899cacf0ae8796c3ded924ac6baa4603121ddf56834ebb8",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "WMrapids",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Harbor_Springs,_Michigan.jpg",
+      "alt": "An aerial view of a small harbor town with docks on clear green water.",
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.62
+        }
+      }
+    },
+    {
+      "id": "worn-stone-stairs",
+      "file": "worn-stone-stairs.jpg",
+      "width": 640,
+      "height": 480,
+      "bytes": 23966,
+      "sha256": "d2ecd662690d95bf640bfa3117dffc3f53e9fddbe250e72767dc9570d11a3c7a",
+      "sourceSha256": "facfba0d28926ad40e861f4d8b7313ad6894780bdbc99b548f839be84cabb11a",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Poliphilo",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Stairs_to_Chapter_House_Wells_01.jpg",
+      "alt": "Worn stone steps curving up through a medieval passage.",
+      "focal": {
+        "landscape": {
+          "x": 0.45,
+          "y": 0.55
+        },
+        "portrait": {
+          "x": 0.4,
+          "y": 0.55
+        },
+        "square": {
+          "x": 0.42,
+          "y": 0.55
+        }
+      }
+    },
+    {
+      "id": "storm-over-meadow",
+      "file": "storm-over-meadow.jpg",
+      "width": 640,
+      "height": 427,
+      "bytes": 19398,
+      "sha256": "0c5f0225c75b459af4527e153af27a6f30028270b28dc95957db00696b34bf08",
+      "sourceSha256": "997867b88620c37cbb26a7b518cdba21a1845c41792c2ab3d39113d3b693cab2",
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (FWS, U.S. Fish and Wildlife Service)",
+      "author": "USFWS Mountain Prairie",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Mesic_meadow_in_sagebrush_landscape_(53125720487).jpg",
+      "alt": "Dark storm clouds over a wide green meadow and low hills.",
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      }
+    },
+    {
+      "id": "dune-ripples",
+      "file": "dune-ripples.jpg",
+      "width": 400,
+      "height": 225,
+      "bytes": 3696,
+      "sha256": "e102be76deb23543c042a33b708dafb7a8fc35d714d04bcb289b1feac8010b1b",
+      "sourceSha256": "1580f689a7822fb65d5aa1e71767330a65b09d28522850a43a3c5f0483ba5193",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Orgio89",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Mongolian_Gobi_desert_dune_112.jpg",
+      "alt": "A low sand dune with rippled slopes under a pale sky.",
+      "focal": {
+        "landscape": {
+          "x": 0.4,
+          "y": 0.6
+        },
+        "portrait": {
+          "x": 0.35,
+          "y": 0.6
+        },
+        "square": {
+          "x": 0.38,
+          "y": 0.6
+        }
+      }
+    },
+    {
+      "id": "driftwood-grain",
+      "file": "driftwood-grain.jpg",
+      "width": 400,
+      "height": 267,
+      "bytes": 18838,
+      "sha256": "63f8eb1239e471f9096b25d65a6c7c65c96770756df2a557f3df3a5ae6e42caf",
+      "sourceSha256": "b859c1b2fa9a201dd12be28bb745b840259cc86a4e13e172582d1cbf340d7706",
+      "license": "public-domain",
+      "licenseBasis": "US federal government work (NPS, National Park Service)",
+      "author": "evergladesnps",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Tree_texture_(49830803143).jpg",
+      "alt": "Weathered wood with flowing grain around a knot.",
+      "focal": {
+        "landscape": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "portrait": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "square": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      }
+    },
+    {
+      "id": "fallen-leaves",
+      "file": "fallen-leaves.jpg",
+      "width": 400,
+      "height": 225,
+      "bytes": 21218,
+      "sha256": "8fed956689973b1c57fa1df21d67bc369efcedb8467989ceec90ca31ec5474a4",
+      "sourceSha256": "0bc906274dbd879aefadad206ae778b4b5104e3e6c947f24dba3218f8f0ad778",
+      "license": "CC0-1.0",
+      "licenseBasis": "CC0 1.0 Universal dedication by the author",
+      "author": "Joe deSousa",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Autumn_leaves_(10110609464).jpg",
+      "alt": "Orange and brown fallen leaves covering the ground at the foot of a tree.",
+      "focal": {
+        "landscape": {
+          "x": 0.45,
+          "y": 0.55
+        },
+        "portrait": {
+          "x": 0.35,
+          "y": 0.55
+        },
+        "square": {
+          "x": 0.4,
+          "y": 0.55
+        }
+      }
+    }
+  ]
+}

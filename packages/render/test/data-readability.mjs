@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import {colorContrast} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot, as a host does
 // WI-5 (data readability): what the preview draws for the table, chart and metric rules core and the PPTX export share.
-// Default navy deck (cool-horizon, accent1 #2874A6): metric value and chart series 1 reach 4.5:1 (3.42:1 before D3); a table has horizontal rules
+// The navy deck (NAVY: cool-horizon's former slots, accent1 #2874A6): metric value and chart series 1 reach 4.5:1 (3.42:1 before D3); a table has horizontal rules
 // only; a chart panel has no outer frame and few, wide intervals.
 const attrsOf = text => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const tags = (svg, name) => [...svg.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map(match => attrsOf(match[1]));
+// The navy deck these rules were tuned on: the engine default before DD-07b (cool-horizon's slots before DD-01 on dark2), written out.
+const NAVY = {background: 'dark2', colorScheme: {accent1: '#2874A6', accent2: '#1B4F72', accent3: '#5499C7', accent4: '#7BDBB2', accent5: '#3AC67A', accent6: '#24A89E', dark1: '#000000', dark2: '#011842', light1: '#FFFFFF', light2: '#F0F0F0', hyperlink: '#0000EE', followedHyperlink: '#551A8B'}};
 const surfaceOf = deck => { const design = resolvePresentation(deck).slides[0].design; return {background: design.backgroundColor ?? design.colors.background, surface: design.colors.surface, primary: design.colors.primary}; };
 
 // --- Metric value (P18, D3)
 {
-  const deck = {slides: [{title: 'Task completion', metric: {value: '84%', label: 'Task completion'}}]};
+  const deck = {design: NAVY, slides: [{title: 'Task completion', metric: {value: '84%', label: 'Task completion'}}]};
   const {background, primary} = surfaceOf(deck);
   assert.equal(primary.toUpperCase(), '#2874A6', 'the default palette is kept');
   assert.ok(colorContrast(primary, background) < 4.5, 'the palette colour alone is below 4.5:1');
@@ -56,7 +58,7 @@ const surfaceOf = deck => { const design = resolvePresentation(deck).slides[0].d
   // LH-03: `dataLabels: false` keeps the value axis of a small chart (one series of four points), which this checks. LH-105: no chart
   // draws a panel; the series stand on the slide background at 4.5:1 (dark), softened as far as that allows.
   const chart = {type: 'column', dataLabels: false, data: {columns: ['Week', 'Task completion'], rows: [['1', 68], ['2', 72], ['3', 76], ['4', 84]]}};
-  const deck = {slides: [{title: 'The largest gain came in week four', chart}]};
+  const deck = {design: NAVY, slides: [{title: 'The largest gain came in week four', chart}]};
   const {background: surface} = surfaceOf(deck);
   const svg = toSvg(deck, 1, {trace: true});
   const panel = tags(svg, 'rect').find(rect => rect['data-opf-path'] === 'slides.0.chart');
@@ -76,4 +78,4 @@ const surfaceOf = deck => { const design = resolvePresentation(deck).slides[0].d
   const explicitBars = tags(explicit, 'rect').filter(rect => /^slides\.0\.chart\.data\.rows\.\d+\.1$/.test(rect['data-opf-path'] ?? ''));
   assert.ok(explicitBars.every(bar => bar.fill.toUpperCase() === '#2874A6'));
 }
-console.log('Data readability passed: metric value 4.5:1 on the default navy, horizontal table rules, no chart frame, five intervals and series 1 at 4.5:1.');
+console.log('Data readability passed: metric value 4.5:1 on the navy deck, horizontal table rules, no chart frame, five intervals and series 1 at 4.5:1.');

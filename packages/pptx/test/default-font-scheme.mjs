@@ -7,7 +7,7 @@ import {toPptx} from '../src/index.js';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 
 // FF-35 (font-fidelity-everywhere), OPF 0.15. Every engine shares one last-resort font
-// scheme, core's ENGINE_DEFAULT_FONT_SCHEME (Aptos Display / Aptos, engine-defaults.json),
+// scheme, core's ENGINE_DEFAULT_FONT_SCHEME (Figtree / Figtree since DD-07b, studio's, engine-defaults.json),
 // so core pagination, the renderer, the editor and this exporter agree. It applies when
 // the resolved theme names no font scheme, or a font-scheme reference resolves nowhere.
 // FF-17: code runs use the shared resolveFontFamilies() code role: the scheme's
@@ -35,12 +35,12 @@ const bareThemes = {custom: {themes: {bare: {name: 'Bare'}}}};
 
 // A custom theme without a font scheme reaches the last resort: the engine default.
 const bare = await parts({name: 'No font scheme', design: {theme: 'bare'}, catalogs: bareThemes, slides: [textSlide]});
-assert.deepEqual(themePair(bare), {major: 'Aptos Display', minor: 'Aptos'});
-assert.deepEqual([...slideFaces(bare)].sort(), ['Aptos', 'Aptos Display']);
+assert.deepEqual(themePair(bare), {major: 'Figtree', minor: 'Figtree'});
+assert.deepEqual([...slideFaces(bare)].sort(), ['Figtree']);
 
 // Parity with core: core pagination measures the same deck in exactly the families exported here.
-assert.equal(ENGINE_DEFAULT_FONT_SCHEME.major, 'Aptos Display');
-assert.equal(ENGINE_DEFAULT_FONT_SCHEME.minor, 'Aptos');
+assert.equal(ENGINE_DEFAULT_FONT_SCHEME.major, 'Figtree');
+assert.equal(ENGINE_DEFAULT_FONT_SCHEME.minor, 'Figtree');
 {
   const measured = new Set();
   paginate(
@@ -51,7 +51,7 @@ assert.equal(ENGINE_DEFAULT_FONT_SCHEME.minor, 'Aptos');
 }
 
 // No design at all: the engine default supplies the same pair.
-assert.deepEqual(themePair(await parts({name: 'Defaults', slides: [textSlide]})), {major: 'Aptos Display', minor: 'Aptos'});
+assert.deepEqual(themePair(await parts({name: 'Defaults', slides: [textSlide]})), {major: 'Figtree', minor: 'Figtree'});
 
 // An explicit scheme always wins over the last resort.
 const roboto = await parts({name: 'Roboto', design: {theme: 'bare', fontScheme: 'roboto'}, catalogs: bareThemes, slides: [textSlide]});
@@ -74,13 +74,13 @@ console.log(JSON.stringify({test: 'default-font-scheme', passed: true, lastResor
 // default is the base, sibling overrides still apply, and one `unresolved-reference`
 // diagnostic names the reference (core's slide context; the same diagnostics core pagination reports).
 const unknownCases = [
-  ['string id', {design: {fontScheme: 'no-such-scheme'}}, ['Aptos', 'Aptos Display'], 'design.fontScheme'],
-  ['object id', {design: {fontScheme: {id: 'no-such-scheme'}}}, ['Aptos', 'Aptos Display'], 'design.fontScheme.id'],
+  ['string id', {design: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'design.fontScheme'],
+  ['object id', {design: {fontScheme: {id: 'no-such-scheme'}}}, ['Figtree'], 'design.fontScheme.id'],
   ['object id with a family pair', {design: {fontScheme: {id: 'no-such-scheme', major: 'Inter', minor: 'Inter'}}}, ['Inter'], 'design.fontScheme.id'],
-  ['slide design', {slideDesign: {fontScheme: 'no-such-scheme'}}, ['Aptos', 'Aptos Display'], 'slides.0.design.fontScheme'],
-  ['theme record', {design: {theme: 'bare-unknown'}, catalogs: {custom: {themes: {'bare-unknown': {name: 'Bare', fontScheme: 'no-such-scheme'}}}}}, ['Aptos', 'Aptos Display'], 'catalogs.custom.themes.bare-unknown.fontScheme'],
+  ['slide design', {slideDesign: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'slides.0.design.fontScheme'],
+  ['theme record', {design: {theme: 'bare-unknown'}, catalogs: {custom: {themes: {'bare-unknown': {name: 'Bare', fontScheme: 'no-such-scheme'}}}}}, ['Figtree'], 'catalogs.custom.themes.bare-unknown.fontScheme'],
   ['inline scheme without id', {design: {fontScheme: {major: 'Inter', minor: 'Inter'}}}, ['Inter'], undefined],
-  ['inline code role without id', {design: {fontScheme: {code: 'JetBrains Mono'}}}, ['Aptos', 'Aptos Display'], undefined],
+  ['inline code role without id', {design: {fontScheme: {code: 'JetBrains Mono'}}}, ['Figtree'], undefined],
 ];
 const unknownDeck = ({design, slideDesign, catalogs: embedded}) => ({name: 'Unknown font scheme', ...(design ? {design} : {}), ...(embedded ? {catalogs: embedded} : {}), slides: [{id: 't', title: 'Title', text: 'Body', ...(slideDesign ? {design: slideDesign} : {})}, {id: 'u', title: 'Second', text: 'Body'}]});
 const fontReferences = diagnostics => diagnostics.filter(diagnostic => diagnostic.code === 'unresolved-reference' && diagnostic.kind === 'fontSchemes')
