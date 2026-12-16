@@ -1,6 +1,6 @@
 // LH-87, as DD-01 restated it: every color scheme passes line 7 of the review checklist in docs/default-catalog.md ("No
 // low-contrast tints"), measured as WCAG contrast ratios; and LH-88: the generated gallery examples set no deck-level
-// contentAlignment, so a deck value never centres a list or paragraph body.
+// align, so a deck value never centres a list or paragraph body.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
@@ -30,14 +30,14 @@ for (const [id, scheme] of Object.entries(gallery.colorSchemes)) {
   });
 }
 
-test('the generated gallery examples set no deck-level contentAlignment', () => {
+test('the generated gallery examples set no deck-level align', () => {
   const root = fileURLToPath(new URL('../../../examples/gallery/', import.meta.url));
   let decks = 0;
   for (const folder of readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
     for (const file of readdirSync(root + folder.name).filter((name) => name.endsWith('.opf.json'))) {
       const deck = JSON.parse(readFileSync(`${root}${folder.name}/${file}`, 'utf8'));
       decks++;
-      assert.equal(deck.design?.contentAlignment, undefined, `${folder.name}/${file} sets design.contentAlignment`);
+      assert.equal(deck.design?.align, undefined, `${folder.name}/${file} sets design.align`);
     }
   }
   assert.ok(decks >= 100, `${decks} decks`);

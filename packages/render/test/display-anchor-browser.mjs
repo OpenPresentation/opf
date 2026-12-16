@@ -19,7 +19,7 @@ try {
   await page.setContent('<main></main>');
   await page.evaluate(async faces => { for (const face of faces) document.fonts.add(await new FontFace(face.family, `url(${face.dataUrl})`, {weight: String(face.weight), style: face.italic ? 'italic' : 'normal'}).load()); await document.fonts.ready; }, registry.embeddedFonts);
   for (const align of ['start', 'center', 'end']) for (const [index, slide] of slides.entries()) {
-    const document = {design: {fontScheme: 'roboto', contentAlignment: align}, slides: [slide]};
+    const document = {design: {fontScheme: 'roboto', align: align}, slides: [slide]};
     const measured = {fonts: {textMeasurement: prepared.textMeasurement}};
     const bound = resolvePresentation(document, measured).slides[0], svg = toSvg(document, 1, measured);
     // Every plain text line core placed: its path, its start x and whether its style is tracked.

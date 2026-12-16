@@ -463,14 +463,14 @@
           ],
           "description": "Where the heading group sits, as design.titlePosition of a deck: 'top' above the body, or 'start' beside it in a column of two fifths of the content width on the reading side. A record writes its regions under its title and sets 'start' to draw them beside it (the gallery's cycle, matrix and vertical-process do)."
         },
-        "contentAlignment": {
+        "align": {
           "type": "string",
           "enum": [
             "start",
             "center",
             "end"
           ],
-          "description": "Horizontal alignment of the body regions. Logical, as design.contentAlignment of a deck: 'start' is the edge a paragraph starts on."
+          "description": "Horizontal alignment of the body text in the body regions (not the title). Logical, as design.align of a deck: 'start' is the edge a paragraph starts on."
         },
         "surface": {
           "type": "string",
