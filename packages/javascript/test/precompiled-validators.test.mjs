@@ -125,8 +125,8 @@ describe('the precompiled schema engine', () => {
 		// the chunk is 1,012,264 bytes (1,924,752 before).
 		// OPF 0.38 (title keys) raised the bound from 1.1 MB: the style objects design.title, design.opener and design.subtitle (TitleStyle,
 		// SubtitleStyle, TitleRule) are checked wherever a design is (deck, slide, theme, layout record); the chunk is 1,122,546 bytes (main 1,055,119).
-		// Then to 1.2 MB with the tag chip (TagChip in TagStyle) and design.opener's own TitleStyle copy: 1,153,493 bytes.
-		assert.ok(source.length < 1_200_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// Then, 2026-12-16, to measured + 3% (1,153,493 bytes measured; 1.19 MB) with the tag chip (TagChip in TagStyle) and design.opener's own TitleStyle copy.
+		assert.ok(source.length < 1_190_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });
