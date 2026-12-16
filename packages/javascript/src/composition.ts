@@ -7745,9 +7745,70 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // whether or not the rule that draws it is on: it keeps its list size (fillLoneBlock grows a plain lone list past it), so the drawing's
   // guard compares like with like.
   const drawnLoneLists = new Set<string>();
-  // LH-102 for a lone list: a slide set apart on a dark surface of its own may draw its lone list as check tiles (checkTiles), which keep
-  // the list's size; its list keeps that size too, so the tiles are not refused for a size the plain list only reaches without them.
-  const checkTileSlide = (): boolean => options.darkBackground === true && (record(slide.design).variant !== undefined || record(slide.design).background !== undefined);
+  // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (fillLoneBlock) share. It
+  // holds when the slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the
+  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`listBullet`), no
+  // layout master and no surface, is a `bullets` or `items` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
+  // to CHECK_TILE_MAX entries of one level without descriptions, each at most CHECK_TILE_MAX_CHARACTERS. It returns the entries, or undefined.
+  // Whether the rule `check-tiles` is on is checkTiles' own question: the lone list's growth asks it whether or not the rule is on, as it does
+  // for drawnLoneLists, so the guard's slide without the drawing rules (NO_DRAWING) sizes the list as the slide with the tiles does.
+  // Whether the tiles then fit is tileGrid's: a list the tiles may not draw keeps no size for them and grows as a list on any other slide does.
+  const checkTileList = (field: string, path: string, numbering: unknown, value: unknown, carded: boolean): ListValue[] | undefined => {
+    const own = record(slide.design);
+    if (options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || listBullet !== undefined || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface || carded) return undefined;
+    if ((field !== 'bullets' && field !== 'items') || numbering !== undefined || isStepProcess(path) || badgeLists.has(path) || (field === 'items' && iconList(value, undefined))) return undefined;
+    const values = Array.isArray(value) ? value as ListValue[] : [];
+    const texts = values.map(entry => { const object = record(entry); return object.description !== undefined || (object.level ?? 0) !== 0 ? undefined : flatten(typeof entry === 'object' && !Array.isArray(entry) ? object.text : entry).trim(); });
+    if (values.length < CHECK_TILE_MIN || values.length > CHECK_TILE_MAX || texts.some(text => !text || [...text].length > CHECK_TILE_MAX_CHARACTERS)) return undefined;
+    return values;
+  };
+  // LH-137: the grid of check-mark tiles of a list's entries drawn at `size` in `area`: one row of up to three, two columns of four, three
+  // columns of five or six; when an entry would take more than CHECK_TILE_MAX_LINES there, one column of wide tiles (the fewest lines wins when
+  // neither keeps every entry that short). Undefined when an entry does not fit its tile at the size. checkTiles draws it; DD-45's lone list
+  // asks it before growing, so a list whose tiles fit keeps its size for them and one they refuse grows.
+  const tileGrid = (field: string, path: string, values: ListValue[], size: number, area: LayoutBox) => {
+    const count = values.length;
+    const listOptions: ListFitOptions = { ...richOptions(styleFor(field, path)), bullet: 'none' };
+    const shapes = [count <= 3 ? count : count === 4 ? 2 : 3, ...(count <= 4 ? [1] : [2])];
+    const tryShape = (columns: number) => {
+      const rows = Math.ceil(count / columns);
+      const tileWidth = (area.width - gap * (columns - 1)) / columns, tileHeight = (area.height - gap * (rows - 1)) / rows;
+      const pad = Math.min(CARD_INSET * scale, tileWidth / 8, tileHeight / 4), diameter = STEP_BADGE * size, between = .6 * size;
+      const textWidth = tileWidth - 2 * pad - diameter - between;
+      if (textWidth < 4 * size || tileHeight < diameter + 2 * pad) return undefined;
+      const chips: NonNullable<ComposedSteps['chips']> = [], badges: ComposedStepBadge[] = [], fits: ComposedListColumn[] = [];
+      let lines = 0;
+      for (let index = 0; index < count; index++) {
+        const row = Math.floor(index / columns), column = index % columns, inRow = Math.min(columns, count - row * columns);
+        // A short last row is centered under the full rows.
+        const offset = (columns - inRow) * (tileWidth + gap) / 2, logicalX = area.x + offset + column * (tileWidth + gap);
+        const x = rtl ? area.x + area.width - (logicalX - area.x) - tileWidth : logicalX, y = area.y + row * (tileHeight + gap);
+        const object = typeof values[index] === 'object' && !Array.isArray(values[index]), textPath = `${path}.${index}${object ? '.text' : ''}`;
+        // The entry is fitted alone (as entry 0), so its runs' citation markers are looked up at its own index.
+        const own0 = `${path}.0`, ownPath = `${path}.${index}`, marker = listOptions.citationMarker;
+        const entryOptions: ListFitOptions = marker ? { ...listOptions, citationMarker: (run: string) => marker(run === own0 || run.startsWith(`${own0}.`) ? ownPath + run.slice(own0.length) : run) } : listOptions;
+        const probe = fitList([values[index]!], { x: 0, y: 0, width: textWidth, height: 1e5 }, size, size, entryOptions);
+        const height = probe.height, textX = rtl ? x + pad : x + pad + diameter + between;
+        const box = { x: textX, y: y + (tileHeight - height) / 2, width: textWidth, height: Math.min(height + scale, tileHeight - 2 * pad) };
+        const own = fitList([values[index]!], box, size, size, entryOptions);
+        if (own.overflow || own.fontSize < size - FONT_GRID_EPSILON || height > tileHeight - 2 * pad) return undefined;
+        lines = Math.max(lines, ...own.listEntries.map(entry => entry.text.richLines.length));
+        const text: ListFit = { ...own, listEntries: own.listEntries.map(entry => ({ ...entry, index, textPath, descriptionPath: `${path}.${index}.description` })) };
+        chips.push({ path: textPath, box: { x, y, width: tileWidth, height: tileHeight }, radius: CARD_RADIUS * scale });
+        fits.push({ box, start: index, end: index + 1, text });
+        const cx = rtl ? x + tileWidth - pad - diameter / 2 : x + pad + diameter / 2, cy = y + tileHeight / 2;
+        badges.push({ path: textPath, cx, cy, radius: diameter / 2, label: '', fontSize: size, baseline: cy + size * .35, check: checkMarkPoints(cx, cy, diameter) });
+      }
+      return { chips, badges, fits, lines, height: rows * tileHeight + gap * (rows - 1) };
+    };
+    let best: NonNullable<ReturnType<typeof tryShape>> | undefined;
+    for (const columns of shapes) {
+      const next = tryShape(columns);
+      if (next && (!best || next.lines < best.lines)) best = next;
+      if (best && best.lines <= CHECK_TILE_MAX_LINES) break;
+    }
+    return best;
+  };
   const listOptionsFor = (field: string, path: string, numbering: unknown, value?: unknown): ListFitOptions => {
     // LH-106: list numerals and badges are in the numbering system of the slide's language.
     const listed = {...listOptionsOf(field, path, numbering, value), ...numberLanguage(options)};
@@ -10446,6 +10507,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     try { lone = fillLoneBlock(node, cell, settings, cards); } finally { avatarQuotes.delete(node); }
     return measureQuote(node, payloadBox(cell, cards), settings).photo?.focus ? cell : lone;
   };
+  // DD-45: whether the lone list `node`, at `size` in `cell`, is drawn as check tiles (checkTiles), which keep that size: check tiles may draw it
+  // (checkTileList) and its tiles fit at the size (tileGrid). A list they may not draw, or whose entries do not fit their tiles, is drawn as a
+  // list and grows as a lone list on any other slide does.
+  const tilesKeepSize = (node: Pending, size: number, cell: LayoutBox): boolean => {
+    const values = checkTileList(node.field, node.path, node.payload.numbering, node.value, node.emphasis !== undefined && node.emphasis === chosenEmphasis);
+    return values !== undefined && tileGrid(node.field, node.path, values, size, cell) !== undefined;
+  };
   const fillLoneBlock = (node: Pending, cell: LayoutBox, settings: Composition, cards: boolean): LayoutBox | undefined => {
     // Decided once: the block is then placed in the cell this returns.
     if (!node.fills || options.fill === false) return undefined;
@@ -10550,8 +10618,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // GRID_GROW), while it fits at the step, fills at most LONE_TARGET of the cell and every entry stays on one line: two short points no
       // longer sit at list size in an empty body beside the display size of the same words written as one text. A list that is or may be
       // drawn keeps its drawing and its size: ruled rows or entries with descriptions (LH-133), badges, icons, a region's arrangement, or
-      // check tiles (checkTileSlide).
-      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && !checkTileSlide() && chosen !== undefined && best < LONE_FILL * inner.height) {
+      // check tiles (tilesKeepSize: only a list whose tiles fit, DD-45).
+      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && !tilesKeepSize(node, chosen, inner) && best < LONE_FILL * inner.height) {
         const lines = (size: number) => fitLines(fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: proseMeasure(node, inner.width).width }, size, floor, node.path, node.payload.numbering));
         // The cap by the list's first-level entries (SPARSE_LIST_DISPLAY): one to three up to the compact display size, four or five a step
         // of the type scale lower, six or more none past the list display size.
@@ -13270,60 +13338,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // list's size; when one of them does not fit its tile at it, the list stays as it was. Drawn as LH-07 draws a flow (`steps`, form
   // `tiles`: chips and badges whose `check` is the mark), so both engines draw it with native shapes.
   const checkTiles = (): ComposedSteps | undefined => {
-    // The slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the slide is dark), as a summary
-    // or closing is; a deck that is dark throughout draws its lists as lists. A design's own list marker (`listBullet`) is the author's
-    // choice of what marks an entry: such a list keeps it.
-    const own = record(slide.design);
-    if (!ruleOn('check-tiles') || options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || listBullet !== undefined || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
+    // checkTileList: the slide is set apart on a dark surface of its own, the list is one check tiles may draw. A design's own list marker
+    // (`listBullet`) is the author's choice of what marks an entry: such a list keeps it.
+    if (!ruleOn('check-tiles')) return undefined;
     const body = items.filter(item => !headings.has(item.field));
     const item = body.length === 1 ? body[0]! : undefined;
-    if (!item || (item.field !== 'bullets' && item.field !== 'items') || item.payload.numbering !== undefined || item.listColumns || item.caption || item.frameBox || isStepProcess(item.path) || badgeLists.has(item.path) || !item.text || !('listEntries' in item.text) || (item.field === 'items' && iconList(item.value, undefined))) return undefined;
-    const values = Array.isArray(item.value) ? item.value as ListValue[] : [];
-    const texts = values.map(value => { const object = record(value); return object.description !== undefined || (object.level ?? 0) !== 0 ? undefined : flatten(typeof value === 'object' && !Array.isArray(value) ? object.text : value).trim(); });
-    if (values.length < CHECK_TILE_MIN || values.length > CHECK_TILE_MAX || texts.some(text => !text || [...text].length > CHECK_TILE_MAX_CHARACTERS)) return undefined;
-    const fit = item.text as ListFit, size = fit.fontSize, count = values.length;
+    if (!item || item.listColumns || item.caption || item.frameBox || !item.text || !('listEntries' in item.text)) return undefined;
+    const values = checkTileList(item.field, item.path, item.payload.numbering, item.value, false);
+    if (!values) return undefined;
+    const fit = item.text as ListFit, size = fit.fontSize;
     const area = (useTemplate && item.region !== undefined ? templateRegions.find(region => region.name === item.region)?.box : undefined) ?? contentBox;
-    const listOptions: ListFitOptions = { ...richOptions(styleFor(item.field, item.path)), bullet: 'none' };
-    // The grid: one row of up to three, two columns of four, three columns of five or six; when an entry would take more than
-    // CHECK_TILE_MAX_LINES there, one column of wide tiles (the fewest lines wins when neither keeps every entry that short).
-    const shapes = [count <= 3 ? count : count === 4 ? 2 : 3, ...(count <= 4 ? [1] : [2])];
-    const tryShape = (columns: number) => {
-      const rows = Math.ceil(count / columns);
-      const tileWidth = (area.width - gap * (columns - 1)) / columns, tileHeight = (area.height - gap * (rows - 1)) / rows;
-      const pad = Math.min(CARD_INSET * scale, tileWidth / 8, tileHeight / 4), diameter = STEP_BADGE * size, between = .6 * size;
-      const textWidth = tileWidth - 2 * pad - diameter - between;
-      if (textWidth < 4 * size || tileHeight < diameter + 2 * pad) return undefined;
-      const chips: NonNullable<ComposedSteps['chips']> = [], badges: ComposedStepBadge[] = [], fits: ComposedListColumn[] = [];
-      let lines = 0;
-      for (let index = 0; index < count; index++) {
-        const row = Math.floor(index / columns), column = index % columns, inRow = Math.min(columns, count - row * columns);
-        // A short last row is centered under the full rows.
-        const offset = (columns - inRow) * (tileWidth + gap) / 2, logicalX = area.x + offset + column * (tileWidth + gap);
-        const x = rtl ? area.x + area.width - (logicalX - area.x) - tileWidth : logicalX, y = area.y + row * (tileHeight + gap);
-        const object = typeof values[index] === 'object' && !Array.isArray(values[index]), textPath = `${item.path}.${index}${object ? '.text' : ''}`;
-        // The entry is fitted alone (as entry 0), so its runs' citation markers are looked up at its own index.
-        const own0 = `${item.path}.0`, ownPath = `${item.path}.${index}`, marker = listOptions.citationMarker;
-        const entryOptions: ListFitOptions = marker ? { ...listOptions, citationMarker: (run: string) => marker(run === own0 || run.startsWith(`${own0}.`) ? ownPath + run.slice(own0.length) : run) } : listOptions;
-        const probe = fitList([values[index]!], { x: 0, y: 0, width: textWidth, height: 1e5 }, size, size, entryOptions);
-        const height = probe.height, textX = rtl ? x + pad : x + pad + diameter + between;
-        const box = { x: textX, y: y + (tileHeight - height) / 2, width: textWidth, height: Math.min(height + scale, tileHeight - 2 * pad) };
-        const own = fitList([values[index]!], box, size, size, entryOptions);
-        if (own.overflow || own.fontSize < size - FONT_GRID_EPSILON || height > tileHeight - 2 * pad) return undefined;
-        lines = Math.max(lines, ...own.listEntries.map(entry => entry.text.richLines.length));
-        const text: ListFit = { ...own, listEntries: own.listEntries.map(entry => ({ ...entry, index, textPath, descriptionPath: `${item.path}.${index}.description` })) };
-        chips.push({ path: textPath, box: { x, y, width: tileWidth, height: tileHeight }, radius: CARD_RADIUS * scale });
-        fits.push({ box, start: index, end: index + 1, text });
-        const cx = rtl ? x + tileWidth - pad - diameter / 2 : x + pad + diameter / 2, cy = y + tileHeight / 2;
-        badges.push({ path: textPath, cx, cy, radius: diameter / 2, label: '', fontSize: size, baseline: cy + size * .35, check: checkMarkPoints(cx, cy, diameter) });
-      }
-      return { chips, badges, fits, lines, height: rows * tileHeight + gap * (rows - 1) };
-    };
-    let best: NonNullable<ReturnType<typeof tryShape>> | undefined;
-    for (const columns of shapes) {
-      const next = tryShape(columns);
-      if (next && (!best || next.lines < best.lines)) best = next;
-      if (best && best.lines <= CHECK_TILE_MAX_LINES) break;
-    }
+    const best = tileGrid(item.field, item.path, values, size, area);
     if (!best) return undefined;
     const { chips, badges, fits } = best;
     fire('check-tiles');
