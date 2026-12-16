@@ -6,20 +6,20 @@
       "bytes": 6619
     },
     "gallery/presentation-types/research-findings-report.opf.json#1": {
-      "sha256": "a539f8f92d8cf68ac7b5d406788353edb65018bc64fe2aee10c71d79da148001",
-      "bytes": 11697
+      "sha256": "be0375cfef56488a2ee86d5a96b215da75d135013d08b753ea13764a6e66c429",
+      "bytes": 11794
     },
     "gallery/presentation-types/research-findings-report.opf.json#2": {
-      "sha256": "32c4e517488ab768dbb40db370d0f6319adc9cb09e95eeedd03d8bc2bdf216d7",
-      "bytes": 12088
+      "sha256": "b27e373fb022303a36c52b662959ab416a91638687757bbd0c2472e5f1b6ae20",
+      "bytes": 11838
     },
     "gallery/presentation-types/research-findings-report.opf.json#3": {
-      "sha256": "b106a8b36747ff36dd863e8fd69b29f510a8703b24413fc28c676957d0da17a6",
-      "bytes": 9197
+      "sha256": "3474e0feab8f0ef71d149c658152ebf565a925b95ade354ee44406b83b30c2c2",
+      "bytes": 9243
     },
     "gallery/presentation-types/research-findings-report.opf.json#4": {
-      "sha256": "e92258025797812a2b42760faaa47ce4873e08a68282e0fddbe43eaf7aed9549",
-      "bytes": 13895
+      "sha256": "2b5b8db383e8fc111a892cbe76584388737d79505f13ac8c1b8a41a5100d1c0e",
+      "bytes": 13642
     },
     "gallery/presentation-types/research-findings-report.opf.json#5": {
       "sha256": "80cfccff3e84f88daf1706518c9d15e7683537bb9545f5d75a9f011a4e148706",
@@ -30,16 +30,16 @@
       "bytes": 16027
     },
     "gallery/presentation-types/research-findings-report.opf.json#7": {
-      "sha256": "76fb69c24b6bd8506c51ef5961c287978e24051696b8682c2f61fbc8fb06a07c",
-      "bytes": 3443
+      "sha256": "7c8f82aa197058e3f37841e48671086868627f4bd058cf42763c81d92f8af3f2",
+      "bytes": 3206
     },
     "gallery/presentation-types/research-findings-report.opf.json#8": {
-      "sha256": "4051e3bcdaef1a4511bb7d553b6f90da3be1b7f5ff7dd5077430957137eba1a9",
-      "bytes": 6897
+      "sha256": "0306ba9de42149c9b077c47a187379f73867da1c36a7d5de1977e21ffd0e4665",
+      "bytes": 6582
     },
     "gallery/presentation-types/research-findings-report.opf.json#9": {
-      "sha256": "4afd55b06105e49d64e9a4359d9f7b34ab16554c278d6b411f7ee8e038de3cba",
-      "bytes": 12395
+      "sha256": "96f69974baa9ec9eeeb6ec3ba2211e6330ced3998b021fafeeed5c39859b488e",
+      "bytes": 11571
     }
   }
 }

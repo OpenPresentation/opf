@@ -2,16 +2,16 @@
   "deck": "technical/icons-and-arrangements.opf.json",
   "entries": {
     "technical/icons-and-arrangements.opf.json#0": {
-      "sha256": "76beb2bfb42b3e2bcf5d066157135c1f1c28ee66a9ba502471a55444609b23a7",
-      "bytes": 12678
+      "sha256": "c3dfb1b040261f0147cbd3ea0d129f7b77ca405526f2c5c34efb304cf4f45b63",
+      "bytes": 12289
     },
     "technical/icons-and-arrangements.opf.json#1": {
-      "sha256": "84a4f187cc4195ac46ef0c749e8ebbcd4a43375fb715a55b27ef207d9afa1942",
-      "bytes": 10187
+      "sha256": "a8b070a85f51a95c15522362729806a6d1ecff9b3488ce7946005dcfea75e3c6",
+      "bytes": 10279
     },
     "technical/icons-and-arrangements.opf.json#2": {
-      "sha256": "7b3a38aa6b6bef5039b42a47ace42e3bab2a6c11e46b85d18c26678fe2a3587e",
-      "bytes": 7788
+      "sha256": "15d6f0e5be2bd4bb4f049ab965c84fdce2bea0d60162b1dc9e929c437b4221f1",
+      "bytes": 7700
     },
     "technical/icons-and-arrangements.opf.json#3": {
       "sha256": "be0fb61c67a0f07fe6d2b019832175f3ed83c2d6f5cdb89e76c979e01e03d848",
@@ -26,8 +26,8 @@
       "bytes": 8126
     },
     "technical/icons-and-arrangements.opf.json#6": {
-      "sha256": "53b7828237cc15978f2975008bc639aa85ff2a79d919e224bae03872a1e71c37",
-      "bytes": 5305
+      "sha256": "6e754938842ec368771ea369d15d982f081597e51f3e609787c7d18163345db6",
+      "bytes": 4579
     },
     "technical/icons-and-arrangements.opf.json#7": {
       "sha256": "be8dff0035a0525313e37cd417dec38da6abc33188ce7b4053056783b05665b3",
@@ -38,8 +38,8 @@
       "bytes": 9289
     },
     "technical/icons-and-arrangements.opf.json#9": {
-      "sha256": "080a9ac27c041d8fa16ebd3c8ea329dafdc0ae976b564143008f6f9973bf1e4d",
-      "bytes": 8728
+      "sha256": "f44f57c283d8bd59fca96a4d7832201d715af569a425a7fcc1fdd4673b9d1bd0",
+      "bytes": 8700
     }
   }
 }

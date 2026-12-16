@@ -2,11 +2,11 @@
   "deck": "technical/rows-chart.opf.json",
   "entries": {
     "technical/rows-chart.opf.json#0": {
-      "sha256": "f6765a49c95731604f5961e6c6faa67e99d7cb435a4a8eeb3ebf8b4324d6e857",
-      "bytes": 6338
+      "sha256": "aefaa217a1ce725451e233cb93822de9ab06ad0c3441947647d5c3a3b1ce1533",
+      "bytes": 6444
     },
     "technical/rows-chart.opf.json#1": {
-      "sha256": "9ec13d6f1f4e0dcccf77c7a5c831f3c55f44e78304d268fed88a55dc4aa90f1b",
+      "sha256": "41af5f982beb653c7ab0bcf9dd1304e5a3870d6c05197e01e04b2d2ffab1fc2a",
       "bytes": 8340
     }
   }

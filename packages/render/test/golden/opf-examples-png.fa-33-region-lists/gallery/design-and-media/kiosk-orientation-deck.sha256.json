@@ -6,16 +6,16 @@
       "bytes": 6252
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#1": {
-      "sha256": "c083d3dc0e0f1bd82c94e36f676e6aaa013223a34aebf11e62d5c8a1b7ae7ddb",
-      "bytes": 13641
+      "sha256": "08db22767d41c4c8ea20588fad8884ce034a4f5b25b4c89e81052d96071cc425",
+      "bytes": 13589
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#2": {
-      "sha256": "e3a77c50b5c2b11ecdac325a3440517dc9ae415b99372c033ac3e875cb993eea",
-      "bytes": 3757
+      "sha256": "bf9b589a9ec695d4aef02f6f4dab12cd0ec77e0299dfbedfe4d09e45366186f8",
+      "bytes": 3730
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#3": {
-      "sha256": "c16cdf098853004bd3217688b6609d0c3dc368779a4b2e1b2c700bb7f014ad53",
-      "bytes": 8277
+      "sha256": "73be2f89a479469482383df4b235a9fdebf011f01ea4fbba6cde5d9cca183247",
+      "bytes": 8480
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#4": {
       "sha256": "a0ba3780fd2285d1552be87e103d3c31f6bd86eb27327e809b95f695e519c614",
@@ -30,16 +30,16 @@
       "bytes": 10881
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#7": {
-      "sha256": "63c7ff1f4246e3a3caff7b4ef0f371d08bd9ddc32e44dc2b658b8f8caca43f96",
-      "bytes": 4070
+      "sha256": "f750eca2b0ed3e90c514b52ecab9f05b906bf2d0f6ff59d41b9da4b7530823c2",
+      "bytes": 3968
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#8": {
       "sha256": "697dce567b73451aae69cdfd73088cc29e70299e995ca92025b5bd91638b7ec1",
       "bytes": 7021
     },
     "gallery/design-and-media/kiosk-orientation-deck.opf.json#9": {
-      "sha256": "7542062d7cba3bbe37eca317fad374d699ea15e896c3eb5ea26644a363053455",
-      "bytes": 13055
+      "sha256": "41d453525873a19a9f31791fca7054a77408b0893968b7eb66ad6d74a4ded87f",
+      "bytes": 13477
     }
   }
 }

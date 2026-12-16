@@ -6,24 +6,24 @@
       "bytes": 6023
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#1": {
-      "sha256": "a9f31ee1b5537b7b3c109a15ccca19cc6440f894967b2e35166c2db3cb60100b",
-      "bytes": 11604
+      "sha256": "7a8f31becfe4c6ce48ceca2d99659519801b30cfeb0bed8195ade1a430abecea",
+      "bytes": 11621
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#2": {
-      "sha256": "ee0378f44647d981b66847527ab48b7aacbe7b7b145939e208d9de595e3d1c95",
-      "bytes": 5633
+      "sha256": "5a42c5a01774bd8350390ac6af0664931cecf9c0dc4eada4885a077c8c8f2d35",
+      "bytes": 5638
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#3": {
-      "sha256": "74a47036b92ad5a071a7b54ed417fa8d8c1262383d866554fb89f064dafee169",
-      "bytes": 9376
+      "sha256": "f414b275dcfb2d528645cfba514bc7e17986cac6c567f24a532db2db7b2d88d1",
+      "bytes": 9493
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#4": {
-      "sha256": "4bd84933747c78b4adad9cfab8d582b90616bd40332791904503ee41fc86c379",
-      "bytes": 14013
+      "sha256": "c52d1064480a170bb7a64b61053aa71228f277ac17a82ebe2d36aa6cbd3ce3b2",
+      "bytes": 13830
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#5": {
-      "sha256": "bbaff2af86e558bfab484d1275da2e413f59fcfedff4262478561ff6cdb7d648",
-      "bytes": 10000
+      "sha256": "54c2183934fe0bc8e35b79c83b88638850df25e4724d5fd68995b5523f4c3793",
+      "bytes": 9908
     }
   }
 }

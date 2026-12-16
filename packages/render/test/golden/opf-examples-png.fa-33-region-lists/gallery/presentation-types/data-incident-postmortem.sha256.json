@@ -6,24 +6,24 @@
       "bytes": 15577
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#1": {
-      "sha256": "2124fb4ce90c349017d0d97bfae6d8117e9f4d08f260395bb6421c5b7882a78f",
-      "bytes": 22738
+      "sha256": "72734be6e4d156d4a7616230c8d7b17a08aca2eb0aaffac081e724b57b9cf0dc",
+      "bytes": 22386
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#2": {
-      "sha256": "2059623238fcbea15a40ecc25bc5087c2091325018d66019ec9b1a0cab1496d1",
-      "bytes": 11953
+      "sha256": "271a90133148c756d847c1dd11704e495af467aa69d22aa43f423ee6b9d0ebaa",
+      "bytes": 11971
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#3": {
-      "sha256": "dbf676614743d5b7a9dcd6df63107b42077620a11f619cd124899313b1299acf",
-      "bytes": 18842
+      "sha256": "280b9680221753861431a360d5632e39bfd5d72d065423ff876d239edb021b41",
+      "bytes": 19024
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#4": {
       "sha256": "5501d5984ff07d6766b213e21fc9bd81b4faf9dc6b8fe3f00eeac44d0437fd43",
       "bytes": 26727
     },
     "gallery/presentation-types/data-incident-postmortem.opf.json#5": {
-      "sha256": "18bb0e2bf9634090ababe981bec35e1f742d54adce52bb7b3a19079967063c21",
-      "bytes": 19591
+      "sha256": "b4cc2f0576032623ffcd16449a15167905a0fe5a1278d30075a10478d51f1e1c",
+      "bytes": 20204
     }
   }
 }

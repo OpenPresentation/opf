@@ -6,20 +6,20 @@
       "bytes": 8556
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#1": {
-      "sha256": "6d3ca0b568f6c9cd0e2596e3d4c22ba98584849cf54bb8b54b7d583efc0e24fb",
-      "bytes": 16272
+      "sha256": "b0bd92d82d727f391704c0623f47ed8e007a1034eedda35e64e2e369428a2287",
+      "bytes": 16240
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#2": {
-      "sha256": "ca2e94dd98516bf7d36060a03c7b365ba9c34c387bfddbc8692efea1abcc032b",
-      "bytes": 5765
+      "sha256": "f51559a6b01da81f30f150f8fc9bdcc2afc21b3ca0acef0ec0a140dc33dee1dc",
+      "bytes": 5702
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#3": {
-      "sha256": "b964029e1eda46e0404195851d0d93456835e88d33effdbf4d786e333199a051",
-      "bytes": 11687
+      "sha256": "6e9ec61038b8762804aa210da7fd09cc1c3b22cf67485af11272a010e62f435a",
+      "bytes": 11683
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#4": {
-      "sha256": "710918cb536014cbf0bc6add37e2730ce7e36da9c97c0a9b7d3ed2577e707d63",
-      "bytes": 18658
+      "sha256": "d8664cf9682ce9d981b0dfd79e6a80ff88768138008e6d6f51405b5c4637628d",
+      "bytes": 18711
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#5": {
       "sha256": "013f4379f19fad5907cd332b78b2b9f0ec6d42420f1c1a4571535631559e4447",
@@ -30,16 +30,16 @@
       "bytes": 13823
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#7": {
-      "sha256": "9d3dde2f14b1126ae7014b20b1351a2bbd54be4150c99e2b3aa17e072919d6e9",
-      "bytes": 4278
+      "sha256": "3b42b588a8009040e156876db520a1c0a65d66de924f0dcb013b52b275219f43",
+      "bytes": 4277
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#8": {
-      "sha256": "f01c8e57d013ab4cef4fd2fbd4dcaaf4753b5964e36a089f709539fb39360805",
-      "bytes": 7931
+      "sha256": "78f3ecd07ccb7b57bfa4939a4cb832cd0cb68baa7b1aa013420027e73da3725e",
+      "bytes": 7560
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#9": {
-      "sha256": "de584e3c7b478c7baf9f2d252df4b79e04876824e720f245ae17caeb519c8be9",
-      "bytes": 17380
+      "sha256": "10879c44312a51f7ecfdb17f91d67e87e45ddfdbf43d86c86efcb72eaca4a1b0",
+      "bytes": 16370
     }
   }
 }

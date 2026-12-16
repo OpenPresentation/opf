@@ -6,32 +6,32 @@
       "bytes": 4709
     },
     "generated/presentation-types/manager-training-deck.opf.json#1": {
-      "sha256": "894bd1f91f48aac4d71117a27d6ccb24db45eb1170c7cdce6ca294e04e734202",
-      "bytes": 7219
+      "sha256": "03c7c8beb9c78b05690c00daa31dcc41880aa8e6a4c959bdda8d5cd6e06b5054",
+      "bytes": 7528
     },
     "generated/presentation-types/manager-training-deck.opf.json#2": {
       "sha256": "dbbcfeeff0900b06c6f12c20dbac475509e5e690d0928902e3450bf010fef364",
       "bytes": 5821
     },
     "generated/presentation-types/manager-training-deck.opf.json#3": {
-      "sha256": "8a47b190c9792c51a034e348280dc9e71e34cf97fc5eef6fa33a6f72b36a0c73",
-      "bytes": 8620
+      "sha256": "d28996f3f9464e19de75f0b404430a7bcafab7abfc95a01a9063eaca757e5bfd",
+      "bytes": 8564
     },
     "generated/presentation-types/manager-training-deck.opf.json#4": {
-      "sha256": "c02c4eca4478c155a36e41103cb698e9af749a475c543c77fd7e45ee68e1dc80",
-      "bytes": 8230
+      "sha256": "9c83b954574da9ed6c8f310baa0e61d6d82c57ce09d9052b01bd6a5108389ab3",
+      "bytes": 8276
     },
     "generated/presentation-types/manager-training-deck.opf.json#5": {
-      "sha256": "fc84d62d1b55ae73efb2a8479310d25536d3f53794902c97d088a9b9a66147cd",
-      "bytes": 6049
+      "sha256": "f08dd30e94b3f89952f706e2a92a3425eaf85fba7d3c0d3cd6da5aa5caf415c4",
+      "bytes": 6103
     },
     "generated/presentation-types/manager-training-deck.opf.json#6": {
       "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
       "bytes": 3577
     },
     "generated/presentation-types/manager-training-deck.opf.json#7": {
-      "sha256": "4c1a7a69692c938b81aeca89ceaf7cf54edf639ffff2dfd4d8e4324a45bf8820",
-      "bytes": 11510
+      "sha256": "277cba37afbbfaebf462ccd63fa4b7ac6d28a779ed57e22125ea7eb751c52380",
+      "bytes": 11407
     },
     "generated/presentation-types/manager-training-deck.opf.json#8": {
       "sha256": "631689eb5ffd9a6ac95a29c299abe4042f274ea6323c6f98dc292808cb694b81",
@@ -42,12 +42,12 @@
       "bytes": 8609
     },
     "generated/presentation-types/manager-training-deck.opf.json#10": {
-      "sha256": "0f1388c1022a65aebad469ed34ec91c1bb57176a9b64b6e087f69572876a9a78",
-      "bytes": 5074
+      "sha256": "c7f64918eff96aa8f22c25a2bb0438707cf2b69c63d9b0da29cc5fc8a8d281a0",
+      "bytes": 5039
     },
     "generated/presentation-types/manager-training-deck.opf.json#11": {
-      "sha256": "ba2f0606726b809d8774e3924720175ca2bbe8ec65e092bca9456ac92a87cd26",
-      "bytes": 5908
+      "sha256": "618b0097bfd85d556504c3d37a54f457ab5a0793f069efda6a831db7f0ad2db6",
+      "bytes": 5925
     }
   }
 }

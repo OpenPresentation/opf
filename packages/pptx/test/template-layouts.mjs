@@ -332,11 +332,14 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     // At the role sizes (fill: false): the empty layout's placeholders hold the role-size heading, which LH-129 grows on a filled cover.
     const geometry = composeSlide(context.slide, {...context.options, recompose: false, fill: false});
     const shapes = placeholders(text(parts, layoutOf(parts, index + 1)));
+    // FR-16: the empty layout takes the preferred heading gap (36 px); a slide whose regions would set text smaller with it falls back to
+    // the gap, so its regions sit 12 px higher than the placeholders. The placeholders are the regions the slide composes to at 36 px.
+    const wide = composeSlide({...context.slide, composition: {...context.slide.composition, headingGap: 0.05}}, {...context.options, recompose: false, fill: false});
     for (const region of geometry.regions) {
       assert.equal(region.collapsed, undefined, `${slide.layout}.${region.name} is filled`);
       // WI-2: `quote` sizes its quotations `auto`, so the slide's region is as tall as the quotation and the stack (title included) is
       // centred around it; the empty layout can only hold two body lines, so its placeholders agree in x and width only.
-      const placed = shapes.find(item => item.name === region.name).box, expected = boxOf(region.box);
+      const placed = shapes.find(item => item.name === region.name).box, expected = boxOf(wide.regions.find(entry => entry.name === region.name).box);
       assert.deepEqual(slide.layout === 'quote' ? [placed[0], placed[2]] : placed, slide.layout === 'quote' ? [expected[0], expected[2]] : expected, `${slide.layout}.${region.name} (contentBox ${contentBox}): the placeholder is the slide's region box`);
       compared++;
     }

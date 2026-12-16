@@ -6,16 +6,16 @@
       "bytes": 5863
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#1": {
-      "sha256": "cf2e43f434aec65e9566b52521700f6d0b9e876e7e3faaae3d102b74a01d4e41",
-      "bytes": 12776
+      "sha256": "721520c990edc3e89e5dabe2c30ace074fe0d60eeaeaeb7408d4030a296df127",
+      "bytes": 12708
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#2": {
-      "sha256": "d0e5a4d4ea1c06a989b54e567a482299be544b21192411d332b2e7d51b83b35f",
-      "bytes": 6718
+      "sha256": "dfcedd3a3982e98a0771b8c904dae2c664dfaa8e7762affbc89eb4706a3d9aaa",
+      "bytes": 6609
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#3": {
-      "sha256": "99052d79d808289ade697bbea47ea808973ef715062594f4be8ff9ecd0dd5aab",
-      "bytes": 7908
+      "sha256": "18d16bffbf0b693587115751064fd7d01555bf6c446565f499952ec58b20c3c7",
+      "bytes": 8117
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#4": {
       "sha256": "361b11bc4fd92097d84bf25193155a27a2bf0770ab34b964e7e1d506d25db096",
@@ -30,16 +30,16 @@
       "bytes": 11298
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#7": {
-      "sha256": "0939ec0fcc0b26ff5d50e24f60fdf7e4de0ee0621b4ba181f0967e6d5f523e82",
-      "bytes": 16074
+      "sha256": "3aa848802642cb9ff8256e0772414535785c0fbf05cfdc4ae70e09047b3aed49",
+      "bytes": 16176
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#8": {
       "sha256": "ede703f206ce30bed08255371ad89388545cf9fdaaadb92670dc5c02a1e18bf6",
       "bytes": 6958
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#9": {
-      "sha256": "4ef630b5e68890ec11efa4ebb73c420ae773908355a376c6efaf1ac15f90d5f1",
-      "bytes": 12923
+      "sha256": "feb8daf8ff4db545307a3831d3de2964f3715af41f21b09ab81f395681d3aae9",
+      "bytes": 13223
     }
   }
 }

@@ -2,20 +2,20 @@
   "deck": "technical/multilingual-slides.opf.json",
   "entries": {
     "technical/multilingual-slides.opf.json#0": {
-      "sha256": "adfae9bc9861a3d9858817f6cee6a4ce044e57155a3560265c80c500b582f1e4",
-      "bytes": 8081
+      "sha256": "1de75b61c9415204f0678f45adb53a5e6a8b2e39523439b8fc8a74081184b682",
+      "bytes": 8276
     },
     "technical/multilingual-slides.opf.json#1": {
-      "sha256": "e9da33dd295ef002b7f75551e3360e35d74a7bbf692afb5bed7acdd16f91822d",
-      "bytes": 7630
+      "sha256": "695a58f0eb411658f6f41beac1a7044286b8598ade48a0a0255e86dabd4c796d",
+      "bytes": 7586
     },
     "technical/multilingual-slides.opf.json#2": {
-      "sha256": "fad02ee80e7078f1e3639c1b83d034d31e69368f7205eb7f51818823e745eccd",
-      "bytes": 3799
+      "sha256": "d56a8714d6c6d67b27993f38f80933afd08db661dce0ac85ac84f415740c3aaa",
+      "bytes": 3790
     },
     "technical/multilingual-slides.opf.json#3": {
-      "sha256": "6f44e706cd77f5a8e6ddc7ef6a25f021943af8ef14f3d60ae8e02651c06c1c26",
-      "bytes": 7940
+      "sha256": "b299d6b112294361aa886bb91dc7382b60f91ab2f4704bc2c79bb6924adc831a",
+      "bytes": 7954
     }
   }
 }

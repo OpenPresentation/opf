@@ -6,12 +6,12 @@
       "bytes": 4426
     },
     "technical/root-content.opf.json#1": {
-      "sha256": "9eec4280f40f67fec33743b7ae0bcd9e725b3e80c4fa367140d37dde3880d036",
-      "bytes": 6652
+      "sha256": "2860f14c45e998d780ab843f78d670554a93b873ca7ff6906a5d6a281e2b7c9a",
+      "bytes": 6499
     },
     "technical/root-content.opf.json#2": {
-      "sha256": "cd74e967c1b7dd186430ce9d6dc6955dfa95e64a7da17e1e26fa538d19d1f805",
-      "bytes": 7126
+      "sha256": "3b175e1e87f70572df584b3be8dfb01ff407f100a0a2a718c732185f66829235",
+      "bytes": 7073
     }
   }
 }

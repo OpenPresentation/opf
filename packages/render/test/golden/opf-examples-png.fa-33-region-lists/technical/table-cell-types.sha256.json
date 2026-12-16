@@ -2,16 +2,16 @@
   "deck": "technical/table-cell-types.opf.json",
   "entries": {
     "technical/table-cell-types.opf.json#0": {
-      "sha256": "f9e7f72b30f67c2cd4b4beae51bce4d8b2c95c0785956e91cdbbc5a94ffca57e",
-      "bytes": 4687
+      "sha256": "0296bd831d32c0c1e4e8dc5a8da99a60a95372ff810ab3c53a8f9632b120b909",
+      "bytes": 4638
     },
     "technical/table-cell-types.opf.json#1": {
-      "sha256": "d08a79db15ad378c9e5b1bacb5f116fd9334ba35dd861ab4c4d8270c3faf0d41",
-      "bytes": 3846
+      "sha256": "f453d3f82f26446f072dd0494316d191686e36330065b4f814475f898c05ca30",
+      "bytes": 3752
     },
     "technical/table-cell-types.opf.json#2": {
-      "sha256": "17f767199f165f9387db0f4cbf898a9d9318614d0623182b65feec0cadb8bbf0",
-      "bytes": 7410
+      "sha256": "4a765f3d8f07efecbe46f99494b3054e01703449fd09cf3e0ca6f27ca13c41ea",
+      "bytes": 7507
     }
   }
 }
