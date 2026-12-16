@@ -67,6 +67,8 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 7,994,000 / 5,115,000 / 1,381,000: 8,036,182 unminified / 5,136,282 minified / 1,358,111 gzip bytes on the branch (no MCP source
 	// changed). The unminified and minified sizes are over main's ceilings, so only those two come back to 3% above the branch, rounded
 	// up to 1,000 bytes: 8,278,000 and 5,291,000. The gzip size fits under main's 1,381,000, which stays (FR-14's earlier raise is dropped).
+	// Re-checked on 2026-12-16 after the merge with origin/main ffa628e64 (FR-20; its ceilings are main's above): 8,058,915 / 5,151,818 /
+	// 1,362,315 bytes, under all three ceilings, which stay.
 	assert.ok(lean.bytes < 8_278_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
