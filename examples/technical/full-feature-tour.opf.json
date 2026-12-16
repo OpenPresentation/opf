@@ -451,11 +451,13 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start"
+            "contentAlignment": "start",
+            "variant": "brand"
           },
           "direction": "row",
           "regions": [
@@ -541,7 +543,8 @@
                     "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }

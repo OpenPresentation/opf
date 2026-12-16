@@ -347,9 +347,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
-              "align": "start",
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -388,9 +388,6 @@
             "Openers and closers"
           ],
           "design": {
-            "title": {
-              "align": "start"
-            },
             "contentAlignment": "start",
             "imageFit": "cover"
           },
@@ -438,9 +435,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
-              "align": "start",
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -474,9 +471,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
-              "align": "start",
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -515,7 +512,6 @@
           ],
           "design": {
             "title": {
-              "align": "start",
               "rule": "above"
             },
             "contentAlignment": "start"
@@ -595,9 +591,6 @@
             "Text"
           ],
           "design": {
-            "title": {
-              "align": "start"
-            },
             "contentAlignment": "start",
             "listStyle": "rows"
           },
@@ -829,9 +822,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
-              "align": "start",
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",

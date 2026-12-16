@@ -8,9 +8,11 @@
     "title": {
       "fontWeight": 600
     },
-    "displayTitle": {
-      "fontSize": 54,
-      "color": "accent2"
+    "opener": {
+      "title": {
+        "fontSize": 54,
+        "color": "accent2"
+      }
     },
     "subtitle": {
       "fontWeight": 600
@@ -23,12 +25,14 @@
           "name": "Part",
           "summary": "A divider whose title stands at the end edge over a full-width rule.",
           "design": {
-            "displayTitle": {
-              "align": "end",
-              "rule": {
-                "position": "below",
-                "width": "full",
-                "thickness": 2
+            "opener": {
+              "title": {
+                "align": "end",
+                "rule": {
+                  "position": "below",
+                  "width": "full",
+                  "thickness": 2
+                }
               }
             },
             "subtitle": {
@@ -110,8 +114,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -145,8 +150,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -270,8 +276,10 @@
       "title": "See you on the road",
       "subtitle": "rides@fernhill.example",
       "design": {
-        "displayTitle": {
-          "rule": "none"
+        "opener": {
+          "title": {
+            "rule": "none"
+          }
         }
       }
     }

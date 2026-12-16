@@ -98,9 +98,6 @@
             "Text"
           ],
           "design": {
-            "title": {
-              "align": "start"
-            },
             "contentAlignment": "start",
             "listStyle": "rows"
           },

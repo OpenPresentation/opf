@@ -20,8 +20,10 @@
       "layout": "statement",
       "title": "Small teams ship the boldest ideas when they can say no",
       "design": {
-        "displayTitle": {
-          "fontSize": 56.25
+        "opener": {
+          "title": {
+            "fontSize": 56.25
+          }
         }
       }
     },
@@ -152,11 +154,13 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
-            "contentAlignment": "start"
+            "contentAlignment": "start",
+            "variant": "brand"
           },
           "direction": "row",
           "regions": [
@@ -186,8 +190,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -221,8 +226,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",

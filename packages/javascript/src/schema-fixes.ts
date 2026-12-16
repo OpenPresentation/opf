@@ -71,6 +71,9 @@ export function schemaFixes(finding: Finding, document: unknown): FindingFix[] {
       const allowed = Array.isArray(params.allowedValues) ? (params.allowedValues as unknown[]) : [];
       if (!allowed.length || readAt(document, segments) === undefined) return [];
       const current = readAt(document, segments);
+      // OPF 0.38: design.title.position has two values, top and start, which are arrangements, not spellings of each other: the message
+      // lists both and no value is offered for an unknown one (end, beside, middle).
+      if (segments.at(-1) === "position" && segments.at(-2) === "title") return [];
       // The near misses first (an alias such as middle to center, an edit distance of two), then the values in the order the schema lists them.
       const values = [...new Set([...nearest(current, allowed, MAX_CHANGES).close, ...allowed])].slice(0, MAX_CHANGES);
       return values.map((value) => patch(`change-to:${String(value)}`, `Change to ${String(value)}`, [{ op: "replace", path: finding.path, value }]));
@@ -260,9 +263,25 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
     // A deck's titlePosition also keeps its 0.37 drawing on the slides whose layout record sets another position (deckPositionOverrides);
     // a slide whose layout does not resolve is left alone and named in the title, and the fix then may change how that slide draws.
-    const deck = deckDesign(segments, flat), open = deck ? deckPositionOverrides(document, value, options).unresolved.length > 0 : false;
+    const deck = deckDesign(segments, flat), unresolved = deck ? deckPositionOverrides(document, value, options).unresolved : [], open = unresolved.length > 0;
     const title = deck ? deckPositionTitle(document, value, options) : `Move to design.${target.object}.${target.field}`;
-    return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", title, flatTitleKeyOperations(document, segments, options), true, open)] };
+    // The slides the fix cannot decide are named in the finding's help too (validate and --json), not only in the fix's title.
+    const left = unresolved.map(({ slide, layout }) => `slide ${slide + 1}'s layout "${layout}" does not resolve, so the fix leaves it alone: until 0.37 the deck's ${JSON.stringify(value)} beat a layout record; from 0.38 the record wins. If that layout sets another design.title.position, add "design": {"title": {"position": ${JSON.stringify(value)}}} to /slides/${slide} to keep its drawing.`);
+    return { help: [flatTitleHelp(flat, value), ...left].join(" "), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", title, flatTitleKeyOperations(document, segments, options), true, open)] };
+  }
+  // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
+  const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;
+  if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "opener" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {
+    const designAt = positionAt.slice(0, -3), value = readAt(document, positionAt), title = readAt(document, [...designAt, "title"]);
+    const free = !(isRecord(title) && title.position !== undefined);
+    const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(positionAt) }, isRecord(title) ? { op: "add", path: pointerOf([...designAt, "title", "position"]), value } : { op: "add", path: pointerOf([...designAt, "title"]), value: { position: value } }];
+    return {
+      help: `design.opener.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, openers included. For text alignment use align.`,
+      message: "design.opener.title takes no position; write it at design.title.position",
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: free ? [patch("move-to-title-position", "Move to design.title.position", operations, false, true)] : [],
+    };
   }
   // OPF 0.38: a title region's boolean rule (0.37) moves into its record's design.title.rule ("above" for true).
   const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;

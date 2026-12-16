@@ -25,7 +25,8 @@ export interface KeyRename {
 /** The ten renames of OPF 0.37 (eight keys, listed in the migration note). */
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
-  { from: "verticalAlign", to: "anchor" },
+  // 0.36 wrote verticalAlign only in a table cell's style (TableCellStyle; a styled cell's or a column's): only there is it the renamed key.
+  { from: "verticalAlign", to: "anchor", at: (segments) => segments.at(-2) === "style" },
   { from: "organizationId", to: "organization" },
   { from: "minFontSize", to: "minFontSizePx", note: "The numbers are unchanged: reference pixels." },
   { from: "maxFontSize", to: "maxFontSizePx", note: "The numbers are unchanged: reference pixels." },

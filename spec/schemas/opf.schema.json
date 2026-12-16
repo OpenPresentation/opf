@@ -4792,7 +4792,7 @@
         },
         "position": {
           "$ref": "#/$defs/TitlePosition",
-          "description": "How the heading group (tag, title and subtitle) is arranged against the body on a slide with body content. It is not text alignment (that is align) and not an anchor: it moves the whole group above or beside the body. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
+          "description": "Arranges the heading group (tag, title and subtitle) beside the body ('start') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
@@ -4848,7 +4848,7 @@
     "TitlePosition": {
       "type": "string",
       "enum": ["top", "start"],
-      "description": "How a slide's heading group is arranged against its body (design.title.position, OPF 0.35): 'top' above it, 'start' beside it on the reading side. A slide arrangement, not text alignment and not an anchor."
+      "description": "Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align (design.title.position, OPF 0.35). The one list of its values."
     },
     "OpenerStyle": {
       "type": "object",

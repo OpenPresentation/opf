@@ -341,8 +341,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -376,8 +377,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -481,8 +483,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",
@@ -570,8 +573,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",

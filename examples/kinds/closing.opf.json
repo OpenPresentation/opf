@@ -49,9 +49,9 @@
           "tags": [
             "Openers and closers"
           ],
+          "opener": true,
           "design": {
-            "displayTitle": {
-              "align": "start",
+            "title": {
               "rule": "above"
             },
             "contentAlignment": "start",

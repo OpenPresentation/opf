@@ -107,9 +107,6 @@
             "Openers and closers"
           ],
           "design": {
-            "title": {
-              "align": "start"
-            },
             "contentAlignment": "start",
             "imageFit": "cover"
           },
