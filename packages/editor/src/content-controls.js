@@ -95,6 +95,10 @@ export function createContentControls(ctx) {
   const { editor, h, selectField, run, nextId, getSlide, reselect } = ctx;
   const updaters = [];
   const ctxState = { current: {} };
+  // DD-46: what the controls only read comes from the session's snapshot (one frozen object per version of the document);
+  // `editor.presentation` copies the whole deck on every read, and a sync reads it several times. An editor without snapshots is read
+  // as before.
+  const deck = () => editor.snapshot?.().presentation ?? editor.presentation;
 
   /**
    * A button for one content action: an icon button in a toolbar when `icon` is given, otherwise a text button. Before it is pressed its
@@ -318,24 +322,33 @@ export function createContentControls(ctx) {
       }),
     );
     slideBox.append(layouts.wrap, toBlocks.wrap, ...designImages.map((entry) => entry.wrap));
+    // DD-46: the layout choices of one slide of one version of the document (a frozen snapshot cannot change), worked out once: the
+    // controls sync several times per edit, and each choice is a dry run over the whole deck.
+    let layoutChoices = { deck: null, slideIndex: -1, options: [] };
     updaters.push((state) => {
-      const slide = editor.presentation.slides?.[state.slideIndex];
+      const current = deck();
+      const slide = current.slides?.[state.slideIndex];
       if (!slide) return;
       const regions = cellsOfSlide(slide);
       const count = blockCount(state.slideIndex);
       const choices = regions.length ? [] : (REGION_LAYOUTS[count] ?? []);
       layouts.wrap.hidden = choices.length === 0;
       if (choices.length) {
-        layouts.setOptions(
-          choices.map((choice) => {
-            try {
-              const prepared = prepareBlocksToRegions(editor.presentation, state.slideIndex, choice.regions, { validate: false });
-              return { value: choice.id, label: `${choice.label}${prepared.loss.length ? ` (loses ${prepared.loss.join(", ")})` : ""}` };
-            } catch (error) {
-              return { value: choice.id, label: choice.label, disabled: true, title: shortReason(messageOf(error)) };
-            }
-          }),
-        );
+        if (layoutChoices.deck !== current || layoutChoices.slideIndex !== state.slideIndex || !Object.isFrozen(current)) {
+          layoutChoices = {
+            deck: current,
+            slideIndex: state.slideIndex,
+            options: choices.map((choice) => {
+              try {
+                const prepared = prepareBlocksToRegions(editor.presentation, state.slideIndex, choice.regions, { validate: false });
+                return { value: choice.id, label: `${choice.label}${prepared.loss.length ? ` (loses ${prepared.loss.join(", ")})` : ""}` };
+              } catch (error) {
+                return { value: choice.id, label: choice.label, disabled: true, title: shortReason(messageOf(error)) };
+              }
+            }),
+          };
+        }
+        layouts.setOptions(layoutChoices.options.map((option) => ({ ...option })));
         layouts.set("");
       }
       toBlocks.wrap.hidden = regions.length === 0;
@@ -350,7 +363,7 @@ export function createContentControls(ctx) {
 
   /** The number of blocks a slide can place in regions: its `blocks`, or the content fields it holds inline. */
   function blockCount(slideIndex) {
-    const slide = editor.presentation.slides?.[slideIndex];
+    const slide = deck().slides?.[slideIndex];
     if (!slide) return 0;
     if (Array.isArray(slide.blocks)) return slide.blocks.length;
     return ["text", "items", "bullets", "image", "video", "embed", "chart", "table", "code", "diagram", "metric", "quote", "timeline"].filter((key) => slide[key] !== undefined).length;
@@ -363,9 +376,10 @@ export function createContentControls(ctx) {
     slideNode: slideBox,
     /** Update every control from the session and the current selection. */
     sync(state) {
-      const slide = editor.presentation.slides?.[state.slideIndex];
+      const current = deck();
+      const slide = structuredClone(current.slides?.[state.slideIndex]);
       const imageBlock = state.blockPath ? isImageBlock(editor, state.blockPath) : false;
-      const full = { ...state, imageBlock, metricGroupPath: state.selectedPath ? metricGroupForSelection(editor.presentation, state.selectedPath) : undefined, slide };
+      const full = { ...state, imageBlock, metricGroupPath: state.selectedPath ? metricGroupForSelection(current, state.selectedPath) : undefined, slide };
       ctxState.current = full;
       for (const update of updaters) update(full);
     },

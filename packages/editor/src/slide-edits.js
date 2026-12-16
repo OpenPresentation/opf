@@ -32,6 +32,10 @@ const KIND_WORDS = { text: "text", list: "list", image: "image", video: "video",
 const HEADING_REFUSALS = { move: "move", group: "be grouped", delete: "be deleted; clear its text instead", duplicate: "be duplicated", copy: "be copied as a block" };
 const wordList = (list) => (list.length <= 1 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
 
+// DD-46: the report `validated` computed for each document it returned, with that document's JSON text, so the commit of a prepared change
+// hands the session this report instead of checking the same document a second time (`preparedValidation`).
+const reports = new WeakMap();
+
 /** The validated result of `patches` on `presentation`: a valid deck must stay valid (a deck that was already invalid is not blamed on the edit). */
 function validated(presentation, patches, catalogs) {
   const next = applyJsonPatch(presentation, patches);
@@ -39,7 +43,19 @@ function validated(presentation, patches, catalogs) {
   const report = checkFormat(next, options);
   if (!report.valid && checkFormat(presentation, options).valid)
     throw fail("invalid-opf-edit", firstErrorMessage(report, "This change produces an invalid document."), { issues: errorFindings(report), patches });
+  reports.set(next, { text: JSON.stringify(next), validation: report, catalogs });
   return next;
+}
+
+/**
+ * The report a prepared change's document was checked with, as the session's `applyPatch` takes it (`{ document, validation, catalogs }`),
+ * or undefined. Only while the document is still the one that was checked (the same JSON text): the session then also requires its own
+ * catalogs and a result equal to this document before it uses the report instead of its own check.
+ */
+export function preparedValidation(presentation) {
+  const entry = presentation && typeof presentation === "object" ? reports.get(presentation) : undefined;
+  if (!entry || entry.catalogs === undefined || JSON.stringify(presentation) !== entry.text) return undefined;
+  return { document: presentation, validation: entry.validation, catalogs: entry.catalogs };
 }
 const unchanged = (presentation, extra = {}) => ({ presentation, patches: [], changed: false, paths: [], noop: true, ...extra });
 

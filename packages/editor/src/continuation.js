@@ -10,6 +10,10 @@ import { blockUnits, continuationPages, continueOverfull } from "@openpresentati
 const recent = [];
 const RECENT = 4;
 const sameList = (a = [], b = []) => a.length === b.length && a.every((value, index) => value === b[index]);
+// DD-46: the key of a frozen deck (the session's snapshot, frozen whole: it cannot change), worked out once. The filmstrip asks once per
+// card it draws, so a long deck of block units was scanned and written out as JSON once per visible card on every edit.
+const frozenKeys = new WeakMap();
+const frozenDeck = (deck) => Object.isFrozen(deck) && Object.isFrozen(deck.slides) && deck.slides.every((slide) => !slide || typeof slide !== "object" || Object.isFrozen(slide));
 
 /**
  * The continuation of a deck: `{ presentation, pages, continued }`, where `pages[i]` lists the indices in `presentation` (the deck
@@ -21,13 +25,21 @@ const sameList = (a = [], b = []) => a.length === b.length && a.every((value, in
  */
 export function continuationOf(deck, { fonts, catalogs = [], date, exact = false } = {}) {
   const slides = Array.isArray(deck?.slides) ? deck.slides : [];
-  const candidates = [];
-  slides.forEach((slide, index) => { if (blockUnits(slide)) candidates.push(index); });
-  if (!candidates.length) return null;
-  const { slides: _slides, ...metadata } = deck;
-  // What the breaks depend on: the deck's own settings, the sections and slide count (slide variables, furniture), the candidate
-  // slides as written, the measurement and the catalogs.
-  const key = JSON.stringify([metadata, slides.length, slides.map((slide) => slide?.section ?? null), candidates.map((index) => [index, slides[index]]), date ?? null]);
+  const frozen = slides.length > 0 && frozenDeck(deck);
+  let deckKey = frozen ? frozenKeys.get(deck) : undefined;
+  if (deckKey === undefined) {
+    const candidates = [];
+    slides.forEach((slide, index) => { if (blockUnits(slide)) candidates.push(index); });
+    // What the breaks depend on: the deck's own settings, the sections and slide count (slide variables, furniture), the candidate
+    // slides as written (null: no slide can continue), the measurement and the catalogs.
+    if (candidates.length) {
+      const { slides: _slides, ...metadata } = deck;
+      deckKey = JSON.stringify([metadata, slides.length, slides.map((slide) => slide?.section ?? null), candidates.map((index) => [index, slides[index]])]);
+    } else deckKey = null;
+    if (frozen) frozenKeys.set(deck, deckKey);
+  }
+  if (deckKey === null) return null;
+  const key = `${deckKey.slice(0, -1)},${JSON.stringify(date ?? null)}]`;
   const measurement = fonts?.textMeasurement;
   const found = recent.find((entry) => entry.key === key && entry.measurement === measurement && sameList(entry.catalogs, catalogs) && (!exact || entry.deck === deck));
   if (found) return found.result;
