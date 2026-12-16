@@ -383,6 +383,108 @@ function placement(element) {
   return { x, y, width, height, rotation };
 }
 
+/**
+ * A polyline's, polygon's or path's own outline as an SVG path with its viewBox (`draw:points` or `svg:d` in
+ * `svg:viewBox` units), and whether it is closed; undefined for any other shape (a custom shape's enhanced geometry is
+ * formulas, not a path).
+ */
+function outlineOf(element) {
+  const viewBox = (attr(element, 'svg:viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+  if (viewBox.length !== 4 || viewBox.some((value) => !Number.isFinite(value)) || viewBox[2] <= 0 || viewBox[3] <= 0) return undefined;
+  const box = viewBox.join(' ');
+  if (element.name === 'draw:polyline' || element.name === 'draw:polygon') {
+    const numbers = (attr(element, 'draw:points') ?? '').trim().split(/[\s,]+/).map(Number);
+    if (numbers.length < 4 || numbers.length % 2 || numbers.some((value) => !Number.isFinite(value))) return undefined;
+    const pairs = [];
+    for (let i = 0; i < numbers.length; i += 2) pairs.push(`${numbers[i]} ${numbers[i + 1]}`);
+    const closed = element.name === 'draw:polygon';
+    return { d: `M${pairs.join(' L')}${closed ? ' Z' : ''}`, viewBox: box, closed };
+  }
+  if (element.name === 'draw:path') {
+    const d = attr(element, 'svg:d');
+    return d && pathBox(d) ? { d, viewBox: box, closed: /z\s*$/i.test(d) } : undefined;
+  }
+  return undefined;
+}
+
+/** The id a connector names a shape by (`draw:start-shape`, `draw:end-shape`): its draw:id, else its xml:id. */
+const shapeId = (element) => attr(element, 'draw:id') ?? attr(element, 'xml:id');
+
+/**
+ * A text frame's own look (a framed text box, as diagrams draw them): its fill and outline only where its graphic
+ * style chain sets them solid, and where its text sits. A frame of no fill and no outline draws only its text.
+ */
+function frameLook(index, styleName) {
+  const prop = (key) => index.property(styleName, 'style:graphic-properties', key);
+  const fill = prop('draw:fill') === 'solid' ? hexColor(prop('draw:fill-color')) : undefined;
+  const stroked = prop('draw:stroke') === 'solid' || prop('draw:stroke') === 'dash';
+  const stroke = stroked ? { color: hexColor(prop('svg:stroke-color')) ?? '#000000', width: lengthToPt(prop('svg:stroke-width')) } : undefined;
+  const anchor = prop('draw:textarea-vertical-align');
+  return { fill, stroke, anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined };
+}
+
+const PATH_ARGS = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, Z: 0 };
+/**
+ * The box an SVG path's points (ends and control points) span, in its own units, or undefined for a path this reader
+ * does not measure (an arc, a malformed one). The path itself is kept as written; OPF takes it with this box as viewBox.
+ */
+export function pathBox(d) {
+  const tokens = String(d ?? '').match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g);
+  if (!tokens?.length || !/^[Mm]$/.test(tokens[0])) return undefined;
+  let x = 0, y = 0, startX = 0, startY = 0, command = '', i = 0, minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const add = (px, py) => { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); };
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) command = tokens[i++];
+    const upper = command.toUpperCase(), relative = command !== upper, count = PATH_ARGS[upper];
+    if (count === undefined) return undefined;
+    if (upper === 'Z') { x = startX; y = startY; command = ''; continue; }
+    const args = tokens.slice(i, i + count).map(Number);
+    if (args.length < count || args.some((value) => !Number.isFinite(value))) return undefined;
+    i += count;
+    if (upper === 'H') { x = relative ? x + args[0] : args[0]; add(x, y); continue; }
+    if (upper === 'V') { y = relative ? y + args[0] : args[0]; add(x, y); continue; }
+    for (let k = 0; k < count; k += 2) add(relative ? x + args[k] : args[k], relative ? y + args[k + 1] : args[k + 1]);
+    x = relative ? x + args[count - 2] : args[count - 2]; y = relative ? y + args[count - 1] : args[count - 1];
+    if (upper === 'M') { startX = x; startY = y; command = relative ? 'l' : 'L'; }
+  }
+  return Number.isFinite(minX) ? { x: minX, y: minY, width: maxX - minX, height: maxY - minY } : undefined;
+}
+// LibreOffice writes a connector's route (svg:d) in hundredths of a millimetre on the page.
+const HMM_POINTS = 72 / 2540;
+
+/**
+ * A line or connector: its two ends in points, the shapes a connector is glued to (by shapeId), how it runs and its
+ * line with any arrowheads (`draw:marker-start`, `draw:marker-end`). Undefined when an end has no position.
+ */
+function readLine(index, element, styleName) {
+  const points = ['svg:x1', 'svg:y1', 'svg:x2', 'svg:y2'].map((key) => lengthToPt(attr(element, key)));
+  if (points.some((value) => value === undefined)) return undefined;
+  const [x1, y1, x2, y2] = points;
+  const prop = (key) => index.property(styleName, 'style:graphic-properties', key);
+  if (prop('draw:stroke') === 'none') return undefined;
+  const type = attr(element, 'draw:type');
+  // The route as drawn (an elbow or curved connector bends): kept when it starts at the connector's own start.
+  let route;
+  const d = attr(element, 'svg:d'), box = element.name === 'draw:connector' ? pathBox(d) : undefined;
+  const first = /^\s*M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(d ?? '');
+  if (box && first && Math.abs(Number(first[1]) * HMM_POINTS - x1) < 1 && Math.abs(Number(first[2]) * HMM_POINTS - y1) < 1) {
+    route = { d, viewBox: box, box: { x: box.x * HMM_POINTS, y: box.y * HMM_POINTS, width: box.width * HMM_POINTS, height: box.height * HMM_POINTS } };
+  }
+  const glue = (key) => { const value = Number(attr(element, key)); return Number.isInteger(value) ? value : undefined; };
+  return {
+    kind: 'line', x1, y1, x2, y2, path: route,
+    fromGlue: glue('draw:start-glue-point'), toGlue: glue('draw:end-glue-point'),
+    paragraphs: textParagraphs(index, element, [attr(element, 'draw:text-style-name'), styleName]),
+    from: element.name === 'draw:connector' ? attr(element, 'draw:start-shape') : undefined,
+    to: element.name === 'draw:connector' ? attr(element, 'draw:end-shape') : undefined,
+    route: element.name !== 'draw:connector' || type === 'line' ? 'straight' : type === 'curve' ? 'curved' : 'elbow',
+    stroke: {
+      color: hexColor(prop('svg:stroke-color')) ?? '#000000', width: lengthToPt(prop('svg:stroke-width')),
+      dash: prop('draw:stroke') === 'dash', start: !!prop('draw:marker-start'), end: !!prop('draw:marker-end'),
+    },
+  };
+}
+
 function readSlideItems(context, container, out, groupDepth = 0) {
   const { index, entries, presets, diagnostics, slideNumber } = context;
   for (const element of elements(container)) {
@@ -398,7 +500,7 @@ function readSlideItems(context, container, out, groupDepth = 0) {
       const cls = attr(element, 'presentation:class');
       const alt = (textOf(child(element, 'svg:title')) || textOf(child(element, 'svg:desc'))).trim() || undefined;
       const textBox = child(element, 'draw:text-box'), table = child(element, 'table:table'), object = child(element, 'draw:object'), image = child(element, 'draw:image');
-      if (textBox) out.push({ kind: 'text', cls, box, paragraphs: textParagraphs(index, textBox, inherited) });
+      if (textBox) out.push({ kind: 'text', cls, box, id: shapeId(element), look: frameLook(index, styleName), paragraphs: textParagraphs(index, textBox, inherited) });
       else if (table) out.push({ kind: 'table', box, ...readTable(index, table, inherited) });
       else if (object) {
         const path = memberPath(attr(object, 'xlink:href'));
@@ -424,13 +526,18 @@ function readSlideItems(context, container, out, groupDepth = 0) {
       const strokeWidth = lengthToPt(prop('svg:stroke-width'));
       const anchor = prop('draw:textarea-vertical-align');
       out.push({
-        kind: 'shape', box, geometry, custom: !geometry, fill, stroke: strokeColor ? { color: strokeColor, width: strokeWidth } : undefined,
+        kind: 'shape', box, id: shapeId(element), geometry, custom: !geometry, path: geometry ? undefined : outlineOf(element), fill,
+        arrows: { start: !!prop('draw:marker-start'), end: !!prop('draw:marker-end') }, stroke: strokeColor ? { color: strokeColor, width: strokeWidth } : undefined,
         anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined,
         paragraphs: textParagraphs(index, element, inherited),
       });
       continue;
     }
-    if (LINE_ELEMENTS.has(element.name)) diagnostics.push({ code: 'odp-line-skipped', slide: slideNumber, message: `Slide ${slideNumber}: a line or connector was left out.` });
+    if (LINE_ELEMENTS.has(element.name)) {
+      const line = element.name === 'draw:measure' ? undefined : readLine(index, element, styleName);
+      if (line) out.push(line);
+      else diagnostics.push({ code: 'odp-line-skipped', slide: slideNumber, message: `Slide ${slideNumber}: a line or connector was left out.` });
+    }
   }
 }
 

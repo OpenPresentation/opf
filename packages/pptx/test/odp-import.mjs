@@ -33,6 +33,8 @@ const content = `<?xml version="1.0" encoding="UTF-8"?>
   <style:style style:name="T1" style:family="text"><style:text-properties fo:font-weight="bold" fo:color="#c00000"/></style:style>
   <style:style style:name="gr1" style:family="graphic" style:parent-style-name="standard"><style:graphic-properties draw:stroke="none"/></style:style>
   <style:style style:name="gr2" style:family="graphic" style:parent-style-name="standard"><style:graphic-properties draw:fill="none" draw:stroke="none"/></style:style>
+  <style:style style:name="gr3" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#ccd6ff" draw:stroke="solid" svg:stroke-color="#000000"/></style:style>
+  <style:style style:name="gr4" style:family="graphic"><style:graphic-properties draw:fill="none" draw:stroke="solid" svg:stroke-color="#3465a4" draw:marker-end="Arrow"/></style:style>
   <text:list-style style:name="L1"><text:list-level-style-bullet text:level="1" text:bullet-char="●"/><text:list-level-style-bullet text:level="2" text:bullet-char="–"/></text:list-style>
   <text:list-style style:name="L2"><text:list-level-style-number text:level="1" style:num-format="1" style:num-suffix="."/></text:list-style>
  </office:automatic-styles>
@@ -51,7 +53,6 @@ const content = `<?xml version="1.0" encoding="UTF-8"?>
    <draw:custom-shape draw:style-name="gr1" draw:transform="rotate (-1.5707963267949) translate (5cm 2cm)" svg:width="2cm" svg:height="4cm"><text:p>Turned</text:p><draw:enhanced-geometry draw:type="ellipse"/></draw:custom-shape>
    <draw:custom-shape draw:style-name="gr2" svg:x="15cm" svg:y="12.5cm" svg:width="8cm" svg:height="1cm"><text:p>A text box shape</text:p><draw:enhanced-geometry draw:type="mso-spt202"/></draw:custom-shape>
    <draw:custom-shape draw:style-name="gr1" svg:x="1cm" svg:y="13cm" svg:width="2cm" svg:height="1cm"><draw:enhanced-geometry draw:type="non-primitive"/></draw:custom-shape>
-   <draw:line svg:x1="0cm" svg:y1="0cm" svg:x2="1cm" svg:y2="1cm"/>
    <draw:frame presentation:class="page-number" svg:x="20cm" svg:y="13cm" svg:width="2cm" svg:height="1cm"><draw:text-box><text:p>1</text:p></draw:text-box></draw:frame>
    <presentation:notes>
     <draw:frame presentation:class="page-number"><draw:text-box><text:p>1</text:p></draw:text-box></draw:frame>
@@ -69,6 +70,16 @@ const content = `<?xml version="1.0" encoding="UTF-8"?>
    <draw:frame svg:x="1cm" svg:y="9cm" svg:width="3cm" svg:height="3cm"><draw:image xlink:href="Pictures/dot.png"/><svg:title>A dot</svg:title></draw:frame>
    <draw:frame svg:x="5cm" svg:y="9cm" svg:width="3cm" svg:height="3cm"><draw:image xlink:href="Pictures/logo.wmf"/></draw:frame>
    <draw:frame svg:x="1cm" svg:y="12cm" svg:width="10cm" svg:height="2cm"><draw:text-box><text:list text:style-name="L2"><text:list-item><text:p>First</text:p></text:list-item><text:list-item><text:p>Second</text:p></text:list-item></text:list></draw:text-box></draw:frame>
+  </draw:page>
+  <draw:page draw:name="Three" draw:master-page-name="Default">
+   <draw:frame presentation:class="title" svg:x="1cm" svg:y="1cm" svg:width="20cm" svg:height="2cm"><draw:text-box><text:p>Flow</text:p></draw:text-box></draw:frame>
+   <draw:frame draw:style-name="gr3" draw:id="a" svg:x="1cm" svg:y="5cm" svg:width="4cm" svg:height="2cm"><draw:text-box><text:p>Draft</text:p></draw:text-box></draw:frame>
+   <draw:frame draw:style-name="gr3" draw:id="b" svg:x="10cm" svg:y="5cm" svg:width="4cm" svg:height="2cm"><draw:text-box><text:p>Review</text:p></draw:text-box></draw:frame>
+   <draw:polyline draw:style-name="gr4" svg:x="15cm" svg:y="5cm" svg:width="2cm" svg:height="2cm" svg:viewBox="0 0 2000 2000" draw:points="0,0 2000,0 2000,2000"/>
+   <draw:connector draw:style-name="gr4" draw:type="line" svg:x1="5cm" svg:y1="6cm" svg:x2="10cm" svg:y2="6cm" draw:start-shape="a" draw:start-glue-point="1" draw:end-shape="b" draw:end-glue-point="3" svg:d="M5000 6000l5000 0"><text:p>[1]</text:p></draw:connector>
+   <draw:connector draw:style-name="gr4" svg:x1="12cm" svg:y1="7cm" svg:x2="3cm" svg:y2="7cm" draw:start-shape="b" draw:start-glue-point="2" draw:end-shape="a" draw:end-glue-point="2" svg:d="M12000 7000v1000h-9000v-1000"/>
+   <draw:line draw:style-name="gr4" svg:x1="20cm" svg:y1="8cm" svg:x2="18cm" svg:y2="10cm"/>
+   <draw:measure svg:x1="1cm" svg:y1="13cm" svg:x2="5cm" svg:y2="13cm"/>
   </draw:page>
  </office:presentation></office:body>
 </office:document-content>`;
@@ -110,9 +121,9 @@ assert.equal(deck.name, 'Q3 plan');
 assert.equal(deck.author, 'Ana');
 assert.equal(deck.language, 'en-US');
 assert.deepEqual(deck.design.dimensions, {widthInches: 10, heightInches: 5.625});
-assert.equal(deck.slides.length, 2);
+assert.equal(deck.slides.length, 3);
 
-const [one, two] = deck.slides;
+const [one, two, three] = deck.slides;
 assert.equal(one.title, 'Plan for Q3');
 assert.equal(one.subtitle, 'Three moves');
 // The master page's fill is the slide's background; the slide number frame is page furniture, not content.
@@ -154,7 +165,28 @@ assert.match(byType('image')[0].image.src, /^data:image\/png;base64,/);
 assert.equal(byType('image')[0].image.alt, 'A dot');
 assert.deepEqual(byType('list'), [{type: 'list', items: ['First', 'Second'], numbering: 'arabic'}]);
 
+// A diagram slide (one with lines or connectors) keeps its drawing: framed text boxes stay where they were as overlay
+// shapes, a straight connector glued to the middle of two of them is an OPF connector between them, its text a label
+// beside it, a bent connector is drawn along its own route, a polyline is its outline, a loose line a line shape.
+assert.equal(three.title, 'Flow');
+assert.equal(three.blocks, undefined);
+const cm = (value, edge) => round(value / 2.54 / edge);
+const [draft, review, polyline, connector, label, bent, loose, ...rest] = three.shapes;
+assert.deepEqual(rest, []);
+assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', anchor: 'top'});
+assert.equal(review.id, 'odp-3-b');
+assert.deepEqual(polyline.path, {d: 'M0 0 L2000 0 L2000 2000', viewBox: '0 0 2000 2000'});
+assert.deepEqual([polyline.fill, polyline.stroke], ['none', {color: '#3465A4', end: {type: 'triangle'}}]);
+assert.deepEqual(connector, {connector: {from: 'odp-3-a', to: 'odp-3-b', route: 'straight', fromSite: 3, toSite: 1}, stroke: {color: '#3465A4', end: {type: 'triangle'}}});
+assert.equal(label.text, '[1]');
+assert.equal(label.y, cm(6, 5.625), 'the label starts at the line and sits below it, not over it');
+assert.deepEqual(bent.path, {d: 'M12000 7000v1000h-9000v-1000', viewBox: '3000 7000 9000 1000'});
+assert.deepEqual([bent.x, bent.y, bent.width], [cm(3, 10), cm(7, 5.625), cm(9, 10)]);
+// From (20, 8) down to the left to (18, 10): the line preset flipped, its arrowhead still at the end.
+assert.deepEqual(loose, {x: cm(18, 10), y: cm(8, 5.625), width: cm(2, 10), height: cm(2, 5.625), shape: 'line', stroke: {color: '#3465A4', end: {type: 'triangle'}}, decorative: true, flip: 'horizontal'});
+
 assert.deepEqual(diagnostics.map((d) => d.code).sort(), ['odp-custom-shape-skipped', 'odp-line-skipped', 'odp-picture-skipped']);
+assert.equal(diagnostics.find((d) => d.code === 'odp-line-skipped').slide, 3, 'a dimension line is still left out');
 assert.equal(diagnostics.find((d) => d.code === 'odp-picture-skipped').path, 'Pictures/logo.wmf');
 
 // Inputs that are not an ODP fail with a code, never a crash.
