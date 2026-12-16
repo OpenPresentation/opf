@@ -387,18 +387,6 @@
     "stages.jsonl": {
       "bytes": 250529,
       "sha256": "dda41f879a020b1e91ac0385d88a8428f3d1aee801b7b79238d85e52a72a0dc7"
-    },
-    "reference-name-before.pptx": {
-      "bytes": 142702,
-      "sha256": "7161f457416f7f8ca327960d99f8b086fd71ef7f189dd99363ce507852da5a02"
-    },
-    "native-furniture-control.pptx": {
-      "bytes": 142713,
-      "sha256": "f721dcd0bbde44c88df740027daa5d64d150306c7d2461a60128c8eb76d8a143"
-    },
-    "reference-name-reopened.pptx": {
-      "bytes": 142714,
-      "sha256": "b688f58957c38b379216b99d7b1d312dff9d1a8b5bbf95453e5d1119c1431181"
     }
   }
 }
