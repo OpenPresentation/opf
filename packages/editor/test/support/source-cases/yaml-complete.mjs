@@ -105,7 +105,7 @@ export const yamlPairs = [
 ];
 
 export const yamlDiagnostics = [
-  ['Y-DIA-007', 'R-DIAG-03', 'an enum error is at the value, with line and column', 'yaml', 'slides:\n  - title: a\ndesign:\n  align: middle\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 19, text: 'align' }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
+  ['Y-DIA-007', 'R-DIAG-03', 'an enum error is at the value, with line and column', 'yaml', 'slides:\n  - title: a\ndesign:\n  align: middle\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 10, text: 'align' }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
   ['Y-DIA-012', 'R-DIAG-04', 'every finding has a squiggle at its value', 'yaml', 'slides:\n  - title: 42\n', [['waitProblems', 1]], { squiggles: [{ sev: 'error', text: '42' }], findings: { rows: [{ line: 2, col: 12 }] } }, { notify: true }],
   ['Y-DIA-013', 'R-DIAG-05', 'F8 selects the problem range', 'yaml', 'slides:\n  - title: 42\n', [['waitProblems', 1], K('F8')], { text: 'slides:\n  - title: ⟦42⟧\n' }, { notify: true }],
   ['Y-DIA-014', 'R-DIAG-04', 'a finding about a nested list item is at the item', 'yaml', 'slides:\n  - title: a\n    items:\n      - ok\n      - 7\n', [['waitProblems', 1]], { squiggles: [{ text: '7' }] }, { notify: true }],
