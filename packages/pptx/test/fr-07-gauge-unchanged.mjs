@@ -7,6 +7,8 @@
 // variant's color map, so the archive's ppt/slideLayouts/slideLayout2.xml and its tag part differ; the exports without a catalog and
 // the SVGs, which draw no cover, are unchanged. With both DD-01 and DD-05, the two `.pptx` digests made with the default catalog are
 // the ones pinned below.
+// FR-15 anchor re-pinned the same two: the 16 layout records that wrote a string anchor now write { y: ... }, so their
+// ppt/tags/opfLayout<n>.xml parts (the record and its hash) differ and no other part does; the rest are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -15,10 +17,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '63e0691902211bda6693d631d938e1a88046b2dd87c018782c3c688809c9497a',
+  'metrics.pptx': '0873cce9a6097e7c7c96edf1804218d3eedca80cc9561932370b00da4b8ca8ed',
   'metrics.pptx-default': 'ab4cc25a072d16d005b497e13ab3485ae3c4d6e85a45bc52a5e1cd77c72604ea',
   'metrics.svg': 'e435bda920a9a62937b30070fb9b2a56efd09dcb89b5659df1f4ac38d67b51a7',
-  'rtl.pptx': '16b1ce672cc4ca85c24632a18798b6d5eb60e124e0d0586678f042af226b449d',
+  'rtl.pptx': '0e7d5d8a5147d7a3f82cde2d2680f4984d7a5762190f76d9c350d43ce89495ec',
   'rtl.pptx-default': 'd4dfb308a1ae682ed7b4858c095ad8c10267273c6a326bb224300ac760268330',
   'rtl.svg': '88e7fc944a9266d0364370c357aa90454cfc7e5fd85beb4fc575ee38f724c12f',
 };

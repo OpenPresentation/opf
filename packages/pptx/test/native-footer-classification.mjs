@@ -60,6 +60,9 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     for (const cell of [...table.columns, ...table.rows.flat()]) {
       assert.equal(cell.style.align, 'left');
       cell.style.align = 'start'; projectedCells++;
+      // FR-15: the cell's one-direction anchor names its direction.
+      assert.equal(cell.style.anchor, 'top');
+      cell.style.anchor = {y: 'top'};
     }
   }
   assert.equal(projectedCells, 12);
@@ -70,6 +73,7 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     const table = inverse.slides[slideIndex].blocks[0].table;
     for (const cell of [...table.columns, ...table.rows.flat()]) {
       assert.equal(cell.style.align, 'start'); cell.style.align = 'left';
+      assert.deepEqual(cell.style.anchor, {y: 'top'}); cell.style.anchor = 'top';
     }
   }
   assert.deepEqual(inverse, slotFills(before[index].document), 'Inverse proves exactly13 typed changes, preserving physical sides and literals');

@@ -15,9 +15,12 @@ export function historicalKeynoteVocabulary(document) {
     for (const cell of [...table.columns, ...table.rows.flat()]) {
       assert.equal(cell.style.align, 'start');
       cell.style.align = 'left'; cells++;
+      // FR-15: a cell's anchor names its direction ({ y: 'top' }); the sealed fingerprints hold the one-direction string.
+      assert.deepEqual(cell.style.anchor, { y: 'top' });
+      cell.style.anchor = 'top';
     }
   }
-  assert.equal(cells, 12, 'Only twelve known typed cell alignments change; two footer keys make fourteen slots');
+  assert.equal(cells, 12, 'Only twelve known typed cell alignments and their twelve anchors change; two footer keys make twenty-six slots');
   assert.equal(JSON.stringify(document), original, 'The actual current import remains unchanged');
   return historical;
 }
