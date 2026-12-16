@@ -71,9 +71,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const documentXml = dec.decode(entries['ppt/tags/opfDocument.xml']);
   assert.match(documentXml, /<p:tag name="OPF_DOCUMENT_V1" val="[0-9A-F]+"\/>/);
   const document = tagValue(documentXml);
-  // FR-17: the tag stores design.align under its 0.37 name, contentAlignment, so every published importer reads it.
-  const {align: storedAlign, ...storedDesign} = source.design;
-  assert.deepEqual(document.design, {...storedDesign, contentAlignment: storedAlign});
+  assert.deepEqual(document.design, source.design);
   assert.deepEqual(Object.keys(document.metadata).sort(), ['audience', 'duration', 'language', 'narrative', 'organization', 'purpose', 'speaker', 'tags', 'takeaway', 'tone', 'variables']);
   assert.deepEqual(Object.keys(document.assets), ['acme-logo', 'unrelated'], 'The whole asset registry is stored (spec-gap P1).');
   assert.deepEqual(document.catalogs, embedded, 'Only referenced embedded records are stored, in their group.');
@@ -378,8 +376,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.doesNotMatch(dec.decode(none['ppt/presentation.xml']), /custDataLst/);
   const refs = unzipSync(await toPptx({...structuredClone(source), audience: ['executives', 'Series B investors']}, {provenance: 'references-only'}));
   const document = tagValue(dec.decode(refs['ppt/tags/opfDocument.xml']));
-  const {align: refsAlign, ...refsDesign} = source.design;
-  assert.deepEqual(document.design, {...refsDesign, contentAlignment: refsAlign});
+  assert.deepEqual(document.design, source.design);
   // A language tag is stored; an audience with free text ('Series B investors' is no reference) is not.
   assert.deepEqual(document.metadata, {narrative: 'problem-solution', tone: 'formal', purpose: 'decide', language: 'ja'});
   assert.equal(document.assets, undefined);

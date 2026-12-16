@@ -8,7 +8,8 @@ import { validate } from "../dist/validator.js";
 import { fromYaml, toYaml } from "../dist/yaml.js";
 
 // FR-17: one word, `align` (start, center, end), on design, a group, a text, quote, metric or shape block, an overlay shape and a run.
-// The nearest wins: the run's (its paragraph), the block's, its group's (the innermost), then design.align, then start.
+// The nearest wins: the run's (its paragraph), the block's, its group's (the innermost), then design.align, then the engine default:
+// 'start' for text and quotes; a metric is centered, or start-aligned beside other blocks.
 const deckOf = (slide, language = "en-US") => ({ $schema: "https://openpresentation.org/schema/opf/v1", name: "Align", language, slides: [slide] });
 const compose = (slide, language) => composeSlide(slide, { presentation: deckOf(slide, language) });
 const formatErrors = (document) => validate(document, { only: ["format"] }).findings.filter((finding) => finding.severity === "error");
@@ -155,10 +156,20 @@ describe("FR-17 text alignment: the nearest align wins", () => {
     assert.equal(found["blocks.0.blocks.0.text"], "left", "the engine's left is the logical start edge");
   });
 
-  test("a deck that sets no align composes exactly as a deck with design.align start", () => {
+  test("with no align, text and a metric beside other blocks compose as under design.align start", () => {
     const plain = { title: "Plan", blocks: [{ text: "One" }, { metric: { value: "3", label: "Two" } }, { items: ["Three"] }] };
     const started = { ...plain, design: { align: "start" } };
     assert.deepEqual(compose(started).items.map((entry) => [entry.path, entry.alignment]), compose(plain).items.map((entry) => [entry.path, entry.alignment]));
+  });
+
+  test("with no align, a lone metric and a row of metrics are centered (the engine default); design.align start moves them", () => {
+    const metricAlignments = (slide) => compose(slide).items.filter((entry) => entry.field === "metric").map((entry) => entry.alignment);
+    const lone = { title: "Plan", metric: { value: "94%", label: "On time" } };
+    const row = { title: "Plan", blocks: [1, 2, 3].map((n) => ({ metric: { value: String(n), label: `Site ${n}` } })) };
+    assert.deepEqual(metricAlignments(lone), ["center"]);
+    assert.deepEqual(metricAlignments(row), ["center", "center", "center"]);
+    assert.deepEqual(metricAlignments({ ...lone, design: { align: "start" } }), ["left"]);
+    assert.deepEqual(metricAlignments({ ...row, design: { align: "start" } }), ["left", "left", "left"]);
   });
 });
 
@@ -285,5 +296,43 @@ describe("FR-17 text alignment: run warnings", () => {
     const text = [{ text: "Fast ", align: "center" }, { text: "and calm", align: "end" }, { text: "\nNext ", align: "start" }, { text: "paragraph", align: "start" }];
     const found = warningsOf({ title: "Plan", blocks: [{ text }] });
     assert.deepEqual(ruleAt(found, "opf/run-align-conflict"), ["/slides/0/blocks/0/text/1/align"]);
+  });
+});
+
+describe("FR-17 text alignment: findings that say where and what", () => {
+  const findingsOf = (deck) => validate(deck, { only: ["format"] }).findings;
+
+  test("run-align-ignored names the place from the path, else says it has no effect here", () => {
+    const slide = { title: "Plan", subtitle: [{ text: "Sub", align: "center" }], blocks: [{ metric: { value: "3", label: [{ text: "Sites", align: "end" }] } }] };
+    const ignored = findingsOf(deckOf(slide)).filter((finding) => finding.ruleId === "opf/run-align-ignored");
+    const byPath = Object.fromEntries(ignored.map((finding) => [finding.path, finding.message]));
+    assert.match(byPath["/slides/0/subtitle/0/align"] ?? "", /it is ignored in a subtitle$/);
+    for (const message of ignored.map((finding) => finding.message)) assert.doesNotMatch(message, /ignored in a text$/);
+  });
+
+  test("align at a slide's root points to the slide's design, with no move into extensions", () => {
+    const [finding] = formatErrors(deckOf({ title: "A", text: "Body", align: "center" }));
+    assert.equal(finding.path, "/slides/0/align");
+    assert.equal(finding.help, 'A slide takes align in its design: "design": { "align": "center" }.');
+    assert.equal((finding.fixes ?? []).some((entry) => entry.id === "move-to-extensions"), false);
+  });
+
+  test("left and right are answered with start and end; in left-to-right text opf fix writes them safely", () => {
+    const deck = deckOf({ title: "Plan", blocks: [{ text: "One", align: "left" }, { text: "Two", align: "right" }] });
+    const errors = formatErrors(deck);
+    assert.deepEqual(errors.map((error) => error.message), [
+      '"left" is not an align value: use "start" (left in left-to-right text).',
+      '"right" is not an align value: use "end" (right in left-to-right text).',
+    ]);
+    assert.deepEqual(errors.map((error) => [error.fixes?.[0]?.id, error.fixes?.[0]?.safe]), [["logical-align", true], ["logical-align", true]]);
+    const fixed = fix(deck);
+    assert.deepEqual(fixed.document.slides[0].blocks.map((block) => block.align), ["start", "end"]);
+  });
+
+  test("in a right-to-left slide the fix writes the other edge and is not safe", () => {
+    const deck = deckOf({ title: "الخطة", blocks: [{ text: "نص", align: "left" }] }, "ar-SA");
+    const [error] = formatErrors(deck);
+    assert.equal(error.fixes?.[0]?.safe, false);
+    assert.deepEqual(error.fixes?.[0]?.patch, [{ op: "replace", path: "/slides/0/blocks/0/align", value: "end" }]);
   });
 });

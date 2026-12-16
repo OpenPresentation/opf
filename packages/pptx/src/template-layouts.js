@@ -111,16 +111,9 @@ export function regionIndexes(record, nativeBodyRegion) {
 }
 
 // FNV-1a (64-bit) of the record's canonical JSON: evidence of which record the layout was made from.
-// FR-17: a `design` object's `align` (OPF 0.38's name for `contentAlignment`) is hashed under its 0.37 name, as the document tag stores it
-// (document-provenance.js STORED_DESIGN_NAMES): the renamed record hashes as before, so a deck exports the same tags and a 0.37 file's hash
-// still names the same record.
-const STORED_DESIGN_KEYS = Object.freeze({align: 'contentAlignment'});
-function canonical(value, parent) {
-  if (Array.isArray(value)) return `[${value.map(item => canonical(item)).join(',')}]`;
-  if (value !== null && typeof value === 'object') {
-    const stored = key => parent === 'design' ? STORED_DESIGN_KEYS[key] ?? key : key;
-    return `{${Object.keys(value).sort((a, b) => stored(a) < stored(b) ? -1 : stored(a) > stored(b) ? 1 : 0).map(key => `${JSON.stringify(stored(key))}:${canonical(value[key], key)}`).join(',')}}`;
-  }
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value !== null && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
   return JSON.stringify(value);
 }
 export function recordHash(record) {

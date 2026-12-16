@@ -54,9 +54,9 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", image: IMG("team"), fit: "cover" },
   ),
   "opf/align-unsupported-payload": ex(
-    "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so a centered list is written as a text block.",
+    "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
     { title: "Plan", blocks: [{ items: ["Scope", "Budget"], align: "center" }] },
-    { title: "Plan", blocks: [{ text: "Scope and budget", align: "center" }] },
+    { title: "Plan", blocks: [{ align: "center", blocks: [{ text: "Scope" }, { text: "Budget" }] }] },
   ),
   "opf/run-align-ignored": ex(
     "A run's `align` only aligns its paragraph in the text of a text block, a shape block or an overlay shape. Remove it, or align a table cell with `style.align`.",

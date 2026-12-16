@@ -31,8 +31,8 @@ export async function generateChartModes({consumer,output,engines}={}){
   const {chartDrawPlan,resolveChartData}=core;
   const contracts={parser,fflate};
   const {put,files}=fixtureWriter(root),cases=[];
-  // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17),
-  // which gives the same archive bytes, since the stored design keeps the 0.37 name.
+  // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17);
+  // the tags store the current form (align).
   for(const [name,deck] of Object.entries(chartFixture.decks).map(([name,deck])=>[name,core.renameRecordKeys(deck)]))for(const mode of ['fallback','auto','native']){
     const id=`chart-mode-${name}-${mode}`,diagnostics=[],options={catalogs:[gallery],chartex:mode,onDiagnostic:issue=>diagnostics.push(issue)};
     const plans=deck.slides.map(slide=>chartDrawPlan(slide.chart,resolveChartData(slide.chart)));

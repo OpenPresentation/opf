@@ -435,6 +435,8 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: in-progress, PR opf#1601 (text, metric and shape blocks, overlay shapes and a run for its paragraph; render, PPTX export and import, the editor's shape control). The schema review of the same day is applied: lists, bullets and quotes get no `align` yet, the warnings `opf/run-align-ignored` and `opf/run-align-conflict`, and the opf-author skill teaches it.
+- 2026-12-13: owner: 'Yes, just align'. One word on design, group, block and run; `design.contentAlignment` renamed `design.align` (no alias, `opf fix`); quotes and groups take it; a list's own align stays an error.
+- 2026-12-16: the final schema review (Fable) said merge with fixes; applied in opf#1601: the engine default is named (start for text and quotes, a metric centered or start-aligned beside other blocks), `opf/run-align-ignored` names the place it is in, `align` at a slide's root points to `design.align`, `left` and `right` are answered with `start` and `end`, and the PowerPoint tags store the current form (`align`).
 
 ## FR-18: rules under the heading and between blocks (F6)
 

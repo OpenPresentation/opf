@@ -668,7 +668,7 @@ Default severity: **warning**. Cost: structure. A text run color is none of the 
 
 Default severity: **warning**. Cost: structure. A run sets align where no paragraph is aligned by a run.
 
-**Why.** A run's `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.
+**Why.** A run's `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title or subtitle, a caption, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

@@ -484,8 +484,8 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
   const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
   const run = async (deck, mode) => {
     const diagnostics = [];
-    // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17),
-    // which gives the same archive bytes, since the stored design keeps the 0.37 name.
+    // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17).
+    // The tags store the current form (align), so the archive hashes were resealed with FR-17.
     const bytes = await toPptx(renameRecordKeys(structuredClone(deck)), {...(mode ? {chartex: mode} : {}), onDiagnostic: (d) => diagnostics.push(`${d.code}${d.adaptation ? `/${d.adaptation}` : ''}`)});
     const parts = unzipSync(bytes);
     return {

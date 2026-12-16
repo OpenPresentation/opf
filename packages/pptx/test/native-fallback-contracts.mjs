@@ -65,8 +65,8 @@ assertNoHidden(deletedBytes,afterDeletion);
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/chartex-fallback-main.json',import.meta.url),'utf8'));
 const chartOf=slide=>slide.chart??slide.blocks?.find(block=>block.chart)?.chart;
 for(const name of ['world-category','all-seven'])for(const mode of ['auto','fallback']){
-  // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17),
-  // which gives the same archive bytes, since the stored design keeps the 0.37 name.
+  // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17);
+  // the tags store the current form (align).
   const source=renameRecordKeys(fixture.decks[name]), diagnostics=[];
   const exported=await toPptx(source,{seed:1,chartex:mode,onDiagnostic:issue=>diagnostics.push(issue)});
   // LH-60: a world chart over categories that are not places is drawn as columns in every mode and reports chart-fallback instead.

@@ -31,6 +31,21 @@ import { VARIABLE_KINDS, hasContentVariables, instantiateForValidation, isTempla
  * them into findings. It is the only code that runs Ajv, so everything that needs "is this well-formed OPF" goes
  * through `validate(value, { only: ["format"] })`.
  */
+/** FR-17: the place a run's ignored `align` is in (opf/run-align-ignored), from the run array's path; undefined when it has no name. */
+function runAlignContainer(path: string): string | undefined {
+  const names = path.split("/").filter((segment) => segment !== "" && !/^\d+$/u.test(segment));
+  const last = names.at(-1), parent = names.at(-2);
+  if (names.includes("table")) return "table cell";
+  if (names.includes("caption")) return "caption";
+  if (last === "attribution") return "attribution";
+  if (names.includes("quote")) return "quote";
+  if (names.includes("items") || names.includes("bullets")) return "list";
+  if (last === "subtitle" || last === "tag" || last === "title") return last;
+  if (last === "notes") return "speaker note";
+  if (last === "label") return parent === "metric" ? "metric label" : "label";
+  return undefined;
+}
+
 export type { ValidationIssue };
 
 export interface SchemaCheckOptions {
@@ -1001,9 +1016,11 @@ function runAlignWarnings(root: unknown): ValidationIssue[] {
             }
           }
         } else {
-          const container = /[/]table[/]/u.test(path) ? "table cell" : /[/]title([/]|$)/u.test(path) ? "title" : /[/](items|bullets)([/]|$)/u.test(path) ? "list" : /[/]quote([/]|$)/u.test(path) ? "quote" : "text";
+          // The place the run is in, named from its path; a place without a name of its own says "it has no effect here".
+          const container = runAlignContainer(path);
+          const where = container === undefined ? "it has no effect here" : `it is ignored in ${/^[aeiou]/u.test(container) ? "an" : "a"} ${container}`;
           node.forEach((entry, index) => {
-            if (isAlignedRun(entry) && hasOwn(entry, "align")) issues.push(semanticIssue(`${path}/${index}/align`, `a run's align is only used in the text of a text block, a shape block or an overlay shape; it is ignored in a ${container}`, { code: "run-align-ignored", container }));
+            if (isAlignedRun(entry) && hasOwn(entry, "align")) issues.push(semanticIssue(`${path}/${index}/align`, `a run's align is only used in the text of a text block, a shape block or an overlay shape; ${where}`, { code: "run-align-ignored", ...(container === undefined ? {} : { container }) }));
           });
         }
       }

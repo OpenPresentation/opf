@@ -94,10 +94,8 @@ function authoredSocials(stored, observed) {
 export const DESIGN_REFERENCES = Object.freeze(['theme', 'colorScheme', 'fontScheme', 'dimensions', 'background']);
 // OPF 0.35 removed contentDirection and chartPrimary: a 0.34 file's stored values are not restored.
 export const COMPOSITION_HINTS = Object.freeze(['titleAlignment', 'titlePosition', 'align', 'contentBox', 'imageFit', 'listBullet']);
-// FR-17: OPF 0.38 renamed design.contentAlignment to design.align. The tag keeps the field's v1 name, so an export writes the same bytes as
-// before and every published importer still reads it; reading a tag renames it back through core's rename table (legacy-tags.js `renamed`).
-const STORED_DESIGN_NAMES = Object.freeze({align: 'contentAlignment'});
-const storedName = key => STORED_DESIGN_NAMES[key] ?? key;
+// FR-17: OPF 0.38 renamed design.contentAlignment to design.align. The tag stores the current form (align); a 0.37 file's stored
+// contentAlignment is renamed on read through core's rename table (legacy-tags.js `renamed`).
 // `id` (CR 7, the document id) is a top-level key of the record too: a 0.36 importer ignores it, where a metadata or supplement key it does
 // not know would lose the whole record.
 // `references` (RR-34): the deck's cited sources. Like `author`, stored as a top-level key of OPF_DOCUMENT_V1 (importers up to
@@ -533,7 +531,7 @@ export function documentProvenance(presentation, {mode = 'full', layoutOf = () =
   for (const key of DESIGN_FIELDS) {
     if (!own(presentation.design, key)) continue;
     if (referencesOnly && (carriesSource(presentation.design[key]) || storesOnlyWithOrganization(key, presentation.design[key]))) continue;
-    design[storedName(key)] = clone(presentation.design[key]);
+    design[key] = clone(presentation.design[key]);
   }
   for (const key of METADATA) {
     if (!own(presentation, key)) continue;
@@ -566,7 +564,7 @@ export function documentProvenance(presentation, {mode = 'full', layoutOf = () =
     const slideDesign = {};
     for (const key of SLIDE_DESIGN_FIELDS) {
       if (!own(slide.design, key) || (referencesOnly && (carriesSource(slide.design[key]) || storesOnlyWithOrganization(key, slide.design[key])))) continue;
-      slideDesign[storedName(key)] = clone(slide.design[key]);
+      slideDesign[key] = clone(slide.design[key]);
     }
     if (Object.keys(slideDesign).length) record.design = slideDesign;
     // I1: the slide's stated variant (a top-level key, which every published importer ignores; see STATED_VARIANT).

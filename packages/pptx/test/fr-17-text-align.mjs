@@ -1,8 +1,8 @@
 // FR-17: horizontal text alignment leaves as a:pPr algn (l, ctr, r; a right-to-left paragraph start-aligned is algn="r" with rtl="1") on text
 // blocks, shape blocks and overlay shapes, a run's align is its own paragraph's algn, and a native shape's paragraph alignment comes back
 // as `align` (the first paragraph's, and a run's for each paragraph that differs). A group's and a text, quote or metric block's own
-// `align` come back from the slide's stored record (its `content` topology), and design.align from the stored design, which keeps the
-// key's 0.37 name contentAlignment so the bytes and every published importer stay as they were.
+// `align` come back from the slide's stored record (its `content` topology), and design.align from the stored design, which stores the
+// current form (`align`; the owner's rule of 2026-11-25: no compatibility layer). A 0.37 file's stored contentAlignment is renamed on read.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {validate} from '@openpresentation/opf';
@@ -98,7 +98,8 @@ assert.match(shape('OPF shape slides.0.shapes.0'), /lIns="228600"/, 'the left in
   const files = unzipSync(exported);
   // Tag values are hex-encoded JSON.
   const tags = Object.keys(files).filter(name => /^ppt\/tags\//.test(name)).flatMap(name => [...dec.decode(files[name]).matchAll(/val="([0-9A-F]+)"/g)].map(match => dec.decode(Uint8Array.from(match[1].match(/../g), byte => parseInt(byte, 16))))).join('\n');
-  assert.match(tags, /contentAlignment/, 'the stored design keeps the 0.37 name');
+  assert.match(tags, /"align":"center"/, 'the stored design holds the current form');
+  assert.doesNotMatch(tags, /contentAlignment/);
   const back = await fromPptx(exported);
   assert.equal(back.design.align, 'center');
   assert.equal(back.design.contentAlignment, undefined);
@@ -118,10 +119,9 @@ assert.match(shape('OPF shape slides.0.shapes.0'), /lIns="228600"/, 'the left in
   assert.deepEqual(lists.flatMap(paragraphs), ['l', 'l']);
   assert.deepEqual(paragraphs(parts.find(part => part.includes('name="OPF text slides.0.blocks.0.blocks.1.text'))), ['r']);
 }
-// A layout record's design.align hashes under its 0.37 name (the layout tag's evidence), so the renamed gallery records keep the
-// tags, and the bytes, of a deck that never set align; a block's own align is not renamed.
+// A layout tag's record hash reads the record as it is written (the current form): a renamed record hashes anew.
 {
-  assert.equal(recordHash({design: {align: 'start', titleAlignment: 'start'}, regions: {body: {}}}), recordHash({design: {contentAlignment: 'start', titleAlignment: 'start'}, regions: {body: {}}}));
+  assert.notEqual(recordHash({design: {align: 'start', titleAlignment: 'start'}, regions: {body: {}}}), recordHash({design: {contentAlignment: 'start', titleAlignment: 'start'}, regions: {body: {}}}));
   assert.notEqual(recordHash({design: {align: 'start'}}), recordHash({design: {align: 'center'}}));
   assert.notEqual(recordHash({blocks: [{align: 'start'}]}), recordHash({blocks: [{contentAlignment: 'start'}]}));
 }

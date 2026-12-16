@@ -91,7 +91,7 @@ const formatRules: ValidationRuleInfo[] = [
 		},
 	),
 	rule('run-color-unrecognized', 'format', 'warning', 'A text run color is none of the documented forms.', 'Run colors are open strings so imported decks stay valid, but a value that is not a hex color, a color-scheme name or a `var:` reference falls back to the theme color.', { standard: SCHEMA }),
-	rule('run-align-ignored', 'format', 'warning', 'A run sets align where no paragraph is aligned by a run.', 'A run\'s `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.', { standard: SCHEMA }),
+	rule('run-align-ignored', 'format', 'warning', 'A run sets align where no paragraph is aligned by a run.', 'A run\'s `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title or subtitle, a caption, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.', { standard: SCHEMA }),
 	rule('run-align-conflict', 'format', 'warning', 'Two runs of one paragraph set different align values.', 'Alignment belongs to a paragraph, and the first run in it that sets `align` decides; a later run of the same paragraph with another value is ignored. Set it on the first run of the paragraph.', { standard: SCHEMA }),
 	rule('numbering-start-ignored', 'format', 'warning', 'A list entry sets `start` where nothing is numbered.', 'A start value only restarts an auto-number; without `numbering` on the payload it has no effect.', { standard: SCHEMA }),
 	rule(

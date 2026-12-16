@@ -134,7 +134,7 @@ const alignUnsupportedPayload: RuleText = (finding) => {
   const kind = type ?? (/a list and bullets keep their bullets/.test(finding.message) ? "list" : undefined);
   return {
     message: `${code("align")} only applies to a text, quote, metric, shape or group block; this block is ${kind ? kindPhrase(kind) : "not one of those"}.`,
-    next: kind === "list" || kind === "text" ? `remove ${code("align")}: a list keeps its bullets at the start edge. To center a few short lines, write them as a text block.` : `remove ${code("align")}, or put it on a text, quote, metric, shape or group block.`,
+    next: kind === "list" || kind === "text" ? `remove ${code("align")}: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with ${code("align")}.` : `remove ${code("align")}, or put it on a text, quote, metric, shape or group block.`,
   };
 };
 
@@ -529,9 +529,9 @@ const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
 };
 
 const runAlignIgnored: RuleText = (finding) => {
-  const container = text(params(finding).container) ?? "text";
+  const container = text(params(finding).container);
   return {
-    message: `A run's ${code("align")} has no effect in a ${container}.`,
+    message: container === undefined ? `A run's ${code("align")} has no effect here.` : `A run's ${code("align")} has no effect in ${/^[aeiou]/u.test(container) ? "an" : "a"} ${container}.`,
     next: container === "table cell" ? `align the cell with ${code("style.align")} instead.` : container === "quote" ? `set ${code("align")} on the quote block instead.` : `remove it, or use it in the text of a text block, a shape block or an overlay shape.`,
   };
 };
