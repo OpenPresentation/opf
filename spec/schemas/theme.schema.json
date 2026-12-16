@@ -54,13 +54,13 @@
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "The theme's default color scheme: a reference (a bare id or 'name:id') resolved like design.colorScheme, but in the theme's own catalogs group first.",
-      "examples": ["cool-horizon", "boost", "burnt-orange"]
+      "examples": ["studio", "night", "gazette"]
     },
     "fontScheme": {
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "The theme's default font scheme: a reference (a bare id or 'name:id') resolved like design.fontScheme, but in the theme's own catalogs group first.",
-      "examples": ["aptos", "tenorite", "seaford", "impact"]
+      "examples": ["figtree", "redhat", "lora-figtree", "aptos"]
     },
     "background": {
       "$ref": "#/$defs/ThemeBackground"

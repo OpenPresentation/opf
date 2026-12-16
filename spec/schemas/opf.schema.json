@@ -88,7 +88,7 @@
         "executive",
         "Biology Students and Wildlife Enthusiasts",
         ["executive"],
-        ["board", "c-suite"],
+        ["board", "investor"],
         { "id": "executive", "attentionBudgetMinutes": 20 },
         ["Series B investors", "acme:board"],
         [
@@ -915,7 +915,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
-          "examples": ["cool-horizon", "boost", "burnt-orange", "ocean-depth", "corporate-blue"]
+          "examples": ["studio", "night", "gazette", "cool-horizon", "corporate-blue"]
         },
         "accent1": {
           "$ref": "#/$defs/HexColor",
@@ -1022,7 +1022,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme.",
-          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "modern-sans", "classic-serif"]
+          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "figtree", "lora-figtree"]
         },
         "major": {
           "type": "string",

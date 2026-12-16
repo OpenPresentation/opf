@@ -239,6 +239,37 @@ test('a run with a fake driver: a slide that differs is new, exit 1, with its sh
   assert.match(lines.join('\n'), /New \(look at each/u);
 });
 
+test('a visible slide without a comparison blocks a summary, while a hidden slide and an unsupported Impress probe do not', async () => {
+  const { deps, out } = await setup();
+  assert.equal((await runNative(['keynote', '--out', out, '--baseline', 'none'], deps)).exit, 0);
+  const runDir = path.join(out, 'run');
+  const manifest = path.join(runDir, 'run.json');
+  const run = JSON.parse(readFileSync(manifest, 'utf8'));
+  const file = path.join(runDir, run.files[0].result);
+  const result = JSON.parse(readFileSync(file, 'utf8'));
+  result.slides[0].compare = { score: null, preview: null, note: 'no preview picture' };
+  writeFileSync(file, JSON.stringify(result));
+  const args = ['--from-run', runDir, '--baseline', 'none', '--no-sheets'];
+  const missed = await runNative(['keynote', ...args, '--write-summary'], deps);
+  assert.equal(missed.exit, 2);
+  assert.ok(missed.report.notRun.some((entry) => entry.what === 'compare alpha~default slide 1'));
+  assert.equal(missed.report.summary, undefined);
+  result.slides[0].hidden = true;
+  result.target = run.target = 'impress';
+  result.verbs.probe = { status: 'not-run' };
+  writeFileSync(file, JSON.stringify(result));
+  writeFileSync(manifest, JSON.stringify(run));
+  const completed = await runNative(['impress', ...args], deps);
+  assert.equal(completed.exit, 0, JSON.stringify(completed.report));
+});
+
+test('the Impress handoff names the tier and explicit cases', async () => {
+  const { deps, out, lines } = await setup();
+  deps.soffice = () => ({ program: '/test/soffice' });
+  await runNative(['impress', '--tier', 'smoke', '--decks', 'beta', '--out', out], deps);
+  assert.match(lines.join('\n'), /--tier smoke --case q-beta /u);
+});
+
 test('a refused check exits 2, opens nothing and builds nothing', async () => {
   const { deps, driver, build, lines, out } = await setup({ refuse: true });
   const { exit } = await runNative(['keynote', '--out', out], deps);
