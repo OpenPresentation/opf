@@ -11,4 +11,5 @@ whatever color the file writes: white on a bar whose relative luminance is below
 label on every bar (core `funnelLabelColor`: white there, else #111111, never the deck's text color, which PowerPoint recolors), and
 the export writes the one color that makes PowerPoint draw exactly that, so stages with their own colors
 (`chart.colors`) match the preview. A stage whose label reads under 3:1 on its bar is reported by both engines as `funnel-label-contrast`
-(info). The `export-lossy` `funnel-label-color` notice is gone (#1628).
+(info). Value labels an author turns on for a waterfall, histogram or Pareto chart are written in the chart's full text color, as the
+preview draws them, rather than the muted axis color PowerPoint drew them in before. The `export-lossy` `funnel-label-color` notice is gone (#1628).

@@ -177,9 +177,15 @@ export function funnelLabel(values, color, {palette, markLabelBackground, funnel
  * waterfall, histogram, Pareto and funnel labels in the style part's color, native check 2026-12-05): a funnel's funnelLabel, the
  * full text color of a waterfall's own labels, else the chart text color.
  */
+// DD-41: authored value labels outside the marks of a waterfall, histogram or Pareto chart take the full text color, the color the preview
+// draws a data label in (render chart-options labelFill), not the muted chart-text neutral of the axes and legends.
+const outsideDataLabels = (spec, options) => Boolean(options?.dataLabels) && !options?.dataLabelsOff && spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel' &&
+  !['center', 'inside-end', 'inside-base'].includes(options.dataLabels.position);
+
 export function chartexLabelColor({spec, series, labelColor, markLabelColor, markLabelBackground, palette, options, waterfall, funnelColors = 0}) {
   if (spec.layoutId === 'funnel' && markLabelColor && series[0]) return funnelLabel(series[0].values, palette[0], {palette, markLabelColor, markLabelBackground, funnelColors}).color;
   if (spec.layoutId === 'waterfall' && waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff) return markLabelColor ?? labelColor;
+  if (outsideDataLabels(spec, options)) return markLabelColor ?? labelColor;
   return labelColor;
 }
 
@@ -324,6 +330,8 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
     return `<cx:data id="${index}">${categories}<cx:numDim type="${spec.dimension}"><cx:f>${range(columnLetters(index + 2))}</cx:f><cx:lvl ptCount="${rows}" formatCode="${escapeXml(formats[index] ?? 'General')}">${points}</cx:lvl></cx:numDim></cx:data>`;
   }).join('');
   const text = textProperties(labelColor, font, textSize);
+  // DD-41: authored value labels outside the marks are drawn in the full text color, as the preview draws them.
+  const labelText = outsideDataLabels(spec, options) ? textProperties(markLabelColor ?? labelColor, font, textSize) : text;
   // LH-107: a waterfall with core's layer draws its connector lines dashed and gray, in the series line; the bars (each a data point with its own
   // fill) carry no outline. PowerPoint styles the connectors with the series' line (native check 2026-11-03: its dash and width, and the line's
   // color when the bars have no outline of their own; the style part's line entries change nothing).
@@ -338,7 +346,7 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
     const inside = insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors});
     return `<cx:series layoutId="${spec.owner ?? spec.layoutId}" uniqueId="${seriesUniqueId(number, index)}">` +
       `<cx:tx><cx:txData><cx:f>Sheet1!$${letter}$1</cx:f><cx:v>${escapeXml(entry.name)}</cx:v></cx:txData></cx:tx>` +
-      `<cx:spPr>${solidFill(color)}${line}</cx:spPr>${pointFills}${waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff ? waterfallLabels(waterfall, entry, {labelColor: markLabelColor ?? labelColor, font, textSize, code: labelCodes[index]}) : dataLabels(spec, inside?.text ?? text, options, labelCodes[index], inside?.points)}<cx:dataId val="${index}"/>${layoutProperties(spec, entry, hasCategories, histogram)}` +
+      `<cx:spPr>${solidFill(color)}${line}</cx:spPr>${pointFills}${waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff ? waterfallLabels(waterfall, entry, {labelColor: markLabelColor ?? labelColor, font, textSize, code: labelCodes[index]}) : dataLabels(spec, inside?.text ?? labelText, options, labelCodes[index], inside?.points)}<cx:dataId val="${index}"/>${layoutProperties(spec, entry, hasCategories, histogram)}` +
       (spec.axes ? '<cx:axisId val="0"/><cx:axisId val="1"/>' : '') + '</cx:series>';
   });
   if (spec.owner) {
