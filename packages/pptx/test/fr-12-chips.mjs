@@ -30,6 +30,8 @@ const deck = {
       {shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
       {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
     ]},
+    {title: 'Find the shed', icon: 'lucide:map-pin', text: 'Behind the library, past the community garden.'},
+    {title: 'Join the club', icon: 'lucide:users', chip: {shape: 'ellipse', fill: 'accent2', color: 'light1', size: 64}, text: 'Sign up at the front desk.'},
   ],
 };
 const bytes = await toPptx(deck, {catalogs: [gallery, galleryIconSets]});
@@ -69,6 +71,13 @@ assert.ok(calendar, 'the calendar shape is grouped with its glyph');
 assert.match(calendar, /name="OPF icon slides\.5\.shapes\.0\.icon glyph 0"[\s\S]*<a:schemeClr val="accent1"\/>/);
 assert.ok(groups.some(group => group.includes('name="OPF shape slides.5.shapes.1 icon group"')));
 checks += 3;
+// The slide's mark (FR-16): without a chip only its glyph; with the slide's `chip` on that preset in its fill.
+assert.equal(named(slide(7), /name="OPF icon slides\.6\.icon [^"]*chip"/).length, 0, 'a chipless mark writes no chip');
+assert.ok(named(slide(7), /name="OPF icon slides\.6\.icon glyph 0"/).length === 1, 'the chipless mark\'s glyph');
+const markChips = named(slide(8), /name="OPF icon slides\.7\.icon [^"]*chip"/);
+assert.equal(markChips.length, 1, 'the mark\'s chip');
+assert.match(markChips[0], /<a:prstGeom prst="ellipse">[\s\S]*<a:schemeClr val="accent2"\/>/);
+checks += 4;
 
 // Import: every key back where it was written.
 const imported = await fromPptx(bytes, {catalogs: [gallery]});
@@ -82,5 +91,8 @@ assert.deepEqual(loan.numbering, [{suffix: 'none', chip: {shape: 'ellipse'}}, 'n
 assert.deepEqual(order.numbering, {color: 'accent2'});
 assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [['lucide:calendar', 'accent1', undefined], ['lucide:sun', undefined, undefined]]);
 assert.doesNotMatch(JSON.stringify(presentation), /OPF (?:icon|number chip)/, 'no icon or number chip comes back as content');
-checks += 8;
-console.log(`fr-12-chips passed: ${checks} checks (preset chips, no chip, styled bullets, numbering per level with number chips, grouped shape icons, and the round trip).`);
+const [found, join] = presentation.slides.slice(6);
+assert.deepEqual([found.icon, found.chip], ['lucide:map-pin', undefined], 'the chipless mark comes back without a chip');
+assert.deepEqual([join.icon, join.chip], ['lucide:users', deck.slides[7].chip], 'the mark comes back with its chip');
+checks += 10;
+console.log(`fr-12-chips passed: ${checks} checks (preset chips, no chip, styled bullets, numbering per level with number chips, grouped shape icons, slide marks with and without a chip, and the round trip).`);

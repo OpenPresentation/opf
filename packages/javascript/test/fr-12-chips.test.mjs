@@ -80,6 +80,25 @@ test('slide.chip: the mark draws no chip by default; a slide `chip` with a shape
   assert.ok(report.findings.some(finding => finding.severity === 'error' && /chip/.test(finding.message)), 'a slide chip needs its icon');
 });
 
+test('slide.chip: a chipless mark keeps its own size and color under a deck-wide design.chip (final review, finding 1)', () => {
+  // A white glyph on a solid accent chip, 96 px, the common chip style: it styles the list's chips, never the chipless mark.
+  const styled = { title: 'Plan', icon: 'brand:star', items: [{ text: 'One', icon: 'brand:dot' }] };
+  const bare = compose(deckOf(styled)), withDeck = compose({ ...deckOf(styled), design: { chip: { fill: 'accent1', color: 'light1', size: 96 } } });
+  const [mark, plainMark] = [withDeck, bare].map(result => result.icons.find(icon => icon.mark));
+  assert.equal(mark.chip.shape, 'none');
+  assert.deepEqual(mark.box, plainMark.box, 'the mark keeps its 48 px box');
+  assert.deepEqual(mark.colors.glyph, plainMark.colors.glyph, 'the mark keeps its own glyph color');
+  assert.notEqual(mark.colors.glyph.ref, 'light1');
+  const entry = withDeck.icons.find(icon => !icon.mark);
+  assert.equal(entry.colors.glyph.ref, 'light1', 'the list\'s chip takes design.chip');
+  assert.equal(entry.colors.chip.ref, 'accent1');
+  // A slide `chip` without a shape: only its own color and size apply.
+  const own = compose({ ...deckOf({ ...styled, chip: { size: 64, color: 'accent3' } }), design: { chip: { fill: 'accent1', color: 'light1', size: 96 } } }).icons.find(icon => icon.mark);
+  assert.equal(own.chip.shape, 'none');
+  assert.equal(own.colors.glyph.ref, 'accent3');
+  assert.ok(own.box.height > plainMark.box.height && own.box.height < 2 * plainMark.box.height, 'the slide\'s 64 px, not design.chip\'s 96');
+});
+
 test('listBullet object resolves field by field down to the first level that writes a type', () => {
   const deck = { ...deckOf({ title: 'Merged', design: { listBullet: { color: 'accent2' } }, items: ['Plan', 'Write'] }, { title: 'Typed', design: { listBullet: 'character' }, items: ['Plan', 'Write'] }), design: { listBullet: { character: '▪', size: 1.5 } } };
   for (const entry of listOf(compose(deck, 0)).text.listEntries) {

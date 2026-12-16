@@ -3181,7 +3181,7 @@
         },
         "chip": {
           "$ref": "#/$defs/IconChip",
-          "description": "How the slide's mark (`icon`) is drawn: on a chip only when this sets a `shape` (the mark has none by default); `fill`, `color` and `size` come from here, else from design.chip, field by field. `size` is the mark's height in reference pixels (48 by default), the chip's side where it has one. A multicolor mark draws without a chip. Needs `icon`.",
+          "description": "How the slide's mark (`icon`) is drawn. The mark has no chip by default: `color` and `size` here color and size the glyph alone (`size` is its height in reference pixels, 48 by default). With a `shape`, a one-color mark draws on that chip, and the fields left out come from design.chip, field by field. It is not a default for the slide's other icons (that is design.chip). A multicolor mark draws without a chip. Needs `icon`.",
           "examples": [{ "shape": "ellipse", "fill": "light2" }, { "shape": "none", "size": 64 }]
         },
         "text": {

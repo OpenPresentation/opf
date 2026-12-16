@@ -7404,9 +7404,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { titleAlignment: options.titleAlignment, contentAlignment: options.contentAlignment, contentBox: options.contentBox } });
   // FR-12: design.chip's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
   const designChips = designChipLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
-  // FR-12 with FR-16: the chip of the slide's mark (`slide.icon`): the slide's own `chip` over design.chip field by field, its shape only from
-  // the slide's own `chip` (`none` without one), so a mark draws a chip only where the slide asks for one, and a group's or a list's does not.
-  const markChip = (): IconChipSpec => ({ ...mergeIconChips(slide.chip, ...designChips.map(([value]) => value)), shape: iconChipSpec(slide.chip)?.shape ?? 'none' });
+  // FR-12 with FR-16: the chip of the slide's mark (`slide.icon`). The mark has no chip unless the slide's own `chip` sets a `shape`; only
+  // then do the fields that `chip` leaves out come from design.chip, field by field. Without a shape only the slide's own `color` and `size`
+  // apply, so a deck-wide chip style (design.chip) cannot recolor or resize a chipless mark.
+  const markChip = (): IconChipSpec => {
+    const own = iconChipSpec(slide.chip);
+    if (own?.shape && own.shape !== 'none') return { ...mergeIconChips(slide.chip, ...designChips.map(([value]) => value)), shape: own.shape };
+    return { ...own, shape: 'none' };
+  };
   // OPF 0.35 design.titlePosition `start`: the heading group beside the body, in a column of two fifths of the content width at the
   // reading side (titleBesideTemplate; mirrored with the rest of the template). A portrait canvas keeps its title on top: two fifths of a
   // narrow slide is no column for a title. A record that cannot put its title beside its body keeps it where it is. A slide that gives up

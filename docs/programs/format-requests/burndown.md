@@ -358,17 +358,18 @@ Lists, groups and shapes cannot say a chipless, larger or differently colored ic
 
 Acceptance:
 
-- `chip: { shape: ShapePreset | none, fill, color, size }` or `"none"` (size in reference pixels at a 720-pixel short edge) on a list or group as the default and on `items[]` as an override, beside `icon`; colors are `ColorRef`. Built with two additions (decisions.md, FR-12): `chip` on a metric too, and the slide-wide default as `design.chip` on the slide, the deck and the theme.
+- `chip: { shape: ShapePreset | none, fill, color, size }` or `"none"` (size in reference pixels at a 720-pixel short edge) on a list or group as the default and on `items[]` as an override, beside `icon`; colors are `ColorRef`. Built with two additions (decisions.md, FR-12): `chip` on a metric too, and the slide-wide default as `design.chip` on the slide, a layout record, the deck and the theme (field by field in that order); `chip` beside a slide's `icon` styles its mark.
 - `icon` on overlay shapes and shape blocks, centered in the text rectangle or before the text (glyph and text aligned as one group).
 - `design.listBullet` takes an object form `{ character, color, size }`; the string forms stay. Built without `type` (decisions.md, FR-12).
 - `Numbering` gains `chip` (a number chip behind the digit; named `marker` until the schema review of 2026-12-05), `color`, `suffix: none` and a level entry `none`, so a numbered first level can sit over bulleted sub-items.
-- The eyebrow's `chip` (F5): moved to FR-13, with `design.tag` (decisions.md, FR-12; vetoable).
+- The eyebrow's `chip` (F5): left to the title PR (opf#1690) (decisions.md, FR-12; vetoable).
 - PowerPoint: chips are an `ellipse` or another preset plus a glyph shape; bullet color `a:buClr`, size `a:buSzPts` (not `a:buSzPct`, decisions.md, FR-12), numbering `a:buAutoNum` per level; the importer reads them back.
 - Built in this item too: E4 of the study's engine items, the floor chip (decisions.md, FR-12).
 
 Progress log:
 
 - 2026-12-05: in review, opf#1626 (branch `codex/fr-12-chips`). The schema review of 2026-12-05 renamed `numbering[].marker` to `chip` (`NumberChip`, kept apart from `IconChip`), moved the slide's `chip` to `design.chip`, added `chip: "none"`, required `icon` beside an entry's or metric's `chip` and a shape's `iconColor`, scoped a block's `chip` to lists, metrics and groups (`opf/chip-unsupported-payload`) and added `opf/chip-unused` and the notice `icon-chip-adapted`. A level's `color` is its chip's default color; a region that draws its own step badges reports a level's `chip` or `color` (`numbering-adapted`). The picture review of the same day: the example and the coverage slide use `▪` at size 1.5 (`■` is in Intos and not in Aptos, so PowerPoint drew it 7 px smaller at 1280; the export fallback is a follow-up), a level without a marker under a chip level keeps its own hanging indent, a shape's glyph and its text are aligned as one group, and the number chip stands 0.5 em from its text. E4 holds icons to at most one step of the type scale.
+- 2026-12-16: refreshed on main. `design.chip` resolves field by field on the single cascade (slide, layout record, deck, theme); a layout record takes `chip`; `design.listBullet`'s object merges field by field in the old level order until opf#1690; `slide.chip` styles the slide's mark; the tag chip is left to opf#1690.
 
 ## FR-13: typography keys and the eyebrow style (F5)
 
@@ -377,7 +378,7 @@ Tracked capitals, light and semibold weights and loose or tight leading are the 
 Acceptance:
 
 - On `TextRun` and as block defaults: `weight` (100 to 900), `tracking` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
-- `design.tag: { weight, color, tracking, caps, size }` styles the eyebrow; its `chip` (F5) comes here, moved from FR-12 (decisions.md).
+- `design.tag: { weight, color, letterSpacing, caps, size }` styles the eyebrow; its `chip` (F5), moved from FR-12, is left to the title PR (opf#1690) (decisions.md).
 - `weight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
 - PowerPoint: `spc`, `cap`, `a:lnSpc`, `a:spcBef`; a weight other than regular or bold is written as the face name (for example "Roboto Light"); the importer reads them back.
 - Neutral by default: a deck without the keys draws exactly as before; the themes of the design defaults program decide any default look.
