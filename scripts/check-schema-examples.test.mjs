@@ -39,3 +39,10 @@ test('preview index rejects wrong byte counts and duplicate template IDs',async(
 test('gallery 2 preview contract rejects an older index version',async()=>{
  const result=await previewMutation(index=>{index.version='1';});assert.equal(result.valid,false);assert.ok(result.failures.some(failure=>failure.includes('equal to constant')));
 });
+test('DD-07: a catalog reference example that names no gallery record is rejected; another catalog and object ids are read',async()=>{
+ const result=await mutate(schema=>{schema.$defs.FontScheme.properties.id.examples.push('modern-sans','acme:house');schema.$defs.Design.properties.colorScheme.examples.push({id:'ocean-depth'});});
+ assert.equal(result.valid,false);
+ assert.ok(result.failures.some(failure=>failure.includes('FontScheme/properties/id')&&failure.includes('"modern-sans"')),JSON.stringify(result.failures));
+ assert.ok(result.failures.some(failure=>failure.includes('Design/properties/colorScheme')&&failure.includes('"ocean-depth"')));
+ assert.ok(!result.failures.some(failure=>failure.includes('acme:house')),'another catalog is not checked');
+});

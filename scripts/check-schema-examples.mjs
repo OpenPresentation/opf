@@ -10,6 +10,42 @@ const Ajv=require('ajv/dist/2020.js').default;
 const formats=require('ajv-formats').default;
 const kinds={layouts:'layout',themes:'theme',colorSchemes:'color-scheme',fontSchemes:'font-scheme',narratives:'narrative',audiences:'audience',purposes:'purpose',tones:'tone'};
 const pointerEscape=value=>value.replaceAll('~','~0').replaceAll('/','~1');
+// DD-07: an example of a catalog reference names a record that exists in the gallery (packages/gallery/catalog/<kind>/<id>.json),
+// word for word. Keyed by schema node; the value is the gallery folder. A 'name:id' example in another catalog (acme:brand) is not
+// checked; 'default:id' is. An object example is checked by its id. Free-form fields (a deck's audience or purpose) are not listed.
+export const CATALOG_REFERENCE_EXAMPLES={
+  'audience.schema.json#/properties/id':'audiences','chart-type.schema.json#/properties/id':'chart-types',
+  'color-scheme.schema.json#/properties/id':'color-schemes','font-scheme.schema.json#/properties/id':'font-schemes',
+  'icon-set.schema.json#/properties/id':'icon-sets','language.schema.json#/properties/id':'languages',
+  'language.schema.json#/properties/fontScheme':'font-schemes','layout.schema.json#/properties/id':'layouts',
+  'narrative.schema.json#/\u0024defs/Beat/properties/layout':'layouts','purpose.schema.json#/properties/id':'purposes',
+  'social-platform.schema.json#/properties/id':'social-platforms','theme.schema.json#/properties/id':'themes',
+  'theme.schema.json#/properties/colorScheme':'color-schemes','theme.schema.json#/properties/fontScheme':'font-schemes',
+  'tone.schema.json#/properties/id':'tones','opf.schema.json#/properties/narrative':'narratives',
+  'opf.schema.json#/\u0024defs/Audience/properties/id':'audiences','opf.schema.json#/\u0024defs/Purpose/properties/id':'purposes',
+  'opf.schema.json#/\u0024defs/Tone/properties/id':'tones','opf.schema.json#/\u0024defs/Design/properties/theme':'themes',
+  'opf.schema.json#/\u0024defs/Design/properties/colorScheme':'color-schemes','opf.schema.json#/\u0024defs/Design/properties/fontScheme':'font-schemes',
+  'opf.schema.json#/\u0024defs/ColorScheme/properties/id':'color-schemes','opf.schema.json#/\u0024defs/FontScheme/properties/id':'font-schemes',
+};
+export async function checkCatalogReferenceExamples({schemaRoot=path.join(root,'spec/schemas'),galleryRoot=path.join(root,'packages/gallery/catalog')}={}){
+  const failures=[];let references=0;const ids=new Map();
+  const has=async(kind,id)=>{if(!ids.has(kind))ids.set(kind,new Set((await readdir(path.join(galleryRoot,kind))).filter(file=>file.endsWith('.json')&&file!=='index.json').map(file=>file.slice(0,-5))));return ids.get(kind).has(id);};
+  for(const [key,kind] of Object.entries(CATALOG_REFERENCE_EXAMPLES)){
+    const [file,pointer]=key.split('#');
+    let node=JSON.parse(await readFile(path.join(schemaRoot,file),'utf8'));
+    for(const part of pointer.split('/').slice(1))node=node?.[part.replaceAll('~1','/').replaceAll('~0','~')];
+    if(!Array.isArray(node?.examples)){failures.push(`${key}: no examples (update CATALOG_REFERENCE_EXAMPLES)`);continue;}
+    for(const value of node.examples){
+      const reference=typeof value==='string'?value:value&&typeof value==='object'&&!Array.isArray(value)?value.id:undefined;
+      if(typeof reference!=='string')continue;
+      const [catalog,id]=reference.includes(':')?reference.split(':'):['default',reference];
+      if(catalog!=='default')continue;
+      references++;
+      if(!(await has(kind,id)))failures.push(`${key}: the example ${JSON.stringify(reference)} names no record in packages/gallery/catalog/${kind}`);
+    }
+  }
+  return {references,failures};
+}
 export async function checkSchemaExamples({schemaRoot=path.join(root,'spec/schemas'),previewIndex}={}){
   const schemas=new Map();const ajv=new Ajv({strict:false,allErrors:true,allowUnionTypes:true});formats(ajv);
   for(const file of (await readdir(schemaRoot)).filter(file=>file.endsWith('.schema.json'))){
@@ -61,7 +97,8 @@ export async function checkSchemaExamples({schemaRoot=path.join(root,'spec/schem
       if(!/^<svg(?:\s|>)/u.test(content.trimStart()))failures.push(`${previewIndex}: ${record.file} is not a self-contained SVG`);
     }
   }
-  return {valid:failures.length===0,schemas:schemas.size,examples,embeddedRecords:records,failures};
+  const named=await checkCatalogReferenceExamples({schemaRoot});failures.push(...named.failures);
+  return {valid:failures.length===0,schemas:schemas.size,examples,embeddedRecords:records,catalogReferences:named.references,failures};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const flag=process.argv.indexOf('--preview-index');

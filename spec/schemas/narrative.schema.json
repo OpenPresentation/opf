@@ -175,13 +175,13 @@
         },
         "layout": {
           "type": "string",
-          "description": "Suggested layout id for the beat's slide, e.g. 'section-divider', 'title-slide', 'text-left'. Resolves the same way as Slide.layout — against catalogs.layouts and the default catalog at https://www.pptx.gallery/layouts.",
+          "description": "Suggested layout id for the beat's slide, e.g. 'section', 'cover', 'two-column'. Resolves the same way as Slide.layout — against catalogs.layouts and the default catalog at https://www.pptx.gallery/layouts.",
           "examples": [
-            "section-divider",
-            "title-slide",
-            "title-left",
+            "section",
+            "cover",
+            "statement",
             "two-column",
-            "text-left"
+            "image-beside"
           ]
         },
         "thoughtCues": {

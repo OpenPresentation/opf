@@ -914,7 +914,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
-          "examples": ["cool-horizon", "boost", "burnt-orange", "ocean-depth", "corporate-blue"]
+          "examples": ["studio", "night", "gazette", "cool-horizon", "corporate-blue"]
         },
         "accent1": {
           "$ref": "#/$defs/HexColor",
