@@ -67,19 +67,52 @@ test('a list check tiles refuse at the fit test grows too', () => {
   assert.ok(list(dark).box.width < 283);
 });
 
-// The numbers of origin/main (5ba65e8fb): a three-entry bullets list on its own dark1 is drawn as check tiles at the list's size, one
-// tile a row, and DD-45 changes none of it.
-test('a slide that check tiles draw keeps its tiles and their size', () => {
-  const chips = [[57.6, 147.48, 1164.8, 155.64], [57.6, 327.12, 1164.8, 155.64], [57.6, 506.76, 1164.8, 155.64]];
+// DD-45 (tiles): check tiles grow with the list while their text takes no more lines in total than at the list display size (37 px); the
+// numbers of origin/main (5ba65e8fb) are 37 px for every case here, tiles in the same arrangement.
+const chipsOf = (result) => result.steps[0].chips.map((chip) => [chip.box.x, chip.box.y, chip.box.width, chip.box.height].map((value) => Math.round(value * 100) / 100));
+const tileSize = (result) => result.steps[0].badges[0].fontSize;
+const bulletsOn = (theme, bullets) => compose(theme, slideOn('dark1', { bullets }));
+const medium = ['Plant the beds in April', 'Share the tool shed', 'Meet on the first Sunday'];
+
+test('three medium entries: the tiles grow to the list size and stack, in fewer lines', () => {
   for (const theme of THEMES) {
-    const result = compose(theme, slideOn('dark1', { bullets: ['Plant the beds in April', 'Share the tool shed', 'Meet on the first Sunday'] }));
-    const item = list(result), [tiles] = result.steps;
-    assert.equal(result.steps.length, 1, theme);
-    assert.equal(tiles.form, 'tiles');
-    assert.equal(tiles.badges.length, 3);
-    assert.ok(tiles.badges.every((badge) => badge.check));
-    assert.equal(item.text.fontSize, 37, `${theme} size`);
-    assert.deepEqual(item.listColumns.map((column) => column.text.fontSize), [37, 37, 37]);
-    assert.deepEqual(tiles.chips.map((chip) => [chip.box.x, chip.box.y, chip.box.width, chip.box.height].map((value) => Math.round(value * 100) / 100)), chips);
+    const result = bulletsOn(theme, medium);
+    assert.equal(result.steps.length, 1);
+    assert.equal(tileSize(result), 56, theme);
+    assert.deepEqual(chipsOf(result), [[57.6, 147.48, 1164.8, 155.64], [57.6, 327.12, 1164.8, 155.64], [57.6, 506.76, 1164.8, 155.64]]);
+    assert.equal(list(result).listColumns.length, 3);
+    assert.deepEqual(list(result).listColumns.map((column) => column.text.listEntries[0].text.richLines.length), [1, 1, 1], 'one line each (two each at 37 px)');
+  }
+});
+
+test('three very short entries grow with the list', () => {
+  for (const theme of THEMES) assert.equal(tileSize(bulletsOn(theme, ['Plan', 'Build', 'Ship'])), 56, theme);
+});
+
+test('growing would add lines: the tiles keep the list display size and their grid', () => {
+  const near90 = ['Collect every seed order from the plot holders before the first frost arrives this year', 'Draft the planting plan for the north and south beds together with the garden club', 'Start the first beds together once the soil has warmed up enough to be worked by hand'];
+  const four = ['Plant the north beds with early peas and spinach in April', 'Share the tool shed key with every new plot holder', 'Meet on the first Sunday of each month at the gate', 'Pick the first harvest together and give half away'];
+  for (const theme of THEMES) {
+    assert.equal(tileSize(bulletsOn(theme, near90)), 37, `${theme} near 90 characters`);
+    const result = bulletsOn(theme, four);
+    assert.equal(tileSize(result), 37, `${theme} four long entries`);
+    assert.deepEqual(chipsOf(result), [[57.6, 147.48, 570.4, 245.46], [652, 147.48, 570.4, 245.46], [57.6, 416.94, 570.4, 245.46], [652, 416.94, 570.4, 245.46]]);
+  }
+});
+
+test('two entries keep their two columns', () => {
+  for (const theme of THEMES) {
+    const result = bulletsOn(theme, medium.slice(0, 2));
+    assert.deepEqual(chipsOf(result), [[57.6, 147.48, 570.4, 514.92], [652, 147.48, 570.4, 514.92]]);
+    assert.ok(tileSize(result) >= 37 && tileSize(result) <= 56, `${tileSize(result)}`);
+  }
+});
+
+test('the list and its tiles are one size: the slide without the tiles draws no larger a list', () => {
+    const DARK_ACCENT = { studio: 'accent1', night: 'accent6', gazette: 'accent1' };
+  for (const theme of THEMES) for (const background of ['dark1', { type: 'solid', color: DARK_ACCENT[theme] }]) {
+    const result = compose(theme, slideOn(background, { bullets: medium }));
+    assert.equal(result.steps.length, 1, `${theme}: the tiles are kept`);
+    assert.equal(list(result).text.fontSize, 56);
   }
 });
