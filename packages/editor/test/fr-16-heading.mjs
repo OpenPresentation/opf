@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { gallery } from '@openpresentation/gallery';
 import { galleryIconSets as gallerySets } from '@openpresentation/gallery/icon-sets';
 import { createEditorSession } from '../src/index.js';
 import { iconTargetForSelection, loadIconSets, readIcon, removeIcon, setIcon } from '../src/icon-options.js';
+import { composeSlideGeometry } from '../src/slide-adapter.js';
+import { slideScene } from '../src/slide-scene.js';
 import { duplicateSlides } from '../src/slides.js';
 import { prepareDimensionSwitch } from '../src/switches.js';
 
@@ -92,4 +95,21 @@ assert.deepEqual(editor.presentation, baseline, 'undo takes every change back');
 while (editor.canRedo) editor.redo();
 assert.equal(cover().icon, undefined);
 assert.deepEqual(cover().composition.padding, { top: 0.05, bottom: 0.02, start: 0.07, end: 0.07 });
+
+// --- the scene keeps the padding as written: logical sides (start, end), never physical ones, in a right-to-left deck too
+const rtlDeck = {
+  language: 'ar',
+  slides: [{ title: 'نتائج الربع', composition: { padding: { start: 0.15, end: 0.02 } }, blocks: [{ text: 'نص' }, { text: 'نص آخر' }] }],
+};
+const rtlScene = slideScene(rtlDeck, 0, { geometry: composeSlideGeometry(rtlDeck, 0, { catalogs: [gallery] }) });
+const rtlPadding = rtlScene.containerOf(rtlScene.slideKey).padding;
+assert.deepEqual(rtlPadding, { start: 0.15, end: 0.02 }, 'the container holds composition.padding exactly as written');
+assert.equal(rtlPadding.start, 0.15);
+for (const side of ['left', 'right']) assert.equal(Object.hasOwn(rtlPadding, side), false, `no physical ${side} side`);
+// The declaration says the same: the container's padding is core's CompositionPadding (top, bottom, start, end).
+const declaration = readFileSync(new URL('../src/slide-scene.d.ts', import.meta.url), 'utf8');
+assert.match(declaration, /^\s*padding: number \| CompositionPadding;$/m);
+assert.match(declaration, /import type \{[^}]*\bCompositionPadding\b[^}]*\} from "@openpresentation\/opf\/composition";/);
+const core = readFileSync(new URL('../../javascript/src/composition.ts', import.meta.url), 'utf8');
+assert.match(core, /export interface CompositionPadding \{ top\?: number; bottom\?: number; start\?: number; end\?: number \}/);
 console.log('fr-16 heading: editor ok');
