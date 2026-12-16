@@ -10,6 +10,7 @@ Conventions: `gh` is logged in as the owner (`michaeljgrimm`, repository admin o
 | --- | --- | --- | --- | --- |
 | O1 | npm trusted publishers: add five entries, check core's | MR-41 (canary) | 10 min each | now |
 | O1b | `@openpresentation/mcp`: publish a placeholder once, then add its trusted publisher (the package must exist first) | the first release that includes the MCP server (0.27.0) | 10 min | before that release |
+| O1c | `@openpresentation/photos`: publish a placeholder once, then add its trusted publisher (the package must exist first) | merging DD-10p (part A) and the first release that includes the photographs (part B) | 10 min | after 0.38.0 ships |
 | O2 | Optional "restrict updates" ruleset on the four old repos | MR-20 (freeze), before the MR-21 re-run | 5 min | when the freeze PRs have merged |
 | O3 | Push the verified import to `main` (two options) | MR-22 | 10 min | when the agent says the import is verified |
 | O4 | Create the GitHub App, install it, store its two secrets | MR-41 (bypass), MR-52 (sites) | 20 min | now |
@@ -36,7 +37,7 @@ Read these first; each is repeated at its step.
 
 ## O1. npm trusted publishers (MR-41 needs them; start any time)
 
-**What and why.** The single `npm-publish.yml` in `OpenPresentation/opf` publishes all seven packages through GitHub OIDC (the seventh, `@openpresentation/mcp`, needs O1b first). npm accepts a publish only if the package has a trusted-publisher entry that names exactly that repository and workflow file. Add the new entry **beside** the old one (npm allows up to 10 per package) and keep the old entries until O10, so a failed canary needs no owner action. npm does not validate an entry when you save it; a typo shows up only at publish time, which is why MR-41 publishes a canary first.
+**What and why.** The single `npm-publish.yml` in `OpenPresentation/opf` publishes all eight packages through GitHub OIDC (the seventh, `@openpresentation/mcp`, needed O1b first; the eighth, `@openpresentation/photos`, needs O1c). npm accepts a publish only if the package has a trusted-publisher entry that names exactly that repository and workflow file. Add the new entry **beside** the old one (npm allows up to 10 per package) and keep the old entries until O10, so a failed canary needs no owner action. npm does not validate an entry when you save it; a typo shows up only at publish time, which is why MR-41 publishes a canary first.
 
 **The values, identical for all seven** (the plan chose no environment, D7):
 
@@ -128,6 +129,51 @@ npm trust list "@openpresentation/mcp"
 **Verify.** `npm trust list "@openpresentation/mcp"` shows repository `OpenPresentation/opf`, file `npm-publish.yml`, no environment. The proof is the release itself: `release.mjs verify` checks the registry manifest, `gitHead` and provenance of all seven packages, mcp included, and `npm-publish.yml` stops at the first package it cannot publish (the order ends with mcp, so a typo here fails last, after the other six are published; re-run the workflow to continue).
 
 **Undo.** `npm trust revoke "@openpresentation/mcp" --id <id>` (id from `npm trust list`). The placeholder version stays on the registry (a published version number is never reused; npm limits unpublishing after 72 hours), which is harmless: it is below every release.
+
+---
+
+## O1c. `@openpresentation/photos`: the first publish of a new package name (before the release that includes it)
+
+**What and why.** `@openpresentation/photos` (the default photographs, `packages/photos`, DD-10) joined the shared-version set in the pull request DD-10p (eight packages, not seven). It is not on the registry (`npm view @openpresentation/photos` is a 404), and npm cannot hold a trusted-publisher entry for a name that does not exist: npm's trusted-publishers page configures the entry in the package's settings, and the `npm trust` command's prerequisites say "The package you're configuring must already exist on the npm registry". The docs describe no "pending publisher" for a name that is not yet taken (PyPI has one). So the name must be created once by you, and only then can `npm-publish.yml` publish it with provenance like the other seven. Agents never publish, so this one-time step is yours. The same step as O1b, for the photographs.
+
+**Timing.** The trusted-publisher page also says a new entry must complete its first successful publish within 2 days, or it expires (delete it and add it again). So do part A (the placeholder) any time, and part B (the entry) shortly before you click **Release**; if the release is delayed past two days, re-add the entry. The DD-10p pull request must not merge before part A is done: a release from a `main` that lists the photographs fails at their publish while the name does not exist.
+
+**Part A: create the name** (in a terminal of your own; a placeholder, never the real package, so nothing is published from a laptop that the release process would otherwise build):
+
+```sh
+npm login                                   # your account, with 2FA, member of the OpenPresentation organization
+d=$(mktemp -d) && cd "$d"
+cat > package.json <<'JSON'
+{
+  "name": "@openpresentation/photos",
+  "version": "0.0.1",
+  "description": "Placeholder: the OPF default photographs are published from OpenPresentation/opf by its release workflow.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/OpenPresentation/opf.git", "directory": "packages/photos" },
+  "publishConfig": { "access": "public" }
+}
+JSON
+echo "Placeholder. See https://github.com/OpenPresentation/opf/tree/main/packages/photos" > README.md
+npm publish --access public --tag placeholder
+```
+
+`--tag placeholder` keeps `latest` unset (and if npm sets it anyway, 0.0.1 is below every release, which the publish gate accepts). The `repository.url` must match the GitHub repository exactly (npm checks it for trusted publishing); the real package carries the same value. Check: `npm view @openpresentation/photos dist-tags` lists `placeholder: 0.0.1`.
+
+**Part B: the trusted publisher** (the same entry as O1, for the new package):
+
+1. Open `https://www.npmjs.com/package/@openpresentation/photos/access` (or the package, then **Settings**), section **Trusted Publisher**.
+2. Choose **GitHub Actions**. Organization or user `OpenPresentation`, Repository `opf`, Workflow filename `npm-publish.yml`, Environment empty; allow `npm publish` (do not tick stage publish). Click **Set up connection** and confirm with your 2FA code.
+
+Or, with npm 11.15 or later (the local one is 11.19.0):
+
+```sh
+npm trust github "@openpresentation/photos" --repo OpenPresentation/opf --file npm-publish.yml --allow-publish
+npm trust list "@openpresentation/photos"
+```
+
+**Verify.** `npm trust list "@openpresentation/photos"` shows repository `OpenPresentation/opf`, file `npm-publish.yml`, no environment. The proof is the release itself: `release.mjs verify` checks the registry manifest, `gitHead` and provenance of all eight packages, the photographs included, and `npm-publish.yml` stops at the first package it cannot publish (the order ends with the photographs, so a typo here fails last, after the other seven are published; re-run the workflow to continue).
+
+**Undo.** `npm trust revoke "@openpresentation/photos" --id <id>` (id from `npm trust list`). The placeholder version stays on the registry (a published version number is never reused; npm limits unpublishing after 72 hours), which is harmless: it is below every release.
 
 ---
 

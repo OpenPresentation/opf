@@ -3,7 +3,7 @@
 //
 // Fonts (`@expo-google-fonts/*`) and the devDependencies that mirror an optional peer (`sharp`, `@resvg/resvg-js`, `pdf-lib`)
 // are exact versions in package.json, not `catalog:` entries, because scripts and tests read them as literals. Two ways
-// they can go wrong once seven manifests share a lockfile, both caught here, for the root manifest and the workspace members:
+// they can go wrong once eight manifests share a lockfile, both caught here, for the root manifest and the workspace members:
 //   - the same package pinned to two different exact versions in two manifests (dependencies, devDependencies and
 //     optionalDependencies; a peer pin is compared with the devDependency that mirrors it, below);
 //   - a package whose exact peer pin differs from, or has no, matching devDependency in the same manifest (the peer

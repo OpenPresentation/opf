@@ -145,8 +145,8 @@ test('MR-23f: --plan lists the build before the first check', () => {
   assert.ok(names.indexOf('build') < names.indexOf('typecheck'));
 });
 
-// MR-11, MR-23: the seven packages of the monorepo and the private packages/integration; a change in one selects that package's tests.
-test('MR-11: PACKAGES lists the seven packages of the monorepo, the integration tests and the photographs (DD-10), each with its own directory, filter and script', () => {
+// MR-11, MR-23, DD-10p: the eight published packages of the monorepo (the photographs the eighth) and the private packages/integration; a change in one selects that package's tests.
+test('MR-11: PACKAGES lists the eight published packages of the monorepo (the photographs, DD-10, among them) and the integration tests, each with its own directory, filter and script', () => {
   assert.deepEqual(PACKAGES.map((pkg) => pkg.id), ['opf', 'cli', 'mcp', 'render', 'pptx', 'editor', 'gallery', 'integration', 'photos']);
   assert.deepEqual(PACKAGES.map((pkg) => pkg.dir), ['packages/javascript', 'packages/cli', 'packages/mcp', 'packages/render', 'packages/pptx', 'packages/editor', 'packages/gallery', 'packages/integration', 'packages/photos']);
   assert.deepEqual(PACKAGES.map((pkg) => pkg.filter), ['@openpresentation/opf', '@openpresentation/cli', '@openpresentation/mcp', '@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-editor', '@openpresentation/gallery', '@openpresentation/integration', '@openpresentation/photos']);

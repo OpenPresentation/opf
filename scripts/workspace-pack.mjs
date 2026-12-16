@@ -17,7 +17,7 @@ import { packageManagerInvocation } from './package-manager.mjs';
 import { DEPENDENCY_FIELDS, PUBLISHED } from './workspace-packages.mjs';
 
 export const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-/** npm name -> directory (relative to the repository root) of the seven published packages. */
+/** npm name -> directory (relative to the repository root) of the eight published packages. */
 export const PACKAGE_DIRECTORIES = Object.fromEntries(PUBLISHED.map(({ dir, name }) => [name, `packages/${dir}`]));
 
 /** The regular files of a .tgz (npm layout: every path under `package/`) as a Map of path -> Buffer, in archive order. */

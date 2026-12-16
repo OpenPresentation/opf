@@ -15,7 +15,7 @@
 
 **Make presentations programmatically.** Describe a deck in YAML, JSON or Markdown. An open engine designs every slide and exports real PowerPoint, with native charts, tables and text you can edit. Use it from an AI assistant, in the browser or from code.
 
-This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
+This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server, the default photographs and the eight packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
 
 ## Make a deck three ways
 
@@ -83,7 +83,7 @@ In Node (and Bun and Deno) its root also reads and writes files (`convert`, `ope
 
 ## Toolkit libraries
 
-OPF is seven packages. **Core** (`@openpresentation/opf`) is the format and its API: it reads and writes the text formats (JSON, YAML, Markdown) and validates, and in Node reads and writes files, through the same import. **The gallery** (`@openpresentation/gallery`) is the pptx.gallery catalog of layouts, themes, color and font schemes and the other records, released with the other packages; core depends on it and registers it in Node. **The CLI** (`@openpresentation/cli`) is the `opf` command. **The MCP server** (`@openpresentation/mcp`, `npx -y @openpresentation/mcp`) lets an MCP-native agent learn OPF (docs, schemas, catalog, examples and skills as resources) and validate and convert decks. **Render** (`opf-render`), **PPTX** (`opf-pptx`) and **the editor** (`opf-editor`) are the engines: drawing, PowerPoint and editing, installed as needed. All seven live in this repository (`packages/`) and are released together at one version. See [ecosystem development](docs/ecosystem-development.md) for local builds and verification, and [dynamic composition](docs/dynamic-composition.md) for portable layout rules.
+OPF is eight packages. **Core** (`@openpresentation/opf`) is the format and its API: it reads and writes the text formats (JSON, YAML, Markdown) and validates, and in Node reads and writes files, through the same import. **The gallery** (`@openpresentation/gallery`) is the pptx.gallery catalog of layouts, themes, color and font schemes and the other records, released with the other packages; core depends on it and registers it in Node. **The CLI** (`@openpresentation/cli`) is the `opf` command. **The MCP server** (`@openpresentation/mcp`, `npx -y @openpresentation/mcp`) lets an MCP-native agent learn OPF (docs, schemas, catalog, examples and skills as resources) and validate and convert decks. **The photographs** (`@openpresentation/photos`) are the default pictures of the themes and samples, each CC0 or in the public domain, with a license manifest. **Render** (`opf-render`), **PPTX** (`opf-pptx`) and **the editor** (`opf-editor`) are the engines: drawing, PowerPoint and editing, installed as needed. All eight live in this repository (`packages/`) and are released together at one version. See [ecosystem development](docs/ecosystem-development.md) for local builds and verification, and [dynamic composition](docs/dynamic-composition.md) for portable layout rules.
 
 | Package | Role | Boundary |
 |---|---|---|
@@ -106,7 +106,7 @@ pnpm add @openpresentation/opf
 # or: npm install @openpresentation/opf
 ```
 
-To work on the packages, clone this repo and build the workspace (all seven packages are in `packages/`; see [CONTRIBUTING](./CONTRIBUTING.md)):
+To work on the packages, clone this repo and build the workspace (all eight packages are in `packages/`; see [CONTRIBUTING](./CONTRIBUTING.md)):
 
 ```sh
 pnpm install
@@ -199,7 +199,7 @@ See [Templates and variables](./docs/templates-and-variables.md) for fillable OP
 | [`docs/footnotes-citations-captions.md`](./docs/footnotes-citations-captions.md) | Citations (`cite`), inline footnotes, the deck `references` list, captions on images, charts, tables and videos, and how every engine draws them. |
 | [`docs/examples.md`](./docs/examples.md) | Guide to the expanded scenario-oriented examples under `examples/gallery/`. |
 | [`docs/live-editor.md`](./docs/live-editor.md) | Browser canvas, live OPF editing, font loading, published packages, and current fidelity limits. |
-| [`docs/release-process.md`](./docs/release-process.md) | Maintainer runbook for the one-click release: gate, tag, trusted npm publishing of all seven packages, verification, GitHub release notes, and the site bumps. |
+| [`docs/release-process.md`](./docs/release-process.md) | Maintainer runbook for the one-click release: gate, tag, trusted npm publishing of all eight packages, verification, GitHub release notes, and the site bumps. |
 | [`docs/governance.md`](./docs/governance.md) | Governance (proposed): the steward, how a spec change is proposed and decided, versioning and stability promises, implementation listings, security, the name and logo, and maintainers. |
 | [`docs/conformance.md`](./docs/conformance.md) | The conformance suite in [`conformance/`](./conformance): valid and invalid documents with expected results, a runner to point at your tool, the levels (Core Reader and Core Writer today) and how to claim one. |
 | [`spec/schemas/*.schema.json`](./spec/schemas) | Companion schemas for catalog records and sub-objects. |

@@ -1,7 +1,6 @@
 {
   "name": "@openpresentation/photos",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.37.1",
   "description": "The default photographs of OPF: about 60 CC0 and public-domain pictures at 1600 px with a license manifest (source, author, license, evidence and edits per file), focal points and alt text.",
   "license": "MIT AND CC0-1.0",
   "author": "Open Presentation",
