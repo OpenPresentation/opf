@@ -60,6 +60,7 @@ describe("FR-17 text alignment: composition", () => {
     // The padding keeps the start-aligned text off the shape's edge: the text rectangle starts at the shape plus its left inset.
     assert.ok(arrow.shape.textBox.x >= arrow.shape.box.x + 24 - 0.5);
     assert.equal(arrow.text.alignments, undefined);
+    assert.deepEqual(formatErrors(deckOf(slide)), []);
   });
 
   test("a run's align sets its paragraph's alignment (the first run in it that sets one); the others follow the block", () => {
@@ -327,6 +328,17 @@ describe("FR-17 text alignment: findings that say where and what", () => {
     assert.deepEqual(errors.map((error) => [error.fixes?.[0]?.id, error.fixes?.[0]?.safe]), [["logical-align", true], ["logical-align", true]]);
     const fixed = fix(deck);
     assert.deepEqual(fixed.document.slides[0].blocks.map((block) => block.align), ["start", "end"]);
+  });
+
+  test("an overlay shape's align gets the same answers as a block's: left and right map, another value names start, center and end", () => {
+    const shape = (align) => ({ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align, text: "Shape" });
+    const deck = deckOf({ title: "Plan", shapes: [shape("left"), shape("right"), shape("middle")] });
+    assert.deepEqual(formatErrors(deck).map((error) => [error.path, error.message]), [
+      ["/slides/0/shapes/0/align", '"left" is not an align value: use "start" (left in left-to-right text).'],
+      ["/slides/0/shapes/1/align", '"right" is not an align value: use "end" (right in left-to-right text).'],
+      ["/slides/0/shapes/2/align", '"middle" is not an align value: use "start", "center" or "end".'],
+    ]);
+    assert.deepEqual(fix(deck).document.slides[0].shapes.slice(0, 2).map((entry) => entry.align), ["start", "end"]);
   });
 
   test("in a right-to-left slide the fix writes the other edge and is not safe", () => {

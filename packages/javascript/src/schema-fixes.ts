@@ -233,7 +233,7 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
   // so the fix writes that (safe); in a right-to-left slide they swap, and the fix (not safe) writes the other one for the author to confirm.
   if (validation.keyword === "enum" && segments.at(-1) === "align" && Array.isArray((validation.params as { allowedValues?: unknown }).allowedValues) && ((validation.params as { allowedValues: unknown[] }).allowedValues).includes("start")) {
     const old = readAt(document, segments);
-    if (old !== "left" && old !== "right") return undefined;
+    if (old !== "left" && old !== "right") return { help: `align takes the edge a paragraph starts on ("start"), "center" or the opposite edge ("end").`, fixes: [], message: `${typeof old === "string" ? `"${old}"` : "This"} is not an align value: use "start", "center" or "end".` };
     const logical = old === "left" ? "start" : "end";
     const slideIndex = segments[0] === "slides" && /^\d+$/u.test(segments[1] ?? "") ? Number(segments[1]) : undefined;
     const ltr = resolveSlideDirection(document, slideIndex) === "ltr";
