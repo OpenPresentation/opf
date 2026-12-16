@@ -51,7 +51,7 @@ export interface BlockSizeAnchor { x?: 'start' | 'center' | 'end'; y?: 'top' | '
 /**
  * The offset of a sized block of `size` from the top-left corner of its `cell` (both canvas px): along a direction its anchor gives it
  * goes to the start, center or end of the cell (top, middle or bottom down it), and in a direction the anchor leaves out it is centered.
- * `rtl` mirrors `start` and `end` across the cell. This is the one place a sized block's position is decided: when FR-15 lands,
+ * `rtl` mirrors `start` and `end` across the cell. This function alone decides a sized block's position: when FR-15 lands,
  * its anchor.x and anchor.y feed this function.
  */
 export function sizedBlockOffset(cell: { width: number; height: number }, size: { width: number; height: number }, anchor: BlockSizeAnchor = {}, rtl = false): { x: number; y: number } {
