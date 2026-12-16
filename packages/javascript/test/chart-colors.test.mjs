@@ -215,7 +215,8 @@ describe('FR-20: the rule says what is drawn', () => {
 	const found = (document) => validate(document, { only: ['chart-color-contrast'] }).findings;
 	test('as written by default, adjusted with colorContrast adjust, and the highlight color too', () => {
 		assert.match(found(deck({ colors: ['#F4F4F4'] }))[0].message, /drawn as written/);
-		assert.match(found(deck({ colors: ['#F4F4F4'], colorContrast: 'adjust' }))[0].message, /drawn lighter or darker/);
+		// Under adjust on one color (a solid slide) the engines reach 3:1, so nothing is reported (release decision 2026-12-16).
+		assert.equal(found(deck({ colors: ['#F4F4F4'], colorContrast: 'adjust' })).length, 0);
 		const highlight = found(deck({ highlight: { series: ['A'], color: '#F4F4F4' } }));
 		assert.equal(highlight.length, 1);
 		assert.equal(highlight[0].path, '/slides/0/chart/highlight/color');
@@ -237,6 +238,26 @@ describe('FR-20: the rule says what is drawn', () => {
 		const light = found(gradient('#E5E7EB'));
 		assert.ok(light.length >= 1);
 		assert.match(light[0].message, /under the chart/);
+		// Under adjust the gradient still reports: the engines shade against one color, and the gradient varies.
+		const adjusted = found({ ...gradient('#E5E7EB'), slides: gradient('#E5E7EB').slides.map((slide) => ({ ...slide, chart: { ...slide.chart, colorContrast: 'adjust' } })) });
+		assert.ok(adjusted.length >= 1);
+		assert.match(adjusted[0].message, /drawn lighter or darker against #[0-9A-F]{6} \(colorContrast: adjust\), but this background varies, so it may stay under 3:1 in places/);
+		assert.match(adjusted[0].help, /every part of the background under the chart/);
+	});
+
+	test('a chart in a card is measured against the card, not the slide', () => {
+		// Studio's light slide (#F8F5EF) and its card neutral (#ECE6DA): #8A8A8A passes on the slide and fails on the card.
+		const color = '#8A8A8A';
+		const onSlide = { name: 'Colors', language: 'en-US', design: { variant: 'light1' }, slides: [{ title: 'T', chart: { type: 'column', alt: 'Loans.', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, colors: [color, '#1F2933'] } }] };
+		assert.equal(found(onSlide).length, 0);
+		// design.contentBox draws the body in a card (frameBox).
+		const inCard = { ...onSlide, design: { variant: 'light1', contentBox: true } };
+		const card = found(inCard);
+		assert.deepEqual(card.map((entry) => entry.path), ['/slides/0/chart/colors/0']);
+		assert.match(card[0].message, /the card the chart sits in \(#[0-9A-F]{6}\)/);
+		assert.ok(colorContrast(color, card[0].measured.panel) < 3 && colorContrast(color, '#F8F5EF') >= 3);
+		// Under adjust the card is one color, which the engines shade against: nothing is reported.
+		assert.equal(found({ ...inCard, slides: inCard.slides.map((slide) => ({ ...slide, chart: { ...slide.chart, colorContrast: 'adjust' } })) }).length, 0);
 	});
 
 	test('a chart on a dark-variant slide is measured against the dark ground it is drawn on, not the deck\'s light one', () => {

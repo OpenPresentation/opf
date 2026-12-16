@@ -214,9 +214,11 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
       message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
       next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
     };
+  // Under adjust it is reported only where the chart stands on more than one color, where the one shade may not hold everywhere.
+  const shadedAgainst = match(finding.message, /drawn lighter or darker against (#[0-9A-Fa-f]{6,8})/)?.[1];
   return {
-    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}, so it is drawn lighter or darker to reach 3:1.`,
-    next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or remove ${code("colors")} to use the palette.`,
+    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn lighter or darker${shadedAgainst ? ` against ${code(shadedAgainst)}` : ""}, but the background varies, so it may stay under 3:1 in places.`,
+    next: `pick a color with at least 3:1 contrast against every part of ${against}, or remove ${code("colors")} to use the palette.`,
   };
 };
 
