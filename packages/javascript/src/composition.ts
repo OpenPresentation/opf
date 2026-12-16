@@ -6178,7 +6178,8 @@ function withoutAnchors(input: unknown): unknown {
   const strip = (value: unknown, depth: number): unknown => {
     if (depth > MAX_COMPOSITION_DEPTH + 2 || !value || typeof value !== 'object' || Array.isArray(value)) return value;
     const host = value as Record<string, unknown>, out: Record<string, unknown> = { ...host };
-    const yPlaced = (anchor: unknown) => { const y = record(anchor).y; return y === 'top' || y === 'middle' || y === 'bottom'; };
+    // stretch too: it leaves the automatic placement as top, middle and bottom do (movesY), so its text is capped the same way.
+    const yPlaced = (anchor: unknown) => { const y = record(anchor).y; return y === 'top' || y === 'middle' || y === 'bottom' || y === 'stretch'; };
     if (host.anchor !== undefined && yPlaced(host.anchor)) { delete out.anchor; found = true; }
     if (yPlaced(record(host.composition).anchor)) { const { anchor: _anchor, ...rest } = record(host.composition); out.composition = rest; found = true; }
     if (Array.isArray(host.blocks)) out.blocks = host.blocks.map(block => strip(block, depth + 1));
@@ -9541,9 +9542,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const aspect = fixedAspect(node), width = aspect ? Math.min(cell.width, cell.height * aspect) : cell.width, offset = anchoredOffset(cell.width - width, side(x));
       cell = { ...cell, x: rtl ? cell.x + cell.width - offset - width : cell.x + offset, width };
     }
-    if (y === undefined || y === 'stretch') { placeNode(node, cell, settings); return; }
-    const anchor = side(y);
+    if (y === undefined) { placeNode(node, cell, settings); return; }
+    // FR-15: a block its anchor places keeps the type size it has without the anchor, stretch included.
     settings = anchorCapped(node, settings);
+    if (y === 'stretch') { placeNode(node, cell, settings); return; }
+    const anchor = side(y);
     if (movedInCell(node, cell, settings, anchor)) return;
     // A lone block on a card or a surface of its own (not movable) grows as it does without the anchor (fillLone), and its card hugs it
     // where the anchor puts it (FR-14 review Q7): the anchor moves the block and never sets its text at another size.

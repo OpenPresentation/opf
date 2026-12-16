@@ -54,6 +54,17 @@ for (const [label, surface] of surfaces) {
   });
 }
 
+test('stretch sets the text at the size it has without an anchor, on a surface or not (the anchor-free sizes cap stretch too)', () => {
+  const sizes = (anchor, surface) => {
+    const result = compose({ composition: { mode: 'row' }, blocks: [neighbor, { text: 'Two seats.', ...(surface ? { surface } : {}), ...(anchor ? { anchor } : {}) }] });
+    return [0, 1].map((index) => item(result, `slides.0.blocks.${index}.text`).text.fontSize);
+  };
+  for (const surface of [undefined, { fill: 'accent1', padding: 16 }, 'card']) {
+    const free = sizes(undefined, surface);
+    for (const anchor of [{ y: 'stretch' }, { x: 'stretch', y: 'stretch' }]) assert.deepEqual(sizes(anchor, surface), free, `${JSON.stringify(anchor)} on ${JSON.stringify(surface ?? 'no surface')}`);
+  }
+});
+
 test('a picture of fixed proportions on its own surface: anchor x start, center and end move the picture and its surface across the cell', () => {
   const at = (x) => { const result = compose({ composition: { mode: 'column' }, blocks: [neighbor, { ...picture, aspectRatio: 1, surface: { fill: 'accent1', padding: 10 }, anchor: { x } }] }); return { result, entry: item(result, 'slides.0.blocks.1.image') }; };
   const body = at('start').result.contentBox;
