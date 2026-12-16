@@ -6,7 +6,7 @@ import {paginate} from '../dist/pagination.js';
 test('cards preserve outer tracks, regions and headings while measuring a rounded inner box',()=>{
   for(const dimensions of [{width:1280,height:720},{width:540,height:960},{width:731.2345678,height:1280}]){
     const slide={title:'Unchanged title',composition:{mode:'row',weights:[2,1]},blocks:[{metric:{value:42,unit:'ms',label:'Latency',trend:'up'}},{bullets:['First','Second']}]};
-    const before=structuredClone(slide),plain=composeSlide(slide,dimensions),boxed=composeSlide(slide,{...dimensions,contentBox:true});
+    const before=structuredClone(slide),plain=composeSlide(slide,dimensions),boxed=composeSlide(slide,{...dimensions,surface:'card'});
     assert.deepEqual(boxed.flows,plain.flows);assert.deepEqual(boxed.items[0],plain.items[0]);assert.deepEqual(slide,before);
     for(const [index,item]of boxed.items.entries())if(index){
       // The card is the flow's cell (LH-52 may center the plain payload in it, so the plain item box can be shorter).
@@ -30,21 +30,21 @@ test('cards preserve outer tracks, regions and headings while measuring a rounde
     const unboxed=composeSlide(regions,dimensions),tileOf=path=>unboxed.steps?.find(step=>step.form==='tiles')?.chips.find(chip=>chip.path===path)?.box;
     assert.ok(tileOf(unboxed.items[0].path),'the short texts draw as tiles without cards');
     const near=box=>box&&Object.fromEntries(Object.entries(box).map(([key,value])=>[key,Math.round(value*1e4)/1e4]));
-    assert.deepEqual(composeSlide(regions,{...dimensions,contentBox:true}).items.map(i=>near(i.frameBox)),unboxed.items.map(i=>near(tileOf(i.path)??i.box)));
+    assert.deepEqual(composeSlide(regions,{...dimensions,surface:'card'}).items.map(i=>near(i.frameBox)),unboxed.items.map(i=>near(tileOf(i.path)??i.box)));
   }
 });
 
 test('slide false overrides host cards; nested leaves receive one inset and preserve group geometry',()=>{
   // Explicit weights keep the column's tracks (WI-1 stacks an unweighted column at its blocks' natural heights).
   const slide={blocks:[{composition:{padding:.1,mode:'column',weights:[1,1]},blocks:[{text:'A'},{text:'B'}]}]};
-  const plain=composeSlide(slide),boxed=composeSlide(slide,{contentBox:true});
+  const plain=composeSlide(slide),boxed=composeSlide(slide,{surface:'card'});
   assert.deepEqual(boxed.groups,plain.groups);assert.deepEqual(boxed.flows,plain.flows);
   assert.deepEqual(boxed.items.map(i=>i.frameBox),plain.items.map(i=>i.box));
-  // The effective design hints differ by construction (they record which level supplied contentBox); the geometry must not.
+  // The effective design hints differ by construction (they record which level supplied surface); the geometry must not.
   const geometry=({design,...rest})=>rest;
-  assert.deepEqual(geometry(composeSlide({...slide,design:{contentBox:false}},{contentBox:true})),geometry(plain));
-  assert.deepEqual(geometry(composeSlide({...slide,design:{contentBox:true}})),geometry(boxed));
-  const tiny=composeSlide({composition:{mode:'row',gap:.1},blocks:Array.from({length:12},()=>({text:'Irreducible'}))},{contentBox:true});
+  assert.deepEqual(geometry(composeSlide({...slide,design:{surface:'none'}},{surface:'card'})),geometry(plain));
+  assert.deepEqual(geometry(composeSlide({...slide,design:{surface:'card'}})),geometry(boxed));
+  const tiny=composeSlide({composition:{mode:'row',gap:.1},blocks:Array.from({length:12},()=>({text:'Irreducible'}))},{surface:'card'});
   assert.ok(tiny.items[0].box.width>0&&tiny.items[0].box.height>0);
   assert.ok(tiny.diagnostics.some(d=>d.code==='small-cell'));
 });
@@ -54,13 +54,13 @@ test('card padding participates in automatic score, strict overflow and whole-do
   const slide={composition:{minFontSizePx:25,overflow:'error'},text:'A'.repeat(3430)};
   const options={width:600,height:180,textMeasurement:measurement};
   assert.equal(composeSlide(slide,options).diagnostics.length,0);
-  assert.throws(()=>composeSlide(slide,{...options,contentBox:true}),e=>e instanceof OPFCompositionError);
+  assert.throws(()=>composeSlide(slide,{...options,surface:'card'}),e=>e instanceof OPFCompositionError);
   const auto={blocks:[{text:'Long content '.repeat(50)},{text:'More content '.repeat(20)}]};
-  assert.notDeepEqual(composeSlide(auto,{...options,explain:true}).explanation.decisions,composeSlide(auto,{...options,contentBox:true,explain:true}).explanation.decisions);
-  const document={design:{contentBox:true,dimensions:{widthInches:6.25,heightInches:1.875}},slides:[{text:'Exact content and spacing.\n'.repeat(30),notes:'Source notes'}]},before=structuredClone(document);
+  assert.notDeepEqual(composeSlide(auto,{...options,explain:true}).explanation.decisions,composeSlide(auto,{...options,surface:'card',explain:true}).explanation.decisions);
+  const document={design:{surface:'card',dimensions:{widthInches:6.25,heightInches:1.875}},slides:[{text:'Exact content and spacing.\n'.repeat(30),notes:'Source notes'}]},before=structuredClone(document);
   const result=paginate(document,{fonts:{textMeasurement:measurement},minFontSizePx:25});
   assert.ok(result.presentation.slides.length>1);assert.deepEqual(document,before);
   assert.equal(result.presentation.slides.map(s=>s.text).join(''),document.slides[0].text);
-  for(const page of result.presentation.slides)assert.deepEqual(composeSlide(page,{...options,contentBox:true}).diagnostics,[]);
+  for(const page of result.presentation.slides)assert.deepEqual(composeSlide(page,{...options,surface:'card'}).diagnostics,[]);
   assert.deepEqual(paginate(result.presentation,{fonts:{textMeasurement:measurement},minFontSizePx:25}).presentation,result.presentation);
 });

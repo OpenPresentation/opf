@@ -88,24 +88,24 @@ test('every other field flows from design.title (design.subtitle) to an opener u
 
 test('one cascade per field: the slide, the layout record, the deck, the theme', () => {
   const at = (options) => resolveDesignHints({ slideIndex: 0, ...options });
-  const theme = { design: { title: { align: 'end', color: 'accent2', fontWeight: 600 }, contentBox: true } };
-  const presentation = { design: { title: { align: 'center', fontWeight: 300 }, contentBox: false, imageFit: 'contain' } };
-  const record = { id: 'mine', design: { title: { align: 'start' }, contentBox: true } };
+  const theme = { design: { title: { align: 'end', color: 'accent2', fontWeight: 600 }, surface: 'card' } };
+  const presentation = { design: { title: { align: 'center', fontWeight: 300 }, surface: 'none', imageFit: 'contain' } };
+  const record = { id: 'mine', design: { title: { align: 'start' }, surface: 'card' } };
   assert.deepEqual(at({ theme }).title, { align: 'end', color: 'accent2', fontWeight: 600 });
   const deckOver = at({ theme, presentation });
   assert.deepEqual(deckOver.title, { align: 'center', color: 'accent2', fontWeight: 300 });
-  assert.equal(deckOver.contentBox, false);
+  assert.equal(deckOver.surface, 'none');
   // The record sets one field of title and one plain key; the deck and the theme still answer the fields the record leaves out.
   const recordOver = at({ theme, presentation, layout: record });
   assert.deepEqual(recordOver.title, { align: 'start', color: 'accent2', fontWeight: 300 });
   assert.deepEqual([recordOver.sources['title.align'], recordOver.sources['title.fontWeight'], recordOver.sources['title.color']], ['layout', 'deck', 'theme']);
-  assert.equal(recordOver.contentBox, true);
-  assert.equal(recordOver.sources.contentBox, 'layout');
+  assert.equal(recordOver.surface, 'card');
+  assert.equal(recordOver.sources.surface, 'layout');
   assert.equal(recordOver.imageFit, 'contain');
-  const slideOver = at({ theme, presentation, layout: record, slide: { design: { title: { align: 'end' }, contentBox: false } } });
+  const slideOver = at({ theme, presentation, layout: record, slide: { design: { title: { align: 'end' }, surface: 'none' } } });
   assert.equal(slideOver.title.align, 'end');
   assert.equal(slideOver.paths['title.align'], 'slides.0.design.title.align');
-  assert.equal(slideOver.contentBox, false);
+  assert.equal(slideOver.surface, 'none');
   // On an opener the levels keep their order: a slide's design.title field beats a deck's design.opener.title field.
   const own = at({ presentation: { design: { opener: { title: { color: 'accent4' } } } }, layout: { opener: true, regions: [] }, slide: { design: { title: { color: 'accent5' } } } });
   assert.equal(own.title.color, 'accent5');
@@ -532,16 +532,19 @@ test('writtenFor 0.37 keeps a deck value on the slides whose record now beats it
   // listBullet over pillars and faq (the records' own none).
   const bullets = keepFix(deck([slideOn('pillars'), slideOn('faq')], { design: { listBullet: 'character' } }));
   assert.deepEqual(bullets.document.slides.map((slide) => slide.design), [{ listBullet: 'character' }, { listBullet: 'character' }]);
-  // contentBox over scorecard (a record's own true) and listStyle over list-beside (rows).
-  const boxes = keepFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { contentBox: false, listStyle: 'stack' } }));
-  assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ contentBox: false }, { listStyle: 'stack' }]);
+  // surface over scorecard (a record's own card) and listStyle over list-beside (rows).
+  const boxes = keepFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { surface: 'none', listStyle: 'stack' } }));
+  assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ surface: 'none' }, { listStyle: 'stack' }]);
+  // A 0.37 deck's contentBox (a 0.37 key, so plain fix keeps it) is kept as the surface it became, and the deck's key is renamed.
+  const old = fix(deck([slideOn('scorecard')], { design: { contentBox: false } }), { catalogs: [gallery], maxRounds: 3 }).document;
+  assert.deepEqual([old.design, old.slides[0].design], [{ surface: 'none' }, { surface: 'none' }]);
   // A slide's own value is kept; a slide with a design gets the key added beside its own.
-  const own = keepFix(deck([slideOn('numbers', { design: { contentAlignment: 'end' } }), slideOn('numbers', { design: { contentBox: true } })], { design: { contentAlignment: 'center' } }));
-  assert.deepEqual(own.document.slides.map((slide) => slide.design), [{ contentAlignment: 'end' }, { contentBox: true, contentAlignment: 'center' }]);
+  const own = keepFix(deck([slideOn('numbers', { design: { contentAlignment: 'end' } }), slideOn('numbers', { design: { surface: 'card' } })], { design: { contentAlignment: 'center' } }));
+  assert.deepEqual(own.document.slides.map((slide) => slide.design), [{ contentAlignment: 'end' }, { surface: 'card', contentAlignment: 'center' }]);
   // An embedded theme's value beat the record in 0.37; the deck's beat the theme.
-  const themedDeck = (design) => deck([slideOn('scorecard')], { design: { theme: 'custom:legacy', ...design }, catalogs: { custom: { themes: { legacy: { name: 'Legacy', design: { contentBox: false } } } } } });
-  assert.deepEqual(keepFix(themedDeck({})).document.slides[0].design, { contentBox: false });
-  assert.equal(keepFix(themedDeck({ contentBox: true })).document.slides[0].design, undefined);
+  const themedDeck = (design) => deck([slideOn('scorecard')], { design: { theme: 'custom:legacy', ...design }, catalogs: { custom: { themes: { legacy: { name: 'Legacy', design: { surface: 'none' } } } } } });
+  assert.deepEqual(keepFix(themedDeck({})).document.slides[0].design, { surface: 'none' });
+  assert.equal(keepFix(themedDeck({ surface: 'card' })).document.slides[0].design, undefined);
   // A 0.38 deck (no 0.37 key, no writtenFor, or writtenFor 0.38): untouched, and told once per key and value.
   const plain = deck([slideOn('numbers'), slideOn('metrics-beside')], { design: { contentAlignment: 'center' } });
   for (const options of [{}, { writtenFor: '0.38' }]) assert.deepEqual(fix(plain, { catalogs: [gallery], ...options }).document, plain);
@@ -573,25 +576,32 @@ test("the markers are an explicit list: a 0.38 cell verticalAlign (FR-15) or ano
     const result = fix(deck([slideOn('numbers'), { title: 'Marker', items: ['a'], design }], { design: { contentAlignment: 'center' } }), { catalogs: [gallery] });
     assert.deepEqual(result.document.slides[0].design, { contentAlignment: 'center' }, JSON.stringify(design));
   }
+  // FR-14's 0.37 keys: a design's contentBox and a block's emphasis.
+  for (const slide of [{ title: 'Marker', items: ['a'], design: { contentBox: true } }, { title: 'Marker', blocks: [{ text: 'a', emphasis: true }] }]) {
+    const result = fix(deck([slideOn('numbers'), slide], { design: { contentAlignment: 'center' } }), { catalogs: [gallery], maxRounds: 3 });
+    assert.deepEqual(result.document.slides[0].design, { contentAlignment: 'center' }, JSON.stringify(slide));
+  }
 });
 
 // Fable's sweep (opf#1690 final review): one deck value of one key, on every gallery layout. In 0.37 the deck beat every record, so the
 // value each slide drew was the deck's; after `fix` (writtenFor 0.37, or a 0.37 key) the 0.38 order gives each slide the same value.
 test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect on every gallery layout after the fix", () => {
   const VALUES = {
-    contentAlignment: ['start', 'center', 'end'], contentBox: [true, false], imageFit: ['cover', 'contain', 'stretch', 'auto'],
+    contentAlignment: ['start', 'center', 'end'], surface: ['card', 'none'], imageFit: ['cover', 'contain', 'stretch', 'auto'],
     listBullet: ['character', 'image', 'none'], listStyle: ['stack', 'rows'], mirror: [true, false],
     'title.align': ['start', 'center', 'end'], 'title.position': ['top', 'start'],
   };
-  const FLAT = { 'title.align': 'titleAlignment', 'title.position': 'titlePosition' };
+  // The 0.37 spelling of a key: the flat title keys, and contentBox for surface (FR-14).
+  const FLAT = { 'title.align': 'titleAlignment', 'title.position': 'titlePosition', surface: 'contentBox' };
+  const OLD_VALUE = { surface: (value) => value === 'card' };
   const ids = Object.keys(gallery.layouts);
   assert.ok(ids.length >= 40, String(ids.length));
   const read = (hints, key) => key.includes('.') ? hints[key.split('.')[0]]?.[key.split('.')[1]] : hints[key];
   let cases = 0;
   for (const [key, values] of Object.entries(VALUES)) for (const value of values) for (const variant of ['writtenFor', 'marker']) {
     const nested = key.includes('.') ? { [key.split('.')[0]]: { [key.split('.')[1]]: value } } : { [key]: value };
-    // The marker variant writes the 0.37 deck: a flat title key, or a plain key beside a slide that still carries one of its own.
-    const design = variant === 'marker' && FLAT[key] ? { [FLAT[key]]: value } : nested;
+    // The marker variant writes the 0.37 deck: a flat title key or contentBox, or a plain key beside a slide that still carries one of its own.
+    const design = variant === 'marker' && FLAT[key] ? { [FLAT[key]]: OLD_VALUE[key] ? OLD_VALUE[key](value) : value } : nested;
     const marker = variant === 'marker' && !FLAT[key] ? [{ title: 'Marker', items: ['a'], design: { titleAlignment: 'start' } }] : [];
     const before = deck([...ids.map((id) => ({ layout: id, title: 'Sweep' })), ...marker], { design });
     const result = fix(before, { catalogs: [gallery], maxRounds: 3, ...(variant === 'writtenFor' ? { writtenFor: '0.37' } : {}) });

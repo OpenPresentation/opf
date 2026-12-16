@@ -240,7 +240,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -357,7 +357,7 @@
       "Mixed"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -409,7 +409,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -791,7 +791,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -835,7 +835,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false,
+      "surface": "none",
       "contentDirection": "horizontal"
     },
     "areas": [
@@ -919,7 +919,7 @@
       "Numbers"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [

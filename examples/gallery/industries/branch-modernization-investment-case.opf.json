@@ -411,7 +411,7 @@
             "Numbers"
           ],
           "design": {
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -515,7 +515,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",

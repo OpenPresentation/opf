@@ -72,7 +72,7 @@ test('LH-50: a short label before a longer paragraph is drawn as its eyebrow, in
   const blocks = [{text: 'Signal'}, {text: 'Completion rose from 61% to 78% in the six pilot weeks, with no change in staffing.'},
     {text: 'Inputs'}, {text: 'Weekly exports from both teams, plus a baseline from the quarter before the pilot.'}];
   for (const contentBox of [false, true]) {
-    const composed = composeSlide({title: 'Pilot review', blocks, design: {contentBox}});
+    const composed = composeSlide({title: 'Pilot review', blocks, design: {surface: contentBox ? 'card' : 'none'}});
     const texts = composed.items.filter(item => item.field === 'text');
     assert.deepEqual(texts.map(item => item.path), ['slides.0.blocks.0.text', 'slides.0.blocks.1.text', 'slides.0.blocks.2.text', 'slides.0.blocks.3.text'], 'every block is drawn, the eyebrow first');
     for (const at of [0, 2]) {
@@ -93,7 +93,7 @@ test('LH-50: a short label before a longer paragraph is drawn as its eyebrow, in
     assert.deepEqual(composed.diagnostics.filter(entry => entry.code === 'text-overflow'), []);
   }
   // The label is no body block, so the paragraphs read at least as large as they do with the label as a block.
-  const plain = composeSlide({title: 'Pilot review', blocks: blocks.map(block => ({...block, emphasis: false}))});
+  const plain = composeSlide({title: 'Pilot review', blocks: blocks.map(block => ({...block, surface: 'none'}))});
   const sizes = composed => composed.items.filter(item => item.field === 'text' && !item.eyebrow && item.text.fontSize > EYEBROW_MAX_SIZE).map(item => item.text.fontSize);
   const withEyebrows = composeSlide({title: 'Pilot review', blocks});
   assert.ok(Math.min(...sizes(withEyebrows)) >= Math.min(...sizes(plain).filter((_, index) => index % 2)) - 1e-6);

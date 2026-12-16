@@ -202,7 +202,7 @@ A file ending `.yaml` or `.yml` (or stdin with `--from yaml`) is read as YAML th
 
 `opf/text-contrast` reasons about the colors the preview draws, because a check against a different color than the one on screen is worse than none.
 
-1. **Background.** Design resolves per field: slide design, deck design, theme, engine default. The background is a theme slot or color (`solid`), the card surface for content on a `contentBox` card, a table cell's fill, a gradient or a pattern. Solid, gradient-stop and pattern colors are read as literal hex colors, as the preview reads them (anything else falls back as it does there). Translucent backgrounds are composited over white.
+1. **Background.** Design resolves per field: slide design, deck design, theme, engine default. The background is a theme slot or color (`solid`), the card surface for content on a card (`design.surface: card`), the fill of a block's own `surface`, a table cell's fill, a gradient or a pattern. Solid, gradient-stop and pattern colors are read as literal hex colors, as the preview reads them (anything else falls back as it does there). Translucent backgrounds are composited over white.
 2. **Text color.** Titles, body, lists and tags use the scheme's `dark1`, or `light1` when the background is dark (luminance below 0.179). Furniture and quote attributions use the muted color, metric values (and a unit on the value's line) the color the engines draw them in, `metricValueColor` of the primary on the card or slide under them (on a dark surface a primary under 4.5:1 becomes the light text color, LH-57, LH-151), and explicit run and table colors the author's `ColorRef` resolved the same way the renderer resolves it. As the preview does, a gradient background has no single color and counts as light, so a dark gradient behind default text is reported.
 3. **Gradients.** The gradient is sampled on a 5 by 5 grid over the area the text covers (the lines' measured ink, aligned as the text is), using the preview's gradient geometry, and the worst color decides. A pattern contributes both of its colors.
 4. **Pictures.** Pixels are never read. A background picture is bounded by a gray ramp from black to white, composited through the picture opacity and any full-frame overlay of the image background (`design.background.overlay`), or, over the text it covers, core's [automatic scrim](image-treatments.md#automatic-scrim) (bounded by the grays a host measured, when it did). A duotone recolor bounds the ramp to its own two colors, and an overlay limited to an edge band counts over the text it reaches, beside the uncovered picture. Text passes only if every step passes; otherwise `opf/text-on-image` says the result cannot be guaranteed, and warns when the text fails over every step (it is too faint whatever the picture). With the scrim, `opf/text-on-image` is a note that names it.
@@ -247,6 +247,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
+| [`opf/surface-ignored`](#opfsurface-ignored) | Format | warning | structure | A surface is written where it cannot be drawn. |
 | [`opf/shape-link-hidden`](#opfshape-link-hidden) | Format | warning | structure | A hidden shape carries a link. |
 | [`opf/shape-path-units`](#opfshape-path-units) | Format | warning | structure | A custom path is written on a grid far larger than the 0 to 1 box. |
 | [`opf/shape-anchor-missing`](#opfshape-anchor-missing) | Format | error | structure | An overlay shape has no resolvable block or qualified plotted chart point. |
@@ -483,6 +484,14 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 **Basis.** ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml
 
 **Approximations.** Ranges are checked at a square shape of the default size; a handle whose range depends on the shape's proportions is checked at those proportions when the shape is drawn.
+
+### `opf/surface-ignored`
+
+Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
+
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 ### `opf/shape-link-hidden`
 
@@ -1168,7 +1177,7 @@ Default severity: **info**. Cost: composition. A slide sets its own `design.open
 
 Default severity: **info**. Cost: structure. A deck's or theme's design value does not reach some slides, because their layout record sets the key itself.
 
-**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `design.title.align` or `design.title.position` beats the deck's and the theme's. Until 0.37 the deck and the theme beat the record. A deck-wide value that does nothing on some slides is otherwise silent, so this names the key, the slides and their layouts, with the fix (not marked safe) that writes the deck's value on those slides. A deck written for OPF 0.37 or earlier keeps every such value with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote.
+**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's `contentAlignment`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `design.title.align` or `design.title.position` beats the deck's and the theme's. Until 0.37 the deck and the theme beat the record. A deck-wide value that does nothing on some slides is otherwise silent, so this names the key, the slides and their layouts, with the fix (not marked safe) that writes the deck's value on those slides. A deck written for OPF 0.37 or earlier keeps every such value with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote.
 
 **Basis.** OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the value the slide's layout record gives against the deck's or theme's.
 

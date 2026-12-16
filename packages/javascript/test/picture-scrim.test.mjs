@@ -90,7 +90,7 @@ test('an overlay of the author\'s, full-frame or a band, replaces the scrim, and
 
 test('a slide with no text on the picture, and text on a card, get no scrim', () => {
   assert.equal(composed(deck([{ design: picture() }])).result.backgroundImage?.scrims?.[0], undefined);
-  const carded = composed(deck([{ blocks: [{ text: 'On a card' }], design: { ...picture(), contentBox: true } }])).result;
+  const carded = composed(deck([{ blocks: [{ text: 'On a card' }], design: { ...picture(), surface: 'card' } }])).result;
   assert.ok(carded.items.every((item) => item.frameBox));
   assert.equal(carded.backgroundImage.scrims?.[0], undefined);
 });

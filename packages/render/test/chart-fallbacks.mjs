@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { colorContrast, textColorForFill } from '@openpresentation/opf/composition';
+import { colorContrast, FUNNEL_LABEL_LIGHT_BELOW, textColorForFill } from '@openpresentation/opf/composition';
 import { toSvg } from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 
 // LH-60 and LH-56 in the preview: core's chartDrawPlan decides the construct (a map over categories that are not places as columns,
@@ -45,7 +45,8 @@ for (const type of ['pie', 'doughnut']) {
   assert.deepEqual([...new Set(points.map((point) => point['data-opf-path'].at(-1)))].sort(), ['2', '3'], 'points trace to the authored series columns');
 }
 
-// LH-56: treemap and funnel labels reach 4.5:1 on their fills, on a light and on a dark slide.
+// LH-56: treemap labels reach 4.5:1 on their fills, on a light and on a dark slide. DD-31 (opf#1628): a funnel's label is the one PowerPoint
+// draws on its bar whatever the file writes, white on a bar of relative luminance under 0.45 and dark on any other (core funnelLabelColor).
 for (const design of [{}, { colorScheme: 'cool-horizon', variant: 'dark1' }]) {
   for (const type of ['treemap', 'funnel']) {
     const svg = render({ type, data: { columns: ['Quarter', 'Current'], rows: quarters.rows.map((row) => row.slice(0, 2)) } }, design);
@@ -58,6 +59,11 @@ for (const design of [{}, { colorScheme: 'cool-horizon', variant: 'dark1' }]) {
     for (const label of labels) {
       const row = Number(label['data-opf-path'].split('.')[5]);
       const fill = type === 'treemap' ? fills[row] : fills[0];
+      if (type === 'funnel') {
+        const light = colorContrast(fill, '#000000') * 0.05 - 0.05 < FUNNEL_LABEL_LIGHT_BELOW;
+        assert.equal(label.fill === '#FFFFFF', light, `funnel: label ${label.fill} on ${fill}, white exactly on a dark bar`);
+        continue;
+      }
       // 4.5:1, or the better of black and white where no colour reaches it (core's textColorForFill).
       assert.ok(colorContrast(label.fill, fill) >= 4.5 || label.fill === textColorForFill(fill, '#808080'), `${type}: label ${label.fill} on ${fill}`);
     }

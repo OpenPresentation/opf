@@ -1,6 +1,6 @@
 /**
  * OPF 0.38: one order for every shared design key (slide, layout record, deck, theme). Until 0.37 a deck's and a theme's value of
- * contentAlignment (0.38: align, FR-17), contentBox, imageFit, listBullet, listStyle, mirror, titleAlignment (0.38: design.title.align) and
+ * contentAlignment (0.38: align, FR-17), contentBox (0.38: surface, FR-14), imageFit, listBullet, listStyle, mirror, titleAlignment (0.38: design.title.align) and
  * titlePosition (design.title.position) beat the layout record (slide > deck > theme > record); from 0.38 the record beats them. This
  * module finds, for each slide, the deck or theme values that no longer reach it because its layout record sets the key, and writes the
  * slide override that keeps the deck's value: the one keep mechanism, for the plain keys and the two title fields alike.
@@ -19,15 +19,21 @@ import { layoutDefault, slideTheme } from "./title-keys.js";
 
 /** The keys whose winner the 0.38 order changes: every shared design key, and the title's align and position (dotted: style object and field). */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, "title.align", "title.position"]);
-/** 0.37's spelling of a key 0.38 renamed (FR-17: align was contentAlignment), read where the current spelling is absent. */
-const OLD_SPELLING: Readonly<Record<string, string>> = Object.freeze({ align: "contentAlignment" });
+/**
+ * 0.37's spelling of a key 0.38 renamed, read where the current spelling is absent: FR-17's align was contentAlignment, FR-14's surface was
+ * contentBox (true is "card", false "none", as renamed-keys.ts maps it).
+ */
+const OLD_SPELLING: Readonly<Record<string, { old: string; value?: (old: unknown) => unknown }>> = Object.freeze({
+  align: { old: "contentAlignment" },
+  surface: { old: "contentBox", value: (old: unknown) => (old === true ? "card" : old === false ? "none" : undefined) },
+});
 
 /**
  * The keys only a deck written for OPF 0.37 or earlier carries under a `design`: the released flat title keys, and the 0.38 prototypes
- * that never shipped. contentAlignment joins them once FR-17 renames it (it is then no longer a design key of this version). Not every
- * key of renamed-keys.ts: a later version may bring one of those names back (FR-15's cell verticalAlign).
+ * that never shipped, and FR-14's contentBox (0.38: surface). contentAlignment joins them once FR-17 renames it (it is then no longer a
+ * design key of this version). Not every key of renamed-keys.ts: a later version may bring one of those names back (FR-15's cell verticalAlign).
  */
-const MARKER_DESIGN_KEYS: readonly string[] = Object.freeze(["titleAlignment", "titlePosition", "displayTitle", "titleSize", "titleRule"]);
+const MARKER_DESIGN_KEYS: readonly string[] = Object.freeze(["titleAlignment", "titlePosition", "displayTitle", "titleSize", "titleRule", "contentBox"]);
 /** FR-15 sets this when a layout region's anchor stops being a string: a string region anchor is then a 0.37 key. */
 const STRING_REGION_ANCHOR_REMOVED = false;
 
@@ -42,6 +48,8 @@ export function legacyMarkers(document: unknown): boolean {
       if (segments.at(-1) === "design" && (MARKER_DESIGN_KEYS.includes(key) || (renamedAlign && key === "contentAlignment"))) return true;
       // FR-13's working name of letterSpacing, on a run, a block default or design.tag.
       if (key === "tracking") return true;
+      // A block's or group's 0.37 emphasis (FR-14: surface), always a boolean.
+      if (key === "emphasis" && typeof child === "boolean" && segments.at(-1) !== "design") return true;
       if (segments.at(-2) === "regions" && ((key === "rule" && typeof child === "boolean") || (STRING_REGION_ANCHOR_REMOVED && key === "anchor" && typeof child === "string"))) return true;
       if (walk(child, [...segments, key], depth + 1)) return true;
     }
@@ -61,7 +69,8 @@ export function keepsLegacyOrder(document: unknown, writtenFor: string | undefin
 /** A design as the order reads it: its keys with a 0.37 spelling read as the current key, and the flat title keys read into design.title. */
 function designOf(owner: unknown, layout = false): Record<string, unknown> {
   const design: Record<string, unknown> = isRecord(owner) && isRecord(owner.design) ? { ...owner.design } : {};
-  for (const [key, old] of Object.entries(OLD_SPELLING)) if (PRECEDENCE_KEYS.includes(key) && design[key] === undefined && design[old] !== undefined) design[key] = design[old];
+  for (const [key, { old, value }] of Object.entries(OLD_SPELLING))
+    if (PRECEDENCE_KEYS.includes(key) && design[key] === undefined && design[old] !== undefined) design[key] = value ? value(design[old]) : design[old];
   const title: Record<string, unknown> = isRecord(design.title) ? { ...design.title } : {};
   for (const [flat, field] of Object.entries(FLAT_TITLE_KEYS)) {
     const value = design[flat];

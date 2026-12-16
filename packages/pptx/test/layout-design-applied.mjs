@@ -17,7 +17,7 @@ const embedLayout = record => ({custom: {layouts: {'design-layout': record}}});
 
 // FA-17: a layout record's `design` is one level of one merge that core resolves once (SlideComposition.design); since OPF 0.38 the
 // order is slide design, layout design, deck design, theme design, engine default, for every key. The preview and the export
-// read that result, so a layout that sets titleAlignment, contentAlignment, contentBox or imageFit is drawn the
+// read that result, so a layout that sets title.align, contentAlignment, surface or imageFit is drawn the
 // same way in both, with no copy of the layout design in the deck or the slide.
 const decoder = new TextDecoder();
 const native = {left: 'l', center: 'ctr', right: 'r'}, anchor = {start: 'l', middle: 'ctr', end: 'r'};
@@ -60,14 +60,14 @@ for (const [name, deck, expected] of cases) {
 const plain = deckOf({}, {});
 assert.ok((await slideXml(plain)).match(/<a:pPr\b[^>]*\salgn="/g) === null || [...(await slideXml(plain)).matchAll(/\balgn="(\w+)"/g)].every(match => match[1] === 'l'));
 
-// contentBox: the layout asks for cards; both engines draw one card per body item. Since OPF 0.38 the deck's false does not remove
+// surface: the layout asks for cards; both engines draw one card per body item. Since OPF 0.38 the deck's none does not remove
 // them (the layout record beats the deck); the slide's does.
 const cards = async deck => ({svg: [...toSvg(deck, 1, {trace: true}).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length, native: (await slideXml(deck)).includes('name="OPF card slides.0.text"')});
-assert.deepEqual(await cards(deckOf({contentBox: true}, {})), {svg: 1, native: true}, 'layout contentBox draws a card in both engines');
-assert.deepEqual(await cards(deckOf({contentBox: true}, {}, {contentBox: false})), {svg: 1, native: true}, 'layout contentBox true beats the deck false');
-assert.deepEqual(await cards(deckOf({contentBox: true}, {design: {contentBox: false}}, {contentBox: false})), {svg: 0, native: false}, 'slide contentBox false removes it');
-assert.deepEqual(await cards(deckOf({}, {}, {contentBox: true})), {svg: 1, native: true}, 'deck contentBox true where the layout sets nothing');
-assert.deepEqual(await cards(deckOf({contentBox: false}, {design: {contentBox: true}})), {svg: 1, native: true}, 'slide contentBox true adds it');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {})), {svg: 1, native: true}, 'layout surface card draws a card in both engines');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {}, {surface: 'none'})), {svg: 1, native: true}, 'layout surface card beats the deck none');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {design: {surface: 'none'}}, {surface: 'none'})), {svg: 0, native: false}, 'slide surface none removes it');
+assert.deepEqual(await cards(deckOf({}, {}, {surface: 'card'})), {svg: 1, native: true}, 'deck surface card where the layout sets nothing');
+assert.deepEqual(await cards(deckOf({surface: 'none'}, {design: {surface: 'card'}})), {svg: 1, native: true}, 'slide surface card adds it');
 
 // imageFit: cover covers the region (a slice in the preview, a srcRect in the export); contain shows the whole image.
 const wide = await readFile(new URL('fixtures/images/wide.png', import.meta.url));
@@ -94,4 +94,4 @@ assert.equal(reimported.design?.title?.align, undefined);
 assert.deepEqual(reimported.catalogs?.custom?.layouts?.['design-layout']?.design, {title: { align: 'end' }, contentAlignment: 'center'});
 assert.equal(resolvePresentation(reimported, {}).slides[0].geometry.items.find(item => item.field === 'title').alignment, 'right', 'the re-imported layout still aligns the title');
 
-console.log(`Layout design applied: ${compared} text lines agree between preview and export for layout-only, layout-over-deck and slide-over-layout alignment; contentBox and imageFit follow the same merge; re-import keeps the layout record.`);
+console.log(`Layout design applied: ${compared} text lines agree between preview and export for layout-only, layout-over-deck and slide-over-layout alignment; surface and imageFit follow the same merge; re-import keeps the layout record.`);

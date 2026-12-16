@@ -64,7 +64,7 @@
     "title": {
       "align": "start"
     },
-    "contentBox": true,
+    "surface": "card",
     "imageFit": "contain",
     "listBullet": "image"
   },

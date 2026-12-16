@@ -55,7 +55,7 @@ test('each side moves its own edge', () => {
   const topOnly = compose({ ...base, composition: { padding: { top: 0.03 } } });
   assert.ok(item(topOnly, 'tag').box.y < item(plain, 'tag').box.y, 'a smaller top inset raises the headings');
   assert.equal(item(topOnly, 'title').box.x, item(plain, 'title').box.x, 'the left stays');
-  const cards = { title: 'Next', design: { contentBox: true }, blocks: [{ text: 'Timed transfers' }, { text: 'Live boards' }, { text: 'A late service trial' }] };
+  const cards = { title: 'Next', design: { surface: 'card' }, blocks: [{ text: 'Timed transfers' }, { text: 'Live boards' }, { text: 'A late service trial' }] };
   const bottom = (result) => Math.max(...body(result).map((entry) => entry.box.y + entry.box.height));
   const closed = compose(cards), open = compose({ ...cards, composition: { padding: { bottom: 0 } } });
   assert.ok(bottom(closed) <= 720 - 0.08 * 720 + 1, `the default keeps the inset (${bottom(closed)})`);
@@ -125,7 +125,7 @@ test('the schema accepts the keys and refuses what composition refuses', () => {
 });
 
 test('a side set to 0 is not reported as tight spacing; a small number padding still is', () => {
-  const deck = (composition) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [{ title: 'Edge', design: { contentBox: true }, composition, blocks: [{ text: 'One' }, { text: 'Two' }] }] });
+  const deck = (composition) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [{ title: 'Edge', design: { surface: 'card' }, composition, blocks: [{ text: 'One' }, { text: 'Two' }] }] });
   const tight = (report) => report.findings.filter((finding) => finding.ruleId === 'opf/tight-spacing');
   assert.equal(tight(validate(deck({ padding: { top: 0.08, end: 0.08, bottom: 0, start: 0.08 } }))).length, 0);
   assert.ok(tight(validate(deck({ padding: 0.03 }))).length > 0);
@@ -188,7 +188,7 @@ test('a headingGap that moves nothing is reported', () => {
 });
 
 test('the number 0 is a choice for tight spacing, as four sides at 0 are', () => {
-  const deck = (composition) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [{ title: 'Edge', design: { contentBox: true }, composition, blocks: [{ text: 'One' }, { text: 'Two' }] }] });
+  const deck = (composition) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', slides: [{ title: 'Edge', design: { surface: 'card' }, composition, blocks: [{ text: 'One' }, { text: 'Two' }] }] });
   const tight = (report) => report.findings.filter((finding) => finding.ruleId === 'opf/tight-spacing');
   assert.equal(tight(validate(deck({ padding: 0 }))).length, 0);
   assert.equal(tight(validate(deck({ padding: { top: 0, bottom: 0, start: 0, end: 0 } }))).length, 0);

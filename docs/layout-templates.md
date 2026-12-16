@@ -197,7 +197,7 @@ Content that does not fit retains its allocation and overflow diagnostics. Neste
 charts, tables and explicit slide composition overrides keep their existing allocation behavior; an anchor is not
 a promise to measure arbitrary content.
 
-On a slide that draws content cards (`design.contentBox`), a row of cards is one row of a region's grid, or the lone blocks
+On a slide that draws content cards (`design.surface: "card"`), a row of cards is one row of a region's grid, or the lone blocks
 of regions side by side (two-column, three-column). The anchor sets how the row stands:
 
 - `middle` or `bottom`: a card fills its cell (starting half a gap down, clear of the heading) and the anchor places its
@@ -472,12 +472,12 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 
 OPF 0.38: every shared design key resolves in one order, per key and per field of a style object, nearest first: the slide's
 `design`, the layout record's `design`, the deck's `design`, the theme record's `design`, then the engine default, as PowerPoint
-reads a slide, its layout and its master. The keys are `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`,
+reads a slide, its layout and its master. The keys are `contentAlignment`, `surface` (0.37: `contentBox`), `imageFit`, `listBullet`, `listStyle`,
 `mirror` (a theme sets no `mirror`) and the style objects `title`, `subtitle`, `tag` and `opener`. A value a level does not allow
 is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
 that now writes the value on the slide (`opf fix` does it for a 0.37 deck: see the migration note), and the gallery records no longer
-restate an engine default (`imageFit: "cover"`, `contentBox: false`), so a deck's value still reaches `cover-split`, `section-picture`,
-`agenda-beside`, `comparison`, `process` and `dashboard`.
+restate an engine default (`imageFit: "cover"`, `surface: "none"`), so a deck's value still reaches `cover-split`, `section-picture`,
+`agenda-beside`, `comparison`, `process`, `faq` and `dashboard`.
 
 `design.title`, `design.subtitle` and `design.opener` (OPF 0.38) are the style objects of the slide's headings. `title` and
 `subtitle` style every slide's title and subtitle. `opener.title` and `opener.subtitle` style only an opener and win there. An
@@ -677,7 +677,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   height (LH-22's full-height cards) and every item of a tier shares the tier's `frameBox`, so a card is drawn once. The prices that
   reach their 76 px role size read at one size; each tier's details keep the size they fit at. The guard holds every block to the
   size it had as two cards, so a price too wide for the narrower card (a four-tier row with "$1,200/mo") keeps them. A group with
-  `emphasis: true` keeps LH-06's surface and the other tiers are cards. The group's `composition` is read as a column.
+  `surface: "emphasis"` keeps LH-06's surface and the other tiers are cards. The group's `composition` is read as a column.
 - **Rows of figures (LH-169).** A list of 2 to 4 first-level entries that each lead with a short figure (`figureText`: a number with
   its unit or comparison, after an optional sign and currency symbol, at most 4 words: "62 minutes a day", "1 in 6 reports", "$3.2M",
   "٦٢ دقيقة يوميًا"; not a step number, a clock time, a year or a day of a month) and carry a description (`figureList`) draws as a row

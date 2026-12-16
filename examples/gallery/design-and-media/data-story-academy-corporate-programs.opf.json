@@ -44,7 +44,7 @@
     "title": {
       "align": "start"
     },
-    "contentBox": false
+    "surface": "none"
   },
   "slides": [
     {

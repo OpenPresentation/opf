@@ -1853,7 +1853,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -1918,7 +1918,7 @@
           ],
           "design": {
             "imageFit": "contain",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -2001,7 +2001,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",
@@ -2237,7 +2237,7 @@
             "Numbers"
           ],
           "design": {
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -2663,7 +2663,7 @@
           ],
           "design": {
             "listBullet": "none",
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",

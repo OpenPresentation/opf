@@ -56,14 +56,17 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "contentAlignment", "listBullet", "contentBox", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "contentAlignment", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
   const fieldSchema = (id) => {
     if (!id.includes(".")) return design[id];
-    const [owner, field] = id.split(".");
-    return schemas.presentation.$defs[owner === "subtitle" ? "SubtitleStyle" : "TitleStyle"].properties[field];
+    const owner = id.slice(0, id.lastIndexOf(".")), field = id.slice(id.lastIndexOf(".") + 1);
+    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "opener.title": "OpenerTitleStyle", "opener.subtitle": "SubtitleStyle" }[owner];
+    const property = schemas.presentation.$defs[definition].properties[field];
+    // A field that names a definition (position: TitlePosition) follows it.
+    return property.$ref ? schemas.presentation.$defs[property.$ref.split("/").at(-1)] : property;
   };
   for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], fieldSchema(option.id).enum, `${option.id} values follow the schema`);
   // FR-19: the size options' keywords and their largest number are the schema's.
@@ -87,7 +90,7 @@ const cases = [
   { option: "contentAlignment", value: "center", slide: 1, patch: { op: "add", path: "/design/contentAlignment", value: "center" } },
   // OPF 0.35: the title beside the body, in the start column; the list slide (automatic composition) draws it there.
   { option: "title.position", value: "start", slide: 1, patch: { op: "add", path: "/design/title", value: { position: "start" } }, preview: true },
-  { option: "contentBox", value: true, slide: 1, patch: { op: "add", path: "/design/contentBox", value: true }, preview: true },
+  { option: "surface", value: "card", slide: 1, patch: { op: "add", path: "/design/surface", value: "card" }, preview: true },
   { option: "accentFont", value: "Georgia", slide: 0, patch: { op: "replace", path: "/design/fontScheme", value: { id: "aptos", accent: "Georgia" } } },
   // RR-71: design.logo picks the organization and shape that covers, sections and bullets draw; the organization has the logo.
   { option: "logo", value: "var:organization.logo.icon", slide: 0, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/logo", value: "var:organization.logo.icon" } },
@@ -227,7 +230,7 @@ for (const entry of cases) {
   const editor = session();
   const bad = [
     ["title.align", "middle", "invalid-design-value"],
-    ["contentBox", "yes", "invalid-design-value"],
+    ["surface", "yes", "invalid-design-value"],
     ["accentFont", "  ", "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: 2 }, "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: -1 }, "invalid-design-value"],
@@ -719,12 +722,12 @@ for (const entry of cases) {
 {
   const editor = session();
   setDesignOption(editor, "title.align", "center");
-  setDesignOption(editor, "contentBox", true);
+  setDesignOption(editor, "surface", "card");
   setHeaderFooterZone(editor, "footer", "center", { text: "Draft" });
   assert.equal(editor.snapshot().undoDepth, 3);
   editor.undo();
   assert.equal(editor.get("design.footer"), undefined);
-  assert.equal(editor.get("design.contentBox"), true);
+  assert.equal(editor.get("design.surface"), "card");
   editor.undo();
   editor.undo();
   assert.deepEqual(editor.presentation, deck());

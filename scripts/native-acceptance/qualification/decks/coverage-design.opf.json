@@ -60,7 +60,7 @@
       "align": "start"
     },
     "contentAlignment": "start",
-    "contentBox": false,
+    "surface": "none",
     "watermark": {
       "text": "DRAFT",
       "opacity": 0.08
@@ -391,7 +391,7 @@
           "align": "end"
         },
         "contentAlignment": "end",
-        "contentBox": true
+        "surface": "card"
       }
     },
     {

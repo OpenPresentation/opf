@@ -230,6 +230,27 @@ export function schemeColorTable(context) {
 }
 
 /**
+ * FR-14: the theme's base colors (dk1, lt1, dk2, lt2) that items on a slide's surfaces are colored with and the slide's own map does not
+ * reach (`table` is the slide's {@link schemeColorTable}), keyed by RRGGBB with the theme color written directly: the black text of a
+ * light surface on a dark slide is dk1, which no role of the dark slide's map names. `contexts` are the export contexts of the slide's
+ * surfaces (their `roles`). Applied to the slide part only: a chart label's contrast black or white stays literal. Empty for a slide whose
+ * colors stay literal.
+ */
+export function surfaceSchemeColors(table, contexts, colorScheme) {
+  const extra = new Map();
+  if (!table.size) return extra;
+  const slots = themeSlotColors(colorScheme), base = new Map();
+  for (const [slot, element] of THEME_SLOTS.slice(0, 4)) if (slots[slot] && !base.has(slots[slot])) base.set(slots[slot], element);
+  for (const context of contexts) {
+    for (const value of Object.values(context?.roles ?? {})) {
+      const key = typeof value === 'string' ? hex6Of(value) : undefined;
+      if (key && base.has(key) && !table.has(key)) extra.set(key, {value: base.get(key)});
+    }
+  }
+  return extra;
+}
+
+/**
  * Rewrite the literal `a:srgbClr` colors of a finished slide, chart or master part that are scheme colors to `a:schemeClr`: the role with its
  * `lumMod` and `lumOff` for a derived neutral, keeping any child the literal carried (an alpha). `table` is {@link schemeColorTable}; `keep` holds the
  * RRGGBB colors the author wrote literally on the slide, which stay literal even when a scheme color happens to equal them, and a literal that
@@ -245,6 +266,38 @@ export function writeSchemeColors(xml, table, keep = new Set()) {
     if (entry.literal) return `<a:srgbClr val="${entry.literal}">${transforms}${inner}</a:srgbClr>`;
     return `<a:schemeClr val="${entry.value}">${transforms}${inner}</a:schemeClr>`;
   });
+}
+
+// The text bodies of a chartex part (cx:txPr, a title's cx:rich) and the text entries of its chart style part (cs:fontRef, cs:defRPr).
+const CHARTEX_TEXT = /<cx:txPr>[\s\S]*?<\/cx:txPr>|<cx:rich>[\s\S]*?<\/cx:rich>|<cs:fontRef\b[\s\S]*?<\/cs:fontRef>|<cs:defRPr\b[\s\S]*?<\/cs:defRPr>/g;
+const MAPPED_VALUE = /<a:schemeClr val="(bg1|tx1|bg2|tx2)"/g;
+
+/**
+ * DD-31 (opf#1628): {@link writeSchemeColors} for a chartex part (`cx:chartSpace`) or its chart style part. A classic chart (`c:` parts) may
+ * name the mapped values bg1, tx1, bg2 and tx2, which PowerPoint resolves through the hosting slide's color map like the slide's own shapes;
+ * a chartex part may not: PowerPoint 16 drew a funnel's `bg1` value labels yellow on a theme without a yellow (2026-12-05), and picked its
+ * own color per stage for `tx1` labels. So a chartex part writes
+ * - its text (every cx:txPr and cx:rich, the style part's fontRef and defRPr) in the literal sRGB the preview drew on that slide, and
+ * - a fill or line that is a scheme color as the theme slot itself (dk1, lt1, dk2, lt2: the values no color map re-points) after the slide's
+ *   color map `map` ({@link clrMapAttributes} of core), so re-theming the deck still recolors it and a variant slide keeps its colors; an
+ *   accent stays a scheme accent only where the map leaves it in place (OOXML has no unmapped accent value), else it stays literal.
+ * Without a map the part is left as {@link writeSchemeColors} leaves it.
+ */
+export function writeChartexSchemeColors(xml, table, keep = new Set(), map) {
+  if (!map) return writeSchemeColors(xml, table, keep);
+  const slots = new Map();
+  for (const [hex, entry] of table) {
+    if (/^(?:bg|tx)[12]$/.test(entry.value)) slots.set(hex, {...entry, value: map[entry.value]});
+    else if (!/^accent[1-6]$/.test(entry.value) || map[entry.value] === entry.value) slots.set(hex, entry);
+  }
+  let out = '', last = 0;
+  for (const match of xml.matchAll(CHARTEX_TEXT)) {
+    out += writeSchemeColors(xml.slice(last, match.index), slots, keep) + match[0];
+    last = match.index + match[0].length;
+  }
+  out += writeSchemeColors(xml.slice(last), slots, keep);
+  // The chart style part's own scheme values (its chart area) follow the same map.
+  return out.replace(MAPPED_VALUE, (match, value) => map[value] ? `<a:schemeClr val="${map[value]}"` : match);
 }
 
 /**

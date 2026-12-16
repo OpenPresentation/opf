@@ -195,8 +195,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/design-precedence": ex(
     "Decide per key: to keep the deck's value on those slides, write it in their own design; to take the layout's value, leave the deck as it is (or remove the deck's key if no slide should take it). A deck written for OPF 0.37 or earlier: `opf fix --written-for 0.37` writes every such value.",
-    { design: { contentBox: false }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }] }] },
-    { design: { contentBox: false }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }], design: { contentBox: false } }] },
+    { design: { surface: "none" }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }] }] },
+    { design: { surface: "none" }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }], design: { surface: "none" } }] },
   ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
