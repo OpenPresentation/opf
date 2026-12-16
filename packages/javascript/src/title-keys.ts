@@ -96,7 +96,7 @@ export function deckPositionOverrides(document: unknown, value: unknown, options
     if (!isRecord(slide) || typeof slide.layout !== "string") return;
     const design = isRecord(slide.design) ? slide.design : undefined;
     if (design && (design.titlePosition !== undefined || (isRecord(design.title) && design.title.position !== undefined))) return;
-    let found;
+    let found: ReturnType<typeof resolveReference>;
     try { found = resolveReference(document, "layouts", slide.layout, options); } catch { found = undefined; }
     if (!found) { unresolved.push({ slide: index, layout: slide.layout }); return; }
     const own = recordPosition(found.record);
