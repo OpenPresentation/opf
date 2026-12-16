@@ -2,7 +2,7 @@
  "version": 1,
  "source": {
   "fixture": "@openpresentation/gallery layouts (see layout-template-fixture.mjs)",
-  "sha256": "d92dabf292a60b7d0b8bc63d0e09bd233f6939c486a99695cff2143abcedf025",
+  "sha256": "998d2a3b1e48d3b3636bb0b4b87c38328e56caa8bdcbf2e587ee6b887c091de7",
   "templates": 44
  },
  "format": "svg-png-sha256",
@@ -346,9 +346,9 @@
    "bytes": 15927
   },
   "agenda-beside 2 long": {
-   "svg": "5bef5968043ea6a24711cbfe5a22749e590fd83d347b59c3ca139a1ea928d56d",
-   "png": "51d65b2b80e3b3b7adf6d46c0ec8fe1f967dbb1e675b498d056adbc5ce9a72fe",
-   "bytes": 26494
+   "svg": "168ae6017ced29d8a3aa920ec3973efdd4245ef674d9cbc81c02711c70222a09",
+   "png": "1701608c32fd1d2c493d488d3a0610a312ce5da2981beb9345fb83d9db75d6da",
+   "bytes": 24535
   },
   "agenda-beside 3 long": {
    "svg": "5903d2f1f291bde639d8aa3d7d4e80c967f87be7570320a7514a304f651d88b3",
@@ -2891,9 +2891,9 @@
    "bytes": 13430
   },
   "paginated agenda-beside 3 long page 1": {
-   "svg": "0c9d30c41d41cd30feea7a26e3f7eeaf832f5ae3e8a92b1b96623c44a7eebe74",
-   "png": "5fa587a74d0f5dba24a2a3f2da860cfd4fd3867131e91f3b4333377eb8441fae",
-   "bytes": 27895
+   "svg": "85e5ff2c299d98639c87f68a580267afbb5f7f9bbb1f1438c9cb6d20580e6e88",
+   "png": "df084e473c7db108f535adfc6cf31ac19193874cb506ee9748624eb5c10efb5b",
+   "bytes": 27017
   },
   "paginated agenda-beside 3 long page 2": {
    "svg": "7acae4a02fae683125f6f9f82b8f5f932b91a493f86c9f9f72e4ba3fcceb387d",
@@ -2916,9 +2916,9 @@
    "bytes": 22978
   },
   "paginated agenda-beside 5 long page 1": {
-   "svg": "0c9d30c41d41cd30feea7a26e3f7eeaf832f5ae3e8a92b1b96623c44a7eebe74",
-   "png": "5fa587a74d0f5dba24a2a3f2da860cfd4fd3867131e91f3b4333377eb8441fae",
-   "bytes": 27895
+   "svg": "85e5ff2c299d98639c87f68a580267afbb5f7f9bbb1f1438c9cb6d20580e6e88",
+   "png": "df084e473c7db108f535adfc6cf31ac19193874cb506ee9748624eb5c10efb5b",
+   "bytes": 27017
   },
   "paginated agenda-beside 5 long page 2": {
    "svg": "0a32915bd276ddad870e8ee935adb400f003f6d956c7112d0bda864d8ecc1f9f",
