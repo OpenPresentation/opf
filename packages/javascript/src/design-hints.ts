@@ -1,4 +1,5 @@
 import { isTitleRule, type RulePosition } from './title-rule.js';
+import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
 export const DESIGN_HINT_KEYS = ['contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
@@ -80,14 +81,16 @@ export interface TitleStyle extends TextLook {
 /** OPF 0.38: a slide subtitle's look (design.subtitle, design.opener.subtitle) and an opener title's (design.opener.title): design.title's keys without position. */
 export type SubtitleStyle = Omit<TitleStyle, 'position'>;
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
-export interface TagStyle extends TextLook { fontSize?: number }
+/** OPF 0.38: the chip behind the slide tag (design.tag.chip), as the document gives it; the engines resolve its colors. */
+export interface TagChip { shape?: string; fill?: unknown; color?: unknown }
+export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip }
 
 /** The fields of design.title. */
 export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
 /** The fields of design.subtitle, design.opener.title and design.opener.subtitle. */
 export const SUBTITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /** FR-13: the fields of design.tag. */
-export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps'] as const;
+export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'chip'] as const;
 /**
  * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `opener.title` and
  * `opener.subtitle` are design.opener's two objects, read only on an opener.
@@ -188,6 +191,8 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
     case 'align': return owner !== 'tag' && ALIGNMENTS.includes(value as string);
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
     case 'rule': return owner !== 'tag' && isTitleRule(value);
+    // OPF 0.38: the tag's chip, one value (an object; its shape a preset, its colors as given).
+    case 'chip': return owner === 'tag' && !!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape));
     default: return false;
   }
 }

@@ -4957,12 +4957,38 @@
         "caps": {
           "$ref": "#/$defs/TextCaps",
           "description": "The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow."
+        },
+        "chip": {
+          "$ref": "#/$defs/TagChip",
+          "description": "A chip behind the tag (OPF 0.38, F5): a filled shape around its text. Resolved as one value from the nearest level that sets it, as the other fields are. Absent: no chip."
         }
       },
       "examples": [
         { "fontWeight": 500, "color": "textSecondary", "letterSpacing": 0, "caps": "none", "fontSize": 15 },
-        { "caps": "small", "letterSpacing": 0.12 }
+        { "caps": "small", "letterSpacing": 0.12 },
+        { "caps": "none", "letterSpacing": 0, "chip": {} }
       ]
+    },
+    "TagChip": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A chip behind the slide tag (design.tag.chip, OPF 0.38), as a NumberChip sits behind a list number: the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with the text in the scheme's light or dark color, whichever reads better on it. Both engines draw it, the PPTX export as a native preset shape under the tag's text box.",
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/ShapePreset",
+          "description": "The chip's preset geometry at its default adjustments. Default roundRect.",
+          "examples": ["roundRect", "rect", "flowChartTerminator"]
+        },
+        "fill": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The chip's fill, a solid color. Default: the primary."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The tag's text color on the chip, drawn as given. Default: design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color, whichever reads better on it. A tag run's own color still wins."
+        }
+      },
+      "examples": [{}, { "fill": "light2", "color": "accent1" }, { "shape": "rect", "fill": "accent2" }]
     },
     "Caption": {
       "description": "A caption for an image, chart, table, video, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.",

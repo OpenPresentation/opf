@@ -1447,6 +1447,20 @@ _No named properties._
 | `color` | no | `ref:ColorRef` | The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0). |
 | `caps` | no | `ref:TextCaps` | The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow. |
+| `chip` | no | `ref:TagChip` | A chip behind the tag (OPF 0.38, F5): a filled shape around its text. Resolved as one value from the nearest level that sets it, as the other fields are. Absent: no chip. |
+
+
+### TagChip
+
+- Type: `object`
+- Required fields: none
+- Purpose: A chip behind the slide tag (design.tag.chip, OPF 0.38), as a NumberChip sits behind a list number: the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with th...
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `shape` | no | `ref:ShapePreset` | The chip's preset geometry at its default adjustments. Default roundRect. |
+| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color. Default: the primary. |
+| `color` | no | `ref:ColorRef` | The tag's text color on the chip, drawn as given. Default: design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color, whichever reads better on it. A tag run's own color still wins. |
 
 
 ### Caption

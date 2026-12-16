@@ -1057,6 +1057,15 @@ export interface ListBulletImage { source: unknown; path: string }
 export interface ComposedGroup { path: string; box: LayoutBox; contentBox: LayoutBox; composition: Composition }
 /** LH-130, FR-18: a rule drawn with a slide's title or subtitle (SlideComposition.titleRule, subtitleRule). */
 export interface ComposedTitleRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
+/**
+ * OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip; SlideComposition.tagChip): `box` around the tag's text and its inset
+ * (TAG_CHIP_INSET), `shape` its preset, `outline` the preset's filled path at `box` (core presetMask, drawn as is by the preview), and
+ * the author's `fill` and text `color` as given (the engines resolve them: the primary, and the scheme's light or dark color that reads
+ * better on the fill unless design.tag.color reads 4.5:1 there). `path` is the tag's.
+ */
+export interface ComposedTagChip { path: string; box: LayoutBox; shape: string; outline: string; fill?: unknown; color?: unknown }
+/** OPF 0.38: a tag chip's inset around the tag's text, in fractions of the tag's size: `x` at each side, `y` above and below. */
+export const TAG_CHIP_INSET = Object.freeze({ x: 0.5, y: 0.2 });
 export interface CompositionTrack { offset: number; size: number }
 /** Resolved flow geometry, including empty reserved slots. Promoted regions are not flows. */
 export interface ComposedFlow {
@@ -1186,6 +1195,8 @@ export interface SlideComposition {
   titleRule?: ComposedTitleRule;
   /** OPF 0.38: the rule drawn with the subtitle (design.subtitle.rule), measured and colored as titleRule; `path` is the subtitle's. */
   subtitleRule?: ComposedTitleRule;
+  /** OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip), under its text; absent without a chip or a tag. */
+  tagChip?: ComposedTagChip;
   /**
    * LH-158: where the heading group of a sized title area (a cover, a section) sits on a picture background, with every candidate
    * placement and its score on the host's measured grid (`pictureLuminance`), so an editor or host can offer the others. Present when
@@ -7706,7 +7717,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-130, FR-18: the rules of a heading group (headingGroup's `rules`), by the group's item list: each stands above or under its title or
   // subtitle and is part of the group's height (groupHeight), and the template moves it with the group.
   const groupRules = new WeakMap<ComposedItem[], { field: 'title' | 'subtitle'; box: LayoutBox; position: RulePosition; color?: unknown }[]>();
-  let titleRule: SlideComposition['titleRule'], subtitleRule: SlideComposition['subtitleRule'];
+  let titleRule: SlideComposition['titleRule'], subtitleRule: SlideComposition['subtitleRule'], tagChip: SlideComposition['tagChip'];
+  // OPF 0.38 (F5): the tag's chip (design.tag.chip), by the group's item list, moved with the group as its rules are.
+  const groupChips = new WeakMap<ComposedItem[], Omit<ComposedTagChip, 'path' | 'outline'>>();
+  const tagChipSpec = hints.tag?.chip;
   // OPF 0.38: the rules design.title and design.subtitle name (design.opener's first on an opener): 'none', undefined or the normalized rule.
   const titleRuleSpec = normalizeTitleRule(hints.title?.rule), subtitleRuleSpec = normalizeTitleRule(hints.subtitle?.rule);
   /**
@@ -7731,8 +7745,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
   /** The vertical extent of a heading group with its mark and its rules. */
   const groupSpan = (list: ComposedItem[]): { top: number; bottom: number } => {
-    const rules = groupRules.get(list) ?? [], mark = groupMarks.get(list);
-    return { top: Math.min(list[0]?.box.y ?? Infinity, mark?.y ?? Infinity, ...rules.map(rule => rule.box.y)), bottom: Math.max(...list.map(item => item.box.y + item.box.height), ...rules.map(rule => rule.box.y + rule.box.height)) };
+    const rules = groupRules.get(list) ?? [], mark = groupMarks.get(list), chip = groupChips.get(list);
+    const extras = [...rules.map(rule => rule.box), ...(chip ? [chip.box] : [])];
+    return { top: Math.min(list[0]?.box.y ?? Infinity, mark?.y ?? Infinity, ...extras.map(box => box.y)), bottom: Math.max(...list.map(item => item.box.y + item.box.height), ...extras.map(box => box.y + box.height)) };
   };
   /** Records the rules and the mark of a placed heading group, moved by `shift`, as the slide's titleRule, subtitleRule and headingMark. */
   const keepRules = (list: ComposedItem[], shift: number) => {
@@ -7742,6 +7757,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const mark = groupMarks.get(list);
     if (mark) headingMark = { ...mark, y: mark.y + shift };
+    const chip = groupChips.get(list);
+    if (chip) {
+      const box = roundBox({ ...chip.box, y: chip.box.y + shift });
+      tagChip = { path: `${path}.tag`, ...chip, box, outline: presetMask(chip.shape, box).path };
+    }
   };
   let pictureText: PictureText | undefined;
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
@@ -7763,6 +7783,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rules: HeadingRules = {}, frame?: { room: number }): ComposedItem[] => {
     const list: ComposedItem[] = [];
     let top = y;
+    // OPF 0.38 (F5): the inset of the tag's chip, set where the tag is placed.
+    let chipInset: { x: number; y: number } | undefined;
     // FR-16: the mark stands first, HEADING_MARK_SIZE high, HEADING_MARK_SPACE of a gap above the cap height of the next heading (push
     // moves that heading), at the side the title is aligned to. A
     // one-color icon is a square; a multicolor SVG (a logo) is as wide as its proportions make it, at most four times its height.
@@ -7816,6 +7838,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
       box.height = Math.min(box.height, Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0));
       list.push({ path: itemPath, field, type: 'text', value, payload: { text: value }, box, text, textStyle: styleFor(field, itemPath), composition, alignment: alignmentFor(field), ...(titleSplit ? { titleSplit } : {}), ...(requestedSize ? { requestedSize } : {}) });
+      // OPF 0.38 (F5): the tag's chip, as wide as its longest line and the inset, at the side the tag is aligned to; the text box was inset
+      // by as much, so the chip's edge stands where the text would have.
+      if (field === 'tag' && chipInset && tagChipSpec) {
+        const widths = 'richLines' in text ? (text as RichTextFit).richLines.map(line => line.width) : Array.isArray((text as SourceTextFit).sourceLines) ? (text as SourceTextFit).sourceLines.map(line => line.width) : [];
+        const width = Math.min(box.width, Math.max(0, ...widths)) + 2 * chipInset.x, left = box.x - chipInset.x, full = box.width + 2 * chipInset.x;
+        const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(slide.tag), deckDirection));
+        const chipBox = { x: side === 'left' ? left : side === 'right' ? left + full - width : left + (full - width) / 2, y: box.y - chipInset.y, width, height: box.height + 2 * chipInset.y };
+        groupChips.set(list, { box: chipBox, shape: typeof tagChipSpec.shape === 'string' ? tagChipSpec.shape : 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
+        top += chipInset.y;
+      }
       // LH-189: what follows a display heading (a one em line box) starts below its descenders too.
       top += box.height + displayDepth(text) + gap * 0.5;
     };
@@ -7827,6 +7859,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
       const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
       const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
+      // OPF 0.38 (F5): a tag with a chip is set inside it: its box moves in by the chip's inset at each side and down by its inset above.
+      chipInset = undefined;
+      if (field === 'tag' && tagChipSpec) {
+        chipInset = { x: TAG_CHIP_INSET.x * role, y: TAG_CHIP_INSET.y * role };
+        top += chipInset.y;
+        box.y += chipInset.y;
+        box.x += chipInset.x;
+        box.width = Math.max(1, box.width - 2 * chipInset.x);
+      }
       // FR-19: a heading that requests a size (a run's fontSize, or design.title.fontSize, design.opener.title.fontSize or design.subtitle.fontSize) keeps it: its box grows to the group's room, it
       // takes as many lines as its words need at that size, and it is set smaller only when the room cannot hold it. It takes no type-scale
       // growth (LH-129) and no one-line step-down (LH-51): the author chose its size.
@@ -14187,7 +14228,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   }
   if (surface && pairArrow) surface = { ...surface, arrow: pairArrow };
   evenShapeText(items);
-  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
+  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.
   if (stackPlace) {

@@ -310,10 +310,24 @@ function tagFill(design) {
   const background = design.backgroundColor ?? design.colors.background;
   return contrastRatio(design.colors.primary, background) < TAG_MIN_CONTRAST ? design.colors.text : design.colors.primary;
 }
-// FR-13: the slide tag's color: design.tag.color as the author gave it (core's SlideComposition.design.tag), else tagFill.
+// FR-13: the slide tag's color: design.tag.color as the author gave it (core's SlideComposition.design.tag), else tagFill. OPF 0.38 (F5):
+// on a chip, the color tagChipColors gives it.
 function slideTagFill(bound) {
+  const chip = tagChipColors(bound);
+  if (chip) return chip.text;
   const color = bound.geometry?.design?.tag?.color;
   return color === undefined ? tagFill(bound.design) : resolveColorRef(color, bound, tagFill(bound.design));
+}
+// OPF 0.38 (F5): the tag chip's fill and the tag's text color on it (core geometry.tagChip): the chip's own fill, else the primary; its own
+// color, else design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color that reads better there (core
+// readableSchemeColor). opf-pptx resolves them the same way.
+function tagChipColors(bound) {
+  const chip = bound.geometry?.tagChip;
+  if (!chip) return undefined;
+  const fill = resolveColorRef(chip.fill, bound, bound.design.colors.primary);
+  if (chip.color !== undefined) return { fill, text: resolveColorRef(chip.color, bound, bound.design.colors.text) };
+  const own = bound.geometry?.design?.tag?.color, scheme = readableSchemeColor(fill, bound.design.roles).hex;
+  return { fill, text: own === undefined ? scheme : textColorForFill(fill, resolveColorRef(own, bound, scheme), scheme) };
 }
 // OPF 0.38: a title's or subtitle's own color (design.title.color, design.opener.title.color on an opener, design.subtitle.color: core's
 // SlideComposition.design.title and .subtitle), else the text color.
@@ -771,6 +785,7 @@ function renderResolvedSlide(resolved, slideIndex, options) {
     renderSteps(bound, options),
     renderArrangements(bound, options),
     renderTitleRule(bound, options),
+    renderTagChip(bound, options),
     ...renderSlideContent(bound, width, height, options),
     renderIcons(bound, options),
     // RR-34: the footnote area core reserved above the footer band, after the content and before the furniture.
@@ -1143,6 +1158,13 @@ function renderTitleRule(bound, options) {
     const fill = rule.color === undefined ? tagFill(bound.design) : resolveColorRef(rule.color, bound, tagFill(bound.design));
     return tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill, ...(options.trace ? {'data-opf-title-rule': rule.path} : {})});
   }).join("\n");
+}
+// OPF 0.38 (F5): the chip behind the slide tag (geometry.tagChip): core's outline of its preset, filled as tagChipColors says. With trace it
+// names the tag in data-opf-tag-chip, as a title rule names its title: it is the heading's drawing, not content.
+function renderTagChip(bound, options) {
+  const chip = bound.geometry.tagChip;
+  if (!chip) return "";
+  return tag('path', {...HIDDEN, d: chip.outline, fill: tagChipColors(bound).fill, ...(options.trace ? {'data-opf-tag-chip': chip.path} : {})});
 }
 // DrawingML's rightArrow preset at its default adjustments (adj1 = adj2 = 50000): a shaft half the box's height and a head as long as
 // half its smaller side; leftArrow is its mirror.

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
-import { composeSlide, isOpenerLayout, OPENER_FLOW_FIELDS, OPENER_OWN_FIELDS, resolveDesignHints, TITLE_POSITIONS } from '../dist/composition.js';
+import { composeSlide, isOpenerLayout, OPENER_FLOW_FIELDS, OPENER_OWN_FIELDS, resolveDesignHints, TAG_CHIP_INSET, TITLE_POSITIONS } from '../dist/composition.js';
 import { fix, renameRecordKeys, validate } from '../dist/index.js';
 
 const title = (result) => result.items.find((item) => item.field === 'title');
@@ -458,4 +458,43 @@ test('a long title under start follows the fit rules of any title: it shrinks to
   assert.equal(crowded.text.overflow, true);
   const findings = validate(deck([{ title: long, items: ['North', 'South', 'East', 'West'], design: { title: { position: 'start' } } }]), { catalogs: [gallery] }).findings;
   assert.ok(findings.some((finding) => finding.ruleId === 'opf/text-overflow' && finding.path === '/slides/0/title'));
+});
+
+// OPF 0.38 (F5): design.tag.chip, a NumberChip-like chip (shape, fill, color) inside the tag's style object.
+test('design.tag.chip: a chip around the tag text at its aligned side; the text moves in by the inset and the group grows by it', () => {
+  const at = (design, extra = {}) => composeSlide({ tag: 'Quarterly review', title: 'Revenue grew', items: ['North', 'South'], design, ...extra }, { slideIndex: 0 });
+  const plain = at({}), chipped = at({ tag: { chip: {} } });
+  const tagOf = (result) => result.items.find((item) => item.field === 'tag');
+  assert.equal(plain.tagChip, undefined);
+  const chip = chipped.tagChip, tag = tagOf(chipped), size = tag.text.fontSize, inset = { x: TAG_CHIP_INSET.x * size, y: TAG_CHIP_INSET.y * size };
+  assert.deepEqual([chip.path, chip.shape], ['slides.0.tag', 'roundRect']);
+  assert.ok(chip.outline.startsWith('M'));
+  // The chip's start edge is where the plain tag's text started; its text moves in by the inset.
+  assert.ok(Math.abs(chip.box.x - tagOf(plain).box.x) < 0.01);
+  assert.ok(Math.abs(tag.box.x - (chip.box.x + inset.x)) < 0.01);
+  assert.ok(Math.abs(chip.box.width - (tag.text.sourceLines[0].width + 2 * inset.x)) < 0.02);
+  assert.ok(Math.abs(chip.box.y + inset.y - tag.box.y) < 0.02 && Math.abs(chip.box.height - (tag.box.height + 2 * inset.y)) < 0.02);
+  // The title moves down by the two insets.
+  assert.ok(Math.abs(title(chipped).box.y - title(plain).box.y - 2 * inset.y) < 0.02);
+  // Centered tag: the chip is centered on the text; right to left: at the right edge.
+  const centered = at({ tag: { chip: { shape: 'rect' } }, title: { align: 'center' } });
+  assert.ok(Math.abs(centered.tagChip.box.x + centered.tagChip.box.width / 2 - (tagOf(centered).box.x + tagOf(centered).box.width / 2)) < 0.02);
+  assert.equal(centered.tagChip.shape, 'rect');
+  const rtl = composeSlide({ tag: 'סקירה רבעונית', title: 'ההכנסות גדלו', items: ['צפון'], design: { tag: { chip: {} } } }, { slideIndex: 0, presentation: { language: 'he' } });
+  assert.ok(Math.abs(rtl.tagChip.box.x + rtl.tagChip.box.width - (tagOf(rtl).box.x + tagOf(rtl).box.width + inset.x)) < 0.05);
+  // No tag, no chip; the author's fill and color pass through for the engines.
+  assert.equal(at({ tag: { chip: {} } }, { tag: undefined }).tagChip, undefined);
+  assert.deepEqual([at({ tag: { chip: { fill: 'light2', color: 'accent2' } } }).tagChip.fill, at({ tag: { chip: { fill: 'light2', color: 'accent2' } } }).tagChip.color], ['light2', 'accent2']);
+});
+
+test('design.tag.chip resolves as one value on the one cascade, and the schema takes a NumberChip-like object only', () => {
+  const record = { id: 'l', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }], design: { tag: { chip: { shape: 'rect' } } } };
+  const hints = (slide, presentation = {}) => resolveDesignHints({ slide, layout: record, presentation: { design: presentation } });
+  assert.deepEqual(hints({}, { tag: { chip: {} } }).tag.chip, { shape: 'rect' });
+  assert.deepEqual(hints({ design: { tag: { chip: { fill: 'accent2' } } } }).tag.chip, { fill: 'accent2' });
+  assert.equal(hints({ design: { tag: { chip: { shape: 'blob' } } } }).tag.chip.shape, 'rect', 'an unknown preset is skipped');
+  const report = (chip) => validate(deck([{ tag: 'Q3', title: 'T', items: ['a'], design: { tag: { chip } } }]));
+  assert.equal(report({}).schemaValid, true);
+  assert.equal(report({ shape: "flowChartTerminator", fill: "accent1", color: "light1" }).schemaValid, true);
+  for (const chip of [{ size: 40 }, { shape: 'none' }, 'none']) assert.equal(report(chip).schemaValid, false, JSON.stringify(chip));
 });

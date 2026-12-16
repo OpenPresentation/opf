@@ -32,7 +32,7 @@ import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
 import {addIcons,attachIconTags,importIconShapes,restoreIcons} from './icons.js';
-import {addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js';
+import {addTagChip,addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
 import {attachCardTags,importCardFrames} from './card-provenance.js';
@@ -2783,11 +2783,33 @@ function tagHex(context) {
 }
 // FR-13: the slide tag's own color: design.tag.color (a scheme slot or role where the deck theme holds it, the literal otherwise),
 // else the primary with its contrast fallback (tagColor). slideTagHex is its literal.
+// OPF 0.38 (F5): the tag chip's fill and the tag's text color on it (core geometry.tagChip), as the preview resolves them (render
+// tagChipColors): the chip's own fill, else the primary; its own color, else design.tag.color where it reads 4.5:1 on the fill, else the
+// scheme's light or dark color that reads better there (core readableSchemeColor). Native scheme colors where the reference names one.
+function tagChipColors(context) {
+  const chip = context.tagChip;
+  if (!chip) return undefined;
+  const primary = normalizeHex(context.colors.accent);
+  const fillHex = chip.fill === undefined ? primary : normalizeHex(exportColor(chip.fill, context, primary));
+  const fill = nativeColor(chip.fill === undefined ? 'primary' : chip.fill, fillHex, context);
+  if (chip.color !== undefined) {
+    const textHex = normalizeHex(exportColor(chip.color, context, normalizeHex(context.colors.text)));
+    return {fill, fillHex, text: nativeColor(chip.color, textHex, context), textHex};
+  }
+  const scheme = context.roles ? normalizeHex(readableSchemeColor(`#${fillHex}`, context.roles).hex) : 'FFFFFF', own = context.tagLook?.color;
+  if (own === undefined) return {fill, fillHex, text: scheme, textHex: scheme};
+  const ownHex = normalizeHex(exportColor(own, context, scheme)), textHex = normalizeHex(textColorForFill(`#${fillHex}`, `#${ownHex}`, `#${scheme}`));
+  return {fill, fillHex, text: textHex === ownHex ? nativeColor(own, ownHex, context) : textHex, textHex};
+}
 function slideTagHex(context) {
+  const chip = tagChipColors(context);
+  if (chip) return chip.textHex;
   const own = context.tagLook?.color;
   return own === undefined ? tagHex(context) : normalizeHex(exportColor(own, context, tagHex(context)));
 }
 function slideTagColor(context) {
+  const chip = tagChipColors(context);
+  if (chip) return chip.text;
   const own = context.tagLook?.color;
   return own === undefined ? tagColor(context) : nativeColor(own, slideTagHex(context), context);
 }
@@ -3083,6 +3105,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   slide.color = slideContext.textColor;
   // FR-13: design.tag as core resolved it (slide, deck, theme, layout record); its color is the tag's, the other fields are in the tag's textStyle.
   slideContext.tagLook = geometry.design?.tag;
+  slideContext.tagChip = geometry.tagChip;
   slideContext.headingLooks = {title: geometry.design?.title, subtitle: geometry.design?.subtitle};
   reportWeightLoss(geometry, context, options);
   if (opfSlide.hidden === true) slide.hidden = true;
@@ -3128,6 +3151,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   const ruleColor = (reference, fallback) => reference === undefined ? fallback : nativeColor(reference, exportColor(reference, slideContext, fallback), slideContext, fallback);
   addTitleRule(slide, geometry.titleRule, ruleColor(geometry.titleRule?.color, tagColor(slideContext)), context.titleRuleTags);
   addTitleRule(slide, geometry.subtitleRule, ruleColor(geometry.subtitleRule?.color, tagColor(slideContext)), context.titleRuleTags);
+  // OPF 0.38 (F5): the tag's chip under its text (src/title-rule.js).
+  addTagChip(slide, geometry.tagChip, tagChipColors(slideContext)?.fill, context.titleRuleTags);
   for (const [itemIndex, item] of geometry.items.entries()) {
     // RR-81: the lone picture, chart or table of a single-block region (`max: 1`, OPF 0.35; `flow: none` before) binds to that region's placeholder on the slide layout. A captioned
     // object or one drawn on a card stays a free shape: Change Layout would move it away from its caption or card.
