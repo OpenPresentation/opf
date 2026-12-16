@@ -391,7 +391,7 @@ function blockTarget(composition: SlideComposition, blockPath: string): BlockTar
 }
 
 /** What composition gives an overlay shape item besides its geometry: the fitted text (in `shape.textBox`), its style and the composition settings. */
-export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition'>;
+export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition'> & Partial<Pick<ComposedItem, 'alignment'>>;
 
 /**
  * The overlay of a slide (`SlideComposition.overlayShapes`), placed on its final composition: overlay shapes by fractions of the slide or
@@ -436,7 +436,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
       composition.diagnostics.push({ code: 'shape-off-slide', path, message: placed.attachedTo ? `This shape lies wholly outside the slide where it is attached to '${placed.attachedTo.id}', so nothing of it is drawn.` : `This shape lies wholly outside the slide (x ${host.x}, y ${host.y}), so nothing of it is drawn. x and y are fractions of the slide: 0.2 is 20% of its width, and 20 is twenty slide widths away.` });
     const item: ComposedOverlayShape = {
       kind: 'shape', index, ...(nonEmpty(host.id) ? { id: host.id } : {}), path, field: 'shape', type: 'shape', value: host.text, payload: host, box: { ...shape.box }, shape,
-      ...context.item(host, shape, path), alignment: 'center', ...(placed.attachedTo ? { attachedTo: placed.attachedTo } : {}), layer: host.layer === 'back' ? 'back' : 'front',
+      alignment: 'center', ...context.item(host, shape, path), ...(placed.attachedTo ? { attachedTo: placed.attachedTo } : {}), layer: host.layer === 'back' ? 'back' : 'front',
     };
     shapes.set(index, item);
     if (nonEmpty(host.id) && !shapeIds.has(host.id)) shapeIds.set(host.id, index);
@@ -575,7 +575,7 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 // --- validation -----------------------------------------------------------------------------------------------------
 
 /** The keys of the overlay vocabulary that only an overlay shape takes (a connector takes id, connector, adjust, stroke, alt, decorative, hidden and extensions). */
-const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'anchor', 'padding', 'textDirection', 'link']);
+const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'anchor', 'padding', 'textDirection', 'link']);
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
 

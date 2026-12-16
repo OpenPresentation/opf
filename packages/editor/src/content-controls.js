@@ -198,6 +198,35 @@ export function createContentControls(ctx) {
     metrics.set("");
   });
 
+  // --- text alignment of the selected block (FR-17) ---------------------------------------------------
+
+  // `align` on a text, quote or metric block, or on a group (the default for its blocks). Empty removes it, so the block follows its
+  // group and the design. A list keeps its bullets at the start edge and a shape has its own control (shape-controls.js).
+  const ALIGN_LABELS = { start: "Start", center: "Center", end: "End" };
+  const alignable = (path) => {
+    const block = path ? editor.get(path) : undefined;
+    if (!block || typeof block !== "object" || Array.isArray(block)) return false;
+    return Array.isArray(block.blocks) || block.quote !== undefined || block.metric !== undefined || (block.text !== undefined && block.shape === undefined && block.path === undefined);
+  };
+  const alignPath = (state) => [state.blockPath, state.groupPath].find(alignable);
+  const blockAlign = selectField("block-align", "Text alignment", {
+    empty: "Inherit (group or design)",
+    onChange: (value) => {
+      const path = ctxState.current.alignPath;
+      if (!path) return;
+      const pointer = `/${path.split(".").join("/")}/align`;
+      if (value === "") {
+        if (editor.get(`${path}.align`) === undefined) return;
+        run(() => editor.applyPatch([{ op: "remove", path: pointer }], { source: "block-align" }), "Text alignment removed.");
+      } else run(() => editor.set(`${path}.align`, value), "Text alignment changed.");
+    },
+  });
+  blockAlign.setOptions(Object.entries(ALIGN_LABELS).map(([value, label]) => ({ value, label })));
+  updaters.push((state) => {
+    blockAlign.wrap.hidden = !state.alignPath;
+    if (state.alignPath) blockAlign.set(editor.get(`${state.alignPath}.align`) ?? "");
+  });
+
   // --- arrange the selected block -------------------------------------------------------------------
 
   // One row of icon buttons: the host's actions before (the Studio's Move up and Move down), Group with the next block and Ungroup, then the
@@ -396,15 +425,15 @@ export function createContentControls(ctx) {
   }
 
   return {
-    /** Nodes for the "Selected content" section: the arrange toolbar, list levels, the group-of-metrics conversion and the image destination. */
-    nodes: { arrange, list, metrics: metrics.wrap, image: imageUse.wrap, surface: blockSurface.wrap, regionSurface: regionSurface.wrap },
+    /** Nodes for the "Selected content" section: the arrange toolbar, list levels, the text alignment, the group-of-metrics conversion and the image destination. */
+    nodes: { arrange, list, align: blockAlign.wrap, metrics: metrics.wrap, image: imageUse.wrap, surface: blockSurface.wrap, regionSurface: regionSurface.wrap },
     /** The node for the "Slide structure" section. */
     slideNode: slideBox,
     /** Update every control from the session and the current selection. */
     sync(state) {
       const slide = editor.presentation.slides?.[state.slideIndex];
       const imageBlock = state.blockPath ? isImageBlock(editor, state.blockPath) : false;
-      const full = { ...state, imageBlock, metricGroupPath: state.selectedPath ? metricGroupForSelection(editor.presentation, state.selectedPath) : undefined, slide };
+      const full = { ...state, imageBlock, alignPath: alignPath(state), metricGroupPath: state.selectedPath ? metricGroupForSelection(editor.presentation, state.selectedPath) : undefined, slide };
       ctxState.current = full;
       for (const update of updaters) update(full);
     },

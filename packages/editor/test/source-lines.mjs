@@ -9,7 +9,7 @@ const deck = {
   design: { theme: 'night' },
   slides: [
     { title: 'A', text: 'hi' },
-    { title: 'B', subtitle: 'sub', items: ['x', 'y'], layout: 'title', design: { contentAlignment: 'start' } },
+    { title: 'B', subtitle: 'sub', items: ['x', 'y'], layout: 'title', design: { align: 'start' } },
     { title: 'C', notes: 'n' },
   ],
 };

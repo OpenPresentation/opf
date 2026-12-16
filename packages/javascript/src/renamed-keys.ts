@@ -1,6 +1,6 @@
 /**
  * OPF 0.37 and 0.38: the keys and values that were renamed, in one table that validation and `fix` both read (0.37 renamed eight keys of 0.36
- * for consistency; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values). Before 1.0 OPF
+ * for consistency; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values; and renamed `design.contentAlignment` to `align`, FR-17). Before 1.0 OPF
  * keeps no alias, so a deck that still writes the old name fails its schema; validation says what the name became and offers the safe
  * fix that renames it (`rename-key`, `rename-value`). Nothing else in core accepts an old name. The PowerPoint importer passes the records
  * it restores through the same table (`renameRecordKeys`), so files written before 0.37 still import.
@@ -70,7 +70,7 @@ const emphasisValue = (old: unknown, document?: unknown, segments: readonly stri
   old === true ? "emphasis" : old === false ? (drawsCards(document, segments, options) ? "card" : "none") : undefined;
 const designSurfaceValue = (old: unknown): unknown => old === true ? "card" : old === false ? "none" : undefined;
 
-/** The ten renames of OPF 0.37 (eight keys, listed in the migration note) and the two of OPF 0.38 (`surface`). */
+/** The ten renames of OPF 0.37 (eight keys, listed in the migration note) and the three of OPF 0.38 (`surface`, FR-14; `align`, FR-17). */
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
   { from: "verticalAlign", to: "anchor" },
@@ -82,6 +82,8 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },
   { from: "emphasis", to: "surface", since: "0.38", value: emphasisValue, at: (segments) => segments.at(-2) !== "design", note: 'true is "emphasis"; false is "card" where the design draws cards, else "none".' },
   { from: "contentBox", to: "surface", since: "0.38", value: designSurfaceValue, at: (segments) => segments.at(-2) === "design", note: 'true is "card", false is "none".' },
+  // OPF 0.38 (FR-17): one word for horizontal text alignment at every level; the values are unchanged (start, center, end).
+  { from: "contentAlignment", to: "align", since: "0.38", at: (segments) => segments.at(-2) === "design", note: "Its values are unchanged. The nearest align wins: a run's, then a block's, then its group's, then design.align." },
 ]);
 
 /** The release that renamed `entry`. */

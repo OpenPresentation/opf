@@ -35,7 +35,7 @@
    "title": "M16 Arabic paragraph, centered",
    "language": "ar",
    "design": {
-    "contentAlignment": "center"
+    "align": "center"
    },
    "blocks": [
     {
@@ -48,7 +48,7 @@
    "title": "M16 Hebrew paragraph, end-aligned (left): lines start flush left",
    "language": "he",
    "design": {
-    "contentAlignment": "end"
+    "align": "end"
    },
    "blocks": [
     {
@@ -60,7 +60,7 @@
   {
    "title": "M16 Hebrew with Latin words in an English deck, right-aligned",
    "design": {
-    "contentAlignment": "end"
+    "align": "end"
    },
    "blocks": [
     {
@@ -72,7 +72,7 @@
   {
    "title": "M16 English line with Hebrew and Arabic phrases, centered",
    "design": {
-    "contentAlignment": "center"
+    "align": "center"
    },
    "blocks": [
     {
