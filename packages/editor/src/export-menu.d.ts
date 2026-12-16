@@ -23,6 +23,8 @@ export type ExportNote = string | { message?: string; ruleId?: string; slide?: n
 export interface ExportPptxOptions {
   /** Aborted by Cancel (or `destroy()`). The menu stops waiting at once even if the exporter ignores it. */
   signal: AbortSignal;
+  /** The resolver captured for this export, when the host supplies a per-document resolver. */
+  imageResolver?: ToSvgOptions["imageResolver"];
   /** Tell the menu how far along the export is; `message` is shown in the status line. */
   onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void;
   /**
@@ -61,6 +63,8 @@ export interface ExportMenuOptions {
   catalogs?: readonly Catalog[] | (() => readonly Catalog[] | undefined);
   /** The options the host's preview renders with. */
   renderOptions?: ToSvgOptions;
+  /** Capture the current document's resolver when a slide export starts. */
+  getImageResolver?(): NonNullable<ToSvgOptions["imageResolver"]>;
   /** More options for `convert` (`export.js`): `scale`, `includeHidden`, `converters`, `text`, ... Not `format`, `signal` or `onProgress`. */
   convertOptions?: Partial<Omit<ConvertOptions, "format" | "signal" | "onProgress">>;
   /**

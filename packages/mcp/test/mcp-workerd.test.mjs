@@ -115,7 +115,7 @@ describe("the MCP server in workerd", { skip: !available && "the workerd package
 	});
 
 	test("serves the example decks' image files to the viewer from the bundle, as Node does", async () => {
-		const args = { names: ["./assets/logo.svg", "./assets/cover.png", "./assets/../../package.json", "https://example.com/logo.png"] };
+		const args = { example: "asset-source-forms", names: ["./assets/logo.svg", "./assets/cover.png", "./assets/../../package.json", "https://example.com/logo.png"] };
 		const got = await call("tools/call", { name: "read_example_files", arguments: args });
 		assert.deepEqual(got.structuredContent.missing, ["./assets/../../package.json", "https://example.com/logo.png"]);
 		assert.match(got.structuredContent.files["./assets/cover.png"], /^data:image\/png;base64,iVBORw0KGgo/);
