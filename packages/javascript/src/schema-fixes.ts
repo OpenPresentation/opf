@@ -254,13 +254,13 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     const repaired = sourceRepair(finding, document, segments);
     if (repaired) return repaired;
   }
-  // OPF 0.38: a flat title key in a deck, slide, theme or layout design moves into design.title (design.displayTitle for FR-19's "display").
+  // OPF 0.38: a released flat title key (titleAlignment, titlePosition) in a deck, slide, theme or layout design moves into design.title.
   const flat = segments.at(-1) ?? "";
   if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(FLAT_TITLE_KEYS, flat) && readAt(document, segments) !== undefined) {
     const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
     return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
   }
-  // OPF 0.38: a title region's boolean rule moves into its record's design.displayTitle.rule ("above" for true).
+  // OPF 0.38: a title region's boolean rule (0.37) moves into its record's design.title.rule ("above" for true).
   const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;
   if (ruleAt && ruleAt.at(-3) === "regions" && typeof readAt(document, ruleAt) === "boolean") {
     const recordAt = ruleAt.slice(0, ruleAt.indexOf("regions"));

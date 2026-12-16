@@ -99,15 +99,15 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, displayTitle, subtitle, contentAlignment, contentBox, imageFit, listBullet and listStyle. Per key the slide's design wins, then the deck's design, then this, then the layout record's design, then the engine default.",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, contentAlignment, contentBox, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
           "description": "As design.title of a deck, for every slide of a deck that uses this theme: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
         },
-        "displayTitle": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
-          "description": "As design.displayTitle of a deck, for every slide of a deck that uses this theme: the title of an opener (a cover, cover-split, section, section-picture, closing or statement slide, or a slide without body content); each field it leaves out falls back to title."
+        "opener": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
+          "description": "As design.opener of a deck, for every slide of a deck that uses this theme whose layout record says opener: true: the opener's title and subtitle, each field on its own."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",

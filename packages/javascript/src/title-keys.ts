@@ -1,28 +1,25 @@
 /**
  * OPF 0.38: the move of the flat title keys into the style objects, in one module that validation, `fix` and the stale-copy check read.
- * Before 1.0 OPF keeps no alias, so a deck, slide, theme or layout `design` that still writes `titleAlignment`, `titlePosition`,
- * `titleSize` or `titleRule` fails its schema, and a layout record's `title` region that still writes the boolean `rule` fails the layout
- * schema. Validation says where each moved, and the safe fix `move-to-title` moves it:
+ * Before 1.0 OPF keeps no alias, so a deck, slide, theme or layout `design` that still writes the released `titleAlignment` or
+ * `titlePosition` (0.35 to 0.37) fails its schema, and a layout record's `title` region that still writes the boolean `rule` (0.37) fails
+ * the layout schema. Validation says where each moved, and the safe fix `move-to-title` moves it:
  *
  *   design.titleAlignment       -> design.title.align
  *   design.titlePosition        -> design.title.position
- *   design.titleSize (points)   -> design.title.fontSize ("auto" stays "auto")
- *   design.titleSize "display"  -> design.displayTitle.fontSize 56.25 (FR-19's display size, which applied to openers only)
- *   design.titleRule            -> design.title.rule
  *   title region rule true      -> the record's design.title.rule "above" (false: removed)
  *   a layout record's titleAlignment "start" -> removed (see layoutDefault)
  *
- * `titleSize` and `titleRule` never shipped in a release; they move too, for decks a prerelease build wrote. Internal module.
+ * The fix is idempotent: a moved key is gone, so a second run finds nothing, and a field the style object already sets keeps its value.
+ * FR-19's `titleSize` and FR-18's flat `titleRule` never shipped in a release and have no rewrite. Internal module.
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf, readAt } from "./finding-text-util.js";
-import { DISPLAY_TITLE_POINTS, FLAT_TITLE_KEYS } from "./design-hints.js";
+import { FLAT_TITLE_KEYS } from "./design-hints.js";
 
 /** Where a flat key's value goes: the style object, its field and the value written there. */
-export function flatTitleTarget(key: string, value: unknown): { object: "title" | "displayTitle"; field: string; value: unknown } | undefined {
+export function flatTitleTarget(key: string, value: unknown): { object: "title"; field: string; value: unknown } | undefined {
   const field = FLAT_TITLE_KEYS[key];
   if (field === undefined) return undefined;
-  if (key === "titleSize" && value === "display") return { object: "displayTitle", field: "fontSize", value: DISPLAY_TITLE_POINTS };
   return { object: "title", field, value };
 }
 
@@ -48,7 +45,7 @@ export function flatTitleHelp(key: string, value: unknown): string {
   const target = flatTitleTarget(key, value);
   if (!target) return "";
   const where = `design.${target.object}.${target.field}`;
-  return `OPF 0.38 moved design.${key} into ${where}: the title's settings are one object, design.title (design.displayTitle for an opener's title, design.subtitle for the subtitle). Write ${JSON.stringify(target.value)} at ${where}; the fix moves it.${key === "titleSize" && value === "display" ? ' "display" was the display size (56.25 pt) on openers, which design.displayTitle styles.' : ""}`;
+  return `OPF 0.38 moved design.${key} into ${where}: the title's settings are one object, design.title (design.subtitle for the subtitle, design.opener for an opener's title and subtitle). Write ${JSON.stringify(target.value)} at ${where}; the fix moves it.`;
 }
 
 /**

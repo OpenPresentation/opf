@@ -597,19 +597,19 @@ export const textShrunkRule = rule(
 	{
 		cost: 'composition',
 		standard: `The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with ${SHRUNK_RATIO} of the role size.`,
-		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or `design.title.fontSize`, `design.displayTitle.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
+		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or `design.title.fontSize`, `design.opener.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
 	},
 );
-export const displayTitleIgnoredRule = rule(
-	'display-title-ignored',
+export const openerStyleIgnoredRule = rule(
+	'opener-style-ignored',
 	'layout',
 	'info',
-	'A slide sets its own `design.displayTitle` but is no opener, so its title takes `design.title`.',
-	'`design.displayTitle` styles the title of an opener: a slide whose layout is cover, cover-split, section, section-picture, closing or statement, or a slide without body content. Set on any other slide, it changes nothing; `design.title` styles that slide\'s title.',
+	'A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`.',
+	'`design.opener` styles the title and subtitle of an opener: a slide whose layout record says `opener: true` (the gallery\'s cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.',
 	{
 		cost: 'composition',
-		standard: 'OPF 0.38 (docs/dynamic-composition.md): the slide\'s own `design.displayTitle` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).',
-		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `displayTitle` is meant to apply to only some slides, and it stays silent there.',
+		standard: 'OPF 0.38 (docs/dynamic-composition.md): the slide\'s own `design.opener` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).',
+		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `opener` is meant to apply to only some slides, and it stays silent there.',
 	},
 );
 export const centeredBodyRule = rule(
@@ -765,7 +765,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	emptySlideRule,
 	languageTagRule,
 	textShrunkRule,
-	displayTitleIgnoredRule,
+	openerStyleIgnoredRule,
 	centeredBodyRule,
 	tightSpacingRule,
 	layoutMonotonyRule,

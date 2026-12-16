@@ -93,9 +93,9 @@ function authoredSocials(stored, observed) {
 // native PowerPoint counterpart and round-trips from the stored value.
 export const DESIGN_REFERENCES = Object.freeze(['theme', 'colorScheme', 'fontScheme', 'dimensions', 'background']);
 // OPF 0.35 removed contentDirection and chartPrimary: a 0.34 file's stored values are not restored. OPF 0.38 moved titleAlignment,
-// titlePosition, titleSize and titleRule into the style objects design.title, design.displayTitle and design.subtitle: a stored record
+// titlePosition into design.title (beside design.subtitle, design.tag and design.opener): a stored record
 // written before 0.38 reads through core's renameRecordKeys (legacy-tags.js), which moves them.
-export const COMPOSITION_HINTS = Object.freeze(['title', 'displayTitle', 'subtitle', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet']);
+export const COMPOSITION_HINTS = Object.freeze(['title', 'subtitle', 'opener', 'contentAlignment', 'contentBox', 'imageFit', 'listBullet']);
 // `id` (CR 7, the document id) is a top-level key of the record too: a 0.36 importer ignores it, where a metadata or supplement key it does
 // not know would lose the whole record.
 // `references` (RR-34): the deck's cited sources. Like `author`, stored as a top-level key of OPF_DOCUMENT_V1 (importers up to

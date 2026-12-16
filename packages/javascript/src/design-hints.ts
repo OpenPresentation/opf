@@ -5,7 +5,7 @@ export const DESIGN_HINT_KEYS = ['contentAlignment', 'contentBox', 'imageFit', '
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /**
  * The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. The style objects
- * (STYLE_OBJECTS: title, displayTitle, subtitle, tag) are theme keys too.
+ * (design.title, design.subtitle, design.tag and design.opener's title and subtitle) are theme keys too.
  */
 export const THEME_DESIGN_KEYS = ['contentAlignment', 'contentBox', 'imageFit', 'listBullet', 'listStyle'] as const;
 /**
@@ -18,26 +18,26 @@ export const REMOVED_DESIGN_KEYS: Readonly<Record<string, string>> = Object.free
   chartPrimary: 'OPF 0.35 removed design.chartPrimary. Delete it: the engine now composes the slide. For a specific arrangement, set the slide\'s composition (mode and weights), such as a chart on one side: mode "row", weights [3, 2], the chart first in blocks.',
 });
 /**
- * OPF 0.38: the flat title keys that moved into design.title, each with its field there. `opf fix` moves the value (flatTitleKeyOperations
- * in schema-fixes.ts), with no alias. `titleSize` and `titleRule` never shipped in a release; the fix moves them too, for decks a prerelease
- * build wrote (FR-19's `titleSize: "display"`, the display size on openers only, becomes `displayTitle.fontSize: 56.25`).
+ * OPF 0.38: the released flat title keys (0.35 to 0.37) that moved into design.title, each with its field there. `opf fix` moves the value
+ * (flatTitleKeyOperations in title-keys.ts), with no alias. FR-19's `titleSize` and FR-18's flat `titleRule` never shipped in a release,
+ * so they have no rewrite: a document that writes one fails its schema like any unknown key.
  */
-export const FLAT_TITLE_KEYS: Readonly<Record<string, string>> = Object.freeze({ titleAlignment: 'align', titlePosition: 'position', titleSize: 'fontSize', titleRule: 'rule' });
-/** FR-19's display size in points, which `titleSize: "display"` asked for (HEADING_DISPLAY_SIZES.title reference pixels). */
-export const DISPLAY_TITLE_POINTS = 56.25;
+export const FLAT_TITLE_KEYS: Readonly<Record<string, string>> = Object.freeze({ titleAlignment: 'align', titlePosition: 'position' });
 /** Where an effective design hint came from: the slide's own `design`, the deck's `design`, the resolved theme record, or the slide's layout record. */
 export type DesignHintSource = 'slide' | 'deck' | 'theme' | 'layout';
 
-/** Where a slide's heading group sits (design.title.position): above the body, or beside it on the reading side. */
-export type DesignTitlePosition = 'top' | 'start';
-/** The values of design.title.position. */
+/**
+ * How a slide's heading group is arranged against its body (design.title.position): above it, or beside it on the reading side. It is
+ * not text alignment (design.title.align) and not an object's anchor. TITLE_POSITIONS is the one list of its values.
+ */
 export const TITLE_POSITIONS = ['top', 'start'] as const;
+export type DesignTitlePosition = typeof TITLE_POSITIONS[number];
 
 /**
  * OPF 0.38 design.title.fontSize (FR-19): the size a slide title requests when no run of it sets one. `auto`: the engine's (the role size,
  * a content title stepped down to one line, an opener's title grown by the type scale while it keeps its line count); a number: that many
  * points. A requested size is honored: the heading box grows to hold it and the fit sets it smaller only when the slide cannot hold it
- * (opf/text-shrunk names both sizes). design.displayTitle.fontSize sets the size of an opener's title.
+ * (opf/text-shrunk names both sizes). design.opener.title.fontSize sets the size of an opener's title: design.title.fontSize never reaches one.
  */
 export type DesignTitleSize = 'auto' | number;
 /** The keyword of design.title.fontSize; a number of points is the other form. */
@@ -57,7 +57,7 @@ export type DesignAlignment = 'start' | 'center' | 'end';
  */
 export const itemAlignment = (value: unknown): 'left' | 'center' | 'right' | undefined => value === 'start' ? 'left' : value === 'end' ? 'right' : value === 'center' ? 'center' : undefined;
 
-/** The type keys design.title, design.displayTitle, design.subtitle and design.tag share: a run's keys in a run's units. */
+/** The type keys design.title, design.subtitle, design.tag and design.opener's title and subtitle share: a run's keys in a run's units. */
 export interface TextLook {
   /** Points; for a title or subtitle also 'auto'. */
   fontSize?: number | 'auto';
@@ -70,43 +70,45 @@ export interface TextLook {
   /** Capitals: all, small or none. */
   caps?: 'all' | 'small' | 'none';
 }
-/** OPF 0.38: a slide title's look and place (design.title, design.displayTitle); every field optional. */
+/** OPF 0.38: a slide title's look and place (design.title; design.opener.title without position); every field optional. */
 export interface TitleStyle extends TextLook {
   fontSize?: DesignTitleSize;
   align?: DesignAlignment;
   position?: DesignTitlePosition;
   rule?: DesignTitleRule;
 }
-/** OPF 0.38: a slide subtitle's look (design.subtitle): design.title's keys without position. */
+/** OPF 0.38: a slide subtitle's look (design.subtitle, design.opener.subtitle) and an opener title's (design.opener.title): design.title's keys without position. */
 export type SubtitleStyle = Omit<TitleStyle, 'position'>;
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
 export interface TagStyle extends TextLook { fontSize?: number }
 
-/** The fields of design.title and design.displayTitle. */
+/** The fields of design.title. */
 export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
-/** The fields of design.subtitle. */
+/** The fields of design.subtitle, design.opener.title and design.opener.subtitle. */
 export const SUBTITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /** FR-13: the fields of design.tag. */
 export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps'] as const;
-/** The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. */
-export const STYLE_OBJECTS = ['title', 'displayTitle', 'subtitle', 'tag'] as const;
+/**
+ * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `opener.title` and
+ * `opener.subtitle` are design.opener's two objects, read only on an opener.
+ */
+export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'opener.title', 'opener.subtitle'] as const;
 export type StyleObject = typeof STYLE_OBJECTS[number];
 /**
- * OPF 0.38: the layouts whose slides are openers: their title is the slide's message, and design.displayTitle styles it. A slide without
- * body content is an opener too (resolveDesignHints' `opener`). LH-200's cover-top, cover-middle and section-centered join the list when
- * they land.
+ * OPF 0.38: the fields of design.title and design.subtitle that never reach an opener. On an opener design.opener.title.fontSize (and
+ * design.opener.subtitle.fontSize) or the engine's own opener size sets the size: a supporting slide's title size is not an opener's.
+ * Every other field flows from design.title (design.subtitle) to an opener unless design.opener.title (design.opener.subtitle) sets it on
+ * the same level or a nearer one: OPENER_FLOW_FIELDS.
  */
-export const OPENER_LAYOUTS = ['cover', 'cover-split', 'section', 'section-picture', 'closing', 'statement'] as const;
+export const OPENER_OWN_FIELDS = ['fontSize'] as const;
+/** OPF 0.38: the fields that flow from design.title and design.subtitle to an opener's title and subtitle. */
+export const OPENER_FLOW_FIELDS = ['fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /**
- * Whether a layout is an opener: its id, or the slide's reference to it (`closing`, `default:closing`), is one of OPENER_LAYOUTS,
- * or the record's own design sets `displayTitle` (a record of the deck's own declares itself an opener that way).
+ * OPF 0.38: whether a layout is an opener's: its record says `opener: true`. An opener is a slide whose title is its message (a cover, a
+ * section, a statement, a closing). The gallery's opener records say it, a copy keeps it, and a deck's own record joins by setting it.
+ * A slide without body content on any other layout is a supporting slide: no name list and no content test decide it.
  */
-export const isOpenerLayout = (layout: unknown, reference?: unknown): boolean => {
-  const named = (value: unknown) => typeof value === 'string' && (OPENER_LAYOUTS as readonly string[]).includes(value.slice(value.lastIndexOf(':') + 1));
-  if (typeof layout === 'string') return named(layout);
-  const record = object(layout);
-  return named(record.id) || named(reference) || Object.keys(object(object(record.design).displayTitle)).length > 0;
-};
+export const isOpenerLayout = (layout: unknown): boolean => object(layout).opener === true;
 
 /** The effective value of every shared design key, in the document's words. A key nobody sets is absent, so the engine default applies. */
 export interface DesignHints {
@@ -119,18 +121,18 @@ export interface DesignHints {
   /** A layout template drawn mirrored: each row's cells and the column sizes reversed (OPF 0.19). Logical, so a right-to-left deck mirrors on top. */
   mirror?: boolean;
   /**
-   * OPF 0.38: the slide title's effective look and place, each field resolved on its own (resolveDesignHints): design.displayTitle's field
-   * before design.title's on each level of an opener. Absent when no level sets any field.
+   * OPF 0.38: the slide title's effective look and place, each field resolved on its own (resolveDesignHints): on an opener design.opener.title's
+   * field before design.title's on each level, and its fontSize from design.opener.title only. Absent when no level sets any field.
    */
   title?: TitleStyle;
-  /** OPF 0.38: the subtitle's effective look (design.subtitle), each field on its own. Absent when no level sets any field. */
+  /** OPF 0.38: the subtitle's effective look (design.subtitle; on an opener design.opener.subtitle first, as for the title), each field on its own. Absent when no level sets any field. */
   subtitle?: SubtitleStyle;
   /**
    * FR-13: the look of the slide tag (design.tag), each field resolved on its own. Absent when no level sets any field, so the engine
    * default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_TRACKING where the script has case).
    */
   tag?: TagStyle;
-  /** OPF 0.38: whether the slide is an opener (OPENER_LAYOUTS, or no body content), so design.displayTitle styles its title. */
+  /** OPF 0.38: whether the slide is an opener (its layout record says `opener: true`), so design.opener styles its title and subtitle. */
   opener?: boolean;
 }
 
@@ -144,7 +146,7 @@ export interface ResolvedDesignHints extends DesignHints {
   /**
    * Path of the supplying value: `slides.N.design.key`, `design.key`, for a theme the reference that selected it (`slides.N.design.theme`
    * or `design.theme`), or for a layout `slides.N.layout` (the reference that selected the record). A style field names the object it was
-   * read from: `slides.N.design.displayTitle.fontSize`, `design.title.align`.
+   * read from: `slides.N.design.opener.title.fontSize`, `design.title.align`.
    */
   paths: { [K in DesignHintKey | StyleField]?: string };
 }
@@ -162,7 +164,7 @@ export interface ResolveDesignHintsOptions {
   slideIndex?: number;
   /** Host-resolved deck-level values. They rank with the deck's `design`, above it, and below the slide's. */
   deck?: DesignHints;
-  /** Whether the slide is an opener (composition knows whether it has body content); default: whether its layout is an opener layout. */
+  /** Whether the slide is an opener; default: whether its layout record says `opener: true` (isOpenerLayout). */
   opener?: boolean;
 }
 
@@ -175,7 +177,7 @@ const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 const accepts = (key: DesignHintKey, value: unknown) => VALUES[key] === 'boolean' ? typeof value === 'boolean' : (VALUES[key] as readonly unknown[]).includes(value);
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-/** A value the schema allows for a field of a style object (`tag` takes no `auto` size, align or rule); anything else is skipped. */
+/** A value the schema allows for a field of a style object (`tag` takes no `auto` size, align or rule; only `title` takes position); anything else is skipped. */
 export function styleValueAllowed(owner: StyleObject, key: string, value: unknown): boolean {
   switch (key) {
     case 'fontSize': return (owner !== 'tag' && value === 'auto') || (finite(value) && value > 0 && value <= TITLE_SIZE_MAX);
@@ -184,7 +186,7 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
     case 'letterSpacing': return finite(value) && value >= -0.1 && value <= 0.5;
     case 'caps': return value === 'all' || value === 'small' || value === 'none';
     case 'align': return owner !== 'tag' && ALIGNMENTS.includes(value as string);
-    case 'position': return (owner === 'title' || owner === 'displayTitle') && (TITLE_POSITIONS as readonly unknown[]).includes(value);
+    case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
     case 'rule': return owner !== 'tag' && isTitleRule(value);
     default: return false;
   }
@@ -193,13 +195,15 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
 const object = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
 /**
- * Resolves the shared design keys with one merge, per key, the slide winning: the slide's `design`, then the deck's `design` (or the
- * host's `deck` values), then the resolved theme record's `design` (THEME_DESIGN_KEYS only; new in 0.19), then the resolved layout record's
- * `design`. A key none of them sets stays absent. A value the schema does not allow for its key is skipped, so the next level answers.
+ * Resolves every design key and every field of a style object on its own, in one order (OPF 0.38), as PowerPoint's slide layout beats its
+ * master: the slide's `design`, then the resolved layout record's `design`, then the deck's `design` (or the host's `deck` values), then
+ * the resolved theme record's `design` (THEME_DESIGN_KEYS and the style objects). A key none of them sets stays absent, so the engine default
+ * applies. A value the schema does not allow for its key is skipped, so the next level answers. Until 0.37 the layout record ranked last
+ * for the plain keys; the gallery records now set only the values that are their layout's choice.
  *
- * OPF 0.38: the style objects (design.title, design.displayTitle, design.subtitle, design.tag) resolve per field in another order, as
- * PowerPoint's slide layout beats its master: the slide, then the layout record, then the deck, then the theme. On an opener (`opener`)
- * each level's displayTitle field comes before its title field, so a slide's own title beats a deck's displayTitle.
+ * On an opener (`opener`) each level's design.opener.title field comes before its design.title field (design.opener.subtitle before
+ * design.subtitle), so a slide's own title.color beats a deck's opener.title.color; fontSize (OPENER_OWN_FIELDS) is read from
+ * design.opener only.
  *
  * Composition, the renderer, the PPTX exporter and the audit all take their values from here (`SlideComposition.design`), so they cannot
  * disagree.
@@ -216,10 +220,10 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   const themePath = slide.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme';
   for (const key of DESIGN_HINT_KEYS) {
     if (accepts(key, slide[key])) set(key, slide[key], 'slide', `slides.${index}.design.${key}`);
+    else if (accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
     else if (accepts(key, host[key])) set(key, host[key], 'deck', `design.${key}`);
     else if (accepts(key, deck[key])) set(key, deck[key], 'deck', `design.${key}`);
     else if (themeKeys.has(key) && accepts(key, theme[key])) set(key, theme[key], 'theme', themePath);
-    else if (accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
   }
   const opener = options.opener ?? isOpenerLayout(options.layout);
   if (opener) result.opener = true;
@@ -231,11 +235,14 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     { design: deck, source: 'deck', at: (name, key) => `design.${name}.${key}` },
     { design: theme, source: 'theme', at: () => themePath },
   ];
+  const styleAt = (design: Record<string, unknown>, owner: StyleObject) => owner.startsWith('opener.') ? object(object(design.opener)[owner.slice(7)]) : object(design[owner]);
   const resolveStyle = (target: 'title' | 'subtitle' | 'tag', keys: readonly string[], owners: readonly StyleObject[]) => {
     const style: Record<string, unknown> = {};
     for (const key of keys) {
-      search: for (const level of levels) for (const owner of owners) {
-        const value = object(level.design[owner])[key];
+      // An opener's size is its own (OPENER_OWN_FIELDS): design.title.fontSize does not reach it.
+      const from = owners.length > 1 && (OPENER_OWN_FIELDS as readonly string[]).includes(key) ? owners.slice(0, 1) : owners;
+      search: for (const level of levels) for (const owner of from) {
+        const value = styleAt(level.design, owner)[key];
         if (value === undefined || !styleValueAllowed(owner, key, value)) continue;
         style[key] = value;
         const field = `${target}.${key}` as StyleField;
@@ -246,8 +253,8 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     }
     if (Object.keys(style).length) (result as unknown as Record<string, unknown>)[target] = style;
   };
-  resolveStyle('title', TITLE_STYLE_KEYS, opener ? ['displayTitle', 'title'] : ['title']);
-  resolveStyle('subtitle', SUBTITLE_STYLE_KEYS, ['subtitle']);
+  resolveStyle('title', TITLE_STYLE_KEYS, opener ? ['opener.title', 'title'] : ['title']);
+  resolveStyle('subtitle', SUBTITLE_STYLE_KEYS, opener ? ['opener.subtitle', 'subtitle'] : ['subtitle']);
   resolveStyle('tag', TAG_STYLE_KEYS, ['tag']);
   return result;
 }

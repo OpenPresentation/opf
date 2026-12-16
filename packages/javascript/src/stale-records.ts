@@ -112,7 +112,7 @@ export interface StaleLayoutCopy {
   renamed?: { id: string; current?: Rec; titlePosition?: 'start' };
   /**
    * OPF 0.38: '0.38' for a copy that a 0.35 to 0.37 release wrote, which fails only because 0.38 moved the flat title keys into
-   * design.title and the title region's rule into design.displayTitle.rule (title-keys.ts); absent for a copy from before 0.35.
+   * design.title and the title region's rule into design.title.rule (title-keys.ts); absent for a copy from before 0.35.
    */
   release?: '0.38';
 }
@@ -140,7 +140,7 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
 
 /** What a stale copy is and how to fix it, as the start of a finding's help. */
 export function staleCopyCause(copy: StaleLayoutCopy): string {
-  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 moved the flat title keys into design.title (design.displayTitle for an opener) and the title region's rule into design.title.rule, so the copy fails the 0.38 layout schema. The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record.`;
+  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 moved the flat title keys into design.title, the title region's rule into design.title.rule and declared the opener records with opener: true, so the copy fails the 0.38 layout schema. The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record.`;
   const head = `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.35${copy.renamed ? `, which 0.35 removed (use '${copy.renamed.id}')` : ''}; 0.35 changed the keys of the built-in records, so the copy fails the 0.35 layout schema.`;
   const mirror = `catalogs.${copy.group} mirrors the built-in records (keep a customized layout in catalogs.custom), and the 0.35 engine draws the slides, which may look different.`;
   if (copy.renamed) return `${head} The fix rename-layout (\`opf fix -i\` and \`opf embed -i\` apply it) moves its slides to '${copy.renamed.id}'${copy.renamed.titlePosition ? ` with design.title.position "${copy.renamed.titlePosition}"` : ''} and drops the copy; ${mirror}`;
@@ -187,7 +187,7 @@ export function titlePositionOperations(document: unknown, index: number, positi
  * OPF 0.38: the operations that set a field of design.title in the `design` (absent included) of the object at `owner` (a slide, the deck, a
  * record), unless it sets that field already: the object design.title, or design itself, is created where it is missing.
  */
-export function designTitleFieldOperations(owner: (string | number)[], design: unknown, key: string, value: unknown, object: 'title' | 'displayTitle' = 'title'): JsonPatchOperation[] {
+export function designTitleFieldOperations(owner: (string | number)[], design: unknown, key: string, value: unknown, object: 'title' = 'title'): JsonPatchOperation[] {
   if (!isRec(design)) return [{ op: 'add', path: pointer([...owner, 'design']), value: { [object]: { [key]: value } } }];
   const style = design[object];
   if (isRec(style)) return style[key] !== undefined ? [] : [{ op: 'add', path: pointer([...owner, 'design', object, key]), value }];

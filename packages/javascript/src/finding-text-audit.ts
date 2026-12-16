@@ -497,10 +497,10 @@ const variableOverflow: RuleText = (finding) => {
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
 };
 
-// OPF 0.38: a slide's own design.displayTitle on a slide that is no opener.
-const displayTitleIgnored: RuleText = (finding) => ({
-  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.displayTitle")} styles only an opener (a cover, section, statement or closing, or a slide without body content).`,
-  next: `move its keys into ${code("design.title")} to style this title, or remove it.`,
+// OPF 0.38: a slide's own design.opener on a slide that is no opener.
+const openerStyleIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.opener")} styles only an opener (a slide whose layout record says ${code("opener: true")}, such as a cover, section, statement or closing).`,
+  next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
 });
 
 const centeredBody: RuleText = (finding) => {
@@ -908,7 +908,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
-  "opf/display-title-ignored": displayTitleIgnored,
+  "opf/opener-style-ignored": openerStyleIgnored,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,

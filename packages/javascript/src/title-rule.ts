@@ -1,5 +1,5 @@
 /**
- * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.displayTitle.rule` and
+ * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.opener.title.rule` and
  * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, width, thickness, color, gap }`. These read a value the schema allows
  * into one normalized form and reject anything else, so the design resolution and composition agree on what a value means.
  */

@@ -188,9 +188,9 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
-  "opf/display-title-ignored": ex(
-    "Move the keys into `design.title` on this slide, or remove `design.displayTitle`: it styles only an opener's title, such as a cover, a section, a closing or a statement layout's title.",
-    { title: "Revenue grew in every region", items: ["North", "South"], design: { displayTitle: { fontSize: 44 } } },
+  "opf/opener-style-ignored": ex(
+    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.opener`: it styles only an opener, a slide whose layout record says `opener: true`, such as a cover, a section, a closing or a statement.",
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { opener: { title: { fontSize: 44 } } } },
     { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),
   "opf/centered-body": ex(

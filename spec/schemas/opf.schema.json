@@ -862,46 +862,46 @@
         },
         "title": {
           "$ref": "#/$defs/TitleStyle",
-          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. On an opener each level's design.displayTitle field comes before its design.title field (a slide's own title.fontSize still beats a deck's displayTitle.fontSize). Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. On an opener (a slide whose layout record says opener: true) each level's design.opener.title field comes before its design.title field, except fontSize: design.title.fontSize never reaches an opener, whose size is design.opener.title.fontSize or the engine's own. Its other fields (fontWeight, color, letterSpacing, caps, align, rule) reach an opener unless design.opener.title sets them on the same level or a nearer one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
           "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
-        "displayTitle": {
-          "$ref": "#/$defs/TitleStyle",
-          "description": "The title of an opener (OPF 0.38), in the shape of design.title. An opener is a slide that opens or closes a part of the deck and whose title is its message: a slide whose layout is cover, cover-split, section, section-picture, closing or statement, or a slide without body content. Each field it leaves out falls back to design.title on the same level, and the levels keep design.title's order (the slide, the layout record, the deck, the theme). Every other slide ignores it. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
-          "examples": [{ "fontSize": 60, "fontWeight": 300 }, { "align": "center", "rule": "above" }]
+        "opener": {
+          "$ref": "#/$defs/OpenerStyle",
+          "description": "The title and subtitle of an opener (OPF 0.38): a slide whose title is its message, such as a cover, a section, a statement or a closing. A slide is an opener when its layout record says opener: true (the gallery's cover, cover-split, section, section-picture, closing and statement do); a slide without body content on another layout is not one. Every other slide ignores design.opener. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
+          "examples": [{ "title": { "fontSize": 72 }, "subtitle": { "fontSize": 28 } }, { "title": { "align": "center", "rule": "above" } }]
         },
         "subtitle": {
           "$ref": "#/$defs/SubtitleStyle",
-          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group.",
+          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. On an opener design.opener.subtitle comes first, as design.opener.title does for the title, and design.subtitle.fontSize does not reach it.",
           "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
         "contentAlignment": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.contentAlignment, then the engine default. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
+          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.contentAlignment, then the engine default. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
         },
         "contentBox": {
           "type": "boolean",
-          "description": "Whether body/content regions are rendered inside a visible card or surface. Effective value: the slide's design, then the deck's design, then the theme's design.contentBox, then the layout record's design.contentBox, then the engine default."
+          "description": "Whether body/content regions are rendered inside a visible card or surface. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.contentBox, then the engine default."
         },
         "imageFit": {
           "type": "string",
           "enum": ["cover", "contain", "stretch", "auto"],
-          "description": "Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportions, centered across and placed down the cell by the region's anchor (top by default), 'stretch' scales it to the frame exactly, 'auto' covers when the crop keeps at least 85% of the picture's width or height (its proportions read from the file, EXIF orientation applied) and contains otherwise; an SVG, or a picture whose size cannot be read from the document, is contained. Effective value: the slide's design, then the deck's design, then the theme's design.imageFit, then the layout record's design.imageFit, then 'cover'; a slide composed with no layout shows its pictures whole ('contain') instead. Backgrounds set their own fit."
+          "description": "Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportions, centered across and placed down the cell by the region's anchor (top by default), 'stretch' scales it to the frame exactly, 'auto' covers when the crop keeps at least 85% of the picture's width or height (its proportions read from the file, EXIF orientation applied) and contains otherwise; an SVG, or a picture whose size cannot be read from the document, is contained. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.imageFit, then 'cover'; a slide composed with no layout shows its pictures whole ('contain') instead. Backgrounds set their own fit."
         },
         "listBullet": {
           "type": "string",
           "enum": ["character", "image", "none"],
-          "description": "Marker style for items and bullets lists. Effective value: the slide's design, then the deck's design, then the theme's design.listBullet, then the layout record's design.listBullet, then 'character'. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
+          "description": "Marker style for items and bullets lists. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.listBullet, then 'character'. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
         },
         "listStyle": {
           "type": "string",
           "enum": ["stack", "rows"],
-          "description": "How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's border neutral, 1 reference pixel), 0.8 em between rows and no bullet (a numbered list keeps its numbers); when every entry has a description and sits at the first level, the labels are bold and, when the widest fits 40% of the list's width on one line, sit in a column beside their descriptions, first baselines aligned, else each description sits under its label. Both engines draw the rules (PowerPoint: native lines). Effective value: the slide's design, then the deck's design, then the theme's design.listStyle, then the layout record's design.listStyle. Without one, a list of two or more first-level entries that each pair a short label (3 words or fewer, no full stop) with a description is drawn as rows when that sets no block of the slide smaller, and every other list is stacked."
+          "description": "How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's border neutral, 1 reference pixel), 0.8 em between rows and no bullet (a numbered list keeps its numbers); when every entry has a description and sits at the first level, the labels are bold and, when the widest fits 40% of the list's width on one line, sit in a column beside their descriptions, first baselines aligned, else each description sits under its label. Both engines draw the rules (PowerPoint: native lines). Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.listStyle. Without one, a list of two or more first-level entries that each pair a short label (3 words or fewer, no full stop) with a description is drawn as rows when that sets no block of the slide smaller, and every other list is stacked."
         },
         "mirror": {
           "type": "boolean",
-          "description": "Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change. Effective value: the slide's design, then the deck's design, then the layout record's design.mirror, then false. Slides without a template layout ignore it, except that it moves a title beside the body (design.title.position 'start') to the end side."
+          "description": "Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then false. Slides without a template layout ignore it, except that it moves a title beside the body (design.title.position 'start') to the end side."
         },
         "tag": {
           "$ref": "#/$defs/TagStyle",
@@ -4759,7 +4759,7 @@
     "TitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look and place of a slide title (design.title, design.displayTitle; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the three objects share one shape, and only the title adds position.",
+      "description": "The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position.",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -4791,9 +4791,8 @@
           "description": "Horizontal alignment of the title. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does the subtitle while it sits in the title's group and sets no align of its own. Engine default 'start'."
         },
         "position": {
-          "type": "string",
-          "enum": ["top", "start"],
-          "description": "Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
+          "$ref": "#/$defs/TitlePosition",
+          "description": "How the heading group (tag, title and subtitle) is arranged against the body on a slide with body content. It is not text alignment (that is align) and not an anchor: it moves the whole group above or beside the body. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
@@ -4805,10 +4804,72 @@
         { "fontSize": 60, "fontWeight": 300, "letterSpacing": -0.02 }
       ]
     },
+    "OpenerTitleStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener).",
+      "properties": {
+        "fontSize": {
+          "oneOf": [
+            { "type": "string", "enum": ["auto"] },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
+          ],
+          "description": "An opener title's size in points, as a run's fontSize, or 'auto' (the default): the engine's opener size, grown by the type scale while it keeps its line count. design.title.fontSize never reaches it. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
+          "examples": ["auto", 44]
+        },
+        "fontWeight": {
+          "$ref": "#/$defs/FontWeight",
+          "description": "An opener title's weight (engine default 700)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "An opener title's color, drawn as given (engine default: the slide's text color)."
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/TextTracking",
+          "description": "An opener title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
+        },
+        "caps": {
+          "$ref": "#/$defs/TextCaps",
+          "description": "An opener title's capitals (engine default 'none'). PowerPoint: cap on the title's runs."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of an opener's title; default design.title.align, then 'start'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does the subtitle while it sits in the title's group and sets no align of its own."
+        },
+        "rule": {
+          "$ref": "#/$defs/TitleRule",
+          "description": "A short bar drawn with an opener's title (default design.title.rule): 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule from a layout record draws only where the headings are the slide's message (the 0.37 title region rule)."
+        }
+      },
+      "examples": [{ "fontSize": 72, "fontWeight": 300 }, { "align": "center", "rule": "above" }]
+    },
+    "TitlePosition": {
+      "type": "string",
+      "enum": ["top", "start"],
+      "description": "How a slide's heading group is arranged against its body (design.title.position, OPF 0.35): 'top' above it, 'start' beside it on the reading side. A slide arrangement, not text alignment and not an anchor."
+    },
+    "OpenerStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The title and subtitle of an opener (design.opener; OPF 0.38). Each takes design.title's keys without position, which an opener does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.opener's field comes before design.title's (design.subtitle's). fontSize is read from design.opener only.",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/OpenerTitleStyle",
+          "description": "An opener's title: fontSize, fontWeight, color, letterSpacing, caps, align and rule. Its size is its own (default 'auto': the opener's grown size); its other fields fall back to design.title on the same level."
+        },
+        "subtitle": {
+          "$ref": "#/$defs/SubtitleStyle",
+          "description": "An opener's subtitle: the fields of design.subtitle. Its size is its own (default 'auto'); its other fields fall back to design.subtitle on the same level."
+        }
+      },
+      "examples": [{ "title": { "fontSize": 72, "fontWeight": 300 }, "subtitle": { "fontSize": 28 } }]
+    },
     "SubtitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of a slide subtitle (design.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle).",
+      "description": "The look of a slide subtitle (design.subtitle, and an opener's design.opener.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.opener).",
       "properties": {
         "fontSize": {
           "oneOf": [

@@ -315,7 +315,7 @@ function slideTagFill(bound) {
   const color = bound.geometry?.design?.tag?.color;
   return color === undefined ? tagFill(bound.design) : resolveColorRef(color, bound, tagFill(bound.design));
 }
-// OPF 0.38: a title's or subtitle's own color (design.title.color, design.displayTitle.color on an opener, design.subtitle.color: core's
+// OPF 0.38: a title's or subtitle's own color (design.title.color, design.opener.title.color on an opener, design.subtitle.color: core's
 // SlideComposition.design.title and .subtitle), else the text color.
 function headingFill(bound, field) {
   const color = field === "title" || field === "subtitle" ? bound.geometry?.design?.[field]?.color : undefined;

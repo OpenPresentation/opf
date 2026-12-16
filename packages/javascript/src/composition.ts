@@ -618,7 +618,7 @@ export interface ComposedItem {
   titleSplit?: { part: 'topic' | 'qualifier'; start: number; end: number };
   /**
    * FR-19: the size, in points, the author requested for this heading (the largest run `fontSize` of a title, subtitle or tag, or a
-   * title's `design.title.fontSize` or `design.displayTitle.fontSize`, or a subtitle's `design.subtitle.fontSize`), the size it is drawn at (`drawn`, smaller only when the slide cannot hold the requested size), and the
+   * title's `design.title.fontSize` or `design.opener.title.fontSize`, or a subtitle's `design.subtitle.fontSize`), the size it is drawn at (`drawn`, smaller only when the slide cannot hold the requested size), and the
    * path that requested it (the run, or the design key that supplied the size). The heading box grew to hold it. Absent on every heading
    * that requests no size.
    */
@@ -1175,7 +1175,7 @@ export interface SlideComposition {
   /** SH-09: the pyramids and matrices of the slide's `arrangement` regions, in reading order; absent when none draws. */
   arrangements?: ComposedArrangement[];
   /**
-   * LH-130, FR-18, OPF 0.38: the rule drawn with the title, the one the effective `design.title.rule` names (design.displayTitle.rule on an
+   * LH-130, FR-18, OPF 0.38: the rule drawn with the title, the one the effective `design.title.rule` names (design.opener.title.rule on an
    * opener). A rule from the layout record (the 0.37 title region's rule) draws only on a slide whose headings are its message; a slide's,
    * a deck's or a theme's on every slide with a title. `box` in canvas pixels (TITLE_RULE_SIZE unless the rule sets its width and
    * thickness), at the title's start edge (its alignment, mirrored for a right-to-left title), half a gap (or the rule's `gap`) above the
@@ -1219,9 +1219,9 @@ export interface MessageSurface {
 }
 export interface ComposeSlideOptions {
   /** Context for inherited furniture, generated organization names, social profiles, logos, layout hints, references and marker numbering. */
-  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; title?: unknown; displayTitle?: unknown; subtitle?: unknown; contentAlignment?: unknown; contentBox?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
+  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; title?: unknown; subtitle?: unknown; opener?: unknown; contentAlignment?: unknown; contentBox?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
   /**
-   * OPF 0.19: the resolved theme record's `design` (title, displayTitle, subtitle, tag, contentAlignment, contentBox,
+   * OPF 0.19: the resolved theme record's `design` (title, subtitle, tag, opener, contentAlignment, contentBox,
    * imageFit, listBullet). It ranks below the deck's design and above the layout record's. `resolveSlideContext` passes it.
    */
   themeDesign?: unknown;
@@ -7386,7 +7386,7 @@ function tagTypography(look: ResolvedDesignHints['tag'], cased: boolean, joined 
  * the engine set with them (an eyebrow's) unless the typography names its own.
  */
 /**
- * OPF 0.38: a title's or subtitle's typography from design.title (design.displayTitle on an opener) or design.subtitle: its weight, capitals
+ * OPF 0.38: a title's or subtitle's typography from design.title (design.opener.title first on an opener) or design.subtitle (design.opener.subtitle first): its weight, capitals
  * and letter spacing (dropped over a joining script, as a run's is). Undefined when the style sets none of them.
  */
 function headingTypography(look: TitleStyle | undefined, joined: boolean): BlockTypography | undefined {
@@ -7434,10 +7434,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const statement = recordTemplate && ruleOn('statement-message') ? statementMessage(slide, recordTemplate, options.fill !== false) : undefined;
   if (statement) fire('statement-message');
   const statementPlan = recordTemplate && statement === 'body' ? statementTemplate(recordTemplate) : recordTemplate;
-  // One merge for every shared design key: slide design, then deck design (or the host's resolved deck values), then the theme's design, then the layout record's design.
-  // OPF 0.38: an opener (an opener layout, or a slide without body content) takes design.displayTitle before design.title.
-  const bodyless = !cellBlocks(slide) && bodyPayloads(slide)?.length === 0 && !overlaysDrawBody(slide.shapes);
-  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { contentAlignment: options.contentAlignment, contentBox: options.contentBox }, opener: isOpenerLayout(layout, slide.layout) || bodyless });
+  // One merge for every design key, each on its own (OPF 0.38): the slide's design, then the layout record's design, then the deck's design
+  // (or the host's resolved deck values), then the theme's design. An opener (its layout record says opener: true) takes design.opener's
+  // title and subtitle before design.title and design.subtitle; a slide without body content on another layout is a supporting slide.
+  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { contentAlignment: options.contentAlignment, contentBox: options.contentBox }, opener: isOpenerLayout(layout) });
   // OPF 0.35 design.title.position `start`: the heading group beside the body, in a column of two fifths of the content width at the
   // reading side (titleBesideTemplate; mirrored with the rest of the template). A portrait canvas keeps its title on top: two fifths of a
   // narrow slide is no column for a title. A record that cannot put its title beside its body keeps it where it is. A slide that gives up
@@ -7704,7 +7704,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // subtitle and is part of the group's height (groupHeight), and the template moves it with the group.
   const groupRules = new WeakMap<ComposedItem[], { field: 'title' | 'subtitle'; box: LayoutBox; position: RulePosition; color?: unknown }[]>();
   let titleRule: SlideComposition['titleRule'], subtitleRule: SlideComposition['subtitleRule'];
-  // OPF 0.38: the rules design.title (design.displayTitle on an opener) and design.subtitle name: 'none', undefined or the normalized rule.
+  // OPF 0.38: the rules design.title and design.subtitle name (design.opener's first on an opener): 'none', undefined or the normalized rule.
   const titleRuleSpec = normalizeTitleRule(hints.title?.rule), subtitleRuleSpec = normalizeTitleRule(hints.subtitle?.rule);
   /**
    * The rules a heading group draws. A title rule from the layout record is LH-130's guarded rule `title-rule` (the 0.37 title region's rule):
@@ -7743,7 +7743,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let pictureText: PictureText | undefined;
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
   let stackPlace: { room: number; alignment: PictureTextAlignment; input: Omit<PictureTextInput, 'places' | 'panel'>; keyed: boolean; explicit?: PictureTextAnchor } | undefined;
-  // FR-19: the size a heading requests (requestedRunSize, or design.title.fontSize, design.displayTitle.fontSize on an opener, or
+  // FR-19: the size a heading requests (requestedRunSize, or design.title.fontSize, design.opener.title.fontSize on an opener, or
   // design.subtitle.fontSize), in points, with the size its fit starts from: the role size for a heading whose runs carry their sizes (a run
   // without one draws at the role size beside them), the requested size for a design size.
   const requestedHeading = (field: string, value: unknown, fieldPath: string, role: number): { size: number; requested: number; path: string } | undefined => {
@@ -7824,7 +7824,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
       const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
       const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
-      // FR-19: a heading that requests a size (a run's fontSize, or design.title.fontSize, design.displayTitle.fontSize or design.subtitle.fontSize) keeps it: its box grows to the group's room, it
+      // FR-19: a heading that requests a size (a run's fontSize, or design.title.fontSize, design.opener.title.fontSize or design.subtitle.fontSize) keeps it: its box grows to the group's room, it
       // takes as many lines as its words need at that size, and it is set smaller only when the room cannot hold it. It takes no type-scale
       // growth (LH-129) and no one-line step-down (LH-51): the author chose its size.
       const sized = requestedHeading(field, value, fieldPath, role);
@@ -14292,7 +14292,7 @@ export type {DataCellValue,DataColumn,DatasetColumn,DataColumnType,DataColumnRol
 export {chartDrawPlan,chartDrawDiagnostics,isPlaceLabel,markLabelColor} from './chart-fallback.js';
 export type {ChartDrawPlan,ChartFallback} from './chart-fallback.js';
 
-export { resolveDesignHints, resolveTagStyle, itemAlignment, isOpenerLayout, styleValueAllowed, DESIGN_HINT_KEYS, OPENER_LAYOUTS, STYLE_OBJECTS, TITLE_STYLE_KEYS, SUBTITLE_STYLE_KEYS, FLAT_TITLE_KEYS, DISPLAY_TITLE_POINTS, TITLE_POSITIONS, TITLE_SIZES, TITLE_SIZE_MAX, type TitleStyle, type SubtitleStyle, type TextLook, type DesignTitleRule, type StyleObject, type StyleField, type DesignTitleSize, type DesignTitlePosition, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
+export { resolveDesignHints, resolveTagStyle, itemAlignment, isOpenerLayout, styleValueAllowed, DESIGN_HINT_KEYS, OPENER_OWN_FIELDS, OPENER_FLOW_FIELDS, STYLE_OBJECTS, TITLE_STYLE_KEYS, SUBTITLE_STYLE_KEYS, FLAT_TITLE_KEYS, TITLE_POSITIONS, TITLE_SIZES, TITLE_SIZE_MAX, type TitleStyle, type SubtitleStyle, type TextLook, type DesignTitleRule, type StyleObject, type StyleField, type DesignTitleSize, type DesignTitlePosition, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
 export { layoutContent, layoutStructure, LAYOUT_BODY_KINDS, type LayoutContent, type LayoutBodyKind } from './layout-content.js';
 // OPF 0.19 layout templates: the record's grid and regions, content binding and the pure geometry composeSlide uses.
 export { HEADING_AREAS, MAX_REGION_BLOCKS, MAX_REGION_DEPTH, MAX_REGION_ENTRIES, MAX_TEMPLATE_TRACKS, OPFLayoutTemplateError, IMPLIED_REGION_KINDS, REGION_ANCHORS, REGION_FLOWS, REGION_KINDS, REGION_ROLES, kindAccepted, RESERVED_REGION_NAMES, TITLE_BESIDE_SHARE, isLayoutTemplate, layoutEntries, layoutRegion, layoutTemplate, layoutTemplateIssues, regionDiagram, regionListColumns, regionSequence, titleBesideTemplate, type LayoutArea, type LayoutEntry, type LayoutRegion, type LayoutTemplate, type LayoutTemplateIssue, type RegionAnchor, type RegionFlow, type RegionKind, type RegionRole } from './layout-template.js';
